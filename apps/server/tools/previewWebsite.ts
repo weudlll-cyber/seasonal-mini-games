@@ -7,7 +7,7 @@
  * Responsibility: recreate the preview's own database (smg_preview, never the dev database `smg`),
  *                 build the player client as production does, start a server in website mode on
  *                 127.0.0.1:3965 (refused where the port is taken) under /games/mini-games/ with a proxy secret made for this run
- *                 (never printed or written), and the kit's `sk-preview` before it on 4400, which
+ *                 (never printed or written), and the kit's `sk-preview` before it on 4410, which
  *                 prints the one address to open and signs its test member in, who may host.
  *                 The stand-in serves no account-changes feed, so the server logs that it could
  *                 not read it. Ctrl+C, or either process ending, stops both and drops the
@@ -37,7 +37,8 @@ import {
 const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url));
 const WEB_DIR = fileURLToPath(new URL('../../web', import.meta.url));
 const SERVER_PORT = 3965;
-const SITE = 'http://127.0.0.1:4400';
+// Not the kit's default 4400, which another game's preview on this computer may hold.
+const SITE = 'http://127.0.0.1:4410';
 const SECRET_NAME = 'SMG_WEBSITE_PROXY_SECRET';
 
 // The preview's database: the development PostgreSQL's, under a name of its own.
