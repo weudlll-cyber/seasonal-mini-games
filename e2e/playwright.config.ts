@@ -16,7 +16,9 @@
  *                 to (its NIGHT-3); WebKit records no trace there. Specs in CHROMIUM_ONLY run in
  *                 Chromium alone (journey 36 starts its own website-mode server and nginx,
  *                 ./websiteStack; journey 47, the layout sweep, its tests side by side, and
- *                 journey 48, the screens meant to fit).
+ *                 journey 48, the screens meant to fit). The layout sweep (SWEEP_SPEC) runs
+ *                 only with SMG_SWEEP=1, off everywhere but in .github/workflows/sweep.yml
+ *                 (DECISIONS O170).
  * Depends on:     @playwright/test, ./globalTeardown, ./testStack
  * Spec:           docs/spec/09-testing-strategy.md §1.1, §4; Bingo 12 §7
  */
@@ -89,7 +91,11 @@ const TIMING = [
 // Specs that run in Chromium only: journey 36 starts its own server and nginx container, and
 // proves the server and the proxy, not the browser (DECISIONS T241); journeys 47 and 48 look at
 // the layout alone (T444, T451).
-const CHROMIUM_ONLY = ['website.spec.ts', 'sweep.spec.ts', 'fit.spec.ts'];
+// The layout sweep takes longer than every other journey together, so a run leaves it out
+// unless asked (.github/workflows/sweep.yml, DECISIONS O170).
+const SWEEP_SPEC = 'sweep.spec.ts';
+const CHROMIUM_ONLY = ['website.spec.ts', SWEEP_SPEC, 'fit.spec.ts'];
+const LEFT_OUT = process.env['SMG_SWEEP'] === '1' ? [] : [SWEEP_SPEC];
 const BROWSERS = [
   { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
   { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
@@ -109,7 +115,7 @@ export default defineConfig({
   projects: [
     ...BROWSERS.map((b) => ({
       ...b,
-      testIgnore: b.name === 'chromium' ? TIMING : [...TIMING, ...CHROMIUM_ONLY],
+      testIgnore: [...TIMING, ...LEFT_OUT, ...(b.name === 'chromium' ? [] : CHROMIUM_ONLY)],
     })),
     // The timing specs: after all others, one test at a time, one browser after another.
     ...BROWSERS.map((b, i) => ({

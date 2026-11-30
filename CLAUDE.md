@@ -37,7 +37,7 @@ Everything in this repository is English: code, comments, commit messages, docs,
 - Never disable a trigger, constraint or other protection. If a task needs that, list it under the owner's questions in the report and continue without it.
 - Screenshots never go into a working branch: images under `reports/` are git-ignored; push a run's screenshots, with their `play-through.txt`, only to an orphan branch of their own (`shots/<night>`, nothing else in it), which the owner deletes after the review (DECISIONS T146).
 - Screenshots only when the owner is to look at something new, or when a defect is visible only in a picture: at most about 10 per task, light mode only (dark only when the change is about dark mode); no multi-agent screenshot reviews; the author looks at their own few shots and reports only what is wrong (DECISIONS O70, amending O55).
-- Checks run on GitHub, never twice and not on the owner's machine, which also runs other projects (DECISIONS O147, amending O64): a branch gets a draft PR to master (draft, its title starting "Draft:"), so every push to it runs the full CI once, as the pull request's run (CI runs on pull requests to master and on pushes to master only, DECISIONS O156); what CI finds is fixed and pushed again. Locally only the fast tests of the package or game being changed run, and a single journey only to reproduce a CI failure; no full local `pnpm verify` and no full local e2e. The proof of a task is the draft PR's CI run on its last push (report its run id and result). Repeated runs only when a test's flakiness is the subject; screenshots per O70. The merge gate and every push to master run `pnpm verify` plus the full e2e suite in Chromium only; Firefox and WebKit run every night on master (and when started by hand, `.github/workflows/browsers.yml`), nobody waits for them, and a failure there is listed in OPEN's "Firefox/WebKit findings" and fixed later in a batch (DECISIONS O103, amending O69).
+- Checks run on GitHub, never twice and not on the owner's machine, which also runs other projects (DECISIONS O147, amending O64): a branch gets a draft PR to master (draft, its title starting "Draft:"), so every push to it runs the full CI once, as the pull request's run (CI runs on pull requests to master and on pushes to master only, DECISIONS O156); what CI finds is fixed and pushed again. Locally only the fast tests of the package or game being changed run, and a single journey only to reproduce a CI failure; no full local `pnpm verify` and no full local e2e. The proof of a task is the draft PR's CI run on its last push (report its run id and result). Repeated runs only when a test's flakiness is the subject; screenshots per O70. The merge gate and every push to master run `pnpm verify` plus the e2e suite in Chromium only, in parallel jobs and without the layout sweep, which has its own workflow, `.github/workflows/sweep.yml`: every night on master, by hand on a branch (`gh workflow run sweep.yml --ref <branch>`, waited for with one blocking command), never in full on the owner's machine; its findings are fixed together and only what a fix can change is checked again, and a red nightly run is listed in OPEN's "Layout sweep findings" and fixed before the next merge (DECISIONS O170); Firefox and WebKit run every night on master (and when started by hand, `.github/workflows/browsers.yml`), nobody waits for them, and a failure there is listed in OPEN's "Firefox/WebKit findings" and fixed later in a batch (DECISIONS O103, amending O69).
 - Run commands one at a time. Do not chain them with `&&`, `;` or `|` unless a single tool needs a pipe; chained commands do not match the permission rules and make the owner approve them by hand.
 
 ## How we check
@@ -55,9 +55,13 @@ and a line under Git differ for a task, the task block names which holds.
      the unit tests of the touched package. Then one round of the real checks, each once: the
      browser specs that cover the changes, the sweep, a rehearsal where ops changed, the draft
      PR's CI. A fault is fixed and only what the fix can have changed is checked again.
-  2. The sweep runs once, at the end. What it finds is fixed together, and only this is checked
-     again: a colour change, the contrast of the screens concerned; a size or spacing change of a
-     shared part, the screens that show it; anything else, the one screen. No further full run.
+  2. The sweep runs once, at the end, on GitHub through `.github/workflows/sweep.yml`, started
+     by hand on the branch (`gh workflow run sweep.yml --ref <branch>`) and waited for with one
+     blocking command; it also runs every night on master, and never in full on the owner's
+     machine (O170). What it finds is fixed together, re-checks as "A screen meant to fit" says,
+     and only this is checked again: a colour change, the contrast of the screens concerned; a
+     size or spacing change of a shared part, the screens that show it; anything else, the one
+     screen. No further full run.
   3. No walks or measurements between pieces. A walk of its own only for what the sweep cannot
      check, named with its reason.
   4. The report says how many full runs there were and why. An exemption names its reason: a kit
@@ -71,7 +75,8 @@ and a line under Git differ for a task, the task block names which holds.
 - **The sweep:** a game server's request limit is met with the screen's `setup` (a fresh sign-in),
   never by loosening the limit; an owner's floor of visible items is declared as `floors`.
 - Never re-run a check on an unchanged tree. Wait for CI with one blocking command.
-- Until Mini Games' own way to the server, the full browser suite stays on pull requests (O160).
+- Until Mini Games' own way to the server, the browser suite without the sweep stays on pull
+  requests (O160, amended by O170).
 
 ### Where a check may look and write
 

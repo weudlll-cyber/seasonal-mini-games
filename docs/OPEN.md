@@ -22,6 +22,12 @@ Failures that the nightly Firefox and WebKit run on master finds (O103, `.github
 
 Fixed earlier: the three findings listed until 2026-11-21 (journey 37, fixed in `cff407f`; journey 45 and the nightly run of 2026-11-21, fixed by T397 in PR #25, `086ef30`) are in BACKLOG part two; Firefox and WebKit were green on master in [run 44866478568](https://github.com/weudlll-cyber/seasonal-mini-games/actions/runs/44866478568) and [run 44871572354](https://github.com/weudlll-cyber/seasonal-mini-games/actions/runs/44871572354).
 
+## Layout sweep findings (O170)
+
+A red nightly run of the layout sweep on master (`.github/workflows/sweep.yml`) is listed here and fixed before the next merge.
+
+- None.
+
 ## Needed from the website
 
 Found in the dress rehearsal of 2026-11-06 (website `master` at `82e9e30`, which holds `feat/embedded-games` `468aaca`; Mini Games `feat/website-mode`; nginx mode on a fresh Ubuntu 24.04 machine).

@@ -12,7 +12,8 @@
  *                 over another, the guess lists' floors of rows and no axe violation, but for
  *                 what is declared with a decision. A signed-in test signs in afresh before each
  *                 screen (the sweep's `setup`), within the server's request limit. Chromium
- *                 only: the same layout engine runs every look.
+ *                 only: the same layout engine runs every look. A push's CI leaves it out; it
+ *                 runs in .github/workflows/sweep.yml (O170).
  * Depends on:     @playwright/test, @axe-core/playwright, @seasonal/kit/testing, ./play,
  *                 ./sweepLooks, ./sweepScreens, ./testStack
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47); kit docs, K67
