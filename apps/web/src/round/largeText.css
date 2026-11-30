@@ -289,7 +289,7 @@
 }
 
 /* A phone held sideways at 200 % text: a list game's running round keeps the height its parts
-   need, and the content above the chat bar scrolls. */
+   need, and the content above the chat bar scrolls; the list's head and its banner wrap. */
 @media (orientation: landscape) and (max-width: 899px) {
   @container (max-width: 28rem) {
     .match-docked .sk-docked-main:has(.round-live[data-layout='list']) {
@@ -303,6 +303,10 @@
 
     .round-log .round-log-head {
       flex-wrap: wrap;
+    }
+
+    .round-log .round-banner {
+      white-space: normal;
     }
 
     .match-result-page .player-name {
