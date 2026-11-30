@@ -107,7 +107,7 @@ Container-side ports of the third-party images (PostgreSQL 5432, Mailpit 1025 an
 
 The development PostgreSQL holds the developer's database `smg` and the automated runs' own `smg_test` and `smg_load` ([09](09-testing-strategy.md) §1.1). `pnpm dev:reset-db` gives the developer's database a clean start: it drops and creates `smg` and runs the migrations (`apps/server/tools/resetDevDatabase.ts`). It refuses anything but the settings of `apps/server/dev.env` (development mode, `SMG_DEV=1`, the database `smg` on 127.0.0.1:5510) and refuses while a server answers on 3910; everything in that database is lost. No row is deleted past a trigger or constraint: the whole database is replaced (DECISIONS O94, T345).
 
-- Every page of the player client ends with a small **build badge** at its bottom right, in every build (DECISIONS O95, T346): "Mini Games · &lt;short commit&gt; · &lt;build date&gt;", and in a development build "Mini Games · dev · &lt;branch&gt; · &lt;commit&gt; · &lt;date&gt;" (the values of the dev server's start). It stands in the page's flow, under the screen, so it covers nothing. A Docker build has no `.git`: the installer and CI pass the commit as the build argument `SMG_BUILD_COMMIT`.
+- Every page of the player client ends with a small **build badge** at its bottom right, in every build (DECISIONS O95, T346): "Mini Games · &lt;short commit&gt; · &lt;build date&gt;", and in a development build "Mini Games · dev · &lt;branch&gt; · &lt;commit&gt; · &lt;date&gt;" (the values of the dev server's start). It stands in the page's flow, under the screen, so it covers nothing. A Docker build has no `.git`: the release and CI pass the commit as the build argument `SMG_BUILD_COMMIT` (the badge shows its first seven characters).
 - Development features need `SMG_DEV=1`, which the server refuses unless `SMG_PUBLIC_URL` is a localhost address (fail closed, as Bingo).
 
 ## 5. DevOps (adopted)
@@ -135,6 +135,7 @@ CI in `.github/workflows/` (DECISIONS O103):
   - `scan`: the kit's security scan (K108), Trivy over a build of the image and the lockfile and a ZAP baseline against the started app; it reports into its job summary and does not block (T453).
 - `codeql.yml`: `analyze` on pushes and pull requests to master and weekly.
 - `sweep.yml`: the layout sweep in Chromium every night on master (03:30 UTC) and when started by hand on a branch; no other workflow runs it (O170).
+- `release.yml`: on a version tag whose commit is on `master` with a green CI run, the kit's `release-image.yml`: the multi-arch image to `ghcr.io/weudlll-cyber/seasonal-mini-games`, its SBOM, both signed without a key (K109, T454).
 - `browsers.yml`: Firefox and WebKit (their specs, then their timing specs) every night on master and when started by hand; nobody waits for it.
 
 ## 6. Deployment (adopted, with differences)
@@ -143,7 +144,7 @@ Bingo 09 applies with the names of [04](04-software-architecture.md) §2.2:
 
 - single VPS with Docker Compose (§1);
 - files on the server (§2);
-- the one-command installer with both install types and every answer as a flag (§3);
+- the one-command installer with both install types and every answer as a flag (§3); it builds nothing: it pulls the signed release image of a version tag after `sk_image_verify` has checked it for the tag's commit (`ops/lib/release.sh`; the kit's script lies byte for byte in `ops/kit/ops/lib/image.sh`, a test holds it to the pinned kit; an image of the commit already on the server is used as it is) (K109, T454);
 - the `smg` CLI (§4): the kit's admin command (`status`, `update`, `confirm`, `rollback`, `backup`, `restore`, `logs`, `uninstall`) with the game's `admin create-super` (standalone; a website install promotes a website account with `admin promote-super`, DECISIONS T243), and `maintenance` (DECISIONS T437, T443);
 - bootstrap (§5);
 - age-encrypted backups pulled to the operator's machine (§6), which also hold the round and recovery keys (owner decision 157);

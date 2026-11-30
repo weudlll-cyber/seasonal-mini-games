@@ -5,7 +5,7 @@ Two ways to install, chosen by the installer's first question:
 - **Standalone** — the games on their own domain (e.g. `games.example.org`) with their own HTTPS.
 - **Website** — the games inside the Seasonal Entertainment website on the same server, at `https://<website domain>/games/mini-games/`, behind the website's own proxy.
 
-There is no signed release image yet, so the installer builds the app on the server from the source code (a few minutes). Commands in grey boxes are typed exactly as shown; `<…>` is replaced by your value.
+The server builds nothing: it takes the app as the **signed release image** of a version tag from GitHub's container registry (`ghcr.io/weudlll-cyber/seasonal-mini-games`), checks the signature before it pulls, and refuses an image that was not signed by the release for that very commit. Only a released version can be installed; **no version has been released yet** (section 8). Commands in grey boxes are typed exactly as shown; `<…>` is replaced by your value.
 
 ## 1. What to prepare
 
@@ -33,11 +33,11 @@ There is no signed release image yet, so the installer builds the app on the ser
    ```
 2. Fetch the installer and run it (the one install command):
    ```
-   git clone https://github.com/weudlll-cyber/seasonal-mini-games.git smg && sudo bash smg/ops/install.sh
+   git clone -b v1.0.0 https://github.com/weudlll-cyber/seasonal-mini-games.git smg && sudo bash smg/ops/install.sh
    ```
-   It builds the branch you cloned (`git clone -b <branch> …` for another one; `--ref <branch or tag>` overrides it, and a re-run keeps the ref of the last install, DECISIONS T244).
-3. Answer the questions: **standalone**; environment **prod**; your **domain** (or the IP address); your **age public key** (`age1…`). After the build it asks your **e-mail address** (for the certificates and as the server's contact), unless the server already has one in `/etc/seasonal/operator.env`, which every Seasonal installer shares. For an unattended run every answer is a flag (top of `ops/install.sh`; `--email <address>`), with `--yes`.
-4. Wait until it says **Done**. It installs Docker if needed, builds the app, sets up the database, starts everything and checks that it answers. It also secures the server: a firewall that allows your SSH port, 80 and 443, automatic security updates, and fail2ban against password guessing on SSH.
+   It installs the release you cloned (`-b <version tag>`; `--ref <version tag>` overrides it, and a re-run keeps the ref of the last install, DECISIONS T244). A branch or commit without a release is refused. It installs the pinned `cosign` (the signature check) once.
+3. Answer the questions: **standalone**; environment **prod**; your **domain** (or the IP address); your **age public key** (`age1…`). After taking the image it asks your **e-mail address** (for the certificates and as the server's contact), unless the server already has one in `/etc/seasonal/operator.env`, which every Seasonal installer shares. For an unattended run every answer is a flag (top of `ops/install.sh`; `--email <address>`), with `--yes`.
+4. Wait until it says **Done**. It installs Docker if needed, takes and checks the release image, sets up the database, starts everything and checks that it answers. It also secures the server: a firewall that allows your SSH port, 80 and 443, automatic security updates, and fail2ban against password guessing on SSH.
 5. **SSH is yours to set.** The installer says whether root and password login are allowed and changes nothing. Recommended: keys only (`PasswordAuthentication no`), no root login (`PermitRootLogin no` in `/etc/ssh/sshd_config`); work as your own user with `sudo`. Before turning root login off, check that your own user can log in and use `sudo`.
 6. **Create the first admin:**
    ```
@@ -58,10 +58,10 @@ Behind another proxy (your own nginx or Caddy): examples in `ops/examples/`.
    Answer **yes** to its Mini Games question. The website then serves its sign-in check for the games, makes the sync token for the account feed and prepares its proxy for the game's route.
 3. Run the same command as in section 2:
    ```
-   git clone https://github.com/weudlll-cyber/seasonal-mini-games.git smg && sudo bash smg/ops/install.sh
+   git clone -b v1.0.0 https://github.com/weudlll-cyber/seasonal-mini-games.git smg && sudo bash smg/ops/install.sh
    ```
 4. Answer the questions: **website**; environment **prod**; your **age public key** (`age1…`). Nothing else is asked: the installer finds the website (its own Caddy or nginx), its domain, its network and what the website prepared. It asks for the domain or the network only if it cannot tell.
-5. Wait until it says **Done**. It installs Docker if needed, builds and starts the app, and writes the game's route into the website's proxy: `/etc/seasonal/routes/mini-games.conf` for nginx, `mini-games.caddy` in the website's Caddy routes folder for Caddy (0600, it holds the proxy secret). It checks the website's configuration (`nginx -t` or `caddy validate`), reloads it and checks through the website that the games, the sign-in and the chat room `mini-games` answer. You edit no file of the website, there is no step afterwards, and the server's security stays the website's.
+5. Wait until it says **Done**. It installs Docker if needed, takes the release image, starts the app, and writes the game's route into the website's proxy: `/etc/seasonal/routes/mini-games.conf` for nginx, `mini-games.caddy` in the website's Caddy routes folder for Caddy (0600, it holds the proxy secret). It checks the website's configuration (`nginx -t` or `caddy validate`), reloads it and checks through the website that the games, the sign-in and the chat room `mini-games` answer. You edit no file of the website, there is no step afterwards, and the server's security stays the website's.
 6. If the installer stops with "the website does not serve Mini Games yet", step 2 is missing: run the command it prints, then the installer again (it keeps your answers).
 7. Open `https://<website domain>/games/mini-games/` and sign in with your website account. Players sign in only through the website. Its admins are the game's admins, and members it lets start games may host. Guests can watch matches and leaderboards. The chat is the website's room `mini-games`. Only the website shows the games in a frame.
 8. **Make yourself the super admin,** after that first sign-in:
@@ -87,11 +87,11 @@ Two **standalone** installs cannot share a server: both need ports 80 and 443, a
 
 ## 4. Update
 
-1. Update to a newer version of the source (a branch, tag or commit):
+1. Update to a newer release (its version tag):
    ```
-   sudo smg update <git ref>
+   sudo smg update v1.1.0
    ```
-   It builds the new version, waits up to 10 minutes for running rounds to end (`--now` restarts at once; running rounds then resume from their event log, with their cooldowns and Frost-held answers), takes a backup and a plain database dump for a rollback, installs the new version's files and starts it (the games are away for a few seconds). A second update is refused until you confirmed or rolled back this one.
+   It takes and checks that release's image, waits up to 10 minutes for running rounds to end (`--now` restarts at once; running rounds then resume from their event log, with their cooldowns and Frost-held answers), takes a backup and a plain database dump for a rollback, installs the new version's files and starts it (the games are away for a few seconds). A second update is refused until you confirmed or rolled back this one.
 2. All good? Confirm it, which deletes the plain dump (it is not encrypted) and frees the old image:
    ```
    sudo smg confirm
@@ -102,7 +102,7 @@ Two **standalone** installs cannot share a server: both need ports 80 and 443, a
    ```
    It asks, takes a backup of the current state, and goes back to the version before, with its files and settings. **If the update changed the database layout, the database goes back to the moment before the update: accounts, matches and points since then are lost** (they stay in the backup it took first). Without a layout change the data stays as it is.
 4. Before a planned update you can stop new matches and rounds: `sudo smg maintenance on` (running rounds finish), and afterwards `sudo smg maintenance off`.
-5. Which version runs? Every game page ends with a small line at its bottom right, "Mini Games · <commit> · <build date>": the first seven characters of the commit `smg update` built, and the day it was built.
+5. Which version runs? Every game page ends with a small line at its bottom right, "Mini Games · <commit> · <build date>": the first seven characters of the release's commit, and the day its image was built.
 6. **Only for a server installed before 2026-11-26:** its first update runs the older command, which does not install the new files. After it, fetch the new source and run the installer once more; it keeps your answers, takes a backup and sets up the database's two roles:
    ```
    git -C smg pull && sudo bash smg/ops/install.sh --yes
@@ -196,4 +196,10 @@ Kept in every case: Docker, the firewall and the other security settings, `/etc/
 8. While `smg maintenance on` holds, opening a match or a round answers "The games are being updated"; running rounds finish.
 9. Optional: Cloudflare in front for DDoS protection; then the app must trust Cloudflare's addresses (`SMG_TRUSTED_PROXIES` in `/etc/smg/prod.env`).
 
-Not there yet: a signed release image (the server builds from source), e-mail sending, a maintenance page for players (maintenance already stops new matches and rounds).
+Not there yet: a first released version, e-mail sending, a maintenance page for players (maintenance already stops new matches and rounds).
+
+## 8. Releases
+
+A release is a version tag (`v1.0.0`) on a commit of `master` whose checks are green. GitHub then builds the image, signs it and publishes it (`.github/workflows/release.yml`); the signature is entered in Sigstore's public log, which names the repository.
+
+**Once, after the first release:** open the image's package on GitHub (the repository's "Packages") and set its visibility to **public**, as the repository is. A package starts private, and the server would then need `docker login ghcr.io` with a token that may read packages.

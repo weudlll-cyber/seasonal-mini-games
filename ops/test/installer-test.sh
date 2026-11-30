@@ -6,9 +6,10 @@
 # Responsibility: throw-away "servers" (ops/test/Dockerfile: systemd as PID 1, privileged,
 #                 /var/lib/docker and /var/lib/containerd on anonymous volumes, so the Docker
 #                 in them can build and run images), one per case:
-#                 standalone — ops/install.sh on a bare IP installs Docker, builds the real app
-#                 from a git bundle of the given ref, starts it behind Caddy's internal CA and
-#                 waits for /readyz; then HTTPS answers, `smg status`, a backup encrypted for a
+#                 standalone — ops/install.sh on a bare IP with Docker and the real app image of
+#                 the given ref loaded (built on this machine from that ref: the server builds
+#                 nothing, and a rehearsal has no release to pull), starts it behind Caddy's
+#                 internal CA and waits for /readyz; then HTTPS answers, `smg status`, a backup encrypted for a
 #                 fresh age key, the restore drill on it, maintenance on (a new match is
 #                 refused) and off, and a re-run of the installer that changes nothing.
 #                 nginx — the website behind host nginx, with Mini Games first switched off
@@ -91,7 +92,11 @@ standalone() {
   step "standalone: fresh server"
   server "$s"
   pub=$(on "$s" 'cat /root/key.pub')
-  step "standalone: install (Docker, image build from $REF, start, /readyz)"
+  step "standalone: Docker and the app image of $REF"
+  on "$s" 'apt-get install -y -q docker.io docker-compose-v2 >/dev/null && systemctl enable --now docker >/dev/null'
+  put "$s" app.tar /root/app.tar
+  on "$s" 'docker load -q -i /root/app.tar'
+  step "standalone: install (the loaded image, start, /readyz)"
   on "$s" "bash /root/smg/ops/install.sh --type standalone --env prod --address 127.0.0.1 \
     --email ops@example.org --age-key '$pub' --repo /root/smg.bundle --ref '$REF' --yes"
   step "standalone: HTTPS answers"
@@ -118,6 +123,17 @@ standalone() {
   grep -q 'Done (0 change(s))' "$WORK/rerun.txt" || fail "the re-run changed something"
 }
 
+# The real app as the image of $REF's commit, built on this machine from that commit's files.
+app_image() {
+  local commit tag
+  commit=$(git -C "$(native "$REPO")" rev-parse "$REF^{commit}")
+  tag="smg-app:${commit:0:12}"
+  git -C "$(native "$REPO")" archive --format=tar "$commit" |
+    docker build -q --build-arg SMG_BUILD_COMMIT="${commit:0:7}" -t "$tag" - >/dev/null
+  docker save "$tag" -o "$(native "$WORK")/app.tar"
+  docker image rm "$tag" >/dev/null
+}
+
 # shellcheck source-path=SCRIPTDIR
 source "$HERE/website-cases.sh"
 
@@ -125,6 +141,7 @@ step "test server image and the source bundle of $REF"
 (cd "$HERE" && docker build -q -t "$IMAGE" . >/dev/null)
 git -C "$(native "$REPO")" bundle create "$(native "$WORK")/smg.bundle" "$REF"
 [[ $WHICH == standalone ]] || stub_app_image
+[[ $WHICH != standalone && $WHICH != all ]] || app_image
 case $WHICH in
   standalone) standalone ;;
   nginx) website_case nginx off-first ;;

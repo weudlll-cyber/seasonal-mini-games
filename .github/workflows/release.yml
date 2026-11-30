@@ -1,0 +1,59 @@
+# @file   .github/workflows/release.yml
+# @module ci
+# @brief  A release, on a version tag: the signed image, made by the kit's release workflow.
+#
+# Responsibility: refuse a tag whose commit is not on master or has no green CI run there; then
+#                 the kit's release-image.yml builds the image from the tagged commit for amd64
+#                 and arm64, pushes it to ghcr.io/weudlll-cyber/seasonal-mini-games, writes its
+#                 CycloneDX SBOM and signs both without a key (K109). The installer verifies that
+#                 signature before it pulls (ops/lib/release.sh). It runs on a tag only.
+# Depends on:     Dockerfile, the kit's release-image.yml, ./ci.yml (the green run it looks for)
+# Spec:           docs/spec/10-repository-structure.md §5; kit docs/OPERATIONS.md "Signed release
+#                 images"
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  # Nothing is published from a commit that is not on master with a green CI run.
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # look up the CI run of the tagged commit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Tag on master with green CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "::error::$GITHUB_REF_NAME is not on master"
+            exit 1
+          fi
+          green=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml --branch master \
+            --commit "$GITHUB_SHA" --status success --json databaseId --jq length)
+          if [ "$green" -eq 0 ]; then
+            echo "::error::no green CI run on master for $GITHUB_SHA"
+            exit 1
+          fi
+
+  image:
+    needs: check
+    # The kit's tag v0.42.1, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@ada705cc6028ff0c4333f3560987934b2d2cc019 # v0.42.1
+    permissions:
+      contents: read
+      packages: write # push to the container registry
+      id-token: write # the keyless signature's proof of this run
+    with:
+      # The build badge names the commit (Dockerfile; the badge shows its first seven digits).
+      build-args: SMG_BUILD_COMMIT=${{ github.sha }}

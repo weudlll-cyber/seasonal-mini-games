@@ -227,7 +227,11 @@ website_status() {
 # from the env file, never put on a command line.
 # shellcheck disable=SC2034 # read by the kit's website-route.sh by name
 route_settings() {
-  local file="$SMG_ETC/$1.env" caddy
+  local file="$SMG_ETC/$1.env" caddy trusted
+  # The proxies the app trusts, named in the route file where they are addresses (a comment there).
+  trusted=$(env_value "$file" SMG_TRUSTED_PROXIES)
+  unset SK_ROUTE_TRUSTED
+  if [[ $trusted =~ ^[0-9A-Fa-f.:/]+(,\ ?[0-9A-Fa-f.:/]+)*$ ]]; then SK_ROUTE_TRUSTED=$trusted; fi
   SK_ROUTE_GAME=mini-games SK_ROUTE_BASE=$BASE SK_ROUTE_SECRET_HEADER=X-Smg-Proxy-Secret
   SK_ROUTE_SECRET=$(env_value "$file" SMG_WEBSITE_PROXY_SECRET)
   SK_ROUTE_MODE=$(env_value "$file" SMG_WEBSITE_MODE)

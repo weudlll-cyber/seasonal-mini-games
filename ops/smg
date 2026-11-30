@@ -7,7 +7,7 @@
 #                 docs/OPERATIONS.md "The admin command"; DECISIONS T437): status, update <git
 #                 ref>, confirm, rollback, backup, restore [--drill] <file>, logs [service],
 #                 uninstall [--purge-backups]; --env <name> and --yes anywhere. Here: the
-#                 game's settings and hooks — update builds the ref, waits up to 10 minutes for
+#                 game's settings and hooks — update takes the ref's signed release image, waits up to 10 minutes for
 #                 running rounds to end (--now: not at all), installs the ref's stack files and sets up the database roles before the new
 #                 image starts; status adds the type, the address, the rounds running,
 #                 maintenance and, for website installs, the sign-in mode, the authorize
@@ -38,6 +38,8 @@ source "$HERE/lib/config.sh"
 source "$HERE/lib/website.sh"
 # shellcheck source=lib/backup.sh
 source "$HERE/lib/backup.sh"
+# shellcheck source=lib/release.sh
+source "$HERE/lib/release.sh"
 
 # The kit library's settings (it reads them by name).
 # shellcheck disable=SC2034
@@ -63,7 +65,7 @@ game_backup_secrets() { write_keys "$1"; }
 
 game_usage() {
   cat <<'EOF'
-  update <git ref> [--now]       (it first waits for running rounds, 10 minutes at most;
+  update <release tag> [--now]   (it first waits for running rounds, 10 minutes at most;
                                  --now: not at all; migrations run before the new app starts)
   admin create-super             create the first admin account (standalone installs)
   admin promote-super --website-id <id> | --name <name>
@@ -104,7 +106,7 @@ wait_rounds() {
 }
 
 game_build() {
-  build_image "$(env_value "$SMG_ETC/install.conf" SMG_REPO)" "$2"
+  fetch_image "$(env_value "$SMG_ETC/install.conf" SMG_REPO)" "$2"
   # shellcheck disable=SC2034 # read by the kit's update
   SK_ADMIN_NEW_IMAGE=$SMG_IMAGE
 }

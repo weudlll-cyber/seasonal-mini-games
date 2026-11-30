@@ -3,8 +3,7 @@
 # @brief  The production stack on one VPS: migration step, app, PostgreSQL 17 and, standalone,
 #         Caddy.
 #
-# Responsibility: the app image (built on the server from a git ref until a release image
-#                 exists) runs as uid 10001 on a read-only root filesystem with /tmp in
+# Responsibility: the app image (the release's signed one, ./lib/release.sh) runs as uid 10001 on a read-only root filesystem with /tmp in
 #                 memory and one writable volume for uploads and the maintenance flag;
 #                 PostgreSQL sits on an internal network without a published port. Before
 #                 the app, the migration step (the app image, `cli.js migrate`) connects as

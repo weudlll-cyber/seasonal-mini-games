@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # @file   ops/lib/config.sh
 # @module ops
-# @brief  The install's files: env file with secrets, install record, stack files, the app image.
+# @brief  The install's files: env file with secrets, install record, stack files.
 #
 # Responsibility: read the answers of an earlier run back from /etc/smg/<env>.env, so a
 #                 re-run (also with --yes) keeps them; write that file (0600, values
@@ -21,9 +21,8 @@
 #                 library and the kit's whole ops folder (from the built image) to /opt/smg; set up
 #                 the two database roles (the kit's db-roles script, on install, for the
 #                 one-time conversion of an older install, on an update and after a restore);
-#                 build the app image on the server from a git ref (until a signed release
-#                 image exists; by default the installer checkout's own branch, checkout_ref),
-#                 skipping it when the image of that commit is there.
+#                 name the installer checkout's own ref (checkout_ref), the default of what is
+#                 installed (./release.sh fetches its image).
 # Depends on:     ./common.sh (put_file, run, env_value, set_env_value, compose), git, docker,
 #                 openssl
 # Used by:        ops/install.sh, ops/smg
@@ -140,7 +139,7 @@ install_files() {
     put_file "$SMG_ROOT/$name" 0644 <"$from/$name"
   done
   put_file "$SMG_ROOT/caddy/Caddyfile" 0644 <"$from/Caddyfile"
-  for name in common.sh host.sh website.sh config.sh backup.sh; do
+  for name in common.sh host.sh website.sh config.sh backup.sh release.sh; do
     put_file "$SMG_ROOT/lib/$name" 0644 <"$from/lib/$name"
   done
   put_file "$SMG_ROOT/smg" 0755 <"$from/smg"
@@ -149,7 +148,7 @@ install_files() {
 }
 
 # install_kit_ops <image>: the kit's whole ops folder, its layout kept, into /opt/smg/kit/ops,
-# from the image that was just built, so it is the pinned kit version's (T431, T436).
+# from the app image, so it is the pinned kit version's (T431, T436).
 install_kit_ops() {
   local container from file name
   if [[ $SMG_DRY_RUN == 1 ]]; then
@@ -195,35 +194,7 @@ apply_db_roles() (
 )
 
 # checkout_ref <dir>: the branch the checkout holding <dir> is on, its commit when detached,
-# nothing outside a checkout: the code the operator cloned is the code that gets built.
+# nothing outside a checkout: the code the operator cloned is the code that gets installed.
 checkout_ref() {
   git -C "$1" symbolic-ref --quiet --short HEAD 2>/dev/null || git -C "$1" rev-parse --quiet --verify HEAD 2>/dev/null || true
-}
-
-# build_image <repo> <ref>: sets SMG_IMAGE=smg-app:<commit> and builds it when missing.
-build_image() {
-  local repo=$1 ref=$2 src="$SMG_ROOT/src" commit
-  if [[ $SMG_DRY_RUN == 1 ]]; then
-    # A dry run touches nothing, not even the checkout (Bingo audit O11).
-    info "  would fetch $ref from $repo into $src and build smg-app:<commit>"
-    SMG_IMAGE="smg-app:<commit of $ref>"
-    return 0
-  fi
-  if [[ ! -d $src/.git ]]; then
-    git clone --quiet "$repo" "$src"
-  elif [[ $(git -C "$src" remote get-url origin) != "$repo" ]]; then
-    git -C "$src" remote set-url origin "$repo"
-  fi
-  git -C "$src" fetch --quiet --tags origin
-  commit=$(git -C "$src" rev-parse --verify --quiet "origin/$ref^{commit}" || git -C "$src" rev-parse --verify "$ref^{commit}")
-  SMG_IMAGE="smg-app:${commit:0:12}"
-  if docker image inspect "$SMG_IMAGE" >/dev/null 2>&1; then
-    info "  image $SMG_IMAGE is there already ($ref)"
-    return 0
-  fi
-  info "  building $SMG_IMAGE from $ref on this server (a few minutes)"
-  git -C "$src" -c advice.detachedHead=false checkout --quiet --force "$commit"
-  # The build badge names the commit (the build has no .git, DECISIONS T346).
-  docker build --quiet --build-arg SMG_BUILD_COMMIT="${commit:0:7}" -t "$SMG_IMAGE" "$src"
-  SMG_CHANGES=$((SMG_CHANGES + 1))
 }

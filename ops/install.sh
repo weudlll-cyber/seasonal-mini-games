@@ -11,8 +11,8 @@
 #                 --email, else /etc/seasonal/operator.env, else asked once); a website install
 #                 finds the rest itself
 #                 (lib/website.sh) and stops plainly when the website does not serve Mini Games
-#                 yet. Check the system; install Docker when missing; build the app image from a
-#                 git ref (no release image exists yet); write /etc/smg/<env>.env with fresh
+#                 yet. Check the system; install Docker when missing; take the ref's signed
+#                 release image (lib/release.sh; nothing is built here); write /etc/smg/<env>.env with fresh
 #                 secrets; start the database and set up its owner and app roles (an install
 #                 made before them is converted once, after a backup); start the stack (the
 #                 migration step runs before the app) and wait for /readyz; website installs: the game's route file in the website's proxy,
@@ -52,6 +52,8 @@ source "$OPS/lib/website.sh"
 source "$OPS/lib/config.sh"
 # shellcheck source=lib/backup.sh
 source "$OPS/lib/backup.sh"
+# shellcheck source=lib/release.sh
+source "$OPS/lib/release.sh"
 
 # The answers go to write_env (lib/config.sh), which reads several of them by name.
 # shellcheck disable=SC2034
@@ -110,8 +112,8 @@ ask_common() {
 
 # Where the source comes from: the flag, the last install, this checkout's origin, else the
 # public repository; the ref: the flag, the last install, this checkout's branch (or commit,
-# lib/config.sh checkout_ref; a clone of a branch installs that branch, DECISIONS T244), else
-# master.
+# lib/config.sh checkout_ref; a clone of a branch names that branch, DECISIONS T244), else
+# master. Only a released ref has an image (lib/release.sh).
 default_source() {
   local origin
   origin=$(git -C "$OPS" remote get-url origin 2>/dev/null || true)
@@ -120,7 +122,7 @@ default_source() {
   SMG_REF=${SMG_REF:-$(env_value "$SMG_ETC/install.conf" SMG_REF)}
   SMG_REF=${SMG_REF:-$(checkout_ref "$OPS")}
   SMG_REF=${SMG_REF:-master}
-  info "  image source: built on this server from $SMG_REPO at $SMG_REF (no signed release image yet)"
+  info "  image source: the signed release of $SMG_REF in $SMG_REPO"
 }
 
 next_steps() {
@@ -214,7 +216,7 @@ main() {
   if [[ $SMG_TYPE == standalone ]]; then check_ports "$SMG_ENV"; else detect_website; fi
   info "Preparing the app"
   default_source
-  build_image "$SMG_REPO" "$SMG_REF"
+  fetch_image "$SMG_REPO" "$SMG_REF"
   # The kit's scripts come out of the image, so they are the pinned kit version's.
   install_kit_ops "$SMG_IMAGE"
   operator_address
