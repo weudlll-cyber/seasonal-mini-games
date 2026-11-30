@@ -35,7 +35,8 @@ const overflows = (box: HTMLElement): boolean =>
 
 // How many of the box's items show whole, the last place kept for "+N more" when some do not:
 // with every item in the box (a pass laid out but never painted) count those inside it; fewer
-// while the box overflows with the marker; a new size or new items (`signature`) count again.
+// while the box overflows with the marker; a new size, a new root font or new items
+// (`signature`) count again.
 export function useFit<T extends HTMLElement>(
   total: number,
   signature: string,
@@ -56,16 +57,21 @@ export function useFit<T extends HTMLElement>(
       setFit({ key, shown: kept - 1 });
     }
   });
-  // A new size measures again.
+  // A new size measures again, and so does a new root font, which changes the items but not
+  // always the box (the kit's `sk-root-font`).
   useLayoutEffect(() => {
     const box = ref.current;
     if (box === null || typeof ResizeObserver === 'undefined') return undefined;
-    const watch = new ResizeObserver(() => {
-      setSize(`${String(box.clientWidth)}x${String(box.clientHeight)}`);
-    });
+    const again = (): void => {
+      const font = getComputedStyle(document.documentElement).fontSize;
+      setSize(`${String(box.clientWidth)}x${String(box.clientHeight)}@${font}`);
+    };
+    const watch = new ResizeObserver(again);
     watch.observe(box);
+    document.addEventListener('sk-root-font', again);
     return () => {
       watch.disconnect();
+      document.removeEventListener('sk-root-font', again);
     };
   }, []);
   return { ref, shown: kept ?? total };

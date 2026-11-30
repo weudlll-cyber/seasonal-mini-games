@@ -247,7 +247,8 @@ test('journey 26: Bomb Defusal in focus mode', async ({ browser }) => {
       await page.getByTestId('cut-button').click();
     },
     // Its larger picker: 11 rows on a phone above the chat bar (O109); on a desktop, its help line
-    // (T193) and the 150 px chat dock leave two columns of 8, 16 of the spec's 14 or more (02c).
+    // (T193) and the chat dock (100 px in this low window, K126) leave two columns of 8 or more,
+    // 16 of the spec's 14 or more (02c).
     {
       targets: { rows: [16, 11] },
       round: { settings: { 'bomb.wires': 8, 'bomb.cuts': 6 } },

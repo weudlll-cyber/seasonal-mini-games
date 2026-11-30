@@ -119,7 +119,8 @@
 }
 
 /* A desktop window under 760 px high: 12 px above and below, so three standings rows show
-   (T367, past the owner's list of what may shrink; needs the owner's word). */
+   (T367, past the owner's list of what may shrink; needs the owner's word). The kit's strip
+   is 100 px there (K126). */
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
   #root .shell-main.shell-main:has(.match-docked) {
     padding-block: 12px;
