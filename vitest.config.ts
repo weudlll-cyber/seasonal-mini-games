@@ -30,7 +30,8 @@ export default defineConfig({
       'packages/*',
       'games/*',
       'apps/*',
-      { test: { name: 'ci', include: ['e2e/*.check.ts'] } },
+      // A group of its own: Vitest lets projects of one group differ in no worker count.
+      { test: { name: 'ci', include: ['e2e/*.check.ts'], sequence: { groupOrder: 1 } } },
     ],
     // jsdom tests beside the integration tests' databases starve otherwise (Bingo NIGHT-4
     // measurement); "pnpm test" runs the server's integration tests, each with its own
