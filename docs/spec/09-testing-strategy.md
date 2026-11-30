@@ -12,7 +12,7 @@
 | Test data and determinism (fixed seeds, failing seeds turned into regression tests, shared builders, tests remove their accounts and abort their matches, timing specs in their own Playwright projects, fixed local ports) | Bingo 12 §7 | Ports from [10](10-repository-structure.md) §4. Builders: `aRound().shared().withPlayers(500)`. |
 | Manual acceptance by the owner with a Quick Test seed | Bingo 12 §8 | The Quick Test plays rounds against bots (§5), through the waiting area or started at once (owner decision 24). |
 
-**Browsers in CI (owner decision O103, amending O69).** The merge gate (a pull request's run) and every push to `master` run the Playwright suite in Chromium only (`.github/workflows/ci.yml`, job `e2e`). Firefox and WebKit (at a phone's viewport) run on master every night at 02:30 UTC and when started by hand (`.github/workflows/browsers.yml`); nobody waits for them, and a failure there is listed in OPEN's "Firefox/WebKit findings" and fixed later in a batch.
+**Browsers in CI (owner decision O103, amending O69).** The merge gate (a pull request's run) and every push to `master` run the Playwright suite in Chromium only (`.github/workflows/ci.yml`, jobs `e2e` and `e2e-timing`, side by side). The layout sweep is not in it: `.github/workflows/sweep.yml` runs it every night on `master` at 03:30 UTC and by hand on a branch, and a red nightly run is listed in OPEN and fixed before the next merge (O170). Firefox and WebKit (at a phone's viewport) run on master every night at 02:30 UTC and when started by hand (`.github/workflows/browsers.yml`); nobody waits for them, and a failure there is listed in OPEN's "Firefox/WebKit findings" and fixed later in a batch.
 
 ### 1.1 Databases and ports of the automated tests
 

@@ -24,7 +24,15 @@ const WORKERS = Math.min(4, Math.max(1, Math.floor(availableParallelism() / 2)))
 export default defineConfig({
   test: {
     // Each folder becomes a project named after its package.json "name" (e.g. @smg/domain).
-    projects: ['packages/*', 'games/*', 'apps/*'],
+    // The last one holds the checks of the repository's own CI files (e2e/*.check.ts, named
+    // apart from the browser specs, which Playwright runs).
+    projects: [
+      'packages/*',
+      'games/*',
+      'apps/*',
+      // A group of its own: Vitest lets projects of one group differ in no worker count.
+      { test: { name: 'ci', include: ['e2e/*.check.ts'], sequence: { groupOrder: 1 } } },
+    ],
     // jsdom tests beside the integration tests' databases starve otherwise (Bingo NIGHT-4
     // measurement); "pnpm test" runs the server's integration tests, each with its own
     // PostgreSQL container, after the rest, not beside them (DECISIONS T206).
