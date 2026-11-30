@@ -1,0 +1,52 @@
+# @file   .github/workflows/sweep.yml
+# @module ci
+# @brief  The layout sweep, every night on master and on demand on any branch.
+#
+# Responsibility: run e2e/sweep.spec.ts (every screen at the sweep's looks) in Chromium with
+#                 three workers and the toggle SMG_SWEEP on; no other workflow runs it
+#                 (DECISIONS O170). Every night at 03:30 UTC on master, an hour after
+#                 ./browsers.yml, and when started by hand on the chosen ref
+#                 (`gh workflow run sweep.yml --ref <branch>`). A red nightly run is listed in
+#                 OPEN's "Layout sweep findings" and fixed before the next merge.
+#                 While master has no sweep spec (it comes with the kit's branch), the run
+#                 says so and checks nothing.
+# Depends on:     .github/actions/setup, e2e/
+# Spec:           docs/spec/09-testing-strategy.md §1
+name: Sweep
+
+on:
+  schedule:
+    - cron: '30 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sweep-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    env:
+      SMG_SWEEP: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - if: hashFiles('e2e/sweep.spec.ts') == ''
+        run: echo "::notice::No e2e/sweep.spec.ts on this ref, nothing to sweep"
+      - if: hashFiles('e2e/sweep.spec.ts') != ''
+        uses: ./.github/actions/setup
+      - name: Playwright browser (Chromium)
+        if: hashFiles('e2e/sweep.spec.ts') != ''
+        run: pnpm exec playwright install --with-deps chromium
+      - name: The layout sweep
+        if: hashFiles('e2e/sweep.spec.ts') != ''
+        run: pnpm e2e --project=chromium --workers=3 sweep.spec.ts
+      # On a failure: the traces and page snapshots of the failed tests, for a week.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results-sweep
+          path: test-results
+          retention-days: 7
