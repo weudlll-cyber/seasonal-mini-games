@@ -124,7 +124,7 @@
   gap: var(--sk-space-1) var(--sk-space-2);
   min-width: 0;
   max-height: 44px;
-  font-size: 0.875rem;
+  font-size: var(--sk-font-size-small);
   white-space: nowrap;
 }
 

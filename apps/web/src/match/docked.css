@@ -90,11 +90,11 @@
 /* The waiting area beside a list game's result (O110, the owner's reference): its headings
    smaller and its players as compact rows, so more of them show above the chat. */
 .match-docked .match-after:not(.match-after--docked) .match-waiting h2 {
-  font-size: 1.125rem;
+  font-size: var(--sk-font-size-lead);
 }
 
 .match-docked .match-after:not(.match-after--docked) .match-waiting h3 {
-  font-size: 1rem;
+  font-size: var(--sk-font-size-body);
 }
 
 .match-docked .match-after:not(.match-after--docked) .match-players {
@@ -233,7 +233,7 @@
 
 .next-round-when {
   margin: 0;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 18px));
+  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-lead)));
   font-weight: var(--sk-font-weight-strong);
 }
 

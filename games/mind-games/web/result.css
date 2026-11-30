@@ -55,7 +55,7 @@
 .mg-result-head p {
   margin: 0;
   color: var(--sk-color-text-muted);
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 16px));
+  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-body)));
 }
 
 /* The cards: one row of equal columns. */
@@ -136,7 +136,7 @@
 
 .mg-option-why {
   color: var(--sk-color-text-muted);
-  font-size: 14px;
+  font-size: var(--sk-font-size-small);
 }
 
 .mg-wins {
@@ -144,7 +144,7 @@
   border-radius: 999px;
   background: var(--mg-win);
   color: var(--mg-win-ink);
-  font-size: 16px;
+  font-size: var(--sk-font-size-body);
   font-weight: var(--sk-font-weight-strong);
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -199,7 +199,7 @@
   }
 
   .mg-result-head p {
-    font-size: 14px;
+    font-size: var(--sk-font-size-small);
   }
 
   .mg-options {
@@ -221,7 +221,7 @@
   }
 
   .mg-option .mg-name {
-    font-size: 12px;
+    font-size: var(--sk-font-size-small);
   }
 
   .mg-option-count {
@@ -229,13 +229,13 @@
   }
 
   .mg-option-why {
-    font-size: 11px;
+    font-size: var(--sk-font-size-small);
     text-align: center;
   }
 
   .mg-wins {
     padding: 1px 10px;
-    font-size: 13px;
+    font-size: var(--sk-font-size-small);
   }
 
   .mg-wins-word {

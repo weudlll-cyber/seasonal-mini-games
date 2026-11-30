@@ -10,7 +10,7 @@
  *                 one, 6–10 down the right, 28 px apart as the round's list (../round/
  *                 roundColumns.css); a phone: one column. Every guess in full opens in the same
  *                 box, wrapping, never cut. Its sizes follow the screen's scale (`--fit`,
- *                 ./useFit, O111), rows 22 px and text 13 px at the least; "All guesses (N)" is
+ *                 ./useFit, O111), rows 22 px and text 14 px at the least; "All guesses (N)" is
  *                 the size of the round list's "Log (N)". Colours only from @smg/ui tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -37,7 +37,7 @@
 
 .round-closest-head h2 {
   margin: 0;
-  font-size: max(14px, calc(var(--fit, 1) * 1.0625rem));
+  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-body)));
 }
 
 .round-closest-rows {

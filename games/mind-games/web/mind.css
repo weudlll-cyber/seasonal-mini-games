@@ -177,7 +177,7 @@
 }
 
 .mg-count-n {
-  font-size: 2rem;
+  font-size: var(--sk-font-size-title);
   font-weight: var(--sk-font-weight-heading);
   line-height: 1.1;
 }
@@ -258,10 +258,6 @@
 
   .mg-yours {
     display: none;
-  }
-
-  .mg-count-n {
-    font-size: 1.5rem;
   }
 
   /* Read out, not shown: the card has no room for it. */

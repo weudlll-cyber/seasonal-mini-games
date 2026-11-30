@@ -22,12 +22,12 @@
 
 .mg-prefs-head {
   margin: 0;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
+  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-body)));
 }
 
 .mg-prefs-what {
   color: var(--sk-color-text-muted);
-  font-size: 13px;
+  font-size: var(--sk-font-size-small);
 }
 
 .mg-prefs-rounds {
@@ -44,7 +44,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 15px));
+  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-body)));
 }
 
 .mg-prefs-round select {
@@ -80,7 +80,7 @@
     align-items: stretch;
     gap: 4px;
     color: var(--sk-color-text-muted);
-    font-size: 13px;
+    font-size: var(--sk-font-size-small);
   }
 
   .mg-prefs-round select {

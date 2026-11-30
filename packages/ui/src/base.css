@@ -42,6 +42,24 @@ body {
   line-height: 1.5;
 }
 
+/* The kit's four text sizes for headings and fine print, never the browser's own. */
+h1 {
+  font-size: var(--sk-font-size-title);
+}
+
+h2 {
+  font-size: var(--sk-font-size-lead);
+}
+
+h3,
+h4 {
+  font-size: var(--sk-font-size-body);
+}
+
+small {
+  font-size: var(--sk-font-size-small);
+}
+
 h1,
 h2,
 h3 {

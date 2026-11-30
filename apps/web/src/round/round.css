@@ -272,7 +272,7 @@
 
 .round-line-more {
   flex: none;
-  font-size: 1.4rem;
+  font-size: var(--sk-font-size-lead);
   line-height: 1;
 }
 

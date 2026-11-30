@@ -31,7 +31,7 @@
 }
 
 /* The screen's scale (`--fit`, ./useFit, O111): the type of the whole result follows it from
-   here (13 px at the least), and the sizes below that are not the text's own; at 1 every size
+   here (14 px at the least), and the sizes below that are not the text's own; at 1 every size
    is as without it. */
 .sk-result:has([data-closest]) {
   gap: calc(var(--fit, 1) * var(--sk-space-2));

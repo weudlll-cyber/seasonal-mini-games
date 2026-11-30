@@ -295,6 +295,6 @@ button.round-row-line {
 /* A large screen (1920 × 1080): a larger list fills the wide stage, ~30 rows (O50, T153). */
 @media (min-width: 1600px) and (min-height: 950px) {
   .round-stage--list .round-log {
-    font-size: 1.375rem;
+    font-size: var(--sk-font-size-lead);
   }
 }
