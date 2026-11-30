@@ -190,9 +190,10 @@
   }
 }
 
-/* The result (../match/match.css and ./result.css): under 16 rem, and on a desktop at large
-   text in a narrow window. */
-@container (max-width: 16rem) or ((max-width: 50rem) and (min-width: 801px)) {
+/* The result (../match/match.css and ./result.css): under 16 rem, on a wide phone at 200 %
+   text (as below) and on a desktop at large text in a narrow window. */
+@container (max-width: 16rem) or ((max-width: 21rem) and (min-width: 340px)) or
+  ((max-width: 50rem) and (min-width: 801px)) {
   /* A game's own result (./resultOwn.css): its history's names break like the others. */
   .match-result-page .smg-one-line {
     max-width: 100%;
@@ -267,13 +268,19 @@
   }
 }
 
-/* A wide phone at 200 % text (500 px and more, under 21 rem): names break in the result's
-   tables, and the list's head wraps; never at 100 %. */
-@container (max-width: 21rem) and (min-width: 500px) {
-  .match-result-page.match-result-page :is(.player-name, .round-who) {
-    max-width: 100%;
+/* A wide phone at 200 % text (under 21 rem and yet over 340 px, so never at 100 %): the
+   list's head and its banner wrap, and a board game's round scrolls as a whole, as its square
+   board would leave the list no height. */
+@container (max-width: 21rem) and (min-width: 340px) {
+  .match-live > .round-live.round-live[data-view='phone'][data-layout='board'] {
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .round-log .round-banner {
     white-space: normal;
-    overflow-wrap: anywhere;
   }
 
   .round-log .round-log-head {

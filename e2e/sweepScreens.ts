@@ -111,6 +111,9 @@ const ROUND = [COMMENT, PAST_ROWS, ...PAST_COLUMNS];
 // Send reaches over the build badge.
 const SHEET_OVER_BADGE =
   'overlapping control: [chat-dock] button.sk-btn "Send" over [build-badge] footer.build-badge';
+// Kit css/dock.css:195-203 (v0.42.1): a phone's open chat sheet lies over the content above
+// the bar, and so over part of the list's "Log (N)", which axe then judges too small.
+const SHEET_OVER_LOG = 'axe: target-size: .round-log-all';
 // O99 (the owner's reference): in a series' pause the bar under "Round 3 in 0:11" runs down to
 // the next round, a step a second, so it is meant to keep moving.
 const COUNTDOWN: IntendedMotion = { selector: '.next-round-fill', decision: 'O99' };
@@ -248,7 +251,7 @@ export function gameScreens(p: Person, game: string, codes: string[]): readonly 
     unfolded('players', 'focus-players', matches, [...stageOverlaps(game), ...SHEET]),
     {
       ...unfolded('chat', 'chat-bar', matches, stageOverlaps(game)),
-      allow: game === 'mind-games' ? [...ROUND, SHEET_OVER_BADGE] : ROUND,
+      allow: [...ROUND, SHEET_OVER_LOG, ...(game === 'mind-games' ? [SHEET_OVER_BADGE] : [])],
     },
     { name: 'result', intendedMotion: game === 'mind-games' ? [COUNTDOWN] : [], open: result },
     {
