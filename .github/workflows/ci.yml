@@ -10,9 +10,12 @@
 #                 workflow, ./sweep.yml, DECISIONS O170), and the image build, scan and size
 #                 check, on every pull request to master and on every push to master (the merge
 #                 gate is verify plus Chromium; Firefox and WebKit run nightly in ./browsers.yml,
-#                 DECISIONS O103, amending O69). A push to any other branch runs nothing: its
-#                 pull request's run is its only run (DECISIONS O156). Any red job blocks merge.
-# Depends on:     .github/actions/setup, Dockerfile, osv-scanner.toml, e2e/
+#                 DECISIONS O103, amending O69). Beside them the kit's security scan (job
+#                 `scan`, K108): Trivy over the image and the lockfile and a ZAP baseline
+#                 against the started app; it reports and does not block (T453). A push to any
+#                 other branch runs nothing: its pull request's run is its only run (DECISIONS
+#                 O156). Any other red job blocks merge.
+# Depends on:     .github/actions/setup, Dockerfile, osv-scanner.toml, e2e/, the kit's scan.yml
 # Spec:           Bingo 08 §3–§4, Bingo 03 §18
 name: CI
 
@@ -162,6 +165,25 @@ jobs:
           name: playwright-results-${{ matrix.group }}
           path: test-results
           retention-days: 7
+
+  scan:
+    # The kit's scan (K108), reporting into its job summary and artifact: Trivy over the image
+    # and the lockfile, a ZAP baseline against the started app. The tag v0.42.1, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@ada705cc6028ff0c4333f3560987934b2d2cc019 # v0.42.1
+    permissions:
+      contents: read
+    with:
+      image: smg:scan
+      url: http://localhost:3100/
+      # The app with its database on the runner's network; every password and key is made for
+      # this run. One database user, so the server migrates as it starts.
+      start: |
+        db=$(openssl rand -hex 16)
+        docker run -d --name smg-scan-db --network host -e POSTGRES_USER=smg -e POSTGRES_DB=smg \
+          -e POSTGRES_PASSWORD="$db" postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+        for i in $(seq 1 60); do docker exec smg-scan-db pg_isready -h 127.0.0.1 -U smg -d smg && break; sleep 1; done
+        docker run -d --name sk-scan-app --network host -e DATABASE_URL="postgres://smg:$db@127.0.0.1:5432/smg" \
+          -e SMG_ROUND_KEY="$(openssl rand -hex 32)" -e SMG_RECOVERY_KEY="$(openssl rand -hex 32)" smg:scan
 
   image:
     runs-on: ubuntu-latest

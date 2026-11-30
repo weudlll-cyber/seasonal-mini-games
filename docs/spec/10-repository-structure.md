@@ -131,7 +131,8 @@ CI in `.github/workflows/` (DECISIONS O103):
   - `docs`: lychee link check of the repository's Markdown, offline;
   - `e2e`: the browser tests in Chromium that run side by side (`chromium`);
   - `e2e-timing`: the timing specs in Chromium (`chromium-timing`), three runners side by side (timing, shared settings, Mind Games);
-  - `image`: Docker build, Trivy (HIGH/CRITICAL with a fix), the 250 MB size budget of the unpacked file system (`docker export` of a container; `docker image inspect` gives the compressed size on the runner's containerd store, owner decision O133).
+  - `image`: Docker build, Trivy (HIGH/CRITICAL with a fix), the 250 MB size budget of the unpacked file system (`docker export` of a container; `docker image inspect` gives the compressed size on the runner's containerd store, owner decision O133);
+  - `scan`: the kit's security scan (K108), Trivy over a build of the image and the lockfile and a ZAP baseline against the started app; it reports into its job summary and does not block (T453).
 - `codeql.yml`: `analyze` on pushes and pull requests to master and weekly.
 - `sweep.yml`: the layout sweep in Chromium every night on master (03:30 UTC) and when started by hand on a branch; no other workflow runs it (O170).
 - `browsers.yml`: Firefox and WebKit (their specs, then their timing specs) every night on master and when started by hand; nobody waits for it.
