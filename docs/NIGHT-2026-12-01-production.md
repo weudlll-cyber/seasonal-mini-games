@@ -27,6 +27,10 @@ Branch `feat/production` from `7215be6` (the head of `feat/kit-0.22`), draft PR 
 | `ops/test/installer-test.sh`      | **not run**, as the task says; its standalone case is changed (T454)                                                             |
 | The kit's `website-route.test.sh` | not run: it starts nginx and Caddy containers of its own; only the setting the game passes is tested                             |
 
+## CI and the first scan
+
+[Run 46538855845](https://github.com/weudlll-cyber/seasonal-mini-games/actions/runs/46538855845) on `db60aa7`, the one run of this branch: green in all 9 jobs, 13 minutes. Job `scan`: the image built, Trivy over the image and the lockfile **clean**, ZAP baseline over 6 addresses: no high or medium alert, one low (`Cross-Origin-Embedder-Policy` missing, accepted as a false positive in [security-pass.md](security-pass.md)) and three informational. The commit after it changes documents only.
+
 ## Forks taken (today's behaviour kept)
 
 - **Trivy stays blocking.** The task asked for the kit's scan in place of the security job's Trivy step. That step is in the `image` job, and it **blocks**; the scan at Bingo's level only reports. Taking the step out would drop a gate (CLAUDE.md "Never disable a ... protection"), so both run.
