@@ -38,6 +38,7 @@ import { parseRoute } from './shell/router.js';
 import { SessionProvider } from './shell/session.js';
 // After the parts' own style sheets: what they do at large text in a narrow place.
 import './round/largeText.css';
+import './shell/pageFits.css';
 
 const rootElement = document.getElementById('root');
 if (rootElement === null) throw new Error('missing #root element');

@@ -1,0 +1,98 @@
+/*
+ * @file   apps/web/src/shell/pageFits.css
+ * @module web/shell
+ * @brief  The pages meant to fit a desktop (kit K127): the lobby and a match's waiting page.
+ *
+ * Responsibility: on a landscape window of 900 px and more whose column is at least 56 rem wide
+ *                 (so not at large text on a small window, where the page scrolls as before), a
+ *                 page marked `.page-fits` is as high as the window leaves it under the header
+ *                 and over the build badge, and never scrolls the page: its parts stand in
+ *                 columns and each long one scrolls inside its own box. The lobby: the welcome
+ *                 and the open matches, for a host the form that opens a match, and the chat.
+ *                 The waiting page: its head over the waiting area beside the match chat.
+ *                 Phones and narrower windows keep the one column they had.
+ * Used by:        ../main.tsx (after the files it narrows); ../lobby/Lobby, ../match/MatchPage
+ * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48); DECISIONS O169, T451
+ */
+/* The waiting page's own column beside the chat; elsewhere its parts stand as before. */
+.match-side-main {
+  display: contents;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .shell-main:has(.page-fits) {
+    container: fits / inline-size;
+    padding-block: var(--sk-space-2) var(--sk-space-1);
+  }
+}
+
+@container fits (min-width: 56rem) {
+  /* What the kit's header, the page's padding and the badge leave of the window. */
+  .page-fits {
+    height: calc(100dvh - 9rem);
+    min-height: 0;
+  }
+
+  .page-fits.lobby-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  /* A host has the form that opens a match in a column of its own. */
+  .page-fits.lobby-page:has(> .lobby-open) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lobby-page > .lobby-intro,
+  .lobby-page > .lobby-matches {
+    grid-column: 1;
+  }
+
+  .lobby-page > .lobby-open {
+    grid-column: 2;
+    grid-row: 1 / -1;
+  }
+
+  .lobby-page > .chat-panel--page {
+    grid-column: -2;
+    grid-row: 1 / -1;
+    height: auto;
+  }
+
+  .lobby-page > .lobby-matches,
+  .lobby-page > .lobby-open {
+    min-height: 0;
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .page-fits.match-lobby {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .match-lobby > .match-side {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    align-content: stretch;
+  }
+
+  .match-lobby > .match-side:has(> .round-chat) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  }
+
+  .match-lobby .match-side-main {
+    min-height: 0;
+    display: grid;
+    gap: var(--sk-space-3);
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .match-lobby > .match-side > .round-chat {
+    height: auto;
+    min-height: 0;
+  }
+}

@@ -219,8 +219,10 @@ interface LobbyProps {
 function Side(p: LobbyProps & { readonly after: boolean }): ReactElement {
   return (
     <div className="match-side">
-      <JoinLeave match={p.match} reload={p.refresh} />
-      <WaitingArea match={p.match} viewerKey={p.viewerKey} after={p.after} reload={p.refresh} />
+      <div className="match-side-main">
+        <JoinLeave match={p.match} reload={p.refresh} />
+        <WaitingArea match={p.match} viewerKey={p.viewerKey} after={p.after} reload={p.refresh} />
+      </div>
       <RoundChat chat={p.chat} />
     </div>
   );
@@ -262,7 +264,7 @@ function LobbyView(p: LobbyProps): ReactElement {
   const { match } = p;
   const games = useGames();
   return (
-    <div className="smg-stack" data-testid="match">
+    <div className="smg-stack page-fits match-lobby" data-testid="match">
       <header className="match-head">
         <h1>{match.title}</h1>
         <span className="sk-chip" data-testid="match-game">

@@ -6,8 +6,9 @@
  * Responsibility: the lobby with one open match, and each game's waiting area, start card,
  *                 running round, result and closing page, opened as the layout sweep opens them
  *                 (./sweepScreens), at 1024 × 600, the tightest desktop corner, and 1920 × 950:
- *                 the page does not scroll. In the low window's 100 px chat strip three messages
- *                 are sent and at least two show whole, at 16 and 32 px root text. The matches
+ *                 the page does not scroll. In the low window's 100 px chat strip (Guess The
+ *                 Number's round) three messages are sent and at least two show whole, at 16 and
+ *                 32 px root text. The matches
  *                 are aborted. Chromium only: a layout check.
  * Depends on:     @playwright/test, ./play, ./sweepScreens
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48)
@@ -21,6 +22,7 @@ const TIGHT = { width: 1024, height: 600 };
 const SIZES = [TIGHT, { width: 1920, height: 950 }];
 const FITTING = new Set(['waiting', 'start card', 'round', 'result', 'match over']);
 const GAMES = ['guess-the-number', 'safecracker', 'bomb-defusal', 'seasonal-target', 'mind-games'];
+const CHAT_GAME = 'guess-the-number';
 
 // How far the page scrolls: nothing on a screen that fits.
 const pageScroll = (page: Page): Promise<number> =>
@@ -40,14 +42,20 @@ const wholeLines = (page: Page): Promise<number> =>
     }).length;
   });
 
-// Three short messages in the low strip; at both root fonts two or more show whole.
-async function lowStrip(page: Page): Promise<void> {
+// Sends a message; a new account waits 10 s between two (chat's slow mode), and a refused text
+// stays in the field.
+async function say(page: Page, text: string): Promise<void> {
   const input = page.getByTestId('chat-input');
-  for (const text of ['one', 'two', 'three']) {
+  await expect(async () => {
     await input.fill(text);
     await input.press('Enter');
-    await expect(page.getByTestId('chat-messages')).toContainText(text);
-  }
+    await expect(page.getByTestId('chat-messages')).toContainText(text, { timeout: 1_000 });
+  }).toPass({ timeout: 30_000 });
+}
+
+// Three short messages in the low strip; at both root fonts two or more show whole.
+async function lowStrip(page: Page): Promise<void> {
+  for (const text of ['one', 'two', 'three']) await say(page, text);
   for (const font of [16, 32]) {
     await page.evaluate((px) => {
       document.documentElement.style.fontSize = `${String(px)}px`;
@@ -95,7 +103,9 @@ for (const game of GAMES) {
           await screen.open(p.page);
           const at = `${screen.name} at ${String(size.width)} × ${String(size.height)}`;
           await fits(p.page, at);
-          if (screen.name === 'round' && size === TIGHT) await lowStrip(p.page);
+          // The chat is the platform's, the same in every game: looked at in one.
+          if (game === CHAT_GAME && screen.name === 'round' && size === TIGHT)
+            await lowStrip(p.page);
         }
       }
     } finally {

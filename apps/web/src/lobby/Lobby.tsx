@@ -105,7 +105,7 @@ function OpenMatch(): ReactElement {
     openWith({ gameId, title, maxPlayers, teamMatch, showOnWebsite });
   };
   return (
-    <form className="sk-panel smg-stack" onSubmit={open} data-testid="open-match">
+    <form className="sk-panel smg-stack lobby-open" onSubmit={open} data-testid="open-match">
       <h2>Open a match</h2>
       <ChoiceField
         label="Game"
@@ -224,8 +224,8 @@ export function Lobby({ dev }: { readonly dev: boolean }): ReactElement {
   // Opening a match, and the Quick Test that opens one, are for hosts (`match.create`).
   const host = can('match.create');
   return (
-    <div className="smg-stack" data-testid="lobby">
-      <section className="sk-panel smg-stack">
+    <div className="smg-stack page-fits lobby-page" data-testid="lobby">
+      <section className="sk-panel smg-stack lobby-intro">
         <h1>Seasonal Mini Games</h1>
         <Greeting name={name} host={host} website={session?.authMode === 'website'} />
         <ByCode />
@@ -235,7 +235,7 @@ export function Lobby({ dev }: { readonly dev: boolean }): ReactElement {
           </Suspense>
         ) : null}
       </section>
-      <section className="sk-panel smg-stack" aria-labelledby="matches-title">
+      <section className="sk-panel smg-stack lobby-matches" aria-labelledby="matches-title">
         <h2 id="matches-title">Matches</h2>
         {matches === null ? (
           <p className="smg-muted">Loading…</p>
