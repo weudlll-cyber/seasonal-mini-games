@@ -89,6 +89,19 @@ Here: the runs' databases are `smg_test`, `smg_e2e_website` and `smg_load`, drop
 end (docs/spec/09-testing-strategy.md §1.1); a measurement by hand runs against such a stack, never
 against `pnpm dev`; the preview is `pnpm preview:website`.
 
+### A screen meant to fit
+
+The kit's handbook, "A screen meant to fit" (kit K127, K128; taken with the move to v0.42.1,
+O169, T451).
+
+| Rule                                                                                                                                                                                                                                                                                                 | Why                                                                                             |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| A screen meant to fit (a round, the screens between rounds, a result, a lobby with a few entries) shows no page scroll at any desktop size, and its panels show their content whole.                                                                                                                 | A player who must scroll during a round misses what changes, and a cut panel hides a result.    |
+| A list longer than the window scrolls inside its box, and the box keeps a floor of items in sight (the sweep's `floors`).                                                                                                                                                                            | An unbounded list pushes the rest of the screen away; a box without a floor shrinks to nothing. |
+| Where layout alone cannot fit, use the kit's fit (`useFitScale`, `fit.css`, scale floor 0.6), never fixed sizes.                                                                                                                                                                                     | Fixed sizes fit one window; the fit follows every window and keeps the readable floors.         |
+| The sweep looks at the edges, not at every real window: its five window sizes and the two sizes either side of each width or height where the game's own layout switches (`edges`, `e2e/sweepLooks.ts`).                                                                                             | Between two edges a layout only stretches, so more sizes cost time and find the same.           |
+| A re-check after a fix runs only what the fix can change. Size or spacing: the probe and the floors at the sizes where the finding appeared, plus 1920x950, 1024x600, 320x568 and the 32 px font, without axe. A colour: contrast only. A match needed to reach screens is played once per re-check. | A full walk after every fix repeats what the fix cannot have changed.                           |
+
 ## Working cheaply
 
 Spend fewer tokens without testing or checking less (the rules Seasonal Bingo Royale has had since 2026-11-06, DECISIONS T421).

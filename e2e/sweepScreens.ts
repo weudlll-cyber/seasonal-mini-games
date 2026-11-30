@@ -11,13 +11,13 @@
  *                 findings, or declares as an intended overlap or motion, is named with the
  *                 owner's decision.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepMatches, ./testStack
- * Used by:        ./sweep.spec
+ * Used by:        ./sweep.spec, ./fit.spec
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47)
  */
 import { expect, type Page } from '@playwright/test';
 import type { IntendedMotion, IntendedOverlap, SweepScreen } from '@seasonal/kit/testing';
 
-import { hostMenu, roundOpen, type Person } from './play.js';
+import { FROM_THE_PAGE, hostMenu, roundOpen, type Person } from './play.js';
 import { matchesOf, type Matches } from './sweepMatches.js';
 import { ADMIN_URL } from './testStack.js';
 
@@ -50,6 +50,17 @@ const pageScreen = (name: string, hash: string, ready: string | RegExp): SweepSc
   },
 });
 
+// A new session for the same person, before a screen's looks: the server allows a session 120
+// requests a minute (03 §13), which a fast runner would pass over several screens.
+export async function freshSession(p: Person): Promise<void> {
+  await p.ctx.clearCookies();
+  const r = await p.ctx.request.post('api/v1/dev/sign-in', {
+    data: { as: p.who },
+    headers: FROM_THE_PAGE,
+  });
+  expect(r.ok(), `${p.who} signed in again`).toBe(true);
+}
+
 export const SIGNED_OUT: readonly SweepScreen[] = [
   pageScreen('lobby signed out', '', 'lobby'),
   pageScreen('sign-in', 'sign-in', 'sign-in-form'),
@@ -78,8 +89,6 @@ const opening =
   };
 
 // What the sweep leaves out: things the owner decided, which stay as they are.
-// O134 (WCAG 2.5.8; O109's rows on a phone): a phone's guess row, a button, is 24 px high.
-const GUESS_ROW = 'small control: [guess-list] button.round-row-line';
 // T150, at 100 % text: a desktop row's comment gives way first, with an ellipsis, its whole
 // text in its tooltip; never the guess or the answer.
 const COMMENT = 'cut text: [guess-list] span.round-comment';
@@ -96,7 +105,7 @@ const PAST_COLUMNS: NonNullable<SweepScreen['allow']> = [
 // O58: Guess The Number's fallen numbers keep three rows on a desktop; those past them are not
 // shown there ("+N more" has every one).
 const PAST_ROWS = { finding: 'cut text: [fallen-list] li', onlyNotVisible: true as const };
-const ROUND = [GUESS_ROW, COMMENT, PAST_ROWS, ...PAST_COLUMNS];
+const ROUND = [COMMENT, PAST_ROWS, ...PAST_COLUMNS];
 // O99 (the owner's reference): in a series' pause the bar under "Round 3 in 0:11" runs down to
 // the next round, a step a second, so it is meant to keep moving.
 const COUNTDOWN: IntendedMotion = { selector: '.next-round-fill', decision: 'O99' };
@@ -134,7 +143,12 @@ function listRound(game: string, matches: Matches): SweepScreen {
     intendedOverlaps: stageOverlaps(game),
     ...(floor === undefined
       ? {}
-      : { floors: [{ selector: GUESS_ROWS, ...floor, sizes: [{ width: 1280, height: 720 }] }] }),
+      : {
+          floors: [
+            // The newest rows, the list's first (K116).
+            { selector: GUESS_ROWS, ...floor, first: true, sizes: [{ width: 1280, height: 720 }] },
+          ],
+        }),
     open: async (page) => {
       await showRound(page, matches);
       if (floor === undefined) return;
