@@ -19,6 +19,7 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
  */
+import { useScrollTabStop } from '@seasonal/kit/react';
 import type { MatchSummaryView } from '@smg/contracts';
 import { lazy, Suspense, useEffect, useState, type ReactElement, type SyntheticEvent } from 'react';
 
@@ -90,8 +91,8 @@ function MatchSwitches(p: {
   );
 }
 
-function OpenMatch(): ReactElement {
-  const games = useGames();
+// The form's values and its sending.
+function useOpenForm(games: ReturnType<typeof useGames>) {
   // The host's choice, or the first game until they choose (O41).
   const [chosen, setChosen] = useState('');
   const [title, setTitle] = useState('');
@@ -104,37 +105,47 @@ function OpenMatch(): ReactElement {
     e.preventDefault();
     openWith({ gameId, title, maxPlayers, teamMatch, showOnWebsite });
   };
+  const choice = { gameId, setChosen, title, setTitle, maxPlayers, setMaxPlayers };
+  const switches = { teamMatch, setTeamMatch, showOnWebsite, setShowOnWebsite };
+  return { choice, switches, problem, open };
+}
+
+function OpenMatch(): ReactElement {
+  const games = useGames();
+  const { choice, switches, problem, open } = useOpenForm(games);
+  // The form is a Tab stop while it scrolls inside its column (../shell/pageFits.css).
+  const scrolls = useScrollTabStop();
   return (
-    <form className="sk-panel smg-stack lobby-open" onSubmit={open} data-testid="open-match">
+    <form
+      ref={scrolls}
+      className="sk-panel smg-stack lobby-open"
+      onSubmit={open}
+      data-testid="open-match"
+    >
       <h2>Open a match</h2>
       <ChoiceField
         label="Game"
         help={FORM_HELP.game}
-        value={gameId}
+        value={choice.gameId}
         options={games.map((g) => ({ value: g.id, label: g.name }))}
         testId="match-game"
-        onChange={setChosen}
+        onChange={choice.setChosen}
       />
       <TextField
         label="Title"
-        value={title}
+        value={choice.title}
         maxLength={80}
         testId="match-title"
-        onChange={setTitle}
+        onChange={choice.setTitle}
       />
       <NumberField
         label="Players at most"
-        value={maxPlayers}
+        value={choice.maxPlayers}
         min={2}
         max={1_000}
-        onChange={setMaxPlayers}
+        onChange={choice.setMaxPlayers}
       />
-      <MatchSwitches
-        teamMatch={teamMatch}
-        setTeamMatch={setTeamMatch}
-        showOnWebsite={showOnWebsite}
-        setShowOnWebsite={setShowOnWebsite}
-      />
+      <MatchSwitches {...switches} />
       {problem === null ? null : (
         <p role="alert" className="round-refusal">
           {problem}
@@ -143,7 +154,7 @@ function OpenMatch(): ReactElement {
       <button
         type="submit"
         className="sk-btn sk-btn--primary"
-        disabled={games.length === 0 || title.trim() === ''}
+        disabled={games.length === 0 || choice.title.trim() === ''}
       >
         Open match
       </button>
@@ -209,6 +220,8 @@ function Greeting(p: {
 
 export function Lobby({ dev }: { readonly dev: boolean }): ReactElement {
   const { session, can } = useSession();
+  // The list of matches is a Tab stop while it scrolls inside its box (./../shell/pageFits.css).
+  const scrolls = useScrollTabStop();
   const games = useGames();
   const [matches, setMatches] = useState<readonly MatchSummaryView[] | null>(null);
   useEffect(() => {
@@ -235,7 +248,11 @@ export function Lobby({ dev }: { readonly dev: boolean }): ReactElement {
           </Suspense>
         ) : null}
       </section>
-      <section className="sk-panel smg-stack lobby-matches" aria-labelledby="matches-title">
+      <section
+        ref={scrolls}
+        className="sk-panel smg-stack lobby-matches"
+        aria-labelledby="matches-title"
+      >
         <h2 id="matches-title">Matches</h2>
         {matches === null ? (
           <p className="smg-muted">Loading…</p>

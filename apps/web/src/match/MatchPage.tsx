@@ -31,6 +31,7 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4, §11; docs/spec/03-seasonal-specials.md §5
  */
+import { useScrollTabStop } from '@seasonal/kit/react';
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { GameInfoView, MatchDetailsView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
@@ -217,9 +218,11 @@ interface LobbyProps {
 // "Before the round" or "Next round" with the players, and under it the chat as a panel of
 // its own (on a phone behind its "Chat" button, ../round/RoundChat, T116).
 function Side(p: LobbyProps & { readonly after: boolean }): ReactElement {
+  // Where it scrolls inside its column (../shell/pageFits.css), it is a Tab stop.
+  const scrolls = useScrollTabStop();
   return (
     <div className="match-side">
-      <div className="match-side-main">
+      <div ref={scrolls} className="match-side-main">
         <JoinLeave match={p.match} reload={p.refresh} />
         <WaitingArea match={p.match} viewerKey={p.viewerKey} after={p.after} reload={p.refresh} />
       </div>

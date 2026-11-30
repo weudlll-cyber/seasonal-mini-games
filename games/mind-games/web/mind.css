@@ -289,3 +289,12 @@
 .mg-next {
   font-weight: var(--sk-font-weight-strong);
 }
+
+/* A desktop at large text in a narrow window: a choice's name breaks rather than ending in an
+   ellipsis. */
+@container (max-width: 50rem) and (min-width: 801px) {
+  .mg-choice .mg-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

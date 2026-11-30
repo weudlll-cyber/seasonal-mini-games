@@ -167,7 +167,7 @@
    rows (T143). */
 .bd-wires {
   display: grid;
-  grid-template-columns: repeat(var(--bd-cols, 6), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--bd-cols, 6), minmax(var(--sk-hit-target), 1fr));
   gap: 0.3rem;
 }
 
@@ -186,6 +186,19 @@
 
 /* A narrow dock (a desktop with a panel on demand open): eight wires in two rows of four. */
 @container (max-width: 760px) {
+  .bd-wires[data-count='8'] {
+    --bd-cols: 4;
+  }
+}
+
+/* A dock too narrow for one row of 44 px buttons (a narrow desktop window, large text). */
+@container (max-width: 22rem) {
+  .bd-wires,
+  .bd-wires[data-count='5'] {
+    --bd-cols: 3;
+  }
+  .bd-wires[data-count='4'],
+  .bd-wires[data-count='7'],
   .bd-wires[data-count='8'] {
     --bd-cols: 4;
   }

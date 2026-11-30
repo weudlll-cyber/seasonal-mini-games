@@ -26,6 +26,12 @@
   container-type: inline-size;
 }
 
+/* The running round's box by name: the rules for its width and height ask it, not the nearer
+   containers inside it (the list's own). */
+.match-live {
+  container-name: live;
+}
+
 /* The running round (./round.css: `.match-live` is a size container; a docked list game's is
    not on a phone, ../match/docked.css, so `.match-docked` answers there). */
 @container (max-width: 16rem) {
@@ -42,6 +48,43 @@
   }
 }
 
+/* A narrow desktop window (900 to about 1050 px wide), at any text: the list's guesses take
+   one column, as two would cut names and answers (O109's two columns are for the wider
+   window), and the list's head wraps. */
+@container live (max-width: 62rem) and (min-width: 801px) {
+  .round-live[data-view='desktop'] .round-log.round-log ol[data-columns='2'] {
+    display: grid;
+    column-count: auto;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .round-live[data-view='desktop'] .round-log .round-log-head {
+    flex-wrap: wrap;
+  }
+
+  /* No room for three columns: an open panel takes the info column's place (O48: it still
+     covers nothing). A board game's column holds its input, so it keeps its own. */
+  .round-live.round-live[data-view='desktop'][data-panel][data-layout='list'] {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas:
+      'bar bar'
+      'stage panel';
+  }
+
+  .round-live.round-live[data-view='desktop'][data-panel][data-layout='split'] {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas:
+      'bar bar'
+      'strip panel'
+      'stage panel';
+  }
+
+  .round-live[data-view='desktop'][data-panel]:not([data-layout='board']) > .round-column {
+    display: none;
+  }
+}
+
 /* A desktop at 200 % text: the round view (`.match-live`) is at most 30 rem high and yet
    more than 480 px, or at most 32 rem and yet more than 512 px (Seasonal Target's at
    1920 x 1080, 1015 px); at 100 % text no height is both, so nothing here ever applies there: a docked list game's view is 513 px high at 1280 x 720 and keeps its two
@@ -52,8 +95,14 @@
   overflow-y: auto;
 }
 
-@container ((max-height: 30rem) and (min-height: 481px)) or
-  ((max-height: 32rem) and (min-height: 513px)) {
+@container live ((max-height: 30rem) and (min-height: 481px)) or
+  ((max-height: 32rem) and (min-height: 513px)) or ((max-width: 50rem) and (min-width: 801px)) {
+  /* The boxes that scroll here hold what is placed inside them (the visually hidden labels),
+     so nothing of a scrolled part reaches past the screen and scrolls the page. */
+  .round-live[data-view='desktop'] :is(.round-stage, .round-column, .round-log ol) {
+    position: relative;
+  }
+
   .round-live[data-view='desktop'] .round-column > * {
     flex: none;
   }
@@ -107,6 +156,14 @@
     grid-template-rows: auto auto minmax(max-content, 1fr);
     overflow-y: auto;
   }
+
+  .round-live[data-view='desktop'] .round-log .round-log-head {
+    flex-wrap: wrap;
+  }
+
+  .round-live[data-view='desktop'] .round-log .round-log-title {
+    white-space: normal;
+  }
 }
 
 /* The guess list (./roundLog.css). */
@@ -133,8 +190,9 @@
   }
 }
 
-/* The result (../match/match.css and ./result.css). */
-@container (max-width: 16rem) {
+/* The result (../match/match.css and ./result.css): under 16 rem, and on a desktop at large
+   text in a narrow window. */
+@container (max-width: 16rem) or ((max-width: 50rem) and (min-width: 801px)) {
   /* A game's own result (./resultOwn.css): its history's names break like the others. */
   .match-result-page .smg-one-line {
     max-width: 100%;
@@ -152,6 +210,11 @@
     height: auto;
   }
 
+  /* Where even the smallest scale does not fit, the result scrolls instead of cutting. */
+  .match-result-page .sk-result.sk-result {
+    overflow-y: auto;
+  }
+
   .match-result-page .round-table.round-table {
     table-layout: auto;
   }
@@ -165,7 +228,8 @@
     width: auto;
   }
 
-  .match-result-page .round-closest-row.round-closest-row {
+  .match-result-page .round-closest-row.round-closest-row,
+  .match-result-page .round-closest-head {
     flex-wrap: wrap;
     white-space: normal;
   }
@@ -179,6 +243,66 @@
     max-width: 100%;
     white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  /* A game's own result scrolls as one, its next round's box at its own height. */
+  .match-result-page .round-result.round-result--own {
+    grid-template-rows: none;
+    overflow-y: auto;
+  }
+
+  .match-result-page .round-result--own > .next-round {
+    overflow: visible;
+  }
+
+  /* The waiting area goes under the result, not beside it. */
+  .match-result-page .match-after:not(.match-after--docked) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: start;
+  }
+
+  .match-result-page .match-after:not(.match-after--docked) > .match-side {
+    max-height: none;
+  }
+}
+
+/* A wide phone at 200 % text (500 px and more, under 21 rem): names break in the result's
+   tables, and the list's head wraps; never at 100 %. */
+@container (max-width: 21rem) and (min-width: 500px) {
+  .match-result-page.match-result-page :is(.player-name, .round-who) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .round-log .round-log-head {
+    flex-wrap: wrap;
+  }
+}
+
+/* A phone held sideways at 200 % text: a list game's running round keeps the height its parts
+   need, and the content above the chat bar scrolls. */
+@media (orientation: landscape) and (max-width: 899px) {
+  @container (max-width: 28rem) {
+    .match-docked .sk-docked-main:has(.round-live[data-layout='list']) {
+      overflow-y: auto;
+    }
+
+    .match-docked .match-live:has(> .round-live[data-layout='list']) {
+      flex: 0 0 auto;
+      min-height: 24rem;
+    }
+
+    .round-log .round-log-head {
+      flex-wrap: wrap;
+    }
+
+    .match-result-page .player-name {
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   }
 }
 
@@ -194,9 +318,20 @@
   }
 }
 
-/* The closest guesses (./closest.css) on a desktop at large text (a result page at most 50 rem
-   wide and yet more than 800 px, so never at 100 %): the name whole, the words under it. */
-@container (max-width: 50rem) and (min-width: 801px) {
+/* The closest guesses (./closest.css) on a narrow desktop (a result page at most 62 rem wide
+   and yet more than 800 px: a window of 900 to about 1050 px, or large text): the name whole,
+   the words under it. */
+@container (max-width: 62rem) and (min-width: 801px) {
+  /* Wrapped rows are taller: the first part takes its own height and the result scrolls. */
+  .match-result-page .sk-result .sk-result-first.sk-result-first {
+    height: auto;
+  }
+
+  /* "All placings" keeps its own height here, so it reaches over nothing. */
+  .match-result-page .sk-result:has([data-closest]) .round-all-placings {
+    margin-block: 0;
+  }
+
   .match-result-page .round-closest-row.round-closest-row {
     flex-wrap: wrap;
   }

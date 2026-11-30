@@ -36,9 +36,22 @@ import { ADMIN_URL, CLIENT_URL } from './testStack.js';
 const ADMIN_LOOKS: SweepOptions = { axe: axeFinder(AxeBuilder), ...DECLARED };
 const LOOKS: SweepOptions = { ...ADMIN_LOOKS, edges: EDGES };
 
-// The screens with a new session before each one's looks (the sweep's `setup`).
+// The screens with a new session before each one's looks (the sweep's `setup`) and again at
+// each new window size, since a screen's looks make more requests than one session may.
 const signedInAnew = (p: Person, screens: readonly SweepScreen[]): readonly SweepScreen[] =>
-  screens.map((screen) => ({ ...screen, setup: () => freshSession(p) }));
+  screens.map((screen) => {
+    let seen = '';
+    return {
+      ...screen,
+      setup: () => freshSession(p),
+      open: async (page) => {
+        const size = JSON.stringify(page.viewportSize());
+        if (seen !== '' && seen !== size) await freshSession(p);
+        seen = size;
+        await screen.open(page);
+      },
+    };
+  });
 const GAMES = ['guess-the-number', 'safecracker', 'bomb-defusal', 'seasonal-target', 'mind-games'];
 
 // A screen takes up to six minutes for its looks (Seasonal Target's 400 tiles), so the
