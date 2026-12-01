@@ -39,3 +39,6 @@ overrides:
   # eslint-plugin-boundaries 7.2.0 pins handlebars 4.7.9 (GHSA-8r5x-fm3f-whwj, GHSA-p8wg-vrv2-v86f,
   # GHSA-xw65-4hp5-5hc7); 4.7.10 is the patch release that fixes them.
   handlebars@4.7.9: 4.7.10
+  # socket.io-adapter 2.5.8 and engine.io-client 6.6.x (~8.21.0, no release with a newer range
+  # yet) pull ws 8.21.3 (GHSA-37g9-w4hg-h9qr); 8.23.1, which engine.io already uses, fixes it.
+  ws@8.21.3: 8.23.1
