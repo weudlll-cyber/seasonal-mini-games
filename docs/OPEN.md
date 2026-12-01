@@ -16,7 +16,7 @@ The first draft's questions (a)â€“(p) were answered on 2026-10-24 (DECISIONS O8â
 
 ## The way to production
 
-The review, line by line, with what waits for the server: [PROD-READINESS.md](PROD-READINESS.md) (2026-12-01, branch `feat/production`). The privacy list: [PRIVACY-DATA.md](PRIVACY-DATA.md); its three gaps (an account deletion that failed, what the website's deletion kept, webhook logs without an age limit) are closed since 2026-12-01 (O171).
+The review, line by line, with what waits for the server: [PROD-READINESS.md](PROD-READINESS.md) (2026-12-01, branch `feat/production`). The privacy list: [PRIVACY-DATA.md](PRIVACY-DATA.md); its three gaps (an account deletion that failed, what the website's deletion kept, webhook logs without an age limit) are closed since 2026-12-01 (O171). Since 2026-12-02 a player can download their own data, a connection lost inside a transaction is that transaction's error, every workflow job has a time limit and a browser run stops its server before it drops its database (T459 to T462); what still needs the owner is in [NIGHT-2026-12-02-production-2.md](NIGHT-2026-12-02-production-2.md).
 
 ## Firefox/WebKit findings (O103 batch)
 
