@@ -133,7 +133,7 @@ CI in `.github/workflows/` (DECISIONS O103):
   - `e2e-timing`: the timing specs in Chromium (`chromium-timing`), three runners side by side (timing, shared settings, Mind Games);
   - `image`: Docker build, Trivy (HIGH/CRITICAL with a fix), the 250 MB size budget of the unpacked file system (`docker export` of a container; `docker image inspect` gives the compressed size on the runner's containerd store, owner decision O133).
 - `codeql.yml`: `analyze` on pushes and pull requests to master and weekly.
-- `sweep.yml`: the layout sweep in Chromium every night on master (03:30 UTC) and when started by hand on a branch; no other workflow runs it (O170).
+- `sweep.yml`: the layout sweep (`pnpm sweep`) in Chromium every night on master (03:30 UTC) and when started by hand on a branch, without a cache, its HTML report kept for 14 days; no other workflow runs it (O170; the kit's template, K130, T456).
 - `browsers.yml`: Firefox and WebKit (their specs, then their timing specs) every night on master and when started by hand; nobody waits for it.
 
 ## 6. Deployment (adopted, with differences)

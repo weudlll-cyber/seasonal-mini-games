@@ -4,9 +4,9 @@
  * @brief  How the layout sweep looks: the window sizes at the game's own switches, and what the
  *         owner decided is of a size of its own.
  *
- * Responsibility: besides the kit's five windows (K128), the two sizes either side of each width
- *                 or height where the game's own layout switches (`EDGES`, from its media
- *                 queries); the texts whose size follows their component and the control under
+ * Responsibility: besides the kit's five windows (K128), one size just below each width or
+ *                 height where the game's own layout switches (`EDGES`, from its media queries,
+ *                 K129); the texts whose size follows their component and the control under
  *                 44 px, each with its decision's number (`DECLARED`), for the whole sweep.
  * Depends on:     @seasonal/kit/testing
  * Used by:        ./sweep.spec
@@ -16,29 +16,24 @@ import type { SweepOptions } from '@seasonal/kit/testing';
 
 const at = (width: number, height: number) => ({ width, height });
 
+// One size just below each switch, the tighter side (kit K129).
 export const EDGES: NonNullable<SweepOptions['edges']> = [
-  // The desktop layout from 900 px wide, in a landscape window; the phone layout under it.
+  // The desktop layout from 900 px wide, in a landscape window; the phone layout under it:
+  // too narrow, and a window higher than wide.
   at(899, 700),
-  at(900, 700),
   at(900, 901),
-  at(901, 900),
   // Under 760 px high: the 100 px strip and the low window's rules.
   at(1280, 759),
-  at(1280, 760),
-  // Phones: 640 and 480 px wide (the round bar, the result), 640 high (the open chat sheet),
-  // 480 high (the Players panel).
+  // Phones: up to 640 and 480 px wide (the round bar, the result), 640 high (the open chat
+  // sheet), 480 high (the Players panel).
   at(640, 844),
-  at(641, 844),
   at(480, 844),
-  at(481, 844),
   at(390, 640),
-  at(390, 641),
   at(844, 480),
-  at(844, 481),
-  // The large screen's larger guess list: from 1600 × 950.
+  // The large screen's larger guess list from 1600 × 950: just short of it in width, and in
+  // height.
   at(1599, 950),
   at(1600, 949),
-  at(1600, 950),
 ];
 
 export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets'> = {
