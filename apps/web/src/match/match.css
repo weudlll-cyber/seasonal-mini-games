@@ -7,7 +7,7 @@
  *                 (the chosen one in its season colour with a check); the result page, with the
  *                 waiting area beside the last result on a desktop, under it on a phone, under the
  *                 slim result bar (T79, T145; the result one screen whose area under the bar
- *                 scrolls, never the page, O111), and the slim bar itself. The waiting area's
+ *                 scrolls, never the page, O111), and the slim bar itself (with the way back to the website in website mode). The waiting area's
  *                 player rows, the match chat's own panel, the host menu's panel and the grid of
  *                 the host's round form and the Quick Test are ./matchWaiting.css (moved out to
  *                 keep each file under the size limit; its rules are unchanged and in the same
@@ -132,6 +132,13 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* The way back to the website (website mode only, the kit's BackLink): in this bar as in the
+   round's (kit bar.css `.sk-game-bar > .sk-back-link`), at the start, never shrinking. */
+.result-bar > .sk-back-link {
+  position: relative;
+  flex: none;
+}
+
 .result-bar-actions {
   flex: none;
   display: flex;
@@ -167,6 +174,21 @@
   .result-bar-title,
   .result-bar-label {
     display: none;
+  }
+
+  /* The arrow alone, a 44 px target; the words are still the link's name (as the kit's bar). */
+  .result-bar .sk-back-words {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .result-bar > .sk-back-link {
+    justify-content: center;
+    min-width: var(--sk-hit-target);
   }
 
   .result-bar-code {

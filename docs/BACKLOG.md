@@ -50,7 +50,6 @@ For Phase 7:
 - `ops/test/installer-test.sh` (by hand, 20 to 40 minutes) has not run since the backups became the kit's (T431) and the admin command, route file, operator address and host baseline too (T437): it belongs to the server rehearsal.
 - The way to production, waiting for Mini Games' own server (O160, kit v0.35.0): `docs/PRIVACY-DATA.md` and its test, the kit's scan call in place of the Trivy step, the signed release with `sk_cosign_install` and `sk_image_verify`, `SK_ROUTE_TRUSTED`, no full browser suite on pull requests; with them the database health checks (`ops/compose.yml`, and the development one) ask over TCP, rehearsed with a fresh install (kit K125, OPERATIONS.md "Waiting for the database"). The rehearsal on a real server comes before the first deployment (O164).
 - Seen on 2026-11-27: the server's database pool has no listener for errors (`apps/server/src/db/pool.ts`), so a connection the database closes while it is idle (a database restart) ends the server's process; the browser tests' teardown showed it. Proposal: log the error and let the pool open a new connection.
-- Seen on 2026-11-27 in the preview: the result's bar in website mode has no link back to the website; the owner says whether it gets one.
 - Seen on 2026-11-26: the public result answer (`GET /rounds/:id/result`) carried no `names` in journey 13, so the verification page shows player keys there.
 
 ### Optional inputs
@@ -59,6 +58,7 @@ For Phase 7:
 
 ## Part two — closed
 
+- 2026-12-01: The result's bar in website mode has the way back to the website, the same link and styles as the waiting screen's and the round's (seen on 2026-11-27 in the preview; O173). _Closed by:_ branch `feat/kit-0.22` (draft PR #57)
 - 2026-12-01: The move to the kit's v0.44.0 (through v0.43.0): the sweep's setup per window size, its two exemptions for the open chat sheet gone, one edge per layout switch, the kit's sweep workflow, the compact header brand and the chat bar at 200 % on a 320 px phone (O172, T456); the audit before a first push (T457). _Closed by:_ branch `feat/kit-0.22` (draft PR #57)
 - 2026-11-30: The move to the kit's v0.42.1: its floors and text sizes, the 100 px chat strip, the sweep's window sizes and edges, the screens meant to fit (O168, O169, T451). _Closed by:_ branch `feat/kit-0.22` (draft PR #57)
 - 2026-11-27: The move to the kit's v0.40.0: its scroll Tab stop's ref callback, the countdown as intended motion, fixed seeds, test databases dropped, the website-mode preview, and the match page's lost panel fixed (O166, O167, T450). _Closed by:_ branch `feat/kit-0.22` (draft PR #57)

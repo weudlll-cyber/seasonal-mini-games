@@ -12,16 +12,19 @@
  *                 call is live (the kit's BackToCall, ./sharedCall). A phone leaves the title out and shows the code without
  *                 its label, so the game's name and the code are never cut (T150); a game's
  *                 name too long for one line there breaks between its words onto a second
- *                 line inside its chip, the bar staying one row (./match.css, T372).
- * Depends on:     react, @seasonal/kit/react (BackToCall), ../shell/router, ./sharedCall,
- *                 ./match.css
+ *                 line inside its chip, the bar staying one row (./match.css, T372). In website mode the
+ *                 bar starts with the way back to the website, the kit's BackLink as the round's
+ *                 bar and the app header have it (O173); the arrow alone on a phone.
+ * Depends on:     react, @seasonal/kit/react (BackLink, BackToCall), ../shell/router,
+ *                 ../shell/session (useWebsiteMode), ./sharedCall, ./match.css
  * Used by:        ./MatchPage, ./MatchSummary
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12
  */
-import { BackToCall } from '@seasonal/kit/react';
+import { BackLink, BackToCall } from '@seasonal/kit/react';
 import { useContext, type ReactElement, type ReactNode } from 'react';
 
 import { hrefOf } from '../shell/router.js';
+import { useWebsiteMode } from '../shell/session.js';
 import { SharedCallContext } from './sharedCall.js';
 
 export function ResultBar(p: {
@@ -32,8 +35,10 @@ export function ResultBar(p: {
   readonly host: ReactNode;
 }): ReactElement {
   const call = useContext(SharedCallContext);
+  const website = useWebsiteMode();
   return (
     <header className="result-bar" data-testid="result-bar">
+      <BackLink websiteMode={website} />
       <strong className="result-bar-title">{p.title}</strong>
       <span className="sk-chip result-bar-game" title={p.game} data-testid="match-game">
         {p.game}

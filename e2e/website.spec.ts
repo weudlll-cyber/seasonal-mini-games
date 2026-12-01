@@ -18,7 +18,8 @@
  *                 show "2" on the bar, opening the sheet tells it visible and clears the count,
  *                 and back on a desktop the dock in sight tells it visible (T237); on the result
  *                 the website's shared call shows while it is live, with "Back to the call", and
- *                 goes when it is unshared (T446); the website
+ *                 goes when it is unshared (T446), and the bar over the result starts with the way
+ *                 back to the website (O173); the website
  *                 deletes the member and changes the host's rights, the server's next poll of the
  *                 account feed ends both sessions, the host's reload signs in again through the
  *                 website without a form, back on the match page (T282), and shows "Deleted
@@ -225,6 +226,15 @@ async function sharedCall(p: Person): Promise<void> {
   await expect(back).toHaveCount(0);
 }
 
+// The slim bar over the result starts with the way back to the website, the link the round's
+// bar and the app header have (O173): the games page, in the same tab.
+async function backToWebsite(p: Person): Promise<void> {
+  const link = p.page
+    .getByTestId('result-bar')
+    .getByRole('link', { name: /Seasonal Entertainment/ });
+  await expect(link).toHaveAttribute('href', '/games');
+}
+
 test('journey 36: inside the website a guest watches, chats, signs in, plays and is deleted', async ({
   browser,
 }) => {
@@ -246,6 +256,7 @@ test('journey 36: inside the website a guest watches, chats, signs in, plays and
     await expect(row.getByTestId('steps').locator('img')).toHaveAttribute('alt', 'Gold');
     await playOneGuess(host, guest);
     await sharedCall(guest);
+    await backToWebsite(guest);
     // The website deletes the member and changes the host's rights; the server's next poll
     // (every 15 s) ends both game sessions.
     site.remove(PLAYER.id);
