@@ -167,6 +167,7 @@ Every public answer and frame names a player by their number in the match, `p1`,
 | PUT | `/matches/:code/website` | `{ show }` | the host, while the match is open: "Show on the website" (O125, [07](07-integration.md) §8); 409 for a Quick Test or an ended match |
 | GET | `/seasons/current` | — | anyone: the In Season answer if usable, today's halving status |
 | GET | `/me/matches` | — | the signed-in account |
+| GET | `/me/export` | — | the signed-in account, in both modes: its own data as one JSON file (`AccountExportView`, `Content-Disposition: attachment`, never cached; the rows [PRIVACY-DATA.md](../PRIVACY-DATA.md) lists for a person, without the password hash, the two-factor data, the sessions' token hashes and CSRF tokens; the moves only of rounds that ended). 401 `SIGN_IN_REQUIRED` without an account; limited like `DELETE /me` (5 an account and address in 15 minutes, a limiter of its own), 429 `RATE_LIMITED`. The account page's "Download my data" calls it |
 
 ### 3.2 Admin routes (`/api/v1/admin`)
 

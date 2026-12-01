@@ -1,18 +1,18 @@
 /**
  * @file   apps/web/src/account/AccountPage.tsx
  * @module web/account
- * @brief  The own account: change the password, delete the account.
+ * @brief  The own account: change the password, download the own data, delete the account.
  *
  * Responsibility: for an account with a password (the session says so, T201), a form with
  *                 the current password and the new one twice; the rules are checked before
  *                 sending (./accountText), the server's refusal shows as a sentence; on
  *                 success the page says that every other device was signed out. An account
  *                 the website's handoff made has no password: no form, one line saying it
- *                 signs in through the website. Below either "Delete my account"
- *                 (./DeleteAccount). Signed out, the page points to Sign in (./SignIn
+ *                 signs in through the website. Below either "Download my data"
+ *                 (./ExportData) and "Delete my account" (./DeleteAccount). Signed out, the page points to Sign in (./SignIn
  *                 SignInLink: the website's sign-in in website mode).
  * Depends on:     react, ../shell/http, ../shell/session, ./formParts, ./SignIn,
- *                 ./accountText, ./DeleteAccount, ./account.css
+ *                 ./accountText, ./DeleteAccount, ./ExportData, ./account.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/05-security-threat-model.md §1; Bingo 03 §2.1; DECISIONS T105, T201
  */
@@ -22,6 +22,7 @@ import { api } from '../shell/http.js';
 import { useSession } from '../shell/session.js';
 import { accountError, passwordText } from './accountText.js';
 import { DeleteAccount } from './DeleteAccount.js';
+import { ExportData } from './ExportData.js';
 import { AccountField, FormError } from './formParts.js';
 import { SignInLink } from './SignIn.js';
 import './account.css';
@@ -66,6 +67,7 @@ export function AccountPage(): ReactElement {
           <p>You sign in through the website, so this account has no password here.</p>
         </div>
       )}
+      <ExportData />
       <DeleteAccount displayName={account.displayName} />
     </div>
   );

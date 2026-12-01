@@ -92,6 +92,7 @@ export const ROUTES: readonly RouteCase[] = [
   // The session is checked first, then the body: an empty one is refused before any hash (T375).
   { method: 'POST', path: '/api/v1/me/password', body: {}, allow: ACCOUNTS, mode: 'local' },
   { method: 'GET', path: '/api/v1/me/matches', allow: ACCOUNTS },
+  { method: 'GET', path: '/api/v1/me/export', allow: ACCOUNTS },
   { method: 'POST', path: '/api/v1/dev/sign-in', body: { as: 'nobody' }, allow: ALL, dev: true },
   // Development only and outside any session: the load check's cleanup (no load account here).
   { method: 'DELETE', path: '/api/v1/dev/load-accounts', allow: ALL, dev: true },

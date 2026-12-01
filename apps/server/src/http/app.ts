@@ -5,7 +5,7 @@
  *
  * Responsibility: wire logging, security headers, problem-details, health, metrics, the
  *                 built client and admin app (image) or the placeholder page (development),
- *                 sessions and auth, password change, two-factor sign-in with the step-up gate
+ *                 sessions and auth, the account's data export, password change, two-factor sign-in with the step-up gate
  *                 of admin writes, the admin routes (settings documents with every game's
  *                 document and their history, audit log, accounts, abuse signals, live rounds
  *                 with staff actions), the match and round
@@ -52,6 +52,7 @@ import { registerIntegration } from './integrationWiring.js';
 import { registerProblemDetails } from './plugins/problem.js';
 import { maintenanceFlag, registerMaintenance } from './plugins/maintenance.js';
 import { registerSecurityHeaders } from './plugins/securityHeaders.js';
+import { registerAccountExport } from './routes/accountExport.js';
 import { registerAdminAccounts } from './routes/adminAccounts.js';
 import { registerAdminAudit } from './routes/adminAudit.js';
 import { registerAdminRounds } from './routes/adminRounds.js';
@@ -215,6 +216,8 @@ function registerSignIn(
   // (per account and address, owner decision O130).
   const passwordLimit = new RateLimiter(RATE_RULES.loginAccountIp);
   registerAuthRoutes(fastify, { pool, cookie, features, sessionEnds, signInPath, passwordLimit });
+  // The own data as a file, in both modes (PROD-READINESS, docs/PRIVACY-DATA.md).
+  registerAccountExport(fastify, { pool });
   if (website) {
     registerWebsiteSignIn(fastify, { env, pool, cookie, sessionEnds });
     return;

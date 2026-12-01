@@ -75,6 +75,7 @@ A queued or past delivery is kept 30 days, whatever its state (its payload names
 - The handoff token may carry an optional claim `links`: an array with `telegram` and/or `discord` when the website user has linked those accounts. It carries only the fact of the link, never the handles.
 - It is read only for the multi-account rule `antiMulti.requireLinkedChat` ([05](05-security-threat-model.md) §6, owner decision 10), stored as `external_identities.last_claims.links`, and refreshed at every login.
 - Standalone installs have no such claim, so the rule cannot be switched on there: the admin form disables it with its reason, and the server refuses it (`SETTING_UNAVAILABLE`). An install counts as a website install when it has an enabled JWT handoff provider (DECISIONS T103).
+- `GET /me/export` (the own data as a file) works in this mode too: the file holds the link to the website (its user id and the claims it sent) and the steps, and no e-mail address.
 - An account the handoff created has no password: `DELETE /me` asks it to type its display name instead (`{ confirm }`, DECISIONS T105), and `GET /session` says so (`account.hasPassword: false`), so the account page offers no "Change password" (T201).
 - Adding the claim is a website task (BACKLOG, "Needed from the website repository").
 - The website's proxy headers (§7) carry no such fact, so in website mode the rule is not shown in the admin app and has no effect, a JWT handoff provider or not (owner decision 68, DECISIONS T222).
