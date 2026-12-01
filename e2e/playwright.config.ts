@@ -9,7 +9,7 @@
  *                 admin app on 5741, both pointed at it, and the test host site on 5420
  *                 (development only, ./host-page); a running `pnpm dev` (3910, 5410, 5411) is
  *                 neither reused nor touched, and a port already taken stops the run; the run's
- *                 database is dropped at its end (./globalTeardown). Then run
+ *                 server is stopped and its database dropped at its end (./globalTeardown). Then run
  *                 the specs in Chromium, Firefox and WebKit at a phone viewport. Specs listed in
  *                 TIMING (their checks depend on browser timers, or they change shared settings)
  *                 run afterwards, one at a time and one browser after the other, as Bingo learned
@@ -33,6 +33,7 @@ import {
   REPO_ROOT,
   SERVER_PORT,
   SERVER_URL,
+  STOP_FILE,
   databaseUrl,
 } from './testStack.js';
 
@@ -143,6 +144,8 @@ export default defineConfig({
         SMG_ALLOWED_ORIGINS: ORIGINS,
         SMG_LOG_LEVEL: 'warn',
         SMG_DEV: '1',
+        // The run's end asks the server to stop by this file, before its database is dropped.
+        SMG_TEST_STOP_FILE: STOP_FILE,
       },
       reuseExistingServer: false,
       timeout: 120_000,

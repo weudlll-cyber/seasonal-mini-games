@@ -12,7 +12,8 @@
  *                 env file: the run's own `smg_test` (recreated empty at every start by
  *                 apps/server/tools/testServer), or another one (journey 36's, recreated by
  *                 ./websiteStack), never the developer's `smg` (09 §1.1, DECISIONS T345);
- *                 `dropTestDatabase` throws one away when its run ends.
+ *                 `dropTestDatabase` throws one away when its run ends, after the server on it
+ *                 has stopped (`STOP_FILE`).
  * Depends on:     node:child_process, apps/server/tools/dropTestDatabase,
  *                 ops/.env.dev.example
  * Used by:        ./playwright.config.ts, ./play, ./builtAdmin, ./hostSite, the specs that
@@ -22,6 +23,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -42,6 +44,10 @@ export const HOST_PAGE_URL = 'http://127.0.0.1:5420';
 // nginx, which serves the game under /games/mini-games/ as the real website does.
 export const WEBSITE_SERVER_PORT = 3960;
 export const WEBSITE_URL = 'http://127.0.0.1:5430';
+// The file whose appearance asks the run's test server to shut down: the run's end writes it,
+// waits for the server to be gone and only then drops the database (./globalTeardown). A file,
+// not a signal: a signal does not reach a Windows process as a request to shut down.
+export const STOP_FILE = path.join(os.tmpdir(), `smg-test-server-${String(SERVER_PORT)}.stop`);
 // Where the latest run's screenshots go (git-ignored; every run replaces them).
 export const SHOTS_DIR = path.join(REPO_ROOT, 'reports', 'screens', 'latest');
 
