@@ -79,3 +79,42 @@ Each with a proposal; none was acted on.
 ## CI
 
 The draft PR's run on this branch's last push: see the report; the id and result are added to this sheet in a documents-only commit after the run.
+
+## The chain in lines
+
+32 files from `d6f2d6e` to the head before this sheet (the sheet and `pnpm-lock.yaml` apart; the merge of `master` brings its two files, `pnpm-workspace.yaml` among them):
+
+| File                                                 | `d6f2d6e` | Head |
+| ---------------------------------------------------- | --------- | ---- |
+| `.github/workflows/browsers.yml`                     | 54        | 56   |
+| `.github/workflows/ci.yml`                           | 213       | 229  |
+| `.github/workflows/codeql.yml`                       | 33        | 35   |
+| `.github/workflows/release.yml`                      | 59        | 61   |
+| `.github/workflows/sweep.yml`                        | 45        | 47   |
+| `apps/server/src/auth/accountExport.test.ts`         | -         | 102  |
+| `apps/server/src/auth/accountExport.ts`              | -         | 200  |
+| `apps/server/src/auth/accountExportPlay.ts`          | -         | 184  |
+| `apps/server/src/db/pool.test.ts`                    | 34        | 102  |
+| `apps/server/src/db/pool.ts`                         | 60        | 83   |
+| `apps/server/src/http/app.ts`                        | 287       | 290  |
+| `apps/server/src/http/routes/accountExport.ts`       | -         | 39   |
+| `apps/server/test/accountExport.integration.test.ts` | -         | 178  |
+| `apps/server/test/authzTable.ts`                     | 270       | 271  |
+| `apps/server/tools/testServer.ts`                    | 33        | 50   |
+| `apps/web/src/account/AccountPage.tsx`               | 147       | 149  |
+| `apps/web/src/account/ExportData.tsx`                | -         | 76   |
+| `docs/BACKLOG.md`                                    | 281       | 283  |
+| `docs/DECISIONS.md`                                  | 635       | 639  |
+| `docs/OPEN.md`                                       | 43        | 43   |
+| `docs/PRIVACY-DATA.md`                               | 63        | 65   |
+| `docs/PROD-READINESS.md`                             | 52        | 52   |
+| `docs/spec/06-data-model-api-realtime.md`            | 257       | 258  |
+| `docs/spec/07-integration.md`                        | 195       | 196  |
+| `docs/spec/09-testing-strategy.md`                   | 288       | 288  |
+| `e2e/account.spec.ts`                                | 123       | 144  |
+| `e2e/globalTeardown.ts`                              | 16        | 50   |
+| `e2e/playwright.config.ts`                           | 176       | 179  |
+| `e2e/testStack.ts`                                   | 81        | 87   |
+| `packages/contracts/src/http/accountExport.ts`       | -         | 145  |
+| `packages/contracts/src/index.ts`                    | 113       | 115  |
+| `pnpm-workspace.yaml`                                | 41        | 44   |
