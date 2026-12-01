@@ -28,7 +28,7 @@
 import { RateLimiter, SessionEnds } from '@seasonal/kit/server';
 import { SettingsService } from '@smg/application';
 import { PLATFORM_SETTINGS } from '@smg/contracts';
-import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import Fastify, { LogController, type FastifyInstance, type FastifyServerOptions } from 'fastify';
 
 import { PgAuditLog } from '../admin/pgAuditLog.js';
 import { PgSettingsStore } from '../admin/pgSettingsStore.js';
@@ -123,7 +123,9 @@ function createFastify(env: Env): FastifyInstance {
   const proxies = env.SMG_TRUSTED_PROXIES;
   return Fastify({
     logger: loggerOptions,
-    disableRequestLogging: env.NODE_ENV === 'test',
+    // The tests' own logs stay free of request lines (Fastify 5.12's `logController`, in place of
+    // the deprecated `disableRequestLogging` option).
+    logController: new LogController({ disableRequestLogging: env.NODE_ENV === 'test' }),
     trustProxy: proxies.length > 0 ? proxies : false,
     rewriteUrl: (request) => withoutBase(request.url ?? '/', env.SMG_BASE_PATH),
   });
