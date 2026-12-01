@@ -4,7 +4,8 @@
  * @brief  Lightweight wrapper around node-postgres with a single pool per server.
  *
  * Responsibility: create and dispose a pg.Pool (which logs a lost idle connection and goes
- *                 on), run one transaction (`inTransaction`), expose
+ *                 on), run one transaction (`inTransaction`; a connection lost while it holds
+ *                 one becomes its error), expose
  *                 a readiness probe used by /readyz. The pool is kept small for dev (max 10) and left to the
  *                 operator to tune for production via DATABASE_URL's `max=` query.
  * Depends on:     pg
@@ -36,21 +37,43 @@ export function createPool(databaseUrl: string): DbPool {
 }
 
 // One transaction on one client: committed when `work` returns, rolled back when it throws.
+// A connection lost while the transaction holds it is the transaction's error: pg raises it as
+// an `error` event of the checked-out client (between two queries nothing else hears it, and an
+// event nobody hears ends the process), so a listener holds it for the transaction's length and
+// the work is raced against it. The client is then given back as broken and the pool drops it.
+// The message only, as for an idle connection: the error object holds the connection's settings.
 export async function inTransaction<T>(
   pool: DbPool,
   work: (c: pg.PoolClient) => Promise<T>,
 ): Promise<T> {
   const c = await pool.connect();
+  // Set when the connection is lost or a rollback fails: the client then goes back as broken.
+  let broken: Error | undefined;
+  let onLost: (error: Error) => void = () => undefined;
+  const lost = new Promise<never>((_, reject) => {
+    onLost = (error) => {
+      broken = new Error(`database connection lost during a transaction: ${error.message}`);
+      reject(broken);
+    };
+  });
+  // Marked heard: a connection lost after the work has finished must not end the process.
+  lost.catch(() => undefined);
+  c.on('error', onLost);
   try {
     await c.query('BEGIN');
-    const result = await work(c);
+    const result = await Promise.race([work(c), lost]);
     await c.query('COMMIT');
     return result;
   } catch (error) {
-    await c.query('ROLLBACK');
+    // A rollback that fails too (the connection is gone) must not hide the first error.
+    await c.query('ROLLBACK').catch((e: unknown) => {
+      broken = e instanceof Error ? e : new Error('rollback failed');
+    });
     throw error;
   } finally {
-    c.release();
+    c.off('error', onLost);
+    // A truthy argument makes the pool close this client instead of keeping it.
+    c.release(broken);
   }
 }
 
