@@ -68,6 +68,8 @@ Never one notification per guess, per special or per feedback.
 
 Webhook events (Bingo 07 §5 mechanics): `match.opened`, `round.countdown` (with `opensAt`), `round.ended` (winner or placings, season, halving), `match.closed`. The website can use them to post into its Telegram and Discord channels.
 
+A queued or past delivery is kept 30 days, whatever its state (its payload names players): a daily job removes older ones (`DELIVERY_RETENTION_DAYS`; DECISIONS O171).
+
 ## 4. Identity claims used by the platform
 
 - The handoff token may carry an optional claim `links`: an array with `telegram` and/or `discord` when the website user has linked those accounts. It carries only the fact of the link, never the handles.
@@ -170,7 +172,7 @@ browser ──GET /games/mini-games/auth/website?next=…──► website proxy
 
 - A background poller (website mode only) reads `GET /api/games/mini-games/account-changes?since=<cursor>` from `SMG_WEBSITE_LOCAL_URL` every 15 s with `X-Games-Sync-Token`. The website answers `{"changes":[{"id":<user id>,"kind":"deleted|locked|unlocked|rights"}],"next":"<cursor>"}` in order, at most 500 an answer; the poller asks again with `next` until it stops changing, at most 20 answers a poll (the rest waits for the next poll). `since` absent or `0` means from the start. A wrong or missing token is 401; the website limits the feed to 60 requests a minute.
 - The cursor, the last successful poll and the last failure are kept in `website_feed` ([06](06-data-model-api-realtime.md) §2.9). In website mode `GET /readyz` names the last success (`websiteFeed.lastSuccessAt`, ISO time or null) for `smg status`; it never decides readiness (DECISIONS T218).
-- `deleted`: the account is anonymised, not removed (DECISIONS T216): it reads "Deleted player", its status is `deleted`, its roles, steps and website link go, and its sessions end. Its round results and match places keep their points under that name; the boards and profiles, which skip deleted accounts, drop it.
+- `deleted`: the account is anonymised, not removed (DECISIONS T216): it reads "Deleted player", its status is `deleted`, its roles, steps and website link go, so do its abuse signals and saved game preferences (DECISIONS O171), and its sessions end. Its round results and match places keep their points under that name; the boards and profiles, which skip deleted accounts, drop it.
 - `locked`: its sessions end (the website refuses its next sign-in).
 - `rights`: its sessions end, so the next sign-in recomputes the roles; the website also sends `rights` when the member changes or resets their password, so that ends their game sessions too (DECISIONS T278).
 - `unlocked`: nothing. A change for an id the game does not know does nothing. A kind the game does not know is logged once per kind and process and handled like `rights`, as in Bingo, so the page is applied and the cursor moves on (DECISIONS T279). Each change is safe to apply twice.

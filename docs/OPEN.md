@@ -16,7 +16,7 @@ The first draft's questions (a)â€“(p) were answered on 2026-10-24 (DECISIONS O8â
 
 ## The way to production
 
-The review, line by line, with what waits for the server: [PROD-READINESS.md](PROD-READINESS.md) (2026-12-01, branch `feat/production`). The privacy list: [PRIVACY-DATA.md](PRIVACY-DATA.md).
+The review, line by line, with what waits for the server: [PROD-READINESS.md](PROD-READINESS.md) (2026-12-01, branch `feat/production`). The privacy list: [PRIVACY-DATA.md](PRIVACY-DATA.md); its three gaps (an account deletion that failed, what the website's deletion kept, webhook logs without an age limit) are closed since 2026-12-01 (O171).
 
 ## Firefox/WebKit findings (O103 batch)
 

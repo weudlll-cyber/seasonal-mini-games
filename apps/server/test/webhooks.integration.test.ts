@@ -9,7 +9,8 @@
  *                 opening a match, a round's countdown and its end (winner and placings by
  *                 display name) and closing the match queue one delivery each; the deliverer
  *                 sends them through the guarded client (test CA, loopback allowed) signed with
- *                 HMAC-SHA256, retries the one the receiver refused, and the admin sees them.
+ *                 HMAC-SHA256, retries the one the receiver refused, and the admin sees them; the
+ *                 purge removes those past their retention (O171).
  *                 The test delivers at the database's clock, which queued the deliveries, not at
  *                 its own: a delivery queued a moment before is then due (T374).
  * Depends on:     vitest, node:https, node:crypto, ../src/*, ./selfSignedCert, ./socketKit
@@ -24,7 +25,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadEnv } from '../src/config/env.js';
 import { derivedKey, roundKeyFrom } from '../src/config/roundKey.js';
 import { postWebhook } from '../src/integration/outbound.js';
-import { WebhookDelivery } from '../src/integration/webhookDelivery.js';
+import { purgeOldDeliveries, WebhookDelivery } from '../src/integration/webhookDelivery.js';
 import { WebhookStore } from '../src/integration/webhooks.js';
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { selfSignedCert } from './selfSignedCert.js';
@@ -262,4 +263,16 @@ describe('webhooks', () => {
     });
     await kit.clients.host.post(`/api/v1/matches/${code}/abort`, { reason: 'test done' });
   }, 60_000);
+
+  it('removes the deliveries past their retention, whatever their state', async () => {
+    const endpoint = await createEndpoint();
+    await kit.harness.pool.query(
+      `INSERT INTO smg.webhook_deliveries (endpoint_id, event, payload, status, created_at)
+       SELECT $1, age::text, '{}', 'failed', now() - make_interval(days => age)
+       FROM unnest(ARRAY[29, 31]) AS age`,
+      [endpoint.id],
+    );
+    expect(await purgeOldDeliveries(kit.harness.pool)).toBe(1);
+    expect([await pending('29'), await pending('31')]).toEqual([1, 0]);
+  });
 });

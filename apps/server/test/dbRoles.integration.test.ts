@@ -7,7 +7,8 @@
  * Responsibility: a database migrated by the superuser (as an older install) is converted with
  *                 the kit's db-roles.sql (as ops/lib/config.sh apply_db_roles sends it); the
  *                 owner then runs the migration step, which grants the app role; the app role reads and writes rows, only adds to the event
- *                 logs, only reads the migration record and creates, alters and drops nothing.
+ *                 logs, only reads the migration record and creates, alters and drops nothing; it
+ *                 deletes an account a board adjustment names, whose name then goes (O171).
  *                 A fresh database migrates as the owner from nothing.
  * Depends on:     vitest, node:fs, pg (through ../src/db/pool), ./harness, ../src/db/migrator,
  *                 the kit's ops/lib/db-roles.sql
@@ -64,6 +65,25 @@ afterAll(async () => {
 const refused = (pool: DbPool, sql: string) =>
   expect(pool.query(sql), sql).rejects.toMatchObject({ code: '42501' });
 
+// Without the right to change an adjustment, the app role still deletes an account one names:
+// the foreign key takes the name off as the table's owner (O171).
+async function deletesANamedAccount(app: DbPool): Promise<void> {
+  const made = await app.query<{ id: string }>(
+    `INSERT INTO smg.accounts (display_name, display_name_key) VALUES ('named', 'named')
+     RETURNING id::text`,
+  );
+  const id = made.rows[0]?.id;
+  await app.query(
+    `INSERT INTO smg.leaderboard_adjustments (period_id, account_id, delta, reason)
+     SELECT id, $1, 5, 'named' FROM smg.leaderboard_periods WHERE kind = 'all_time'`,
+    [id],
+  );
+  await refused(app, 'UPDATE smg.leaderboard_adjustments SET account_id = NULL');
+  await app.query('DELETE FROM smg.accounts WHERE id = $1', [id]);
+  const left = await app.query('SELECT account_id::text FROM smg.leaderboard_adjustments');
+  expect(left.rows).toEqual([{ account_id: null }]);
+}
+
 describe('the database roles (kit K90)', () => {
   it(
     'converts an older database and leaves the app role rows only',
@@ -106,6 +126,7 @@ describe('the database roles (kit K90)', () => {
       // citext, made by the owner, is found by the app role too.
       await app.query("SELECT 'A'::citext = 'a'::citext");
       await refused(app, 'DELETE FROM smg.audit_log');
+      await deletesANamedAccount(app);
     },
     SUITE_TIMEOUT_MS,
   );

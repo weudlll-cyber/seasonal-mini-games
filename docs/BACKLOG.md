@@ -49,7 +49,7 @@ For Phase 7:
 - Stays the game's own after the move, with the reason or the kit release that replaces it: T423. Kit-related stand-in left: a host chat from another https origin, which the kit defers (T412).
 - `ops/test/installer-test.sh` (by hand, 20 to 40 minutes) has not run since the backups became the kit's (T431) and the admin command, route file, operator address and host baseline too (T437): it belongs to the server rehearsal.
 - The way to production, still open: the database health checks (`ops/compose.yml`, and the development one) ask over TCP, rehearsed with a fresh install (kit K125, OPERATIONS.md "Waiting for the database"); `ops/test/installer-test.sh` and the rehearsal on a real server before the first deployment (O164, [PROD-READINESS.md](PROD-READINESS.md)); a first release; no full browser suite on pull requests (O160 keeps it until the server).
-- Seen on 2026-11-30 while writing [PRIVACY-DATA.md](PRIVACY-DATA.md), read from the schema and the code, not run: (a) a standalone deletion of an account that a board adjustment names, as its player or as the staff who made it, is refused by the table's append-only trigger (`0006_leaderboards.sql`); (b) the website's deletion of a member keeps their abuse signals (a failed sign-in's holds an IP address) and saved game preferences; (c) `webhook_deliveries`, with players' names, has no age limit; (d) `settings_versions.created_by` keeps a deleted account's id. Proposals: (a) keep the adjustment and let it name no account (a migration that lets the trigger allow only that change); (b) the anonymising step deletes both; (c) a daily purge after 30 days; (d) leave it, and say so in the privacy page.
+- Seen on 2026-11-30 while writing [PRIVACY-DATA.md](PRIVACY-DATA.md), read from the schema and the code: `settings_versions.created_by` keeps a deleted account's id. Proposal: leave it, and say so in the privacy page.
 - Seen on 2026-11-27 in the preview: the result's bar in website mode has no link back to the website; the owner says whether it gets one.
 - Seen on 2026-11-26: the public result answer (`GET /rounds/:id/result`) carried no `names` in journey 13, so the verification page shows player keys there.
 
@@ -59,6 +59,7 @@ For Phase 7:
 
 ## Part two — closed
 
+- 2026-12-01: Three privacy gaps (seen on 2026-11-30): deleting an account a board adjustment names works and keeps the adjustment without the name; the website's deletion of a member removes their abuse signals and saved game preferences; webhook deliveries older than 30 days are purged daily (O171). _Closed by:_ branch `feat/production`
 - 2026-12-01: The database pool hears its errors: a connection the database closes while idle is logged, and the pool opens a new one (seen on 2026-11-27). _Closed by:_ branch `feat/production`
 - 2026-12-01: The production parts that need no server: [PRIVACY-DATA.md](PRIVACY-DATA.md) and its test (kit K107), the kit's security scan in CI (K108, T453), the signed release image with the installer that builds nothing, and `SK_ROUTE_TRUSTED` (K109, T454). _Closed by:_ branch `feat/production`
 - 2026-11-30: The move to the kit's v0.42.1: its floors and text sizes, the 100 px chat strip, the sweep's window sizes and edges, the screens meant to fit (O168, O169, T451). _Closed by:_ branch `feat/kit-0.22` (draft PR #57)

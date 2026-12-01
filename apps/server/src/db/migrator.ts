@@ -26,7 +26,8 @@ import type { DbPool } from './pool.js';
 const migrationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'migrations');
 
 // The running game's database role and its rights (ops/lib/db.sh makes the role): the tables
-// whose rows are never changed or removed are those the migrations guard with triggers.
+// whose rows the game never changes or removes are those the migrations guard with triggers (a
+// deleted account's name leaves an adjustment through its foreign key, O171).
 export const APP_ROLE = {
   schema: 'smg',
   role: 'smg_app',
