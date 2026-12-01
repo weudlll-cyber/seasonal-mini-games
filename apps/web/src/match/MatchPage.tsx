@@ -27,7 +27,7 @@
  *                 A closed or aborted match shows its summary (./MatchSummary, O27).
  * Depends on:     react, @smg/contracts, ../chat/*, ../live/*, ../shell/*, ./HostMenu,
  *                 ./MatchSummary, ./ResultBar, ./WaitingArea, ../round/RoundChat, ../round/RoundScreen,
- *                 ../round/roundText, ../lobby/games, ./match.css
+ *                 ../round/roundText, ../lobby/games, ./match.css, ./matchWaiting.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4, §11; docs/spec/03-seasonal-specials.md §5
  */
@@ -53,6 +53,7 @@ import { ResultBar } from './ResultBar.js';
 import { WaitingArea } from './WaitingArea.js';
 import { keptOf } from './roundFields.js';
 import './match.css';
+import './matchWaiting.css';
 
 // The round view takes the page from the countdown; a round only set up waits in the lobby.
 const LIVE = new Set(['countdown', 'open']);

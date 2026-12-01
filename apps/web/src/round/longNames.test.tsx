@@ -34,7 +34,7 @@ const LONG = 'Maximilian_Wolfgang_Oberhuber1';
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 const nameCss = readFileSync(path.join(HERE, 'playerName.css'), 'utf8');
 const listCss = {
-  waiting: readFileSync(path.join(HERE, '..', 'match', 'match.css'), 'utf8'),
+  waiting: readFileSync(path.join(HERE, '..', 'match', 'matchWaiting.css'), 'utf8'),
   players: readFileSync(path.join(HERE, 'players.css'), 'utf8'),
 };
 // The declarations of the rule for exactly `selector` (the text up to its closing brace).
