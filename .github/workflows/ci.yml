@@ -14,7 +14,8 @@
 #                 `scan`, K108): Trivy over the image and the lockfile and a ZAP baseline
 #                 against the started app; it reports and does not block (T453). A push to any
 #                 other branch runs nothing: its pull request's run is its only run (DECISIONS
-#                 O156). Any other red job blocks merge.
+#                 O156). Any other red job blocks merge. Every job sets `timeout-minutes`, several
+#                 times its longest green run and never under 20 (PROD-READINESS, 2026-12-02).
 # Depends on:     .github/actions/setup, Dockerfile, osv-scanner.toml, e2e/, the kit's scan.yml
 # Spec:           Bingo 08 §3–§4, Bingo 03 §18
 name: CI
@@ -45,6 +46,8 @@ env:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # Three times the longest green run seen (9.6 minutes, 2026-12-02): a hung step must not hold a runner for hours.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -55,6 +58,8 @@ jobs:
 
   security:
     runs-on: ubuntu-latest
+    # The floor of 20 minutes; the longest green run seen took 0.9 minutes.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,6 +102,8 @@ jobs:
 
   docs:
     runs-on: ubuntu-latest
+    # The floor of 20 minutes; the longest green run seen took 0.3 minutes.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Links between the repository's own files (no network: external sites come and go).
@@ -111,6 +118,9 @@ jobs:
     # Chromium only, everywhere (the merge gate and master, O103); Firefox and WebKit run
     # every night in ./browsers.yml.
     runs-on: ubuntu-latest
+    # The job runs Chromium only since O103 (2 minutes in the last green run; 45.3 minutes was the
+    # old all-browsers job): 30 leaves room for growth and still stops a hung step.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -133,6 +143,8 @@ jobs:
     # Chromium's timing specs, one at a time, on three runners side by side, each with its own
     # stack; the three lists together are the config's TIMING list (e2e/ciJourneys.check.ts).
     runs-on: ubuntu-latest
+    # Three times the longest green run seen (19.1 minutes, the mind-games group).
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -167,6 +179,8 @@ jobs:
           retention-days: 7
 
   scan:
+    # No `timeout-minutes` here: a job that calls a reusable workflow cannot set one; the limit is
+    # the kit's scan.yml (the longest green run seen took 2.3 minutes).
     # The kit's scan (K108), reporting into its job summary and artifact: Trivy over the image
     # and the lockfile, a ZAP baseline against the started app. The tag v0.42.1, by its commit.
     uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@ada705cc6028ff0c4333f3560987934b2d2cc019 # v0.42.1
@@ -187,6 +201,8 @@ jobs:
 
   image:
     runs-on: ubuntu-latest
+    # The floor of 20 minutes; the longest green run seen took 1.0 minute.
+    timeout-minutes: 20
     env:
       IMAGE: smg:ci
       # Size budget from Bingo 08 §3, of the unpacked file system (owner decision O133).

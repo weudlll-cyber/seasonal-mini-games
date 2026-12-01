@@ -27,6 +27,8 @@ concurrency:
 jobs:
   sweep:
     runs-on: ubuntu-latest
+    # Three times the longest green run seen (36.6 minutes, 2026-12-02).
+    timeout-minutes: 120
     env:
       SMG_SWEEP: '1'
     steps:

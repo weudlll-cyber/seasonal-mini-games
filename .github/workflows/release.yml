@@ -23,6 +23,8 @@ jobs:
   # Nothing is published from a commit that is not on master with a green CI run.
   check:
     runs-on: ubuntu-latest
+    # The floor of 20 minutes; a lookup of the tag and of a run, no run seen yet. The image job is the kit's reusable workflow, whose limit is the kit's (a caller cannot set it).
+    timeout-minutes: 20
     permissions:
       contents: read
       actions: read # look up the CI run of the tagged commit
