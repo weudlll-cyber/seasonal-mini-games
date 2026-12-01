@@ -78,7 +78,7 @@ Each with a proposal; none was acted on.
 
 ## CI
 
-The draft PR's run on this branch's last push: see the report; the id and result are added to this sheet in a documents-only commit after the run.
+[Run 46759526054](https://github.com/weudlll-cyber/seasonal-mini-games/actions/runs/46759526054) on `04ebb80`, the one run of this chain on this branch: green in all jobs, on the first attempt. The commits after it change documents only.
 
 ## The chain in lines
 
