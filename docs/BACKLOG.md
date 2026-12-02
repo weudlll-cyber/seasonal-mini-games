@@ -52,7 +52,6 @@ For Phase 7:
 - Seen on 2026-12-02, needing the owner (proposals in [NIGHT-2026-12-02-production-2.md](NIGHT-2026-12-02-production-2.md)): the gitleaks pre-commit hook, the IP address in abuse signals, the four open Renovate pull requests, the move sheet.
 - The way to production, still open: the database health checks (`ops/compose.yml`, and the development one) ask over TCP, rehearsed with a fresh install (kit K125, OPERATIONS.md "Waiting for the database"); `ops/test/installer-test.sh` and the rehearsal on a real server before the first deployment (O164, [PROD-READINESS.md](PROD-READINESS.md)); a first release; no full browser suite on pull requests (O160 keeps it until the server).
 - Seen on 2026-11-30 while writing [PRIVACY-DATA.md](PRIVACY-DATA.md), read from the schema and the code: `settings_versions.created_by` keeps a deleted account's id. Proposal: leave it, and say so in the privacy page.
-- Seen on 2026-11-26: the public result answer (`GET /rounds/:id/result`) carried no `names` in journey 13, so the verification page shows player keys there.
 
 ### Optional inputs
 
@@ -60,6 +59,7 @@ For Phase 7:
 
 ## Part two — closed
 
+- 2026-12-03: The public result answer (`GET /rounds/:id/result`) carries the players' display names by number (`names`), so the verification page shows names, not keys (seen on 2026-11-26; spec 06 §3.2). _Closed by:_ branch `feat/production`
 - 2026-12-01: Three privacy gaps (seen on 2026-11-30): deleting an account a board adjustment names works and keeps the adjustment without the name; the website's deletion of a member removes their abuse signals and saved game preferences; webhook deliveries older than 30 days are purged daily (O171). _Closed by:_ branch `feat/production`
 - 2026-12-01: The database pool hears its errors: a connection the database closes while idle is logged, and the pool opens a new one (seen on 2026-11-27). _Closed by:_ branch `feat/production`
 - 2026-12-02: Four production parts of the review: a player downloads their own data (`GET /me/export`, T459), a connection lost while a transaction holds it is the transaction's error (T460), every workflow job has a time limit (T461), and a browser run stops its test server before it drops its database (T462). _Closed by:_ branch `feat/production` (draft PR #62)

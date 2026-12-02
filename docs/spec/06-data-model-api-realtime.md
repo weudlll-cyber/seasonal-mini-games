@@ -161,7 +161,7 @@ Every public answer and frame names a player by their number in the match, `p1`,
 | GET · PUT | `/matches/:code/prefs` | — · `{ prefs }` | a match player of a game with `prefs`, their own value only (§2.2; Mind Games' pre-picks, [02e](02e-game-mind-games.md) §7); 422 `PREFS_INVALID`, 409 `PREFS_OFF` for a game without them. `GET /matches/:code` gives the viewer's own value as `myPrefs`, nobody else's |
 | GET | `/rounds/:id/state?since=` | — | anyone allowed to watch: the caller's view (player, spectator or result) and the event seq; `since` gives a delta. A `phased` round with a delay answers as of `now − D` and with its release sequence instead of the event seq ([04](04-software-architecture.md) §4.8 rule 5) |
 | POST | `/rounds/:id/guesses` | `{ value }` | a roster player: the HTTP fallback, same queue and checks |
-| GET | `/rounds/:id/result` | — | anyone, after the end: placings, team results, secret(s), seed if revealed |
+| GET | `/rounds/:id/result` | — | anyone, after the end: placings, team results, secret(s), seed if revealed, the players' display names by number (`names`, as in the state answer; never an account id) |
 | GET | `/rounds/:id/verify` | — | anyone, after the end with the fairness proof on: seed, settings, roster, the accepted guesses in receive order |
 | POST | `/matches/:code/close` · `/abort` | `{}` · `{ reason }` | the host; close is the host menu's End match (owner decision 27): a round set up or running is aborted, ended rounds keep their points. The system closes an idle match the same way (decision 28) |
 | PUT | `/matches/:code/website` | `{ show }` | the host, while the match is open: "Show on the website" (O125, [07](07-integration.md) §8); 409 for a Quick Test or an ended match |
