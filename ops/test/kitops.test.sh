@@ -48,7 +48,7 @@ tag=$pinned_tag
 archive=$WORK/serve/seasonal-kit-ops-$tag.tar.gz
 # The kit's scripts/ops-bundle.sh, line for line (the package carries ops/, not scripts/).
 tar --sort=name --mtime='2000-01-01 00:00:00 UTC' --owner=0 --group=0 --numeric-owner \
-  --mode='u=rwX,go=rX' -C "$KITPKG" -cf - ops/lib/image.sh | gzip -n -9 >"$archive"
+  --mode='u=rwx,go=rx' -C "$KITPKG" -cf - ops/lib/image.sh | gzip -n -9 >"$archive"
 equals 'the pin is the checksum of the installed kit'"'"'s bundle' \
   "$(sha256sum <"$archive" | cut -d' ' -f1)" "$pinned_sum"
 

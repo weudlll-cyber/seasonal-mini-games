@@ -7,7 +7,9 @@
  *                 behind fails here, in `pnpm verify`, as the byte-for-byte copy test of the
  *                 kit's image script did before the bundle (T475): the tag is the installed
  *                 kit's version, and the checksum is that of the bundle built from the installed
- *                 kit's `ops/lib/image.sh` the way the kit's scripts/ops-bundle.sh builds it.
+ *                 kit's `ops/lib/image.sh` the way the kit's scripts/ops-bundle.sh builds it, with the file's mode fixed to the
+ *                 release asset's (rwxr-xr-x): the kit's script keeps the checkout's own mode, which
+ *                 is 644 in git and in a Linux install, so the bytes would differ by machine.
  *                 The installer's own lines are tested by ops/test/kitops.test.sh.
  * Depends on:     node:child_process, node:fs, vitest, @seasonal/kit (the installed package)
  * Spec:           docs/spec/10-repository-structure.md §6
@@ -39,7 +41,7 @@ describe('the pin of the kit’s ops bundle', () => {
       'bash',
       [
         '-c',
-        `tar --sort=name --mtime='2000-01-01 00:00:00 UTC' --owner=0 --group=0 --numeric-owner --mode='u=rwX,go=rX' -C "$1" -cf - ops/lib/image.sh | gzip -n -9 | sha256sum`,
+        `tar --sort=name --mtime='2000-01-01 00:00:00 UTC' --owner=0 --group=0 --numeric-owner --mode='u=rwx,go=rx' -C "$1" -cf - ops/lib/image.sh | gzip -n -9 | sha256sum`,
         '_',
         kit.replaceAll('\\', '/'),
       ],
