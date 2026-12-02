@@ -207,9 +207,11 @@ async function result(p: Person): Promise<void> {
   expect(got.total, 'the match standings').toEqual(got.round);
 }
 
+// The hold is at its floor (T478; the total and the delay are what this journey asserts).
 // Journey 38's round: the delay set by hand, its box turned off first (O96).
 const BY_HAND = {
   'Total length': '60',
+  'Hold before the result': '1',
   'Delay follows the total': 'off',
   Delay: '10',
   Switches: 'perPlayer',

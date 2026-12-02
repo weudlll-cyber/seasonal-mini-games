@@ -22,12 +22,15 @@ import { abortMatch, call, closeAll, person, playerRow, visit, type Person } fro
 
 const WIDE = { width: 1280, height: 720 };
 const DELAY_MS = 5_000;
+// Shortened test settings (HANDBOOK "A game with phases in real time", T478): the hold is at its floor
+// (this spec does not test it) and the round as short as its checks allow; journey 39 plays the real timings.
 const settings = {
   'mind.totalS': 30,
   'mind.delayAuto': false,
   'mind.delayS': 5,
   'mind.rounds': 3,
   'mind.pauseS': 5,
+  'round.resultHoldS': 1,
   'round.countdownS': 3,
   'round.seasonSource': 'manual',
 };

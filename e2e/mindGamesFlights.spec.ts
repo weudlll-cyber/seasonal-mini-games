@@ -42,6 +42,8 @@ const CHECKS = [
   'leftover',
 ] as const;
 
+// Shortened test settings (HANDBOOK "A game with phases in real time", T478): the hold is at its floor
+// (this spec does not test it) and the round as short as its checks allow; journey 39 plays the real timings.
 // One round watched in three windows; each window's probe result.
 async function watchRound(
   browser: Browser,
@@ -94,13 +96,13 @@ test('journey 44: every Mind Games flight lands centred, named where it fits, an
   test.setTimeout(300_000);
   const crowd = await watchRound(
     browser,
-    { 'Total length': '60', Switches: 'visible', All: 'on' },
+    { 'Total length': '30', 'Hold before the result': '1', Switches: 'visible', All: 'on' },
     40,
   );
   judge(crowd, 'switches visible, 40 bots');
   const hidden = await watchRound(
     browser,
-    { 'Total length': '40', Switches: 'hidden', All: 'on' },
+    { 'Total length': '30', 'Hold before the result': '1', Switches: 'hidden', All: 'on' },
     12,
   );
   judge(hidden, 'switches hidden, 12 bots');

@@ -71,12 +71,17 @@ async function aboveBar(page: Page, testId: string): Promise<void> {
   );
 }
 
+// Shortened test settings (HANDBOOK "A game with phases in real time", T478): the hold is at its floor
+// (this spec does not test it) and the round as short as its checks allow; journey 39 plays the real timings.
 test('journey 43: a phone has one scrolling area above the chat bar', async ({ browser }) => {
   test.setTimeout(150_000);
   const p = await person(browser, 'host', PHONE);
   let code = '';
   try {
-    code = await mindQuickTest(p, { fields: { 'Total length': '40' }, bots: 12 });
+    code = await mindQuickTest(p, {
+      fields: { 'Total length': '30', 'Hold before the result': '1' },
+      bots: 12,
+    });
     await startRound(p);
     await roundOpen(p.page);
     await p.page.getByRole('radio', { name: /^Winter/ }).click();

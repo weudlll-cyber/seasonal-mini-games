@@ -49,6 +49,8 @@ async function everyCard(page: Page, size: string): Promise<void> {
     }
 }
 
+// Shortened test settings (HANDBOOK "A game with phases in real time", T478): the hold is at its floor
+// (this spec does not test it) and the round as short as its checks allow; journey 39 plays the real timings.
 test('journey 45: a click anywhere in a Mind Games card chooses its season', async ({
   browser,
 }) => {
@@ -56,7 +58,10 @@ test('journey 45: a click anywhere in a Mind Games card chooses its season', asy
   const p = await person(browser, 'host', DESKTOP);
   let code = '';
   try {
-    code = await mindQuickTest(p, { fields: { 'Total length': '60', All: 'on' }, bots: 3 });
+    code = await mindQuickTest(p, {
+      fields: { 'Total length': '40', 'Hold before the result': '1', All: 'on' },
+      bots: 3,
+    });
     await startRound(p);
     await roundOpen(p.page);
     await everyCard(p.page, '1280 × 800');
@@ -66,7 +71,7 @@ test('journey 45: a click anywhere in a Mind Games card chooses its season', asy
     await p.page.reload();
     await roundOpen(p.page);
     await everyCard(p.page, '390 × 844');
-    // Choices close at 50 s (total 60 − delay 10, room for the reload): then a card
+    // Choices close at 30 s (total 40 − delay 10, room for the reload): then a card
     // chooses nothing.
     await expect(radio(p.page, 'spring')).toBeDisabled({ timeout: 40_000 });
     for (const c of ['spring', 'summer', 'autumn', 'winter'] as const)

@@ -244,6 +244,14 @@ test('journey 36: inside the website a guest watches, chats, signs in, plays and
   site.members.push(HOST, PLAYER);
   const host = await member(browser, HOST);
   const guest = await visitor(browser, 'guest');
+  // The built client runs under the server's real policy, `style-src 'self'` without 'unsafe-inline'
+  // (O154, T479): whatever it refuses is a console message, and there must be none.
+  const refused: string[] = [];
+  for (const c of [host.ctx, guest.ctx]) {
+    c.on('console', (m) => {
+      if (/Content Security Policy/i.test(m.text())) refused.push(m.text());
+    });
+  }
   let code = '';
   try {
     const body = { gameId: 'guess-the-number', title: 'journey 36', maxPlayers: 10 };
@@ -276,6 +284,7 @@ test('journey 36: inside the website a guest watches, chats, signs in, plays and
     const deleted = host.page.locator('span.player-name[title="Deleted player"]');
     await expect(deleted.first()).toBeVisible();
     await expect(host.page.locator(`span.player-name[title="${PLAYER.name}"]`)).toHaveCount(0);
+    expect(refused, 'the policy refused nothing').toEqual([]);
   } finally {
     if (code !== '') await abortMatch(host, code);
     await deleteIfSignedIn(guest);
