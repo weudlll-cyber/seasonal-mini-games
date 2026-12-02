@@ -179,35 +179,7 @@ async function seasonBoard() {
   return board;
 }
 
-describe('the public read API', () => {
-  it('answers its shapes with display names only, cached for 60 s, with CORS for the allowlist', async () => {
-    const { code, id } = await endedRound();
-    const hostId = await kit.accountId('host');
-    const open = await get('/api/v1/public/matches/open', { origin: SITE });
-    expect(open.headers['cache-control']).toBe('public, max-age=60');
-    expect(open.headers['access-control-allow-origin']).toBe(SITE);
-    expect(open.headers['access-control-allow-credentials']).toBeUndefined();
-    expect(open.json<{ matches: unknown[] }>().matches).toContainEqual({
-      code,
-      title: 'integration',
-      players: 2,
-      round: { status: 'ended', season: 'autumn' },
-    });
-    const result = await get(`/api/v1/public/rounds/${id}/result`);
-    expect(result.json<unknown>()).toEqual({
-      roundId: id,
-      matchCode: code,
-      endReason: 'solved',
-      winner: 'dev-host',
-      placings: [{ place: 1, name: 'dev-host', points: expect.any(Number) as number }],
-    });
-    const board = await seasonBoard();
-    for (const r of [open, result, board]) expect(r.body).not.toContain(hostId);
-    const elsewhere = await get('/api/v1/public/matches/open', { origin: 'https://evil.example' });
-    expect(elsewhere.headers['access-control-allow-origin']).toBeUndefined();
-    expect((await get('/api/v1/public/rounds/current?match=nope')).statusCode).toBe(404);
-  }, 30_000);
-
+describe('the In Season feed', () => {
   it('serves the In Season feed of 07 §5: the token in season, the coming halving days, nothing personal', async () => {
     const pool = kit.harness.pool;
     const before = await pool.query(
@@ -254,6 +226,36 @@ describe('the public read API', () => {
         ],
       );
     }
+  }, 30_000);
+});
+
+describe('the public read API', () => {
+  it('answers its shapes with display names only, cached for 60 s, with CORS for the allowlist', async () => {
+    const { code, id } = await endedRound();
+    const hostId = await kit.accountId('host');
+    const open = await get('/api/v1/public/matches/open', { origin: SITE });
+    expect(open.headers['cache-control']).toBe('public, max-age=60');
+    expect(open.headers['access-control-allow-origin']).toBe(SITE);
+    expect(open.headers['access-control-allow-credentials']).toBeUndefined();
+    expect(open.json<{ matches: unknown[] }>().matches).toContainEqual({
+      code,
+      title: 'integration',
+      players: 2,
+      round: { status: 'ended', season: 'autumn' },
+    });
+    const result = await get(`/api/v1/public/rounds/${id}/result`);
+    expect(result.json<unknown>()).toEqual({
+      roundId: id,
+      matchCode: code,
+      endReason: 'solved',
+      winner: 'dev-host',
+      placings: [{ place: 1, name: 'dev-host', points: expect.any(Number) as number }],
+    });
+    const board = await seasonBoard();
+    for (const r of [open, result, board]) expect(r.body).not.toContain(hostId);
+    const elsewhere = await get('/api/v1/public/matches/open', { origin: 'https://evil.example' });
+    expect(elsewhere.headers['access-control-allow-origin']).toBeUndefined();
+    expect((await get('/api/v1/public/rounds/current?match=nope')).statusCode).toBe(404);
   }, 30_000);
 
   it('stops admitting an origin once the admin removed it', async () => {

@@ -26,7 +26,7 @@
  *                 player" in the member's place. The match is aborted and
  *                 the host's account deleted (DELETE /me), also when a step fails; so is the
  *                 member's when the feed did not. Chromium only (playwright.config, T241).
- * Depends on:     @playwright/test, ./testStack, ./play, @seasonal/kit/testing, ./websiteStack, ./websiteStub
+ * Depends on:     @playwright/test, ./testStack, ./play, @seasonal/kit/testing, ./websiteStack, ./websiteStub, ./websiteReSignIn
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 36); docs/spec/07-integration.md
  *                 §2, §7; DECISIONS T221, T236–T239, T241, T282; Seasonal Entertainment docs/EMBED.md
  */
@@ -48,6 +48,7 @@ import {
   type Person,
   type Who,
 } from './play.js';
+import { expectSignedInAgain } from './websiteReSignIn.js';
 import { startWebsiteStack, type WebsiteStack } from './websiteStack.js';
 
 const GAME = `${WEBSITE_URL}/games/mini-games/`;
@@ -265,20 +266,12 @@ test('journey 36: inside the website a guest watches, chats, signs in, plays and
       .poll(async () => (await sessionOf(guest.ctx)).account, { timeout: 45_000 })
       .toBeNull();
     // The host signs in again through the website, back on the same page, without a form
-    // (T282): the open page may do it on its own (an answer with the ended-session header
-    // sends it through the sign-in route), else its next load does. A reload while that
-    // navigation runs is refused ("Not attached to an active page", CI on b53055e), so it is
-    // tried only while signed out, and its failure waits for the next try.
-    await expect
-      .poll(
-        async () => {
-          const name = (await sessionOf(host.ctx)).account?.displayName;
-          if (name === undefined) await host.page.reload().catch(() => undefined);
-          return name;
-        },
-        { timeout: 30_000, intervals: [2_000] },
-      )
-      .toBe(HOST.name);
+    // (T282, ./websiteReSignIn.ts).
+    await expectSignedInAgain(
+      host.page,
+      async () => (await sessionOf(host.ctx)).account?.displayName,
+      HOST.name,
+    );
     await expect(host.page).toHaveURL(new RegExp(`#/match/${code}$`));
     const deleted = host.page.locator('span.player-name[title="Deleted player"]');
     await expect(deleted.first()).toBeVisible();
