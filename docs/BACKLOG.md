@@ -27,7 +27,7 @@ Each failed in CI or a local `pnpm verify` and passed on the same code; the coun
 
 For Phase 3 and Phase 7:
 
-- The In Season feed: a public endpoint with the token currently in season and, if possible, the halving days (contract proposed in spec/07-integration.md §5). The website computes the season for its home page (`shared/seasonClock.js`, used by its client only) but has no public endpoint for it (checked on its master `de057d8`, 2026-11-21).
+- The In Season feed: a public endpoint with the token currently in season and, if possible, the halving days (contract proposed in spec/07-integration.md §5). The website computes the season for its home page (`shared/seasonClock.js`, used by its client only) but has no public endpoint for it (checked on its master `de057d8`, 2026-11-21). The game serves the same contract itself since 2026-12-03 (`GET /api/v1/public/season`, T470); the website's own endpoint is still to be made.
 
 For Phase 7:
 
@@ -57,6 +57,8 @@ For Phase 7:
 
 ## Part two — closed
 
+- 2026-12-03: The game's public In Season feed, `GET /api/v1/public/season` (spec 07 §5, T470); the website's own endpoint stays open above. _Closed by:_ branch `feat/production` (draft PR #62)
+- 2026-12-03: CI's timing groups on five runners: "timing" and "mind-games" each in two halves of about six minutes of tests (T471). _Closed by:_ branch `feat/production` (draft PR #62)
 - 2026-12-03: Flaky chat round-end line (CI three times, never locally): the test retried the winning guess inside a 6 s window against a 3 s countdown; it now waits for the round's own `opensAt` and sends the guess once, and a miss of the line still names the system lines seen. Also the Mind Games MG4 test (past 5 s on a loaded machine): its ~19 000 `expect` calls are one comparison per case and one `expect` at the end (88 ms, the same input). _Closed by:_ branch `feat/production`
 - 2026-12-03: Flaky journeys 11 and 12 (CI twice each): the one check that failed, journey 12's closest-miss line, is gone since `f3acf8a` (the closest miss is a row of Closest to winning, O111), journey 11 passed 20 of 20 in audit B3 and every journey has a fixed seed since `df6004a`; nothing of them is open. _Closed by:_ `f3acf8a`
 - 2026-12-03: The public result answer (`GET /rounds/:id/result`) carries the players' display names by number (`names`), so the verification page shows names, not keys (seen on 2026-11-26; spec 06 §3.2). _Closed by:_ branch `feat/production`

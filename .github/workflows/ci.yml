@@ -6,7 +6,7 @@
 #                 dependency/secret scans, the license check of the production
 #                 dependencies, the markdown link check, the Playwright suite in Chromium without
 #                 the layout sweep, in parallel jobs (`e2e` the specs that run side by side,
-#                 `e2e-timing` the timing specs on three runners; the sweep has its own
+#                 `e2e-timing` the timing specs on five runners; the sweep has its own
 #                 workflow, ./sweep.yml, DECISIONS O170), and the image build, scan and size
 #                 check, on every pull request to master and on every push to master (the merge
 #                 gate is verify plus Chromium; Firefox and WebKit run nightly in ./browsers.yml,
@@ -140,30 +140,36 @@ jobs:
           retention-days: 7
 
   e2e-timing:
-    # Chromium's timing specs, one at a time, on three runners side by side, each with its own
-    # stack; the three lists together are the config's TIMING list (e2e/ciJourneys.check.ts).
+    # Chromium's timing specs, one at a time, on five runners side by side, each with its own
+    # stack; the five lists together are the config's TIMING list (e2e/ciJourneys.check.ts). The
+    # two big groups are split in halves of about the same minutes (the sheet of 2026-12-02,
+    # part 3: timing 11.8 minutes of tests, Mind Games 11.9; here about 6 each).
     runs-on: ubuntu-latest
-    # Three times the longest green run seen (19.1 minutes, the mind-games group).
-    timeout-minutes: 60
+    # About four times the longest group expected (about 7 minutes with the setup).
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: timing
+          - group: timing-a
             specs: >-
-              rounds.spec.ts specials.spec.ts seasons.spec.ts leafFall.spec.ts
-              safecracker.spec.ts bombDefusal.spec.ts target.spec.ts inactivity.spec.ts
-              focus.spec.ts players.spec.ts access.spec.ts range.spec.ts lobby.spec.ts
-              boards.spec.ts
+              lobby.spec.ts rounds.spec.ts seasons.spec.ts boards.spec.ts range.spec.ts
+          - group: timing-b
+            specs: >-
+              inactivity.spec.ts players.spec.ts specials.spec.ts focus.spec.ts access.spec.ts
+              bombDefusal.spec.ts target.spec.ts safecracker.spec.ts leafFall.spec.ts
           - group: settings
             specs: >-
               chat.spec.ts admin.spec.ts embed.spec.ts accountDeletion.spec.ts
               integration.spec.ts
-          - group: mind-games
+          - group: mind-games-a
             specs: >-
-              mindGames.spec.ts mindGamesSeries.spec.ts mindGamesPrePicks.spec.ts
-              mindGamesDelay.spec.ts mindGamesPhone.spec.ts mindGamesFlights.spec.ts
-              mindGamesCards.spec.ts mindGamesLastMove.spec.ts
+              mindGamesPrePicks.spec.ts mindGamesSeries.spec.ts mindGamesPhone.spec.ts
+              mindGamesLastMove.spec.ts
+          - group: mind-games-b
+            specs: >-
+              mindGamesFlights.spec.ts mindGames.spec.ts mindGamesDelay.spec.ts
+              mindGamesCards.spec.ts
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup

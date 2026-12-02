@@ -208,6 +208,54 @@ describe('the public read API', () => {
     expect((await get('/api/v1/public/rounds/current?match=nope')).statusCode).toBe(404);
   }, 30_000);
 
+  it('serves the In Season feed of 07 §5: the token in season, the coming halving days, nothing personal', async () => {
+    const pool = kit.harness.pool;
+    const before = await pool.query(
+      'SELECT season, token, since, fetched_at FROM smg.season_feed_state',
+    );
+    try {
+      // No answer yet: still a valid body, cached and open to the allowlist like the others.
+      await pool.query(
+        'UPDATE smg.season_feed_state SET season = NULL, token = NULL, since = NULL, fetched_at = NULL',
+      );
+      const none = await get('/api/v1/public/season', { origin: SITE });
+      expect(none.headers['cache-control']).toBe('public, max-age=60');
+      expect(none.headers['access-control-allow-origin']).toBe(SITE);
+      expect(none.json<{ inSeason: unknown }>().inSeason).toBeNull();
+      await pool.query(
+        `UPDATE smg.season_feed_state SET season = 'autumn', token = 'AUTUMN-TEST',
+           since = '2026-09-22T00:00:00Z', fetched_at = now()`,
+      );
+      await pool.query(
+        `INSERT INTO smg.halving_days (day, token, source)
+         VALUES (current_date + 400, 'SUMMER-TEST', 'admin'), (current_date - 400, 'PAST-TEST', 'admin')`,
+      );
+      const feed = await get('/api/v1/public/season');
+      const body = feed.json<{ halvingDays: { day: string; token: string }[] }>();
+      expect(body).toMatchObject({
+        v: 1,
+        inSeason: { season: 'autumn', token: 'AUTUMN-TEST', since: '2026-09-22T00:00:00.000Z' },
+      });
+      // The coming day is listed, the past one is not; each entry is a day and a token only.
+      expect(body.halvingDays.map((d) => d.token)).toContain('SUMMER-TEST');
+      expect(body.halvingDays.map((d) => d.token)).not.toContain('PAST-TEST');
+      for (const d of body.halvingDays) expect(Object.keys(d).sort()).toEqual(['day', 'token']);
+      expect(feed.body).not.toContain(await kit.accountId('host'));
+    } finally {
+      await pool.query(`DELETE FROM smg.halving_days WHERE token IN ('SUMMER-TEST', 'PAST-TEST')`);
+      const row = before.rows[0] as Record<string, unknown> | undefined;
+      await pool.query(
+        'UPDATE smg.season_feed_state SET season = $1, token = $2, since = $3, fetched_at = $4',
+        [
+          row?.['season'] ?? null,
+          row?.['token'] ?? null,
+          row?.['since'] ?? null,
+          row?.['fetched_at'] ?? null,
+        ],
+      );
+    }
+  }, 30_000);
+
   it('stops admitting an origin once the admin removed it', async () => {
     const removed = await app.inject({
       method: 'DELETE',

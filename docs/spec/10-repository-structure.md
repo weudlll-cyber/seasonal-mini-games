@@ -130,7 +130,7 @@ CI in `.github/workflows/` (DECISIONS O103):
   - `security`: `pnpm audit` (production), osv-scanner, gitleaks (full history), license check;
   - `docs`: lychee link check of the repository's Markdown, offline;
   - `e2e`: the browser tests in Chromium that run side by side (`chromium`);
-  - `e2e-timing`: the timing specs in Chromium (`chromium-timing`), three runners side by side (timing, shared settings, Mind Games);
+  - `e2e-timing`: the timing specs in Chromium (`chromium-timing`), five runners side by side (timing in two halves, shared settings, Mind Games in two halves);
   - `image`: Docker build, the 250 MB size budget of the unpacked file system (`docker export` of a container; `docker image inspect` gives the compressed size on the runner's containerd store, owner decision O133);
   - `scan`: the kit's security scan (K108), Trivy over a build of the image and the lockfile and a ZAP baseline against the started app; it reports into its job summary and blocks on a high or critical finding (Trivy, a high-risk ZAP alert) and on a scan that could not run, ZAP's lower alerts being warnings (T453, T465; the kit's `scan.yml` at v0.47.0, `blocking: true`, K113), which takes the place of the `image` job's own Trivy step.
 - `codeql.yml`: `analyze` on pushes and pull requests to master and weekly.

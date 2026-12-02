@@ -215,6 +215,7 @@ export const ROUTES: readonly RouteCase[] = [
   { method: 'GET', path: '/api/v1/public/rounds/current', allow: ALL },
   { method: 'GET', path: '/api/v1/public/leaderboards/current', allow: ALL },
   { method: 'GET', path: '/api/v1/public/rounds/:id/result', allow: ALL },
+  { method: 'GET', path: '/api/v1/public/season', allow: ALL },
   // The website's open-rounds status (07 §8, O124).
   { method: 'GET', path: '/api/public/open-rounds', allow: ALL },
   // integration.manage: invalid bodies, missing targets.

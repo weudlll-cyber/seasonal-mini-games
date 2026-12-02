@@ -64,7 +64,12 @@ export function registerIntegration(app: FastifyInstance, deps: IntegrationDeps)
     sessionEnds: deps.sessionEnds,
   });
   registerEmbedRoutes(app, { embeds, script: env.SMG_DEV ? devEmbedScript : bundledEmbedScript });
-  registerPublicApi(app, { pool, embeds, rounds: deps.runtime.rounds });
+  registerPublicApi(app, {
+    pool,
+    embeds,
+    rounds: deps.runtime.rounds,
+    seasons: deps.runtime.seasons,
+  });
   registerOpenRounds(app, { pool, rounds: deps.runtime.rounds, publicUrl: env.SMG_PUBLIC_URL });
   registerAdminIntegration(app, { pool, embeds, audit });
   const store = new WebhookStore(pool, derivedKey(roundKeyFrom(env), 'smg webhook secrets'));

@@ -17,7 +17,7 @@
 | Embed allowlist driving `frame-ancestors`, postMessage origins, WS `Origin` and CORS | Bingo 07 §3.4, Bingo D4 | `frame-ancestors` follows the list on a standalone install only; a website install is framed by the website alone (owner decision 157, DECISIONS T435). The handoff is the one write another origin may make, from a listed origin that may hand off a sign-in. |
 | Seasonal Entertainment mapping and the website's login | Bingo 07 §2.3, §4 (D37, D41–D43, D46) | The website signs players in through its proxy's identity headers (`proxy-header`, §7), as Bingo does (owner decision 66). Mapping, as Bingo's D46: website admin → `game_admin`; a member the website lets host Mini Games (`X-Acting-User-Can-Host`, decided per game by the website, always true for its admins) → `organizer` (the host right); everyone `player`; the website role `organiser` alone grants nothing (DECISIONS T278). Base path `/games/mini-games` (DECISIONS T2). Cookie path `/games/mini-games`. Telegram and Discord stay on the website; the members' Discord steps are shown beside their names. |
 | Outbound webhooks (HMAC-signed, through `SafeHttpClient`, feature flag off by default) | Bingo 07 §5 | Events in §3.2. |
-| Public read API for host widgets (unauthenticated, cached 60 s, CORS for allowlisted origins) | Bingo 07 §7 | Routes: `GET /api/v1/public/matches/open`, `GET /api/v1/public/rounds/current?match=`, `GET /api/v1/public/leaderboards/current?limit=10` (with team standing), `GET /api/v1/public/rounds/:id/result`. |
+| Public read API for host widgets (unauthenticated, cached 60 s, CORS for allowlisted origins) | Bingo 07 §7 | Routes: `GET /api/v1/public/matches/open`, `GET /api/v1/public/rounds/current?match=`, `GET /api/v1/public/leaderboards/current?limit=10` (with team standing), `GET /api/v1/public/rounds/:id/result`, `GET /api/v1/public/season` (the In Season feed, §5). |
 | Live call link (Bingo 01 §12a, 07 §6a) | — | **Not adopted** in v1. There is no `host_call_ref`. It can come back as its own task. |
 
 ## 2. Chat
@@ -83,6 +83,8 @@ A queued or past delivery is kept 30 days, whatever its state (its payload names
 ## 5. The In Season feed (new)
 
 The In Season season ([03](03-seasonal-specials.md) §3) and, where available, the halving days ([03](03-seasonal-specials.md) §4) come from the Seasonal Entertainment website.
+
+**Implemented in the game** (2026-12-03, DECISIONS T468): `GET /api/v1/public/season` answers this contract's body from what the game holds, the last fresh feed answer and the coming halving days (today's and later, in `halving.timeZone`, at most 200), like the other public routes: no authentication, `Cache-Control: public, max-age=60`, CORS without credentials for the embed allowlist, and no in-app limiter (the public routes have none; the edge's limits apply). `inSeason` is `null` where no answer is fresh (§5 "Failing"). It holds a season, tokens and dates only: no personal data, so [PRIVACY-DATA.md](../PRIVACY-DATA.md) is unchanged. The website's own endpoint below is still a website task; the game reads whichever address `seasons.feedUrl` names.
 
 **Contract proposed to the website** (a website task; its exact form is agreed there):
 
