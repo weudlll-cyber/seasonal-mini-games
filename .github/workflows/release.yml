@@ -50,8 +50,8 @@ jobs:
 
   image:
     needs: check
-    # The kit's tag v0.42.1, by its commit.
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@ada705cc6028ff0c4333f3560987934b2d2cc019 # v0.42.1
+    # The kit's tag v0.48.0, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@3fc948cd713a1e8e95be6d43865e2dc54a0f0ab7 # v0.48.0
     permissions:
       contents: read
       packages: write # push to the container registry
