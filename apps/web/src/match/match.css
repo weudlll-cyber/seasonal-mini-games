@@ -132,13 +132,6 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* The way back to the website (website mode only, the kit's BackLink): in this bar as in the
-   round's (kit bar.css `.sk-game-bar > .sk-back-link`), at the start, never shrinking. */
-.result-bar > .sk-back-link {
-  position: relative;
-  flex: none;
-}
-
 .result-bar-actions {
   flex: none;
   display: flex;
@@ -174,21 +167,6 @@
   .result-bar-title,
   .result-bar-label {
     display: none;
-  }
-
-  /* The arrow alone, a 44 px target; the words are still the link's name (as the kit's bar). */
-  .result-bar .sk-back-words {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .result-bar > .sk-back-link {
-    justify-content: center;
-    min-width: var(--sk-hit-target);
   }
 
   .result-bar-code {

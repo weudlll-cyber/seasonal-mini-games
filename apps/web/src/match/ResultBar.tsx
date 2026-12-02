@@ -14,7 +14,8 @@
  *                 name too long for one line there breaks between its words onto a second
  *                 line inside its chip, the bar staying one row (./match.css, T372). In website mode the
  *                 bar starts with the way back to the website, the kit's BackLink as the round's
- *                 bar and the app header have it (O173); the arrow alone on a phone.
+ *                 bar and the app header have it (O173); `inBar` gives it its place and, on a
+ *                 phone, the arrow alone (the kit's `sk-back-link-bar`, since v0.48.0, T477).
  * Depends on:     react, @seasonal/kit/react (BackLink, BackToCall), ../shell/router,
  *                 ../shell/session (useWebsiteMode), ./sharedCall, ./match.css
  * Used by:        ./MatchPage, ./MatchSummary
@@ -38,7 +39,7 @@ export function ResultBar(p: {
   const website = useWebsiteMode();
   return (
     <header className="result-bar" data-testid="result-bar">
-      <BackLink websiteMode={website} />
+      <BackLink websiteMode={website} inBar />
       <strong className="result-bar-title">{p.title}</strong>
       <span className="sk-chip result-bar-game" title={p.game} data-testid="match-game">
         {p.game}
