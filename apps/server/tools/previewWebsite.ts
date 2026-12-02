@@ -7,13 +7,15 @@
  * Responsibility: recreate the preview's own database (smg_preview, never the dev database `smg`),
  *                 build the player client as production does, start a server in website mode on
  *                 127.0.0.1:3965 (refused where the port is taken) under /games/mini-games/ with a proxy secret made for this run
- *                 (never printed or written), and the kit's `sk-preview` before it on 4410, which
- *                 prints the one address to open and signs its test member in, who may host.
- *                 The stand-in serves no account-changes feed, so the server logs that it could
- *                 not read it. Ctrl+C, or either process ending, stops both and drops the
- *                 database; a run cut short leaves it, and the next run replaces it.
+ *                 (never printed or written), and the kit's preview (`startPreview` of the testing entry,
+ *                 K134) before it on 4410: it signs in two test members, a host and a player (the
+ *                 player in a second or private window, at the address printed for them), and its
+ *                 stand-in answers the account feed, so the server logs no failure of it. Ctrl+C,
+ *                 or the server ending, stops both and drops the database; a run cut short leaves
+ *                 it, and the next run replaces it.
  * Depends on:     node:child_process, node:crypto, node:fs, node:net, node:os, node:path,
- *                 node:url, ./database, @seasonal/kit (sk-preview), apps/web (vite build), docker
+ *                 node:url, ./database, @seasonal/kit/testing (startPreview), apps/web (vite build),
+ *                 docker
  * Used by:        apps/server/package.json script "preview:website", the root script of the name
  * Spec:           docs/spec/09-testing-strategy.md §1.1; docs/spec/07-integration.md §7;
  *                 docs/spec/10-repository-structure.md §4
@@ -25,6 +27,8 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { startPreview, type Preview } from '@seasonal/kit/testing';
 
 import {
   dropDatabase,
@@ -84,7 +88,7 @@ function websiteEnv(databaseUrl: string, dir: string, secret: string): NodeJS.Pr
     SMG_BASE_PATH: '/games/mini-games/',
     SMG_PUBLIC_URL: `${SITE}/games/mini-games/`,
     SMG_TRUSTED_PROXIES: '127.0.0.1',
-    // No feed answers there: the stand-in has none.
+    // The stand-in answers the feed (kit v0.46.0).
     SMG_WEBSITE_LOCAL_URL: SITE,
     SMG_WEBSITE_SYNC_TOKEN: randomBytes(32).toString('hex'),
     [SECRET_NAME]: secret,
@@ -104,30 +108,30 @@ async function ready(server: ChildProcess): Promise<void> {
   throw new Error(`the preview's server did not answer on ${String(SERVER_PORT)}`);
 }
 
-// The kit's `sk-preview`, beside its testing entry; the secret goes by the environment.
-function startSite(secret: string): ChildProcess {
-  const cli = new URL('./previewCli.js', import.meta.resolve('@seasonal/kit/testing'));
-  const args = [
-    fileURLToPath(cli),
-    ...['--slug', 'mini-games', '--app', `http://127.0.0.1:${String(SERVER_PORT)}`],
-    ...['--secret-header', 'X-Smg-Proxy-Secret', '--secret-env', SECRET_NAME],
-    ...['--port', new URL(SITE).port, '--can-host'],
-  ];
-  const env = { ...process.env, [SECRET_NAME]: secret };
-  return spawn(process.execPath, args, { env, stdio: 'inherit' });
+// The kit's preview in this process: two members, a host and a player (K134).
+function startSite(secret: string): Promise<Preview> {
+  return startPreview({
+    slug: 'mini-games',
+    app: `http://127.0.0.1:${String(SERVER_PORT)}`,
+    secretHeader: 'X-Smg-Proxy-Secret',
+    secret,
+    port: Number(new URL(SITE).port),
+    members: [
+      { name: 'Preview Host', role: 'member', canHost: true },
+      { name: 'Preview Player', role: 'member', canHost: false },
+    ],
+  });
 }
 
 const ended = (child: ChildProcess): Promise<unknown> =>
   child.exitCode === null ? new Promise((done) => child.once('exit', done)) : Promise.resolve();
 
-// Until Ctrl+C or a child's end; then every child stops.
-async function untilStopped(children: readonly ChildProcess[]): Promise<void> {
+// Until Ctrl+C or the server's end; then the preview and the server stop.
+async function untilStopped(server: ChildProcess): Promise<void> {
   const signal = new Promise((done) => {
     for (const name of ['SIGINT', 'SIGTERM'] as const) process.once(name, done);
   });
-  await Promise.race([signal, ...children.map(ended)]);
-  for (const child of children) child.kill();
-  await Promise.all(children.map(ended));
+  await Promise.race([signal, ended(server)]);
 }
 
 const db = previewDatabase();
@@ -136,22 +140,29 @@ startDevPostgres();
 await recreateDatabase(db);
 await migrateDatabase(db);
 const dir = mkdtempSync(path.join(tmpdir(), 'smg-preview-'));
-const children: ChildProcess[] = [];
+let server: ChildProcess | null = null;
+let preview: Preview | null = null;
 try {
   buildClient(path.join(dir, 'web'));
   const secret = randomBytes(32).toString('hex');
-  const env = websiteEnv(db.url, dir, secret);
-  const server = spawn(process.execPath, ['--import=tsx', 'src/main.ts'], {
+  server = spawn(process.execPath, ['--import=tsx', 'src/main.ts'], {
     cwd: SERVER_DIR,
-    env,
+    env: websiteEnv(db.url, dir, secret),
     stdio: 'inherit',
   });
-  children.push(server);
   await ready(server);
-  children.push(startSite(secret));
-  await untilStopped(children);
+  preview = await startSite(secret);
+  console.log(`Open: ${preview.address}`);
+  for (const member of preview.memberAddresses) {
+    console.log(`A window of its own for ${member.name}: ${member.address}`);
+  }
+  console.log(
+    'The shared call is a stand-in: the real one is only on the website. Stop with Ctrl+C.',
+  );
+  await untilStopped(server);
 } finally {
-  for (const child of children) child.kill();
+  await preview?.stop();
+  server?.kill();
   await dropDatabase(db);
   rmSync(dir, { recursive: true, force: true });
 }
