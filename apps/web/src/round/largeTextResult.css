@@ -5,11 +5,12 @@
  *
  * Responsibility: the second half of ./largeText.css, moved out to keep each file under the size
  *                 limit; its rules are unchanged and in the same order, and it is imported right
- *                 after ./largeText.css. The result's bar wraps, its first part grows with its
- *                 content, its tables size by content and names break instead of ending in an
- *                 ellipsis; a running round held sideways on a phone; the Players panel, the
- *                 closest guesses, the match's closing page and the waiting area's rows give the
- *                 name its room. Container queries in rem, as in ./largeText.css, so they apply
+ *                 after ./largeText.css. The result's bar wraps, its tables size by content and
+ *                 names break instead of ending in an ellipsis (the first part's growth with its
+ *                 content is the kit's since v0.47.0: `.sk-result` is a size container); a
+ *                 running round held sideways on a phone; the Players panel, the closest
+ *                 guesses, the match's closing page and the waiting area's rows give the name
+ *                 its room. Container queries in rem, as in ./largeText.css, so they apply
  *                 only where a part is narrow or low for the text's size.
  * Used by:        ../main.tsx (after ./largeText.css)
  * Spec:           WCAG 2.2 SC 1.4.4, 1.4.10; docs/spec/02-game-guess-the-number.md §12
@@ -30,10 +31,6 @@
     flex-wrap: wrap;
     max-height: none;
     white-space: normal;
-  }
-
-  .match-result-page .sk-result .sk-result-first.sk-result-first {
-    height: auto;
   }
 
   /* Where even the smallest scale does not fit, the result scrolls instead of cutting. */
@@ -158,11 +155,6 @@
    and yet more than 800 px: a window of 900 to about 1050 px, or large text): the name whole,
    the words under it. */
 @container (max-width: 62rem) and (min-width: 801px) {
-  /* Wrapped rows are taller: the first part takes its own height and the result scrolls. */
-  .match-result-page .sk-result .sk-result-first.sk-result-first {
-    height: auto;
-  }
-
   /* "All placings" keeps its own height here, so it reaches over nothing. */
   .match-result-page .sk-result:has([data-closest]) .round-all-placings {
     margin-block: 0;

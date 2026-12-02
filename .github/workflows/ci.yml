@@ -12,7 +12,8 @@
 #                 gate is verify plus Chromium; Firefox and WebKit run nightly in ./browsers.yml,
 #                 DECISIONS O103, amending O69). Beside them the kit's security scan (job
 #                 `scan`, K108): Trivy over the image and the lockfile and a ZAP baseline
-#                 against the started app; it reports and does not block (T453). A push to any
+#                 against the started app; it blocks on a high or critical finding and on a scan
+#                 that could not run (K113, T453, T465), so the image job has no Trivy step. A push to any
 #                 other branch runs nothing: its pull request's run is its only run (DECISIONS
 #                 O156). Any other red job blocks merge. Every job sets `timeout-minutes`, several
 #                 times its longest green run and never under 20 (PROD-READINESS, 2026-12-02).
@@ -40,7 +41,6 @@ concurrency:
 env:
   OSV_SCANNER_IMAGE: ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-  TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222
   LYCHEE_IMAGE: lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
 
 jobs:
@@ -182,12 +182,15 @@ jobs:
     # No `timeout-minutes` here: a job that calls a reusable workflow cannot set one; the limit is
     # the kit's scan.yml (the longest green run seen took 2.3 minutes).
     # The kit's scan (K108), reporting into its job summary and artifact: Trivy over the image
-    # and the lockfile, a ZAP baseline against the started app. The tag v0.42.1, by its commit.
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@ada705cc6028ff0c4333f3560987934b2d2cc019 # v0.42.1
+    # and the lockfile, a ZAP baseline against the started app. Blocking (K113, since v0.47.0): a
+    # high or critical finding, or a scan that could not run, fails the job; ZAP's lower alerts are
+    # warnings. The tag v0.47.0, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@a0ac542d378d5d81b9c783fb3b704f3f05e1bb43 # v0.47.0
     permissions:
       contents: read
     with:
       image: smg:scan
+      blocking: true
       url: http://localhost:3100/
       # The app with its database on the runner's network; every password and key is made for
       # this run. One database user, so the server migrates as it starts.
@@ -210,10 +213,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker build --build-arg SMG_BUILD_COMMIT="${GITHUB_SHA::7}" -t "$IMAGE" .
-      - name: Trivy (HIGH/CRITICAL with a fix available)
-        run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
-            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE"
       - name: Size budget
         # `docker image inspect` and `docker save` give the compressed layers on the runner's
         # containerd image store (72 MB for a 194 MB image, audit B7); the exported file system

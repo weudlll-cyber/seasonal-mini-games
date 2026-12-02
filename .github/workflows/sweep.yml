@@ -25,6 +25,10 @@ on:
         description: The branch to sweep (empty, the branch chosen above)
         type: string
         default: ''
+      checks:
+        description: 'A re-check: what the run makes (probe, floors, axe, contrast; a comma list). Empty, the full run'
+        type: string
+        default: ''
   schedule:
     # Nightly, on master: a schedule runs from the default branch.
     - cron: '30 3 * * *'
