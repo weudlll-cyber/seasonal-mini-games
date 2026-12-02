@@ -50,8 +50,8 @@ const pageScreen = (name: string, hash: string, ready: string | RegExp): SweepSc
   },
 });
 
-// A new session for the same person, before a screen's looks: the server allows a session 120
-// requests a minute (03 §13), which a fast runner would pass over several screens.
+// A new session for the same person, before a screen's looks at a window size: the server
+// allows a session 120 requests a minute (03 §13), which a fast runner would pass otherwise.
 export async function freshSession(p: Person): Promise<void> {
   await p.ctx.clearCookies();
   const r = await p.ctx.request.post('api/v1/dev/sign-in', {
@@ -106,14 +106,6 @@ const PAST_COLUMNS: NonNullable<SweepScreen['allow']> = [
 // shown there ("+N more" has every one).
 const PAST_ROWS = { finding: 'cut text: [fallen-list] li', onlyNotVisible: true as const };
 const ROUND = [COMMENT, PAST_ROWS, ...PAST_COLUMNS];
-// Kit css/dock.css:217-223 (v0.42.1): on a phone of 640 px and less the open chat sheet keeps
-// its height (`flex: none`), so with Mind Games' field in the bar at large text on 320 x 568 its
-// Send reaches over the build badge.
-const SHEET_OVER_BADGE =
-  'overlapping control: [chat-dock] button.sk-btn "Send" over [build-badge] footer.build-badge';
-// Kit css/dock.css:195-203 (v0.42.1): a phone's open chat sheet lies over the content above
-// the bar, and so over part of the list's "Log (N)", which axe then judges too small.
-const SHEET_OVER_LOG = 'axe: target-size: .round-log-all';
 // O99 (the owner's reference): in a series' pause the bar under "Round 3 in 0:11" runs down to
 // the next round, a step a second, so it is meant to keep moving.
 const COUNTDOWN: IntendedMotion = { selector: '.next-round-fill', decision: 'O99' };
@@ -249,10 +241,7 @@ export function gameScreens(p: Person, game: string, codes: string[]): readonly 
     },
     listRound(game, matches),
     unfolded('players', 'focus-players', matches, [...stageOverlaps(game), ...SHEET]),
-    {
-      ...unfolded('chat', 'chat-bar', matches, stageOverlaps(game)),
-      allow: [...ROUND, SHEET_OVER_LOG, ...(game === 'mind-games' ? [SHEET_OVER_BADGE] : [])],
-    },
+    unfolded('chat', 'chat-bar', matches, stageOverlaps(game)),
     { name: 'result', intendedMotion: game === 'mind-games' ? [COUNTDOWN] : [], open: result },
     {
       name: 'match over',

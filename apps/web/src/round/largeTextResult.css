@@ -1,0 +1,207 @@
+/*
+ * @file   apps/web/src/round/largeTextResult.css
+ * @module web/round
+ * @brief  Large text in a narrow place, the second half: the result and the screens after it.
+ *
+ * Responsibility: the second half of ./largeText.css, moved out to keep each file under the size
+ *                 limit; its rules are unchanged and in the same order, and it is imported right
+ *                 after ./largeText.css. The result's bar wraps, its first part grows with its
+ *                 content, its tables size by content and names break instead of ending in an
+ *                 ellipsis; a running round held sideways on a phone; the Players panel, the
+ *                 closest guesses, the match's closing page and the waiting area's rows give the
+ *                 name its room. Container queries in rem, as in ./largeText.css, so they apply
+ *                 only where a part is narrow or low for the text's size.
+ * Used by:        ../main.tsx (after ./largeText.css)
+ * Spec:           WCAG 2.2 SC 1.4.4, 1.4.10; docs/spec/02-game-guess-the-number.md §12
+ */
+
+/* The result (../match/match.css and ./result.css): under 16 rem, on a wide phone at 200 %
+   text (as below) and on a desktop at large text in a narrow window. */
+@container (max-width: 16rem) or ((max-width: 21rem) and (min-width: 340px)) or
+  ((max-width: 50rem) and (min-width: 801px)) {
+  /* A game's own result (./resultOwn.css): its history's names break like the others. */
+  .match-result-page .smg-one-line {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  :is(.match-result-page, .match-summary-page) .result-bar {
+    flex-wrap: wrap;
+    max-height: none;
+    white-space: normal;
+  }
+
+  .match-result-page .sk-result .sk-result-first.sk-result-first {
+    height: auto;
+  }
+
+  /* Where even the smallest scale does not fit, the result scrolls instead of cutting. */
+  .match-result-page .sk-result.sk-result {
+    overflow-y: auto;
+  }
+
+  .match-result-page .round-table.round-table {
+    table-layout: auto;
+  }
+
+  .match-result-page .round-table.round-table :is(th, td) {
+    padding-inline: 2px;
+    overflow-wrap: anywhere;
+  }
+
+  .match-result-page .round-table col:is(.round-col-place, .round-col-num) {
+    width: auto;
+  }
+
+  .match-result-page .round-closest-row.round-closest-row,
+  .match-result-page .round-closest-head {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .match-result-page .round-player {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .match-result-page.match-result-page :is(.player-name, .round-who) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  /* A game's own result scrolls as one, its next round's box at its own height. */
+  .match-result-page .round-result.round-result--own {
+    grid-template-rows: none;
+    overflow-y: auto;
+  }
+
+  .match-result-page .round-result--own > .next-round {
+    overflow: visible;
+  }
+
+  /* The waiting area goes under the result, not beside it. */
+  .match-result-page .match-after:not(.match-after--docked) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: max-content;
+    align-content: start;
+  }
+
+  .match-result-page .match-after:not(.match-after--docked) > .match-side {
+    max-height: none;
+  }
+}
+
+/* A wide phone at 200 % text (under 21 rem and yet over 340 px, so never at 100 %): the
+   list's head and its banner wrap, and a board game's round scrolls as a whole, as its square
+   board would leave the list no height. */
+@container (max-width: 21rem) and (min-width: 340px) {
+  .match-live > .round-live.round-live[data-view='phone'][data-layout='board'] {
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+    align-content: start;
+    overflow-y: auto;
+  }
+
+  .round-log .round-banner {
+    white-space: normal;
+  }
+
+  .round-log .round-log-head {
+    flex-wrap: wrap;
+  }
+}
+
+/* A phone held sideways at 200 % text: a list game's running round keeps the height its parts
+   need, and the content above the chat bar scrolls; the list's head and its banner wrap. */
+@media (orientation: landscape) and (max-width: 899px) {
+  @container (max-width: 28rem) {
+    .match-docked .sk-docked-main:has(.round-live[data-layout='list']) {
+      overflow-y: auto;
+    }
+
+    .match-docked .match-live:has(> .round-live[data-layout='list']) {
+      flex: 0 0 auto;
+      min-height: 24rem;
+    }
+
+    .round-log .round-log-head {
+      flex-wrap: wrap;
+    }
+
+    .round-log .round-banner {
+      white-space: normal;
+    }
+
+    .match-result-page .player-name {
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}
+
+/* The Players panel (./players.css): the name beside the dot, the rest on lines under it. */
+@container (max-width: 16rem) {
+  .round-players .round-player-list.round-player-list {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .round-players .player-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The closest guesses (./closest.css) on a narrow desktop (a result page at most 62 rem wide
+   and yet more than 800 px: a window of 900 to about 1050 px, or large text): the name whole,
+   the words under it. */
+@container (max-width: 62rem) and (min-width: 801px) {
+  /* Wrapped rows are taller: the first part takes its own height and the result scrolls. */
+  .match-result-page .sk-result .sk-result-first.sk-result-first {
+    height: auto;
+  }
+
+  /* "All placings" keeps its own height here, so it reaches over nothing. */
+  .match-result-page .sk-result:has([data-closest]) .round-all-placings {
+    margin-block: 0;
+  }
+
+  .match-result-page .round-closest-row.round-closest-row {
+    flex-wrap: wrap;
+  }
+
+  .match-result-page .round-closest-row .round-who {
+    flex: none;
+    max-width: 100%;
+  }
+}
+
+/* The match's closing page (../match/summary.css) at large text on a phone: its card scrolls,
+   so nothing reaches over the line under it. */
+@container (max-width: 16rem) {
+  .match-summary-page .match-summary.match-summary {
+    overflow-y: auto;
+  }
+
+  .match-summary-page .match-summary-standings {
+    min-height: max-content;
+  }
+}
+
+/* The waiting area's players (../match/matchWaiting.css): the name on a line of its own. */
+@container (max-width: 16rem) {
+  .match-waiting .match-players.match-players {
+    grid-template-columns: minmax(0, 1fr) max-content;
+  }
+
+  .match-waiting .match-players li > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  .match-waiting .player-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

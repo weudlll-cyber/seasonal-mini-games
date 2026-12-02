@@ -11,9 +11,9 @@
  *                 44 px, no text size outside the tokens, no clipped fitted screen, no control
  *                 over another, the guess lists' floors of rows and no axe violation, but for
  *                 what is declared with a decision. A signed-in test signs in afresh before each
- *                 screen (the sweep's `setup`), within the server's request limit. Chromium
- *                 only: the same layout engine runs every look. A push's CI leaves it out; it
- *                 runs in .github/workflows/sweep.yml (O170).
+ *                 window size of a screen (the sweep's `setup` with `setupPerSize`), within the
+ *                 server's request limit. Chromium only: the same layout engine runs every look.
+ *                 A push's CI leaves it out; it runs in .github/workflows/sweep.yml (O170).
  * Depends on:     @playwright/test, @axe-core/playwright, @seasonal/kit/testing, ./play,
  *                 ./sweepLooks, ./sweepScreens, ./testStack
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47); kit docs, K67
@@ -37,22 +37,10 @@ import { ADMIN_URL, CLIENT_URL } from './testStack.js';
 const ADMIN_LOOKS: SweepOptions = { axe: axeFinder(AxeBuilder), ...DECLARED };
 const LOOKS: SweepOptions = { ...ADMIN_LOOKS, edges: EDGES };
 
-// The screens with a new session before each one's looks (the sweep's `setup`) and again at
-// each new window size, since a screen's looks make more requests than one session may.
+// The screens with a new session before each window size's looks (the sweep's `setup` per
+// size), since a screen's looks make more requests than one session may.
 const signedInAnew = (p: Person, screens: readonly SweepScreen[]): readonly SweepScreen[] =>
-  screens.map((screen) => {
-    let seen = '';
-    return {
-      ...screen,
-      setup: () => freshSession(p),
-      open: async (page) => {
-        const size = JSON.stringify(page.viewportSize());
-        if (seen !== '' && seen !== size) await freshSession(p);
-        seen = size;
-        await screen.open(page);
-      },
-    };
-  });
+  screens.map((screen) => ({ ...screen, setup: () => freshSession(p), setupPerSize: true }));
 const GAMES = ['guess-the-number', 'safecracker', 'bomb-defusal', 'seasonal-target', 'mind-games'];
 
 // A screen takes up to six minutes for its looks (Seasonal Target's 400 tiles), so the

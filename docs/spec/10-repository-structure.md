@@ -134,7 +134,7 @@ CI in `.github/workflows/` (DECISIONS O103):
   - `image`: Docker build, Trivy (HIGH/CRITICAL with a fix), the 250 MB size budget of the unpacked file system (`docker export` of a container; `docker image inspect` gives the compressed size on the runner's containerd store, owner decision O133);
   - `scan`: the kit's security scan (K108), Trivy over a build of the image and the lockfile and a ZAP baseline against the started app; it reports into its job summary and does not block (T453).
 - `codeql.yml`: `analyze` on pushes and pull requests to master and weekly.
-- `sweep.yml`: the layout sweep in Chromium every night on master (03:30 UTC) and when started by hand on a branch; no other workflow runs it (O170).
+- `sweep.yml`: the layout sweep (`pnpm sweep`) in Chromium every night on master (03:30 UTC) and when started by hand on a branch, without a cache, its HTML report kept for 14 days; no other workflow runs it (O170; the kit's template, K130, T456).
 - `release.yml`: on a version tag whose commit is on `master` with a green CI run, the kit's `release-image.yml`: the multi-arch image to `ghcr.io/weudlll-cyber/seasonal-mini-games`, its SBOM, both signed without a key (K109, T454).
 - `browsers.yml`: Firefox and WebKit (their specs, then their timing specs) every night on master and when started by hand; nobody waits for it.
 
