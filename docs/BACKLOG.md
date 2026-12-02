@@ -58,6 +58,8 @@ For Phase 7:
 
 ## Part two — closed
 
+- 2026-12-02: The kit stays out of Renovate's groups (T463), and the dependency pull request #59 holds the minor and patch updates only. _Closed by:_ branch `renovate/minor-and-patch-updates` (PR #59, commit `69eb4a8`)
+- 2026-12-02: Hygiene by the size rules in `apps/`, `games/` and `packages/`: one file was over 300 lines, `apps/server/test/chat.integration.test.ts` (311, now 269 with the provider test in `chatProvider.integration.test.ts`); no function over 60 lines or complexity over 12 (the lint passes with no size rule switched off). _Closed by:_ branch `feat/kit-0.22` (draft PR #57)
 - 2026-12-01: The result's bar in website mode has the way back to the website, the same link and styles as the waiting screen's and the round's (seen on 2026-11-27 in the preview; O173). _Closed by:_ branch `feat/kit-0.22` (draft PR #57)
 - 2026-12-01: The move to the kit's v0.44.0 (through v0.43.0): the sweep's setup per window size, its two exemptions for the open chat sheet gone, one edge per layout switch, the kit's sweep workflow, the compact header brand and the chat bar at 200 % on a 320 px phone (O172, T456); the audit before a first push (T457). _Closed by:_ branch `feat/kit-0.22` (draft PR #57)
 - 2026-11-30: The move to the kit's v0.42.1: its floors and text sizes, the 100 px chat strip, the sweep's window sizes and edges, the screens meant to fit (O168, O169, T451). _Closed by:_ branch `feat/kit-0.22` (draft PR #57)
