@@ -47,7 +47,7 @@ For Phase 7:
 - The Windows task "Mini Games backups" (daily 09:10) is registered **disabled**, the game having no server: enable it with the move onto the server (GO-LIVE step 8, T466), after the ssh alias `mini-games` (or the task's `-Server`) names the server.
 - Stays the game's own after the move, with the reason or the kit release that replaces it: T423. Kit-related stand-in left: a host chat from another https origin, which the kit defers (T412).
 - `ops/test/installer-test.sh` (by hand, 20 to 40 minutes) has not run since the backups became the kit's (T431) and the admin command, route file, operator address and host baseline too (T437): it belongs to the server rehearsal.
-- Seen on 2026-12-02, needing the owner (proposals in [NIGHT-2026-12-02-production-2.md](NIGHT-2026-12-02-production-2.md)): the gitleaks pre-commit hook, the IP address in abuse signals, the four open Renovate pull requests, the move sheet.
+- Seen on 2026-12-02, needing the owner (proposals in [NIGHT-2026-12-02-production-2.md](NIGHT-2026-12-02-production-2.md)): the IP address in abuse signals, the four open Renovate pull requests, the move sheet.
 - The way to production, still open: the database health checks (`ops/compose.yml`, and the development one) ask over TCP, rehearsed with a fresh install (kit K125, OPERATIONS.md "Waiting for the database"); `ops/test/installer-test.sh` and the rehearsal on a real server before the first deployment (O164, [PROD-READINESS.md](PROD-READINESS.md)); a first release; no full browser suite on pull requests (O160 keeps it until the server).
 - Seen on 2026-11-30 while writing [PRIVACY-DATA.md](PRIVACY-DATA.md), read from the schema and the code: `settings_versions.created_by` keeps a deleted account's id. Proposal: leave it, and say so in the privacy page.
 
@@ -57,6 +57,7 @@ For Phase 7:
 
 ## Part two — closed
 
+- 2026-12-03: The move to the kit's v0.48.0 with its readiness pieces: the installer's pinned ops bundle in place of the `image.sh` copy (T475), the release's dry run (T476), the result band's way back from the kit (T477), Mind Games' browser specs on shortened settings (T478), `style-src` without `'unsafe-inline'` confirmed (T479), the kit's gitleaks step before a commit (T480); the Renovate rule and the missing Trivy step stay (T474). _Closed by:_ branch `feat/production` (draft PR #62)
 - 2026-12-03: The game's public In Season feed, `GET /api/v1/public/season` (spec 07 §5, T470); the website's own endpoint stays open above. _Closed by:_ branch `feat/production` (draft PR #62)
 - 2026-12-03: CI's timing groups on five runners: "timing" and "mind-games" each in two halves of about six minutes of tests (T471). _Closed by:_ branch `feat/production` (draft PR #62)
 - 2026-12-03: Flaky chat round-end line (CI three times, never locally): the test retried the winning guess inside a 6 s window against a 3 s countdown; it now waits for the round's own `opensAt` and sends the guess once, and a miss of the line still names the system lines seen. Also the Mind Games MG4 test (past 5 s on a loaded machine): its ~19 000 `expect` calls are one comparison per case and one `expect` at the end (88 ms, the same input). _Closed by:_ branch `feat/production`
