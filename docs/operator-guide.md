@@ -122,12 +122,36 @@ The server makes an encrypted backup every night at 03:30 in `/var/backups/smg/p
    sudo cp ~/.ssh/authorized_keys /home/backup-pull/.ssh/ && sudo chown backup-pull: /home/backup-pull/.ssh/authorized_keys
    ```
    (With Bingo on the same server, the same user can also be in `sbr-backup`.)
-2. Pull the new ones to your PC. The pull script is the kit's; the installer put it on the server, so fetch it once (and again after a re-run of the installer), then run it in PowerShell (only files you do not have yet are copied; a copy counts only when it is complete):
+2. **Pull the new ones to your PC** (the owner's standard, kit OPERATIONS "Backups on the owner's PC", K133). Every command is typed in a **PC window** (PowerShell on your own computer). The pull script is the kit's `ops/pull-backups.ps1`, kept in `C:\Users\<you>\SeasonalBackupTools\`; the backups go to `C:\Users\<you>\SeasonalBackups\mini-games\`, the 30 newest stay there (older ones are removed on the PC only, never on the server, and none after a run that missed a file), and each run writes `download.log` beside them. A key that is not your default one goes through an SSH host alias in `C:\Users\<you>\.ssh\config` (with the address instead, the pull fails with `Permission denied (publickey)`):
    ```
-   scp <you>@<VPS address>:/opt/smg/kit/ops/pull-backups.ps1 .
-   powershell -ExecutionPolicy Bypass -File pull-backups.ps1 -Server backup-pull@<VPS address> -RemoteDir /var/backups/smg/prod -Prefix smg -Target $HOME\Documents\smg-backups\prod
+   Host <alias>
+       HostName <VPS address>
+       User backup-pull
+       IdentityFile C:\Users\<you>\.ssh\<key file>
+       IdentitiesOnly yes
    ```
-   (Optional: run it daily with Windows Task Scheduler.) On Linux or macOS: `/opt/smg/kit/ops/pull-backups.sh`, fetched the same way: `./pull-backups.sh backup-pull@<VPS address> /var/backups/smg/prod smg ~/smg-backups/prod`.
+   Set up once (done on 2026-12-02; repeat it on a new PC, from the repository's folder):
+   ```
+   New-Item -ItemType Directory -Force "$HOME\SeasonalBackupTools" | Out-Null
+   Copy-Item .\node_modules\@seasonal\kit\ops\pull-backups.ps1 "$HOME\SeasonalBackupTools\"
+   ```
+   A pull by hand:
+   ```
+   powershell -ExecutionPolicy Bypass -File "$HOME\SeasonalBackupTools\pull-backups.ps1" -Server backup-pull@<alias> -RemoteDir /var/backups/smg/prod -Prefix smg -LocalDir "$HOME\SeasonalBackups\mini-games"
+   ```
+   The daily task, "Mini Games backups" at 09:10 (after the website's 09:00 and Bingo's 09:05), with `StartWhenAvailable` so a PC that was off catches up. It is registered **disabled** until the game is on a server, with the alias `mini-games` (change `-Server` if yours is named otherwise):
+   ```
+   $script = "$HOME\SeasonalBackupTools\pull-backups.ps1"
+   $action = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument (
+     "-NoProfile -ExecutionPolicy Bypass -File `"$script`" -Server backup-pull@mini-games " +
+     "-RemoteDir /var/backups/smg/prod -Prefix smg -LocalDir `"$HOME\SeasonalBackups\mini-games`" " +
+     "-Keep 30 -LogFile `"$HOME\SeasonalBackups\mini-games\download.log`"")
+   $trigger = New-ScheduledTaskTrigger -Daily -At 09:10
+   $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
+   Register-ScheduledTask -TaskName 'Mini Games backups' -Action $action -Trigger $trigger -Settings $settings
+   Disable-ScheduledTask -TaskName 'Mini Games backups'
+   ```
+   With the move onto the server: `Enable-ScheduledTask -TaskName 'Mini Games backups'` (GO-LIVE step 8). Check: `Get-ScheduledTaskInfo -TaskName 'Mini Games backups'` (`LastTaskResult` 0 is fine, 1 means a file failed) and `Get-Content "$HOME\SeasonalBackups\mini-games\download.log" -Tail 10`. On Linux or macOS: `/opt/smg/kit/ops/pull-backups.sh`, fetched from the server: `./pull-backups.sh backup-pull@<alias> /var/backups/smg/prod smg ~/SeasonalBackups/mini-games`.
 3. A backup taken right now:
    ```
    sudo smg backup

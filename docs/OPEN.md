@@ -23,7 +23,8 @@ The review, line by line, with what waits for the server: [PROD-READINESS.md](PR
 
 Failures that the nightly Firefox and WebKit run on master finds (O103, `.github/workflows/browsers.yml`) are listed here until a batch fixes them; the website's session asked for this list on 2026-11-10.
 
-- None open (the last, journey 16 in WebKit of run 44976858852, fixed by T404; BACKLOG part two).
+- Journey 9 (`e2e/access.spec.ts:34`) in Firefox, project `firefox-timing`, nightly [run 46797567278](https://github.com/weudlll-cyber/seasonal-mini-games/actions/runs/46797567278) (2026-12-02): `frame.evaluate: Page crashed` inside axe's analysis (`noSeriousViolations`, `access.spec.ts:25`, called at `:67`, after 8.6 s); journey 9b in the same project and journey 9 in WebKit passed. A browser crash on the runner, not an assertion; to be fixed later in the batch (O103). Proposal: first see whether it repeats in the next nightly runs; if it does, analyse the screen at `:67` in smaller scopes.
+- Earlier, none open (the last, journey 16 in WebKit of run 44976858852, fixed by T404; BACKLOG part two).
 
 Fixed earlier: the three findings listed until 2026-11-21 (journey 37, fixed in `cff407f`; journey 45 and the nightly run of 2026-11-21, fixed by T397 in PR #25, `086ef30`) are in BACKLOG part two; Firefox and WebKit were green on master in [run 44866478568](https://github.com/weudlll-cyber/seasonal-mini-games/actions/runs/44866478568) and [run 44871572354](https://github.com/weudlll-cyber/seasonal-mini-games/actions/runs/44871572354).
 

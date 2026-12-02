@@ -12,6 +12,8 @@ The move sheet for putting Seasonal Mini Games onto the VPS where the Seasonal E
 
 `<…>` means: put in your value. Type everything else exactly as shown, one command at a time.
 
+The kit's general sheet for this kind of move is OPERATIONS "Moving a game into the website" (`node_modules/@seasonal/kit/docs/OPERATIONS.md`, since kit v0.45.0): **the website first**, updated with its installer and `--mini-games`, its question about embedding the game answered **yes** (step 3 here), then the game's own install (step 4), the first backup and the PC's pull with its daily task (steps 7 and 8). If a step here and that sheet differ, say so in the rehearsal's report.
+
 ## Before you start
 
 - **A release.** The server builds nothing: it takes the signed image of a version tag. No version has been released yet; tag one first, wait for the release workflow (`.github/workflows/release.yml`) to finish green, and **set the image's package on GitHub to public** once (operator guide §8). Without these, step 4 stops.
@@ -33,7 +35,7 @@ The move sheet for putting Seasonal Mini Games onto the VPS where the Seasonal E
 | The website                       | `/opt/seasonal-entertainment` (its installer `deploy/install.sh`)                                                                                                      |
 | **Your PC**                       |                                                                                                                                                                        |
 | Your age key                      | `$HOME\smg-age-key.txt`                                                                                                                                                |
-| Pulled backups                    | the folder you give the pull script (`-Target`, operator guide §5 step 2)                                                                                              |
+| Pulled backups                    | `$HOME\SeasonalBackups\mini-games` on your PC (`-LocalDir`, operator guide §5 step 2)                                                                                  |
 
 ## 1. Log in to the server
 
@@ -185,12 +187,13 @@ sudo cp ~/.ssh/authorized_keys /home/backup-pull/.ssh/ && sudo chown backup-pull
 
 **Where: new PC window**, not connected to the server.
 
+The PC's pull script is already in `$HOME\SeasonalBackupTools\pull-backups.ps1` (the kit's, set up on 2026-12-02, operator guide §5 step 2). The ssh alias for it is named `mini-games` in the daily task; if your alias for this server has another name, change the task's `-Server` (operator guide §5 step 2).
+
 ```
-scp <alias>:/opt/smg/kit/ops/pull-backups.ps1 .
-powershell -ExecutionPolicy Bypass -File pull-backups.ps1 -Server backup-pull@<alias> -RemoteDir /var/backups/smg/prod -Prefix smg -Target $HOME\Documents\smg-backups\prod
+powershell -ExecutionPolicy Bypass -File "$HOME\SeasonalBackupTools\pull-backups.ps1" -Server backup-pull@<alias> -RemoteDir /var/backups/smg/prod -Prefix smg -LocalDir "$HOME\SeasonalBackups\mini-games"
 ```
 
-Expected: the newest file lands in the target folder **(to confirm in the rehearsal)**. The drill proves the backup can be restored. Copy the key up for a moment, run the drill, delete the key:
+Expected: the newest file lands in `$HOME\SeasonalBackups\mini-games`, with a `download.log` beside it **(to confirm in the rehearsal)**. The drill proves the backup can be restored. Copy the key up for a moment, run the drill, delete the key:
 
 ```
 scp $HOME\smg-age-key.txt <alias>:smg-age-key.txt
@@ -205,7 +208,15 @@ ssh <alias> "ls smg-age-key.txt"
 
 Expected: `ls: cannot access 'smg-age-key.txt': No such file or directory`. If the file is still there, delete it at once: `ssh <alias> "rm smg-age-key.txt"`.
 
-To pull every day, a Windows scheduled task running the same pull command is optional (operator guide §5 step 2).
+**Enable the daily pull now.** The Windows task "Mini Games backups" (every day at 09:10, with `StartWhenAvailable`, pulling into `$HOME\SeasonalBackups\mini-games`) exists since 2026-12-02 but is **disabled**, because the game has no server yet. With this move onto the server it is enabled, in a PC window, after the first pull above worked and the alias in the task is the right one (operator guide §5 step 2):
+
+```
+Enable-ScheduledTask -TaskName 'Mini Games backups'
+Start-ScheduledTask -TaskName 'Mini Games backups'
+Get-ScheduledTaskInfo -TaskName 'Mini Games backups'
+```
+
+`LastTaskResult` 0 is fine, 1 means a file failed; the log is `$HOME\SeasonalBackups\mini-games\download.log`.
 
 ## 9. Hand over to the players
 
