@@ -4,7 +4,7 @@
 # @module ops/test
 # @brief  The installer takes a signed release image and builds nothing (ops/lib/release.sh).
 #
-# Responsibility: in throw-away git repositories, with docker and the kit's two image functions as
+# Responsibility: in throw-away git repositories, with docker and the kit's two image functions and the bundle's fetch as
 #                 stand-ins that record their calls: a version tag, and a commit that carries one,
 #                 are verified for that commit and pulled by digest as smg-app:<commit>; an image
 #                 of the commit that is there already is used untouched; a ref without a release,
@@ -35,6 +35,8 @@ ok() { printf '  ok   %s\n' "$1"; }
 g() { git -C "$WORK/origin" -c user.name=test -c user.email=test@example.org "$@"; }
 
 # The stand-ins: what the kit's functions and docker would be asked.
+# The pinned bundle's fetch is ./kitops.test.sh's; here it is only recorded, and it comes first.
+fetch_kit_ops() { echo 'kit ops' >>"$LOG"; }
 sk_cosign_install() { echo 'cosign install' >>"$LOG"; }
 sk_image_verify() {
   echo "verify $1 $SK_IMAGE_REPOSITORY $SK_IMAGE_COMMIT" >>"$LOG"
@@ -77,6 +79,7 @@ for ref in v1.2.0 "$released"; do
   ((status == 0)) || fail "$ref stopped: $said"
   has "verify ghcr.io/weudlll-cyber/seasonal-mini-games:1.2.0 weudlll-cyber/seasonal-mini-games $released" ||
     fail "$ref was not verified for its commit"
+  [[ $(grep -nE '^(kit ops|cosign install)' "$LOG" | cut -d: -f2 | head -1) == 'kit ops' ]] || fail "$ref: the kit's bundle did not come first"
   has 'docker pull --quiet ghcr.io/weudlll-cyber/seasonal-mini-games@sha256:abc' || fail "$ref was not pulled by digest"
   has "docker tag ghcr.io/weudlll-cyber/seasonal-mini-games@sha256:abc smg-app:${released:0:12}" || fail "$ref got another name"
   [[ $said == *"image=smg-app:${released:0:12}"* ]] || fail "$ref set another image"

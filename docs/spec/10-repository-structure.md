@@ -144,7 +144,7 @@ Bingo 09 applies with the names of [04](04-software-architecture.md) §2.2:
 
 - single VPS with Docker Compose (§1);
 - files on the server (§2);
-- the one-command installer with both install types and every answer as a flag (§3); it builds nothing: it pulls the signed release image of a version tag after `sk_image_verify` has checked it for the tag's commit (`ops/lib/release.sh`; the kit's script lies byte for byte in `ops/kit/ops/lib/image.sh`, a test holds it to the pinned kit; an image of the commit already on the server is used as it is) (K109, T454);
+- the one-command installer with both install types and every answer as a flag (§3); it builds nothing: it pulls the signed release image of a version tag after `sk_image_verify` has checked it for the tag's commit (`ops/lib/release.sh`; the kit's `image.sh` comes out of the kit's ops bundle, fetched by tag over https and unpacked only where its SHA-256 is the one pinned in `ops/lib/kitops.sh`, tested by `ops/test/kitops.test.sh` and held to the installed kit by `apps/server/src/kitOpsPin.test.ts`; an image of the commit already on the server is used as it is) (K109, T454, T475);
 - the `smg` CLI (§4): the kit's admin command (`status`, `update`, `confirm`, `rollback`, `backup`, `restore`, `logs`, `uninstall`) with the game's `admin create-super` (standalone; a website install promotes a website account with `admin promote-super`, DECISIONS T243), and `maintenance` (DECISIONS T437, T443);
 - bootstrap (§5);
 - age-encrypted backups pulled to the operator's machine (§6), which also hold the round and recovery keys (owner decision 157);
