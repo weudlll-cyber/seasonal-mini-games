@@ -2,21 +2,20 @@
  * @file   apps/server/test/chat.integration.test.ts
  * @module server/test
  * @brief  The builtin chat with Postgres and the gateway: rooms, sending, filters, limits,
- *         moderation, the round-end line, and the three providers.
+ *         moderation and the round-end line (the three providers are
+ *         ./chatProvider.integration.test).
  *
  * Responsibility: two players of a match chat over the socket; a guest reads and cannot send;
  *                 the block, mask and flag lists (a flagged message enters the queue); the
  *                 rate limit and duplicates; a report resolved by a moderator; a mute covers
  *                 the whole chat (O32), refuses the next message and ends by expiry or
  *                 lifting; a ban refuses; a deleted message and a locked room reach the
- *                 watchers; a round's end writes its line with the number; with `none` or
- *                 `hostEmbed` the routes and intents answer CHAT_DISABLED, /chat/config names
- *                 the provider and the CSP frames the host chat. Settings are restored, the
- *                 match aborted and the chat rows removed.
+ *                 watchers; a round's end writes its line with the number. Settings are
+ *                 restored, the match aborted and the chat rows removed.
  * Depends on:     vitest, ./chatKit, ./harness, ./session, ./socketKit
  * Spec:           docs/spec/07-integration.md §2; Bingo 06 §7, Bingo 03 §12; docs/spec/09-testing-strategy.md §2
  */
-import type { ChatConfigView, ChatReportView, ChatRoomView } from '@smg/contracts';
+import type { ChatReportView, ChatRoomView } from '@smg/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
@@ -266,46 +265,5 @@ describe('the round-end line', () => {
       },
     );
     for (const s of watchers) s.disconnect();
-  });
-});
-
-describe('the provider', () => {
-  const config = async () =>
-    (await kit.clients['player-1'].get('/api/v1/chat/config')).json<ChatConfigView>();
-
-  it('answers CHAT_DISABLED with none and hostEmbed, and frames the host chat', async () => {
-    const back = await setSettings(admin, 'integrations', {
-      'integrations.chatProvider': { value: 'none' },
-    });
-    try {
-      expect(await config()).toEqual({ provider: 'none', hostChatUrl: null });
-      const lobby = await kit.clients['player-1'].get('/api/v1/chat/rooms/lobby');
-      expect(lobby.json()).toMatchObject({ code: 'CHAT_DISABLED' });
-      expect(lobby.statusCode).toBe(409);
-      expect(await say(kit, p1, room.id, 'anyone?')).toMatchObject({ code: 'CHAT_DISABLED' });
-      expect(await kit.send(p1.socket, 'chat.join', { roomId: room.id })).toMatchObject({
-        code: 'CHAT_DISABLED',
-      });
-      expect((await admin.get('/api/v1/admin/profanity-lists')).statusCode).toBe(200);
-      expect((await admin.get('/api/v1/admin/chat/sanctions')).statusCode).toBe(409);
-      const url = 'https://chat.example/embed/chat?room=mini-games';
-      // `back` puts the overrides from before 'none' back, so this one needs no own restore.
-      await setSettings(admin, 'integrations', {
-        'integrations.chatProvider': { value: 'hostEmbed' },
-        'integrations.hostChatUrl': { value: url },
-      });
-      expect(await config()).toEqual({ provider: 'hostEmbed', hostChatUrl: url });
-      expect((await kit.clients['player-1'].get('/api/v1/chat/rooms/lobby')).statusCode).toBe(409);
-      await until(async () => {
-        const csp = (await kit.clients['player-1'].get('/api/v1/chat/config')).headers[
-          'content-security-policy'
-        ];
-        return String(csp).includes('frame-src https://chat.example');
-      });
-    } finally {
-      await back();
-    }
-    expect(await config()).toEqual({ provider: 'builtin', hostChatUrl: null });
-    expect((await say(kit, p1, room.id, 'back on')).ok).toBe(true);
   });
 });
