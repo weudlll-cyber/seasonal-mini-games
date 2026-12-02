@@ -27,6 +27,14 @@
   container-type: inline-size;
 }
 
+/* The result and the closing page by name: the kit's `.sk-result` is a container of its own since
+   v0.47.0, so an unnamed query inside it would ask the (narrower) result, not the page. The
+   result's rules in ./largeTextResult.css ask this one. */
+.match-result-page,
+.match-summary-page {
+  container-name: result-page;
+}
+
 /* The running round's box by name: the rules for its width and height ask it, not the nearer
    containers inside it (the list's own). */
 .match-live {

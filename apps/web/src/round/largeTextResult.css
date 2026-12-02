@@ -19,7 +19,7 @@
 
 /* The result (../match/match.css and ./result.css): under 16 rem, on a wide phone at 200 %
    text (as below) and on a desktop at large text in a narrow window. */
-@container (max-width: 16rem) or ((max-width: 21rem) and (min-width: 340px)) or
+@container result-page (max-width: 16rem) or ((max-width: 21rem) and (min-width: 340px)) or
   ((max-width: 50rem) and (min-width: 801px)) {
   /* A game's own result (./resultOwn.css): its history's names break like the others. */
   .match-result-page .smg-one-line {
@@ -131,7 +131,9 @@
     .round-log .round-banner {
       white-space: normal;
     }
+  }
 
+  @container result-page (max-width: 28rem) {
     .match-result-page .player-name {
       max-width: 100%;
       white-space: normal;
@@ -155,7 +157,7 @@
 /* The closest guesses (./closest.css) on a narrow desktop (a result page at most 62 rem wide
    and yet more than 800 px: a window of 900 to about 1050 px, or large text): the name whole,
    the words under it. */
-@container (max-width: 62rem) and (min-width: 801px) {
+@container result-page (max-width: 62rem) and (min-width: 801px) {
   /* Wrapped rows are taller: the first part takes its own height and the result scrolls. The kit's
      own query for this (since v0.47.0) stops at 50 rem; the closest guesses' rows wrap up to
      62 rem here, which the sweep showed at 900 x 901 and 1024 x 600 when the rule was gone. */
