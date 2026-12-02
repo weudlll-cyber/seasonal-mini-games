@@ -145,13 +145,15 @@ let preview: Preview | null = null;
 try {
   buildClient(path.join(dir, 'web'));
   const secret = randomBytes(32).toString('hex');
+  // The preview first: a page asked before the game answers gets the kit's wait page, and the
+  // game's first read of the account feed finds the stand-in already there (no refused try).
+  preview = await startSite(secret);
   server = spawn(process.execPath, ['--import=tsx', 'src/main.ts'], {
     cwd: SERVER_DIR,
     env: websiteEnv(db.url, dir, secret),
     stdio: 'inherit',
   });
   await ready(server);
-  preview = await startSite(secret);
   console.log(`Open: ${preview.address}`);
   for (const member of preview.memberAddresses) {
     console.log(`A window of its own for ${member.name}: ${member.address}`);
