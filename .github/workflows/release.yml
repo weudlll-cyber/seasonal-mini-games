@@ -6,7 +6,11 @@
 #                 the kit's release-image.yml builds the image from the tagged commit for amd64
 #                 and arm64, pushes it to ghcr.io/weudlll-cyber/seasonal-mini-games, writes its
 #                 CycloneDX SBOM and signs both without a key (K109). The installer verifies that
-#                 signature before it pulls (ops/lib/release.sh). It runs on a tag only.
+#                 signature before it pulls (ops/lib/release.sh). A release runs on a tag only. By
+#                 hand (`gh workflow run release.yml --ref <branch>`) it runs the dry run: the same
+#                 image built and its SBOM written and checked, on any ref, with no login, push,
+#                 signature or tag (kit v0.48.0, `dry_run`; T476). The check and the release
+#                 jobs never run by hand.
 # Depends on:     Dockerfile, the kit's release-image.yml, ./ci.yml (the green run it looks for)
 # Spec:           docs/spec/10-repository-structure.md §5; kit docs/OPERATIONS.md "Signed release
 #                 images"
@@ -15,6 +19,7 @@ name: Release
 on:
   push:
     tags: ['v*.*.*']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,6 +27,7 @@ permissions:
 jobs:
   # Nothing is published from a commit that is not on master with a green CI run.
   check:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     # The floor of 20 minutes; a lookup of the tag and of a run, no run seen yet. The image job is the kit's reusable workflow, whose limit is the kit's (a caller cannot set it).
     timeout-minutes: 20
@@ -50,6 +56,7 @@ jobs:
 
   image:
     needs: check
+    if: github.event_name == 'push'
     # The kit's tag v0.48.0, by its commit.
     uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@3fc948cd713a1e8e95be6d43865e2dc54a0f0ab7 # v0.48.0
     permissions:
@@ -58,4 +65,18 @@ jobs:
       id-token: write # the keyless signature's proof of this run
     with:
       # The build badge names the commit (Dockerfile; the badge shows its first seven digits).
+      build-args: SMG_BUILD_COMMIT=${{ github.sha }}
+
+  # Tries the image without a tag (kit v0.48.0): builds every platform, writes and checks the
+  # SBOM, and neither logs in, pushes, signs nor tags. The same permissions as the release: the
+  # called job asks for them.
+  dry-run:
+    if: github.event_name == 'workflow_dispatch'
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@3fc948cd713a1e8e95be6d43865e2dc54a0f0ab7 # v0.48.0
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    with:
+      dry_run: true
       build-args: SMG_BUILD_COMMIT=${{ github.sha }}
