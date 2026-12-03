@@ -8,8 +8,8 @@
  *                 build the player client as production does, start a server in website mode on
  *                 127.0.0.1:3965 (refused where the port is taken) under /games/mini-games/ with a proxy secret made for this run
  *                 (never printed or written), and the kit's preview (`startPreview` of the testing entry,
- *                 K134) before it on 4410: it signs in two test members, a host and a player (the
- *                 player in a second or private window), and says the addresses itself, and its
+ *                 K134) before it on 4410: it signs in three test members, a host, a player and a tester (each
+ *                 further one in a second or private window), and says the addresses itself, and its
  *                 stand-in answers the account feed, so the server logs no failure of it. Ctrl+C,
  *                 or the server ending, stops both and drops the database; a run cut short leaves
  *                 it, and the next run replaces it.
@@ -28,7 +28,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { startPreview, type Preview } from '@seasonal/kit/testing';
+import { DEFAULT_MEMBERS, startPreview, type Preview } from '@seasonal/kit/testing';
 
 import {
   dropDatabase,
@@ -108,7 +108,8 @@ async function ready(server: ChildProcess): Promise<void> {
   throw new Error(`the preview's server did not answer on ${String(SERVER_PORT)}`);
 }
 
-// The kit's preview in this process: two members, a host and a player (K134).
+// The kit's preview in this process, with the kit's default members (`DEFAULT_MEMBERS`): a host, a player and a tester
+// (K134, v0.50.0; the game does not read the tester's header yet, so that member is a player).
 function startSite(secret: string): Promise<Preview> {
   return startPreview({
     slug: 'mini-games',
@@ -116,10 +117,7 @@ function startSite(secret: string): Promise<Preview> {
     secretHeader: 'X-Smg-Proxy-Secret',
     secret,
     port: Number(new URL(SITE).port),
-    members: [
-      { name: 'Preview Host', role: 'member', canHost: true },
-      { name: 'Preview Player', role: 'member', canHost: false },
-    ],
+    members: DEFAULT_MEMBERS,
   });
 }
 
