@@ -57,6 +57,7 @@ For Phase 7:
 
 ## Part two — closed
 
+- 2026-12-03: The move to the kit's v0.49.0: the scaled text tokens on the fitted screens (T484), v0.48.1's reveal box (nothing to change, T483), and the installer's checks (`ops/test`) in a CI job (T482). _Closed by:_ branch `feat/production` (draft PR #62)
 - 2026-12-03: The move to the kit's v0.48.0 with its readiness pieces: the installer's pinned ops bundle in place of the `image.sh` copy (T475), the release's dry run (T476), the result band's way back from the kit (T477), Mind Games' browser specs on shortened settings (T478), `style-src` without `'unsafe-inline'` confirmed (T479), the kit's gitleaks step before a commit (T480); the Renovate rule and the missing Trivy step stay (T474). _Closed by:_ branch `feat/production` (draft PR #62)
 - 2026-12-03: The game's public In Season feed, `GET /api/v1/public/season` (spec 07 §5, T470); the website's own endpoint stays open above. _Closed by:_ branch `feat/production` (draft PR #62)
 - 2026-12-03: CI's timing groups on five runners: "timing" and "mind-games" each in two halves of about six minutes of tests (T471). _Closed by:_ branch `feat/production` (draft PR #62)
