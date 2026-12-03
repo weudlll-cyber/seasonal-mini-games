@@ -19,6 +19,7 @@ import type { IntendedMotion, IntendedOverlap, SweepScreen } from '@seasonal/kit
 
 import { FROM_THE_PAGE, hostMenu, roundOpen, type Person } from './play.js';
 import { matchesOf, type Matches } from './sweepMatches.js';
+import { PLACINGS_FLOORS } from './sweepPlacings.js';
 import { ADMIN_URL } from './testStack.js';
 
 // What each page last loaded: its address and the window it loaded in.
@@ -124,15 +125,6 @@ const SHEET: readonly IntendedOverlap[] = [
   { control: '.round-live > *', over: DRAWER, decision: 'O48' },
   { control: DRAWER, over: '.round-live > *', decision: 'O48' },
 ];
-
-// Kit K137 (v0.49.2, CHANGELOG "Below 42 rem the result is one column"): where the result is
-// narrower than 42 rem, the reveal and the placings each scroll inside their own box, a Tab stop
-// and a named region, so a row or the proof's disclosure can sit scrolled out of its box. Only
-// where nothing of it can be seen: a name cut in a visible row is reported.
-const IN_THEIR_BOXES: NonNullable<SweepScreen['allow']> = [
-  'cut text: [placings] span.player-name',
-  'small control: [proof] summary',
-].map((finding) => ({ finding, onlyNotVisible: true }));
 
 // The guess rows a list game's running round shows whole at 1280 × 720 at least, under the
 // docked chat: the owner's decisions, declared to the sweep (K116).
@@ -254,7 +246,7 @@ export function gameScreens(p: Person, game: string, codes: string[]): readonly 
     {
       name: 'result',
       intendedMotion: game === 'mind-games' ? [COUNTDOWN] : [],
-      allow: IN_THEIR_BOXES,
+      floors: PLACINGS_FLOORS,
       open: result,
     },
     {
