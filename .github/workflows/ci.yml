@@ -4,7 +4,7 @@
 #
 # Responsibility: run what "pnpm verify" runs and the domain/application coverage, the
 #                 dependency/secret scans, the license check of the production
-#                 dependencies, the markdown link check, the Playwright suite in Chromium without
+#                 dependencies, the markdown link check, the installer's own checks (`ops`), the Playwright suite in Chromium without
 #                 the layout sweep, in parallel jobs (`e2e` the specs that run side by side,
 #                 `e2e-timing` the timing specs on five runners; the sweep has its own
 #                 workflow, ./sweep.yml, DECISIONS O170), and the image build, scan and size
@@ -55,6 +55,21 @@ jobs:
       - run: pnpm verify
       # Domain and application coverage against the thresholds in vitest.config.ts (12 §2).
       - run: pnpm test:coverage
+
+  ops:
+    # The installer's own checks that need no server (T482): the fetch of the kit's ops bundle
+    # against a file server on the runner (a wrong checksum, a changed archive, a missing tag,
+    # plain http, a malformed pin) and the release step with the kit's functions and docker as
+    # stand-ins. Seconds; nothing leaves the runner.
+    runs-on: ubuntu-latest
+    # The floor of 20 minutes; the checks take seconds.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The kit's package is read by the pin check (node_modules/@seasonal/kit).
+      - uses: ./.github/actions/setup
+      - run: bash ops/test/kitops.test.sh
+      - run: bash ops/test/release-image.test.sh
 
   security:
     runs-on: ubuntu-latest

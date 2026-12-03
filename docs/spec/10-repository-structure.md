@@ -128,6 +128,7 @@ CI in `.github/workflows/` (DECISIONS O103):
 - `ci.yml` on every pull request to master and every push to master, so a commit of a branch is checked once, by its pull request (DECISIONS O156); any red job blocks the merge:
   - `verify`: `pnpm verify` and `pnpm test:coverage`;
   - `security`: `pnpm audit` (production), osv-scanner, gitleaks (full history), license check;
+  - `ops`: `ops/test/kitops.test.sh` (the kit's ops bundle fetched against a file server on the runner, every refusal) and `ops/test/release-image.test.sh` (the release step with stand-ins), seconds, no network beyond the runner (T482);
   - `docs`: lychee link check of the repository's Markdown, offline;
   - `e2e`: the browser tests in Chromium that run side by side (`chromium`);
   - `e2e-timing`: the timing specs in Chromium (`chromium-timing`), five runners side by side (timing in two halves, shared settings, Mind Games in two halves);
