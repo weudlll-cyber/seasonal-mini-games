@@ -9,8 +9,9 @@
  *                 docs/design/list-games-result-screens.html): smaller gaps and padding, and on
  *                 a desktop the reveal in a narrow column beside the placings instead of a wide
  *                 one, so the first part and "Closest to winning" show whole above the docked
- *                 chat at 1440 × 900; on a phone one column with the fairness proof's
- *                 disclosure under the result's foot. Where the screen has not the room, the
+ *                 chat at 1440 × 900; below 42 rem wide (a phone, a narrow window,
+ *                 large text) the kit's one column (head, reveal, placings; K138), the proof's
+ *                 disclosure under the headline. Where the screen has not the room, the
  *                 type, the cells and the spacing shrink with the screen's scale (`--fit`,
  *                 ./useFit, O111), each with its floor. Colours only from @smg/ui tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12
@@ -50,6 +51,10 @@
 .sk-result:has([data-closest]) .round-table th,
 .sk-result:has([data-closest]) .round-table td {
   padding: calc(var(--fit, 1) * var(--sk-space-1));
+  padding-block: min(
+    calc(var(--fit, 1) * var(--sk-space-1)),
+    calc((max(var(--sk-floor-target), 1.5rem) - 1lh - 1px) / 2)
+  );
 }
 
 /* "All placings (N)": the size of the round list's "Log (N)" (../round/roundLog.css): a full
@@ -61,23 +66,6 @@
   box-shadow: none;
 }
 
-/* A phone: one column, the fairness proof's disclosure under the result's foot (the head's
-   parts become the column's own, so the disclosure can go last). */
-@media (max-width: 899px) {
-  .sk-result:has([data-closest]) .sk-result-first {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .sk-result:has([data-closest]) .sk-result-head {
-    display: contents;
-  }
-
-  .sk-result:has([data-closest]) .sk-result-proof {
-    order: 1;
-  }
-}
-
 /* A phone: the two buttons are full touch targets in the column too. */
 @media (max-width: 899px) {
   .sk-result:has([data-closest]) .round-all-placings,
@@ -87,14 +75,20 @@
   }
 }
 
-@media (min-width: 900px) {
-  .sk-result:has([data-closest]) .sk-result-first {
-    column-gap: calc(var(--fit, 1) * var(--sk-space-3));
-    grid-template-columns: minmax(0, 15rem) minmax(18rem, 1fr);
-  }
+/* A desktop whose result is wider than 42 rem: the reveal in a narrow column beside the
+   placings. At 42 rem and under the kit's one column holds (head, reveal, placings; K137, K138,
+   v0.49.3: the first three placings are always in view), which this rule's specificity would
+   otherwise override. */
+@container sk-result (width > 42rem) {
+  @media (min-width: 900px) {
+    .sk-result:has([data-closest]) .sk-result-first {
+      column-gap: calc(var(--fit, 1) * var(--sk-space-3));
+      grid-template-columns: minmax(0, 15rem) minmax(18rem, 1fr);
+    }
 
-  /* The headline and the proof's disclosure on one row: no closest-miss line under it (O111). */
-  .sk-result:has([data-closest]) .sk-result-head > .sk-result-proof {
-    grid-row: 1;
+    /* The headline and the proof's disclosure on one row: no closest-miss line under it (O111). */
+    .sk-result:has([data-closest]) .sk-result-head > .sk-result-proof {
+      grid-row: 1;
+    }
   }
 }

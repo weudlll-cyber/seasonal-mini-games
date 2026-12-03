@@ -39,7 +39,7 @@ const NARROW = '(max-width: 480px)';
 
 type Result = NonNullable<RoundStateView['results']>[number];
 
-// A heading a phone shows short ("#" for "Place", "Pts" for "Points", `round-short`,
+// A heading a phone shows short ("#" for "Place", "Gs" for "Guesses", "Pts" for "Points", `round-short`,
 // ./result.css), the long one for a screen reader there; elsewhere the long one only.
 function Shortened(p: { readonly long: string; readonly short: string }): ReactElement {
   return (
@@ -142,7 +142,7 @@ function PlacingsHead({ phased }: { readonly phased: boolean }): ReactElement {
         <th scope="col">Player</th>
         {phased ? null : (
           <th scope="col" className="round-col-num">
-            Guesses
+            <Shortened long="Guesses" short="Gs" />
           </th>
         )}
         <th scope="col" className="round-col-num">

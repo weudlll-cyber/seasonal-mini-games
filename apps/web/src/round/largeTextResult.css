@@ -6,9 +6,9 @@
  * Responsibility: the second half of ./largeText.css, moved out to keep each file under the size
  *                 limit; its rules are unchanged and in the same order, and it is imported right
  *                 after ./largeText.css. The result's bar wraps, its tables size by content and
- *                 names break instead of ending in an ellipsis (the first part's growth with its
- *                 content is the kit's since v0.47.0, `.sk-result` being a size container, up to
- *                 50 rem; the closest guesses' wrapped rows need it up to 62 rem, below); a
+ *                 names break instead of ending in an ellipsis (the first part is one screen high and its
+ *                 reveal and placings scroll in their boxes, the kit's since v0.49.3, K138: no
+ *                 rule here lifts it any more); a
  *                 running round held sideways on a phone; the Players panel, the closest
  *                 guesses, the match's closing page and the waiting area's rows give the name
  *                 its room. Container queries in rem, as in ./largeText.css, so they apply
@@ -48,8 +48,29 @@
     overflow-wrap: anywhere;
   }
 
-  .match-result-page .round-table col:is(.round-col-place, .round-col-num) {
-    width: auto;
+  /* The number columns take what their figures need, in the text's own size: the name keeps the
+     rest, so a placing is one row (K138: the first three placings in view; rows of auto columns
+     shared the width by their headers' words and broke the name to a letter a line). */
+  .match-result-page .round-table th {
+    white-space: nowrap;
+  }
+
+  /* The first part's side padding gives way too: the table takes the width it has. */
+  .match-result-page .sk-result .sk-result-first.sk-result-first {
+    padding-inline: 4px;
+    min-width: 0;
+  }
+
+  .match-result-page .sk-result.sk-result {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .match-result-page .round-table th.round-col-place {
+    width: 1.8em;
+  }
+
+  .match-result-page .round-table th.round-col-num {
+    width: 2.4em;
   }
 
   .match-result-page .round-closest-row.round-closest-row,
@@ -158,13 +179,6 @@
    and yet more than 800 px: a window of 900 to about 1050 px, or large text): the name whole,
    the words under it. */
 @container result-page (max-width: 62rem) and (min-width: 801px) {
-  /* Wrapped rows are taller: the first part takes its own height and the result scrolls. The kit's
-     own query for this (since v0.47.0) stops at 50 rem; the closest guesses' rows wrap up to
-     62 rem here, which the sweep showed at 900 x 901 and 1024 x 600 when the rule was gone. */
-  .match-result-page .sk-result .sk-result-first.sk-result-first {
-    height: auto;
-  }
-
   /* "All placings" keeps its own height here, so it reaches over nothing. */
   .match-result-page .sk-result:has([data-closest]) .round-all-placings {
     margin-block: 0;

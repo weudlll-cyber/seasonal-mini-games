@@ -64,7 +64,7 @@ describe('the platform words of a phased round (T332)', () => {
         .slice(1)
         .map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent));
     render(<Placings state={ended} viewerKey={null} />);
-    expect(heads()).toEqual(['Place#', 'Player', 'Guesses', 'PointsPts']);
+    expect(heads()).toEqual(['Place#', 'Player', 'GuessesGs', 'PointsPts']);
     cleanup();
     const row = (ended.results ?? [])[0];
     if (row === undefined) throw new Error('a result');
