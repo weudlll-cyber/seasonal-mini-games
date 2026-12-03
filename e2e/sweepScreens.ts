@@ -15,11 +15,15 @@
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47)
  */
 import { expect, type Page } from '@playwright/test';
-import type { IntendedMotion, IntendedOverlap, SweepScreen } from '@seasonal/kit/testing';
+import type {
+  IntendedMotion,
+  IntendedOverlap,
+  SweepScreen,
+  VisibleFloor,
+} from '@seasonal/kit/testing';
 
 import { FROM_THE_PAGE, hostMenu, roundOpen, type Person } from './play.js';
 import { matchesOf, type Matches } from './sweepMatches.js';
-import { PLACINGS_FLOORS } from './sweepPlacings.js';
 import { ADMIN_URL } from './testStack.js';
 
 // What each page last loaded: its address and the window it loaded in.
@@ -135,6 +139,16 @@ const ROWS: Readonly<Record<string, { readonly least: number; readonly decision:
 };
 const GUESS_ROWS = '[data-testid="guess-list"] li.round-row';
 
+// O179, K138 (as amended by kit v0.50.1): every result keeps its first three placings wholly in
+// view at every size and font. No size list: the sweep measures where head, the reveal's 4 rem and
+// three real rows do not fit and accepts the result's own scroll exactly there.
+const PLACINGS_FLOOR: VisibleFloor = {
+  selector: '[data-testid="placings"] tbody tr',
+  least: 3,
+  first: true,
+  decision: 'O179, K138',
+};
+
 // A list game's running round with its floor, opened once its rows are there.
 function listRound(game: string, matches: Matches): SweepScreen {
   const floor = ROWS[game];
@@ -247,7 +261,7 @@ export function gameScreens(p: Person, game: string, codes: string[]): readonly 
       name: 'result',
       intendedMotion: game === 'mind-games' ? [COUNTDOWN] : [],
       // Mind Games' result has no placings table (its own panel, ../games/mind-games/web).
-      floors: game === 'mind-games' ? [] : PLACINGS_FLOORS,
+      floors: game === 'mind-games' ? [] : [PLACINGS_FLOOR],
       open: result,
     },
     {

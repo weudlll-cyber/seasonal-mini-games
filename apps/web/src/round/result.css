@@ -127,12 +127,6 @@
 .round-table td {
   text-align: left;
   padding: var(--sk-space-1);
-  /* A row is never higher than the kit's floor for one (the larger of the target floor and
-     1.5 rem, K138): the line and the 1 px rule are a given, so at large text the padding gives way. */
-  padding-block: min(
-    var(--sk-space-1),
-    calc((max(var(--sk-floor-target), 1.5rem) - 1lh - 1px) / 2)
-  );
   border-bottom: 1px solid var(--sk-color-border);
 }
 

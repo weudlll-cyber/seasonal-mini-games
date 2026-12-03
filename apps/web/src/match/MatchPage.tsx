@@ -53,7 +53,6 @@ import { ResultBar } from './ResultBar.js';
 import { WaitingArea } from './WaitingArea.js';
 import { keptOf } from './roundFields.js';
 import './match.css';
-import './resultHeight.css';
 import './matchWaiting.css';
 
 // The round view takes the page from the countdown; a round only set up waits in the lobby.
