@@ -57,6 +57,7 @@ For Phase 7:
 
 ## Part two — closed
 
+- 2026-12-04: The move to the kit's v0.51.0 (with v0.50.0 and v0.50.1): the pin (T493), the result floor without size lists and the game's height rules taken back (T494; the floor itself is a kit finding, OPEN), the way back on every screen also before the session is known (T495), the health address `/games/mini-games/readyz` (T496), the preview's three members (T497), the capture test of the before/after images (T498). _Closed by:_ branch `feat/production` (draft PR #62)
 - 2026-12-03: The move to the kit's v0.49.3: the result's first three placings as a sweep floor and the exception of T488 gone (T490), the guess table on the kit's scroll tab stop again (T491), the pin (T489). _Closed by:_ branch `feat/production` (draft PR #62)
 - 2026-12-03: The move to the kit's v0.49.2: the pin of the ops bundle checked with the kit's own script (T485), the sweep's `checks` input handed to the spec (T486), the preview's own address lines gone (T486), the unnamed result container queries of Mind Games named and the sweep's allowance for the kit's scrolling result boxes (T488); the guess table keeps its tab stop (T487). _Closed by:_ branch `feat/production` (draft PR #62)
 - 2026-12-03: The move to the kit's v0.49.0: the scaled text tokens on the fitted screens (T484), v0.48.1's reveal box (nothing to change, T483), and the installer's checks (`ops/test`) in a CI job (T482). _Closed by:_ branch `feat/production` (draft PR #62)
