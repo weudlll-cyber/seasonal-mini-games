@@ -7,16 +7,19 @@
  *                 name (one number in shared mode); the round's season and mode with every
  *                 published setting behind a disclosure, and the roster with team icons; the
  *                 accepted guesses in receive order (receive order, player, guess) in a table
- *                 that scrolls inside itself and can be scrolled by keyboard.
- * Depends on:     react, ../season/*, ./proof
+ *                 that scrolls inside itself; the kit's `useScrollTabStop` makes it a Tab stop
+ *                 and a named region only while it scrolls, so it can be scrolled by keyboard.
+ * Depends on:     react, @seasonal/kit/react, ../season/*, ./proof
  * Used by:        ./VerifyPage
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §10
  */
-import { SeasonIcon } from '@seasonal/kit/react';
+import { SeasonIcon, useScrollTabStop } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { SEASON_NAMES } from '../season/season.js';
 import { actionText, secretLines, type Proof } from './proof.js';
+
+const GUESSES_HEADING = 'Accepted guesses in receive order';
 
 type Name = (playerId: string) => string;
 
@@ -73,19 +76,16 @@ export function Settings({ proof, name }: PartProps): ReactElement {
 }
 
 export function Guesses({ proof, name }: PartProps): ReactElement {
+  // A Tab stop and a named region only while the table scrolls (WCAG 2.1.1; the kit's hook,
+  // the name is the heading's text).
+  const scrollBox = useScrollTabStop(undefined, GUESSES_HEADING);
   return (
     <section className="sk-panel smg-stack" aria-labelledby="verify-guesses">
-      <h2 id="verify-guesses">Accepted guesses in receive order</h2>
+      <h2 id="verify-guesses">{GUESSES_HEADING}</h2>
       {proof.guesses.length === 0 ? (
         <p>No guesses were accepted.</p>
       ) : (
-        // Focusable, so the list scrolls by keyboard too (WCAG 2.1.1).
-        <div
-          className="round-table-wrap boards-scroll"
-          tabIndex={0}
-          role="region"
-          aria-labelledby="verify-guesses"
-        >
+        <div className="round-table-wrap boards-scroll" ref={scrollBox}>
           <table className="round-table" data-testid="guesses">
             <thead>
               <tr>

@@ -26,7 +26,9 @@ on:
         type: string
         default: ''
       checks:
-        description: 'A re-check: what the run makes (probe, floors, axe, contrast; a comma list). Empty, the full run'
+        description: >-
+          What the run checks, a comma list of probe, floors, axe, contrast (empty, the full run).
+          A narrowed re-check after a fix is one command: gh workflow run sweep.yml -f checks=probe
         type: string
         default: ''
   schedule:
@@ -67,8 +69,17 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       # The game's sweep command: one script that runs its sweep spec alone. The HTML reporter
       # writes the report that is kept.
+      # `checks` reaches the spec as SK_SWEEP_CHECKS (through env, never into the command line);
+      # a scheduled run has no input, so the nightly run is always the full one.
       - name: The layout sweep
-        run: pnpm sweep --reporter=list,html
+        env:
+          SK_SWEEP_CHECKS: ${{ inputs.checks }}
+        run: |
+          if [[ -n $SK_SWEEP_CHECKS && ! $SK_SWEEP_CHECKS =~ ^(probe|floors|axe|contrast)(,(probe|floors|axe|contrast))*$ ]]; then
+            echo 'checks is a comma list of probe, floors, axe, contrast.' >&2
+            exit 1
+          fi
+          pnpm sweep --reporter=list,html
       # Kept also where the sweep failed: its findings are in the report. A report holds only
       # what the test environment showed.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

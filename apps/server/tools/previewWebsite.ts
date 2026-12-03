@@ -9,7 +9,7 @@
  *                 127.0.0.1:3965 (refused where the port is taken) under /games/mini-games/ with a proxy secret made for this run
  *                 (never printed or written), and the kit's preview (`startPreview` of the testing entry,
  *                 K134) before it on 4410: it signs in two test members, a host and a player (the
- *                 player in a second or private window, at the address printed for them), and its
+ *                 player in a second or private window), and says the addresses itself, and its
  *                 stand-in answers the account feed, so the server logs no failure of it. Ctrl+C,
  *                 or the server ending, stops both and drops the database; a run cut short leaves
  *                 it, and the next run replaces it.
@@ -154,10 +154,7 @@ try {
     stdio: 'inherit',
   });
   await ready(server);
-  console.log(`Open: ${preview.address}`);
-  for (const member of preview.memberAddresses) {
-    console.log(`A window of its own for ${member.name}: ${member.address}`);
-  }
+  // The address and the members were said by the kit's startPreview as it started (v0.49.1).
   console.log(
     'The shared call is a stand-in: the real one is only on the website. Stop with Ctrl+C.',
   );

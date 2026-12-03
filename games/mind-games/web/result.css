@@ -251,8 +251,11 @@
   }
 }
 
-/* A narrow desktop window: the card's icon, name and count stacked, so the name is whole. */
-@container (max-width: 62rem) and (min-width: 801px) {
+/* A narrow desktop window: the card's icon, name and count stacked, so the name is whole. The
+   page's container by name (`result-page`, apps/web/src/round/largeText.css): the kit's
+   `.sk-result` is a container of its own since v0.47.0, and an unnamed query would ask that
+   narrower box, not the window (kit v0.49.1 migration). */
+@container result-page (max-width: 62rem) and (min-width: 801px) {
   .mg-result .mg-card-top {
     flex-direction: column;
     align-items: flex-start;
@@ -264,7 +267,7 @@
 }
 
 /* Large text in a narrow place: a card's name breaks rather than ending in an ellipsis. */
-@container (max-width: 16rem) or ((max-width: 50rem) and (min-width: 801px)) {
+@container result-page (max-width: 16rem) or ((max-width: 50rem) and (min-width: 801px)) {
   .mg-result .mg-option .mg-name {
     white-space: normal;
     overflow-wrap: anywhere;

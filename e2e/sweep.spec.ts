@@ -14,7 +14,7 @@
  *                 window size of a screen (the sweep's `setup` with `setupPerSize`), within the
  *                 server's request limit. Chromium only: the same layout engine runs every look.
  *                 A push's CI leaves it out; it runs in .github/workflows/sweep.yml (O170). A
- *                 re-check after a fix sets SMG_SWEEP_CHECKS (a comma list of the kit's `checks`:
+ *                 re-check after a fix sets SK_SWEEP_CHECKS (a comma list of the kit's `checks`:
  *                 probe, floors, axe, contrast; the workflow's input of the name): only those are
  *                 made; unset, it is the full run (kit v0.47.0, HANDBOOK "A screen meant to fit").
  * Depends on:     @playwright/test, @axe-core/playwright, @seasonal/kit/testing, ./play,
@@ -36,8 +36,8 @@ import {
 } from './sweepScreens.js';
 import { ADMIN_URL, CLIENT_URL } from './testStack.js';
 
-// What a run makes: all, or the kit's `checks` named by SMG_SWEEP_CHECKS (a re-check, K129).
-const CHECKS = (process.env['SMG_SWEEP_CHECKS'] ?? '')
+// What a run makes: all, or the kit's `checks` named by SK_SWEEP_CHECKS (a re-check, K129).
+const CHECKS = (process.env['SK_SWEEP_CHECKS'] ?? '')
   .split(',')
   .map((name) => name.trim())
   .filter((name) => name !== '') as NonNullable<SweepOptions['checks']>;
