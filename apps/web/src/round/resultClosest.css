@@ -61,7 +61,12 @@
    target that takes no more height in the column than its line (journey 47). */
 .sk-result:has([data-closest]) .round-all-placings {
   min-height: var(--sk-hit-target);
-  margin-block: min(0px, calc((var(--fit, 1) * 2rem - var(--sk-hit-target)) / 2));
+  /* Never past the gap to the table above it: a smaller scale (the part is as high as its box,
+     K138) must not lay the button over a row. */
+  margin-block: max(
+    calc(-1 * var(--sk-space-1)),
+    min(0px, calc((var(--fit, 1) * 2rem - var(--sk-hit-target)) / 2))
+  );
   padding-inline: 0.7rem;
   box-shadow: none;
 }

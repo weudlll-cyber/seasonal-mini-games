@@ -246,7 +246,8 @@ export function gameScreens(p: Person, game: string, codes: string[]): readonly 
     {
       name: 'result',
       intendedMotion: game === 'mind-games' ? [COUNTDOWN] : [],
-      floors: PLACINGS_FLOORS,
+      // Mind Games' result has no placings table (its own panel, ../games/mind-games/web).
+      floors: game === 'mind-games' ? [] : PLACINGS_FLOORS,
       open: result,
     },
     {
