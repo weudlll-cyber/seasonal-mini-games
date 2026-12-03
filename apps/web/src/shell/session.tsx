@@ -31,7 +31,7 @@ import {
 } from 'react';
 
 import { resetSocket } from '../live/socket.js';
-import { api, setCsrfToken } from './http.js';
+import { api, BASE_PATH, setCsrfToken } from './http.js';
 
 // `hasPassword`: false for an account the website made (T201). `kind` null: no session at
 // all, not even a guest's. `authMode`, `signInPath`: how players sign in here (O66).
@@ -127,10 +127,19 @@ export function SessionProvider({ children }: { children: ReactNode }): ReactEle
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 
+// The website serves the game under /games/<slug>/ (GAME-INTEGRATION §8): the page's own address.
+const UNDER_WEBSITE_PATH = BASE_PATH.startsWith('/games/');
+
 // Whether the page runs inside the website (O66): the bar's way back is shown only there. Unlike
 // `useSession` it needs no provider: a screen rendered alone (a test, a preview) is standalone.
+// Until the session is known, or where its first load failed (signed out, no kind), the address
+// decides, so no screen of the website is ever without its way back.
 export function useWebsiteMode(): boolean {
-  return useContext(SessionContext)?.session?.authMode === 'website';
+  const context = useContext(SessionContext);
+  if (context === null) return false;
+  const { session } = context;
+  if (session?.authMode === 'website') return true;
+  return UNDER_WEBSITE_PATH && (session === null || session.kind === null);
 }
 
 export function useSession(): SessionContextValue {

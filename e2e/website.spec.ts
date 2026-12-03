@@ -19,7 +19,9 @@
  *                 and back on a desktop the dock in sight tells it visible (T237); on the result
  *                 the website's shared call shows while it is live, with "Back to the call", and
  *                 goes when it is unshared (T446), and the bar over the result starts with the way
- *                 back to the website (O173); the website
+ *                 back to the website (O173); every other screen starts with it too: the waiting
+ *                 area, the match watched as a guest, the running round, the lobby, the leaderboard,
+ *                 the account page and an address that is no page (O181, GAME-INTEGRATION §8); the website
  *                 deletes the member and changes the host's rights, the server's next poll of the
  *                 account feed ends both sessions, the host's reload signs in again through the
  *                 website without a form, back on the match page (T282), and shows "Deleted
@@ -173,6 +175,7 @@ async function chatBadge(player: Person): Promise<void> {
 async function playOneGuess(host: Person, player: Person): Promise<void> {
   await hostRound(host, { 'Countdown before opening': '3', Secret: 'shared' });
   await roundOpen(player.page);
+  await wayBack(player, 'the running round');
   await chatBadge(player);
   await player.page.getByTestId('guess-input').fill('500');
   await player.page.getByTestId('guess-button').click();
@@ -236,6 +239,31 @@ async function backToWebsite(p: Person): Promise<void> {
   await expect(link).toHaveAttribute('href', '/games');
 }
 
+// Every screen of the player app starts with the way back to the website (GAME-INTEGRATION §8,
+// decided 2026-11-17): one link to the games page, in the same tab, top left.
+async function wayBack(p: Person, screen: string): Promise<void> {
+  const link = p.page.getByRole('link', { name: /Seasonal Entertainment/ }).first();
+  await expect(link, `the way back on ${screen}`).toBeVisible();
+  await expect(link).toHaveAttribute('href', '/games');
+  await expect(link).not.toHaveAttribute('target', /./);
+  const box = await link.boundingBox();
+  expect(box?.x, `${screen}: top left`).toBeLessThan(120);
+  expect(box?.y, `${screen}: top left`).toBeLessThan(60);
+}
+
+// The pages the app header holds, each opened in the same tab.
+async function wayBackOnPages(p: Person): Promise<void> {
+  for (const [hash, screen] of [
+    ['', 'the lobby'],
+    ['leaderboard', 'the leaderboard'],
+    ['account', 'the account page'],
+    ['quick-test-gone', 'a page that is not there'],
+  ] as const) {
+    await p.page.goto(`${GAME}#/${hash}`);
+    await wayBack(p, screen);
+  }
+}
+
 test('journey 36: inside the website a guest watches, chats, signs in, plays and is deleted', async ({
   browser,
 }) => {
@@ -257,7 +285,9 @@ test('journey 36: inside the website a guest watches, chats, signs in, plays and
     const body = { gameId: 'guess-the-number', title: 'journey 36', maxPlayers: 10 };
     code = (await call<{ code: string }>(host, 'POST', '/matches', body)).code;
     await visit(host, code);
+    await wayBack(host, 'the waiting area');
     await watchWithChat(guest, code);
+    await wayBack(guest, 'the match watched as a guest');
     await signInFromChat(guest, site, code);
     await guest.page.getByTestId('join').click();
     const row = playerRow(host, PLAYER.name);
@@ -266,6 +296,7 @@ test('journey 36: inside the website a guest watches, chats, signs in, plays and
     await playOneGuess(host, guest);
     await sharedCall(guest);
     await backToWebsite(guest);
+    await wayBackOnPages(guest);
     // The website deletes the member and changes the host's rights; the server's next poll
     // (every 15 s) ends both game sessions.
     site.remove(PLAYER.id);
