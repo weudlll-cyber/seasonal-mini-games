@@ -55,7 +55,7 @@
 .mg-result-head p {
   margin: 0;
   color: var(--sk-color-text-muted);
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-body)));
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 /* The cards: one row of equal columns. */

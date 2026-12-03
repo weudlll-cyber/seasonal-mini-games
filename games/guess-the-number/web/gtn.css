@@ -202,14 +202,14 @@
 }
 
 .gtn-secret {
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-lead)));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
   margin: 0;
 }
 
 /* The number large on a line of its own, the range under it (the result's reveal, O110). */
 .gtn-secret strong {
   display: block;
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * var(--sk-font-size-title)));
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
 }

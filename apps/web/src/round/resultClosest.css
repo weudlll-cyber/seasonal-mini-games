@@ -35,7 +35,7 @@
    is as without it. */
 .sk-result:has([data-closest]) {
   gap: calc(var(--fit, 1) * var(--sk-space-2));
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 1rem));
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 .sk-result:has([data-closest]) .sk-result-first {
@@ -44,7 +44,7 @@
 }
 
 .sk-result:has([data-closest]) h1 {
-  font-size: max(15px, calc(var(--fit, 1) * clamp(1.25rem, 1rem + 0.6vw, 1.5rem)));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }
 
 .sk-result:has([data-closest]) .round-table th,
