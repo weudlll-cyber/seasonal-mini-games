@@ -27,3 +27,8 @@ reports/
 # Editor and OS noise
 .DS_Store
 Thumbs.db
+# Claude Code: only the project settings and the hooks are tracked (the command guard, DECISIONS O180);
+# settings.local.json and everything else under .claude/ stay out
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
