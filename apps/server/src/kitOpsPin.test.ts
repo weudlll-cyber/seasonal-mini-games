@@ -7,15 +7,18 @@
  *                 behind fails here, in `pnpm verify`, as the byte-for-byte copy test of the
  *                 kit's image script did before the bundle (T475): the tag is the installed
  *                 kit's version, and the checksum is that of the bundle built from the installed
- *                 kit's `ops/lib/image.sh` the way the kit's scripts/ops-bundle.sh builds it, with the file's mode fixed to the
- *                 release asset's (rwxr-xr-x): the kit's script keeps the checkout's own mode, which
- *                 is 644 in git and in a Linux install, so the bytes would differ by machine.
+ *                 kit's `ops/lib/image.sh`, built by the kit's own scripts/ops-bundle.sh from the
+ *                 installed package (shipped since v0.49.1; its modes are its own, so the bytes
+ *                 are the same on every checkout, ADOPTION "Checking the ops bundle's pin").
  *                 The installer's own lines are tested by ops/test/kitops.test.sh.
- * Depends on:     node:child_process, node:fs, vitest, @seasonal/kit (the installed package)
+ * Depends on:     node:child_process, node:fs, node:os, node:path, vitest, @seasonal/kit (the
+ *                 installed package, with its scripts/ops-bundle.sh)
  * Spec:           docs/spec/10-repository-structure.md §6
  */
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
@@ -37,16 +40,19 @@ describe('the pin of the kit’s ops bundle', () => {
   });
 
   it('is the checksum of the installed kit’s bundle', () => {
-    const built = spawnSync(
-      'bash',
-      [
-        '-c',
-        `tar --sort=name --mtime='2000-01-01 00:00:00 UTC' --owner=0 --group=0 --numeric-owner --mode='u=rwx,go=rx' -C "$1" -cf - ops/lib/image.sh | gzip -n -9 | sha256sum`,
-        '_',
-        kit.replaceAll('\\', '/'),
-      ],
-      { encoding: 'utf8' },
-    );
-    expect(built.stdout.split(' ')[0]).toBe(pin('SK_OPS_SHA256'));
+    const dir = mkdtempSync(join(tmpdir(), 'kitops-'));
+    try {
+      const tag = pin('SK_OPS_TAG');
+      const built = spawnSync(
+        'bash',
+        [`${kit}/scripts/ops-bundle.sh`.replaceAll('\\', '/'), tag, dir.replaceAll('\\', '/')],
+        { encoding: 'utf8' },
+      );
+      expect(built.status, built.stderr).toBe(0);
+      const sum = readFileSync(join(dir, `seasonal-kit-ops-${tag}.tar.gz.sha256`), 'utf8');
+      expect(sum.split(' ')[0]).toBe(pin('SK_OPS_SHA256'));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

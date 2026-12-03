@@ -6,7 +6,7 @@
 # Responsibility: the kit's own pattern (its ops/test/ops-bundle.test.sh) against this
 #                 repository's lines (ops/lib/kitops.sh): the pin is one 64-digit checksum and its
 #                 tag is the installed kit's version, and it is the checksum of the bundle built
-#                 from the installed kit's `ops/lib/image.sh` the way the kit builds it (so a kit
+#                 from the installed kit's `ops/lib/image.sh` by the kit's own scripts/ops-bundle.sh (so a kit
 #                 move that leaves the pin behind fails here, as the byte-for-byte copy test did);
 #                 then a file server on 127.0.0.1 (node, stopped at the end) serves that bundle
 #                 and `fetch_kit_ops` runs with: the pinned checksum (the bundle is unpacked and
@@ -46,9 +46,8 @@ equals "the pinned tag is the installed kit's version" "$pinned_tag" "v$version"
 mkdir "$WORK/serve" "$WORK/tmp"
 tag=$pinned_tag
 archive=$WORK/serve/seasonal-kit-ops-$tag.tar.gz
-# The kit's scripts/ops-bundle.sh, line for line (the package carries ops/, not scripts/).
-tar --sort=name --mtime='2000-01-01 00:00:00 UTC' --owner=0 --group=0 --numeric-owner \
-  --mode='u=rwx,go=rx' -C "$KITPKG" -cf - ops/lib/image.sh | gzip -n -9 >"$archive"
+# The kit's own script builds the bundle from the installed package (shipped since v0.49.1).
+bash "$KITPKG/scripts/ops-bundle.sh" "$tag" "$WORK/serve"
 equals 'the pin is the checksum of the installed kit'"'"'s bundle' \
   "$(sha256sum <"$archive" | cut -d' ' -f1)" "$pinned_sum"
 
