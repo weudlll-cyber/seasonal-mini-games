@@ -32,7 +32,7 @@ Fixed earlier: the three findings listed until 2026-11-21 (journey 37, fixed in 
 
 A red nightly run of the layout sweep on master (`.github/workflows/sweep.yml`) is listed here and fixed before the next merge.
 
-- None.
+- **The result's first three placings (K138, kit v0.49.3; DECISIONS O179, T490 to T492): waits for kit v0.49.4** (owner decision 2026-12-03, evening: the kit measures the floor by the rows' real height and accepts the result's own scroll where the rows cannot fit; no further fixes until the kit's next note). The game's own height rules of `e2b9dd9` and `84dbb9f` (`apps/web/src/match/resultHeight.css`, `round/result.css`, `resultClosest.css`, `largeTextResult.css`, `resultBoard.css`, the sweep's floor `e2e/sweepPlacings.ts` and its use in `e2e/sweepScreens.ts`) are kept only where the kit does not do it then. The open sweep findings are in the sheet [NIGHT-2026-12-03-kit-0.49.3.md](NIGHT-2026-12-03-kit-0.49.3.md) (runs 47175103219 and 47192451538, by screen and size).
 
 ## Needed from the website
 
