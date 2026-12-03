@@ -129,8 +129,8 @@ export default defineConfig(
     },
   },
   {
-    // The server's build script and its stub: plain JavaScript run by Node, outside the TS projects.
-    files: ['apps/server/build.mjs', 'apps/server/devStub.mjs'],
+    // The server's build script and its stub, and the Claude Code hooks: plain JavaScript run by Node, outside the TS projects.
+    files: ['apps/server/build.mjs', 'apps/server/devStub.mjs', '.claude/hooks/*.mjs'],
     ...tseslint.configs.disableTypeChecked,
     languageOptions: {
       parserOptions: { projectService: false, project: false, program: null },
