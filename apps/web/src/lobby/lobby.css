@@ -26,6 +26,11 @@
   flex-direction: column;
 }
 
+/* In a host's frame the page is as high as its content, and the frame follows it (07 §1). */
+.lobby-docked--embedded {
+  height: auto;
+}
+
 .lobby-docked > .sk-docked {
   flex: 1;
   min-height: 0;

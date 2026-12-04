@@ -140,7 +140,15 @@ function Matches(): ReactElement {
   );
 }
 
-export function Lobby({ dev }: { readonly dev: boolean }): ReactElement {
+// `embedded`: inside a host's frame the page is as high as its content, which the frame follows
+// (`smg:resize`, 07 §1), not as high as the window.
+export function Lobby({
+  dev,
+  embedded = false,
+}: {
+  readonly dev: boolean;
+  readonly embedded?: boolean;
+}): ReactElement {
   const { session, can } = useSession();
   const chat = useRoomChat(LOBBY);
   const name = session?.account?.displayName ?? null;
@@ -150,7 +158,10 @@ export function Lobby({ dev }: { readonly dev: boolean }): ReactElement {
   const dock =
     chat === null ? { withoutChat: true as const } : { chat, bar: 'line' as const, callId: null };
   return (
-    <div className="lobby-docked" data-testid="lobby">
+    <div
+      className={embedded ? 'lobby-docked lobby-docked--embedded' : 'lobby-docked'}
+      data-testid="lobby"
+    >
       <DockedScreen {...dock}>
         <div className={host ? 'lobby-page lobby-page--host' : 'lobby-page'}>
           <div className="lobby-column">
