@@ -177,6 +177,7 @@ export function RoundLog(p: LogProps): ReactElement {
           data-testid={LIST_IDS[p.kind]}
           data-columns={p.columns === true ? '2' : undefined}
           aria-live="polite"
+          data-sk-volatile
         >
           {rows.map((row) =>
             row.kind === 'guess' ? (

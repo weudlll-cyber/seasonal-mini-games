@@ -170,7 +170,12 @@ export function Placings(p: {
   return (
     <div className="round-placings">
       <div className="round-table-wrap">
-        <table className="round-table" data-mode={p.state.secretMode} data-testid="placings">
+        <table
+          className="round-table"
+          data-mode={p.state.secretMode}
+          data-testid="placings"
+          data-sk-volatile
+        >
           <caption className="smg-visually-hidden">Placings</caption>
           <PlacingsHead phased={phased} />
           <tbody>

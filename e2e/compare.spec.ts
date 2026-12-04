@@ -11,8 +11,9 @@
  *                 leaves it out. The screens' names carry their game, since a picture's file is
  *                 named by its screen. `sk-compare --capture` copies this file into the base
  *                 clone and gives it the adoption's `captureScreens` (kit v0.52.1). Matches the screens make are aborted at the end, never deleted. The data is
- *                 fixed (the dev accounts' names, the kit's fixed clock); what no data can pin,
- *                 the match code and the lobby's list of open matches, carries `data-sk-volatile`.
+ *                 fixed (the dev accounts' names, the kit's fixed clock); what no data can pin
+ *                 (the match code, the lobby's list of open matches, the build badge, the bots'
+ *                 guess lists and the placings and standings tables) carries `data-sk-volatile`.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepScreens
  * Spec:           docs/spec/09-testing-strategy.md §4; kit HANDBOOK "Before/after images" (K140)
  */

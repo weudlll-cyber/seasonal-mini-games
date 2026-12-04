@@ -30,7 +30,7 @@ export function MatchStandings({
     <section aria-labelledby="standings-title">
       <h2 id="standings-title">Match standings</h2>
       <div className="round-table-wrap">
-        <table className="round-table" data-testid="match-standings">
+        <table className="round-table" data-testid="match-standings" data-sk-volatile>
           <caption className="smg-visually-hidden">Match standings</caption>
           <thead>
             <tr>

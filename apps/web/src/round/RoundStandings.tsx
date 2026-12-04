@@ -98,7 +98,12 @@ export function RoundStandings(p: {
           <span className="round-standing-total">{formatNumber(own.points)}</span>
         </p>
       )}
-      <ol className="round-standings-rows" aria-label={title} data-testid="match-standings">
+      <ol
+        className="round-standings-rows"
+        aria-label={title}
+        data-testid="match-standings"
+        data-sk-volatile
+      >
         {p.standings.map((s) => (
           <Row
             key={s.playerKey}

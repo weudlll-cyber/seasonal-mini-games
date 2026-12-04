@@ -35,7 +35,7 @@ export function buildLabel(build: BuildInfo, dev: boolean): string {
 
 export function BuildBadge(): ReactElement {
   return (
-    <footer className="build-badge smg-muted" data-testid="build-badge">
+    <footer className="build-badge smg-muted" data-testid="build-badge" data-sk-volatile>
       {buildLabel(__SMG_BUILD__, import.meta.env.DEV)}
     </footer>
   );
