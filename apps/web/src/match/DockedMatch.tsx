@@ -4,7 +4,10 @@
  * @brief  The match page of a game that docks its chat (`meta.chatDock` 'below', O97): the
  *         round view or the result above, the chat under it, one screen.
  *
- * Responsibility: from the countdown through the result and the pause to the next round, one
+ * Responsibility: before the first round and while the next is set up (`phase` 'waiting', O189) the
+ *                 same dock under the waiting page, which keeps the app header (the page box
+ *                 `.page-docked` of ../shell/pageFits.css, not the focus mode), so the chat is
+ *                 one mounted room from the waiting page into the round. From the countdown through the result and the pause to the next round, one
  *                 box in focus mode (the app header hidden, ../round/focus.css) a screen high:
  *                 what the match page shows now (the round view, "Loading the round…", the
  *                 result with the next round's box) on top, taking the height the chat leaves,
@@ -41,7 +44,7 @@ import '@seasonal/kit/call.css';
 import './docked.css';
 
 export function DockedMatch(p: {
-  readonly phase: 'live' | 'loading' | 'after';
+  readonly phase: 'live' | 'loading' | 'after' | 'waiting';
   // The match chat, or null without one (the provider `none`).
   readonly chat: ReactNode;
   // The phone bar's form, the game's (O109).
@@ -75,7 +78,12 @@ export function DockedMatch(p: {
   // One tree with and without a chat: what is shown above keeps its state (an open panel) when
   // the chat's settings arrive after it.
   return (
-    <div className="match-docked one-screen focus-mode" data-testid="match" data-phase={p.phase}>
+    <div
+      // The waiting page keeps the app header: the page box of the lobby, not the focus mode.
+      className={p.phase === 'waiting' ? 'page-docked' : 'match-docked one-screen focus-mode'}
+      data-testid="match"
+      data-phase={p.phase}
+    >
       <ChatComposerSlot.Provider value={offers ? setComposer : null}>
         <DockedScreen {...dock}>
           <SharedCallContext.Provider value={call}>{p.children}</SharedCallContext.Provider>

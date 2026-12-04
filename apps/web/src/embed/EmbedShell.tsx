@@ -86,6 +86,6 @@ function View({ route }: { readonly route: Shown }): ReactElement {
     case 'profile':
       return <ProfilePage key={target.name} displayName={target.name} />;
     case 'lobby':
-      return <Lobby key={who} dev={false} embedded />;
+      return <Lobby key={who} dev={false} />;
   }
 }

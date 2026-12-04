@@ -108,7 +108,8 @@ async function member(browser: Browser, m: StandInMember): Promise<Person> {
 // Not signed in, the visitor watches the match with the website's chat and its "Log in".
 async function watchWithChat(guest: Person, code: string): Promise<void> {
   await visit(guest, code);
-  const chat = guest.page.getByTestId('round-chat');
+  // The waiting page docks its chat under it, as the round does (O189).
+  const chat = guest.page.getByTestId('chat-dock');
   const frame = chat.getByTestId('chat-frame');
   await expect(frame).toHaveAttribute('title', 'Chat');
   await expect(frame).toHaveAttribute('src', '/embed/chat?room=mini-games&theme=light');
@@ -126,7 +127,7 @@ async function watchWithChat(guest: Person, code: string): Promise<void> {
 // "Log in": the sign-in route, the website's login (which names the member), back to the match.
 async function signInFromChat(guest: Person, site: WebsiteStack['site'], code: string) {
   site.signInAs(PLAYER.id);
-  await guest.page.getByTestId('round-chat').getByTestId('chat-log-in').click();
+  await guest.page.getByTestId('chat-dock').getByTestId('chat-log-in').click();
   await guest.page.waitForURL(`${GAME}#/match/${code}`);
   await expect(guest.page.getByTestId('match')).toBeVisible();
   await expect(guest.page.getByTestId('chat-log-in')).toHaveCount(0);

@@ -240,9 +240,14 @@
 
 /* The accent blue of the round's winter and the focus ring, with dark text (8.4:1). */
 .next-round-start {
-  /* A full target that takes the screen's scale only in the room it asks for (journey 47). */
+  /* A full target that takes the screen's scale only in the room it asks for (journey 47), and
+     never more than the box's own gap above and below (6 px at the full scale): it reached 9 px
+     into the 7 px gap at the scale floor and lay over the countdown bar (O191). */
   min-height: var(--sk-hit-target);
-  margin-block: min(0px, calc((var(--fit, 1) - 1) * var(--sk-hit-target) / 2));
+  margin-block: max(
+    calc(var(--fit, 1) * -6px),
+    min(0px, calc((var(--fit, 1) - 1) * var(--sk-hit-target) / 2))
+  );
   border-color: transparent;
   border-radius: 999px;
   background: var(--sk-color-accent);

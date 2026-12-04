@@ -60,6 +60,13 @@ async function joinsAndChooses(p: Person, code: string): Promise<void> {
   await expect(summer).toHaveAttribute('aria-checked', 'true');
 }
 
+// Start now has its own place in the countdown's head: its box ends over the bar's (O191).
+async function startIsOverTheBar(p: Person): Promise<void> {
+  const start = await p.page.getByRole('button', { name: 'Start now' }).boundingBox();
+  const bar = await p.page.locator('.next-round-bar').boundingBox();
+  expect((start?.y ?? 0) + (start?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
+}
+
 test('journey 39: a series of three Mind Games rounds, the standings add up', async ({
   browser,
 }) => {
@@ -89,6 +96,7 @@ test('journey 39: a series of three Mind Games rounds, the standings add up', as
     await expect(host.page.getByText(/Round 2 in 0:0\d/)).toBeVisible({
       timeout: RESULT_LINE_MS,
     });
+    await startIsOverTheBar(host);
     await call(two, 'POST', `/matches/${m.code}/join`, {});
     await prefs(two, m.code, { '2': 'winter' });
     await host.page.getByRole('button', { name: 'Start now' }).click();

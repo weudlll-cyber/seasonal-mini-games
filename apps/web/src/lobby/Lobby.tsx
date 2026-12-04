@@ -162,15 +162,7 @@ function Intro({ dev, host }: { readonly dev: boolean; readonly host: boolean })
   );
 }
 
-// `embedded`: inside a host's frame the page is as high as its content, which the frame follows
-// (`smg:resize`, 07 §1), not as high as the window.
-export function Lobby({
-  dev,
-  embedded = false,
-}: {
-  readonly dev: boolean;
-  readonly embedded?: boolean;
-}): ReactElement {
+export function Lobby({ dev }: { readonly dev: boolean }): ReactElement {
   const { can } = useSession();
   const chat = useRoomChat(LOBBY);
   // Opening a match, and the Quick Test that opens one, are for hosts (`match.create`).
@@ -179,10 +171,7 @@ export function Lobby({
   const dock =
     chat === null ? { withoutChat: true as const } : { chat, bar: 'line' as const, callId: null };
   return (
-    <div
-      className={embedded ? 'lobby-docked lobby-docked--embedded' : 'lobby-docked'}
-      data-testid="lobby"
-    >
+    <div className="page-docked" data-testid="lobby">
       <DockedScreen {...dock}>
         <div className={host ? 'lobby-page lobby-page--host' : 'lobby-page'}>
           <div className="lobby-column">

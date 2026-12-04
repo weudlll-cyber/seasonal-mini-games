@@ -1,65 +1,49 @@
 /*
  * @file   apps/web/src/shell/pageFits.css
  * @module web/shell
- * @brief  The pages meant to fit a desktop (kit K127): a match's waiting page, and the container
- *         the lobby's columns read.
+ * @brief  The pages that are one screen with the kit's docked chat under them (kit K126, K127):
+ *         the lobby and a match's waiting page.
  *
- * Responsibility: on a landscape window of 900 px and more whose column is at least 56 rem wide
- *                 (so not at large text on a small window, where the page scrolls as before), a
- *                 page marked `.page-fits` is as high as the window leaves it under the header
- *                 and over the build badge, and never scrolls the page: its parts stand in
- *                 columns and each long one scrolls inside its own box. The waiting page: its
- *                 head over the waiting area beside the match chat. The lobby (../lobby/lobby.css)
- *                 reads the same container `fits` for its columns. Phones and narrower windows
- *                 keep the one column they had.
- * Used by:        ../main.tsx (after the files it narrows); ../lobby/lobby.css, ../match/MatchPage
- * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48); DECISIONS O169, T451
+ * Responsibility: `.page-docked` is the box around the kit's `DockedScreen` on a page that keeps the
+ *                 app header (the round and the result hide it, ../match/docked.css): as high as
+ *                 the window leaves it under the header and over the build badge
+ *                 (`--sk-visible-height` once the dock publishes it, so a phone's keyboard shortens
+ *                 it), never scrolling the page. The docked chat is the kit's strip
+ *                 (`@seasonal/kit/dock.css`, 190 px, 100 px under 760 px of window height) or on a
+ *                 phone its bar with the sheet; the area above it scrolls where the boxes stand one
+ *                 under the other. On a landscape window of 900 px and more whose column is at
+ *                 least 56 rem wide (so not at large text on a small window) the page's `fits`
+ *                 container is the one its columns read (../lobby/lobby.css, ../match/waiting.css).
+ *                 In a host's frame the page is as high as its content (../embed/embed.css).
+ * Used by:        ../main.tsx (after the files it narrows); ../lobby/Lobby, ../match/MatchPage
+ * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48); DECISIONS O169, T451, O182, O189
  */
-/* The waiting page's own column beside the chat; elsewhere its parts stand as before. */
+.page-docked {
+  /* What the kit's header, the page's padding and the badge leave of the window. */
+  height: calc(var(--sk-visible-height, 100dvh) - 9rem);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.page-docked > .sk-docked {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Where the boxes stand one under the other, the area above the chat scrolls when it must. */
+.page-docked .sk-docked-main {
+  overflow-y: auto;
+}
+
+/* The waiting page's own column of parts: the head, then the waiting area. */
 .match-side-main {
   display: contents;
 }
 
 @media (min-width: 900px) and (orientation: landscape) {
-  .shell-main:has(.page-fits, .lobby-docked) {
+  .shell-main:has(.page-docked) {
     container: fits / inline-size;
     padding-block: var(--sk-space-2) var(--sk-space-1);
-  }
-}
-
-@container fits (min-width: 56rem) {
-  /* What the kit's header, the page's padding and the badge leave of the window. */
-  .page-fits {
-    height: calc(100dvh - 9rem);
-    min-height: 0;
-  }
-
-  .page-fits.match-lobby {
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  .match-lobby > .match-side {
-    min-height: 0;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    align-content: stretch;
-  }
-
-  .match-lobby > .match-side:has(> .round-chat) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
-  }
-
-  .match-lobby .match-side-main {
-    min-height: 0;
-    display: grid;
-    gap: var(--sk-space-3);
-    align-content: start;
-    overflow-y: auto;
-  }
-
-  .match-lobby > .match-side > .round-chat {
-    height: auto;
-    min-height: 0;
   }
 }

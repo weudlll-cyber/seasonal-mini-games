@@ -4,12 +4,9 @@
  * @brief  The lobby page (kit K127, O182 to O184): the welcome and the open matches, for a host
  *         the form that opens a match, and the kit's docked chat under them.
  *
- * Responsibility: the page is as high as the window leaves it under the header and over the build
- *                 badge (`--sk-visible-height` once the kit's `DockedScreen` publishes it, so a
- *                 phone's keyboard shortens it) and never scrolls: the docked chat is the kit's
- *                 strip (`@seasonal/kit/dock.css`, 190 px, 100 px under 760 px of window height)
- *                 or on a phone its bar with the sheet. In a wide landscape window (the same
- *                 container as ../shell/pageFits.css) the page has one column, for a host two:
+ * Responsibility: the page's box, as high as the window leaves it, and the docked chat are
+ *                 ../shell/pageFits.css (`.page-docked`). In a wide landscape window (its
+ *                 container `fits`) the page has one column, for a host two:
  *                 the welcome over the matches, and the form beside them; each long box scrolls
  *                 inside itself, and only when its content does not fit (`overflow: auto`, never
  *                 `scroll`). Elsewhere the page's boxes stand one under the other and the area
@@ -18,29 +15,6 @@
  * Used by:        ./Lobby
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48); DECISIONS O182, O183, O184
  */
-.lobby-docked {
-  /* What the kit's header, the page's padding and the badge leave of the window. */
-  height: calc(var(--sk-visible-height, 100dvh) - 9rem);
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-/* In a host's frame the page is as high as its content, and the frame follows it (07 §1). */
-.lobby-docked--embedded {
-  height: auto;
-}
-
-.lobby-docked > .sk-docked {
-  flex: 1;
-  min-height: 0;
-}
-
-/* Where the boxes stand one under the other, the area above the chat scrolls when it must. */
-.lobby-docked .sk-docked-main {
-  overflow-y: auto;
-}
-
 .lobby-page,
 .lobby-column {
   display: grid;
@@ -64,15 +38,44 @@
   margin: 0;
 }
 
-.lobby-matches h2 {
-  margin: 0;
+/* The match code's row stays one row: the label, the field taking the rest, Go (O188). */
+.lobby-intro .smg-row {
+  flex-wrap: nowrap;
 }
 
+.lobby-intro .sk-input {
+  flex: 1 1 6rem;
+  width: auto;
+  min-width: 0;
+}
+
+/* The two boxes fill the height their column leaves down to the chat strip and scroll only when
+   their entries do not fit (O188): the kit's panel padding and the stack's gap are narrowed to
+   the tokens the welcome box uses, and the empty-state line has no margin of its own, so "No
+   match is open right now" and a few matches never reach a scroll bar. */
 .lobby-matches,
 .lobby-open {
   align-content: start;
   min-height: 0;
   overflow-y: auto;
+  padding: var(--sk-space-2);
+  gap: var(--sk-space-1);
+}
+
+.lobby-matches h2,
+.lobby-open h2,
+.lobby-matches p {
+  margin: 0;
+}
+
+.lobby-matches ul {
+  margin: 0;
+  gap: var(--sk-space-1);
+}
+
+/* The form's rows: a little more air than the list, still in the tokens. */
+.lobby-open {
+  gap: var(--sk-space-2);
 }
 
 /* A desktop window: the boxes in columns, each long one scrolling inside itself. */
