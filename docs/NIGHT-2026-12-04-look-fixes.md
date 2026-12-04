@@ -24,4 +24,16 @@ CI run 47301417840, job `e2e-timing (mind-games-a)`: the failure page (error-con
 
 ## Checks
 
-(filled in at the end)
+- Locally, while building: typecheck of `web`, `server` and `e2e`; lint of the touched files; unit tests of `lobby`, `chat`, `match`, `round`, `games/mind-games` and `dev` (the new `bots.test.ts`), all green. Browser specs in Chromium, one run: `fit` (journey 48, the lobby), `lobby`, `mindGames`, `access` (journey 9), `buildBadge`, `gameChoice`: 8 passed. Journey 39 ran inside a second local run that pulled in every browser project (the timing project depends on them; `--no-deps` was missing): it was not among its failures, which came from that load (a truncated trace zip, Firefox and WebKit timeouts, journey 36's deleted-player line) and are not read as findings; CI is the proof.
+- **Full runs: sweep 1**, [47355510529](https://github.com/weudlll-cyber/seasonal-mini-games/actions/runs/47355510529) on `b1144a7`: passes: the lobby signed out, signed in and as a host (the floor of one match whole, at every size and both fonts), Bomb Defusal, Mind Games (the result's head row, "Round history", at every size), Seasonal Target (the v0.52.1 banner finding did not show this time), the admin areas. Fails, as before and unchanged by this work: Guess The Number's result at 844x480 16 px, 28 px past the screen, and Safecracker's, 20 px (K138, a kit finding in [NIGHT-2026-12-04-kit-0.52.md](NIGHT-2026-12-04-kit-0.52.md)). No fix, so no re-check.
+- Draft PR CI on the last push: see the PR; the id is in the final message.
+
+## Open questions, each with a proposal
+
+1. The 28 and 20 px at 844x480 (kit finding): unchanged, proposal as in the v0.52 sheet (the kit's fallback subtracts the box's padding).
+2. The bar in the reveal now says "Result in 0:19" where it said "0:19 left" (O185). Proposal: keep; the strip and the feed say the same words.
+3. The lobby on a phone has no page scroll any more: the area above the chat bar scrolls (the kit's dock). Proposal: keep, as the match pages do.
+
+## Kit findings
+
+- None new. (The bar is the game's, so O185 needed no kit change.)
