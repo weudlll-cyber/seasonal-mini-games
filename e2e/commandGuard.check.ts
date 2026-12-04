@@ -122,6 +122,12 @@ describe('the command guard', () => {
     }
   });
 
+  it('blocks the EnterWorktree tool', () => {
+    const answer = run({ tool_name: 'EnterWorktree', tool_input: { name: 'x' } });
+    expect(answer.code).toBe(2);
+    expect(answer.said).toContain('Worktrees are not allowed');
+  });
+
   it('passes other tools and input that is not a tool call', () => {
     expect(run({ tool_name: 'Read', tool_input: { file_path: 'a; b' } }).code).toBe(0);
     expect(run({ tool_name: 'Bash', tool_input: {} }).code).toBe(0);

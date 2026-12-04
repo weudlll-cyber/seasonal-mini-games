@@ -10,12 +10,12 @@
  *                 command only if it is the only one; blank and comment lines are no command);
  *                 (2) `git worktree`; (3) `git push` with --force, -f, --force-with-lease or a
  *                 +refspec, and `git filter-branch`, `filter-repo`, `replace`; (4) the Agent or
- *                 Task tool with isolation "worktree". Redirections (`>`, `2>&1`, `*>`) are not
+ *                 Task tool with isolation "worktree", and the EnterWorktree tool. Redirections (`>`, `2>&1`, `*>`) are not
  *                 separators. What cannot be parsed reliably (an unbalanced quote, an
  *                 unterminated heredoc) is blocked. The script of `bash -c`, `pwsh -Command`
  *                 and `cmd /c` is checked the same way. All else passes (exit 0).
  * Depends on:     node:process, node:url
- * Used by:        .claude/settings.json (PreToolUse for Bash, PowerShell, Agent and Task)
+ * Used by:        .claude/settings.json (PreToolUse: Bash, PowerShell, Agent, Task, EnterWorktree)
  * Spec:           CLAUDE.md "Git"; docs/DECISIONS.md O180
  */
 import { pathToFileURL } from 'node:url';
@@ -178,7 +178,6 @@ function separator(st, c) {
 
 const HANDLERS = [newline, space, comment, escape, quote, hereString, lessThan, separator];
 
-// One step of the scan outside quotes. Returns a problem or null.
 function step(st) {
   const c = st.src[st.i];
   for (const handler of HANDLERS) {
@@ -229,7 +228,7 @@ const forcedPush = (rest) =>
 // The reason a git command is not allowed, or null.
 function gitReason(args) {
   const { sub, rest } = gitCommand(args);
-  if (sub === 'worktree') return 'git worktree is not allowed here; work in this checkout, on a branch.';
+  if (sub === 'worktree') return MESSAGES.worktree;
   if (sub === 'push' && forcedPush(rest)) {
     return 'A forced push (--force, -f, --force-with-lease, +refspec) is not allowed; push normally.';
   }
@@ -240,6 +239,7 @@ function gitReason(args) {
 }
 
 const MESSAGES = {
+  worktree: 'Worktrees are not allowed here; work in this checkout, on a branch.',
   lines: `Run one command per tool call: the command has more than one line (a single heredoc is one command).`,
   unparsable: 'Unbalanced quote or unterminated heredoc, so the command cannot be checked; fix it.',
 };
@@ -273,6 +273,7 @@ export function check(input) {
     const shell = tool === 'Bash' ? 'bash' : 'powershell';
     return typeof args.command === 'string' ? commandReason(args.command, shell) : null;
   }
+  if (tool === 'EnterWorktree') return MESSAGES.worktree;
   if ((tool === 'Agent' || tool === 'Task') && args.isolation === 'worktree') {
     return 'Agents run without isolation "worktree" in this repository; start the agent in this checkout.';
   }
