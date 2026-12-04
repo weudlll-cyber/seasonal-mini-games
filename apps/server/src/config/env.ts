@@ -105,6 +105,10 @@ const envSchema = z.object({
   // Development only (with SMG_DEV=1): a local In Season feed, plain HTTP allowed, used instead
   // of the `seasons.feedUrl` setting (which takes https addresses only).
   SMG_DEV_FEED_URL: z.url().optional(),
+  // Development only (with SMG_DEV=1): an open match with no round closes after this many
+  // minutes, instead of the setting `match.lobbyIdleCloseMin` (60 by default), so a preview match
+  // lives a day (T505). Ignored without SMG_DEV; the setting and its default are not touched.
+  SMG_DEV_LOBBY_IDLE_CLOSE_MIN: z.coerce.number().int().min(1).max(1_440).default(1_440),
   // How players sign in (O66, Bingo D37): the game's own accounts (standalone), or only through
   // the website's login, whose proxy passes the visitor as headers to GET <base>auth/website.
   SMG_AUTH_MODE: z.enum(['local', 'website']).default('local'),
