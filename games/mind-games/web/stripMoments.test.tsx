@@ -9,12 +9,13 @@
  *                 plan ends at the total, the result at total + hold, 02e §4): at the opening,
  *                 the join's end, mid-play, the play's end, mid-reveal, the plan's end and in
  *                 the hold, the bar's text (the platform's rule, apps/web roundText `barTime`:
- *                 the time to the plan's end through `clockText`, in the hold "Result in 0:04"),
- *                 the strip's three segments with their ends, the segment that is "now", its
- *                 fill (by value, to three decimals of a percent), how many parts are done and
- *                 the line under the strip. The bar's "left"
- *                 ends where the strip does; in the hold no part is "now" and all three are done
- *                 (owner, 2026-11-18, DECISIONS T386).
+ *                 the time to the plan's end through `clockText` while choices are open, from the
+ *                 reveal on "Result in 0:19", the time to the result), the strip's three segments
+ *                 with their ends, the segment that is "now", its fill (by value, to three
+ *                 decimals of a percent), how many parts are done and the line under the strip.
+ *                 In the reveal and the hold the bar, the strip's line and the feed's note count
+ *                 to the same result (DECISIONS O184, T386); in the hold no part is "now" and all
+ *                 three are done.
  * Depends on:     vitest, @testing-library/react, @smg/game-sdk, ./fixtures, ./PhaseStrip
  * Spec:           docs/spec/02e-game-mind-games.md §4, §11
  */
@@ -40,9 +41,11 @@ interface Moment {
 const HOLD_MS = 5_000;
 
 // The round bar's text at `at` (the platform's `barTime`, which the game cannot import): the
-// time to the plan's end, then in the hold the time to the result.
-const barAt = (planEnd: number, at: number): string =>
-  at < planEnd ? clockText(planEnd - at) : `Result in ${clockText(planEnd + HOLD_MS - at)}`;
+// time to the plan's end while choices are open, from the reveal on the time to the result.
+const barAt = (plan: { actionsEndMs: number; endMs: number }, at: number): string =>
+  at < plan.actionsEndMs
+    ? clockText(plan.endMs - at)
+    : `Result in ${clockText(plan.endMs + HOLD_MS - at)}`;
 
 // The strip at `at` ms after the opening of a round of `totalS` with a hold of 5 s.
 function strip(totalS: number, at: number) {
@@ -57,7 +60,7 @@ function strip(totalS: number, at: number) {
   const parts = [...document.querySelectorAll('.sk-phase')];
   const now = parts.find((p) => p.getAttribute('aria-current') === 'step');
   return {
-    bar: barAt(view.rules.plan.endMs, at),
+    bar: barAt(view.rules.plan, at),
     segments: parts.map((p) => p.textContent.replace(' · now', '')),
     now: now?.querySelector('.sk-phase-name')?.textContent.replace(' · now', '') ?? '',
     fill: now?.querySelector<HTMLElement>('.sk-phase-fill')?.style.width ?? '',
@@ -113,9 +116,30 @@ const SIXTY_AT: readonly Moment[] = [
     line: 'Joining closes in 0:00 · Choices close in 0:15',
   },
   { at: 37_500, bar: '0:22', now: 'Play', fill: '50%', done: 1, line: 'Choices close in 0:07' },
-  { at: 45_300, bar: '0:14', now: 'Reveal', fill: '2%', done: 2, line: 'Reveal · result in 0:19' },
-  { at: 52_500, bar: '0:07', now: 'Reveal', fill: '50%', done: 2, line: 'Reveal · result in 0:12' },
-  { at: 59_700, bar: '0:00', now: 'Reveal', fill: '98%', done: 2, line: 'Reveal · result in 0:05' },
+  {
+    at: 45_300,
+    bar: 'Result in 0:19',
+    now: 'Reveal',
+    fill: '2%',
+    done: 2,
+    line: 'Reveal · result in 0:19',
+  },
+  {
+    at: 52_500,
+    bar: 'Result in 0:12',
+    now: 'Reveal',
+    fill: '50%',
+    done: 2,
+    line: 'Reveal · result in 0:12',
+  },
+  {
+    at: 59_700,
+    bar: 'Result in 0:05',
+    now: 'Reveal',
+    fill: '98%',
+    done: 2,
+    line: 'Reveal · result in 0:05',
+  },
   held(60_300, 4),
   held(62_500, 2),
 ];
@@ -141,8 +165,22 @@ const FORTY_AT: readonly Moment[] = [
     line: 'Joining closes in 0:00 · Choices close in 0:10',
   },
   { at: 25_000, bar: '0:15', now: 'Play', fill: '50%', done: 1, line: 'Choices close in 0:05' },
-  { at: 30_300, bar: '0:09', now: 'Reveal', fill: '3%', done: 2, line: 'Reveal · result in 0:14' },
-  { at: 35_000, bar: '0:05', now: 'Reveal', fill: '50%', done: 2, line: 'Reveal · result in 0:10' },
+  {
+    at: 30_300,
+    bar: 'Result in 0:14',
+    now: 'Reveal',
+    fill: '3%',
+    done: 2,
+    line: 'Reveal · result in 0:14',
+  },
+  {
+    at: 35_000,
+    bar: 'Result in 0:10',
+    now: 'Reveal',
+    fill: '50%',
+    done: 2,
+    line: 'Reveal · result in 0:10',
+  },
   held(40_300, 4),
   held(42_500, 2),
 ];

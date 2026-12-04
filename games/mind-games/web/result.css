@@ -35,7 +35,7 @@
   --mg-win-title: var(--color-success-text);
 }
 
-/* The headline row: the headline, the line beside it ("Every line" is the platform's). */
+/* The headline row: the headline, the line beside it ("Round history" is the platform's). */
 .mg-result-head {
   min-width: 0;
   display: flex;
