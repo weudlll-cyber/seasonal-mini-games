@@ -140,6 +140,28 @@ function Matches(): ReactElement {
   );
 }
 
+// The welcome box: small, in the kit's tokens (O183). The Quick Test's link, development builds
+// and hosts only.
+function Intro({ dev, host }: { readonly dev: boolean; readonly host: boolean }): ReactElement {
+  const { session } = useSession();
+  return (
+    <section className="sk-panel lobby-intro">
+      <h1>Seasonal Mini Games</h1>
+      <Greeting
+        name={session?.account?.displayName ?? null}
+        host={host}
+        website={session?.authMode === 'website'}
+      />
+      <ByCode />
+      {dev && host && QuickTestLink !== null ? (
+        <Suspense fallback={null}>
+          <QuickTestLink />
+        </Suspense>
+      ) : null}
+    </section>
+  );
+}
+
 // `embedded`: inside a host's frame the page is as high as its content, which the frame follows
 // (`smg:resize`, 07 §1), not as high as the window.
 export function Lobby({
@@ -149,9 +171,8 @@ export function Lobby({
   readonly dev: boolean;
   readonly embedded?: boolean;
 }): ReactElement {
-  const { session, can } = useSession();
+  const { can } = useSession();
   const chat = useRoomChat(LOBBY);
-  const name = session?.account?.displayName ?? null;
   // Opening a match, and the Quick Test that opens one, are for hosts (`match.create`).
   const host = can('match.create');
   // Without a chat (the provider `none`) there is no dock; the page still follows the keyboard.
@@ -165,16 +186,7 @@ export function Lobby({
       <DockedScreen {...dock}>
         <div className={host ? 'lobby-page lobby-page--host' : 'lobby-page'}>
           <div className="lobby-column">
-            <section className="sk-panel lobby-intro">
-              <h1>Seasonal Mini Games</h1>
-              <Greeting name={name} host={host} website={session?.authMode === 'website'} />
-              <ByCode />
-              {dev && host && QuickTestLink !== null ? (
-                <Suspense fallback={null}>
-                  <QuickTestLink />
-                </Suspense>
-              ) : null}
-            </section>
+            <Intro dev={dev} host={host} />
             <Matches />
           </div>
           {host ? <OpenMatch /> : null}
