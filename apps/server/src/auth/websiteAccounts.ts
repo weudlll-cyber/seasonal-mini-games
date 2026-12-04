@@ -90,17 +90,8 @@ export interface DebugLog {
   debug(obj: object, msg: string): void;
 }
 
-// What the website says now: name (when it changed), mapped roles, e-mail verification, steps.
-async function follow(
-  c: pg.PoolClient,
-  id: string,
-  who: WebsiteIdentity,
-  before: Linked | null,
-  log: DebugLog,
-) {
-  if (before !== null && before.last_claims.name !== who.websiteName) {
-    await rename(c, id, who.displayName);
-  }
+// The mapped roles of this game; the others are dropped and logged at debug level.
+async function followRoles(c: pg.PoolClient, id: string, who: WebsiteIdentity, log: DebugLog) {
   const mapped = mappedRoles(who);
   const unknown = mapped.filter((r) => !GAME_ROLES.has(r));
   if (unknown.length > 0)
@@ -110,6 +101,13 @@ async function follow(
     id,
     mapped.filter((r) => GAME_ROLES.has(r)),
   );
+}
+
+// What the website says now: name (when it changed), e-mail verification, steps.
+async function follow(c: pg.PoolClient, id: string, who: WebsiteIdentity, before: Linked | null) {
+  if (before !== null && before.last_claims.name !== who.websiteName) {
+    await rename(c, id, who.displayName);
+  }
   await c.query(
     `UPDATE smg.accounts SET last_login_at = now(), updated_at = now(), steps = $3::jsonb,
        email_verified_at = CASE WHEN $2 THEN COALESCE(email_verified_at, now()) END
@@ -142,7 +140,8 @@ export async function websiteAccount(
     const before = found.rows[0] ?? null;
     if (before !== null && before.status !== 'active') return null;
     const id = before?.account_id ?? (await createLinked(c, provider, who));
-    await follow(c, id, who, before, log);
+    await follow(c, id, who, before);
+    await followRoles(c, id, who, log);
     return id;
   });
 }
