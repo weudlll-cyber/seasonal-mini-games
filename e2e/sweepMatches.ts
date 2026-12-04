@@ -8,12 +8,15 @@
  *                 limit; Mind Games a series of long rounds), a start card, and a match its
  *                 host ended. A start card and a running round are taken anew before they end
  *                 (or after a bot solved the round), the one before aborted; the codes of those
- *                 still open are listed for the caller to abort.
+ *                 still open are listed for the caller to abort. The lobby's one open match is
+ *                 `withOpenMatch`.
  * Depends on:     ./play
  * Used by:        ./sweepScreens
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47)
  */
-import { abortMatch, call, type Person } from './play.js';
+import type { Browser } from '@playwright/test';
+
+import { abortMatch, call, closeAll, person, type Person } from './play.js';
 
 // A start card keeps this long before the sweep takes a new one (its countdown runs 30 s).
 const CARD_FRESH_MS = 15_000;
@@ -128,3 +131,21 @@ export function matchesOf(p: Person, game: string, codes: string[], rows: number
 }
 
 export type Matches = ReturnType<typeof matchesOf>;
+
+// One open match in the lobby while `run` looks at it (the lobby's floor of one match whole,
+// O182), aborted after; the host who opened it is another person than the one who looks.
+export async function withOpenMatch(browser: Browser, run: () => Promise<unknown>): Promise<void> {
+  const opener = await person(browser, 'host');
+  const body = { gameId: 'guess-the-number', title: 'Sweep match', maxPlayers: 10 };
+  const { code } = await call<{ code: string }>(opener, 'POST', '/matches', {
+    ...body,
+    teamMatch: true,
+    showOnWebsite: true,
+  });
+  try {
+    await run();
+  } finally {
+    await abortMatch(opener, code);
+    await closeAll([opener]);
+  }
+}

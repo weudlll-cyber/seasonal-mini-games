@@ -36,8 +36,7 @@ import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { GameInfoView, MatchDetailsView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
 
-import { ChatPanel } from '../chat/ChatPanel.js';
-import { useChatConfig } from '../chat/useChat.js';
+import { useRoomChat } from '../chat/useRoomChat.js';
 import { useMatch } from '../live/useMatch.js';
 import { useRound, type RoundLive } from '../live/useRound.js';
 import { RoundChat } from '../round/RoundChat.js';
@@ -89,14 +88,6 @@ export function MatchPage({ code }: { readonly code: string }): ReactElement {
   return <MatchView match={match} live={live} reload={reload} />;
 }
 
-// The match's chat panel (bare: the screen gives it its place and heading), or null when the
-// provider is `none` (07 §2).
-function useMatchChat(code: string): ReactElement | null {
-  const config = useChatConfig();
-  if (config === null || config.provider === 'none') return null;
-  return <ChatPanel target={{ kind: 'match', code }} config={config} bare />;
-}
-
 // The next round's form values: the host's last ones; before the host's form made a round here
 // (a Quick Test's first round), the last round's (T209, O75).
 const keptValues = (last: Values | null, live: RoundLive, gameId: string): Values | null =>
@@ -137,7 +128,8 @@ function MatchView(p: {
     void live.reload();
   };
   const status = live.state?.status ?? null;
-  const chat = useMatchChat(match.code);
+  // The match's chat panel (bare: the screen gives it its place and heading), or null (07 §2).
+  const chat = useRoomChat({ kind: 'match', code: match.code });
   const own = useOwnPart(match, p.reload);
   const kept = keptValues(last, live, match.gameId);
   const menu = { match, roundStatus: status, reload: refresh, last: kept, setLast };

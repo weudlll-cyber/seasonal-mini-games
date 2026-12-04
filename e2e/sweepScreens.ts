@@ -3,7 +3,8 @@
  * @module e2e
  * @brief  The screens of the layout sweep (K67) and how each one opens itself.
  *
- * Responsibility: the player's pages, each game's waiting area, start card, running round (with
+ * Responsibility: the player's pages (the lobby, seen signed out, as a player and as a host,
+ *                 with the floor of one match whole under its welcome box, O182), each game's waiting area, start card, running round (with
  *                 its Players panel and the chat where the size folds them away), result and
  *                 verify page (the admin areas are ./sweepAdmin's). A page is loaded anew for each window
  *                 size (the sweep resizes before `open`), its fonts and themes sharing that
@@ -47,12 +48,26 @@ async function show(page: Page, url: string, ready: string | RegExp): Promise<bo
   return anew;
 }
 
-const pageScreen = (name: string, hash: string, ready: string | RegExp): SweepScreen => ({
+const pageScreen = (
+  name: string,
+  hash: string,
+  ready: string | RegExp,
+  floors: readonly VisibleFloor[] = [],
+): SweepScreen => ({
   name,
+  ...(floors.length === 0 ? {} : { floors }),
   open: async (page) => {
     await show(page, `./#/${hash}`, ready);
   },
 });
+
+// The lobby shows the first open match whole under its welcome box, for every viewer (O182).
+const LOBBY_FLOOR: VisibleFloor = {
+  selector: '[data-testid="matches"] li',
+  least: 1,
+  first: true,
+  decision: 'O182',
+};
 
 // A new session for the same person, before a screen's looks at a window size: the server
 // allows a session 120 requests a minute (03 §13), which a fast runner would pass otherwise.
@@ -66,13 +81,18 @@ export async function freshSession(p: Person): Promise<void> {
 }
 
 export const SIGNED_OUT: readonly SweepScreen[] = [
-  pageScreen('lobby signed out', '', 'lobby'),
+  pageScreen('lobby signed out', '', 'lobby', [LOBBY_FLOOR]),
   pageScreen('sign-in', 'sign-in', 'sign-in-form'),
   pageScreen('leaderboard signed out', 'leaderboard', 'leaderboard'),
 ];
 
+// The lobby as a host sees it: with the form that opens a match and the Quick Test's link.
+export const HOST_PAGES: readonly SweepScreen[] = [
+  pageScreen('lobby as host', '', 'lobby', [LOBBY_FLOOR]),
+];
+
 export const PLAYER_PAGES: readonly SweepScreen[] = [
-  pageScreen('lobby', '', 'lobby'),
+  pageScreen('lobby', '', 'lobby', [LOBBY_FLOOR]),
   pageScreen('quick test', 'quick-test', 'quick-test'),
   pageScreen('leaderboard', 'leaderboard', 'leaderboard'),
   pageScreen('profile', 'players/dev-player-1', /^profile-(facts|missing)$/),

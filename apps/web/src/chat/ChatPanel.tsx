@@ -17,16 +17,15 @@
  *                 in Firefox to know its parent (T242). In website mode a visitor who is not
  *                 signed in also gets "Log in": the website's sign-in for this page
  *                 (../account/SignIn, DECISIONS T238); the frame shows the website's own guest
- *                 view. `bare` drops the panel's frame and heading where the screen gives the
- *                 chat its own place and heading: the round view's right column
- *                 (../round/RoundChat) and the match's waiting area; elsewhere (the lobby) it is
- *                 a panel of its own height. A screen that already loaded the config passes it,
+ *                 view. The panel has no frame and heading of its own: the screen gives the
+ *                 chat its place and heading (the round view's right column ../round/RoundChat,
+ *                 the match's waiting area, the kit's docked strip of the lobby and a match). A screen that already loaded the config passes it,
  *                 else the panel loads it.
  * Depends on:     react, @seasonal/kit (chatEmbedUrl), @seasonal/kit/react (useShownTheme),
  *                 @smg/contracts (ChatConfigView),
  *                 ../account/SignIn, ../shell/session, ./ChatRoom, ./useChat,
  *                 ./useHostChatFrame, ./chat.css
- * Used by:        ../lobby/Lobby, ../match/MatchPage
+ * Used by:        ./useRoomChat
  * Spec:           docs/spec/07-integration.md §2; Bingo 07 §6; Seasonal Entertainment docs/EMBED.md
  */
 import { chatEmbedUrl, type EmbedTheme } from '@seasonal/kit';
@@ -43,7 +42,6 @@ import './chat.css';
 
 interface ChatPanelProps {
   readonly target: ChatTarget;
-  readonly bare?: boolean;
   readonly config?: ChatConfigView | null;
 }
 
@@ -111,25 +109,12 @@ function Loaded(p: ChatPanelProps): ReactElement | null {
   return <Panel {...p} config={config} />;
 }
 
-function Panel({ target, bare = false, config }: ChatPanelProps): ReactElement | null {
+function Panel({ target, config }: ChatPanelProps): ReactElement | null {
   if (config === undefined || config === null || config.provider === 'none') return null;
-  const body = <Body config={config} target={target} />;
-  if (bare) {
-    return (
-      <div className="chat-panel" data-testid="chat-panel">
-        {body}
-      </div>
-    );
-  }
   return (
-    <section
-      className="sk-panel chat-panel chat-panel--page"
-      aria-labelledby="chat-title"
-      data-testid="chat-panel"
-    >
-      <h2 id="chat-title">Chat</h2>
-      {body}
-    </section>
+    <div className="chat-panel" data-testid="chat-panel">
+      <Body config={config} target={target} />
+    </div>
   );
 }
 

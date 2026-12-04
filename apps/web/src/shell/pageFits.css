@@ -1,17 +1,18 @@
 /*
  * @file   apps/web/src/shell/pageFits.css
  * @module web/shell
- * @brief  The pages meant to fit a desktop (kit K127): the lobby and a match's waiting page.
+ * @brief  The pages meant to fit a desktop (kit K127): a match's waiting page, and the container
+ *         the lobby's columns read.
  *
  * Responsibility: on a landscape window of 900 px and more whose column is at least 56 rem wide
  *                 (so not at large text on a small window, where the page scrolls as before), a
  *                 page marked `.page-fits` is as high as the window leaves it under the header
  *                 and over the build badge, and never scrolls the page: its parts stand in
- *                 columns and each long one scrolls inside its own box. The lobby: the welcome
- *                 and the open matches, for a host the form that opens a match, and the chat.
- *                 The waiting page: its head over the waiting area beside the match chat.
- *                 Phones and narrower windows keep the one column they had.
- * Used by:        ../main.tsx (after the files it narrows); ../lobby/Lobby, ../match/MatchPage
+ *                 columns and each long one scrolls inside its own box. The waiting page: its
+ *                 head over the waiting area beside the match chat. The lobby (../lobby/lobby.css)
+ *                 reads the same container `fits` for its columns. Phones and narrower windows
+ *                 keep the one column they had.
+ * Used by:        ../main.tsx (after the files it narrows); ../lobby/lobby.css, ../match/MatchPage
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48); DECISIONS O169, T451
  */
 /* The waiting page's own column beside the chat; elsewhere its parts stand as before. */
@@ -20,7 +21,7 @@
 }
 
 @media (min-width: 900px) and (orientation: landscape) {
-  .shell-main:has(.page-fits) {
+  .shell-main:has(.page-fits, .lobby-docked) {
     container: fits / inline-size;
     padding-block: var(--sk-space-2) var(--sk-space-1);
   }
@@ -31,40 +32,6 @@
   .page-fits {
     height: calc(100dvh - 9rem);
     min-height: 0;
-  }
-
-  .page-fits.lobby-page {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  /* A host has the form that opens a match in a column of its own. */
-  .page-fits.lobby-page:has(> .lobby-open) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .lobby-page > .lobby-intro,
-  .lobby-page > .lobby-matches {
-    grid-column: 1;
-  }
-
-  .lobby-page > .lobby-open {
-    grid-column: 2;
-    grid-row: 1 / -1;
-  }
-
-  .lobby-page > .chat-panel--page {
-    grid-column: -2;
-    grid-row: 1 / -1;
-    height: auto;
-  }
-
-  .lobby-page > .lobby-matches,
-  .lobby-page > .lobby-open {
-    min-height: 0;
-    align-content: start;
-    overflow-y: auto;
   }
 
   .page-fits.match-lobby {

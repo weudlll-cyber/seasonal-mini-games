@@ -3,7 +3,8 @@
  * @module e2e
  * @brief  Journey 47: the layout sweep (K67) over every screen.
  *
- * Responsibility: the kit's `sweep` with axe over the player's pages signed out and in, each
+ * Responsibility: the kit's `sweep` with axe over the player's pages signed out and in (the lobby
+ *                 also as a host, with one open match made for it, O182), each
  *                 game's screens and the admin areas, at the kit's five windows (K128, down to
  *                 320 × 568) and, for the player's app, the sizes at its own layout switches
  *                 (./sweepLooks), at 100 % and 200 % root font in light and twice in dark: no
@@ -28,7 +29,8 @@ import { axeFinder, sweep, type SweepOptions, type SweepScreen } from '@seasonal
 import { abortMatch, closeAll, person, type Person } from './play.js';
 import { DECLARED, EDGES } from './sweepLooks.js';
 import { adminScreens, signInAdmin } from './sweepAdmin.js';
-import { freshSession, gameScreens, PLAYER_PAGES, SIGNED_OUT } from './sweepScreens.js';
+import { withOpenMatch } from './sweepMatches.js';
+import { freshSession, gameScreens, HOST_PAGES, PLAYER_PAGES, SIGNED_OUT } from './sweepScreens.js';
 import { ADMIN_URL, CLIENT_URL } from './testStack.js';
 
 // What a run makes: all, or the kit's `checks` named by SK_SWEEP_CHECKS (a re-check, K129).
@@ -58,7 +60,8 @@ test.use({ trace: 'off' });
 test('journey 47: the player pages pass the sweep, signed out', async ({ browser }) => {
   const ctx = await browser.newContext({ baseURL: `${CLIENT_URL}/` });
   try {
-    await sweep(await ctx.newPage(), SIGNED_OUT, LOOKS);
+    const page = await ctx.newPage();
+    await withOpenMatch(browser, () => sweep(page, SIGNED_OUT, LOOKS));
   } finally {
     await ctx.close();
   }
@@ -67,7 +70,16 @@ test('journey 47: the player pages pass the sweep, signed out', async ({ browser
 test('journey 47: the player pages pass the sweep, signed in', async ({ browser }) => {
   const p = await person(browser, 'player-1');
   try {
-    await sweep(p.page, signedInAnew(p, PLAYER_PAGES), LOOKS);
+    await withOpenMatch(browser, () => sweep(p.page, signedInAnew(p, PLAYER_PAGES), LOOKS));
+  } finally {
+    await closeAll([p]);
+  }
+});
+
+test('journey 47: the lobby passes the sweep, as a host', async ({ browser }) => {
+  const p = await person(browser, 'host');
+  try {
+    await withOpenMatch(browser, () => sweep(p.page, signedInAnew(p, HOST_PAGES), LOOKS));
   } finally {
     await closeAll([p]);
   }

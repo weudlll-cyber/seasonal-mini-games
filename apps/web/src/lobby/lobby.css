@@ -1,0 +1,91 @@
+/*
+ * @file   apps/web/src/lobby/lobby.css
+ * @module web/lobby
+ * @brief  The lobby page (kit K127, O181 to O183): the welcome and the open matches, for a host
+ *         the form that opens a match, and the kit's docked chat under them.
+ *
+ * Responsibility: the page is as high as the window leaves it under the header and over the build
+ *                 badge (`--sk-visible-height` once the kit's `DockedScreen` publishes it, so a
+ *                 phone's keyboard shortens it) and never scrolls: the docked chat is the kit's
+ *                 strip (`@seasonal/kit/dock.css`, 190 px, 100 px under 760 px of window height)
+ *                 or on a phone its bar with the sheet. In a wide landscape window (the same
+ *                 container as ../shell/pageFits.css) the page has one column, for a host two:
+ *                 the welcome over the matches, and the form beside them; each long box scrolls
+ *                 inside itself, and only when its content does not fit (`overflow: auto`, never
+ *                 `scroll`). Elsewhere the page's boxes stand one under the other and the area
+ *                 above the chat scrolls. The welcome box is small: the kit's tokens, no empty
+ *                 space, so a match shows whole under it (O182). Colours only from the tokens.
+ * Used by:        ./Lobby
+ * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48); DECISIONS O181, O182, O183
+ */
+.lobby-docked {
+  /* What the kit's header, the page's padding and the badge leave of the window. */
+  height: calc(var(--sk-visible-height, 100dvh) - 9rem);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lobby-docked > .sk-docked {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Where the boxes stand one under the other, the area above the chat scrolls when it must. */
+.lobby-docked .sk-docked-main {
+  overflow-y: auto;
+}
+
+.lobby-page,
+.lobby-column {
+  display: grid;
+  gap: var(--sk-space-2);
+  align-content: start;
+}
+
+/* The welcome box: the kit's spacing tokens, the title at the lead size, nothing empty in it. */
+.lobby-intro {
+  display: grid;
+  gap: var(--sk-space-1);
+  padding: var(--sk-space-2);
+}
+
+.lobby-intro h1 {
+  margin: 0;
+  font-size: var(--sk-font-size-lead);
+}
+
+.lobby-intro p {
+  margin: 0;
+}
+
+.lobby-matches h2 {
+  margin: 0;
+}
+
+.lobby-matches,
+.lobby-open {
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* A desktop window: the boxes in columns, each long one scrolling inside itself. */
+@container fits (min-width: 56rem) {
+  .lobby-page {
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  /* A host has the form that opens a match in a column of its own. */
+  .lobby-page--host {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lobby-column {
+    min-height: 0;
+    /* The list never gets less than a heading and one match whole. */
+    grid-template-rows: auto minmax(6rem, 1fr);
+  }
+}
