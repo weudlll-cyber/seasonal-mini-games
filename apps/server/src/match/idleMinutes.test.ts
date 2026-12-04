@@ -35,8 +35,11 @@ describe('the idle close of an open match (O28, T505)', () => {
     expect(devIdleMinutes(set)).toBeNull();
   });
 
-  it('is a day in a development stack, or what it is told', () => {
-    expect(idleMinutes(60, devIdleMinutes(loadEnv({ ...DB, SMG_DEV: '1' })))).toBe(1_440);
+  it('is a day in a development stack (NODE_ENV development), or what it is told', () => {
+    const dev = loadEnv({ ...DB, SMG_DEV: '1', NODE_ENV: 'development' });
+    expect(idleMinutes(60, devIdleMinutes(dev))).toBe(1_440);
+    // The tests (NODE_ENV test) keep the setting, which they lower themselves.
+    expect(devIdleMinutes(loadEnv({ ...DB, SMG_DEV: '1', NODE_ENV: 'test' }))).toBeNull();
     const told = loadEnv({ ...DB, SMG_DEV: '1', SMG_DEV_LOBBY_IDLE_CLOSE_MIN: '90' });
     expect(idleMinutes(60, devIdleMinutes(told))).toBe(90);
   });

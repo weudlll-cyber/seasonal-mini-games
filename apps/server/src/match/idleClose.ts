@@ -39,10 +39,15 @@ export const LAST_ACTIVITY = `greatest(m.created_at, (
 export const idleMinutes = (setting: number, devMinutes: number | null): number =>
   devMinutes ?? setting;
 
-// The development override from the settings of the environment: only with SMG_DEV=1.
+// The development override from the environment: only with SMG_DEV=1, what SMG_DEV_LOBBY_IDLE_CLOSE_MIN
+// says, else a day where NODE_ENV is development (the dev server, the preview); the tests and
+// production keep the setting.
 export const devIdleMinutes = (
-  env: Pick<Env, 'SMG_DEV' | 'SMG_DEV_LOBBY_IDLE_CLOSE_MIN'>,
-): number | null => (env.SMG_DEV ? env.SMG_DEV_LOBBY_IDLE_CLOSE_MIN : null);
+  env: Pick<Env, 'SMG_DEV' | 'NODE_ENV' | 'SMG_DEV_LOBBY_IDLE_CLOSE_MIN'>,
+): number | null => {
+  if (!env.SMG_DEV) return null;
+  return env.SMG_DEV_LOBBY_IDLE_CLOSE_MIN ?? (env.NODE_ENV === 'development' ? 1_440 : null);
+};
 
 // Matches idle since before `before`, with no round counting down or open.
 async function overdue(pool: DbPool, before: number): Promise<string[]> {

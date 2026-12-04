@@ -107,8 +107,9 @@ const envSchema = z.object({
   SMG_DEV_FEED_URL: z.url().optional(),
   // Development only (with SMG_DEV=1): an open match with no round closes after this many
   // minutes, instead of the setting `match.lobbyIdleCloseMin` (60 by default), so a preview match
-  // lives a day (T505). Ignored without SMG_DEV; the setting and its default are not touched.
-  SMG_DEV_LOBBY_IDLE_CLOSE_MIN: z.coerce.number().int().min(1).max(1_440).default(1_440),
+  // lives a day (T505): a day too when it is absent and NODE_ENV is development (`pnpm dev`, the
+  // preview), not under the tests. Ignored without SMG_DEV; the setting and its default are not touched.
+  SMG_DEV_LOBBY_IDLE_CLOSE_MIN: z.coerce.number().int().min(1).max(1_440).optional(),
   // How players sign in (O66, Bingo D37): the game's own accounts (standalone), or only through
   // the website's login, whose proxy passes the visitor as headers to GET <base>auth/website.
   SMG_AUTH_MODE: z.enum(['local', 'website']).default('local'),
