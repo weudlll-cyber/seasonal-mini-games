@@ -14,7 +14,7 @@
  *                 round of the match (./bots), the next ones too. A seed text makes the round
  *                 repeatable: the round seed is `sha256("smg-quicktest:" + text)`, and without
  *                 a season given the seed picks it, so a seed shows the same secret and season
- *                 every time, and the seed decides the bots' picks, pauses and teams too (O186).
+ *                 every time, and the seed decides the bots' picks, pauses and teams too (O187).
  *                 The match is of the chosen game (O41): the named fields reach
  *                 only a game that has their keys, and the form's `settings` carry the game's
  *                 own (DECISIONS T121); a phased game gets only the keys its document has and a
@@ -106,7 +106,7 @@ function arrive(play: Play, match: MatchRow, bots: readonly string[], seed: Uint
   void (async () => {
     for (const key of bots) {
       await wait(ARRIVAL_MS / bots.length);
-      // A seeded team, so a seed seats the bots the same way (O186).
+      // A seeded team, so a seed seats the bots the same way (O187).
       const team = match.teamMatch
         ? (SEASONS[roundRng(seed).child('quicktest', 'team', key).nextInt(4)] ?? 'spring')
         : null;
@@ -136,7 +136,7 @@ async function botsFor(
     [round.id],
   );
   const roundIndex = r.rows[0]?.round_index ?? 1;
-  // The seed decides every pick and pause of the bots, so a seed shows the same moves (O186).
+  // The seed decides every pick and pause of the bots, so a seed shows the same moves (O187).
   const draws = seededDraws(bots.seed, roundIndex);
   const plan = round.plan();
   if (plan === null) {

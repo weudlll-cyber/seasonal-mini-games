@@ -6,7 +6,7 @@
  * Responsibility: the owner's reference of 2026-11-15 (docs/design/mind-games-screens.html,
  *                 MG-N8). A desktop: one grid filling the height the page leaves, never
  *                 scrolling: the game's headline row over the left column with "Round history"
- *                 in the head row's right cell, over the next-round box (O185); the left column (the game's winners and cards, then the standings,
+ *                 in the head row's right cell, over the next-round box (O186); the left column (the game's winners and cards, then the standings,
  *                 which take the rest of the height, at least 120 px, and scroll inside
  *                 themselves when needed under their title, their rows in two columns); the right
  *                 column, 376 px, the next-round box from the winners' top to the foot. A phone: one column
@@ -179,7 +179,7 @@
 }
 
 /* A desktop: the button has the head row's right cell, over the next-round box's column, and the
-   headline the left column, so the button lies over nothing (O185). */
+   headline the left column, so the button lies over nothing (O186). */
 @media (min-width: 900px) and (orientation: landscape) {
   .round-result--own .round-result-first > * > :first-child {
     grid-column: 1;

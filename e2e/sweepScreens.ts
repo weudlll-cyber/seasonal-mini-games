@@ -4,7 +4,7 @@
  * @brief  The screens of the layout sweep (K67) and how each one opens itself.
  *
  * Responsibility: the player's pages (the lobby, seen signed out, as a player and as a host,
- *                 with the floor of one match whole under its welcome box, O182), each game's waiting area, start card, running round (with
+ *                 with the floor of one match whole under its welcome box, O183), each game's waiting area, start card, running round (with
  *                 its Players panel and the chat where the size folds them away), result and
  *                 verify page (the admin areas are ./sweepAdmin's). A page is loaded anew for each window
  *                 size (the sweep resizes before `open`), its fonts and themes sharing that
@@ -61,12 +61,12 @@ const pageScreen = (
   },
 });
 
-// The lobby shows the first open match whole under its welcome box, for every viewer (O182).
+// The lobby shows the first open match whole under its welcome box, for every viewer (O183).
 const LOBBY_FLOOR: VisibleFloor = {
   selector: '[data-testid="matches"] li',
   least: 1,
   first: true,
-  decision: 'O182',
+  decision: 'O183',
 };
 
 // A new session for the same person, before a screen's looks at a window size: the server

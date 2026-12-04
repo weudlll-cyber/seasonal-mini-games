@@ -123,7 +123,7 @@ describe('the round bar’s time (O107, T386)', () => {
     expect(barTime(held, 500)).toEqual({ text: '0:59', left: true });
     expect(barTime(held, 29_700)).toEqual({ text: '0:30', left: true });
     expect(barTime(held, 44_700)).toEqual({ text: '0:15', left: true });
-    // The reveal starts at 45 s: the number is the time to the result at 65 s (O184).
+    // The reveal starts at 45 s: the number is the time to the result at 65 s (O185).
     expect(barTime(held, 45_000)).toEqual({ text: 'Result in 0:20', left: false });
     expect(barTime(held, 59_700)).toEqual({ text: 'Result in 0:05', left: false });
     expect(barTime(held, 60_000)).toEqual({ text: 'Result in 0:05', left: false });

@@ -10,10 +10,10 @@
  *                 greeting offers opening a match to them alone), and the lobby's chat room
  *                 (07 §2): the same docked strip as under a match (the kit's `DockedScreen`, the
  *                 low strip in a window under 760 px, the phone's bar with its sheet), so the
- *                 width a third column took goes to the lobby's own columns (O181). The welcome
+ *                 width a third column took goes to the lobby's own columns (O182). The welcome
  *                 box is small (the kit's tokens, no empty space) so the list under it shows a
- *                 match whole in every window (O182); a box scrolls only when its content does
- *                 not fit (O183). Signed-out visitors are asked to sign in or register; in
+ *                 match whole in every window (O183); a box scrolls only when its content does
+ *                 not fit (O184). Signed-out visitors are asked to sign in or register; in
  *                 website mode only to sign in, through the website (O66, ../account/SignIn
  *                 SignInLink).
  * Depends on:     react, @seasonal/kit/react, @smg/contracts, ../account/SignIn,

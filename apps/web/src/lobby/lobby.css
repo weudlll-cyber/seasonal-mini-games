@@ -1,7 +1,7 @@
 /*
  * @file   apps/web/src/lobby/lobby.css
  * @module web/lobby
- * @brief  The lobby page (kit K127, O181 to O183): the welcome and the open matches, for a host
+ * @brief  The lobby page (kit K127, O182 to O184): the welcome and the open matches, for a host
  *         the form that opens a match, and the kit's docked chat under them.
  *
  * Responsibility: the page is as high as the window leaves it under the header and over the build
@@ -14,9 +14,9 @@
  *                 inside itself, and only when its content does not fit (`overflow: auto`, never
  *                 `scroll`). Elsewhere the page's boxes stand one under the other and the area
  *                 above the chat scrolls. The welcome box is small: the kit's tokens, no empty
- *                 space, so a match shows whole under it (O182). Colours only from the tokens.
+ *                 space, so a match shows whole under it (O183). Colours only from the tokens.
  * Used by:        ./Lobby
- * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48); DECISIONS O181, O182, O183
+ * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48); DECISIONS O182, O183, O184
  */
 .lobby-docked {
   /* What the kit's header, the page's padding and the badge leave of the window. */

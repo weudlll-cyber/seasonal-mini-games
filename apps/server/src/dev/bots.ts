@@ -15,7 +15,7 @@
  *                 time after the opening. With `draws` from `seededDraws` (a Quick Test's seed,
  *                 development only) every pick and pause of a bot is a stream of the seed, so two
  *                 runs of the same seed make the same moves; without, chance decides, as in every
- *                 real round (DECISIONS O186).
+ *                 real round (DECISIONS O187).
  * Depends on:     node:crypto, @smg/game-sdk (DevBot, crypto), ../round/liveRound
  * Used by:        ./quickTest
  * Spec:           docs/spec/09-testing-strategy.md §5; docs/spec/11-roadmap.md (Quick Test)

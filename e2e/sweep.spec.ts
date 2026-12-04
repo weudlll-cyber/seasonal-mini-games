@@ -4,7 +4,7 @@
  * @brief  Journey 47: the layout sweep (K67) over every screen.
  *
  * Responsibility: the kit's `sweep` with axe over the player's pages signed out and in (the lobby
- *                 also as a host, with one open match made for it, O182), each
+ *                 also as a host, with one open match made for it, O183), each
  *                 game's screens and the admin areas, at the kit's five windows (K128, down to
  *                 320 × 568) and, for the player's app, the sizes at its own layout switches
  *                 (./sweepLooks), at 100 % and 200 % root font in light and twice in dark: no

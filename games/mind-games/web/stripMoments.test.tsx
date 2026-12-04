@@ -14,7 +14,7 @@
  *                 with their ends, the segment that is "now", its fill (by value, to three
  *                 decimals of a percent), how many parts are done and the line under the strip.
  *                 In the reveal and the hold the bar, the strip's line and the feed's note count
- *                 to the same result (DECISIONS O184, T386); in the hold no part is "now" and all
+ *                 to the same result (DECISIONS O185, T386); in the hold no part is "now" and all
  *                 three are done.
  * Depends on:     vitest, @testing-library/react, @smg/game-sdk, ./fixtures, ./PhaseStrip
  * Spec:           docs/spec/02e-game-mind-games.md §4, §11

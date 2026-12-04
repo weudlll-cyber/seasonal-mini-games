@@ -133,7 +133,7 @@ export function matchesOf(p: Person, game: string, codes: string[], rows: number
 export type Matches = ReturnType<typeof matchesOf>;
 
 // One open match in the lobby while `run` looks at it (the lobby's floor of one match whole,
-// O182), aborted after; the host who opened it is another person than the one who looks.
+// O183), aborted after; the host who opened it is another person than the one who looks.
 export async function withOpenMatch(browser: Browser, run: () => Promise<unknown>): Promise<void> {
   const opener = await person(browser, 'host');
   const body = { gameId: 'guess-the-number', title: 'Sweep match', maxPlayers: 10 };

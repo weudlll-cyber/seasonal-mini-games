@@ -110,7 +110,7 @@ interface ResultProps {
 
 // A game that draws its whole first part (`ownResult`, T352): one grid (./resultOwn.css, the
 // reference of MG-N8). The game's reveal is no box of its own: its first child, the headline
-// row, spans the left column with "Round history" in the right column's head cell (O185); its next two (the winners, the cards)
+// row, spans the left column with "Round history" in the right column's head cell (O186); its next two (the winners, the cards)
 // and the standings make the left column; the page's next-round box is the right column.
 function OwnResult(p: ResultProps & { readonly game: GameWeb }): ReactElement {
   const { state } = p;

@@ -10,7 +10,7 @@
  *                 individual as a desktop-only fact (only in a game with a secret, T347),
  *                 "9:50 left" once the round is open (the countdown's seconds are the intro's;
  *                 a phased round's counts to the plan's end and from the reveal says "Result in 0:19",
- *                 ./roundText, T386, O184), and the panel buttons on demand (./panels, the kit's
+ *                 ./roundText, T386, O185), and the panel buttons on demand (./panels, the kit's
  *                 usePanels): Chat with the unread count (only with a chat, the provider not
  *                 `none`), Players with the teams, Pre-picks (a phased game's player, O117;
  *                 the kit's 'prefs' icon), Host (the host only). In website mode the bar

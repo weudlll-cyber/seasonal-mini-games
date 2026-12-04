@@ -1,7 +1,7 @@
 /**
  * @file   apps/server/src/dev/bots.test.ts
  * @module server/dev
- * @brief  The development bots' draws: a seed gives the same moves (DECISIONS O186).
+ * @brief  The development bots' draws: a seed gives the same moves (DECISIONS O187).
  *
  * Responsibility: two runs of the bot runner with the same seed make the same guesses at the same
  *                 moments; another seed makes others; a later round of the match has streams of
@@ -54,7 +54,7 @@ async function run(seed: Uint8Array, roundIndex: number): Promise<readonly Move[
 
 const seedOf = (byte: number) => new Uint8Array(32).fill(byte);
 
-describe('the bots with a seed (O186)', () => {
+describe('the bots with a seed (O187)', () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });

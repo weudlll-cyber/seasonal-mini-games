@@ -159,7 +159,7 @@ export function solvedText(place: number | null, found?: string): string {
 // The round bar's time of an open round, null before it opens. A guess round's "9:30" is
 // the time to its end. A phased round's counts to the plan's end (the end of Reveal) while
 // choices are open; from the reveal on, and through the hold, it is "Result in 0:04": the time
-// to the result, the number the phase strip and the feed's line show too (O184, replacing T386's
+// to the result, the number the phase strip and the feed's line show too (O185, replacing T386's
 // count to the plan's end in the reveal). Whole seconds down, as every countdown on the round's
 // screen (O107).
 export function barTime(
