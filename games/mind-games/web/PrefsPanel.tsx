@@ -8,10 +8,10 @@
  *                 sentence, "Pre-picks play for you when you are away. If you are here, you can
  *                 still switch.", its tooltip); one row per round still to play, its label at
  *                 the left and its select at the right ("none, Spring, Summer, Autumn, Winter,
- *                 All"), each with its tooltip; at the foot the box "Hide my switches", which
- *                 every pre-pick carries into its round (02e §6.3, T309), left out when the
- *                 panel is opened from a running round's bar, whose box is under the cards
- *                 (O122). On a phone the rounds
+ *                 All"), each with its tooltip; the box "Hide my switches" beside the heading
+ *                 (O192), which every pre-pick carries into its round (02e §6.3, T309), left out
+ *                 when the panel is opened from a running round's bar, whose box is under the
+ *                 cards (O122). On a phone the rounds
  *                 two to a row, the label above its select (./prefs.css). Before the series'
  *                 first round the
  *                 number of rounds is the setting's default. A change is saved 2.1 s after the
@@ -96,12 +96,23 @@ export function PrefsPanel(p: PrefsPanelProps): ReactElement | null {
   if (left <= 0) return null;
   return (
     <section className="mg-prefs" aria-labelledby="mg-prefs-title">
-      <p className="mg-prefs-head">
-        <strong id="mg-prefs-title">Your pre-picks</strong>{' '}
-        <span className="mg-prefs-what" title={ABOUT}>
-          play for you while you are away
-        </span>
-      </p>
+      <div className="mg-prefs-head">
+        <p className="mg-prefs-title">
+          <strong id="mg-prefs-title">Your pre-picks</strong>{' '}
+          <span className="mg-prefs-what" title={ABOUT}>
+            play for you while you are away
+          </span>
+        </p>
+        {/* Beside the heading (O192); during a round the box is under the cards, once (O122). */}
+        {p.inRound === true ? null : (
+          <HideBox
+            hide={draft.hide ?? false}
+            set={(hide) => {
+              change({ ...draft, hide });
+            }}
+          />
+        )}
+      </div>
       {/* One row per round still to play; only this list scrolls when it does not fit. */}
       <div className="mg-prefs-rounds">
         {Array.from({ length: left }, (_, i) => p.played + i + 1).map((round) => (
@@ -117,15 +128,6 @@ export function PrefsPanel(p: PrefsPanelProps): ReactElement | null {
         <p role="status" className="mg-prefs-note">
           {note}
         </p>
-      )}
-      {/* During a round the box is under the cards, once (O122). */}
-      {p.inRound === true ? null : (
-        <HideBox
-          hide={draft.hide ?? false}
-          set={(hide) => {
-            change({ ...draft, hide });
-          }}
-        />
       )}
     </section>
   );

@@ -18,6 +18,9 @@
 .lobby-page,
 .lobby-column {
   display: grid;
+  /* One track as wide as the page: an `auto` track took the code field's own width as its
+     minimum and stood 33 px past a phone's edge (O192). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sk-space-2);
   align-content: start;
 }

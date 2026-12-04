@@ -7,7 +7,7 @@
  *                 short line (13 px muted); one row per round still to play, the label at the left
  *                 and a select 170 px wide and 44 px high at the right (its row less, at least 36 px,
  *                 at the screen's scale, `--fit`, O111, where the result has not the room), the list
- *                 the only part that scrolls when the box is short; "Hide my switches" at the foot. On a
+ *                 the only part that scrolls when the box is short; "Hide my switches" beside the heading (O192). On a
  *                 phone the rounds two to a row, the label above its select. In the waiting area
  *                 and the next round's box alike (02e §7, §11). Colours only from the tokens.
  * Spec:           docs/spec/02e-game-mind-games.md §7, §11
@@ -20,9 +20,19 @@
   gap: calc(var(--fit, 1) * 10px);
 }
 
+/* The heading at the left, "Hide my switches" beside it at the right (O192); in a narrow box the
+   box wraps under the heading. */
 .mg-prefs-head {
-  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--sk-space-2);
   font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-body)));
+}
+
+.mg-prefs-title {
+  margin: 0;
 }
 
 .mg-prefs-what {
@@ -65,11 +75,6 @@
   margin: 0;
   color: var(--sk-color-text-muted);
   font-size: var(--sk-font-size-small);
-}
-
-/* "Hide my switches" at the foot of its box. */
-.mg-prefs > .mg-hide {
-  margin-top: auto;
 }
 
 /* A phone: two rounds to a row, the label above its select. */

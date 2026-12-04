@@ -4,8 +4,8 @@
  * @brief  A match's waiting page: the head, the waiting area, and the match chat docked under them.
  *
  * Responsibility: before the first round and while the next is set up (02 §2): the match head
- *                 (title, game, code and status, the host menu), joining or leaving and the
- *                 waiting area (./WaitingArea). The page keeps the app header, and every game has
+ *                 (title, game, code and status, joining or leaving, the host menu, in one row)
+ *                 and the waiting area (./WaitingArea). The page keeps the app header, and every game has
  *                 the chat as the strip under it, as under the lobby and, for a game that docks its
  *                 chat (O97), the round and the result (./DockedMatch, `phase` 'waiting', O189).
  *                 `Side` is also the column beside the last result, with a game's own chat panel
@@ -39,7 +39,8 @@ export function Side(p: LobbyProps & { readonly after: boolean }): ReactElement 
   return (
     <div className="match-side">
       <div className="match-side-main">
-        <JoinLeave match={p.match} reload={p.refresh} />
+        {/* Beside a result the button is the column's first row; on the waiting page the head has it. */}
+        {p.after ? <JoinLeave match={p.match} reload={p.refresh} /> : null}
         <WaitingArea match={p.match} viewerKey={p.viewerKey} after={p.after} reload={p.refresh} />
       </div>
       <RoundChat chat={p.chat} />
@@ -64,6 +65,8 @@ export function WaitingPage(p: LobbyProps & { readonly bar: 'field' | 'line' }):
           <span className="sk-chip" data-sk-volatile>
             Code {match.code} · {match.status}
           </span>
+          {/* "Join match" or "Leave match" in the head row, not a row of its own (O192). */}
+          <JoinLeave match={match} reload={p.refresh} />
           {p.hostMenu}
         </header>
         <Side {...p} chat={null} after={false} />

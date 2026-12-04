@@ -6,9 +6,8 @@
  *
  * Responsibility: `.page-docked` is the box around the kit's `DockedScreen` on a page that keeps the
  *                 app header (the round and the result hide it, ../match/docked.css): as high as
- *                 the window leaves it under the header and over the build badge
- *                 (`--sk-visible-height` once the dock publishes it, so a phone's keyboard shortens
- *                 it), never scrolling the page. The docked chat is the kit's strip
+ *                 the window leaves it under the header and over the build badge,
+ *                 filling that height (a flex column, no fixed sum), never scrolling the page. The docked chat is the kit's strip
  *                 (`@seasonal/kit/dock.css`, 190 px, 100 px under 760 px of window height) or on a
  *                 phone its bar with the sheet; the area above it scrolls where the boxes stand one
  *                 under the other. On a landscape window of 900 px and more whose column is at
@@ -18,9 +17,24 @@
  * Used by:        ../main.tsx (after the files it narrows); ../lobby/Lobby, ../match/MatchPage
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48); DECISIONS O169, T451, O182, O189
  */
+/* The page is one screen high (`--sk-visible-height` once the dock publishes it, so a phone's
+   keyboard shortens it): the header, the main column and the badge share it, and the docked page
+   takes what the header and the badge leave, not a fixed height less a guessed sum (O192: the
+   old `calc(... - 9rem)` left 30 to 100 px empty under the strip). In a host's frame (no
+   `.shell-main`) none of this applies. */
+#root:has(.shell-main .page-docked) {
+  height: var(--sk-visible-height, 100dvh);
+}
+
+.shell-main:has(.page-docked) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
 .page-docked {
-  /* What the kit's header, the page's padding and the badge leave of the window. */
-  height: calc(var(--sk-visible-height, 100dvh) - 9rem);
+  flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
