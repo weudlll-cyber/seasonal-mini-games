@@ -36,7 +36,7 @@ Everywhere else (the waiting pages at 1920 × 950 and 1280 × 720, the leaderboa
 
 ## Checks
 
-The unit tests of `apps/web/src/match`, `apps/web/src/lobby` and `games/mind-games/web` pass locally (121 tests). The full checks run on GitHub: the draft PR's CI and, once, the sweep.
+The sweep (one full run, `sweep.yml` on the branch, run 47446505016, started once at the end) found only the two K138 findings that stood before this task (Guess The Number and Safecracker, result at 844 × 480, 28 and 20 px; the first part's head, floor and three rows need 283 of 323 px): five of the seven tests pass, among them Mind Games and Seasonal Target. No finding is new, so nothing was re-checked. The unit tests of `apps/web/src/match`, `apps/web/src/lobby` and `games/mind-games/web` pass locally (121 tests). The full checks run on GitHub: the draft PR's CI and, once, the sweep.
 
 ## Not done
 
