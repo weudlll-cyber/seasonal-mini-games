@@ -5,13 +5,13 @@
  *
  * Responsibility: the player's pages, each game's waiting area, start card, running round (with
  *                 its Players panel and the chat where the size folds them away), result and
- *                 verify page, and the admin areas. A page is loaded anew for each window
+ *                 verify page (the admin areas are ./sweepAdmin's). A page is loaded anew for each window
  *                 size (the sweep resizes before `open`), its fonts and themes sharing that
  *                 load; a game's matches are ./sweepMatches'. What a screen leaves out of the
  *                 findings, or declares as an intended overlap or motion, is named with the
  *                 owner's decision.
- * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepMatches, ./testStack
- * Used by:        ./sweep.spec, ./fit.spec
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepMatches
+ * Used by:        ./sweep.spec, ./sweepAdmin, ./compare.spec, ./fit.spec
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47)
  */
 import { expect, type Page } from '@playwright/test';
@@ -24,14 +24,13 @@ import type {
 
 import { FROM_THE_PAGE, hostMenu, roundOpen, type Person } from './play.js';
 import { matchesOf, type Matches } from './sweepMatches.js';
-import { ADMIN_URL } from './testStack.js';
 
 // What each page last loaded: its address and the window it loaded in.
 const loaded = new WeakMap<Page, string>();
 
 // A page of an app, loaded anew for each address and window size (the fonts and themes of one
 // size share a load: the sweep sets both on the page). True when it did load.
-async function load(page: Page, url: string): Promise<boolean> {
+export async function load(page: Page, url: string): Promise<boolean> {
   const size = page.viewportSize();
   const key = `${url} ${String(size?.width)}x${String(size?.height)}`;
   if (loaded.get(page) === key) return false;
@@ -273,25 +272,3 @@ export function gameScreens(p: Person, game: string, codes: string[]): readonly 
   if (game !== 'mind-games') screens.push({ name: 'verify', open: verifyOf(result) });
   return screens;
 }
-
-const ADMIN_AREAS = [
-  'live',
-  'settings',
-  'accounts',
-  'seasons',
-  'moderation',
-  'abuse',
-  'audit',
-  'integration',
-  'two-factor',
-];
-
-export const ADMIN_SCREENS: readonly SweepScreen[] = ADMIN_AREAS.map((area) => ({
-  name: `admin ${area}`,
-  open: async (page) => {
-    await load(page, `${ADMIN_URL}/#/${area}`);
-    const main = page.locator('.admin-main');
-    await expect(main.locator('h1, h2').first()).toBeVisible({ timeout: 20_000 });
-    await expect(main).not.toContainText('Loading');
-  },
-}));

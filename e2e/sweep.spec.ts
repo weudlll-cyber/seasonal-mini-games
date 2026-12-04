@@ -18,22 +18,17 @@
  *                 probe, floors, axe, contrast; the workflow's input of the name): only those are
  *                 made; unset, it is the full run (kit v0.47.0, HANDBOOK "A screen meant to fit").
  * Depends on:     @playwright/test, @axe-core/playwright, @seasonal/kit/testing, ./play,
- *                 ./sweepLooks, ./sweepScreens, ./testStack
+ *                 ./sweepAdmin, ./sweepLooks, ./sweepScreens, ./testStack
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47); kit docs, K67
  */
 import { AxeBuilder } from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { test } from '@playwright/test';
 import { axeFinder, sweep, type SweepOptions, type SweepScreen } from '@seasonal/kit/testing';
 
 import { abortMatch, closeAll, person, type Person } from './play.js';
 import { DECLARED, EDGES } from './sweepLooks.js';
-import {
-  ADMIN_SCREENS,
-  freshSession,
-  gameScreens,
-  PLAYER_PAGES,
-  SIGNED_OUT,
-} from './sweepScreens.js';
+import { adminScreens, signInAdmin } from './sweepAdmin.js';
+import { freshSession, gameScreens, PLAYER_PAGES, SIGNED_OUT } from './sweepScreens.js';
 import { ADMIN_URL, CLIENT_URL } from './testStack.js';
 
 // What a run makes: all, or the kit's `checks` named by SK_SWEEP_CHECKS (a re-check, K129).
@@ -96,10 +91,8 @@ test('journey 47: the admin areas pass the sweep', async ({ browser }) => {
   const ctx = await browser.newContext({ baseURL: `${ADMIN_URL}/` });
   try {
     const admin = await ctx.newPage();
-    await admin.goto('./');
-    await admin.getByTestId('dev-admin').click();
-    await expect(admin.getByRole('navigation', { name: 'Areas' })).toBeVisible();
-    await sweep(admin, ADMIN_SCREENS, ADMIN_LOOKS);
+    await signInAdmin(admin);
+    await sweep(admin, adminScreens(admin), ADMIN_LOOKS);
   } finally {
     await ctx.close();
   }
