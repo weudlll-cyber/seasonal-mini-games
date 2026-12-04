@@ -144,6 +144,17 @@ describe('website roles (O66)', () => {
     expect(await rolesOf(host.session.account?.id ?? '')).toEqual(['organizer', 'player']);
   });
 
+  it('signs a website admin who can test in, and drops the kit\'s "tester" role (T499)', async () => {
+    const admin = await signedIn(app(), {
+      id: '14',
+      name: 'Tess',
+      roles: 'admin',
+      canTest: 'true',
+    });
+    expect(admin.session.signedIn).toBe(true);
+    expect(await rolesOf(admin.session.account?.id ?? '')).toEqual(['game_admin', 'player']);
+  });
+
   it('never maps any website role to super_admin or security_admin', async () => {
     // A list of roles (or a joined repeat of the header) is no identity at all.
     const all = 'super_admin,security_admin,game_admin,moderator,owner,admin,organiser';

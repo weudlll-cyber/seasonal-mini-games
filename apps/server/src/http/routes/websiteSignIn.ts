@@ -113,7 +113,7 @@ function websiteSignIn(deps: WebsiteSignInDeps) {
     // The website answers every visitor; a guest (signed out, locked, no 2FA) goes to its login.
     if (decision.kind === 'guest') return toLogin(reply, env, request.query.next);
     if (decision.kind === 'invalid') return reply.status(403).send({ code: 'NO_WEBSITE_USER' });
-    const accountId = await websiteAccount(deps.pool, issuer, decision.identity);
+    const accountId = await websiteAccount(deps.pool, issuer, decision.identity, request.log);
     if (accountId === null) return reply.status(403).send({ code: 'ACCOUNT_SUSPENDED' });
     // This route is outside /api, where the session hook does not look: find the browser's
     // session here, so the new one replaces it (03 §3; Bingo audit-3 S2).
