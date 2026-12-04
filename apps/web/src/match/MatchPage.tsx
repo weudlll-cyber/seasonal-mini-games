@@ -17,9 +17,9 @@
  *                 the waiting page of 02 §2 (./WaitingPage): title, the match's game (O41), code
  *                 and status with the host menu; join or leave; the waiting area with the team
  *                 picker and the players (./WaitingArea, O23), with the chat docked under the page
- *                 as under the round (O189), or for a game that does not dock it a panel of its
- *                 own, on a phone behind a "Chat" button (07 §2, T116), also while the next round
- *                 is only set up; beside the last result the waiting area stays beside it. A player who joins during a round
+ *                 for every game, as under the lobby (O189), also while the next round is only
+ *                 set up; beside the last result of a game that does not dock its chat the waiting
+ *                 area stays beside it with the chat as a panel of its own (07 §2, T116). A player who joins during a round
  *                 watches it and plays from the next one. The host's last round settings are
  *                 kept here, so the next round's form is prefilled whichever layout made them;
  *                 without them, the last round's season and halving (T209) and its inactivity
@@ -111,16 +111,9 @@ const nextBox = (match: MatchDetailsView, live: RoundLive, reload: () => void) =
 // beside it, while the platform's result (the list games, O109) keeps the waiting area beside
 // it, the chat docked under both.
 function chatPlace(games: readonly GameInfoView[], gameId: string, phase: Phase) {
-  const docksHere = docksChat(games, gameId);
-  const docked = docksHere && phase !== 'waiting';
+  const docked = docksChat(games, gameId) && phase !== 'waiting';
   const ownAfter = docked && GAME_SCREENS[gameId]?.ownResult === true;
-  // The waiting page docks the chat too, under the page that keeps the app header (O189).
-  return {
-    docked,
-    dockedWaiting: docksHere && phase === 'waiting',
-    ownAfter,
-    bar: chatBarOf(games, gameId),
-  };
+  return { docked, ownAfter, bar: chatBarOf(games, gameId) };
 }
 
 // The round view alone while a round runs, else the lobby with the last result and the
@@ -141,7 +134,7 @@ function MatchView(p: {
   const menu = { match, roundStatus: status, reload: refresh, ...useKept(live, match.gameId) };
   const hostMenu = <HostMenu {...menu} />;
   const phase = phaseOf(match, status);
-  const { docked, dockedWaiting, ownAfter, bar } = chatPlace(useGames(), match.gameId, phase);
+  const { docked, ownAfter, bar } = chatPlace(useGames(), match.gameId, phase);
   // Mounted only by the phases that show a round (./PhaseBody: live and after).
   const round = (
     <RoundScreen
@@ -168,10 +161,10 @@ function MatchView(p: {
     viewerKey: match.you,
     refresh,
     hostMenu,
-    chat: docked || dockedWaiting ? null : chat,
+    chat: docked ? null : chat,
   };
   if (phase === 'waiting') {
-    return <WaitingPage {...lobby} dock={dockedWaiting ? { chat, bar } : null} />;
+    return <WaitingPage {...lobby} chat={chat} bar={bar} />;
   }
   const body = (
     <PhaseBody {...lobby} phase={phase} docked={docked} ownAfter={ownAfter} round={round} />

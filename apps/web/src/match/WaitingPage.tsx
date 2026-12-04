@@ -5,11 +5,11 @@
  *
  * Responsibility: before the first round and while the next is set up (02 §2): the match head
  *                 (title, game, code and status, the host menu), joining or leaving and the
- *                 waiting area (./WaitingArea). The page keeps the app header. A game that docks its
- *                 chat (O97) has it as the strip under the page, as under the round and the result
- *                 (./DockedMatch, `phase` 'waiting', O189); another game's chat is a panel of its
- *                 own under the area, on a phone behind a "Chat" button (../round/RoundChat, T116),
- *                 also beside the last result (`Side`, used by ./MatchPage).
+ *                 waiting area (./WaitingArea). The page keeps the app header, and every game has
+ *                 the chat as the strip under it, as under the lobby and, for a game that docks its
+ *                 chat (O97), the round and the result (./DockedMatch, `phase` 'waiting', O189).
+ *                 `Side` is also the column beside the last result, with a game's own chat panel
+ *                 (../round/RoundChat, T116; used by ./MatchPage).
  * Depends on:     react, @smg/contracts, ../lobby/games, ../round/RoundChat, ./DockedMatch,
  *                 ./JoinLeave, ./WaitingArea
  * Used by:        ./MatchPage
@@ -47,41 +47,27 @@ export function Side(p: LobbyProps & { readonly after: boolean }): ReactElement 
   );
 }
 
-// The match head with the host menu, then the waiting area with joining. `docked`: the page's test
-// id is on the docked box around it (./DockedMatch).
-function LobbyView(p: LobbyProps & { readonly docked: boolean }): ReactElement {
+// The match head with the host menu, then the waiting area with joining; the chat is the docked
+// strip under the page, in the same box the round and the result use, so it keeps its room and its
+// draft from the waiting page into the round (./DockedMatch, `phase` waiting, O189).
+export function WaitingPage(p: LobbyProps & { readonly bar: 'field' | 'line' }): ReactElement {
   const { match } = p;
   const games = useGames();
   return (
-    <div className="smg-stack match-lobby" {...(p.docked ? {} : { 'data-testid': 'match' })}>
-      <header className="match-head">
-        <h1>{match.title}</h1>
-        <span className="sk-chip" data-testid="match-game">
-          {gameName(games, match.gameId)}
-        </span>
-        <span className="sk-chip" data-sk-volatile>
-          Code {match.code} · {match.status}
-        </span>
-        {p.hostMenu}
-      </header>
-      <Side {...p} after={false} />
-    </div>
-  );
-}
-
-// The waiting page; with `dock` the chat is the docked strip under it, in the same box the round
-// and the result use, so the chat keeps its room and its draft from the waiting page into the round.
-export function WaitingPage(
-  p: LobbyProps & {
-    readonly dock: { readonly chat: ReactElement | null; readonly bar: 'field' | 'line' } | null;
-  },
-): ReactElement {
-  const page = <LobbyView {...p} docked={p.dock !== null} />;
-  return p.dock === null ? (
-    page
-  ) : (
-    <DockedMatch phase="waiting" chat={p.dock.chat} bar={p.dock.bar}>
-      {page}
+    <DockedMatch phase="waiting" chat={p.chat} bar={p.bar}>
+      <div className="smg-stack match-lobby">
+        <header className="match-head">
+          <h1>{match.title}</h1>
+          <span className="sk-chip" data-testid="match-game">
+            {gameName(games, match.gameId)}
+          </span>
+          <span className="sk-chip" data-sk-volatile>
+            Code {match.code} · {match.status}
+          </span>
+          {p.hostMenu}
+        </header>
+        <Side {...p} chat={null} after={false} />
+      </div>
     </DockedMatch>
   );
 }
