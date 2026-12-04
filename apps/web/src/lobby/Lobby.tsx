@@ -259,7 +259,7 @@ export function Lobby({ dev }: { readonly dev: boolean }): ReactElement {
         ) : matches.length === 0 ? (
           <p className="smg-muted">No match is open right now.</p>
         ) : (
-          <ul className="smg-stack" data-testid="matches">
+          <ul className="smg-stack" data-testid="matches" data-sk-volatile>
             {matches.map((m) => (
               <li key={m.code}>
                 <a href={hrefOf({ name: 'match', code: m.code })}>{m.title}</a>{' '}

@@ -144,7 +144,7 @@ describe('website roles (O66)', () => {
     expect(await rolesOf(host.session.account?.id ?? '')).toEqual(['organizer', 'player']);
   });
 
-  it('signs a website admin who can test in, and drops the kit\'s "tester" role (T499)', async () => {
+  it('signs a website admin who can test in; the game has no "tester" role (T499)', async () => {
     const admin = await signedIn(app(), {
       id: '14',
       name: 'Tess',

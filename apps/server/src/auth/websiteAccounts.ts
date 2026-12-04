@@ -9,8 +9,7 @@
  *                 e-mail on the first sign-in, with the `player` role —, the display name
  *                 following the website's (a numeric suffix when another account has it), the
  *                 mapped roles recomputed (`idp_mapping`; game_admin and organizer at most, never
- *                 super_admin or security_admin; any other role the kit names, such as "tester",
- *                 is dropped and logged at debug level), the e-mail verification mirrored, the Discord
+ *                 super_admin or security_admin; no "tester": the kit adds it only on request), the e-mail verification mirrored, the Discord
  *                 steps stored, the last sign-in. A suspended or deleted game account is
  *                 refused. Never links by e-mail. Adapted from Bingo's websiteAccounts.ts.
  * Depends on:     pg (types), @seasonal/kit/server (mappedRoles, WebsiteIdentity), ../db/pool,
@@ -82,32 +81,14 @@ async function rename(c: pg.PoolClient, id: string, wanted: string): Promise<voi
   throw new Error('no free display name');
 }
 
-// The roles this game has for a website member; the kit's mappedRoles may name more (a
-// "tester" since v0.50.0, which has no row in smg.roles and would fail the insert; T499).
-const GAME_ROLES: ReadonlySet<string> = new Set(['game_admin', 'organizer']);
-
-export interface DebugLog {
-  debug(obj: object, msg: string): void;
-}
-
-// The mapped roles of this game; the others are dropped and logged at debug level.
-async function followRoles(c: pg.PoolClient, id: string, who: WebsiteIdentity, log: DebugLog) {
-  const mapped = mappedRoles(who);
-  const unknown = mapped.filter((r) => !GAME_ROLES.has(r));
-  if (unknown.length > 0)
-    log.debug({ roles: unknown }, 'website role dropped: not a role of this game');
-  await applyRoles(
-    c,
-    id,
-    mapped.filter((r) => GAME_ROLES.has(r)),
-  );
-}
-
-// What the website says now: name (when it changed), e-mail verification, steps.
+// What the website says now: name (when it changed), mapped roles, e-mail verification, steps.
+// `mappedRoles` is called without `{ tester: true }` (the kit's default since v0.52.1): this game
+// has no `tester` role, so it only yields game_admin and organizer (T499).
 async function follow(c: pg.PoolClient, id: string, who: WebsiteIdentity, before: Linked | null) {
   if (before !== null && before.last_claims.name !== who.websiteName) {
     await rename(c, id, who.displayName);
   }
+  await applyRoles(c, id, mappedRoles(who));
   await c.query(
     `UPDATE smg.accounts SET last_login_at = now(), updated_at = now(), steps = $3::jsonb,
        email_verified_at = CASE WHEN $2 THEN COALESCE(email_verified_at, now()) END
@@ -126,7 +107,6 @@ export async function websiteAccount(
   pool: DbPool,
   issuer: string,
   who: WebsiteIdentity,
-  log: DebugLog,
 ): Promise<string | null> {
   return inTransaction(pool, async (c) => {
     const provider = await websiteProvider(c, issuer);
@@ -141,7 +121,6 @@ export async function websiteAccount(
     if (before !== null && before.status !== 'active') return null;
     const id = before?.account_id ?? (await createLinked(c, provider, who));
     await follow(c, id, who, before);
-    await followRoles(c, id, who, log);
     return id;
   });
 }

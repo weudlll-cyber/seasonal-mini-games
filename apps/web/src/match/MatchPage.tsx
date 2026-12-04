@@ -274,7 +274,7 @@ function LobbyView(p: LobbyProps): ReactElement {
         <span className="sk-chip" data-testid="match-game">
           {gameName(games, match.gameId)}
         </span>
-        <span className="sk-chip">
+        <span className="sk-chip" data-sk-volatile>
           Code {match.code} · {match.status}
         </span>
         {p.hostMenu}

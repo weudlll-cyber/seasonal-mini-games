@@ -27,10 +27,11 @@
   overflow-wrap: anywhere;
 }
 
-/* Every placing shown: the part grows and the page scrolls. */
+/* Every placing shown: the part grows and its box scrolls; it is never lower than that box
+   (`--sk-result-box`, measured by the kit since v0.52.1; `--sk-result-top` is its fallback). */
 .sk-result-first:has([data-testid='all-placings'][aria-expanded='true']) {
   height: auto;
-  min-height: calc(100dvh - var(--sk-result-top));
+  min-height: var(--sk-result-box, calc(100dvh - var(--sk-result-top)));
 }
 
 .round-placings {

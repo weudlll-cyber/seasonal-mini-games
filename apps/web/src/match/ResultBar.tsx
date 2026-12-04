@@ -44,7 +44,7 @@ export function ResultBar(p: {
       <span className="sk-chip result-bar-game" title={p.game} data-testid="match-game">
         {p.game}
       </span>
-      <span className="result-bar-code" data-testid="result-code">
+      <span className="result-bar-code" data-testid="result-code" data-sk-volatile>
         <span className="result-bar-label">Code </span>
         {p.code}
       </span>

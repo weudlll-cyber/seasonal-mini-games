@@ -11,7 +11,9 @@
  *                 leaves it out. The screens' names carry their game, since a picture's file is
  *                 named by its screen. The old state's kit has no `captureScreens`: when
  *                 `SK_COMPARE_KIT` names the adoption's kit folder both sides take it from there.
- *                 Matches the screens make are aborted at the end, never deleted.
+ *                 Matches the screens make are aborted at the end, never deleted. The data is
+ *                 fixed (the dev accounts' names, the kit's fixed clock); what no data can pin,
+ *                 the match code and the lobby's list of open matches, carries `data-sk-volatile`.
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepScreens
  * Spec:           docs/spec/09-testing-strategy.md §4; kit HANDBOOK "Before/after images" (K140)
  */
