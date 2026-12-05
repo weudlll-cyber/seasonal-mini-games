@@ -5,7 +5,7 @@
  *
  * Responsibility: show "Mini Games · <short commit> · <build date>" on every page of the app
  *                 shell, in every build; a development build adds "dev" and the branch
- *                 ("Mini Games · dev · <branch> · <commit> · <date>"), the branch cut to 24
+ *                 ("Mini Games · dev · <branch> · <commit> · <date>"), the branch cut to 12
  *                 characters with an ellipsis (its tooltip has the full name), so a long branch
  *                 name never makes the badge tall enough to reach a control (O201). The values come from the
  *                 Vite config (`__SMG_BUILD__`: git at the build or at the dev server's start;
@@ -30,9 +30,9 @@ interface BuildInfo {
 
 declare const __SMG_BUILD__: BuildInfo;
 
-// A branch name longer than this is cut to it with an ellipsis, so the badge is one short line
+// A branch name longer than this is cut to it with an ellipsis, so the badge is short
 // whatever the branch is called (the full name stays in the badge's tooltip).
-export const BRANCH_MAX = 24;
+export const BRANCH_MAX = 12;
 
 const shortBranch = (branch: string): string =>
   branch.length > BRANCH_MAX ? `${branch.slice(0, BRANCH_MAX - 1)}…` : branch;

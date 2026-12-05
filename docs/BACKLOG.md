@@ -15,7 +15,7 @@ The authoritative list. `OPEN.md` is the short page over it and is aligned after
 
 ### Seasonal Mind Games (owner decisions O76–O90, spec/02e)
 
-- Next (owner approval 2026-12-05): the round's table look on `feat/mind-games-table` (draft PR, built; flights from the switcher's chip and points on the cards still open, DECISIONS O200): the match standings in a left column, an oval felt table with the countdown and the five season cards, a name chip per player around the rim, the phone's felt box; sheet [NIGHT-2026-12-06-mind-games-table.md](NIGHT-2026-12-06-mind-games-table.md). The Seasonal Target docked-chat measurement goes with it (OPEN).
+- Next (owner approval 2026-12-05): the round's table look on `feat/mind-games-table` (draft PR #67, finished: flights from the mover's chip, the points on the cards, the standings order tested, the build badge on one line, DECISIONS O200, O201): the match standings in a left column, an oval felt table with the countdown and the five season cards, a name chip per player around the rim, the phone's felt box, which also takes over where the stage leaves the oval too little height; waits for the owner's look and the merge; sheet [NIGHT-2026-12-06-mind-games-table.md](NIGHT-2026-12-06-mind-games-table.md). The Seasonal Target docked-chat measurement is in the sheet (OPEN).
 - The game is complete and on `master` (spec/02e; the `phased` contract, spec/04 §4.8; settings, spec/08 §3.4; tests, spec/09 §3, §4.2, journeys 38–41, 43–46). The owner settled OPEN (af) on 2026-11-21 (O115–O117, O120); still open: the owner's answers to the proposals among DECISIONS T288–T344, T379 and T380 that OPEN (af) did not list (T371–T377 are superseded by T378).
 
 ### Flaky tests (owner request of 2026-11-16, chain MG-N10)
