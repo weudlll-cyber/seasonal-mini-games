@@ -46,3 +46,9 @@ The sweep (one full run, `sweep.yml` on the branch, run 47446505016, started onc
 
 1. The host's "Open a match" form at 1280 × 720 needs 96 px more than its column has, so its own bar shows (the rows, not a box that could grow). Proposal: keep the bar, or fold the form's rarely used fields behind a "More settings" line; the owner decides.
 2. A list game's result with the waiting area beside it scrolls as one area (O110) at 1280 × 720 by 386 px. Proposal: keep (the standings and the player rows are what do not fit; the first three placings stay in view by K138).
+
+## Decided afterwards (2026-12-05)
+
+1. Decided (O198): the host form's rarely used fields went behind "More settings"; closed it fits at 1280 × 720 and 1920 × 950.
+2. Decided (O199): the list games' result keeps scrolling in its box.
+3. The Seasonal Target docked-chat measurement moves to the later Mind Games table-look task (OPEN).

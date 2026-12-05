@@ -12,7 +12,7 @@
  * Depends on:     vitest, @testing-library/react, ./Lobby
  * Spec:           docs/spec/02-game-guess-the-number.md §2
  */
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Lobby } from './Lobby.js';
@@ -74,6 +74,41 @@ describe('The lobby for a player and for a host', () => {
       true,
       false,
     ]);
+    games.list = [];
+  });
+});
+
+describe('the host form\'s "More settings" (O198)', () => {
+  it('keeps the players at most and the website list behind a closed fold', async () => {
+    permissions.list = ['match.create'];
+    games.list = [{ id: 'safecracker', name: 'Seasonal Safecracker' }];
+    render(<Lobby dev />);
+    const more = await screen.findByRole('button', { name: 'More settings' });
+    const show = screen.getByTestId('show-on-website');
+    const panel = show.closest('.lobby-more-panel') as HTMLElement;
+    expect(more.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.hidden).toBe(true);
+    // The ordinary fields are in the form itself.
+    expect(screen.getByTestId('match-game').closest('.lobby-more-panel')).toBeNull();
+    expect(screen.getByTestId('team-match').closest('.lobby-more-panel')).toBeNull();
+    fireEvent.click(more);
+    expect(more.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.hidden).toBe(false);
+    games.list = [];
+  });
+
+  it('opens the fold and focuses the field the browser finds invalid', async () => {
+    permissions.list = ['match.create'];
+    games.list = [{ id: 'safecracker', name: 'Seasonal Safecracker' }];
+    render(<Lobby dev />);
+    const players = await screen.findByLabelText<HTMLInputElement>('Players at most');
+    const panel = players.closest('.lobby-more-panel') as HTMLElement;
+    expect(panel.hidden).toBe(true);
+    fireEvent.invalid(players);
+    await waitFor(() => {
+      expect(panel.hidden).toBe(false);
+    });
+    expect(document.activeElement).toBe(players);
     games.list = [];
   });
 });

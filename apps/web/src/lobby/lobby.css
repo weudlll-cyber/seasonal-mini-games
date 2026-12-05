@@ -81,6 +81,20 @@
   gap: var(--sk-space-2);
 }
 
+/* The form's "More settings" (O198): the button, then the fold, which stays in the page while
+   closed (its values are sent) and so needs its `hidden` to win over the stack's display. */
+.lobby-more {
+  justify-self: start;
+}
+
+.lobby-more-panel {
+  margin-top: var(--sk-space-2);
+}
+
+.lobby-more-panel[hidden] {
+  display: none;
+}
+
 /* A desktop window: the boxes in columns, each long one scrolling inside itself. */
 @container fits (min-width: 56rem) {
   .lobby-page {
