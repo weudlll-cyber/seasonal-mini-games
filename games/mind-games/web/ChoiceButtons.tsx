@@ -7,7 +7,8 @@
  *                 the neutral colour with the four icons): on top the button with the season's
  *                 original icon and its name, a radio group (the arrow keys move between them,
  *                 Enter or Space chooses, 02e §11), whose click area is the whole card, its band
- *                 and its count included (./mind.css); at the foot the count as the feed shows it,
+ *                 and its count included (./mind.css), and under the name what the card scores if
+ *                 it wins ("1 pt", "2 pts": the view's `rules.worth`, nothing computed here); at the foot the count as the feed shows it,
  *                 in large type, with "players, 10 s ago" under it; the count is the view's,
  *                 never a live one, and the client counts nothing; while the feed is still
  *                 empty there is no count at all (09 §4 journey 38). The viewer's current choice
@@ -153,6 +154,9 @@ export function ChoiceButtons(p: ChoiceButtonsProps): ReactElement {
           >
             <Icons choice={c} />
             <span className="mg-name">{CHOICE_NAMES[c]}</span>
+            <span className="mg-worth" data-testid={`worth-${c}`}>
+              {view.rules.worth[c] === 1 ? '1 pt' : `${String(view.rules.worth[c])} pts`}
+            </span>
             {own === c ? <span className="mg-yours">✓ Your choice</span> : null}
           </button>
         ))}

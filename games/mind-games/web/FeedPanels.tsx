@@ -26,6 +26,8 @@ import type { ReactElement } from 'react';
 import { ChoiceButtons } from './ChoiceButtons.js';
 import { PhaseStrip } from './PhaseStrip.js';
 import { feedNote } from './phases.js';
+import { Standings } from './Standings.js';
+import { Table } from './Table.js';
 import { emptyText, headText } from './text.js';
 
 // The feed as yet empty: nobody's choice is one delay old.
@@ -72,15 +74,18 @@ export function MindSpectator(p: SpectatorPanelProps): ReactElement {
     <div className="mg-stage" data-testid="mind-stage">
       <PhaseStrip view={view} timing={p.timing} />
       <div className="mg-main">
+        <Standings standings={p.standings} viewerKey={null} />
         <FeedHead view={view} timing={p.timing} />
-        <ChoiceButtons
-          view={view}
-          own={null}
-          choose={null}
-          canAct={false}
-          names={p.names}
-          timing={p.timing}
-        />
+        <Table view={view} timing={p.timing} viewerKey={null} own={null} names={p.names}>
+          <ChoiceButtons
+            view={view}
+            own={null}
+            choose={null}
+            canAct={false}
+            names={p.names}
+            timing={p.timing}
+          />
+        </Table>
       </div>
     </div>
   );

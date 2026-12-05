@@ -17,14 +17,22 @@ import { BuildBadge, buildLabel } from './BuildBadge.js';
 
 afterEach(cleanup);
 
-const build = { commit: '1a2b3c4', date: '2026-11-14', branch: 'feat/mind-games' };
+const build = { commit: '1a2b3c4', date: '2026-11-14', branch: 'feat/short' };
 
 describe('the build badge (T346)', () => {
   it('names the app, the commit and the date; a dev build also dev and the branch', () => {
     expect(buildLabel({ ...build, branch: null }, false)).toBe('Mini Games · 1a2b3c4 · 2026-11-14');
-    expect(buildLabel(build, true)).toBe(
-      'Mini Games · dev · feat/mind-games · 1a2b3c4 · 2026-11-14',
-    );
+    expect(buildLabel(build, true)).toBe('Mini Games · dev · feat/short · 1a2b3c4 · 2026-11-14');
+  });
+
+  it('cuts a long branch name to one short label, the full name in the tooltip (O201)', () => {
+    const long = { ...build, branch: 'feat/a-very-long-branch-name-for-a-small-screen' };
+    const label = buildLabel(long, true);
+    expect(label).toBe('Mini Games · dev · feat/a-very… · 1a2b3c4 · 2026-11-14');
+    expect(label.length).toBeLessThan(60);
+    expect(buildLabel(long, true, true)).toContain(long.branch);
+    // Production builds never show a branch.
+    expect(buildLabel(long, false)).toBe('Mini Games · 1a2b3c4 · 2026-11-14');
   });
 
   it('renders the values of this build in muted text', () => {

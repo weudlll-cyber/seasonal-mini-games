@@ -27,7 +27,7 @@
  */
 import type { GameWeb } from '@smg-game/registry/web';
 import type { RosterRowView, RoundStateView } from '@smg/contracts';
-import type { ActReply, OwnMatchPart } from '@smg/game-sdk';
+import type { ActReply, OwnMatchPart, StandingRow } from '@smg/game-sdk';
 import { useState, type ReactElement } from 'react';
 
 import { intent, serverNow } from '../live/socket.js';
@@ -48,6 +48,8 @@ interface PlayProps {
   readonly stage: HTMLElement | null;
   // A phased game's: the viewer's own part of the match (T327).
   readonly own?: OwnMatchPart | undefined;
+  // The match's standings, for a game that draws them beside its round (O200).
+  readonly standings?: readonly StandingRow[] | undefined;
 }
 
 // Whole seconds left of the viewer's cooldown in an open round, else null (T125).
@@ -118,6 +120,7 @@ export function InputRow({
   reload,
   stage,
   own,
+  standings,
 }: PlayProps): ReactElement | null {
   const { act, refusal } = useAct(state, game, reload);
   const me = state.roster.find((r) => r.playerKey === viewerKey) ?? null;
@@ -138,6 +141,7 @@ export function InputRow({
     stage,
     timing: timingOf(state),
     own,
+    standings,
   };
   const notice = me === null ? null : noticeOf(me, game.text.found);
   if (notice !== null) {

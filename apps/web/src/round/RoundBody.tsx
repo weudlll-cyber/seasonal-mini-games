@@ -31,7 +31,7 @@
  */
 import type { GameWeb } from '@smg-game/registry/web';
 import type { RoundStateView } from '@smg/contracts';
-import type { OwnMatchPart } from '@smg/game-sdk';
+import type { OwnMatchPart, StandingRow } from '@smg/game-sdk';
 import { useScrollTabStop } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
@@ -58,18 +58,29 @@ interface BodyProps {
   readonly rule: string;
   // A phased game's: the viewer's own part of the match, for their input (T327).
   readonly own?: OwnMatchPart | undefined;
+  // The match's standings, for a game that draws them beside its round (O200).
+  readonly standings?: readonly StandingRow[] | undefined;
 }
 
 // Where the game's parts go: a roster player's game (or null for a spectator), whether it is
 // a board game, and what the info column's panel shows (null: a board game's spectator,
 // who watches on the stage).
-function partsOf(state: RoundStateView, game: GameWeb | null) {
+function partsOf(
+  state: RoundStateView,
+  game: GameWeb | null,
+  standings: readonly StandingRow[] | undefined,
+) {
   const playing = state.role === 'player' && game !== null ? game : null;
   // A board or split game draws into the stage (T123, T351); the rest is the same.
   const board = game?.layout === 'board' || game?.layout === 'split';
-  const watching = playing === null ? <GamePart state={state} game={game} /> : null;
+  const watching =
+    playing === null ? <GamePart state={state} game={game} standings={standings} /> : null;
   const panel =
-    playing !== null ? <GamePart state={state} game={playing} /> : board ? null : watching;
+    playing !== null ? (
+      <GamePart state={state} game={playing} standings={standings} />
+    ) : board ? null : (
+      watching
+    );
   return { playing, board, watching, panel };
 }
 
@@ -93,7 +104,7 @@ function panelLinks(panels: Panels) {
 function useParts(p: BodyProps) {
   const { state, panels } = p;
   const [stage, setStage] = useState<HTMLElement | null>(null);
-  const { playing, board, watching, panel } = partsOf(state, p.game);
+  const { playing, board, watching, panel } = partsOf(state, p.game, p.standings);
   const log = { feed: p.live.feed, game: p.game, state, viewerKey: p.viewerKey, now: p.now };
   const { more, onOthers } = panelLinks(panels);
   const banner = p.phone
@@ -115,6 +126,7 @@ function useParts(p: BodyProps) {
         reload={p.live.reload}
         stage={board ? stage : null}
         own={p.own}
+        standings={p.standings}
       />
     );
   const all = (

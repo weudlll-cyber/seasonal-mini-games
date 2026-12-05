@@ -1,0 +1,250 @@
+/*
+ * @file   games/mind-games/web/table.css
+ * @module games/mind-games/web
+ * @brief  The round's table: the felt, its wooden rim, the countdown and the players' chips.
+ *
+ * Responsibility: 02e §11, the table look (O200). The game's own arena tokens, defined for light and
+ *                 dark and never redefining the kit's `--sk-*`: `--mg-felt`, `--mg-rim`,
+ *                 `--mg-rim-edge`, `--mg-on-felt` (text on the felt, at least 4.5:1). On a desktop
+ *                 the felt is an oval with a wooden rim, the countdown in large type at its top, the
+ *                 cards on it, one chip per player on the rim (./Table, ./seats); the chip is the
+ *                 dot in its choice's colour and the name, the viewer's chip solid. On a phone (the
+ *                 platform's query) the table is a felt box with the same rim, no oval and no chips:
+ *                 the countdown and the cards in one row. Classes are prefixed `mg-`.
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+:root {
+  --mg-felt: #1f6b4a;
+  --mg-rim: #8a5a2b;
+  --mg-rim-edge: #5c3a17;
+  --mg-on-felt: #ffffff;
+}
+
+:root[data-theme='dark'] {
+  --mg-felt: #164d36;
+  --mg-rim: #6b4421;
+  --mg-rim-edge: #3f280f;
+  --mg-on-felt: #f1f5f2;
+}
+
+/* A desktop's main part: the standings column on the left, the table (and what sits above it) in
+   the rest. Rows of a hand's width, never a viewport formula. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .mg-main:has(.mg-standings) {
+    display: grid;
+    grid-template-columns: minmax(0, min(22%, 13rem)) minmax(0, 1fr);
+    column-gap: var(--sk-space-2);
+    align-items: start;
+  }
+
+  /* Where the table has no room for its oval (a narrow window, a large text) the standings give
+     way too: one column, the felt box alone (./Table sets `data-compact`). */
+  .mg-main:has(.mg-table[data-compact]) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mg-main:has(.mg-table[data-compact]) > .mg-standings {
+    display: none;
+  }
+
+  .mg-main:has(.mg-standings) > :not(.mg-standings) {
+    grid-column: 2;
+  }
+
+  .mg-standings {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    align-self: stretch;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sk-space-1);
+    padding: var(--sk-space-1);
+    background: var(--sk-color-surface);
+    border: 1px solid var(--sk-color-border);
+    border-radius: var(--sk-radius-card);
+  }
+
+  /* The box scrolls inside itself where the lines do not fit; the first three places stay. */
+  .mg-standings-rows {
+    flex: 1 1 auto;
+    min-height: calc(3 * 2rem);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+}
+
+.mg-standings-title {
+  margin: 0;
+  font-size: var(--sk-font-size-small);
+}
+
+.mg-standing {
+  min-height: 2rem;
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--sk-font-size-small);
+}
+
+.mg-standing-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The viewer's line: a tint, strong type and the word "you", never the tint alone. */
+.mg-standing[data-own='true'] {
+  font-weight: var(--sk-font-weight-strong);
+  background: color-mix(in srgb, var(--sk-color-accent) 20%, transparent);
+  border-radius: var(--sk-radius-card);
+}
+
+/* The phone's round has no standings. */
+@media (max-width: 899px), (orientation: portrait) {
+  .mg-standings {
+    display: none;
+  }
+}
+
+.mg-table {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  /* Room outside the oval for the chips on the rim (half a chip all around: a chip is about 1.9 rem
+     tall, so 1.1 rem holds the half that sticks out past the rim). */
+  padding: 1.1rem 4.2rem;
+}
+
+.mg-oval {
+  position: relative;
+  border-radius: 50% / 42%;
+}
+
+.mg-felt {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sk-space-1);
+  /* The cards sit inside the oval's inscribed box: side padding, and room below for its curve. */
+  padding: var(--sk-space-1) 16% 12%;
+  color: var(--mg-on-felt);
+  background: var(--mg-felt);
+  border: 10px solid var(--mg-rim);
+  border-radius: 50% / 42%;
+  box-shadow:
+    0 0 0 3px var(--mg-rim-edge),
+    inset 0 0 28px rgb(0 0 0 / 35%);
+}
+
+.mg-clock {
+  margin: 0;
+  text-align: center;
+  font-size: var(--sk-font-size-title);
+  font-weight: var(--sk-font-weight-heading);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.mg-rimline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mg-chip {
+  position: absolute;
+  z-index: 1;
+  max-width: 8.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.6rem;
+  transform: translate(-50%, -50%);
+  color: var(--sk-color-text);
+  font: inherit;
+  font-size: var(--sk-font-size-small);
+  background: var(--sk-color-surface);
+  border: 2px solid var(--mg-rim-edge);
+  border-radius: var(--sk-radius-pill);
+}
+
+.mg-chip-dot {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--mg-dot, transparent);
+  border: 2px solid var(--sk-color-border-strong);
+  border-radius: 50%;
+}
+
+.mg-chip-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The viewer's chip: solid, with the name in strong, never colour alone. */
+.mg-chip[data-own='true'] {
+  color: var(--sk-color-on-solid);
+  font-weight: var(--sk-font-weight-strong);
+  background: var(--sk-color-solid);
+}
+
+.mg-chip--more {
+  min-height: var(--sk-hit-target);
+  pointer-events: auto;
+  cursor: pointer;
+  font-weight: var(--sk-font-weight-strong);
+}
+
+/* The phone, and a table with no room for its oval (`data-compact`, ./Table: a narrow window, a
+   large text): a felt box with its rim, the countdown and the cards in one row; no oval, no chips. */
+.mg-table[data-compact] {
+  padding: 0;
+}
+
+.mg-table[data-compact] .mg-oval,
+.mg-table[data-compact] .mg-felt {
+  border-radius: var(--sk-radius-card);
+}
+
+.mg-table[data-compact] .mg-felt {
+  padding: 0;
+  border-width: 3px;
+}
+
+/* The cards take the box's whole width: a large text keeps its names whole. */
+.mg-table[data-compact] .mg-choice {
+  padding-inline: 2px;
+}
+
+.mg-table[data-compact] .mg-frames,
+.mg-table[data-compact] .mg-buttons,
+.mg-table[data-compact] .mg-counts {
+  gap: 2px;
+}
+
+.mg-table[data-compact] .mg-rimline,
+.mg-table[data-compact] .mg-chip--more {
+  display: none;
+}
+
+/* Before the first measure the phone's own query already hides the chips. */
+@media (max-width: 899px), (orientation: portrait) {
+  .mg-rimline,
+  .mg-chip--more {
+    display: none;
+  }
+}
+
+/* The counts' row before the first count: the height the counts have once they come, which at the
+   oval's narrow cards is three lines (the "players, 10 s ago" wraps), so the table does not change
+   size, and its layout does not change under the first flights, when the feed fills. */
+.mg-table:not([data-compact]) .mg-counts--waiting {
+  min-height: 6.2rem;
+}

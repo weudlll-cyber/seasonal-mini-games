@@ -65,24 +65,30 @@
   pointer-events: none;
 }
 
+/* A card is filled with its season's colour (All: the neutral surface); the text on it is the
+   season's `on-season` colour (O200). */
 .mg-frame {
-  background: var(--sk-color-surface);
+  background: var(--mg-color);
   border: 2px solid var(--mg-color);
   border-radius: var(--sk-radius-card);
 }
 
 .mg-frame[data-choice='all'] {
+  background: var(--sk-color-surface);
   border-color: var(--sk-color-border-strong);
 }
 
-/* The own choice: a strong frame in its colour (All's in the text colour) on a tint. */
+/* The own choice: a thick light outline (All's in the text colour), with the pill, never colour
+   alone. */
 .mg-frame[data-own='true'] {
-  background: color-mix(in srgb, var(--mg-color) 22%, var(--sk-color-surface));
+  border-color: #fff;
   border-width: 5px;
+  box-shadow: 0 0 0 2px var(--sk-color-on-season);
 }
 
 .mg-frame[data-choice='all'][data-own='true'] {
   border-color: var(--sk-color-text);
+  box-shadow: none;
 }
 
 .mg-buttons,
@@ -106,7 +112,7 @@
   justify-content: flex-start;
   gap: 0.3rem;
   padding: var(--sk-space-2) var(--sk-space-1) 0;
-  color: var(--sk-color-text);
+  color: var(--sk-color-on-season);
   font: inherit;
   font-weight: var(--sk-font-weight-strong);
   background: none;
@@ -145,17 +151,27 @@
   gap: 2px;
 }
 
+/* The icon on a small round surface disc, so it shows on its own season's colour (O200). */
 .mg-icons {
-  --mg-glyph: 64px;
+  --mg-glyph: 56px;
+  padding: 6px;
+  background: var(--sk-color-surface);
+  border-radius: 50%;
 }
 
 /* All's four icons in a square of the same size. */
 .mg-choice[data-choice='all'] .mg-icons {
-  width: 64px;
+  width: 56px;
 }
 
 .mg-choice[data-choice='all'] .mg-icons {
-  --mg-glyph: 31px;
+  --mg-glyph: 25px;
+}
+
+/* What the card scores if it wins, under its name; the phone's card has no room for it. */
+.mg-worth {
+  font-size: var(--sk-font-size-small);
+  white-space: nowrap;
 }
 
 .mg-yours {
@@ -182,13 +198,24 @@
   line-height: 1.1;
 }
 
+.mg-count {
+  color: var(--sk-color-on-season);
+}
+
+.mg-count[data-choice='all'],
+.mg-choice[data-choice='all'] {
+  color: var(--sk-color-text);
+}
+
 .mg-count-ago {
-  color: var(--sk-color-text-muted);
   font-size: var(--sk-font-size-small);
 }
 
+/* About the height the counts have once the feed fills them at a card of the compact box's width
+   (the oval's narrower cards: ./table.css), so the table does not change size when the first
+   count appears. */
 .mg-counts--waiting {
-  min-height: 3.7rem;
+  min-height: 4.8rem;
 }
 
 /* The phone's line naming the choice; a desktop has the pill instead. */
@@ -256,7 +283,8 @@
     font-size: var(--sk-font-size-small);
   }
 
-  .mg-yours {
+  .mg-yours,
+  .mg-worth {
     display: none;
   }
 

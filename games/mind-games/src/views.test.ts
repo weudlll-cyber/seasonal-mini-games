@@ -13,6 +13,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { CHOICES, pointsOf } from './choices.js';
 import { playAll, roundWith } from './fakes.js';
 import { mindGames } from './module.js';
 import { FEED_LINES, type PlayerView, type ResultView, type SpectatorView } from './views.js';
@@ -46,7 +47,28 @@ describe('Mind Games running views (02e §6)', () => {
     expect(v.counts).toEqual({ spring: 0, summer: 0, autumn: 1, winter: 2, all: 0 });
     expect(v.lines.map((l) => l.playerKey)).toEqual(['cy', 'bo', 'anna']);
   });
+});
 
+describe('Mind Games seats (02e §6.1, §11)', () => {
+  it('seats every player with the choice the feed shows, a hidden switch left out', () => {
+    // At 2 s anna still shows summer; after her hidden switch (a box ticked) she still does.
+    const early = views.spectator(round, { releasedBefore: 2_000 }) as SpectatorView;
+    expect(early.seats).toEqual([
+      { playerKey: 'anna', choice: 'summer' },
+      { playerKey: 'bo', choice: 'winter' },
+    ]);
+    const late = views.spectator(round, { releasedBefore: Infinity }) as SpectatorView;
+    expect(late.seats).toEqual([
+      { playerKey: 'anna', choice: 'summer' },
+      { playerKey: 'bo', choice: 'winter' },
+      { playerKey: 'cy', choice: 'winter' },
+    ]);
+    // The counts do include the hidden switch (anna is in autumn there).
+    expect(late.counts.autumn).toBe(1);
+  });
+});
+
+describe('Mind Games own view (02e §6.3)', () => {
   it('gives the viewer their own choice and box live', () => {
     const v = views.player(round, 'anna', { releasedBefore: 0 }) as PlayerView;
     expect(v.own).toEqual({ choice: 'autumn', hide: true });
@@ -70,8 +92,22 @@ describe('Mind Games running views (02e §6)', () => {
       allOption: false,
       switchVisibility: 'visible',
       winnerPlace: 1,
+      worth: { spring: 1, summer: 1, autumn: 1, winter: 1, all: 2 },
       plan: { entryEndMs: 60_000, actionsEndMs: 90_000, endMs: 120_000, viewDelayMs: 30_000 },
     });
+  });
+});
+
+describe('Mind Games views: what a card is worth (02e §8)', () => {
+  it('carries the points each option scores if it wins, the scoring’s own, in every view', () => {
+    const spectator = views.spectator(round, { releasedBefore: Infinity }) as SpectatorView;
+    const player = views.player(round, 'anna', { releasedBefore: Infinity }) as PlayerView;
+    const result = views.result(round, null) as ResultView;
+    for (const rules of [spectator.rules, player.rules, result.rules]) {
+      expect(rules.worth).toEqual({ spring: 1, summer: 1, autumn: 1, winter: 1, all: 2 });
+    }
+    // The scoring gives a winner exactly what its card showed.
+    for (const c of CHOICES) expect(pointsOf(c, [c])).toBe(spectator.rules.worth[c]);
   });
 });
 

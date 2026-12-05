@@ -105,4 +105,5 @@ export type {
   PrefsPanelProps,
   ResultPanelProps,
   SpectatorPanelProps,
+  StandingRow,
 } from './web.js';

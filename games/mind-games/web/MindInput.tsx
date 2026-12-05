@@ -25,13 +25,15 @@
  * Spec:           docs/spec/02e-game-mind-games.md §5, §6.3, §7, §11
  */
 import { CHOICE_NAMES, type Choice, type PlayerView } from '@smg-game/mind-games';
-import type { OwnMatchPart, PlayerPanelProps } from '@smg/game-sdk';
+import type { OwnMatchPart, PhasedTiming, PlayerPanelProps } from '@smg/game-sdk';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { ChoiceButtons } from './ChoiceButtons.js';
 import { PhaseStrip } from './PhaseStrip.js';
 import { sinceOpening } from './phases.js';
+import { Standings } from './Standings.js';
+import { Table } from './Table.js';
 import { mindText } from './text.js';
 import { asPrefs, useSavedPrefs } from './useSavedPrefs.js';
 
@@ -85,15 +87,18 @@ function useHide(p: MindInputProps, view: PlayerView) {
   return { hide, set };
 }
 
+// Whether joining has closed for a viewer not yet in the round (02e §5.2 check 4).
+const isShut = (timing: PhasedTiming | undefined, view: PlayerView): boolean =>
+  timing !== undefined &&
+  view.own.choice === null &&
+  sinceOpening(timing) >= timing.plan.entryEndMs;
+
 export function MindInput(p: MindInputProps): ReactElement {
   const view = p.view as PlayerView;
   const { hide, set } = useHide(p, view);
   const [message, setMessage] = useState<string | null>(null);
   // After the join time a player not yet in the round can no longer enter (02e §5.2 check 4).
-  const shut =
-    p.timing !== undefined &&
-    view.own.choice === null &&
-    sinceOpening(p.timing) >= p.timing.plan.entryEndMs;
+  const shut = isShut(p.timing, view);
   const choose = (choice: Choice): void => {
     void p.act({ value: { choice, hide } }).then((reply) => {
       setMessage(reply.ok ? null : (mindText.code(reply.code ?? '') ?? null));
@@ -106,14 +111,23 @@ export function MindInput(p: MindInputProps): ReactElement {
     <div className="mg-stage" data-testid="mind-stage">
       <PhaseStrip view={view} timing={p.timing} />
       <div className="mg-main">
-        <ChoiceButtons
+        <Standings standings={p.standings} viewerKey={p.viewerKey ?? null} />
+        <Table
           view={view}
-          own={mine}
-          choose={choose}
-          canAct={p.canAct && !shut}
-          names={p.names}
           timing={p.timing}
-        />
+          viewerKey={p.viewerKey ?? null}
+          own={mine}
+          names={p.names}
+        >
+          <ChoiceButtons
+            view={view}
+            own={mine}
+            choose={choose}
+            canAct={p.canAct && !shut}
+            names={p.names}
+            timing={p.timing}
+          />
+        </Table>
         {/* The phone's words for the pressed card (a desktop has its pill, ./mind.css). */}
         {mine === null ? null : <p className="mg-yourline">Your choice: {CHOICE_NAMES[mine]}</p>}
         {view.rules.switchVisibility === 'perPlayer' ? <HideBox hide={hide} set={set} /> : null}

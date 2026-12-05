@@ -30,6 +30,7 @@ import './prefs.css';
 import './result.css';
 import './winners.css';
 import './flights.css';
+import './table.css';
 
 export const mindGamesWeb = {
   Player: MindPlayer,
