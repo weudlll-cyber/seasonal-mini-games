@@ -57,9 +57,16 @@ function useCapacity() {
       if (width > 0 && height > 0) setCapacity(capacityOf(width, height));
     };
     measure();
-    const watch = new ResizeObserver(measure);
+    // Measured in the next frame, so a change the chips cause is never read inside the observer's
+    // own delivery ("ResizeObserver loop").
+    let frame = 0;
+    const watch = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
     watch.observe(el);
     return () => {
+      cancelAnimationFrame(frame);
       watch.disconnect();
     };
   }, []);
