@@ -18,7 +18,7 @@ name: smg-dev
 services:
   postgres:
     restart: unless-stopped
-    image: postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+    image: postgres:17-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?pass --env-file ops/.env.dev.example}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?pass --env-file ops/.env.dev.example}

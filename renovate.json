@@ -16,6 +16,11 @@
       "groupName": "minor and patch updates"
     },
     {
+      "description": "The shared kit moves only through the adoption tasks (a kit move changes the game's own files too), never through a Renovate group or pull request.",
+      "matchPackageNames": ["@seasonal/kit"],
+      "enabled": false
+    },
+    {
       "description": "Node.js stays on 22 (spec 04, the technology decisions): Node.js (.nvmrc, the Docker image, engines) and its types are never proposed beyond 22.x.",
       "matchPackageNames": ["node", "@types/node"],
       "allowedVersions": "<23"
