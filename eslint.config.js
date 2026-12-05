@@ -129,8 +129,8 @@ export default defineConfig(
     },
   },
   {
-    // The server's build script and its stub: plain JavaScript run by Node, outside the TS projects.
-    files: ['apps/server/build.mjs', 'apps/server/devStub.mjs'],
+    // The server's build script and its stub, and the Claude Code hooks: plain JavaScript run by Node, outside the TS projects.
+    files: ['apps/server/build.mjs', 'apps/server/devStub.mjs', '.claude/hooks/*.mjs'],
     ...tseslint.configs.disableTypeChecked,
     languageOptions: {
       parserOptions: { projectService: false, project: false, program: null },
@@ -144,8 +144,14 @@ export default defineConfig(
   },
   {
     // Tool config files must default-export their configuration (Vite, Vitest, etc.);
-    // so must Playwright's global setup.
-    files: ['*.config.js', '*.config.ts', '**/*.config.js', '**/*.config.ts'],
+    // so must Playwright's global setup and teardown.
+    files: [
+      '*.config.js',
+      '*.config.ts',
+      '**/*.config.js',
+      '**/*.config.ts',
+      'e2e/globalTeardown.ts',
+    ],
     rules: { 'no-restricted-syntax': 'off' },
   },
   prettier,

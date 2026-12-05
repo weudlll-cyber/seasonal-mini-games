@@ -91,6 +91,9 @@ test('journey 13: two matches add up on the season board with the team board bes
       'The seed matches the commitment published before the round.',
     );
     await expect(host.page.getByTestId('guesses')).toBeVisible();
+    // The guesses carry the players' display names, not their keys (`p1`, `p2`): the public
+    // result answer holds `names` (BACKLOG, seen on 2026-11-26).
+    await expect(host.page.getByTestId('guesses')).toContainText('dev-');
     codes.push(await playMatch(host, players, 'journey 13 b'));
     const after = await seasonTotals(host);
     expect(after.points - (after.id === before.id ? before.points : 0)).toBe(20);

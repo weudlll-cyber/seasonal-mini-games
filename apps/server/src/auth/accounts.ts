@@ -113,8 +113,8 @@ export async function passwordHashOf(pool: DbPool, accountId: string): Promise<s
 }
 
 // Deletes an account (Bingo 05 §2.2 DELETE /me): its sessions, roles and abuse signals go with
-// it (cascade); matches and round results keep their history without the link to the account
-// (their foreign keys are ON DELETE SET NULL).
+// it (cascade); matches, round results and board adjustments keep their history without the
+// link to the account (their foreign keys are ON DELETE SET NULL; adjustments: O171).
 export async function deleteAccount(pool: DbPool, accountId: string): Promise<void> {
   await pool.query('DELETE FROM smg.accounts WHERE id = $1', [accountId]);
 }

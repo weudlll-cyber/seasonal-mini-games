@@ -104,7 +104,7 @@ function serve(
         : { ok: false, code: 'CHAT_MUTED', until: Date.now() + 5 * 60_000 },
     ),
   );
-  const panel = <ChatPanel target={{ kind: 'lobby' }} bare />;
+  const panel = <ChatPanel target={{ kind: 'lobby' }} />;
   render(
     <SessionProvider>
       {dock === undefined ? (

@@ -5,9 +5,12 @@
  *
  * Responsibility: the panel is a column whose list takes the free height and scrolls on its
  *                 own (newest at the bottom), so the round view keeps its one-screen layout
- *                 when the chat fills the right column (../round/RoundChat); on the lobby, in the
- *                 waiting area and over the round on a phone the
- *                 panel has a height of its own. Colours only from the @smg/ui tokens.
+ *                 when the chat fills the right column (../round/RoundChat); in the waiting area
+ *                 and over the round on a phone the panel has a height of its own, in the kit's
+ *                 docked strip (the lobby's, a match's) the strip's. In the docked strip of a desktop window under
+ *                 760 px high (100 px, K126) the messages stand beside the field, the newest at
+ *                 the bottom, at the small text size, so two or three show whole at every root
+ *                 font. Colours only from the @smg/ui tokens.
  * Depends on:     @smg/ui tokens
  * Used by:        ./ChatPanel
  * Spec:           docs/spec/07-integration.md §2; docs/spec/02-game-guess-the-number.md §12
@@ -19,17 +22,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--sk-space-1);
-}
-
-.chat-panel--page {
-  flex: none;
-  height: 24rem;
-  padding: var(--sk-space-2);
-}
-
-.chat-panel--page h2 {
-  margin: 0;
-  font-size: var(--sk-font-size-lead);
 }
 
 .chat-list {
@@ -112,13 +104,15 @@
   margin: 0;
 }
 
+/* Send goes under the field where both do not fit (200 % text on a phone). */
 .chat-form {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--sk-space-1);
 }
 
-.chat-form .smg-input {
-  flex: 1;
+.chat-form .sk-input {
+  flex: 1 1 6rem;
   min-width: 0;
 }
 
@@ -138,4 +132,26 @@
 .chat-log-in {
   flex: none;
   margin: 0 0 0.5rem;
+}
+
+/* The low strip of a desktop window under 760 px high leaves the chat 90 px (the kit's 100 px
+   strip, K126): the messages beside the field, so both have the whole height. */
+@media (max-height: 759px) {
+  .sk-chat-dock[data-sk-view='desktop'] .chat-panel:has(> .chat-list) {
+    flex-direction: row;
+  }
+
+  .sk-chat-dock[data-sk-view='desktop'] .chat-list {
+    flex: 2;
+    min-width: 0;
+    gap: 0;
+    font-size: var(--sk-font-size-small);
+    line-height: 1.35;
+  }
+
+  .sk-chat-dock[data-sk-view='desktop'] .chat-writer {
+    flex: 1;
+    min-width: 0;
+    align-content: center;
+  }
 }

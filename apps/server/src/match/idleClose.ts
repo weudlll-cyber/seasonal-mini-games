@@ -10,13 +10,16 @@
  *                 `by: 'system'` and the reason `idle`, so a round only set up is aborted
  *                 (reason `idle`) and the ended rounds keep their points. A sweep runs on server start
  *                 (overdue matches close at once after a restart) and then every minute; a
- *                 match that fails to close is left for the next sweep.
+ *                 match that fails to close is left for the next sweep. A development stack
+ *                 (SMG_DEV=1) uses `SMG_DEV_LOBBY_IDLE_CLOSE_MIN` (a day by default) instead of
+ *                 the setting (T505); production never does.
  * Depends on:     @smg/application (settings), ./matches, ./play, ../db/pool
  * Used by:        ../round/runtime, ./summary (LAST_ACTIVITY)
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/08-admin-settings.md §4
  */
 import type { SettingsService } from '@smg/application';
 
+import type { Env } from '../config/env.js';
 import type { DbPool } from '../db/pool.js';
 import { matchById, type MatchEnd } from './matches.js';
 import type { Play } from './play.js';
@@ -31,6 +34,21 @@ export const LAST_ACTIVITY = `greatest(m.created_at, (
     SELECT max(greatest(r.created_at, CASE WHEN r.aborted_reason = 'idle' THEN NULL ELSE r.ended_at END))
     FROM smg.rounds r WHERE r.match_id = m.id))`;
 
+// The minutes a match may stay without a round: the setting's, unless a development stack
+// overrides them (T505).
+export const idleMinutes = (setting: number, devMinutes: number | null): number =>
+  devMinutes ?? setting;
+
+// The development override from the environment: only with SMG_DEV=1, what SMG_DEV_LOBBY_IDLE_CLOSE_MIN
+// says, else a day where NODE_ENV is development (the dev server, the preview); the tests and
+// production keep the setting.
+export const devIdleMinutes = (
+  env: Pick<Env, 'SMG_DEV' | 'NODE_ENV' | 'SMG_DEV_LOBBY_IDLE_CLOSE_MIN'>,
+): number | null => {
+  if (!env.SMG_DEV) return null;
+  return env.SMG_DEV_LOBBY_IDLE_CLOSE_MIN ?? (env.NODE_ENV === 'development' ? 1_440 : null);
+};
+
 // Matches idle since before `before`, with no round counting down or open.
 async function overdue(pool: DbPool, before: number): Promise<string[]> {
   const r = await pool.query<{ id: string }>(
@@ -44,6 +62,13 @@ async function overdue(pool: DbPool, before: number): Promise<string[]> {
   return r.rows.map((row) => row.id);
 }
 
+// The clock (tests), and the development override of the minutes (`SMG_DEV_LOBBY_IDLE_CLOSE_MIN`,
+// T505; absent in production).
+interface IdleOptions {
+  readonly now?: () => number;
+  readonly devMinutes?: number | null;
+}
+
 export class IdleClose {
   private timer: NodeJS.Timeout | null = null;
 
@@ -51,13 +76,20 @@ export class IdleClose {
     private readonly pool: DbPool,
     private readonly play: Play,
     private readonly settings: SettingsService,
-    private readonly now: () => number = Date.now,
+    private readonly options: IdleOptions = {},
   ) {}
+
+  private get now(): () => number {
+    return this.options.now ?? Date.now;
+  }
 
   // Closes every overdue match; returns how many it closed.
   async sweep(): Promise<number> {
     const values = await this.settings.values('matchmaking');
-    const minutes = values['match.lobbyIdleCloseMin'] as number;
+    const minutes = idleMinutes(
+      values['match.lobbyIdleCloseMin'] as number,
+      this.options.devMinutes ?? null,
+    );
     const ids = await overdue(this.pool, this.now() - minutes * 60_000);
     let closed = 0;
     for (const id of ids) {

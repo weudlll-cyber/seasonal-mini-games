@@ -11,8 +11,11 @@
  *                 The current season is usable only while younger than `inSeason.staleAfterH`
  *                 (03 §3). Today is a halving day when `halving_days` lists the date of today
  *                 in `halving.timeZone` (03 §4). Unknown fields of the feed are ignored.
- * Depends on:     zod, @smg/application (settings), ../db/pool, ./safeFetch
- * Used by:        ../round/runtime, ../match/play, ../http/routes/seasons
+ * Depends on:     zod, @smg/application (settings), ../db/pool,
+ *                 ../integration/outbound
+ *                 `publicFeed` is the same contract as the game's own public answer
+ *                 (`GET /api/v1/public/season`, 07 §5).
+ * Used by:        ../round/runtime, ../match/play, ../http/routes/seasons, ../http/routes/publicApi
  * Spec:           docs/spec/03-seasonal-specials.md §3, §4; docs/spec/07-integration.md §5
  */
 import type { SettingsService } from '@smg/application';
@@ -20,7 +23,7 @@ import type { Season } from '@smg/game-sdk';
 import { z } from 'zod';
 
 import type { DbPool } from '../db/pool.js';
-import { safeFetchJson } from './safeFetch.js';
+import { fetchJson } from '../integration/outbound.js';
 
 const SEASON = z.enum(['spring', 'summer', 'autumn', 'winter']);
 const feedSchema = z.object({
@@ -37,6 +40,17 @@ interface InSeason {
   readonly token: string;
   readonly since: number;
   readonly fetchedAt: number;
+}
+
+// The body of `GET /api/v1/public/season`: the feed contract of 07 §5, version 1.
+export interface PublicSeasonFeed {
+  readonly v: 1;
+  readonly inSeason: {
+    readonly season: Season;
+    readonly token: string;
+    readonly since: string;
+  } | null;
+  readonly halvingDays: readonly { readonly day: string; readonly token: string }[];
 }
 
 export interface FeedState {
@@ -107,7 +121,7 @@ export class Seasons {
       this.devFeedUrl ?? ((await this.settings.values('seasons'))['seasons.feedUrl'] as string);
     if (url === '') return { ok: false, error: 'no feed configured' };
     try {
-      const fetched = await safeFetchJson(url, { allowLocal: this.devFeedUrl !== null });
+      const fetched = await fetchJson(url, { allowLocal: this.devFeedUrl !== null });
       const feed = feedSchema.parse(fetched);
       await this.keep(feed);
       return { ok: true };
@@ -170,6 +184,33 @@ export class Seasons {
     return state.inSeason !== null && now - state.inSeason.fetchedAt <= staleMs
       ? state.inSeason
       : null;
+  }
+
+  // The public In Season feed (07 §5): the contract's body, from what this game knows. `inSeason`
+  // is null where no fresh answer exists (03 §3); the halving days are today's and the coming
+  // ones in `halving.timeZone`. Nothing here is personal: a season, tokens and dates.
+  async publicFeed(now = Date.now()): Promise<PublicSeasonFeed> {
+    const [fresh, values] = await Promise.all([
+      this.inSeason(now),
+      this.settings.values('seasons'),
+    ]);
+    const r = await this.pool.query<{ day: string; token: string }>(
+      `SELECT to_char(day, 'YYYY-MM-DD') AS day, token FROM smg.halving_days
+       WHERE day >= $1 ORDER BY day, token LIMIT 200`,
+      [dayIn(now, values['halving.timeZone'] as string)],
+    );
+    return {
+      v: 1,
+      inSeason:
+        fresh === null
+          ? null
+          : {
+              season: fresh.season,
+              token: fresh.token,
+              since: new Date(fresh.since).toISOString(),
+            },
+      halvingDays: r.rows,
+    };
   }
 
   async halvingToday(

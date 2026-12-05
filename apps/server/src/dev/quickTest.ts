@@ -14,24 +14,26 @@
  *                 round of the match (./bots), the next ones too. A seed text makes the round
  *                 repeatable: the round seed is `sha256("smg-quicktest:" + text)`, and without
  *                 a season given the seed picks it, so a seed shows the same secret and season
- *                 every time. The match is of the chosen game (O41): the named fields reach
+ *                 every time, and the seed decides the bots' picks, pauses and teams too (O187).
+ *                 The match is of the chosen game (O41): the named fields reach
  *                 only a game that has their keys, and the form's `settings` carry the game's
  *                 own (DECISIONS T121); a phased game gets only the keys its document has and a
  *                 match without teams, and its bots play by the seed's plans, some by pre-picks
  *                 (./phasedBots, 09 §4.2). Development builds only (the route exists only with
  *                 SMG_DEV=1).
- * Depends on:     node:crypto, ../match/*, ../round/liveRound (types), ./bots, ./phasedBots
+ * Depends on:     node:crypto, @smg/game-sdk (crypto), ../match/*, ../round/liveRound (types), ./bots, ./phasedBots
  * Used by:        ../http/routes/quickTest
  * Spec:           docs/spec/11-roadmap.md (phase 1 Quick Test); docs/spec/09-testing-strategy.md §1, §5
  */
-import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 
 import { PHASED_ROUND_SETTINGS, PLATFORM_ROUND_SETTINGS, type Season } from '@smg/game-sdk';
+import { roundRng } from '@smg/game-sdk/crypto';
 
 import { currentRoundId, matchById, openMatch, type MatchRow } from '../match/matches.js';
 import type { Play } from '../match/play.js';
 import type { LiveRound } from '../round/liveRound.js';
-import { runBots } from './bots.js';
+import { runBots, seededDraws } from './bots.js';
 import { botPlan, botPrefs } from './phasedBots.js';
 
 const SEASONS: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
@@ -104,7 +106,10 @@ function arrive(play: Play, match: MatchRow, bots: readonly string[], seed: Uint
   void (async () => {
     for (const key of bots) {
       await wait(ARRIVAL_MS / bots.length);
-      const team = match.teamMatch ? (SEASONS[randomInt(4)] ?? 'spring') : null;
+      // A seeded team, so a seed seats the bots the same way (O187).
+      const team = match.teamMatch
+        ? (SEASONS[roundRng(seed).child('quicktest', 'team', key).nextInt(4)] ?? 'spring')
+        : null;
       await joinBot(play, match, { key, team, prefs: botPrefs(play, match, seed, key) });
     }
   })().catch(() => undefined);
@@ -126,20 +131,23 @@ async function botsFor(
 ) {
   const bot = play.rounds.devBot(round.gameId);
   if (bot === null) return;
-  const plan = round.plan();
-  if (plan === null) {
-    runBots(round, bots.keys, bot, { delayMs: bots.delayMs });
-    return;
-  }
-  const match = await matchById(pool, round.matchId);
-  if (match === null) return;
   const r = await pool.query<{ round_index: number }>(
     'SELECT round_index FROM smg.rounds WHERE id = $1',
     [round.id],
   );
+  const roundIndex = r.rows[0]?.round_index ?? 1;
+  // The seed decides every pick and pause of the bots, so a seed shows the same moves (O187).
+  const draws = seededDraws(bots.seed, roundIndex);
+  const plan = round.plan();
+  if (plan === null) {
+    runBots(round, bots.keys, bot, { delayMs: bots.delayMs, draws });
+    return;
+  }
+  const match = await matchById(pool, round.matchId);
+  if (match === null) return;
   const keys = bots.keys.filter((key) => botPrefs(play, match, bots.seed, key) === null);
-  const seeded = botPlan(bots.seed, r.rows[0]?.round_index ?? 1, plan);
-  runBots(round, keys, bot, { delayMs: bots.delayMs, plan: seeded });
+  const seeded = botPlan(bots.seed, roundIndex, plan);
+  runBots(round, keys, bot, { delayMs: bots.delayMs, plan: seeded, draws });
 }
 
 interface QuickTests {

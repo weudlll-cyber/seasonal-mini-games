@@ -1,8 +1,9 @@
 # @file   lefthook.yml
 # @module repo
-# @brief  Git hooks: format staged files before each commit.
+# @brief  Git hooks: format the staged files, then scan them for secrets, before each commit.
 #
-# Responsibility: keep the pre-commit hook fast (Prettier on staged files only); every
+# Responsibility: keep the pre-commit hook fast (Prettier, then gitleaks in the image CI uses, on
+#                 staged files only; the kit's step, PROD-READINESS, T480); every
 #                 heavier check runs in "pnpm verify" and CI.
 # Spec:           Bingo 08 §8
 pre-commit:
@@ -12,3 +13,7 @@ pre-commit:
       run: pnpm exec prettier --write --ignore-unknown {staged_files}
       # Re-stage the files Prettier rewrote so the commit contains the formatted version.
       stage_fixed: true
+    gitleaks:
+      # The image CI uses, pinned by digest, over the staged changes (kit v0.48.0); Docker must be
+      # running. After the format step, so what it scans is what is committed.
+      run: sh scripts/gitleaks-staged.sh

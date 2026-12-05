@@ -145,9 +145,8 @@
   gap: 2px;
 }
 
-.mg-icons img {
-  width: 64px;
-  height: 64px;
+.mg-icons {
+  --mg-glyph: 64px;
 }
 
 /* All's four icons in a square of the same size. */
@@ -155,9 +154,8 @@
   width: 64px;
 }
 
-.mg-choice[data-choice='all'] .mg-icons img {
-  width: 31px;
-  height: 31px;
+.mg-choice[data-choice='all'] .mg-icons {
+  --mg-glyph: 31px;
 }
 
 .mg-yours {
@@ -179,7 +177,7 @@
 }
 
 .mg-count-n {
-  font-size: 2rem;
+  font-size: var(--sk-font-size-title);
   font-weight: var(--sk-font-weight-heading);
   line-height: 1.1;
 }
@@ -240,18 +238,16 @@
 /* The phone layout (the platform's: under 900 px or upright): the cards with icon, name and
    count, the choice in a line of its own. */
 @media (max-width: 899px), (orientation: portrait) {
-  .mg-icons img {
-    width: 32px;
-    height: 32px;
+  .mg-icons {
+    --mg-glyph: 32px;
   }
 
   .mg-choice[data-choice='all'] .mg-icons {
     width: 32px;
   }
 
-  .mg-choice[data-choice='all'] .mg-icons img {
-    width: 15px;
-    height: 15px;
+  .mg-choice[data-choice='all'] .mg-icons {
+    --mg-glyph: 15px;
   }
 
   .mg-choice {
@@ -262,10 +258,6 @@
 
   .mg-yours {
     display: none;
-  }
-
-  .mg-count-n {
-    font-size: 1.5rem;
   }
 
   /* Read out, not shown: the card has no room for it. */
@@ -296,4 +288,13 @@
 
 .mg-next {
   font-weight: var(--sk-font-weight-strong);
+}
+
+/* A desktop at large text in a narrow window: a choice's name breaks rather than ending in an
+   ellipsis. */
+@container (max-width: 50rem) and (min-width: 801px) {
+  .mg-choice .mg-name {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }

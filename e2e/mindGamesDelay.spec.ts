@@ -115,6 +115,8 @@ async function adminAndPublic(admin: Person, roundId: string): Promise<boolean> 
   return open;
 }
 
+// Shortened test settings (HANDBOOK "A game with phases in real time", T478): the hold is at its floor
+// (this spec does not test it) and the round as short as its checks allow; journey 39 plays the real timings.
 test('journey 41: no frame or answer of a Mind Games round is younger than the delay', async ({
   browser,
 }) => {
@@ -130,7 +132,7 @@ test('journey 41: no frame or answer of a Mind Games round is younger than the d
   try {
     code = await mindQuickTest(host, {
       // The delay follows the total: a quarter of 40 s (O96).
-      fields: { 'Total length': '40', Switches: 'visible' },
+      fields: { 'Total length': '40', 'Hold before the result': '1', Switches: 'visible' },
       bots: 6,
       picks: { 1: 'winter' },
     });

@@ -1,21 +1,22 @@
 /**
  * @file   apps/server/src/integration/webhookDelivery.test.ts
  * @module server/integration
- * @brief  The webhook signature, the retry schedule, and the addresses the client refuses.
+ * @brief  The webhook signature, the retry schedule and the retention's cut-off.
  *
  * Responsibility: `X-SMG-Signature: t=<ts>,v1=<hex>` is HMAC-SHA256 of `${t}.${body}` under the
  *                 endpoint's secret, as a receiver recomputes it, and changes with the body, the
- *                 time and the secret; retries wait 30 s, 2 min, 8 min; plain HTTP and private or
- *                 loopback addresses are refused before any connection.
- * Depends on:     vitest, node:crypto, ./webhookDelivery, ./safePost
+ *                 time and the secret; retries wait 30 s, 2 min, 8 min; the purge removes what
+ *                 was queued before 30 days ago. The addresses the client refuses are
+ *                 ./outbound.test.
+ * Depends on:     vitest, node:crypto, ./webhookDelivery
  * Spec:           docs/spec/07-integration.md §3.2; Bingo 07 §5; Bingo 03 §10
  */
 import { createHmac } from 'node:crypto';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { safePost } from './safePost.js';
-import { retryDelayMs, signatureHeader } from './webhookDelivery.js';
+import type { DbPool } from '../db/pool.js';
+import { purgeOldDeliveries, retryDelayMs, signatureHeader } from './webhookDelivery.js';
 
 describe('the webhook signature', () => {
   const body = '{"id":"e-1","event":"round.ended","at":1,"data":{}}';
@@ -37,24 +38,22 @@ describe('the webhook signature', () => {
   });
 });
 
-describe('the retries', () => {
-  it('wait 30 s, 2 min and 8 min', () => {
-    expect([1, 2, 3].map(retryDelayMs)).toEqual([30_000, 120_000, 480_000]);
+describe('the retention', () => {
+  it('removes what was queued before the cut-off, 30 days back (O171)', async () => {
+    const query = vi.fn().mockResolvedValue({ rowCount: 3 });
+    const now = Date.parse('2026-12-31T12:00:00Z');
+
+    expect(await purgeOldDeliveries({ query } as unknown as DbPool, now)).toBe(3);
+
+    // Strictly before: an entry exactly 30 days old stays until the next run.
+    expect(query).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('created_at < $1'), [
+      new Date('2026-12-01T12:00:00Z'),
+    ]);
   });
 });
 
-describe('the webhook client', () => {
-  const strict = { allowLocal: false };
-
-  it('refuses plain HTTP and addresses that are not public', async () => {
-    for (const url of [
-      'http://hooks.example.org/x',
-      'https://127.0.0.1/x',
-      'https://10.1.2.3/x',
-      'https://169.254.169.254/latest',
-      'https://[::1]/x',
-    ]) {
-      await expect(safePost(url, '{}', {}, strict), url).rejects.toThrow();
-    }
+describe('the retries', () => {
+  it('wait 30 s, 2 min and 8 min', () => {
+    expect([1, 2, 3].map(retryDelayMs)).toEqual([30_000, 120_000, 480_000]);
   });
 });

@@ -1,0 +1,90 @@
+/*
+ * @file   apps/web/src/match/waiting.css
+ * @module web/match
+ * @brief  The match's waiting page (kit K126, K127; O189, O190): the head over the waiting area,
+ *         the match chat docked under them.
+ *
+ * Responsibility: the page is the kit's `DockedScreen` in `.page-docked` (../shell/pageFits.css), so
+ *                 the chat is the strip under it, as under the round, the result and the lobby, and
+ *                 no column of its own. In a wide landscape window (the container `fits`) the
+ *                 waiting area takes the whole width in two columns, what the player does (state,
+ *                 pre-picks, team) at the left and who is here at the right, each scrolling inside
+ *                 itself and only where its rows do not fit. The rows are compact, in the kit's
+ *                 dense-list tokens (gaps 0.25 rem, rows at least `--sk-floor-row`; the selects
+ *                 and buttons keep their 44 px target). Elsewhere the parts stand in one column
+ *                 and the area above the chat scrolls. Colours only from the tokens.
+ * Used by:        ./MatchPage
+ * Spec:           docs/spec/02-game-guess-the-number.md §2; DECISIONS O189, O190
+ */
+/* One column (a phone, a narrow window): the two parts are transparent, the area's stack is the
+   layout. */
+.match-waiting-main,
+.match-waiting-players {
+  display: contents;
+}
+
+/* Compact rows, everywhere on the waiting page (the kit's dense-list tokens). */
+.match-lobby .match-waiting,
+.match-lobby .match-waiting-main,
+.match-lobby .match-waiting-players {
+  gap: var(--sk-space-1);
+}
+
+.match-lobby .match-waiting {
+  padding: var(--sk-space-2);
+}
+
+.match-lobby .match-waiting p {
+  margin: 0;
+}
+
+.match-lobby .match-players {
+  gap: 0.25rem;
+}
+
+.match-lobby .match-players li {
+  min-height: var(--sk-floor-row);
+}
+
+@container fits (min-width: 56rem) {
+  .match-lobby {
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .match-lobby > .match-side,
+  .match-lobby .match-side-main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sk-space-1);
+  }
+
+  .match-lobby .match-waiting {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: var(--sk-space-3);
+    align-content: start;
+  }
+
+  .match-lobby .match-waiting > h2 {
+    grid-column: 1 / -1;
+  }
+
+  /* Each part scrolls inside itself, and only where its rows do not fit. */
+  .match-lobby .match-waiting-main,
+  .match-lobby .match-waiting-players {
+    min-height: 0;
+    display: grid;
+    align-content: start;
+    /* Rows keep their own height: it is the part that scrolls, not a list inside it that
+       shrinks to one row. */
+    grid-auto-rows: max-content;
+    overflow-y: auto;
+  }
+}

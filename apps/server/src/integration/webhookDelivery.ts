@@ -1,22 +1,29 @@
 /**
  * @file   apps/server/src/integration/webhookDelivery.ts
  * @module server/integration
- * @brief  Sends the due webhook deliveries, signed, and retries a failed one three times.
+ * @brief  Sends the due webhook deliveries, signed, retries a failed one three times, and
+ *         removes old ones.
  *
  * Responsibility: claim up to 20 due deliveries (a lease, so two runs never send one twice),
  *                 POST each body through the SSRF-safe client with `X-SMG-Signature:
  *                 t=<ts>,v1=<hex>` (HMAC-SHA256 of `${t}.${body}` under the endpoint's secret),
  *                 and record the outcome: a 2xx is delivered; otherwise the attempt is kept with
  *                 its error and retried after 30 s, 2 min and 8 min, then marked failed (Bingo 07 §5).
- * Depends on:     node:crypto, @smg/contracts (types), ./webhooks
- * Used by:        ../http/app, ../main, test/*
+ *                 `purgeOldDeliveries` removes those older than the retention (O171).
+ * Depends on:     node:crypto, @smg/contracts (types), ../db/pool (types), ./webhooks
+ * Used by:        ../auth/retention, ../http/app, ../http/integrationWiring, ../server, test/*
  * Spec:           docs/spec/07-integration.md §1, §3.2; Bingo 07 §5
  */
 import { createHmac } from 'node:crypto';
 
 import type { WebhookPayload } from '@smg/contracts';
 
+import type { DbPool } from '../db/pool.js';
 import type { WebhookStore } from './webhooks.js';
+
+// How long a delivery is kept, whatever its state: its payload names players (owner decision
+// 2026-12-01, DECISIONS O171).
+export const DELIVERY_RETENTION_DAYS = 30;
 
 const BATCH = 20;
 // The first attempt and three retries.
@@ -113,6 +120,13 @@ export class WebhookDelivery {
       [d.id, attempts, status, error, now + retryDelayMs(attempts)],
     );
   }
+}
+
+// The retention job: deliveries queued longer ago than the retention go; the number removed.
+export async function purgeOldDeliveries(pool: DbPool, now: number = Date.now()): Promise<number> {
+  const cutOff = new Date(now - DELIVERY_RETENTION_DAYS * 24 * 3600_000);
+  const r = await pool.query('DELETE FROM smg.webhook_deliveries WHERE created_at < $1', [cutOff]);
+  return r.rowCount ?? 0;
 }
 
 // The delivery loop of a running server: every 2 s, one run at a time.

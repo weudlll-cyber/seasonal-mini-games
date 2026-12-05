@@ -23,14 +23,14 @@
  *                 the phone through the loupe, in a match of its own. The round's bot waits
  *                 60 s after each of its tries, so it cannot end the round while the journey
  *                 runs, however slow the machine (T373). The matches are aborted.
- * Depends on:     @playwright/test, ./guessGames, ./play, ./screens
+ * Depends on:     @playwright/test, ./guessGames, ./play, @seasonal/kit/testing
  * Spec:           docs/spec/09-testing-strategy.md §4 (journeys 24–27); docs/spec/02-game-guess-the-number.md §12
  */
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
+import { PHONE } from '@seasonal/kit/testing';
 
 import { direct, WIDE } from './guessGames.js';
 import { abortMatch, closeAll, fitsScreen, listRoom, ownRows, person, roundOpen } from './play.js';
-import { PHONE } from './screens.js';
 
 type Size = typeof WIDE;
 // What each size must reach (T141–T144): rows the guess list has room for, a tile's size.
@@ -247,7 +247,8 @@ test('journey 26: Bomb Defusal in focus mode', async ({ browser }) => {
       await page.getByTestId('cut-button').click();
     },
     // Its larger picker: 11 rows on a phone above the chat bar (O109); on a desktop, its help line
-    // (T193) and the 150 px chat dock leave two columns of 8, 16 of the spec's 14 or more (02c).
+    // (T193) and the chat dock (100 px in this low window, K126) leave two columns of 8 or more,
+    // 16 of the spec's 14 or more (02c).
     {
       targets: { rows: [16, 11] },
       round: { settings: { 'bomb.wires': 8, 'bomb.cuts': 6 } },

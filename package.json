@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "pnpm --parallel --filter @smg/server --filter @smg/web --filter @smg/admin run dev",
     "dev:reset-db": "pnpm --filter @smg/server db:reset-dev",
+    "preview:website": "pnpm --filter @smg/server preview:website",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier . --write",
     "format:check": "prettier . --check --cache --cache-strategy content",
@@ -19,6 +20,7 @@
     "test:unit": "vitest run --project @smg/game-sdk --project @smg/guess-engine --project @smg/domain --project @smg/application --project @smg/contracts --project @smg-game/*",
     "test:coverage": "vitest run packages/game-sdk packages/guess-engine packages/domain packages/application games/guess-the-number games/safecracker games/bomb-defusal games/seasonal-target games/mind-games games/registry --coverage --testTimeout=20000",
     "e2e": "playwright test -c e2e/playwright.config.ts",
+    "sweep": "playwright test -c e2e/playwright.config.ts --project=chromium --workers=3 sweep.spec.ts",
     "drill:dev": "bash ops/dev-drill.sh",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
   },
@@ -26,6 +28,7 @@
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.1",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.52.1",
     "@smg/contracts": "workspace:*",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",

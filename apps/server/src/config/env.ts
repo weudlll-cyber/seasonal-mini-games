@@ -40,6 +40,10 @@ const envSchema = z.object({
   SMG_PORT: z.coerce.number().int().min(0).max(65535).default(3910),
   // One libpq URL; the integration test overrides it with the Testcontainers URL.
   DATABASE_URL: z.url(),
+  // Whether the server migrates the database as it starts (development and tests). An install
+  // sets it to false: there the migration step (`cli.js migrate`) connects as the database's
+  // owner before the app, which only reads and writes rows (kit K90).
+  SMG_MIGRATE_ON_START: z.stringbool().default(true),
   SMG_LOG_LEVEL: z.enum(['trace', 'debug', 'info', 'warn', 'error', 'fatal']).default('info'),
   // Feature flags (./features): e-mail verification, 2FA and outbound webhooks off, guests on.
   SMG_FEATURE_EMAIL_VERIFICATION: z.stringbool().default(false),
@@ -101,6 +105,11 @@ const envSchema = z.object({
   // Development only (with SMG_DEV=1): a local In Season feed, plain HTTP allowed, used instead
   // of the `seasons.feedUrl` setting (which takes https addresses only).
   SMG_DEV_FEED_URL: z.url().optional(),
+  // Development only (with SMG_DEV=1): an open match with no round closes after this many
+  // minutes, instead of the setting `match.lobbyIdleCloseMin` (60 by default), so a preview match
+  // lives a day (T505): a day too when it is absent and NODE_ENV is development (`pnpm dev`, the
+  // preview), not under the tests. Ignored without SMG_DEV; the setting and its default are not touched.
+  SMG_DEV_LOBBY_IDLE_CLOSE_MIN: z.coerce.number().int().min(1).max(1_440).optional(),
   // How players sign in (O66, Bingo D37): the game's own accounts (standalone), or only through
   // the website's login, whose proxy passes the visitor as headers to GET <base>auth/website.
   SMG_AUTH_MODE: z.enum(['local', 'website']).default('local'),

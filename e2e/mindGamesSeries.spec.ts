@@ -21,14 +21,25 @@ import { abortMatch, call, closeAll, person, playerRow, visit, type Person } fro
 
 const WIDE = { width: 1280, height: 720 };
 
+const COUNTDOWN_S = 3;
+const TOTAL_S = 30;
+const PAUSE_S = 5;
+// The hold before the result: the setting's default, 5 s (02e §4; the strip's tests rest on it).
+const HOLD_S = 5;
+// What a round's result needs after it opens, and how long "Round N in 0:0x" shows after that: the
+// pause. A wait for that line covers both, and a slow runner's lateness on top (J39 was red once
+// with a 40 s wait, 2 s after the line first showed: CI 47301417840).
+const LATE_MS = 12_000;
+const RESULT_LINE_MS = (COUNTDOWN_S + TOTAL_S + HOLD_S + PAUSE_S) * 1_000 + LATE_MS;
+
 const settings = (all: boolean) => ({
-  'mind.totalS': 30,
+  'mind.totalS': TOTAL_S,
   'mind.delayAuto': false,
   'mind.delayS': 5,
   'mind.rounds': 3,
-  'mind.pauseS': 5,
+  'mind.pauseS': PAUSE_S,
   'mind.allOption': all,
-  'round.countdownS': 3,
+  'round.countdownS': COUNTDOWN_S,
   // In Season may be unavailable on the day the test runs: the host picks winter.
   'round.seasonSource': 'manual',
 });
@@ -47,6 +58,13 @@ async function joinsAndChooses(p: Person, code: string): Promise<void> {
   const summer = p.page.getByRole('radio', { name: /Summer/ });
   await summer.click();
   await expect(summer).toHaveAttribute('aria-checked', 'true');
+}
+
+// Start now has its own place in the countdown's head: its box ends over the bar's (O191).
+async function startIsOverTheBar(p: Person): Promise<void> {
+  const start = await p.page.getByRole('button', { name: 'Start now' }).boundingBox();
+  const bar = await p.page.locator('.next-round-bar').boundingBox();
+  expect((start?.y ?? 0) + (start?.height ?? 0)).toBeLessThanOrEqual(bar?.y ?? 0);
 }
 
 test('journey 39: a series of three Mind Games rounds, the standings add up', async ({
@@ -76,8 +94,9 @@ test('journey 39: a series of three Mind Games rounds, the standings add up', as
     });
     // Round 1: Spring and Winter once each, both least chosen.
     await expect(host.page.getByText(/Round 2 in 0:0\d/)).toBeVisible({
-      timeout: 40_000,
+      timeout: RESULT_LINE_MS,
     });
+    await startIsOverTheBar(host);
     await call(two, 'POST', `/matches/${m.code}/join`, {});
     await prefs(two, m.code, { '2': 'winter' });
     await host.page.getByRole('button', { name: 'Start now' }).click();
@@ -91,7 +110,9 @@ test('journey 39: a series of three Mind Games rounds, the standings add up', as
     const feed = host.page.locator('.round-main');
     await expect(feed).toContainText(/dev-player-2\s*chose Winter/, { timeout: 20_000 });
     await expect(feed).toContainText(/dev-player-3\s*chose Summer/, { timeout: 20_000 });
-    await expect(host.page.getByText(/Round 3 in 0:0\d/)).toBeVisible({ timeout: 40_000 });
+    await expect(host.page.getByText(/Round 3 in 0:0\d/)).toBeVisible({
+      timeout: RESULT_LINE_MS,
+    });
     // Round 3 opens by itself after the pause; then the match closes after its pause.
     await expect(host.page.getByText('All 3 rounds are played.')).toBeVisible({ timeout: 70_000 });
     // Round 2: Summer twice, Winter twice: both least chosen, everyone wins.

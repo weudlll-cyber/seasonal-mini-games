@@ -61,7 +61,7 @@
   background: var(--sk-color-surface);
   color: var(--sk-color-text);
   font-family: Georgia, serif;
-  font-size: 0.8rem;
+  font-size: var(--sk-font-size-small);
   font-style: italic;
   font-weight: var(--sk-font-weight-heading);
 }

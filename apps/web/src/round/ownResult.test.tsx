@@ -5,7 +5,7 @@
  * @brief  The result of a game that draws its own first part (`ownResult`, O97, T352, T353).
  *
  * Responsibility: such a game's reveal is the whole first part: no platform headline, no
- *                 placings table, no team line; "Every line" holds the game's history; under it
+ *                 placings table, no team line; "Round history" holds the game's history; under it
  *                 the standings "after round N" (Player · This round · Total, "—" for a player not
  *                 in the round) with the rows that fit (six where nothing is laid out) and the
  *                 viewer's row when lower; the page's next-round box beside them. A game
@@ -77,7 +77,7 @@ describe('a game that draws its own result', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Winter wins!');
     expect(screen.queryByTestId('placings')).toBeNull();
     expect(screen.getByText("The next round's box")).toBeTruthy();
-    expect(screen.getByTestId('result-history').textContent).toContain('Every line');
+    expect(screen.getByTestId('result-history').textContent).toContain('Round history');
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Standings after round 2');
     expect(screen.getByTestId('round-standings').textContent).toContain('7 players');
     // Every player in the server's order: "+2" this round, "0", "—" for a player not in it.

@@ -8,17 +8,25 @@
  *                 summary hide as a running round does (`focus-mode`, ../round/focus.css): the
  *                 match's title, cut with an ellipsis, its game, the match code, the host's menu
  *                 where the viewer hosts, and "Play", the way back to the lobby, which the
- *                 hidden header held. A phone leaves the title out and shows the code without
+ *                 hidden header held; before it "Back to the call" while the website's shared
+ *                 call is live (the kit's BackToCall, ./sharedCall). A phone leaves the title out and shows the code without
  *                 its label, so the game's name and the code are never cut (T150); a game's
  *                 name too long for one line there breaks between its words onto a second
- *                 line inside its chip, the bar staying one row (./match.css, T372).
- * Depends on:     react, ../shell/router, ./match.css
+ *                 line inside its chip, the bar staying one row (./match.css, T372). In website mode the
+ *                 bar starts with the way back to the website, the kit's BackLink as the round's
+ *                 bar and the app header have it (O173); `inBar` gives it its place and, on a
+ *                 phone, the arrow alone (the kit's `sk-back-link-bar`, since v0.48.0, T477).
+ * Depends on:     react, @seasonal/kit/react (BackLink, BackToCall), ../shell/router,
+ *                 ../shell/session (useWebsiteMode), ./sharedCall, ./match.css
  * Used by:        ./MatchPage, ./MatchSummary
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12
  */
-import type { ReactElement, ReactNode } from 'react';
+import { BackLink, BackToCall } from '@seasonal/kit/react';
+import { useContext, type ReactElement, type ReactNode } from 'react';
 
 import { hrefOf } from '../shell/router.js';
+import { useWebsiteMode } from '../shell/session.js';
+import { SharedCallContext } from './sharedCall.js';
 
 export function ResultBar(p: {
   readonly title: string;
@@ -27,19 +35,23 @@ export function ResultBar(p: {
   // The host's menu, or null for everyone else.
   readonly host: ReactNode;
 }): ReactElement {
+  const call = useContext(SharedCallContext);
+  const website = useWebsiteMode();
   return (
     <header className="result-bar" data-testid="result-bar">
+      <BackLink websiteMode={website} inBar />
       <strong className="result-bar-title">{p.title}</strong>
-      <span className="smg-chip result-bar-game" title={p.game} data-testid="match-game">
+      <span className="sk-chip result-bar-game" title={p.game} data-testid="match-game">
         {p.game}
       </span>
-      <span className="result-bar-code" data-testid="result-code">
+      <span className="result-bar-code" data-testid="result-code" data-sk-volatile>
         <span className="result-bar-label">Code </span>
         {p.code}
       </span>
       <span className="result-bar-actions">
         {p.host}
-        <a className="smg-btn result-bar-link" href={hrefOf({ name: 'lobby' })}>
+        <BackToCall callId={call} className="sk-btn result-bar-link" />
+        <a className="sk-btn result-bar-link" href={hrefOf({ name: 'lobby' })}>
           Play
         </a>
       </span>

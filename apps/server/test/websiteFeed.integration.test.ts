@@ -7,7 +7,8 @@
  *                 token with 401) and a server in website mode. One poll applies the changes in
  *                 order and asks again until `next` stops changing: `deleted` makes the account
  *                 "Deleted player" in the match it played, drops it from the leaderboard while
- *                 its points stay stored, and ends its sessions; `locked` and `rights` end the
+ *                 its points stay stored, removes its abuse signals and saved game preferences
+ *                 (another member's stay, O171), and ends its sessions; `locked` and `rights` end the
  *                 sessions; `unlocked` and an unknown id change nothing; the cursor is stored
  *                 and sent as `since`; GET /readyz names the last success (local mode does not).
  *                 A failing feed is logged without the token and retried later. After a member
@@ -113,7 +114,31 @@ async function members() {
      RETURNING period_id::text AS id`,
     [gone.session.account?.id],
   );
+  // What the deletion takes with it: an abuse signal with an address and a saved preference,
+  // for the member to be deleted and for one who stays.
+  for (const who of [gone, free]) {
+    await harness.pool.query(
+      `INSERT INTO smg.abuse_signals (account_id, kind, detail, weight)
+       VALUES ($1, 'sign-in-failed', '203.0.113.7', 1)`,
+      [who.session.account?.id],
+    );
+    await harness.pool.query(
+      `INSERT INTO smg.account_game_prefs (account_id, game_id, prefs)
+       VALUES ($1, 'mind-games', '{}')`,
+      [who.session.account?.id],
+    );
+  }
   return { host, gone, locked, rights, free, code, periodId: period.rows[0]?.id ?? '' };
+}
+
+// The accounts' rows in the two tables the website's deletion empties.
+async function rowsOf(accountId: string | undefined) {
+  const r = await harness.pool.query<{ signals: number; prefs: number }>(
+    `SELECT (SELECT count(*)::int FROM smg.abuse_signals WHERE account_id = $1) AS signals,
+            (SELECT count(*)::int FROM smg.account_game_prefs WHERE account_id = $1) AS prefs`,
+    [accountId],
+  );
+  return r.rows[0];
 }
 
 const CHANGES = [
@@ -143,6 +168,8 @@ describe('the account-changes feed (O66)', () => {
       [m.gone.session.account?.id],
     );
     expect(kept.rows).toEqual([{ points: 7 }]);
+    expect(await rowsOf(m.gone.session.account?.id)).toEqual({ signals: 0, prefs: 0 });
+    expect(await rowsOf(m.free.session.account?.id)).toEqual({ signals: 1, prefs: 1 });
     await callWith(harness.built, m.host, `matches/${m.code}/abort`, { reason: 'test' });
     // Five sign-ins, a match and a league row: past the 20 s default under a full parallel run.
   }, 60_000);

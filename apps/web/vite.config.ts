@@ -46,7 +46,9 @@ function git(args: readonly string[]): string | null {
 // The build badge's values (src/shell/BuildBadge): the short commit and the day of the build
 // (in `vite dev`, of the dev server's start), and in `vite dev` the branch (DECISIONS T346).
 function buildInfo(dev: boolean): { commit: string; date: string; branch: string | null } {
-  const commit = process.env['SMG_BUILD_COMMIT'] ?? git(['rev-parse', '--short', 'HEAD']);
+  // A release passes the full commit; the badge names its first seven digits.
+  const commit =
+    process.env['SMG_BUILD_COMMIT']?.slice(0, 7) ?? git(['rev-parse', '--short', 'HEAD']);
   return {
     commit: commit === null || commit === '' ? 'unknown' : commit.slice(0, 7),
     date: process.env['SMG_BUILD_DATE'] ?? new Date().toISOString().slice(0, 10),

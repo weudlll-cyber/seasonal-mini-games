@@ -27,6 +27,7 @@
  *                 Bingo 07 §2.3; Bingo 03 §2.2
  */
 import {
+  IDENTITY_HEADERS,
   RateLimiter,
   safeNext,
   type SessionEnds,
@@ -90,6 +91,10 @@ function websiteSignIn(deps: WebsiteSignInDeps) {
     // A bad step is dropped, never the sign-in (as before the kit).
     steps: 'each',
     names: {
+      // The test-round headers (kit v0.50.0, K139) are the kit's own names: the game does not read
+      // them yet (test rounds come with their own task).
+      canTest: IDENTITY_HEADERS.canTest,
+      testersOnly: IDENTITY_HEADERS.testersOnly,
       id: env.SMG_WEBSITE_HEADER_ID,
       name: env.SMG_WEBSITE_HEADER_NAME,
       roles: env.SMG_WEBSITE_HEADER_ROLES,

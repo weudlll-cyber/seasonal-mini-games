@@ -1,7 +1,7 @@
 /**
  * @file   e2e/ciJourneys.check.ts
  * @module e2e
- * @brief  Every timing spec runs in exactly one of CI's three groups.
+ * @brief  Every timing spec runs in exactly one of CI's five groups.
  *
  * Responsibility: compare the spec files named in .github/workflows/ci.yml (job
  *                 `e2e-timing`) with the config's TIMING list, so a new timing spec cannot

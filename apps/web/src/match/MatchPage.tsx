@@ -14,12 +14,12 @@
  *                 (./DockedMatch); with a result of its own (Seasonal Mind Games) the next
  *                 round's box is in that result, else the waiting area stays beside it.
  *                 Otherwise
- *                 the match lobby of 02 §2: title, the match's game (O41), code and status with
- *                 the host menu; join or
- *                 leave; the last round's result, if any; and the waiting area with the team
- *                 picker and the players (./WaitingArea, O23) with the match chat as a panel
- *                 of its own under it, on a phone behind a "Chat" button (07 §2, T116),
- *                 also while the next round is only set up. A player who joins during a round
+ *                 the waiting page of 02 §2 (./WaitingPage): title, the match's game (O41), code
+ *                 and status with the host menu; join or leave; the waiting area with the team
+ *                 picker and the players (./WaitingArea, O23), with the chat docked under the page
+ *                 for every game, as under the lobby (O189), also while the next round is only
+ *                 set up; beside the last result of a game that does not dock its chat the waiting
+ *                 area stays beside it with the chat as a panel of its own (07 §2, T116). A player who joins during a round
  *                 watches it and plays from the next one. The host's last round settings are
  *                 kept here, so the next round's form is prefilled whichever layout made them;
  *                 without them, the last round's season and halving (T209) and its inactivity
@@ -27,7 +27,7 @@
  *                 A closed or aborted match shows its summary (./MatchSummary, O27).
  * Depends on:     react, @smg/contracts, ../chat/*, ../live/*, ../shell/*, ./HostMenu,
  *                 ./MatchSummary, ./ResultBar, ./WaitingArea, ../round/RoundChat, ../round/RoundScreen,
- *                 ../round/roundText, ../lobby/games, ./match.css
+ *                 ../round/roundText, ../lobby/games, ./match.css, ./matchWaiting.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4, §11; docs/spec/03-seasonal-specials.md §5
  */
@@ -35,23 +35,22 @@ import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { GameInfoView, MatchDetailsView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
 
-import { ChatPanel } from '../chat/ChatPanel.js';
-import { useChatConfig } from '../chat/useChat.js';
+import { useRoomChat } from '../chat/useRoomChat.js';
 import { useMatch } from '../live/useMatch.js';
 import { useRound, type RoundLive } from '../live/useRound.js';
-import { RoundChat } from '../round/RoundChat.js';
-import { chatBarOf, docksChat, gameName, useGames } from '../lobby/games.js';
+import { chatBarOf, docksChat, gameName, useGameList, useGames } from '../lobby/games.js';
 import { RoundScreen } from '../round/RoundScreen.js';
 import { DockedMatch } from './DockedMatch.js';
 import { HostConsole, HostMenu, hosts, type Values } from './HostMenu.js';
-import { JoinLeave } from './JoinLeave.js';
 import { roundPrefsOf, useOwnPart } from './GamePrefs.js';
 import { MatchSummary } from './MatchSummary.js';
 import { NextRound } from './NextRound.js';
 import { ResultBar } from './ResultBar.js';
-import { WaitingArea } from './WaitingArea.js';
+import { Side, WaitingPage, type LobbyProps } from './WaitingPage.js';
 import { keptOf } from './roundFields.js';
 import './match.css';
+import './matchWaiting.css';
+import './waiting.css';
 
 // The round view takes the page from the countdown; a round only set up waits in the lobby.
 const LIVE = new Set(['countdown', 'open']);
@@ -71,31 +70,32 @@ function phaseOf(match: MatchDetailsView, status: string | null): Phase {
 export function MatchPage({ code }: { readonly code: string }): ReactElement {
   const { match, missing, reload } = useMatch(code);
   const live = useRound(match?.round?.id ?? null);
+  // Whether the game docks its chat decides the page's layout: shown only once that is known, so
+  // the round view is not built a second time under a finger.
+  const { settled } = useGameList();
   if (missing)
     return (
-      <section className="smg-panel">
+      <section className="sk-panel">
         <h1>No such match</h1>
         <p>Check the code and try again.</p>
       </section>
     );
-  if (match === null) return <p className="smg-muted">Loading the match…</p>;
+  if (match === null || !settled) return <p className="smg-muted">Loading the match…</p>;
   // An ended match stays readable at its address as its summary (O27).
   if (match.ended !== null) return <MatchSummary match={match} viewerKey={match.you} />;
   return <MatchView match={match} live={live} reload={reload} />;
-}
-
-// The match's chat panel (bare: the screen gives it its place and heading), or null when the
-// provider is `none` (07 §2).
-function useMatchChat(code: string): ReactElement | null {
-  const config = useChatConfig();
-  if (config === null || config.provider === 'none') return null;
-  return <ChatPanel target={{ kind: 'match', code }} config={config} bare />;
 }
 
 // The next round's form values: the host's last ones; before the host's form made a round here
 // (a Quick Test's first round), the last round's (T209, O75).
 const keptValues = (last: Values | null, live: RoundLive, gameId: string): Values | null =>
   last ?? (live.state === null ? null : keptOf(live.state, GAME_SCREENS[gameId]));
+
+// The next round's form values the host menu holds: the host's last ones, else the last round's.
+function useKept(live: RoundLive, gameId: string) {
+  const [last, setLast] = useState<Values | null>(null);
+  return { last: keptValues(last, live, gameId), setLast };
+}
 
 // The rounds a series has played (the one just ended, for the standings' title); null outside one.
 const playedOf = (match: MatchDetailsView): number | null => match.series?.played ?? null;
@@ -124,18 +124,14 @@ function MatchView(p: {
   readonly reload: () => Promise<void>;
 }): ReactElement {
   const { match, live } = p;
-  // The viewer's number in the match: every player key the page reads is one (T104).
-  const viewer = match.you;
-  const [last, setLast] = useState<Values | null>(null);
   const refresh = (): void => {
     void p.reload();
     void live.reload();
   };
   const status = live.state?.status ?? null;
-  const chat = useMatchChat(match.code);
+  const chat = useRoomChat({ kind: 'match', code: match.code });
   const own = useOwnPart(match, p.reload);
-  const kept = keptValues(last, live, match.gameId);
-  const menu = { match, roundStatus: status, reload: refresh, last: kept, setLast };
+  const menu = { match, roundStatus: status, reload: refresh, ...useKept(live, match.gameId) };
   const hostMenu = <HostMenu {...menu} />;
   const phase = phaseOf(match, status);
   const { docked, ownAfter, bar } = chatPlace(useGames(), match.gameId, phase);
@@ -144,7 +140,7 @@ function MatchView(p: {
     <RoundScreen
       live={live}
       gameId={match.gameId}
-      viewerKey={viewer}
+      viewerKey={match.you}
       host={hosts(match) ? (close) => <HostConsole {...menu} close={close} /> : null}
       teamPoints={match.teamStandings}
       standings={match.standings}
@@ -160,8 +156,16 @@ function MatchView(p: {
       roundNo={playedOf(match)}
     />
   );
-  const lobby = { match, viewerKey: viewer, refresh, hostMenu, chat: docked ? null : chat };
-  if (phase === 'waiting') return <LobbyView {...lobby} />;
+  const lobby = {
+    match,
+    viewerKey: match.you,
+    refresh,
+    hostMenu,
+    chat: docked ? null : chat,
+  };
+  if (phase === 'waiting') {
+    return <WaitingPage {...lobby} chat={chat} bar={bar} />;
+  }
   const body = (
     <PhaseBody {...lobby} phase={phase} docked={docked} ownAfter={ownAfter} round={round} />
   );
@@ -202,27 +206,6 @@ function PhaseBody(
   );
 }
 
-interface LobbyProps {
-  readonly match: MatchDetailsView;
-  readonly viewerKey: string | null;
-  readonly refresh: () => void;
-  readonly hostMenu: ReactElement;
-  // The match chat, a panel under the waiting area (07 §2), or null without a chat.
-  readonly chat: ReactElement | null;
-}
-
-// "Before the round" or "Next round" with the players, and under it the chat as a panel of
-// its own (on a phone behind its "Chat" button, ../round/RoundChat, T116).
-function Side(p: LobbyProps & { readonly after: boolean }): ReactElement {
-  return (
-    <div className="match-side">
-      <JoinLeave match={p.match} reload={p.refresh} />
-      <WaitingArea match={p.match} viewerKey={p.viewerKey} after={p.after} reload={p.refresh} />
-      <RoundChat chat={p.chat} />
-    </div>
-  );
-}
-
 // A finished round: the slim bar instead of the app header (T145), the result's first part
 // on one screen, the next round's box and the chat beside it on a desktop, under it on a
 // phone, where the page scrolls.
@@ -249,28 +232,6 @@ function AfterView(
         {p.round}
         {p.ownAfter ? null : <Side {...p} after />}
       </div>
-    </div>
-  );
-}
-
-// Before the first round and while the next is set up: the match head with the host menu,
-// then the waiting area with joining and the chat (T79, T116).
-function LobbyView(p: LobbyProps): ReactElement {
-  const { match } = p;
-  const games = useGames();
-  return (
-    <div className="smg-stack" data-testid="match">
-      <header className="match-head">
-        <h1>{match.title}</h1>
-        <span className="smg-chip" data-testid="match-game">
-          {gameName(games, match.gameId)}
-        </span>
-        <span className="smg-chip">
-          Code {match.code} · {match.status}
-        </span>
-        {p.hostMenu}
-      </header>
-      <Side {...p} after={false} />
     </div>
   );
 }

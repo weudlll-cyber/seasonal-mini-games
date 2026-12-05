@@ -111,8 +111,14 @@ async function checkResult(id: string, secret: number, winner: string) {
     seed: string;
     game: { secret: number };
     results: { playerId: string; place: number | null; points: number }[];
+    names: Record<string, string>;
   }>();
   expect(result).toMatchObject({ role: 'result', winner, game: { secret } });
+  // The verification page shows names: the answer carries a display name for every player,
+  // by number (06 §3.2, T104), and still no account id (BACKLOG, seen on 2026-11-26).
+  expect(Object.keys(result.names)).toContain(winner);
+  for (const name of Object.values(result.names)) expect(name.length).toBeGreaterThan(0);
+  expect(JSON.stringify(result)).not.toContain(await kit.accountId('player-1'));
   expect(result.results[0]).toMatchObject({ playerId: winner, place: 1, points: 10 });
   expect(result.seed).toMatch(/^[0-9a-f]{64}$/);
   const verify = (await kit.clients['player-1'].get(`/api/v1/rounds/${id}/verify`)).json<unknown>();

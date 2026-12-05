@@ -22,12 +22,14 @@ import type { EmbedAllowlist } from '../../integration/embedOrigins.js';
 import { currentRound, openMatches, placings } from '../../integration/publicQueries.js';
 import { boardPage, periods, teamBoard } from '../../league/boards.js';
 import type { Rounds } from '../../round/rounds.js';
+import type { Seasons } from '../../seasons/seasons.js';
 import { allowCors } from './cors.js';
 
 interface PublicApiDeps {
   readonly pool: DbPool;
   readonly embeds: EmbedAllowlist;
   readonly rounds: Rounds;
+  readonly seasons: Seasons;
 }
 
 const matchQuery = z.object({ match: z.string().regex(/^[A-Z0-9]{6}$/) });
@@ -68,6 +70,12 @@ export function registerPublicApi(app: FastifyInstance, deps: PublicApiDeps): vo
       teams: await teamBoard(pool, { periodId: season.id, game: null }),
     };
     return view;
+  });
+
+  // The In Season feed (07 §5): the token in season and the halving days, no personal data.
+  app.get('/api/v1/public/season', async (request, reply) => {
+    shared(request, reply);
+    return deps.seasons.publicFeed();
   });
 
   app.get('/api/v1/public/rounds/:id/result', async (request, reply) => {
