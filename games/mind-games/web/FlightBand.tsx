@@ -47,6 +47,7 @@ import {
   placeWave,
   timesFor,
   waveOf,
+  type Flight,
   type More,
   type Placed,
   type Timed,
@@ -72,8 +73,42 @@ interface Wave extends Timed {
   readonly top: number;
   // Where it is drawn: the table's sky (./hostOf), or null in the band itself.
   readonly sky: HTMLElement | null;
+  readonly flights: readonly Flight[];
   readonly placed: readonly Placed[];
   readonly more: readonly More[];
+}
+
+// The flights are placed against the layout of the moment: where the cards move or change size
+// (the table gives way to the felt box, the window is resized) `again` places the flights in the
+// air anew, so they land in their cards where those now are.
+function useOnResize(band: RefObject<HTMLDivElement | null>, again: () => void): void {
+  const last = useRef(again);
+  last.current = again;
+  useEffect(() => {
+    const row = band.current?.parentElement;
+    if (row == null || typeof ResizeObserver === 'undefined') return;
+    let seen = false;
+    const watch = new ResizeObserver(() => {
+      if (seen) last.current();
+      seen = true;
+    });
+    watch.observe(row);
+    return () => {
+      watch.disconnect();
+    };
+  }, [band]);
+}
+
+// A wave placed again against the page as it is now; its times and what it holds stay.
+function placedAgain(
+  w: Wave,
+  band: HTMLElement,
+  view: SpectatorView,
+  names: Readonly<Record<string, string>>,
+): Wave {
+  const widths = labelWidths(band, w.flights, names);
+  const layout = layoutOf(band, optionsOf(view.rules.allOption), widths);
+  return { ...w, top: layout.bandTop + COIN_TOP, ...placeWave(w.flights, layout) };
 }
 
 // The waves on the page: each released view that moves someone adds one; each leaves at its
@@ -108,6 +143,7 @@ function useWaves(
       ...times,
       top,
       sky: sky === band.current ? null : sky,
+      flights,
       cards,
       gone: [],
       placed,
@@ -115,6 +151,13 @@ function useWaves(
     };
     setWaves((w) => [...w, wave]);
   }, [view, band, names]);
+  const now = useRef({ view, names });
+  now.current = { view, names };
+  useOnResize(band, () => {
+    const el = band.current;
+    if (el !== null)
+      setWaves((all) => all.map((w) => placedAgain(w, el, now.current.view, now.current.names)));
+  });
   const land = useCallback((id: number) => {
     setWaves((w) => landed(w, id));
   }, []);

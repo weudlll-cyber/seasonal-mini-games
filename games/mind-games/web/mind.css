@@ -211,8 +211,11 @@
   font-size: var(--sk-font-size-small);
 }
 
+/* About the height the counts have once the feed fills them at a card of the compact box's width
+   (the oval's narrower cards: ./table.css), so the table does not change size when the first
+   count appears. */
 .mg-counts--waiting {
-  min-height: 3.7rem;
+  min-height: 4.8rem;
 }
 
 /* The phone's line naming the choice; a desktop has the pill instead. */

@@ -241,3 +241,10 @@
     display: none;
   }
 }
+
+/* The counts' row before the first count: the height the counts have once they come, which at the
+   oval's narrow cards is three lines (the "players, 10 s ago" wraps), so the table does not change
+   size, and its layout does not change under the first flights, when the feed fills. */
+.mg-table:not([data-compact]) .mg-counts--waiting {
+  min-height: 6.2rem;
+}
