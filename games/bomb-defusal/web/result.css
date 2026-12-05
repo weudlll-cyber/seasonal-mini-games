@@ -18,7 +18,7 @@
 .bd-secret {
   display: grid;
   gap: calc(var(--fit, 1) * var(--sk-space-1));
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * var(--sk-font-size-lead)));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }
 
 .bd-secret p {

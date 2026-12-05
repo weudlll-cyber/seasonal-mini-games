@@ -1,52 +1,91 @@
 # @file   .github/workflows/sweep.yml
 # @module ci
-# @brief  The layout sweep, every night on master and on demand on any branch.
+# @brief  The layout sweep's own workflow: by hand on a branch at the end of a big move, and
+#         every night on master (DECISIONS O170, kit K130). Copied from the kit's
+#         docs/templates/sweep.yml.
 #
-# Responsibility: run e2e/sweep.spec.ts (every screen at the sweep's looks) in Chromium with
-#                 three workers and the toggle SMG_SWEEP on; no other workflow runs it
-#                 (DECISIONS O170). Every night at 03:30 UTC on master, an hour after
-#                 ./browsers.yml, and when started by hand on the chosen ref
-#                 (`gh workflow run sweep.yml --ref <branch>`). A red nightly run is listed in
-#                 OPEN's "Layout sweep findings" and fixed before the next merge.
-#                 While master has no sweep spec (it comes with the kit's branch), the run
-#                 says so and checks nothing.
-# Depends on:     .github/actions/setup, e2e/
+# Responsibility: check out the branch asked for (without one, the branch the run was started on:
+#                 master on a schedule), install, run e2e/sweep.spec.ts (`pnpm sweep`, every
+#                 screen at the sweep's looks, in Chromium with three workers and the toggle
+#                 SMG_SWEEP on) and keep its report. It restores and saves no cache, so a
+#                 branch's code leaves nothing for master's runs. No other workflow runs the
+#                 sweep, and it is no required check. Every night at 03:30 UTC, an hour after
+#                 ./browsers.yml; by hand: `gh workflow run sweep.yml --ref <branch>`. A red
+#                 nightly run is listed in OPEN's "Layout sweep findings" and fixed before the
+#                 next merge.
+# Depends on:     e2e/, package.json (script `sweep`)
 # Spec:           docs/spec/09-testing-strategy.md §1
+# Source:         seasonal-kit docs/templates/sweep.yml
 name: Sweep
 
 on:
-  schedule:
-    - cron: '30 3 * * *'
   workflow_dispatch:
+    inputs:
+      branch:
+        description: The branch to sweep (empty, the branch chosen above)
+        type: string
+        default: ''
+      checks:
+        description: >-
+          What the run checks, a comma list of probe, floors, axe, contrast (empty, the full run).
+          A narrowed re-check after a fix is one command: gh workflow run sweep.yml -f checks=probe
+        type: string
+        default: ''
+  schedule:
+    # Nightly, on master: a schedule runs from the default branch.
+    - cron: '30 3 * * *'
 
+# Read-only: the sweep writes nothing to the repository.
 permissions:
   contents: read
 
 concurrency:
-  group: sweep-${{ github.ref_name }}
-  cancel-in-progress: false
+  # A newer run of the same branch replaces an older one.
+  group: sweep-${{ inputs.branch || github.ref_name }}
+  cancel-in-progress: true
 
 jobs:
   sweep:
     runs-on: ubuntu-latest
+    # Several times what the sweep takes: a hung step must not hold a runner for hours.
+    timeout-minutes: 60
     env:
       SMG_SWEEP: '1'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - if: hashFiles('e2e/sweep.spec.ts') == ''
-        run: echo "::notice::No e2e/sweep.spec.ts on this ref, nothing to sweep"
-      - if: hashFiles('e2e/sweep.spec.ts') != ''
-        uses: ./.github/actions/setup
-      - name: Playwright browser (Chromium)
-        if: hashFiles('e2e/sweep.spec.ts') != ''
-        run: pnpm exec playwright install --with-deps chromium
-      - name: The layout sweep
-        if: hashFiles('e2e/sweep.spec.ts') != ''
-        run: pnpm e2e --project=chromium --workers=3 sweep.spec.ts
-      # On a failure: the traces and page snapshots of the failed tests, for a week.
-      - if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-results-sweep
-          path: test-results
-          retention-days: 7
+          ref: ${{ inputs.branch || github.ref }}
+          # The job token stays off the disk: no step pushes.
+          persist-credentials: false
+      # pnpm's version from package.json "packageManager", Node's from .nvmrc. Not the shared
+      # ../actions/setup, which restores the pnpm cache.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Playwright browser (Chromium)
+        run: pnpm exec playwright install --with-deps chromium
+      # The game's sweep command: one script that runs its sweep spec alone. The HTML reporter
+      # writes the report that is kept.
+      # `checks` reaches the spec as SK_SWEEP_CHECKS (through env, never into the command line);
+      # a scheduled run has no input, so the nightly run is always the full one.
+      - name: The layout sweep
+        env:
+          SK_SWEEP_CHECKS: ${{ inputs.checks }}
+        run: |
+          if [[ -n $SK_SWEEP_CHECKS && ! $SK_SWEEP_CHECKS =~ ^(probe|floors|axe|contrast)(,(probe|floors|axe|contrast))*$ ]]; then
+            echo 'checks is a comma list of probe, floors, axe, contrast.' >&2
+            exit 1
+          fi
+          pnpm sweep --reporter=list,html
+      # Kept also where the sweep failed: its findings are in the report. A report holds only
+      # what the test environment showed.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: sweep-report
+          path: playwright-report/
+          retention-days: 14
+          if-no-files-found: ignore

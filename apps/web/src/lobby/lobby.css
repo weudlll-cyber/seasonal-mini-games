@@ -1,0 +1,116 @@
+/*
+ * @file   apps/web/src/lobby/lobby.css
+ * @module web/lobby
+ * @brief  The lobby page (kit K127, O182 to O184): the welcome and the open matches, for a host
+ *         the form that opens a match, and the kit's docked chat under them.
+ *
+ * Responsibility: the page's box, as high as the window leaves it, and the docked chat are
+ *                 ../shell/pageFits.css (`.page-docked`). In a wide landscape window (its
+ *                 container `fits`) the page has one column, for a host two:
+ *                 the welcome over the matches, and the form beside them; each long box scrolls
+ *                 inside itself, and only when its content does not fit (`overflow: auto`, never
+ *                 `scroll`). Elsewhere the page's boxes stand one under the other and the area
+ *                 above the chat scrolls. The welcome box is small: the kit's tokens, no empty
+ *                 space, so a match shows whole under it (O183). Colours only from the tokens.
+ * Used by:        ./Lobby
+ * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48); DECISIONS O182, O183, O184
+ */
+.lobby-page,
+.lobby-column {
+  display: grid;
+  /* One track as wide as the page: an `auto` track took the code field's own width as its
+     minimum and stood 33 px past a phone's edge (O192). */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sk-space-2);
+  align-content: start;
+}
+
+/* The welcome box: the kit's spacing tokens, the title at the lead size, nothing empty in it. */
+.lobby-intro {
+  display: grid;
+  gap: var(--sk-space-1);
+  padding: var(--sk-space-2);
+}
+
+.lobby-intro h1 {
+  margin: 0;
+  font-size: var(--sk-font-size-lead);
+}
+
+.lobby-intro p {
+  margin: 0;
+}
+
+/* The match code's row stays one row: the label, the field taking the rest, Go (O188). */
+.lobby-intro .smg-row {
+  flex-wrap: nowrap;
+}
+
+.lobby-intro .sk-input {
+  flex: 1 1 6rem;
+  width: auto;
+  min-width: 0;
+}
+
+/* The two boxes fill the height their column leaves down to the chat strip and scroll only when
+   their entries do not fit (O188): the kit's panel padding and the stack's gap are narrowed to
+   the tokens the welcome box uses, and the empty-state line has no margin of its own, so "No
+   match is open right now" and a few matches never reach a scroll bar. */
+.lobby-matches,
+.lobby-open {
+  align-content: start;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sk-space-2);
+  gap: var(--sk-space-1);
+}
+
+.lobby-matches h2,
+.lobby-open h2,
+.lobby-matches p {
+  margin: 0;
+}
+
+.lobby-matches ul {
+  margin: 0;
+  gap: var(--sk-space-1);
+}
+
+/* The form's rows: a little more air than the list, still in the tokens. */
+.lobby-open {
+  gap: var(--sk-space-2);
+}
+
+/* The form's "More settings" (O198): the button, then the fold, which stays in the page while
+   closed (its values are sent) and so needs its `hidden` to win over the stack's display. */
+.lobby-more {
+  justify-self: start;
+}
+
+.lobby-more-panel {
+  margin-top: var(--sk-space-2);
+}
+
+.lobby-more-panel[hidden] {
+  display: none;
+}
+
+/* A desktop window: the boxes in columns, each long one scrolling inside itself. */
+@container fits (min-width: 56rem) {
+  .lobby-page {
+    height: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  /* A host has the form that opens a match in a column of its own. */
+  .lobby-page--host {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lobby-column {
+    min-height: 0;
+    /* The list never gets less than a heading and one match whole. */
+    grid-template-rows: auto minmax(6rem, 1fr);
+  }
+}

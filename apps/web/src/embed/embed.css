@@ -14,6 +14,12 @@
   padding: var(--sk-space-3);
 }
 
+/* In a host's frame a docked page (the lobby, a match's waiting page) is as high as its content,
+   which the frame follows (`smg:resize`, 07 §1), not as high as the window (O182). */
+.embed-main .page-docked {
+  height: auto;
+}
+
 .embed-who {
   margin: 0 0 var(--sk-space-2);
   font-size: var(--sk-font-size-small);

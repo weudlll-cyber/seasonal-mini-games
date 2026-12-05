@@ -27,7 +27,7 @@
 
 .mg-winners > strong {
   color: var(--mg-win-title);
-  font-size: 16px;
+  font-size: var(--sk-font-size-body);
 }
 
 .mg-winners[data-none='true'] {
@@ -54,7 +54,7 @@
   border-radius: 999px;
   background: var(--mg-win);
   color: var(--mg-win-ink);
-  font-size: 14px;
+  font-size: var(--sk-font-size-small);
   font-weight: var(--sk-font-weight-strong);
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -68,7 +68,7 @@
   background: transparent;
   color: var(--mg-win-title);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--sk-font-size-small);
   font-weight: var(--sk-font-weight-strong);
   cursor: pointer;
 }
@@ -103,7 +103,7 @@
   }
 
   .mg-winners > strong {
-    font-size: 15px;
+    font-size: var(--sk-font-size-body);
   }
 
   .mg-chips {
@@ -113,11 +113,11 @@
   .mg-chip {
     max-width: 150px;
     padding: 3px 10px;
-    font-size: 13px;
+    font-size: var(--sk-font-size-small);
   }
 
   .mg-chip-more {
     min-height: var(--sk-hit-target);
-    font-size: 13px;
+    font-size: var(--sk-font-size-small);
   }
 }

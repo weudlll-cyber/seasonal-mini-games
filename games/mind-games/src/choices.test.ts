@@ -72,13 +72,21 @@ function* vectors(n: number, max: number): Generator<number[]> {
 
 describe('MG4 Winners (09 §3)', () => {
   it('equals the brute-force reference for four and five options and every place', () => {
+    // The whole input is kept; the cost was the ~19 000 `expect` calls (each builds a matcher
+    // and a diff), over 5 s on a loaded machine. A plain comparison per case collects the
+    // mismatches, and one `expect` at the end states that there are none.
+    const mismatches: string[] = [];
     for (const options of [CHOICES.slice(0, 4), CHOICES]) {
       for (const v of vectors(options.length, 4)) {
         const counts = vector(v);
         for (let place = 1; place <= 5; place++) {
-          expect(winnersOf(counts, place)).toEqual(reference(counts, options, place));
+          const got = winnersOf(counts, place).join();
+          if (got !== reference(counts, options, place).join()) {
+            mismatches.push(`${v.join(',')} place ${String(place)}: ${got}`);
+          }
         }
       }
     }
+    expect(mismatches).toEqual([]);
   });
 });

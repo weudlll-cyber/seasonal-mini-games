@@ -157,21 +157,22 @@ export function solvedText(place: number | null, found?: string): string {
 }
 
 // The round bar's time of an open round, null before it opens. A guess round's "9:30" is
-// the time to its end. A phased round's counts to the plan's end (the end of Reveal), so it
-// agrees with the phase strip; in the hold from there to the result it is "Result in 0:04".
-// Whole seconds down, as every countdown on the round's screen (O107).
+// the time to its end. A phased round's counts to the plan's end (the end of Reveal) while
+// choices are open; from the reveal on, and through the hold, it is "Result in 0:04": the time
+// to the result, the number the phase strip and the feed's line show too (O185, replacing T386's
+// count to the plan's end in the reveal). Whole seconds down, as every countdown on the round's
+// screen (O107).
 export function barTime(
   state: RoundStateView,
   now: number,
 ): { readonly text: string; readonly left: boolean } | null {
-  if (state.status !== 'open' || state.endsAt === null) return null;
-  const playEnd =
-    state.plan === undefined || state.opensAt === null
-      ? state.endsAt
-      : state.opensAt + state.plan.endMs;
-  if (now < playEnd || playEnd === state.endsAt)
-    return { text: clockText(Math.max(0, playEnd - now)), left: true };
-  return { text: `Result in ${clockText(Math.max(0, state.endsAt - now))}`, left: false };
+  const { plan, opensAt, endsAt } = state;
+  if (state.status !== 'open' || endsAt === null) return null;
+  if (plan === undefined || opensAt === null)
+    return { text: clockText(Math.max(0, endsAt - now)), left: true };
+  if (now >= opensAt + plan.actionsEndMs)
+    return { text: `Result in ${clockText(Math.max(0, endsAt - now))}`, left: false };
+  return { text: clockText(Math.max(0, opensAt + plan.endMs - now)), left: true };
 }
 
 // The inactivity countdown at the input row (O71): the whole seconds the server's deadline

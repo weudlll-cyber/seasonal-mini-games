@@ -50,13 +50,14 @@ function rowMiddles(tops: readonly number[]): readonly number[] {
   return rows;
 }
 
-// How many chips show so that they and "+N more" stay within the rows; again on a resize.
+// How many chips show so that they and "+N more" stay within the rows; again on a resize and
+// a new root font.
 function useChipsFit(count: number) {
   const box = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(count);
   const [size, setSize] = useState(0);
-  // Start again from every chip whenever the window or the chips' width changes, so a fit
-  // measured in the middle of a change never sticks.
+  // Start again from every chip whenever the window, the chips' width or the root font (the
+  // kit's `sk-root-font`) changes, so a fit measured in the middle of a change never sticks.
   useEffect(() => {
     let width = -1;
     const again = (): void => {
@@ -72,10 +73,12 @@ function useChipsFit(count: number) {
     };
     again();
     window.addEventListener('resize', again);
+    document.addEventListener('sk-root-font', again);
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(onWidth);
     if (box.current !== null) watch?.observe(box.current);
     return () => {
       window.removeEventListener('resize', again);
+      document.removeEventListener('sk-root-font', again);
       watch?.disconnect();
     };
   }, [count]);

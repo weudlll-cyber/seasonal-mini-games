@@ -11,14 +11,14 @@
  *                 bar without scrolling, the standings start with the viewer's own line, and
  *                 after scrolling to the end the last standings row is whole above the bar; a
  *                 message sent from the bar's field arrives without opening the chat's sheet.
- * Depends on:     @playwright/test, ./mindGames, ./play, ./screens
+ * Depends on:     @playwright/test, ./mindGames, ./play, @seasonal/kit/testing
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 43); docs/spec/02e-game-mind-games.md §9, §11
  */
 import { expect, test, type Page } from '@playwright/test';
+import { PHONE } from '@seasonal/kit/testing';
 
 import { mindQuickTest, startRound } from './mindGames.js';
 import { abortMatch, closeAll, person, roundOpen } from './play.js';
-import { PHONE } from './screens.js';
 
 // Every box that scrolls now (its content taller than it and its overflow scrolling).
 const scrollers = (page: Page) =>
@@ -71,12 +71,17 @@ async function aboveBar(page: Page, testId: string): Promise<void> {
   );
 }
 
+// Shortened test settings (HANDBOOK "A game with phases in real time", T478): the hold is at its floor
+// (this spec does not test it) and the round as short as its checks allow; journey 39 plays the real timings.
 test('journey 43: a phone has one scrolling area above the chat bar', async ({ browser }) => {
   test.setTimeout(150_000);
   const p = await person(browser, 'host', PHONE);
   let code = '';
   try {
-    code = await mindQuickTest(p, { fields: { 'Total length': '40' }, bots: 12 });
+    code = await mindQuickTest(p, {
+      fields: { 'Total length': '30', 'Hold before the result': '1' },
+      bots: 12,
+    });
     await startRound(p);
     await roundOpen(p.page);
     await p.page.getByRole('radio', { name: /^Winter/ }).click();

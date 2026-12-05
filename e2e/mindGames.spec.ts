@@ -24,11 +24,12 @@
  *                 the intro or in the bar (O93), the strip's current phase and its delay line
  *                 (O92); every input
  *                 has a tooltip; axe passes.
- * Depends on:     @playwright/test, @axe-core/playwright, ./mindGames, ./play, ./screens
+ * Depends on:     @playwright/test, @axe-core/playwright, ./mindGames, ./play, @seasonal/kit/testing
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 38); docs/spec/02e-game-mind-games.md
  */
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { PHONE } from '@seasonal/kit/testing';
 
 import {
   feedHead,
@@ -48,7 +49,6 @@ import {
   visit,
   type Person,
 } from './play.js';
-import { PHONE } from './screens.js';
 
 const WIDE = { width: 1280, height: 720 };
 const DRAFT = 'half a sentence';
@@ -207,13 +207,24 @@ async function result(p: Person): Promise<void> {
   expect(got.total, 'the match standings').toEqual(got.round);
 }
 
+// The hold is at its floor (T478; the total and the delay are what this journey asserts).
 // Journey 38's round: the delay set by hand, its box turned off first (O96).
 const BY_HAND = {
   'Total length': '60',
+  'Hold before the result': '1',
   'Delay follows the total': 'off',
   Delay: '10',
   Switches: 'perPlayer',
 };
+
+// No season in the game (O93): the intro is the game's, with no season colour on the card (its
+// first frame is the unit test's, O197), and the bar has no season pill.
+async function expectSeasonlessIntro(page: Page): Promise<void> {
+  const card = page.getByTestId('start-card');
+  await expect(card.getByRole('heading', { level: 1 })).toHaveText('Seasonal Mind Games');
+  await expect(page.getByTestId('round-season')).toHaveCount(0);
+  await expect(card).not.toHaveAttribute('data-sk-season', /./);
+}
 
 test('journey 38: one round of Seasonal Mind Games, everything one delay late', async ({
   browser,
@@ -231,11 +242,7 @@ test('journey 38: one round of Seasonal Mind Games, everything one delay late', 
     await expect(p.page.getByTestId('start-card')).toContainText(
       'Pick a season. The least chosen wins. Join within 0:30 · choices close at 0:50 · everyone sees the round 10 s late',
     );
-    // No season in the game (O93): the intro is the game's, the bar has no season pill.
-    await expect(p.page.getByTestId('start-card').getByRole('heading', { level: 1 })).toHaveText(
-      'Seasonal Mind Games',
-    );
-    await expect(p.page.getByTestId('round-season')).toHaveCount(0);
+    await expectSeasonlessIntro(p.page);
     await roundOpen(p.page);
     const opened = Date.now();
     // The strip marks the phase the round is in (O92).

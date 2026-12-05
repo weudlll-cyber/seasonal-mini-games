@@ -27,10 +27,11 @@
   overflow-wrap: anywhere;
 }
 
-/* Every placing shown: the part grows and the page scrolls. */
+/* Every placing shown: the part grows and its box scrolls; it is never lower than that box
+   (`--sk-result-box`, measured by the kit since v0.52.1; `--sk-result-top` is its fallback). */
 .sk-result-first:has([data-testid='all-placings'][aria-expanded='true']) {
   height: auto;
-  min-height: calc(100dvh - var(--sk-result-top));
+  min-height: var(--sk-result-box, calc(100dvh - var(--sk-result-top)));
 }
 
 .round-placings {
@@ -158,6 +159,24 @@
 
   .round-col-num {
     width: 4.25rem;
+  }
+
+  /* The match standings' short numbers need little: "dev-host (you)" whole at 360 px. */
+  .round-table[data-testid='match-standings'] .round-col-place {
+    width: 2.25rem;
+  }
+
+  .round-table[data-testid='match-standings'] .round-col-num {
+    width: 3rem;
+  }
+
+  .round-table[data-testid='match-standings'] :is(th, td) {
+    padding-inline: 2px;
+  }
+
+  /* "(you)" goes under a name that has no room beside it. */
+  .round-table[data-testid='match-standings'] .round-player {
+    flex-wrap: wrap;
   }
 
   /* The last column ("Pts", "Wins") needs less than "Guesses". */

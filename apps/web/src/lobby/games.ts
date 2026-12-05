@@ -9,7 +9,9 @@
  *                 an id, the id itself while the list loads or for a game no longer installed;
  *                 whether a game's rounds show a season (O93) and a secret mode (T347), and
  *                 whether its match chat is docked under the round (O97) and the form of the
- *                 docked chat's phone bar (O109).
+ *                 docked chat's phone bar (O109). Once the list has arrived a screen that mounts
+ *                 later starts from it; before that a round is the neutral one, with no season
+ *                 colour or icon on any frame (`useRoundLook`, O197).
  * Depends on:     react, @smg/contracts (GameInfoView), ../shell/http
  * Used by:        ./Lobby, ../shell/QuickTest, ../match/MatchSummary, ../match/MatchPage,
  *                 ../boards/ProfilePage, ../round/RoundScreen
@@ -21,11 +23,17 @@ import { useEffect, useState } from 'react';
 import { api } from '../shell/http.js';
 
 let loading: Promise<readonly GameInfoView[]> | null = null;
+// The list once it has arrived: a screen that mounts later (the round after the waiting page)
+// starts from it, so its first frame already knows what the games show (O197).
+let loaded: readonly GameInfoView[] | null = null;
 
 // The list, requested once; a failed request is tried again by the next screen that asks.
 function loadGames(): Promise<readonly GameInfoView[]> {
   loading ??= api<{ games: GameInfoView[] }>('/games')
-    .then((r) => r.games)
+    .then((r) => {
+      loaded = r.games;
+      return r.games;
+    })
     .catch((error: unknown) => {
       loading = null;
       throw error;
@@ -33,21 +41,32 @@ function loadGames(): Promise<readonly GameInfoView[]> {
   return loading;
 }
 
-export function useGames(): readonly GameInfoView[] {
-  const [games, setGames] = useState<readonly GameInfoView[]>([]);
+// The list, and whether its request has ended, with the list or without it: a screen whose
+// layout depends on the list (the match page's docked chat) waits for that.
+export function useGameList(): {
+  readonly games: readonly GameInfoView[];
+  readonly settled: boolean;
+} {
+  const [list, setList] = useState<{ games: readonly GameInfoView[]; settled: boolean }>({
+    games: loaded ?? [],
+    settled: loaded !== null,
+  });
   useEffect(() => {
     let live = true;
     loadGames()
-      .then((list) => {
-        if (live) setGames(list);
+      .catch(() => [])
+      .then((games) => {
+        if (live) setList({ games, settled: true });
       })
       .catch(() => undefined);
     return () => {
       live = false;
     };
   }, []);
-  return games;
+  return list;
 }
+
+export const useGames = (): readonly GameInfoView[] => useGameList().games;
 
 export const gameName = (games: readonly GameInfoView[], id: string): string =>
   games.find((g) => g.id === id)?.name ?? id;
@@ -68,13 +87,15 @@ const showsMode = (games: readonly GameInfoView[], id: string): boolean =>
 
 // How a running round names its game (../round/RoundScreen): `noSeason` the game's name when
 // its rounds show no season, the intro's heading then (O93), else null; `mode` per showsMode.
+// Until the list is known the round is the neutral one (no season colour or icon on any frame),
+// so a game without seasons never shows one for a moment (O197).
 export function useRoundLook(id: string): {
   readonly noSeason: string | null;
   readonly mode: boolean;
 } {
-  const games = useGames();
+  const { games, settled } = useGameList();
   return {
-    noSeason: showsSeason(games, id) ? null : gameName(games, id),
+    noSeason: settled && showsSeason(games, id) ? null : gameName(games, id),
     mode: showsMode(games, id),
   };
 }

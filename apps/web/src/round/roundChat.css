@@ -3,8 +3,8 @@
  * @module web/round
  * @brief  The match chat between rounds: a card under the waiting area, a panel on a phone.
  *
- * Responsibility: on a wide screen the chat card has the height ../match/match.css gives it
- *                 beside the waiting area; below 900 px a "Chat" button, and the open chat as
+ * Responsibility: on a wide screen the chat card has the height ../match/match.css and
+ *                 ../match/matchWaiting.css give it beside the waiting area; below 900 px a "Chat" button, and the open chat as
  *                 an opaque panel over the page whose top and bottom ./RoundChat measures.
  *                 Colours only from @smg/ui tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/07-integration.md §2

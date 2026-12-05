@@ -5,8 +5,8 @@
  *
  * Responsibility: the owner's reference of 2026-11-15 (docs/design/mind-games-screens.html,
  *                 MG-N8). A desktop: one grid filling the height the page leaves, never
- *                 scrolling: the game's headline row across the width with "Every line" at its
- *                 right; the left column (the game's winners and cards, then the standings,
+ *                 scrolling: the game's headline row over the left column with "Round history"
+ *                 in the head row's right cell, over the next-round box (O186); the left column (the game's winners and cards, then the standings,
  *                 which take the rest of the height, at least 120 px, and scroll inside
  *                 themselves when needed under their title, their rows in two columns); the right
  *                 column, 376 px, the next-round box from the winners' top to the foot. A phone: one column
@@ -97,11 +97,11 @@
 
 .round-standings-head h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: var(--sk-font-size-body);
 }
 
 .round-standings-head span {
-  font-size: 14px;
+  font-size: var(--sk-font-size-small);
 }
 
 .round-standings-rows {
@@ -122,7 +122,7 @@
   margin: 0;
   padding: 7px 8px;
   border-top: 1px solid var(--sk-color-border);
-  font-size: 15px;
+  font-size: var(--sk-font-size-body);
 }
 
 .round-standing-place {
@@ -170,7 +170,7 @@
   display: none;
 }
 
-/* "Every line": a small button at the right of the headline row; its list over the page. */
+/* "Round history": a small button at the right of the headline row; its list over the page. */
 .round-result-lines {
   position: absolute;
   z-index: 2;
@@ -178,8 +178,31 @@
   right: 0;
 }
 
+/* A desktop: the button has the head row's right cell, over the next-round box's column, and the
+   headline the left column, so the button lies over nothing (O186). */
+@media (min-width: 900px) and (orientation: landscape) {
+  .round-result--own .round-result-first > * > :first-child {
+    grid-column: 1;
+  }
+
+  .round-result--own .round-result-first > .round-result-lines {
+    position: relative;
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+    align-self: start;
+  }
+
+  .round-result-lines > summary {
+    margin-block: 0;
+  }
+}
+
+/* A small button to the eye and a full target (44 px, journey 47) in the line's own height. */
 .round-result-lines > summary {
-  min-height: 36px;
+  min-height: var(--sk-hit-target);
+  /* Downwards only: above it is the screen's edge. */
+  margin-block: 0 -8px;
   padding-inline: 0.85rem;
   font-size: var(--sk-font-size-small);
   list-style: none;
@@ -246,7 +269,7 @@
   .round-standing,
   .round-standings-own {
     padding: 6px 4px;
-    font-size: 14px;
+    font-size: var(--sk-font-size-small);
   }
 
   .round-standing-round {
@@ -265,6 +288,6 @@
   }
 
   .round-result-lines > summary {
-    min-height: var(--sk-hit-target);
+    margin-block: 0;
   }
 }

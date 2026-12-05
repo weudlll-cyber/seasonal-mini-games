@@ -204,7 +204,14 @@ function registerReadRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
     if (round === null) return reply;
     // Ended and announced: under Frost a win is shown only after the delay (03 §2.4).
     if (!announced(round)) return reply.status(409).send({ code: 'ROUND_NOT_ENDED' });
-    return toPublic(round.view(null), await deps.play.numbers.ready(round.matchId));
+    // The players' display names beside their numbers, as in the state answer (06 §3.2): the
+    // verification page shows names, not keys. Display names only, never an account id.
+    const view = round.view(null) as { roster?: { playerKey: string }[] };
+    const names = await displayNames(
+      deps.pool,
+      (view.roster ?? []).map((r) => r.playerKey),
+    );
+    return toPublic({ ...view, names }, await deps.play.numbers.ready(round.matchId));
   });
 }
 

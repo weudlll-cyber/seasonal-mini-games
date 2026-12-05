@@ -42,6 +42,7 @@ export interface Member {
   readonly roles?: string;
   readonly verified?: 'true' | 'false';
   readonly canHost?: 'true' | 'false';
+  readonly canTest?: 'true' | 'false';
   readonly steps?: readonly PlayerStepView[];
 }
 
@@ -51,6 +52,7 @@ export const headersOf = (m: Member): Record<string, string> => ({
   'x-acting-user-roles': m.roles ?? 'member',
   'x-acting-user-email-verified': m.verified ?? 'true',
   'x-acting-user-can-host': m.canHost ?? 'false',
+  ...(m.canTest === undefined ? {} : { 'x-acting-user-can-test': m.canTest }),
   ...(m.steps === undefined
     ? {}
     : { 'x-acting-user-steps': Buffer.from(JSON.stringify(m.steps)).toString('base64url') }),

@@ -4,15 +4,20 @@
 #
 # Responsibility: run what "pnpm verify" runs and the domain/application coverage, the
 #                 dependency/secret scans, the license check of the production
-#                 dependencies, the markdown link check, the Playwright suite in Chromium without
+#                 dependencies, the markdown link check, the installer's own checks (`ops`), the Playwright suite in Chromium without
 #                 the layout sweep, in parallel jobs (`e2e` the specs that run side by side,
-#                 `e2e-timing` the timing specs on three runners; the sweep has its own
+#                 `e2e-timing` the timing specs on five runners; the sweep has its own
 #                 workflow, ./sweep.yml, DECISIONS O170), and the image build, scan and size
 #                 check, on every pull request to master and on every push to master (the merge
 #                 gate is verify plus Chromium; Firefox and WebKit run nightly in ./browsers.yml,
-#                 DECISIONS O103, amending O69). A push to any other branch runs nothing: its
-#                 pull request's run is its only run (DECISIONS O156). Any red job blocks merge.
-# Depends on:     .github/actions/setup, Dockerfile, osv-scanner.toml, e2e/
+#                 DECISIONS O103, amending O69). Beside them the kit's security scan (job
+#                 `scan`, K108): Trivy over the image and the lockfile and a ZAP baseline
+#                 against the started app; it blocks on a high or critical finding and on a scan
+#                 that could not run (K113, T453, T465), so the image job has no Trivy step. A push to any
+#                 other branch runs nothing: its pull request's run is its only run (DECISIONS
+#                 O156). Any other red job blocks merge. Every job sets `timeout-minutes`, several
+#                 times its longest green run and never under 20 (PROD-READINESS, 2026-12-02).
+# Depends on:     .github/actions/setup, Dockerfile, osv-scanner.toml, e2e/, the kit's scan.yml
 # Spec:           Bingo 08 §3–§4, Bingo 03 §18
 name: CI
 
@@ -36,12 +41,13 @@ concurrency:
 env:
   OSV_SCANNER_IMAGE: ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-  TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.0@sha256:2416d1f74045b57274df1a340eee6b510cacd73c66a6ccb8da092b117eb7d222
   LYCHEE_IMAGE: lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
 
 jobs:
   verify:
     runs-on: ubuntu-latest
+    # Three times the longest green run seen (9.6 minutes, 2026-12-02): a hung step must not hold a runner for hours.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -50,8 +56,25 @@ jobs:
       # Domain and application coverage against the thresholds in vitest.config.ts (12 §2).
       - run: pnpm test:coverage
 
+  ops:
+    # The installer's own checks that need no server (T482): the fetch of the kit's ops bundle
+    # against a file server on the runner (a wrong checksum, a changed archive, a missing tag,
+    # plain http, a malformed pin) and the release step with the kit's functions and docker as
+    # stand-ins. Seconds; nothing leaves the runner.
+    runs-on: ubuntu-latest
+    # The floor of 20 minutes; the checks take seconds.
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The kit's package is read by the pin check (node_modules/@seasonal/kit).
+      - uses: ./.github/actions/setup
+      - run: bash ops/test/kitops.test.sh
+      - run: bash ops/test/release-image.test.sh
+
   security:
     runs-on: ubuntu-latest
+    # The floor of 20 minutes; the longest green run seen took 0.9 minutes.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -94,6 +117,8 @@ jobs:
 
   docs:
     runs-on: ubuntu-latest
+    # The floor of 20 minutes; the longest green run seen took 0.3 minutes.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # Links between the repository's own files (no network: external sites come and go).
@@ -108,6 +133,9 @@ jobs:
     # Chromium only, everywhere (the merge gate and master, O103); Firefox and WebKit run
     # every night in ./browsers.yml.
     runs-on: ubuntu-latest
+    # The job runs Chromium only since O103 (2 minutes in the last green run; 45.3 minutes was the
+    # old all-browsers job): 30 leaves room for growth and still stops a hung step.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -127,28 +155,36 @@ jobs:
           retention-days: 7
 
   e2e-timing:
-    # Chromium's timing specs, one at a time, on three runners side by side, each with its own
-    # stack; the three lists together are the config's TIMING list (e2e/ciJourneys.check.ts).
+    # Chromium's timing specs, one at a time, on five runners side by side, each with its own
+    # stack; the five lists together are the config's TIMING list (e2e/ciJourneys.check.ts). The
+    # two big groups are split in halves of about the same minutes (the sheet of 2026-12-02,
+    # part 3: timing 11.8 minutes of tests, Mind Games 11.9; here about 6 each).
     runs-on: ubuntu-latest
+    # About four times the longest group expected (about 7 minutes with the setup).
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         include:
-          - group: timing
+          - group: timing-a
             specs: >-
-              rounds.spec.ts specials.spec.ts seasons.spec.ts leafFall.spec.ts
-              safecracker.spec.ts bombDefusal.spec.ts target.spec.ts inactivity.spec.ts
-              focus.spec.ts players.spec.ts access.spec.ts range.spec.ts lobby.spec.ts
-              boards.spec.ts
+              lobby.spec.ts rounds.spec.ts seasons.spec.ts boards.spec.ts range.spec.ts
+          - group: timing-b
+            specs: >-
+              inactivity.spec.ts players.spec.ts specials.spec.ts focus.spec.ts access.spec.ts
+              bombDefusal.spec.ts target.spec.ts safecracker.spec.ts leafFall.spec.ts
           - group: settings
             specs: >-
               chat.spec.ts admin.spec.ts embed.spec.ts accountDeletion.spec.ts
               integration.spec.ts
-          - group: mind-games
+          - group: mind-games-a
             specs: >-
-              mindGames.spec.ts mindGamesSeries.spec.ts mindGamesPrePicks.spec.ts
-              mindGamesDelay.spec.ts mindGamesPhone.spec.ts mindGamesFlights.spec.ts
-              mindGamesCards.spec.ts mindGamesLastMove.spec.ts
+              mindGamesPrePicks.spec.ts mindGamesSeries.spec.ts mindGamesPhone.spec.ts
+              mindGamesLastMove.spec.ts
+          - group: mind-games-b
+            specs: >-
+              mindGamesFlights.spec.ts mindGames.spec.ts mindGamesDelay.spec.ts
+              mindGamesCards.spec.ts
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -163,8 +199,34 @@ jobs:
           path: test-results
           retention-days: 7
 
+  scan:
+    # No `timeout-minutes` here: a job that calls a reusable workflow cannot set one; the limit is
+    # the kit's scan.yml (the longest green run seen took 2.3 minutes).
+    # The kit's scan (K108), reporting into its job summary and artifact: Trivy over the image
+    # and the lockfile, a ZAP baseline against the started app. Blocking (K113, since v0.47.0): a
+    # high or critical finding, or a scan that could not run, fails the job; ZAP's lower alerts are
+    # warnings. The tag v0.52.1, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@5b5bda1fb5ad3722d3a4eb220353612b1509f77f # v0.52.1
+    permissions:
+      contents: read
+    with:
+      image: smg:scan
+      blocking: true
+      url: http://localhost:3100/
+      # The app with its database on the runner's network; every password and key is made for
+      # this run. One database user, so the server migrates as it starts.
+      start: |
+        db=$(openssl rand -hex 16)
+        docker run -d --name smg-scan-db --network host -e POSTGRES_USER=smg -e POSTGRES_DB=smg \
+          -e POSTGRES_PASSWORD="$db" postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+        for i in $(seq 1 60); do docker exec smg-scan-db pg_isready -h 127.0.0.1 -U smg -d smg && break; sleep 1; done
+        docker run -d --name sk-scan-app --network host -e DATABASE_URL="postgres://smg:$db@127.0.0.1:5432/smg" \
+          -e SMG_ROUND_KEY="$(openssl rand -hex 32)" -e SMG_RECOVERY_KEY="$(openssl rand -hex 32)" smg:scan
+
   image:
     runs-on: ubuntu-latest
+    # The floor of 20 minutes; the longest green run seen took 1.0 minute.
+    timeout-minutes: 20
     env:
       IMAGE: smg:ci
       # Size budget from Bingo 08 §3, of the unpacked file system (owner decision O133).
@@ -172,10 +234,6 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker build --build-arg SMG_BUILD_COMMIT="${GITHUB_SHA::7}" -t "$IMAGE" .
-      - name: Trivy (HIGH/CRITICAL with a fix available)
-        run: |
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock "$TRIVY_IMAGE" image \
-            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress "$IMAGE"
       - name: Size budget
         # `docker image inspect` and `docker save` give the compressed layers on the runner's
         # containerd image store (72 MB for a 194 MB image, audit B7); the exported file system

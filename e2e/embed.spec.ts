@@ -29,7 +29,7 @@ import {
   SERVER_URL,
   databaseUrl,
 } from './testStack.js';
-import { call, person, type Person } from './play.js';
+import { abortMatch, call, person, type Person } from './play.js';
 
 const HOST_ORIGIN = HOST_PAGE_URL;
 const OTHER_ORIGIN = 'http://localhost:5420';
@@ -40,6 +40,9 @@ interface HostKey {
 }
 
 let admin: Person;
+// The long list of the first test: its person and its matches, aborted in afterAll.
+let lister: Person | null = null;
+const listed: string[] = [];
 let host: HostKey;
 let providerId = '';
 
@@ -103,6 +106,10 @@ test.beforeAll(async ({ browser, request }) => {
 });
 
 test.afterAll(async () => {
+  if (lister !== null) {
+    for (const code of listed) await abortMatch(lister, code);
+    await lister.ctx.close();
+  }
   sql(
     `DELETE FROM smg.accounts WHERE id IN (SELECT ei.account_id FROM smg.external_identities ei
      JOIN smg.identity_providers p ON p.id = ei.provider_id WHERE p.issuer = '${host.issuer}')`,
@@ -116,6 +123,14 @@ test('the host site signs its user in inside the embedded game (single sign-on)'
   browser,
 }) => {
   const user = `Embed${String(Date.now() % 1_000_000)}`;
+  // A lobby with a long list is taller than the loader's first height (480 px): a frame only
+  // grows (its content is never shorter than the frame's own window), and the compact lobby
+  // (O188) fits 480 px with a few matches. The matches are aborted afterwards.
+  lister = await person(browser, 'host');
+  for (let i = 0; i < 12; i += 1) {
+    const body = { gameId: 'guess-the-number', title: `Embed list ${String(i)}`, maxPlayers: 10 };
+    listed.push((await call<{ code: string }>(lister, 'POST', '/matches', body)).code);
+  }
   // A fresh browser: no session of the game yet.
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
@@ -125,7 +140,7 @@ test('the host site signs its user in inside the embedded game (single sign-on)'
   await expect(page.getByTestId('host-events')).toContainText('smg:ready');
   // The frame sized itself to its content (smg:resize), away from the loader's first height.
   const iframe = page.locator('iframe[title="Seasonal Mini Games"]');
-  await expect.poll(async () => (await iframe.boundingBox())?.height ?? 0).not.toBe(480);
+  await expect.poll(async () => (await iframe.boundingBox())?.height ?? 0).toBeGreaterThan(480);
   // The sandbox and the permissions the loader gives the frame (Bingo 07 §3.2).
   await expect(iframe).toHaveAttribute(
     'sandbox',
@@ -176,7 +191,8 @@ test('a site that is not on the allowlist can neither frame the game nor hand of
     data: { token },
   });
   expect(answer.status()).toBe(403);
-  expect(await answer.json()).toEqual({ code: 'ORIGIN_NOT_ALLOWED' });
+  // The server's write check refuses it: the origin is not one that may make this write.
+  expect(await answer.json()).toEqual({ code: 'CSRF_INVALID' });
   expect(answer.headers()['access-control-allow-origin']).toBeUndefined();
   await ctx.close();
 });

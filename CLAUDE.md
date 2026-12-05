@@ -41,6 +41,74 @@ Everything in this repository is English: code, comments, commit messages, docs,
 - Run commands one at a time. Do not chain them with `&&`, `;` or `|`; chained commands do not match the permission rules and make the owner approve them by hand.
 - A command guard enforces this (DECISIONS O180): the PreToolUse hook `.claude/hooks/command-guard.mjs`, registered in `.claude/settings.json`, blocks a Bash or PowerShell command that has `&&`, `||`, `;` or a pipe `|` outside quotes or more than one command line (a single heredoc is one command; redirections such as `> log.txt 2>&1` are fine), `git worktree`, a forced push (`--force`, `-f`, `--force-with-lease`, a `+refspec`), `git filter-branch`, `filter-repo` and `replace`, an agent started with isolation `worktree`, and a command it cannot parse (an unbalanced quote). It says in one line what to do instead. A session loads it at its start: restart the chat once after pulling it.
 
+## How we check
+
+The kit's handbook, "How we check" (kit K82, K110; taken with the move to v0.36.0, T445). Where it
+and a line under Git differ for a task, the task block names which holds.
+
+- **"Done" for a piece means built, pushed and quick-checked.**
+- **A small task:** before each push, the fast tests of the changed files, quiet; where the change
+  touches what a browser spec checks, that one spec file in one browser. The full checks run on
+  GitHub through the draft PR; do not wait for CI between the pieces of a chain, look at the latest
+  run once at its end and before a merge, and fix a red run on the same branch.
+- **A big move** (a kit adoption, a migration, many known changes):
+  1. Build all changes first; between them only the typecheck, the lint of the touched files and
+     the unit tests of the touched package. Then one round of the real checks, each once: the
+     browser specs that cover the changes, the sweep, a rehearsal where ops changed, the draft
+     PR's CI. A fault is fixed and only what the fix can have changed is checked again.
+  2. The sweep runs once, at the end, on GitHub through `.github/workflows/sweep.yml`, started
+     by hand on the branch (`gh workflow run sweep.yml --ref <branch>`) and waited for with one
+     blocking command; it also runs every night on master, and never in full on the owner's
+     machine (O170). What it finds is fixed together, re-checks as "A screen meant to fit" says,
+     and only this is checked again: a colour change, the contrast of the screens concerned; a
+     size or spacing change of a shared part, the screens that show it; anything else, the one
+     screen. No further full run.
+  3. No walks or measurements between pieces. A walk of its own only for what the sweep cannot
+     check, named with its reason.
+  4. The report says how many full runs there were and why. An exemption names its reason: a kit
+     part (`file:line` in the kit) or an owner decision (its number). Anything else is fixed.
+  5. Line counts come once, at the hand-over, for the whole branch against `master`.
+  6. One written report (the night sheet) holds fixes, exemptions, decisions and kit findings; the
+     final message gives only the pushed commits, the CI result, the open questions with a
+     proposal, new kit findings and the report's path.
+  7. A rehearsal covers only what the change can have altered: first list what changed in those
+     paths (the CHANGELOG and the diff, `file:line`), then rehearse those.
+- **The sweep:** a game server's request limit is met with the screen's `setup` (a fresh sign-in),
+  never by loosening the limit; an owner's floor of visible items is declared as `floors`.
+- Never re-run a check on an unchanged tree. Wait for CI with one blocking command.
+- Until Mini Games' own way to the server, the browser suite without the sweep stays on pull
+  requests (O160, amended by O170).
+
+### Where a check may look and write
+
+The kit's handbook, "Where a check may look and write" (kit K125; taken with the move to v0.40.0,
+T450).
+
+| Rule                                                                                                                                                                                                     | Why                                                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A change that matters only on a server (a database health check over TCP, say) is made with the game's way to the server and rehearsed there with a fresh install, not as a change of its own before it. | Where it matters is the only place it can be seen to work; a change made apart is checked by nothing and found wrong during the move to the server.  |
+| Browser tests, sweeps and measurements never write the owner's development database: they use their own database or schema, created fresh and thrown away.                                               | The owner looks at the game in that database; test accounts and matches left there cannot be told from the owner's own, and some tables only append. |
+| Browser journeys use fixed seeds and handle every outcome chance can give. A test that fails on a lucky outcome is a test defect, not a flaky run to repeat.                                             | A run repeated until it passes hides the defect and costs a run each time; the same seed shows the same screen to whoever reads the failure.         |
+| A website-mode part is looked at in the local preview before a merge (OPERATIONS.md "The local website-mode preview"); the real shared call only on the website.                                         | The back link, the step badges, the header and the call's slot appear in website mode only, and the preview's call is a stand-in.                    |
+
+Here: the runs' databases are `smg_test`, `smg_e2e_website` and `smg_load`, dropped at each run's
+end (docs/spec/09-testing-strategy.md §1.1); a measurement by hand runs against such a stack, never
+against `pnpm dev`; the preview is `pnpm preview:website`.
+
+### A screen meant to fit
+
+The kit's handbook, "A screen meant to fit" (kit K127, K128; taken with the move to v0.42.1,
+O169, T451; one edge per switch and the re-check's floor size, kit K129, with the move to v0.44.0,
+O172, T456).
+
+| Rule                                                                                                                                                                                                                                                                                                                                                                                                                                       | Why                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| A screen meant to fit (a round, the screens between rounds, a result, a lobby with a few entries) shows no page scroll at any desktop size, and its panels show their content whole.                                                                                                                                                                                                                                                       | A player who must scroll during a round misses what changes, and a cut panel hides a result.    |
+| A list longer than the window scrolls inside its box, and the box keeps a floor of items in sight (the sweep's `floors`).                                                                                                                                                                                                                                                                                                                  | An unbounded list pushes the rest of the screen away; a box without a floor shrinks to nothing. |
+| Where layout alone cannot fit, use the kit's fit (`useFitScale`, `fit.css`, scale floor 0.6), never fixed sizes.                                                                                                                                                                                                                                                                                                                           | Fixed sizes fit one window; the fit follows every window and keeps the readable floors.         |
+| The sweep looks at the edges, not at every real window: its five window sizes and one size just below each width or height where the game's own layout switches, the tighter side (`edges`, `e2e/sweepLooks.ts`, K129).                                                                                                                                                                                                                    | Between two edges a layout only stretches, so more sizes cost time and find the same.           |
+| A re-check after a fix runs only what the fix can change. Size or spacing: the probe and the floors at the sizes where the finding appeared, plus 1920x950, 1024x600, 320x568 and the 32 px font, without axe; where the fix can change a floor, the floor's own size too, since a narrowed walk leaves a floor of other sizes out and only says so. A colour: contrast only. A match needed to reach screens is played once per re-check. | A full walk after every fix repeats what the fix cannot have changed.                           |
+
 ## Working cheaply
 
 Spend fewer tokens without testing or checking less (the rules Seasonal Bingo Royale has had since 2026-11-06, DECISIONS T421).
@@ -51,6 +119,7 @@ Spend fewer tokens without testing or checking less (the rules Seasonal Bingo Ro
 - Wait for CI with one blocking command, `gh run watch <id> --exit-status` with its output sent to a file in `logs/`, not by polling.
 - Read large files by searching first and reading only the lines needed.
 - Never re-run a check on an unchanged tree.
+- Before the first push of a task, and after every red `security` job, run `pnpm audit --audit-level high` locally (all dependencies, not `--prod`) and fix what it reports in the same push; it takes seconds and spares a CI run (DECISIONS T457).
 - A flaky test is fixed at its cause the first time it flakes, not re-run (the nightly Firefox/WebKit findings stay batched, Git, O103).
 
 ## Before reporting

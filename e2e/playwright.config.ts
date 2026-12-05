@@ -8,15 +8,18 @@
  *                 also starts the development PostgreSQL), the player client on 5740 and the
  *                 admin app on 5741, both pointed at it, and the test host site on 5420
  *                 (development only, ./host-page); a running `pnpm dev` (3910, 5410, 5411) is
- *                 neither reused nor touched, and a port already taken stops the run. Then run
+ *                 neither reused nor touched, and a port already taken stops the run; the run's
+ *                 server is stopped and its database dropped at its end (./globalTeardown). Then run
  *                 the specs in Chromium, Firefox and WebKit at a phone viewport. Specs listed in
  *                 TIMING (their checks depend on browser timers, or they change shared settings)
  *                 run afterwards, one at a time and one browser after the other, as Bingo learned
  *                 to (its NIGHT-3); WebKit records no trace there. Specs in CHROMIUM_ONLY run in
  *                 Chromium alone (journey 36 starts its own website-mode server and nginx,
- *                 ./websiteStack). The layout sweep (SWEEP_SPEC) runs only with SMG_SWEEP=1,
- *                 off everywhere but in .github/workflows/sweep.yml (DECISIONS O170).
- * Depends on:     @playwright/test, ./testStack
+ *                 ./websiteStack; journey 47, the layout sweep, its tests side by side, and
+ *                 journey 48, the screens meant to fit). The layout sweep (SWEEP_SPEC) runs
+ *                 only with SMG_SWEEP=1, off everywhere but in .github/workflows/sweep.yml
+ *                 (DECISIONS O170).
+ * Depends on:     @playwright/test, ./globalTeardown, ./testStack
  * Spec:           docs/spec/09-testing-strategy.md §1.1, §4; Bingo 12 §7
  */
 import { defineConfig, devices } from '@playwright/test';
@@ -30,6 +33,7 @@ import {
   REPO_ROOT,
   SERVER_PORT,
   SERVER_URL,
+  STOP_FILE,
   databaseUrl,
 } from './testStack.js';
 
@@ -86,11 +90,12 @@ const TIMING = [
   'mindGamesLastMove.spec.ts',
 ];
 // Specs that run in Chromium only: journey 36 starts its own server and nginx container, and
-// proves the server and the proxy, not the browser (DECISIONS T241).
-const CHROMIUM_ONLY = ['website.spec.ts'];
+// proves the server and the proxy, not the browser (DECISIONS T241); journeys 47 and 48 look at
+// the layout alone (T444, T451).
 // The layout sweep takes longer than every other journey together, so a run leaves it out
 // unless asked (.github/workflows/sweep.yml, DECISIONS O170).
 const SWEEP_SPEC = 'sweep.spec.ts';
+const CHROMIUM_ONLY = ['website.spec.ts', SWEEP_SPEC, 'fit.spec.ts'];
 const LEFT_OUT = process.env['SMG_SWEEP'] === '1' ? [] : [SWEEP_SPEC];
 const BROWSERS = [
   { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
@@ -100,6 +105,7 @@ const BROWSERS = [
 
 export default defineConfig({
   testDir: '.',
+  globalTeardown: './globalTeardown.ts',
   outputDir: '../test-results',
   timeout: 90_000,
   forbidOnly: CI,
@@ -138,6 +144,8 @@ export default defineConfig({
         SMG_ALLOWED_ORIGINS: ORIGINS,
         SMG_LOG_LEVEL: 'warn',
         SMG_DEV: '1',
+        // The run's end asks the server to stop by this file, before its database is dropped.
+        SMG_TEST_STOP_FILE: STOP_FILE,
       },
       reuseExistingServer: false,
       timeout: 120_000,

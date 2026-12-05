@@ -30,12 +30,12 @@
   border: 3px solid var(--sk-color-danger);
   background: var(--sk-color-surface);
   color: var(--sk-color-text);
-  font-size: 2rem;
+  font-size: var(--sk-font-size-title);
   animation: bd-shake 0.25s ease-in-out 4;
 }
 
 .bd-boom-icon {
-  font-size: 4rem;
+  font-size: var(--sk-font-size-title);
   line-height: 1;
 }
 

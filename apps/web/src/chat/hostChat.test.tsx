@@ -65,7 +65,7 @@ function serve(member: boolean, authMode: 'website' | 'local' = 'website'): void
 async function show(): Promise<void> {
   render(
     <SessionProvider>
-      <ChatPanel target={{ kind: 'match', code: 'ABC234' }} config={WEBSITE_CHAT} bare />
+      <ChatPanel target={{ kind: 'match', code: 'ABC234' }} config={WEBSITE_CHAT} />
     </SessionProvider>,
   );
   await act(async () => {
@@ -129,7 +129,7 @@ function roundWithChat(authMode: 'website' | 'local' = 'website'): Window {
         host={null}
         teamPoints={[]}
         standings={[]}
-        chat={<ChatPanel target={{ kind: 'match', code: 'ABC234' }} config={WEBSITE_CHAT} bare />}
+        chat={<ChatPanel target={{ kind: 'match', code: 'ABC234' }} config={WEBSITE_CHAT} />}
       />
     </SessionProvider>,
   );

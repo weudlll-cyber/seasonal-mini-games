@@ -90,11 +90,11 @@
 /* The waiting area beside a list game's result (O110, the owner's reference): its headings
    smaller and its players as compact rows, so more of them show above the chat. */
 .match-docked .match-after:not(.match-after--docked) .match-waiting h2 {
-  font-size: 1.125rem;
+  font-size: var(--sk-font-size-lead);
 }
 
 .match-docked .match-after:not(.match-after--docked) .match-waiting h3 {
-  font-size: 1rem;
+  font-size: var(--sk-font-size-body);
 }
 
 .match-docked .match-after:not(.match-after--docked) .match-players {
@@ -111,18 +111,21 @@
   margin: 0;
 }
 
-/* A desktop: the reference's page padding (the shell's focus mode has 8 px). */
+/* A desktop: the reference's page padding (the shell's focus mode has 8 px), but only 8 px under
+   the strip, as on the waiting page and the lobby, so the strip sits at the window's bottom edge
+   above the build badge (O192). */
 @media (min-width: 900px) and (orientation: landscape) {
   #root .shell-main.shell-main:has(.match-docked) {
-    padding: 20px 28px;
+    padding: 20px 28px 8px;
   }
 }
 
 /* A desktop window under 760 px high: 12 px above and below, so three standings rows show
-   (T367, past the owner's list of what may shrink; needs the owner's word). */
+   (T367, past the owner's list of what may shrink; needs the owner's word). The kit's strip
+   is 100 px there (K126). */
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
   #root .shell-main.shell-main:has(.match-docked) {
-    padding-block: 12px;
+    padding-block: 12px 8px;
   }
 }
 
@@ -191,6 +194,22 @@
   }
 }
 
+/* A short phone (640 px and less) with the chat sheet open, which takes its own room there
+   (the kit): a list game's running round keeps the height its parts need and the content
+   scrolls above the sheet. */
+@media (max-height: 640px) {
+  .match-docked:has(.sk-chat-bar[aria-expanded='true'])
+    .sk-docked-main:has(.round-live[data-layout='list']) {
+    overflow-y: auto;
+  }
+
+  .match-docked:has(.sk-chat-bar[aria-expanded='true'])
+    .match-live:has(> .round-live[data-layout='list']) {
+    flex: 1 0 auto;
+    min-height: 24rem;
+  }
+}
+
 /* The next round's box under a game's own result (./NextRound, the reference of MG-N8): a
    column, one row with "Round 3 in 0:11" and the host's Start now, the 6 px bar, then the
    game's panel (the pre-picks) filling the rest. */
@@ -217,13 +236,20 @@
 
 .next-round-when {
   margin: 0;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 18px));
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
   font-weight: var(--sk-font-weight-strong);
 }
 
 /* The accent blue of the round's winter and the focus ring, with dark text (8.4:1). */
 .next-round-start {
-  min-height: max(32px, calc(var(--fit, 1) * var(--sk-hit-target)));
+  /* A full target that takes the screen's scale only in the room it asks for (journey 47), and
+     never more than the box's own gap above and below (6 px at the full scale): it reached 9 px
+     into the 7 px gap at the scale floor and lay over the countdown bar (O191). */
+  min-height: var(--sk-hit-target);
+  margin-block: max(
+    calc(var(--fit, 1) * -6px),
+    min(0px, calc((var(--fit, 1) - 1) * var(--sk-hit-target) / 2))
+  );
   border-color: transparent;
   border-radius: 999px;
   background: var(--sk-color-accent);
@@ -245,7 +271,7 @@
   background: color-mix(in srgb, var(--sk-color-text) 10%, transparent);
 }
 
-.next-round-bar > span {
+.next-round-fill {
   display: block;
   height: 100%;
   background: var(--sk-color-accent);
@@ -253,7 +279,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .next-round-bar > span {
+  .next-round-fill {
     transition: none;
   }
 }

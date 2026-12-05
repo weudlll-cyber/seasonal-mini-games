@@ -16,15 +16,15 @@
  *                 one: 40 bots, switches `visible`, All on. Round two: 12 bots, switches
  *                 `hidden`: a switch flies without a name, a first choice with one (on the
  *                 desktop windows).
- * Depends on:     @playwright/test, ./flightProbe, ./mindGames, ./play, ./screens
+ * Depends on:     @playwright/test, ./flightProbe, ./mindGames, ./play, @seasonal/kit/testing
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 44); docs/spec/02e-game-mind-games.md §11.1
  */
 import { expect, test, type Browser } from '@playwright/test';
+import { PHONE } from '@seasonal/kit/testing';
 
 import { probeScript, type ProbeResult } from './flightProbe.js';
 import { mindQuickTest, startRound } from './mindGames.js';
 import { abortMatch, closeAll, person, visit, type Person } from './play.js';
-import { PHONE } from './screens.js';
 
 // A flight's fixed times (games/mind-games/web/flights.ts FADE_MS, GONE_MS); the probe reads
 // each wave's flight and stand from its CSS, shortened near the round's end.
@@ -42,6 +42,8 @@ const CHECKS = [
   'leftover',
 ] as const;
 
+// Shortened test settings (HANDBOOK "A game with phases in real time", T478): the hold is at its floor
+// (this spec does not test it) and the round as short as its checks allow; journey 39 plays the real timings.
 // One round watched in three windows; each window's probe result.
 async function watchRound(
   browser: Browser,
@@ -94,13 +96,13 @@ test('journey 44: every Mind Games flight lands centred, named where it fits, an
   test.setTimeout(300_000);
   const crowd = await watchRound(
     browser,
-    { 'Total length': '60', Switches: 'visible', All: 'on' },
+    { 'Total length': '30', 'Hold before the result': '1', Switches: 'visible', All: 'on' },
     40,
   );
   judge(crowd, 'switches visible, 40 bots');
   const hidden = await watchRound(
     browser,
-    { 'Total length': '40', Switches: 'hidden', All: 'on' },
+    { 'Total length': '30', 'Hold before the result': '1', Switches: 'hidden', All: 'on' },
     12,
   );
   judge(hidden, 'switches hidden, 12 bots');

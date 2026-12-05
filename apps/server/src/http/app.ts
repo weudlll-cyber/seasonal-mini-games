@@ -5,7 +5,7 @@
  *
  * Responsibility: wire logging, security headers, problem-details, health, metrics, the
  *                 built client and admin app (image) or the placeholder page (development),
- *                 sessions and auth, password change, two-factor sign-in with the step-up gate
+ *                 sessions and auth, the account's data export, password change, two-factor sign-in with the step-up gate
  *                 of admin writes, the admin routes (settings documents with every game's
  *                 document and their history, audit log, accounts, abuse signals, live rounds
  *                 with staff actions), the match and round
@@ -33,7 +33,12 @@ import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastif
 import { PgAuditLog } from '../admin/pgAuditLog.js';
 import { PgSettingsStore } from '../admin/pgSettingsStore.js';
 import { RATE_RULES } from '../auth/rateRules.js';
-import { cookieConfig, registerSessions, type CookieConfig } from '../auth/sessionPlugin.js';
+import {
+  cookieConfig,
+  registerSessions,
+  type CookieConfig,
+  type SessionGuard,
+} from '../auth/sessionPlugin.js';
 import { createChat, type Chat } from '../chat/chat.js';
 import { chatDefault, hostChatSource } from '../chat/provider.js';
 import type { Env } from '../config/env.js';
@@ -47,6 +52,7 @@ import { registerIntegration } from './integrationWiring.js';
 import { registerProblemDetails } from './plugins/problem.js';
 import { maintenanceFlag, registerMaintenance } from './plugins/maintenance.js';
 import { registerSecurityHeaders } from './plugins/securityHeaders.js';
+import { registerAccountExport } from './routes/accountExport.js';
 import { registerAdminAccounts } from './routes/adminAccounts.js';
 import { registerAdminAudit } from './routes/adminAudit.js';
 import { registerAdminRounds } from './routes/adminRounds.js';
@@ -63,6 +69,7 @@ import { registerHealth } from './routes/health.js';
 import { createMetrics, registerMetrics, type MetricsHandle } from './routes/metrics.js';
 import { registerPasswordChange } from './routes/password.js';
 import { registerPlaceholder } from './routes/placeholder.js';
+import { registerServerPageStyles } from './routes/serverPageStyles.js';
 import { registerTwoFactor } from './routes/twoFactor.js';
 import { registerWebClient } from './routes/webClient.js';
 import { registerWebsiteSignIn } from './routes/websiteSignIn.js';
@@ -147,6 +154,8 @@ function registerBasics(fastify: FastifyInstance, deps: AppDeps, metrics: Metric
   registerMaintenance(fastify, maintenanceFlag(deps.env.SMG_DATA_DIR));
   registerMetrics(fastify, metrics);
   registerHealth(fastify, deps.pool, deps.env.SMG_AUTH_MODE === 'website');
+  // The stylesheet of the pages the server writes itself (the CSP allows no inline style).
+  registerServerPageStyles(fastify);
   // The built client in the image; the placeholder page in development (Vite serves it).
   if (deps.env.SMG_WEB_DIR === undefined) {
     registerPlaceholder(fastify, { dev: deps.env.SMG_DEV, port: deps.env.SMG_PORT });
@@ -167,6 +176,33 @@ function signInPathOf(env: AppDeps['env']): string | null {
   return env.SMG_AUTH_MODE === 'website' ? `${env.SMG_BASE_PATH}auth/website` : null;
 }
 
+// What the session hook checks requests against; checkWebsiteMode (../config/env) makes sure
+// website mode has its public address.
+function sessionGuardOf(env: AppDeps['env'], embeds: EmbedAllowlist): SessionGuard {
+  const website = env.SMG_AUTH_MODE === 'website';
+  return {
+    signInPath: signInPathOf(env),
+    trustedProxies: env.SMG_TRUSTED_PROXIES,
+    publicHost: website ? new URL(env.SMG_PUBLIC_URL ?? '').host : null,
+    handoffOrigins: () => embeds.config().handoffOrigins,
+  };
+}
+
+// What the pages may frame and be framed by: the host's chat room while the provider is
+// hostEmbed, and in website mode the website's shared call view, nothing else there (07 §2);
+// standalone, the allowlisted sites frame the game. Everything but development is behind TLS,
+// as the session cookie is told.
+function headerRulesOf(env: AppDeps['env'], embeds: EmbedAllowlist, chat: () => string) {
+  const website = env.SMG_AUTH_MODE === 'website';
+  return {
+    mode: website ? ('website' as const) : ('standalone' as const),
+    secure: !env.SMG_DEV,
+    chat,
+    sharedCall: website ? new URL('/embed/call/shared', env.SMG_PUBLIC_URL).href : '',
+    embedOrigins: () => embeds.config().origins,
+  };
+}
+
 // How players sign in: local accounts with passwords (and, in development, the quick
 // sign-in), or in website mode only through the website's proxy (O66, Bingo D37).
 function registerSignIn(
@@ -180,6 +216,8 @@ function registerSignIn(
   // (per account and address, owner decision O130).
   const passwordLimit = new RateLimiter(RATE_RULES.loginAccountIp);
   registerAuthRoutes(fastify, { pool, cookie, features, sessionEnds, signInPath, passwordLimit });
+  // The own data as a file, in both modes (PROD-READINESS, docs/PRIVACY-DATA.md).
+  registerAccountExport(fastify, { pool });
   if (website) {
     registerWebsiteSignIn(fastify, { env, pool, cookie, sessionEnds });
     return;
@@ -199,21 +237,16 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   // Loaded before the first request: the CSP's frame-ancestors and the CORS checks read it.
   const embeds = new EmbedAllowlist(deps.pool);
   await embeds.list();
-  // The CSP lets the host's chat room load in a frame while the provider is hostEmbed (in
-  // website mode nothing else, 07 §2), and the allowlisted sites frame the game.
   const chatFallback = chatDefault(deps.env);
   const website = deps.env.SMG_AUTH_MODE === 'website';
-  await registerSecurityHeaders(fastify, {
-    chat: hostChatSource(settings, chatFallback, deps.env.SMG_PUBLIC_URL),
-    chatOnly: website,
-    embedOrigins: () => embeds.config().origins,
-  });
+  const chatSource = hostChatSource(settings, chatFallback, deps.env.SMG_PUBLIC_URL);
+  await registerSecurityHeaders(fastify, headerRulesOf(deps.env, embeds, chatSource));
   const metrics = createMetrics();
   const observe = metrics.rounds;
   registerBasics(fastify, deps, metrics);
   const cookie = cookieConfig(!isDev, deps.env.SMG_BASE_PATH);
   const sessionEnds = sessionEndsOf(fastify);
-  await registerSessions(fastify, deps.pool, cookie, signInPathOf(deps.env));
+  await registerSessions(fastify, deps.pool, cookie, sessionGuardOf(deps.env, embeds));
   const features = featuresFrom(deps.env);
   registerSignIn(fastify, { ...deps, cookie, features, sessionEnds });
   registerTwoFactor(fastify, { pool: deps.pool, env: deps.env, features, audit });

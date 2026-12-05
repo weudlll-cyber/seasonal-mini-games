@@ -6,9 +6,10 @@
  * Responsibility: the change names a website user id; the game account linked to it through
  *                 the website's `proxy_header` provider (the site origin) is found, or the change
  *                 means nothing here. `deleted`: the account is anonymised — "Deleted player",
- *                 status `deleted`, no roles, no steps, no link to the website — so its points
- *                 stay in past rounds under that name while the boards, which skip deleted
- *                 accounts, drop it (DECISIONS T216); its sessions end. `locked`: its sessions
+ *                 status `deleted`, no roles, no steps, no link to the website, no abuse signals
+ *                 and no saved game preferences (O171) — so its points stay in past rounds under
+ *                 that name while the boards, which skip deleted accounts, drop it (DECISIONS
+ *                 T216); its sessions end. `locked`: its sessions
  *                 end. `rights`: its sessions end, so the next sign-in recomputes the roles.
  *                 `unlocked`: nothing (the website lets the member in again). Each change is
  *                 safe to apply twice. The feed's own shape (`FeedChange`) admits any kind. Returns the ended sessions, whose sockets then close.
@@ -49,7 +50,8 @@ async function linkedAccount(c: pg.PoolClient, issuer: string, subject: string) 
 }
 
 // The account keeps its id, so round results and match players still name it, but nothing
-// of the member: the name key is unique per account, the shown name is the same for all.
+// of the member: the name key is unique per account, the shown name is the same for all. Its
+// abuse signals (a failed sign-in's holds an IP address) and saved game preferences go (O171).
 async function anonymise(c: pg.PoolClient, accountId: string): Promise<void> {
   await c.query(
     `UPDATE smg.accounts SET status = 'deleted', display_name = $2,
@@ -60,6 +62,8 @@ async function anonymise(c: pg.PoolClient, accountId: string): Promise<void> {
   );
   await c.query('DELETE FROM smg.role_assignments WHERE account_id = $1', [accountId]);
   await c.query('DELETE FROM smg.external_identities WHERE account_id = $1', [accountId]);
+  await c.query('DELETE FROM smg.abuse_signals WHERE account_id = $1', [accountId]);
+  await c.query('DELETE FROM smg.account_game_prefs WHERE account_id = $1', [accountId]);
 }
 
 // Applies one change; the sessions it ended.

@@ -14,10 +14,10 @@
 | Embed modes (same-site iframe, third-party iframe with token flow, link-out) | Bingo 07 §3.1 | None. |
 | Embed loader `embed.js` | Bingo 07 §3.2 | Markup `data-smg-embed`. Views: `lobby`, `match`, `leaderboard`, `profile`. `match` shows the running round of that match. |
 | postMessage protocol | Bingo 07 §3.3 | `source: "smg"`, types `smg:ready`, `smg:resize`, `smg:auth:request`, `smg:auth:token`, `smg:auth:logout`, `smg:navigate`, `smg:event`. |
-| Embed allowlist driving `frame-ancestors`, postMessage origins, WS `Origin` and CORS | Bingo 07 §3.4, Bingo D4 | None. |
+| Embed allowlist driving `frame-ancestors`, postMessage origins, WS `Origin` and CORS | Bingo 07 §3.4, Bingo D4 | `frame-ancestors` follows the list on a standalone install only; a website install is framed by the website alone (owner decision 157, DECISIONS T435). The handoff is the one write another origin may make, from a listed origin that may hand off a sign-in. |
 | Seasonal Entertainment mapping and the website's login | Bingo 07 §2.3, §4 (D37, D41–D43, D46) | The website signs players in through its proxy's identity headers (`proxy-header`, §7), as Bingo does (owner decision 66). Mapping, as Bingo's D46: website admin → `game_admin`; a member the website lets host Mini Games (`X-Acting-User-Can-Host`, decided per game by the website, always true for its admins) → `organizer` (the host right); everyone `player`; the website role `organiser` alone grants nothing (DECISIONS T278). Base path `/games/mini-games` (DECISIONS T2). Cookie path `/games/mini-games`. Telegram and Discord stay on the website; the members' Discord steps are shown beside their names. |
 | Outbound webhooks (HMAC-signed, through `SafeHttpClient`, feature flag off by default) | Bingo 07 §5 | Events in §3.2. |
-| Public read API for host widgets (unauthenticated, cached 60 s, CORS for allowlisted origins) | Bingo 07 §7 | Routes: `GET /api/v1/public/matches/open`, `GET /api/v1/public/rounds/current?match=`, `GET /api/v1/public/leaderboards/current?limit=10` (with team standing), `GET /api/v1/public/rounds/:id/result`. |
+| Public read API for host widgets (unauthenticated, cached 60 s, CORS for allowlisted origins) | Bingo 07 §7 | Routes: `GET /api/v1/public/matches/open`, `GET /api/v1/public/rounds/current?match=`, `GET /api/v1/public/leaderboards/current?limit=10` (with team standing), `GET /api/v1/public/rounds/:id/result`, `GET /api/v1/public/season` (the In Season feed, §5). |
 | Live call link (Bingo 01 §12a, 07 §6a) | — | **Not adopted** in v1. There is no `host_call_ref`. It can come back as its own task. |
 
 ## 2. Chat
@@ -39,7 +39,7 @@ The chat UI sits behind a `ChatPanel` component boundary, as in Bingo 07 §6. Th
 - **The website's room in the game** (website mode, owner decision 66; the website's docs/EMBED.md):
   - The chat panel (the desktop drawer and the phone's sheet of the round bar, the docked chat and its phone sheet, the panel between rounds and in the lobby) frames `/embed/chat?room=mini-games&theme=<light|dark>`, titled "Chat"; `theme` follows the game's light/dark theme and a switch reloads the frame.
   - The website's session cookie applies, so the frame shows the member or the website's own guest view; for a visitor not signed in to the game the panel also shows "Log in", the game's sign-in route for the page shown (§7; it passes through the website's `/login?next=`, DECISIONS T238).
-- **CSP:** in website mode `frame-src` admits only `<site>/embed/chat` (by path; an admin's own host chat by its origin; `'none'` without a host chat). Standalone installs keep the host chat's origin with `hostEmbed`, else `'self'` (DECISIONS T91, T236).
+- **CSP:** in website mode `frame-src` admits only `<site>/embed/chat` (by path; an admin's own host chat by its origin; none without a host chat) and the shared call view `<site>/embed/call/shared` (by path, T446); a plain-http development website by those paths too (T443). Standalone installs keep the host chat's origin with `hostEmbed`, else `'self'` (DECISIONS T91, T236). In website mode `frame-ancestors` is the website alone (owner decision 157).
 - **The unread badge with `hostEmbed`** (owner decision 68):
   - Behind the round bar's Chat button (or the docked chat's phone bar) the game tells the frame whether the panel is in sight (`visible`, again on each `ready`) and shows the frame's `unread` count on the badge, as the website's docs/EMBED.md defines; it acts only on messages from the frame's own window at the chat's origin with `source` `seasonal-chat` (DECISIONS T237).
   - The frame's request carries the page's origin as its referrer (`referrerpolicy="strict-origin"`; the page itself sends none), which the embed needs in Firefox (T242).
@@ -68,11 +68,14 @@ Never one notification per guess, per special or per feedback.
 
 Webhook events (Bingo 07 §5 mechanics): `match.opened`, `round.countdown` (with `opensAt`), `round.ended` (winner or placings, season, halving), `match.closed`. The website can use them to post into its Telegram and Discord channels.
 
+A queued or past delivery is kept 30 days, whatever its state (its payload names players): a daily job removes older ones (`DELIVERY_RETENTION_DAYS`; DECISIONS O171).
+
 ## 4. Identity claims used by the platform
 
 - The handoff token may carry an optional claim `links`: an array with `telegram` and/or `discord` when the website user has linked those accounts. It carries only the fact of the link, never the handles.
 - It is read only for the multi-account rule `antiMulti.requireLinkedChat` ([05](05-security-threat-model.md) §6, owner decision 10), stored as `external_identities.last_claims.links`, and refreshed at every login.
 - Standalone installs have no such claim, so the rule cannot be switched on there: the admin form disables it with its reason, and the server refuses it (`SETTING_UNAVAILABLE`). An install counts as a website install when it has an enabled JWT handoff provider (DECISIONS T103).
+- `GET /me/export` (the own data as a file) works in this mode too: the file holds the link to the website (its user id and the claims it sent) and the steps, and no e-mail address.
 - An account the handoff created has no password: `DELETE /me` asks it to type its display name instead (`{ confirm }`, DECISIONS T105), and `GET /session` says so (`account.hasPassword: false`), so the account page offers no "Change password" (T201).
 - Adding the claim is a website task (BACKLOG, "Needed from the website repository").
 - The website's proxy headers (§7) carry no such fact, so in website mode the rule is not shown in the admin app and has no effect, a JWT handoff provider or not (owner decision 68, DECISIONS T222).
@@ -80,6 +83,8 @@ Webhook events (Bingo 07 §5 mechanics): `match.opened`, `round.countdown` (with
 ## 5. The In Season feed (new)
 
 The In Season season ([03](03-seasonal-specials.md) §3) and, where available, the halving days ([03](03-seasonal-specials.md) §4) come from the Seasonal Entertainment website.
+
+**Implemented in the game** (2026-12-03, DECISIONS T468): `GET /api/v1/public/season` answers this contract's body from what the game holds, the last fresh feed answer and the coming halving days (today's and later, in `halving.timeZone`, at most 200), like the other public routes: no authentication, `Cache-Control: public, max-age=60`, CORS without credentials for the embed allowlist, and no in-app limiter (the public routes have none; the edge's limits apply). `inSeason` is `null` where no answer is fresh (§5 "Failing"). It holds a season, tokens and dates only: no personal data, so [PRIVACY-DATA.md](../PRIVACY-DATA.md) is unchanged. The website's own endpoint below is still a website task; the game reads whichever address `seasons.feedUrl` names.
 
 **Contract proposed to the website** (a website task; its exact form is agreed there):
 
@@ -92,7 +97,7 @@ The In Season season ([03](03-seasonal-specials.md) §3) and, where available, t
 }
 ```
 
-- **Fetching:** the server polls the URL in `seasons.feedUrl` every `inSeason.pollS` through `SafeHttpClient` (Bingo 03 §10): HTTPS only; the host of `seasons.feedUrl`, which only a security admin sets, is the one host allowed, and every address it resolves to must be public (no loopback, private, link-local or unique-local range); no redirects, 5 s timeout, 64 KiB limit (DECISIONS T266; a list of hosts joins only with a second outside source). The answer is validated with a zod schema, and unknown fields are ignored.
+- **Fetching:** the server polls the URL in `seasons.feedUrl` every `inSeason.pollS` through `SafeHttpClient` (Bingo 03 §10; here the kit's `guardedFetch`, DECISIONS T429): HTTPS only; the host of `seasons.feedUrl`, which only a security admin sets, is the one host allowed, and every address it resolves to must be public (no loopback, private, link-local or unique-local range); no redirects, 5 s timeout, 64 KiB limit (DECISIONS T266; a list of hosts joins only with a second outside source). The answer is validated with a zod schema, and unknown fields are ignored.
 - **Keeping:** a valid answer replaces `season_feed_state` ([06](06-data-model-api-realtime.md) §2.6). Halving days from the feed are merged into `halving_days` with `source = feed`. Admin entries (`source = admin`) are never overwritten.
 - **Failing:** an invalid or missing answer keeps the last good one and records the error. The admin dashboard shows the feed's age. When the age passes `inSeason.staleAfterH`, In Season is no longer offered ([03](03-seasonal-specials.md) §3).
 - **Standalone installs** without a feed URL: In Season is not offered. Halving days come from the admin list only.
@@ -169,8 +174,8 @@ browser ──GET /games/mini-games/auth/website?next=…──► website proxy
 ### 7.3 The account-changes feed
 
 - A background poller (website mode only) reads `GET /api/games/mini-games/account-changes?since=<cursor>` from `SMG_WEBSITE_LOCAL_URL` every 15 s with `X-Games-Sync-Token`. The website answers `{"changes":[{"id":<user id>,"kind":"deleted|locked|unlocked|rights"}],"next":"<cursor>"}` in order, at most 500 an answer; the poller asks again with `next` until it stops changing, at most 20 answers a poll (the rest waits for the next poll). `since` absent or `0` means from the start. A wrong or missing token is 401; the website limits the feed to 60 requests a minute.
-- The cursor, the last successful poll and the last failure are kept in `website_feed` ([06](06-data-model-api-realtime.md) §2.9). In website mode `GET /readyz` names the last success (`websiteFeed.lastSuccessAt`, ISO time or null) for `smg status`; it never decides readiness (DECISIONS T218).
-- `deleted`: the account is anonymised, not removed (DECISIONS T216): it reads "Deleted player", its status is `deleted`, its roles, steps and website link go, and its sessions end. Its round results and match places keep their points under that name; the boards and profiles, which skip deleted accounts, drop it.
+- The cursor, the last successful poll and the last failure are kept in `website_feed` ([06](06-data-model-api-realtime.md) §2.9). In website mode `GET /readyz` names the last success (`websiteFeed.lastSuccessAt`, ISO time or null) for `smg status`; it never decides readiness (DECISIONS T218). **The health address** the website's outage watchdog asks (its GAME-INTEGRATION "A game's health address"): `GET /games/mini-games/readyz` on the website's origin, public, no cookie and no proxy secret, 200 while the database responds and 503 when it does not (`apps/server/test/websiteHealth.integration.test.ts`). The website adds `mini-games) echo /games/mini-games/readyz ;;` to `game_health_path` in `deploy/install/lib/games.sh`.
+- `deleted`: the account is anonymised, not removed (DECISIONS T216): it reads "Deleted player", its status is `deleted`, its roles, steps and website link go, so do its abuse signals and saved game preferences (DECISIONS O171), and its sessions end. Its round results and match places keep their points under that name; the boards and profiles, which skip deleted accounts, drop it.
 - `locked`: its sessions end (the website refuses its next sign-in).
 - `rights`: its sessions end, so the next sign-in recomputes the roles; the website also sends `rights` when the member changes or resets their password, so that ends their game sessions too (DECISIONS T278).
 - `unlocked`: nothing. A change for an id the game does not know does nothing. A kind the game does not know is logged once per kind and process and handled like `rights`, as in Bingo, so the page is applied and the cursor moves on (DECISIONS T279). Each change is safe to apply twice.

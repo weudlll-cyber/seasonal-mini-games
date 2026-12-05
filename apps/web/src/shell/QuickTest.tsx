@@ -17,11 +17,10 @@
  *                 with the round counting down at once. Every field has its one-line help
  *                 under it: the settings with the words and bounds of their definitions through
  *                 the host form's own `Field`, the rest from FORM_HELP, so both forms say the
- *                 same; a refused setting's sentence under its field (O74). Development builds
- *                 only: the shell loads it on demand; a production build leaves it out.
+ *                 same; a refused setting's sentence under its field (O74). Development builds only.
  * Depends on:     react, @smg/contracts, @smg-game/registry/web, ./quickTestSettings,
  *                 ./http, ./router, ../season/season, ../components/fields, ../lobby/games,
- *                 ../match/* (and its form grid, ../match/match.css)
+ *                 ../match/* (and its form grid, ../match/matchWaiting.css, after ../match/match.css)
  * Used by:        ./AppShell (lazy, development only)
  * Spec:           docs/spec/11-roadmap.md (phase 1 Quick Test); docs/spec/09-testing-strategy.md §1, §4
  */
@@ -58,6 +57,7 @@ import {
 } from './quickTestSettings.js';
 import { navigate } from './router.js';
 import '../match/match.css';
+import '../match/matchWaiting.css';
 
 const SEASON_CHOICES = [
   { value: '' as const, label: 'from the seed' },
@@ -277,7 +277,7 @@ export function QuickTest(): ReactElement {
       });
   };
   return (
-    <form className="smg-panel smg-stack" onSubmit={start} data-testid="quick-test">
+    <form className="sk-panel smg-stack" onSubmit={start} data-testid="quick-test">
       <h1>Quick Test</h1>
       <p className="smg-muted">
         One round against bots, which you host and play: from the lobby, where the bots join and you
@@ -292,7 +292,7 @@ export function QuickTest(): ReactElement {
         game={games.find((g) => g.id === extra.gameId)}
       />
       <Problem text={problems.form} />
-      <button type="submit" className="smg-btn smg-btn--primary" data-testid="start-quick-test">
+      <button type="submit" className="sk-btn sk-btn--primary" data-testid="start-quick-test">
         Start Quick Test
       </button>
     </form>

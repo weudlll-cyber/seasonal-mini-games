@@ -85,12 +85,14 @@ export const ROUTES: readonly RouteCase[] = [
   { method: 'POST', path: '/api/v1/auth/handoff', body: {}, allow: ALL },
   { method: 'OPTIONS', path: '/api/v1/auth/handoff', allow: ALL },
   { method: 'GET', path: '/auth/handoff', allow: ALL },
+  { method: 'GET', path: '/server-pages.css', allow: ALL },
   { method: 'GET', path: '/embed.js', allow: ALL },
   { method: 'POST', path: '/api/v1/auth/logout', body: {}, allow: SESSION },
   { method: 'DELETE', path: '/api/v1/me', body: { password: 'not the password' }, allow: ACCOUNTS },
   // The session is checked first, then the body: an empty one is refused before any hash (T375).
   { method: 'POST', path: '/api/v1/me/password', body: {}, allow: ACCOUNTS, mode: 'local' },
   { method: 'GET', path: '/api/v1/me/matches', allow: ACCOUNTS },
+  { method: 'GET', path: '/api/v1/me/export', allow: ACCOUNTS },
   { method: 'POST', path: '/api/v1/dev/sign-in', body: { as: 'nobody' }, allow: ALL, dev: true },
   // Development only and outside any session: the load check's cleanup (no load account here).
   { method: 'DELETE', path: '/api/v1/dev/load-accounts', allow: ALL, dev: true },
@@ -213,6 +215,7 @@ export const ROUTES: readonly RouteCase[] = [
   { method: 'GET', path: '/api/v1/public/rounds/current', allow: ALL },
   { method: 'GET', path: '/api/v1/public/leaderboards/current', allow: ALL },
   { method: 'GET', path: '/api/v1/public/rounds/:id/result', allow: ALL },
+  { method: 'GET', path: '/api/v1/public/season', allow: ALL },
   // The website's open-rounds status (07 §8, O124).
   { method: 'GET', path: '/api/public/open-rounds', allow: ALL },
   // integration.manage: invalid bodies, missing targets.

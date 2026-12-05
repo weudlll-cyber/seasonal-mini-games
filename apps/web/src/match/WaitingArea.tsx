@@ -18,20 +18,22 @@
  *                 beside a result the area holds only the status line and the players. Team
  *                 refusals in plain words. A match without teams (O34) shows no team text,
  *                 buttons or column: the rows hold the name and the connection only. The match
- *                 chat is not part of the area: the match page shows it as a panel of its own
- *                 (./MatchPage, T116).
+ *                 chat is not part of the area: the match page shows it docked under the waiting
+ *                 page (O189), or as a panel of its own beside a result (./MatchPage, T116). The
+ *                 area is two parts, what the player does (state, pre-picks, team) and who is
+ *                 here, which the waiting page puts side by side (./waiting.css, O190).
  * Depends on:     react, @smg/contracts, ../live/socket, ../round/PlayerName, ../round/roundText,
  *                 ../season/*, ./SeriesStatus, ./GamePrefs
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4; docs/spec/03-seasonal-specials.md §5
  */
+import { SeasonIcon, useScrollTabStop } from '@seasonal/kit/react';
 import type { MatchDetailsView, TeamName } from '@smg/contracts';
 import { useState, type CSSProperties, type ReactElement } from 'react';
 
 import { intent } from '../live/socket.js';
 import { PlayerName } from '../round/PlayerName.js';
 import { codeText } from '../round/roundText.js';
-import { SeasonIcon } from '../season/SeasonIcon.js';
 import { SEASONS, seasonColor, teamName } from '../season/season.js';
 import { TeamIcon } from '../season/TeamIcon.js';
 import { GamePrefs } from './GamePrefs.js';
@@ -61,7 +63,7 @@ function Teams({ match, viewerKey, reload }: Props): ReactElement {
           <button
             key={t}
             type="button"
-            className="smg-btn"
+            className="sk-btn"
             aria-pressed={mine === t}
             style={{ '--season': seasonColor(t) } as CSSProperties}
             onClick={() => void choose(t)}
@@ -138,28 +140,37 @@ export function stateText(match: MatchDetailsView): string {
 
 export function WaitingArea(p: Props): ReactElement {
   const { match } = p;
+  // Where a part scrolls inside its column (./waiting.css), it is a Tab stop.
+  const mainScrolls = useScrollTabStop();
+  const playersScrolls = useScrollTabStop();
   // The team is chosen once, before the player's first round (O26), in a team match (O34).
   const choosing = match.teamMatch && match.youPlayer && !match.teamLocked;
   return (
     <section
-      className="smg-panel smg-stack match-waiting"
+      className="sk-panel smg-stack match-waiting"
       aria-labelledby="waiting-title"
       data-testid="waiting-area"
     >
       <h2 id="waiting-title">{p.after ? 'Next round' : 'Before the round'}</h2>
-      <p data-testid="waiting-state">{stateText(match)}</p>
-      <SeriesStatus match={match} />
-      <GamePrefs match={match} />
-      {choosing || (match.teamMatch && !match.youPlayer && !p.after) ? (
-        <p className="smg-muted">
-          Pick a season team for this match: in shared rounds the winner’s team gets a point. You
-          keep it for the whole match; without a choice you join the smallest team when your first
-          round starts.
-        </p>
-      ) : null}
-      {choosing ? <Teams {...p} /> : null}
-      <h3>Players</h3>
-      <Players match={match} />
+      {/* Two parts a wide waiting page puts side by side (./waiting.css, O190); elsewhere they
+          are transparent and the area is one column as before. */}
+      <div ref={mainScrolls} className="match-waiting-main">
+        <p data-testid="waiting-state">{stateText(match)}</p>
+        <SeriesStatus match={match} />
+        <GamePrefs match={match} />
+        {choosing || (match.teamMatch && !match.youPlayer && !p.after) ? (
+          <p className="smg-muted">
+            Pick a season team for this match: in shared rounds the winner’s team gets a point. You
+            keep it for the whole match; without a choice you join the smallest team when your first
+            round starts.
+          </p>
+        ) : null}
+        {choosing ? <Teams {...p} /> : null}
+      </div>
+      <div ref={playersScrolls} className="match-waiting-players">
+        <h3>Players</h3>
+        <Players match={match} />
+      </div>
     </section>
   );
 }

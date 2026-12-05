@@ -73,7 +73,9 @@ async function teamsOf(code: string): Promise<Record<string, string | null>> {
 }
 
 const idleClose = (now: () => number) =>
-  new IdleClose(kit.harness.pool, kit.harness.built.runtime.play, kit.harness.built.settings, now);
+  new IdleClose(kit.harness.pool, kit.harness.built.runtime.play, kit.harness.built.settings, {
+    now,
+  });
 
 describe('the season team, once per match (O26)', () => {
   it('places a player without a team, then refuses a change on socket and HTTP', async () => {

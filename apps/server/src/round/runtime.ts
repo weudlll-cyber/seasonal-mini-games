@@ -24,7 +24,7 @@ import type { SettingDef } from '@smg/game-sdk';
 import type { Env } from '../config/env.js';
 import { roundKeyFrom } from '../config/roundKey.js';
 import type { DbPool } from '../db/pool.js';
-import { IdleClose } from '../match/idleClose.js';
+import { devIdleMinutes, IdleClose } from '../match/idleClose.js';
 import { Play } from '../match/play.js';
 import { openingPrePicks, type OpeningPick } from '../match/prefs.js';
 import { Presence } from '../match/presence.js';
@@ -126,7 +126,7 @@ export function createRoundRuntime(
   const scheduler = new RoundScheduler(pool, rounds, env.SMG_SCHEDULER_POLL_MS, (id) =>
     series.due(id),
   );
-  const idle = new IdleClose(pool, play, settings);
+  const idle = new IdleClose(pool, play, settings, { devMinutes: devIdleMinutes(env) });
   return {
     store,
     rounds,

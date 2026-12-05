@@ -44,7 +44,7 @@ import { Lobby } from '../lobby/Lobby.js';
 import { MatchPage } from '../match/MatchPage.js';
 import { BuildBadge } from './BuildBadge.js';
 import { hrefOf, useRoute, type Route } from './router.js';
-import { useSession, useWatchSession } from './session.js';
+import { useSession, useWatchSession, useWebsiteMode } from './session.js';
 import '@seasonal/kit/header.css';
 import './shell.css';
 
@@ -78,7 +78,7 @@ export function AppShell({ dev }: { readonly dev: boolean }): ReactElement {
 // The kit's header with the game's brand, links, account and development menu.
 function Header({ route, dev }: { readonly route: ShellRoute; readonly dev: boolean }) {
   const { session, signOut, can } = useSession();
-  const website = session?.authMode === 'website';
+  const website = useWebsiteMode();
   const account = session?.account ?? null;
   const signInHref = useSignInHref();
   // The development sign-in does not exist in website mode (07 §7).
@@ -118,7 +118,7 @@ function Header({ route, dev }: { readonly route: ShellRoute; readonly dev: bool
       {...(devTools === undefined ? {} : { devTools })}
       // A new route or account closes the folded menu.
       closeKey={`${route.name}|${account?.id ?? 'guest'}`}
-      buttonClassName="smg-btn"
+      buttonClassName="sk-btn"
     />
   );
 }

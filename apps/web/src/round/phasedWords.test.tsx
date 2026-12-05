@@ -49,10 +49,10 @@ describe('the platform words of a phased round (T332)', () => {
 
   it('leaves the cooldown out of a phased round’s intro', () => {
     const counting = { ...ended, status: 'countdown' as const, opensAt: 5_000, game: null };
-    render(<RoundIntro state={counting} game={null} now={0} />);
+    render(<RoundIntro state={counting} game={null} />);
     expect(screen.getByText(/between guesses/)).toBeTruthy();
     cleanup();
-    render(<RoundIntro state={{ ...counting, plan }} game={null} now={0} />);
+    render(<RoundIntro state={{ ...counting, plan }} game={null} />);
     expect(screen.queryByText(/between guesses/)).toBeNull();
   });
 
@@ -64,7 +64,7 @@ describe('the platform words of a phased round (T332)', () => {
         .slice(1)
         .map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent));
     render(<Placings state={ended} viewerKey={null} />);
-    expect(heads()).toEqual(['Place#', 'Player', 'Guesses', 'PointsPts']);
+    expect(heads()).toEqual(['Place#', 'Player', 'GuessesGs', 'PointsPts']);
     cleanup();
     const row = (ended.results ?? [])[0];
     if (row === undefined) throw new Error('a result');
@@ -119,10 +119,13 @@ describe('the round bar’s time (O107, T386)', () => {
     expect(barTime({ ...open, status: 'countdown' }, 0)).toBeNull();
   });
 
-  it('counts a phased round to the plan’s end, then says when the result comes', () => {
+  it('counts a phased round to the plan’s end, from the reveal says when the result comes', () => {
     expect(barTime(held, 500)).toEqual({ text: '0:59', left: true });
     expect(barTime(held, 29_700)).toEqual({ text: '0:30', left: true });
-    expect(barTime(held, 59_700)).toEqual({ text: '0:00', left: true });
+    expect(barTime(held, 44_700)).toEqual({ text: '0:15', left: true });
+    // The reveal starts at 45 s: the number is the time to the result at 65 s (O185).
+    expect(barTime(held, 45_000)).toEqual({ text: 'Result in 0:20', left: false });
+    expect(barTime(held, 59_700)).toEqual({ text: 'Result in 0:05', left: false });
     expect(barTime(held, 60_000)).toEqual({ text: 'Result in 0:05', left: false });
     expect(barTime(held, 60_300)).toEqual({ text: 'Result in 0:04', left: false });
     expect(barTime(held, 62_500)).toEqual({ text: 'Result in 0:02', left: false });

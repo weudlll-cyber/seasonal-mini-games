@@ -21,12 +21,12 @@
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/03-seasonal-specials.md §5
  */
+import { SeasonIcon } from '@seasonal/kit/react';
 import type { RoundStateView } from '@smg/contracts';
 import { compareNames, formatNumber, type PlayerMark } from '@smg/game-sdk';
 import { useHighlightRow } from '@smg/ui';
 import { useState, type ReactElement, type ReactNode } from 'react';
 
-import { SeasonIcon } from '../season/SeasonIcon.js';
 import { teamName } from '../season/season.js';
 import { useMediaQuery } from '../useMediaQuery.js';
 import { PlayerName } from './PlayerName.js';
@@ -39,7 +39,7 @@ const NARROW = '(max-width: 480px)';
 
 type Result = NonNullable<RoundStateView['results']>[number];
 
-// A heading a phone shows short ("#" for "Place", "Pts" for "Points", `round-short`,
+// A heading a phone shows short ("#" for "Place", "Gs" for "Guesses", "Pts" for "Points", `round-short`,
 // ./result.css), the long one for a screen reader there; elsewhere the long one only.
 function Shortened(p: { readonly long: string; readonly short: string }): ReactElement {
   return (
@@ -142,7 +142,7 @@ function PlacingsHead({ phased }: { readonly phased: boolean }): ReactElement {
         <th scope="col">Player</th>
         {phased ? null : (
           <th scope="col" className="round-col-num">
-            Guesses
+            <Shortened long="Guesses" short="Gs" />
           </th>
         )}
         <th scope="col" className="round-col-num">
@@ -170,7 +170,12 @@ export function Placings(p: {
   return (
     <div className="round-placings">
       <div className="round-table-wrap">
-        <table className="round-table" data-mode={p.state.secretMode} data-testid="placings">
+        <table
+          className="round-table"
+          data-mode={p.state.secretMode}
+          data-testid="placings"
+          data-sk-volatile
+        >
           <caption className="smg-visually-hidden">Placings</caption>
           <PlacingsHead phased={phased} />
           <tbody>
@@ -191,7 +196,7 @@ export function Placings(p: {
         {rows.length <= TOP ? null : (
           <button
             type="button"
-            className="smg-btn round-all-placings"
+            className="sk-btn round-all-placings"
             aria-expanded={all}
             data-testid="all-placings"
             onClick={() => {

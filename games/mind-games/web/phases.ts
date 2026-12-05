@@ -14,8 +14,9 @@
  *                 screen reader hears when the phase changes. The result comes at the round's
  *                 time-up (`endsAt`: the plan's end and the host's hold). Every countdown here
  *                 rounds as the platform's round bar, whole seconds down, so both show the same
- *                 seconds (O107); the bar counts to the plan's end and in the hold says
- *                 "Result in 0:04" (T386). The server enforces every phase; these only
+ *                 seconds (O107); the bar counts to the plan's end while choices are open and
+ *                 from the reveal on says "Result in 0:19", the same number as the strip and the
+ *                 feed's note (O185, T386). The server enforces every phase; these only
  *                 show them.
  * Depends on:     @seasonal/kit (clockText), @smg/game-sdk (PhasedTiming)
  * Used by:        ./PhaseStrip, ./FeedPanels, ./MindInput
