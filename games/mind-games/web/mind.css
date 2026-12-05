@@ -168,6 +168,12 @@
   --mg-glyph: 25px;
 }
 
+/* What the card scores if it wins, under its name; the phone's card has no room for it. */
+.mg-worth {
+  font-size: var(--sk-font-size-small);
+  white-space: nowrap;
+}
+
 .mg-yours {
   padding: 0.1rem 0.6rem;
   border-radius: var(--sk-radius-pill);
@@ -274,7 +280,8 @@
     font-size: var(--sk-font-size-small);
   }
 
-  .mg-yours {
+  .mg-yours,
+  .mg-worth {
     display: none;
   }
 

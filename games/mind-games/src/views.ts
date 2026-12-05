@@ -14,7 +14,8 @@
  *                 the end, shows every final choice, the counts, the places, the winning
  *                 options and the points, and every line the feed showed, never a hidden
  *                 switch or a pre-pick (02e §9), and the round's settings by key for the next
- *                 round's form (T338). Each view carries the round's rules and plan in
+ *                 round's form (T338). Each view carries the round's rules (with what each option
+ *                 would score, for the cards) and plan in
  *                 milliseconds after the opening, for the intro and the screen.
  * Depends on:     zod, @smg/game-sdk (types), ./choices, ./rules, ./settings, ./state
  * Used by:        ./module, ./devBot, ./words, ./index
@@ -23,7 +24,7 @@
 import type { GameViews } from '@smg/game-sdk';
 import { z } from 'zod';
 
-import { CHOICES, countsOf, placesOf, pointsOf, type Choice } from './choices.js';
+import { CHOICES, countsOf, placesOf, pointsOf, worths, type Choice } from './choices.js';
 import { finalOf } from './rules.js';
 import { planOf } from './settings.js';
 import { finalsBefore, type MindState, type Move } from './state.js';
@@ -54,6 +55,8 @@ const rules = z.object({
   allOption: z.boolean(),
   switchVisibility: z.enum(['hidden', 'visible', 'perPlayer']),
   winnerPlace: z.number(),
+  // What each option scores if it wins, the scoring's own (./choices `worths`), for the cards.
+  worth: counts,
   plan: z.object({
     entryEndMs: z.number(),
     actionsEndMs: z.number(),
@@ -101,6 +104,7 @@ const rulesOf = (s: MindState) => ({
   allOption: s.cfg.allOption,
   switchVisibility: s.cfg.switchVisibility,
   winnerPlace: s.cfg.winnerPlace,
+  worth: worths,
   plan: planOf(s.cfg),
 });
 

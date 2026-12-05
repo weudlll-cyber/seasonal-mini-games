@@ -8,7 +8,8 @@
  *                 places from the least to the most chosen, among the options chosen at least
  *                 once (02e §8.1: equal counts share a place, the next count takes the next
  *                 place); the winning options at a place, none when the round has no such
- *                 place; the points of a final choice (owner decision 84).
+ *                 place; the worth of each option and the points of a final choice (owner
+ *                 decision 84).
  * Depends on:     nothing
  * Used by:        ./rules, ./views, ./words, ./devBot, ./conformance, ./index
  * Spec:           docs/spec/02e-game-mind-games.md §1, §8
@@ -52,6 +53,9 @@ export function winnersOf(counts: Counts, winnerPlace: number): readonly Choice[
   return CHOICES.filter((c) => places[c] === winnerPlace);
 }
 
-// A winning final choice scores 1, a winning All 2 (owner decision 84); nothing else scores.
+// What a winning final choice scores: a season 1, All 2 (owner decision 84). Fixed, not a setting.
+export const worths: Counts = { spring: 1, summer: 1, autumn: 1, winter: 1, all: 2 };
+
+// A winning final choice scores its worth; nothing else scores.
 export const pointsOf = (choice: Choice, winners: readonly Choice[]): number =>
-  winners.includes(choice) ? (choice === 'all' ? 2 : 1) : 0;
+  winners.includes(choice) ? worths[choice] : 0;
