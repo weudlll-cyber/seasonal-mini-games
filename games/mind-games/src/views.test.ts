@@ -46,7 +46,28 @@ describe('Mind Games running views (02e §6)', () => {
     expect(v.counts).toEqual({ spring: 0, summer: 0, autumn: 1, winter: 2, all: 0 });
     expect(v.lines.map((l) => l.playerKey)).toEqual(['cy', 'bo', 'anna']);
   });
+});
 
+describe('Mind Games seats (02e §6.1, §11)', () => {
+  it('seats every player with the choice the feed shows, a hidden switch left out', () => {
+    // At 2 s anna still shows summer; after her hidden switch (a box ticked) she still does.
+    const early = views.spectator(round, { releasedBefore: 2_000 }) as SpectatorView;
+    expect(early.seats).toEqual([
+      { playerKey: 'anna', choice: 'summer' },
+      { playerKey: 'bo', choice: 'winter' },
+    ]);
+    const late = views.spectator(round, { releasedBefore: Infinity }) as SpectatorView;
+    expect(late.seats).toEqual([
+      { playerKey: 'anna', choice: 'summer' },
+      { playerKey: 'bo', choice: 'winter' },
+      { playerKey: 'cy', choice: 'winter' },
+    ]);
+    // The counts do include the hidden switch (anna is in autumn there).
+    expect(late.counts.autumn).toBe(1);
+  });
+});
+
+describe('Mind Games own view (02e §6.3)', () => {
   it('gives the viewer their own choice and box live', () => {
     const v = views.player(round, 'anna', { releasedBefore: 0 }) as PlayerView;
     expect(v.own).toEqual({ choice: 'autumn', hide: true });

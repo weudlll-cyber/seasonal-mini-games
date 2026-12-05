@@ -1,0 +1,142 @@
+/*
+ * @file   games/mind-games/web/table.css
+ * @module games/mind-games/web
+ * @brief  The round's table: the felt, its wooden rim, the countdown and the players' chips.
+ *
+ * Responsibility: 02e §11, the table look (O200). The game's own arena tokens, defined for light and
+ *                 dark and never redefining the kit's `--sk-*`: `--mg-felt`, `--mg-rim`,
+ *                 `--mg-rim-edge`, `--mg-on-felt` (text on the felt, at least 4.5:1). On a desktop
+ *                 the felt is an oval with a wooden rim, the countdown in large type at its top, the
+ *                 cards on it, one chip per player on the rim (./Table, ./seats); the chip is the
+ *                 dot in its choice's colour and the name, the viewer's chip solid. On a phone (the
+ *                 platform's query) the table is a felt box with the same rim, no oval and no chips:
+ *                 the countdown and the cards in one row. Classes are prefixed `mg-`.
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+:root {
+  --mg-felt: #1f6b4a;
+  --mg-rim: #8a5a2b;
+  --mg-rim-edge: #5c3a17;
+  --mg-on-felt: #ffffff;
+}
+
+:root[data-theme='dark'] {
+  --mg-felt: #164d36;
+  --mg-rim: #6b4421;
+  --mg-rim-edge: #3f280f;
+  --mg-on-felt: #f1f5f2;
+}
+
+.mg-table {
+  min-width: 0;
+  min-height: 0;
+  /* Room outside the oval for the chips on the rim (half a chip all around). */
+  padding: 1.1rem 4.2rem;
+}
+
+.mg-oval {
+  position: relative;
+  border-radius: 50% / 42%;
+}
+
+.mg-felt {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sk-space-1);
+  padding: var(--sk-space-2) 12% var(--sk-space-3);
+  color: var(--mg-on-felt);
+  background: var(--mg-felt);
+  border: 10px solid var(--mg-rim);
+  border-radius: 50% / 42%;
+  box-shadow:
+    0 0 0 3px var(--mg-rim-edge),
+    inset 0 0 28px rgb(0 0 0 / 35%);
+}
+
+.mg-clock {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  font-weight: var(--sk-font-weight-heading);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.mg-rimline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.mg-chip {
+  position: absolute;
+  z-index: 1;
+  max-width: 8.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.6rem;
+  transform: translate(-50%, -50%);
+  color: var(--sk-color-text);
+  font: inherit;
+  font-size: var(--sk-font-size-small);
+  background: var(--sk-color-surface);
+  border: 2px solid var(--mg-rim-edge);
+  border-radius: var(--sk-radius-pill);
+}
+
+.mg-chip-dot {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--mg-dot, transparent);
+  border: 2px solid var(--sk-color-border-strong);
+  border-radius: 50%;
+}
+
+.mg-chip-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The viewer's chip: solid, with the name in strong, never colour alone. */
+.mg-chip[data-own='true'] {
+  color: var(--sk-color-on-solid);
+  font-weight: var(--sk-font-weight-strong);
+  background: var(--sk-color-solid);
+}
+
+.mg-chip--more {
+  min-height: var(--sk-hit-target);
+  pointer-events: auto;
+  cursor: pointer;
+  font-weight: var(--sk-font-weight-strong);
+}
+
+/* The phone: a felt box with its rim, the countdown and the cards in one row; no oval, no chips. */
+@media (max-width: 899px), (orientation: portrait) {
+  .mg-table {
+    padding: 0;
+  }
+
+  .mg-oval,
+  .mg-felt {
+    border-radius: var(--sk-radius-card);
+  }
+
+  .mg-felt {
+    padding: var(--sk-space-1);
+    border-width: 6px;
+  }
+
+  .mg-clock {
+    font-size: 2rem;
+  }
+
+  .mg-rimline,
+  .mg-chip--more {
+    display: none;
+  }
+}

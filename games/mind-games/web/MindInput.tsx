@@ -32,6 +32,7 @@ import { createPortal } from 'react-dom';
 import { ChoiceButtons } from './ChoiceButtons.js';
 import { PhaseStrip } from './PhaseStrip.js';
 import { sinceOpening } from './phases.js';
+import { Table } from './Table.js';
 import { mindText } from './text.js';
 import { asPrefs, useSavedPrefs } from './useSavedPrefs.js';
 
@@ -106,14 +107,22 @@ export function MindInput(p: MindInputProps): ReactElement {
     <div className="mg-stage" data-testid="mind-stage">
       <PhaseStrip view={view} timing={p.timing} />
       <div className="mg-main">
-        <ChoiceButtons
+        <Table
           view={view}
-          own={mine}
-          choose={choose}
-          canAct={p.canAct && !shut}
-          names={p.names}
           timing={p.timing}
-        />
+          viewerKey={p.viewerKey ?? null}
+          own={mine}
+          names={p.names}
+        >
+          <ChoiceButtons
+            view={view}
+            own={mine}
+            choose={choose}
+            canAct={p.canAct && !shut}
+            names={p.names}
+            timing={p.timing}
+          />
+        </Table>
         {/* The phone's words for the pressed card (a desktop has its pill, ./mind.css). */}
         {mine === null ? null : <p className="mg-yourline">Your choice: {CHOICE_NAMES[mine]}</p>}
         {view.rules.switchVisibility === 'perPlayer' ? <HideBox hide={hide} set={set} /> : null}
