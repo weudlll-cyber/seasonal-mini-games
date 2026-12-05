@@ -151,17 +151,21 @@
   gap: 2px;
 }
 
+/* The icon on a small round surface disc, so it shows on its own season's colour (O200). */
 .mg-icons {
-  --mg-glyph: 64px;
+  --mg-glyph: 56px;
+  padding: 6px;
+  background: var(--sk-color-surface);
+  border-radius: 50%;
 }
 
 /* All's four icons in a square of the same size. */
 .mg-choice[data-choice='all'] .mg-icons {
-  width: 64px;
+  width: 56px;
 }
 
 .mg-choice[data-choice='all'] .mg-icons {
-  --mg-glyph: 31px;
+  --mg-glyph: 25px;
 }
 
 .mg-yours {
