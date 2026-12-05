@@ -1,0 +1,13 @@
+Mind Games round, the table look (feat/mind-games-table, build 117c6f4), website-mode preview.
+Match SQ6HCV: Quick Test, seed "look", 40 development bots, host = preview member 1001, who has not chosen.
+Taken about 45 s into the round (the feed shows the bots' choices from 30 s on).
+
+round-1920x950.png        light, desktop: the first match round has no standings, so no left column.
+round-1280x720.png        light, desktop: the chips around the rim, "+3 more" at the top, a flight in progress.
+round-390x844.png         light, phone: the felt box, countdown and cards in one row.
+round-dark-1280x720.png   dark, desktop.
+round-dark-390x844.png    dark, phone.
+
+Looked at and left: at 1280 x 720 the bottom chip "bot-08" touches the line "Hide my switches".
+Not shown: flights that start at a chip (not built), points on the cards (not built).
+The chat and call boxes are the preview's stand-ins.
