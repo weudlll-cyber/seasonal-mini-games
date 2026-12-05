@@ -32,9 +32,20 @@
 @media (min-width: 900px) and (orientation: landscape) {
   .mg-main:has(.mg-standings) {
     display: grid;
-    grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, min(22%, 13rem)) minmax(0, 1fr);
     column-gap: var(--sk-space-2);
     align-items: start;
+  }
+
+  /* Where the table has no room for its oval (a narrow window, a large text) the standings give
+     way too: one column, the felt box alone (./Table sets `data-compact`). */
+  .mg-main:has(.mg-table[data-compact]) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mg-main:has(.mg-table[data-compact]) > .mg-standings {
+    display: none;
   }
 
   .mg-main:has(.mg-standings) > :not(.mg-standings) {
@@ -130,7 +141,7 @@
 .mg-clock {
   margin: 0;
   text-align: center;
-  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  font-size: var(--sk-font-size-title);
   font-weight: var(--sk-font-weight-heading);
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
@@ -188,26 +199,40 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* The phone: a felt box with its rim, the countdown and the cards in one row; no oval, no chips. */
+/* The phone, and a table with no room for its oval (`data-compact`, ./Table: a narrow window, a
+   large text): a felt box with its rim, the countdown and the cards in one row; no oval, no chips. */
+.mg-table[data-compact] {
+  padding: 0;
+}
+
+.mg-table[data-compact] .mg-oval,
+.mg-table[data-compact] .mg-felt {
+  border-radius: var(--sk-radius-card);
+}
+
+.mg-table[data-compact] .mg-felt {
+  padding: 0;
+  border-width: 3px;
+}
+
+/* The cards take the box's whole width: a large text keeps its names whole. */
+.mg-table[data-compact] .mg-choice {
+  padding-inline: 2px;
+}
+
+.mg-table[data-compact] .mg-frames,
+.mg-table[data-compact] .mg-buttons,
+.mg-table[data-compact] .mg-counts {
+  gap: 2px;
+}
+
+.mg-table[data-compact] .mg-rimline,
+.mg-table[data-compact] .mg-chip--more {
+  display: none;
+}
+
+/* Before the first measure the phone's own query already hides the chips. */
 @media (max-width: 899px), (orientation: portrait) {
-  .mg-table {
-    padding: 0;
-  }
-
-  .mg-oval,
-  .mg-felt {
-    border-radius: var(--sk-radius-card);
-  }
-
-  .mg-felt {
-    padding: var(--sk-space-1);
-    border-width: 6px;
-  }
-
-  .mg-clock {
-    font-size: 2rem;
-  }
-
   .mg-rimline,
   .mg-chip--more {
     display: none;

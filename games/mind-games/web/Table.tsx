@@ -45,16 +45,28 @@ interface TableProps {
 // Room for chips until the rim has been measured (a test's layout has no size).
 const UNMEASURED = 12;
 
-// How many chips the oval's rim holds at its current size, followed as the window changes.
+// The table has no room for its oval under this many root font sizes of width, its chips' margin
+// included (a narrow window or a large text: the felt box of the phone takes over).
+const OVAL_MIN_REM = 32;
+
+const rootPx = (): number => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+
+// How many chips the oval's rim holds at its current size, and whether the table has the room
+// for its oval at all, followed as the window changes.
 function useCapacity() {
   const oval = useRef<HTMLDivElement>(null);
   const [capacity, setCapacity] = useState(UNMEASURED);
+  const [compact, setCompact] = useState(false);
   useEffect(() => {
     const el = oval.current;
     if (el === null || typeof ResizeObserver === 'undefined') return;
     const measure = (): void => {
       const { width, height } = el.getBoundingClientRect();
-      if (width > 0 && height > 0) setCapacity(capacityOf(width, height));
+      if (width <= 0 || height <= 0) return;
+      setCapacity(capacityOf(width, height));
+      // The table's own width, so the answer does not flip with the padding it loses when compact.
+      const table = el.parentElement?.getBoundingClientRect().width ?? width;
+      setCompact(table < OVAL_MIN_REM * rootPx());
     };
     measure();
     // Measured in the next frame, so a change the chips cause is never read inside the observer's
@@ -70,7 +82,7 @@ function useCapacity() {
       watch.disconnect();
     };
   }, []);
-  return { oval, capacity };
+  return { oval, capacity, compact };
 }
 
 // One name chip on the rim: the dot in the colour of the choice, the name, the viewer's solid.
@@ -114,7 +126,7 @@ function MoreChip(p: { readonly n: number }): ReactElement {
 }
 
 export function Table(p: TableProps): ReactElement {
-  const { oval, capacity } = useCapacity();
+  const { oval, capacity, compact } = useCapacity();
   const rim = rimOf({
     view: p.view,
     viewerKey: p.viewerKey,
@@ -123,7 +135,7 @@ export function Table(p: TableProps): ReactElement {
     capacity,
   });
   return (
-    <div className="mg-table" data-testid="mind-table">
+    <div className="mg-table" data-testid="mind-table" data-compact={compact || undefined}>
       <div ref={oval} className="mg-oval">
         <div className="mg-rimline" aria-hidden="true">
           {rim.chips.map((chip) => (
