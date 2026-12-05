@@ -134,9 +134,12 @@ function Coin(p: { readonly choice: Choice; readonly className: string }): React
   );
 }
 
-// A wave's own times and its coins' top for the CSS.
+// A wave's own times and its coins' top for the CSS (the flights are drawn outside the band, so
+// the fade times travel with them).
 const timesOf = (w: Wave) => ({
   ['--mg-top' as string]: px(w.top),
+  ['--mg-fade' as string]: ms(FADE_MS),
+  ['--mg-gone' as string]: ms(GONE_MS),
   ['--mg-fly' as string]: ms(w.fly),
   ['--mg-fade-at' as string]: ms(w.fly + w.stand),
 });
@@ -227,16 +230,7 @@ export function FlightBand(p: {
   const band = useRef<HTMLDivElement>(null);
   const { waves, land, end } = useWaves(p.view, band, p.names, p.timing);
   return (
-    <div
-      ref={band}
-      className="mg-band"
-      aria-hidden="true"
-      data-testid="flight-band"
-      style={{
-        ['--mg-fade' as string]: ms(FADE_MS),
-        ['--mg-gone' as string]: ms(GONE_MS),
-      }}
-    >
+    <div ref={band} className="mg-band" aria-hidden="true" data-testid="flight-band">
       {waves.map((wave) => (
         <Airborne key={wave.id} wave={wave} land={land} end={end} names={p.names} />
       ))}

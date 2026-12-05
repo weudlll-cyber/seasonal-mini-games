@@ -223,7 +223,7 @@ The round view is animated, not text only. When a switch reaches the delayed fee
 - **Flights** start at the mover's chip (§11.1 item 4); hidden switches and the phone keep the flight between the cards.
 - **Points on the cards:** under its name each card says what it scores if it wins, "1 pt" for a season, "2 pts" for All (§8). The number is the view's (`rules.worth`, from the same table the scoring uses, never a setting) and the client computes nothing; the phone's card has no room for it (O201).
 - **Pill:** the own card's pill stays "✓ Your choice" (owner, 2026-12-05); the draft's "Yours" is not used.
-- **A table without room for its oval** (a desktop with a large root font or a narrow window, under 32 root font sizes of table width) shows the felt box of the phone, without chips and without standings (owner, 2026-12-05); the oval and the standings return when the room does.
+- **A table without room for its oval** (a desktop with a large root font or a narrow window, under 32 root font sizes of table width, or less height than the oval and the chips around it need, so the chips never touch Hide my switches, the chat or the cards' neighbours: O201) shows the felt box of the phone, without chips and without standings (owner, 2026-12-05); the oval and the standings return when the room does.
 
 ## 12. Not part of this game
 

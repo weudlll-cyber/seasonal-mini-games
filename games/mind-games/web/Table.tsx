@@ -48,27 +48,35 @@ interface TableProps {
 const UNMEASURED = 12;
 
 // The table has no room for its oval under this many root font sizes of width, its chips' margin
-// included (a narrow window or a large text: the felt box of the phone takes over).
+// included (a narrow window or a large text), or where the stage leaves it less height than the
+// oval needs: the felt box of the phone takes over.
 const OVAL_MIN_REM = 32;
 
 const rootPx = (): number => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 
-// How many chips the oval's rim holds at its current size, and whether the table has the room
-// for its oval at all, followed as the window changes.
+// How many chips the rim holds at its current size, and whether the table has the room for its
+// oval at all (wide enough, and the height the stage leaves it), followed as the window changes.
 function useCapacity() {
   const oval = useRef<HTMLDivElement>(null);
   const [capacity, setCapacity] = useState(UNMEASURED);
   const [compact, setCompact] = useState(false);
   useEffect(() => {
     const el = oval.current;
-    if (el === null || typeof ResizeObserver === 'undefined') return;
+    const table = el?.parentElement;
+    if (el == null || table == null || typeof ResizeObserver === 'undefined') return;
     const measure = (): void => {
+      // The oval's own layout is measured: the compact box is taken off for the reading and put
+      // back at once, in the same task, so nothing is painted or observed in between.
+      const was = table.hasAttribute('data-compact');
+      table.removeAttribute('data-compact');
       const { width, height } = el.getBoundingClientRect();
+      // Squeezed by the stage: the table's box is shorter than the oval and its chips need.
+      const short = table.scrollHeight > table.clientHeight + 1;
+      const narrow = table.getBoundingClientRect().width < OVAL_MIN_REM * rootPx();
+      if (was) table.setAttribute('data-compact', 'true');
       if (width <= 0 || height <= 0) return;
       setCapacity(capacityOf(width, height));
-      // The table's own width, so the answer does not flip with the padding it loses when compact.
-      const table = el.parentElement?.getBoundingClientRect().width ?? width;
-      setCompact(table < OVAL_MIN_REM * rootPx());
+      setCompact(narrow || short);
     };
     measure();
     // Measured in the next frame, so a change the chips cause is never read inside the observer's
@@ -79,6 +87,7 @@ function useCapacity() {
       frame = requestAnimationFrame(measure);
     });
     watch.observe(el);
+    watch.observe(table);
     return () => {
       cancelAnimationFrame(frame);
       watch.disconnect();

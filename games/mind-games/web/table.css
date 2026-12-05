@@ -115,8 +115,9 @@
   position: relative;
   min-width: 0;
   min-height: 0;
-  /* Room outside the oval for the chips on the rim (half a chip all around). */
-  padding: 1.9rem 4.2rem;
+  /* Room outside the oval for the chips on the rim (half a chip all around: a chip is about 1.9 rem
+     tall, so 1.1 rem holds the half that sticks out past the rim). */
+  padding: 1.1rem 4.2rem;
 }
 
 .mg-oval {
