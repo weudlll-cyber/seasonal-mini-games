@@ -63,7 +63,18 @@ export interface OwnMatchPart {
   readonly refusedPrePick: string | null;
 }
 
+// One line of the match's player standings as the server ranks them (02 §9): a game that draws
+// them beside its round (Mind Games' table look, O200) shows them as given and ranks nothing.
+export interface StandingRow {
+  readonly playerKey: string;
+  readonly name: string;
+  readonly rank: number;
+  readonly points: number;
+}
+
 export interface PlayerPanelProps {
+  // The match's standings before this round, for a game that shows them beside the round.
+  readonly standings?: readonly StandingRow[] | undefined;
   // The game's player view from the server; the panel only renders it.
   readonly view: unknown;
   readonly act: (action: unknown) => Promise<ActReply>;
@@ -94,6 +105,7 @@ export interface PlayerPanelProps {
 }
 
 export interface SpectatorPanelProps {
+  readonly standings?: readonly StandingRow[] | undefined;
   readonly view: unknown;
   // A phased round's timing (DECISIONS T327).
   readonly timing?: PhasedTiming | undefined;

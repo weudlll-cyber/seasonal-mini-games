@@ -27,6 +27,79 @@
   --mg-on-felt: #f1f5f2;
 }
 
+/* A desktop's main part: the standings column on the left, the table (and what sits above it) in
+   the rest. Rows of a hand's width, never a viewport formula. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .mg-main:has(.mg-standings) {
+    display: grid;
+    grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+    column-gap: var(--sk-space-2);
+    align-items: start;
+  }
+
+  .mg-main:has(.mg-standings) > :not(.mg-standings) {
+    grid-column: 2;
+  }
+
+  .mg-standings {
+    grid-column: 1;
+    grid-row: 1 / span 4;
+    align-self: stretch;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sk-space-1);
+    padding: var(--sk-space-1);
+    background: var(--sk-color-surface);
+    border: 1px solid var(--sk-color-border);
+    border-radius: var(--sk-radius-card);
+  }
+
+  /* The box scrolls inside itself where the lines do not fit; the first three places stay. */
+  .mg-standings-rows {
+    flex: 1 1 auto;
+    min-height: calc(3 * 2rem);
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+  }
+}
+
+.mg-standings-title {
+  margin: 0;
+  font-size: var(--sk-font-size-small);
+}
+
+.mg-standing {
+  min-height: 2rem;
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--sk-font-size-small);
+}
+
+.mg-standing-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The viewer's line: a tint, strong type and the word "you", never the tint alone. */
+.mg-standing[data-own='true'] {
+  font-weight: var(--sk-font-weight-strong);
+  background: color-mix(in srgb, var(--sk-color-accent) 20%, transparent);
+  border-radius: var(--sk-radius-card);
+}
+
+/* The phone's round has no standings. */
+@media (max-width: 899px), (orientation: portrait) {
+  .mg-standings {
+    display: none;
+  }
+}
+
 .mg-table {
   min-width: 0;
   min-height: 0;

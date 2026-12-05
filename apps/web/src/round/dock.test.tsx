@@ -76,6 +76,7 @@ describe('the input row of a phased round (04 §4.8)', () => {
     counts: { spring: 0, summer: 0, autumn: 0, winter: 0, all: 0 },
     entrants: 0,
     lines: [],
+    seats: [],
     own: { choice: null, hide: false },
   };
   // The round's clock is the page's server time: the opening lies `since` before it.

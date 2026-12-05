@@ -19,7 +19,7 @@
  */
 import type { GameWeb } from '@smg-game/registry/web';
 import type { RoundStateView } from '@smg/contracts';
-import type { PhasedTiming } from '@smg/game-sdk';
+import type { PhasedTiming, StandingRow } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
 import { serverNow } from '../live/socket.js';
@@ -41,12 +41,15 @@ export const timingOf = (state: RoundStateView): PhasedTiming | undefined =>
 export function GamePart(p: {
   readonly state: RoundStateView;
   readonly game: GameWeb | null;
+  // The match's standings, for a game that draws them beside its round (O200).
+  readonly standings?: readonly StandingRow[] | undefined;
 }): ReactElement {
   const { state, game } = p;
   if (game === null || state.game === null) {
     return <p className="smg-muted">The round starts soon.</p>;
   }
   const shared = {
+    standings: p.standings,
     view: state.game,
     names: state.names,
     colors: colorsOf(state),

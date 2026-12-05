@@ -119,6 +119,7 @@ export function RoundScreen(props: RoundScreenProps): ReactElement {
             phone={view === 'phone'}
             rule={rule}
             own={props.own}
+            standings={props.standings}
           />
         )
       }

@@ -26,6 +26,7 @@ import type { ReactElement } from 'react';
 import { ChoiceButtons } from './ChoiceButtons.js';
 import { PhaseStrip } from './PhaseStrip.js';
 import { feedNote } from './phases.js';
+import { Standings } from './Standings.js';
 import { Table } from './Table.js';
 import { emptyText, headText } from './text.js';
 
@@ -73,6 +74,7 @@ export function MindSpectator(p: SpectatorPanelProps): ReactElement {
     <div className="mg-stage" data-testid="mind-stage">
       <PhaseStrip view={view} timing={p.timing} />
       <div className="mg-main">
+        <Standings standings={p.standings} viewerKey={null} />
         <FeedHead view={view} timing={p.timing} />
         <Table view={view} timing={p.timing} viewerKey={null} own={null} names={p.names}>
           <ChoiceButtons
