@@ -19,13 +19,33 @@
  */
 import type { RoundStateView } from '@smg/contracts';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { ReactElement } from 'react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { useGameList } from '../lobby/games.js';
 import { ended, viewport } from './fakes.js';
 import { RoundScreen } from './RoundScreen.js';
 import { bannerOf, eventBanner, SpecialBanner } from './SpecialBanner.js';
 
+// An empty game list: every game shows its season (the default, O93).
+vi.mock('../shell/http.js', () => ({
+  api: () => Promise.resolve({ games: [] }),
+  ApiError: class extends Error {},
+  BASE_PATH: '/',
+}));
+
 afterEach(() => {
+  cleanup();
+});
+
+// The page has loaded the game list before a round screen mounts (O197).
+function Listed(): ReactElement {
+  return <p>{useGameList().settled ? 'listed' : 'loading'}</p>;
+}
+
+beforeAll(async () => {
+  render(<Listed />);
+  await screen.findByText('listed');
   cleanup();
 });
 

@@ -238,6 +238,8 @@ test('journey 38: one round of Seasonal Mind Games, everything one delay late', 
       'Seasonal Mind Games',
     );
     await expect(p.page.getByTestId('round-season')).toHaveCount(0);
+    // And no season colour on the card (its first frame is the unit test's, O197).
+    await expect(p.page.getByTestId('start-card')).not.toHaveAttribute('data-sk-season', /./);
     await roundOpen(p.page);
     const opened = Date.now();
     // The strip marks the phase the round is in (O92).
