@@ -8,8 +8,8 @@
  *                 on a one-screen view (a running round, a match's summary, ./shell.css) it
  *                 takes its own line under the view, which shrinks by that line. It is never
  *                 laid over anything, so it covers no chat, round view or button. Small muted
- *                 text (@smg/ui `smg-muted`), the same in light and dark, wrapping where the
- *                 window is narrower than the line.
+ *                 text (@smg/ui `smg-muted`), the same in light and dark, on one line (a long
+ *                 branch name is cut by ./BuildBadge, a window narrower than the line cuts its end).
  * Spec:           docs/spec/10-repository-structure.md §4
  */
 #root {
@@ -26,6 +26,10 @@
   font-size: var(--sk-font-size-small);
   line-height: 1.3;
   text-align: right;
-  /* A long branch name wraps inside the window (journey 47). */
-  overflow-wrap: anywhere;
+  /* One line whatever the window: the label is short (./BuildBadge cuts a long branch), and
+     where even that is wider than the window its start stays and its end is cut (journey 47). */
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

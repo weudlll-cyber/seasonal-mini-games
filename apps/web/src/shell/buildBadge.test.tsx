@@ -27,6 +27,16 @@ describe('the build badge (T346)', () => {
     );
   });
 
+  it('cuts a long branch name to one short label, the full name in the tooltip (O201)', () => {
+    const long = { ...build, branch: 'feat/a-very-long-branch-name-for-a-small-screen' };
+    const label = buildLabel(long, true);
+    expect(label).toBe('Mini Games · dev · feat/a-very-long-branch… · 1a2b3c4 · 2026-11-14');
+    expect(label.length).toBeLessThan(70);
+    expect(buildLabel(long, true, true)).toContain(long.branch);
+    // Production builds never show a branch.
+    expect(buildLabel(long, false)).toBe('Mini Games · 1a2b3c4 · 2026-11-14');
+  });
+
   it('renders the values of this build in muted text', () => {
     render(<BuildBadge />);
     const badge = screen.getByTestId('build-badge');
