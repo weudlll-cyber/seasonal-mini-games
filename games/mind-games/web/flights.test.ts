@@ -16,6 +16,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
+import { NO_ORIGINS } from './chipOrigins.js';
 import { spectatorView } from './fixtures.js';
 import {
   FLIGHT_MS,
@@ -88,11 +89,14 @@ const flight = (from: Flight['from'], to: Flight['to'], count = 1, player?: stri
   from,
   to,
   player: player ?? null,
+  players: player === undefined ? [] : [player],
   count,
 });
 // Names 60 px wide, "×N" 30 px.
 const layout = (room: number, card = 'all' as const): Layout => ({
   width: 990,
+  bandTop: 0,
+  origins: NO_ORIGINS,
   cards: {
     spring: { middle: 95, room: 184 },
     summer: { middle: 295, room: 184 },

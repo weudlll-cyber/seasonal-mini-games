@@ -3,7 +3,9 @@
  * @module games/mind-games/web
  * @brief  The flight band between the choice buttons and their counts.
  *
- * Responsibility: 02e §11.1. Each released view that moves someone starts one wave
+ * Responsibility: 02e §11.1. The flights are drawn in the table's sky, a layer over the whole
+ *                 table (the band's own box outside a table), so one can start at a name chip on
+ *                 the rim; the band keeps their row. Each released view that moves someone starts one wave
  *                 (./flights): the cards and the labels are measured as it starts, every flight
  *                 placed, its times taken from what is left before the result screen (the
  *                 round's time-up: the plan's end and the host's hold; shortened only when
@@ -17,8 +19,8 @@
  *                 from screen readers and from the pointer: the lines and counts say the same in
  *                 words, and a click goes through to the card. With the device's reduced-motion
  *                 setting nothing flies.
- * Depends on:     react, @smg/game-sdk (PhasedTiming), @smg-game/mind-games (options, views),
- *                 ./flights, ./seasons
+ * Depends on:     react, react-dom, @smg/game-sdk (PhasedTiming), @smg-game/mind-games (options,
+ *                 views), ./flights, ./chipOrigins, ./seasons
  * Used by:        ./ChoiceButtons
  * Spec:           docs/spec/02e-game-mind-games.md §11.1
  */
@@ -34,16 +36,17 @@ import {
   type ReactElement,
   type RefObject,
 } from 'react';
+import { createPortal } from 'react-dom';
 
+import { hostOf, labelOf, labelWidths, layoutOf } from './bandLayout.js';
 import {
+  COIN_TOP,
   FADE_MS,
   GONE_MS,
   landed,
   placeWave,
   timesFor,
   waveOf,
-  type Flight,
-  type Layout,
   type More,
   type Placed,
   type Timed,
@@ -64,52 +67,11 @@ const ms = (n: number): string => `${String(n)}ms`;
 const leftOf = (t: PhasedTiming | undefined): number =>
   t === undefined ? Infinity : t.endsAt - t.now();
 
-// What a flight's label says, and its class.
-const labelOf = (f: Flight, names: Readonly<Record<string, string>>) =>
-  f.count > 1
-    ? { text: `×${String(f.count)}`, className: 'mg-flight-count' }
-    : f.player === null
-      ? null
-      : { text: names[f.player] ?? f.player, className: 'mg-flight-name' };
-
-// Each flight's label width, measured once in the band in its own type.
-function labelWidths(
-  band: HTMLElement,
-  flights: readonly Flight[],
-  names: Readonly<Record<string, string>>,
-): Map<string, number> {
-  const probe = document.createElement('span');
-  probe.style.visibility = 'hidden';
-  band.append(probe);
-  const widths = new Map<string, number>();
-  for (const f of flights) {
-    const label = labelOf(f, names);
-    if (label === null) continue;
-    probe.className = label.className;
-    probe.textContent = label.text;
-    widths.set(f.key, probe.getBoundingClientRect().width);
-  }
-  probe.remove();
-  return widths;
-}
-
-// The cards as they are now (./ChoiceButtons' frames): each one's middle from the band's left
-// and its width inside the frame's border.
-function layoutOf(band: HTMLElement, options: readonly Choice[], widths: Map<string, number>) {
-  const box = band.getBoundingClientRect();
-  const frames = [...(band.parentElement?.querySelectorAll<HTMLElement>('.mg-frame') ?? [])];
-  const cards: Partial<Record<Choice, { middle: number; room: number }>> = {};
-  for (const c of options) {
-    const frame = frames.find((f) => f.dataset['choice'] === c);
-    const r = frame?.getBoundingClientRect();
-    if (frame !== undefined && r !== undefined)
-      cards[c] = { middle: r.left - box.left + r.width / 2, room: frame.clientWidth };
-  }
-  const layout: Layout = { width: box.width, cards, labelPx: (f) => widths.get(f.key) ?? 0 };
-  return layout;
-}
-
 interface Wave extends Timed {
+  // Its coins' top in px from the host's top: the band's, plus the coin's place in it.
+  readonly top: number;
+  // Where it is drawn: the table's sky (./hostOf), or null in the band itself.
+  readonly sky: HTMLElement | null;
   readonly placed: readonly Placed[];
   readonly more: readonly More[];
 }
@@ -138,7 +100,19 @@ function useWaves(
     const id = last.current;
     const cards = [...new Set([...placed.map((p) => p.flight.to), ...more.map((m) => m.to)])];
     const times = timesFor(leftOf(clock.current));
-    const wave: Wave = { id, start: performance.now(), ...times, cards, gone: [], placed, more };
+    const top = layout.bandTop + COIN_TOP;
+    const sky = hostOf(band.current);
+    const wave: Wave = {
+      id,
+      start: performance.now(),
+      ...times,
+      top,
+      sky: sky === band.current ? null : sky,
+      cards,
+      gone: [],
+      placed,
+      more,
+    };
     setWaves((w) => [...w, wave]);
   }, [view, band, names]);
   const land = useCallback((id: number) => {
@@ -160,8 +134,9 @@ function Coin(p: { readonly choice: Choice; readonly className: string }): React
   );
 }
 
-// A wave's own times for the CSS.
-const timesOf = (w: Timed) => ({
+// A wave's own times and its coins' top for the CSS.
+const timesOf = (w: Wave) => ({
+  ['--mg-top' as string]: px(w.top),
   ['--mg-fly' as string]: ms(w.fly),
   ['--mg-fade-at' as string]: ms(w.fly + w.stand),
 });
@@ -171,7 +146,7 @@ function Flying(p: {
   readonly wave: Wave;
   readonly names: Readonly<Record<string, string>>;
 }): ReactElement {
-  const { flight: f, from, to, scale } = p.placed;
+  const { flight: f, from, fromY, to, scale } = p.placed;
   const label = labelOf(f, p.names);
   return (
     <span
@@ -183,6 +158,7 @@ function Flying(p: {
       style={{
         ...timesOf(p.wave),
         ['--mg-from' as string]: px(from),
+        ['--mg-from-y' as string]: px(fromY),
         ['--mg-to' as string]: px(to),
         ['--mg-s' as string]: String(scale),
       }}
@@ -218,7 +194,7 @@ function Airborne(p: {
       for (const t of timers) window.clearTimeout(t);
     };
   }, [wave.id, wave.fly, wave.stand, land, end]);
-  return (
+  const drawn = (
     <>
       {wave.placed.map((one) => (
         <Flying key={one.flight.key} placed={one} wave={wave} names={p.names} />
@@ -240,6 +216,7 @@ function Airborne(p: {
       ))}
     </>
   );
+  return wave.sky === null ? drawn : createPortal(drawn, wave.sky);
 }
 
 export function FlightBand(p: {

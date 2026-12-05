@@ -112,6 +112,7 @@
 }
 
 .mg-table {
+  position: relative;
   min-width: 0;
   min-height: 0;
   /* Room outside the oval for the chips on the rim (half a chip all around). */

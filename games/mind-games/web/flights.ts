@@ -15,10 +15,11 @@
  *                 than a fifth and never below 82 % of their size; those that would not fit join
  *                 the card's "+N" in its last slot. A name whose label would not lie wholly
  *                 inside the card, clear of its neighbours' labels, is dropped for the whole
- *                 flight. The times: the flight, its standing at the landing, its fade, shortened
+ *                 flight. A flight starts at its visible mover's name chip on the table's rim (the
+ *                 "+N more" chip for a folded one), else between the cards. The times: the flight, its standing at the landing, its fade, shortened
  *                 for a wave too close to the result screen to fly and stand in full; a coin
  *                 still standing where a newer wave lands fades at once.
- * Depends on:     @smg-game/mind-games (options, views)
+ * Depends on:     @smg-game/mind-games (options, views), ./chipOrigins
  * Used by:        ./FlightBand, ./flights.test, ./FlightBand.test
  * Spec:           docs/spec/02e-game-mind-games.md §11.1
  */
@@ -29,6 +30,8 @@ import {
   type SpectatorView,
 } from '@smg-game/mind-games';
 
+import { originOf, type Origins } from './chipOrigins.js';
+
 export interface Flight {
   // Its from → to, unique in its wave.
   readonly key: string;
@@ -37,6 +40,9 @@ export interface Flight {
   readonly to: Choice;
   // The player's key whose name it shows; null on a group, a hidden switch and a phone.
   readonly player: string | null;
+  // The keys of the players whose visible moves it holds, for where it starts (./chipOrigins);
+  // empty for hidden switches only. Kept on the phone, where no name is shown.
+  readonly players: readonly string[];
   readonly count: number;
 }
 
@@ -91,12 +97,17 @@ export function waveOf(prev: SpectatorView | null, next: SpectatorView, phone: b
     from: first?.from ?? null,
     to: first?.to ?? 'all',
     player: others.length > 0 || phone ? null : (first?.player ?? null),
+    players: [first, ...others]
+      .map((m) => m?.player ?? null)
+      .filter((k): k is string => k !== null),
     count: 1 + others.length,
   }));
 }
 
 // A coin's size in px: a season's icon, All's square of four.
 export const ICON_PX = 26;
+// A coin's top in px below its band's top (./flights.css).
+export const COIN_TOP = 26;
 const ALL_PX = 36;
 const sizeOf = (c: Choice): number => (c === 'all' ? ALL_PX : ICON_PX);
 // Two landed coins overlap by at most a fifth (their centres 82 % of a coin apart, so the
@@ -115,6 +126,10 @@ interface Card {
 
 export interface Layout {
   readonly width: number;
+  // The band's top in px from the top of the box the flights are drawn in, and the name chips'
+  // middles in px from that box's corner.
+  readonly bandTop: number;
+  readonly origins: Origins;
   readonly cards: Readonly<Partial<Record<Choice, Card>>>;
   // The width in px of a flight's label above its coin: its name or its "×N"; 0 without.
   readonly labelPx: (f: Flight) => number;
@@ -125,6 +140,8 @@ export interface Placed {
   readonly flight: Flight;
   // Centres in px from the band's left; the coin's scale at its landing.
   readonly from: number;
+  // Where it starts above (negative) or below its landing row; 0 between the cards.
+  readonly fromY: number;
   readonly to: number;
   readonly scale: number;
 }
@@ -189,10 +206,15 @@ function placeCard(
   const widths = labels.map((w) => w * scale);
   const placed = kept.map((flight, i): Placed => {
     const roomless = flight.player !== null && !clear(card, xs, i, widths);
-    const from = flight.from === null ? layout.width + ICON_PX : layout.cards[flight.from]?.middle;
+    // From the mover's chip where it has one, else from its old card, a first choice from just
+    // past the band's right edge.
+    const origin = originOf(flight.players, layout.origins);
+    const between =
+      flight.from === null ? layout.width + ICON_PX : layout.cards[flight.from]?.middle;
     return {
       flight: roomless ? { ...flight, player: null } : flight,
-      from: from ?? 0,
+      from: origin?.x ?? between ?? 0,
+      fromY: origin === null ? 0 : origin.y - (layout.bandTop + COIN_TOP + ICON_PX / 2),
       to: xs[i] ?? card.middle,
       scale,
     };
@@ -201,8 +223,8 @@ function placeCard(
   return { placed, more: n > 0 ? { to, at: xs[kept.length] ?? card.middle, scale, n } : null };
 }
 
-// A wave placed: each flight from its card's middle (a first choice from just past the band's
-// right edge) to its landing, card by card.
+// A wave placed: each flight from its mover's chip, else from its card's middle (a first choice
+// from just past the band's right edge), to its landing, card by card.
 export function placeWave(
   flights: readonly Flight[],
   layout: Layout,

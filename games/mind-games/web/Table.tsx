@@ -13,6 +13,8 @@
  *                 query, ./table.css) the table is a felt box without oval or chips: the countdown
  *                 and the cards in one row. The chips are decoration for a screen reader (the
  *                 Players panel and the lines say the same in words); the "+N more" chip is a button.
+ *                 The sky over the table is the layer the flights are drawn in (./FlightBand), so
+ *                 one can leave its mover's chip.
  * Depends on:     react, @smg-game/mind-games (views), @smg/game-sdk (PhasedTiming), ./phases,
  *                 ./seats, ./seasons
  * Used by:        ./MindInput, ./FeedPanels
@@ -152,6 +154,8 @@ export function Table(p: TableProps): ReactElement {
           {p.children}
         </div>
       </div>
+      {/* The layer the flights are drawn in (./FlightBand), over the chips and the cards. */}
+      <div className="mg-sky" aria-hidden="true" />
     </div>
   );
 }
