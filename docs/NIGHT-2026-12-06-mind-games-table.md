@@ -33,7 +33,10 @@ Spec 02e §11, §11.2; DECISIONS O200.
 - Workflow CI, run 47499621245 on `799d748` (the first push of the table): all jobs success, `verify` and every `e2e-timing` shard included.
 - Workflow Sweep, run 47499617853 on `799d748` (the one full sweep): red. Mind Games: 101 findings, all mine and fixed: the clock's size outside the tokens (now the kit's title token), card names cut at 390 × 844 with a 32 px font, the cards 40 px wide at 1024 × 600 with a 32 px font (the compact felt box). Re-checked once, locally, narrowly (probe and floors, the Mind Games journey only): only the finding below remains.
 - Not mine, noticed and left alone: the sweep also fails for Guess The Number, Safecracker, Bomb Defusal and Seasonal Target at 844 × 480 and 32 px (the "Back to Play" / "Guess" button over the build badge, whose text "Mini Games · dev · feat/mind-g…" is long only because of this branch's name), and the result of Guess The Number and Safecracker at 844 × 480 (28 px and 20 px past the screen). Master's nightly sweep decides whether these are the branch name only.
-- Full runs: one sweep (the chain's one), one CI per push without `[skip ci]`.
+- Workflow CI, run 47503335798 on `117c6f4` (the last code push; every job success: verify, docs, e2e, the five e2e-timing shards, image, ops, scan, security). The commit after it only adds this sheet's last lines (`[skip ci]`).
+- Full runs: one sweep (the chain's one), two CI runs on the branch (the first push of the table and the last code push); the commits between carry `[skip ci]`.
+- Screenshots (5, light and dark, 40 bots, with `play-through.txt`): orphan branch `shots/2026-12-06`, which the owner deletes after the review. One thing seen: at 1280 × 720 the bottom chip touches the line "Hide my switches".
+- Morning preview (127.0.0.1 only, build badge `117c6f4`): dev stack and preview restarted on it; one fresh unstarted Mind Games match, 20 development bots, seed "look", code `3P3UXC`. Host: http://127.0.0.1:4410/login?next=%2Fgames%2Fmini-games%2Fauth%2Fwebsite&as=1001 then `#/match/3P3UXC` under `/games/mini-games/`; player: the same with `as=1002`. Quick Test seed for the same look: `look`. Three matches I started for the screenshots (YNBJFS, BRMPY9, SQ6HCV) run out by themselves; they were not aborted by hand.
 
 **Open (needs the owner's word, each with a proposal)**
 
