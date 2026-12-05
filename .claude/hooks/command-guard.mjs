@@ -13,7 +13,9 @@
  *                 Task tool with isolation "worktree", and the EnterWorktree tool. Redirections (`>`, `2>&1`, `*>`) are not
  *                 separators. What cannot be parsed reliably (an unbalanced quote, an
  *                 unterminated heredoc) is blocked. The script of `bash -c`, `pwsh -Command`
- *                 and `cmd /c` is checked the same way. All else passes (exit 0).
+ *                 and `cmd /c` is checked the same way, and so is the text of a command
+ *                 substitution, `$(...)` or (bash) a pair of backticks, also inside double quotes
+ *                 (kit v0.53.0, 2026-12-06). All else passes (exit 0).
  * Depends on:     node:process, node:url
  * Used by:        .claude/settings.json (PreToolUse: Bash, PowerShell, Agent, Task, EnterWorktree)
  * Spec:           CLAUDE.md "Git"; docs/DECISIONS.md O180
@@ -23,7 +25,10 @@ import { pathToFileURL } from 'node:url';
 // A scanner state: position, the word being built, the words, the command lines, pending heredocs.
 function newState(src, shell) {
   const esc = shell === 'powershell' ? '`' : '\\';
-  return { src, shell, esc, i: 0, word: null, words: [], onLine: false, lines: 0, heredocs: [] };
+  return {
+    src, shell, esc, i: 0, word: null, words: [], onLine: false, lines: 0, heredocs: [],
+    substitutions: [],
+  };
 }
 
 function endWord(st) {
@@ -34,6 +39,42 @@ function endWord(st) {
 function addToWord(st, text) {
   st.word = (st.word ?? '') + text;
   st.onLine = true;
+}
+
+// The index of the `)` that closes a `$(` whose text starts at `from`, or -1. Quotes and heredocs
+// inside are read by the scanner itself, so a `)` in them does not count.
+function closingParen(src, shell, from) {
+  const sub = newState(src, shell);
+  sub.i = from;
+  let depth = 0;
+  while (sub.i < src.length) {
+    const c = src[sub.i];
+    if (c === ')' && depth === 0) return sub.i;
+    if (c === '(' || c === ')') {
+      depth += c === '(' ? 1 : -1;
+      sub.i += 1;
+    } else {
+      const result = step(sub);
+      if (result === UNPARSABLE) return -1;
+      if (result !== null) sub.i += result.text.length;
+    }
+  }
+  return -1;
+}
+
+// A command substitution, `$(...)` or (bash) a pair of backticks, at the scanner: its text is kept
+// to be judged as a command line of its own (since kit v0.53.0). False where it does not end.
+function readSubstitution(st) {
+  const paren = st.src.startsWith('$(', st.i);
+  const tick = st.shell === 'bash' && st.src[st.i] === '`';
+  if (!paren && !tick) return undefined;
+  const from = st.i + (paren ? 2 : 1);
+  let end = paren ? closingParen(st.src, st.shell, from) : st.src.indexOf('`', from);
+  while (tick && end > 0 && st.src[end - 1] === '\\') end = st.src.indexOf('`', end + 1);
+  if (end < 0) return false;
+  st.substitutions.push(st.src.slice(from, end));
+  st.i = end + 1;
+  return true;
 }
 
 // From the opening quote to its closing one; false where there is none (unbalanced).
@@ -54,6 +95,13 @@ function readQuoted(st) {
     } else if (quote === '"' && c === st.esc && st.i + 1 < st.src.length) {
       st.word += st.src[st.i + 1];
       st.i += 2;
+    } else if (quote === '"' && (c === '$' || c === '`')) {
+      const read = readSubstitution(st);
+      if (read === false) return false;
+      if (read === undefined) {
+        st.word += c;
+        st.i += 1;
+      }
     } else {
       st.word += c;
       st.i += 1;
@@ -149,6 +197,15 @@ function quote(st, c) {
   return readQuoted(st) ? null : UNPARSABLE;
 }
 
+// `$(...)` or backticks outside quotes: kept for its own judgment, and a word of the command.
+function substitution(st, c) {
+  if (c !== '$' && c !== '`') return undefined;
+  const read = readSubstitution(st);
+  if (read === undefined) return undefined;
+  addToWord(st, '');
+  return read ? null : UNPARSABLE;
+}
+
 // PowerShell `@'` or `@"` and the end of the line.
 function hereString(st, c) {
   const opens = c === '@' && "'\"".includes(st.src[st.i + 1] ?? ' ');
@@ -176,7 +233,9 @@ function separator(st, c) {
   return found === undefined ? undefined : { kind: 'separator', text: found };
 }
 
-const HANDLERS = [newline, space, comment, escape, quote, hereString, lessThan, separator];
+const HANDLERS = [
+  newline, space, comment, escape, quote, substitution, hereString, lessThan, separator,
+];
 
 function step(st) {
   const c = st.src[st.i];
@@ -194,11 +253,15 @@ export function scan(command, shell) {
   const st = newState(command, shell);
   while (st.i < st.src.length) {
     const problem = step(st);
-    if (problem !== null) return { problem, words: [] };
+    if (problem !== null) return { problem, words: [], substitutions: [] };
   }
   endWord(st);
   if (st.onLine) st.lines += 1;
-  return { problem: st.lines > 1 ? { kind: 'lines' } : null, words: st.words };
+  return {
+    problem: st.lines > 1 ? { kind: 'lines' } : null,
+    words: st.words,
+    substitutions: st.substitutions,
+  };
 }
 
 const WRAPPERS = new Set(['sudo', 'time', 'command', 'exec', 'nohup', 'env', 'nice', '&', 'call']);
@@ -252,8 +315,13 @@ function separatorMessage(text) {
 
 // The reason a shell command is blocked, or null. `depth` bounds `bash -c "bash -c ..."`.
 export function commandReason(command, shell, depth = 0) {
-  const { problem, words } = scan(command, shell);
+  const { problem, words, substitutions } = scan(command, shell);
   if (problem !== null) return problem.kind === 'separator' ? separatorMessage(problem.text) : MESSAGES[problem.kind];
+  // What a `$(...)` or a pair of backticks runs is a command line too (kit v0.53.0).
+  for (const inner of depth >= 3 ? [] : substitutions) {
+    const reason = commandReason(inner, shell, depth + 1);
+    if (reason !== null) return reason;
+  }
   const args = programWords(words);
   const program = baseName(args[0] ?? '');
   if (program === 'git') return gitReason(args);
