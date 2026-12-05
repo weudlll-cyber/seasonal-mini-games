@@ -217,6 +217,15 @@ const BY_HAND = {
   Switches: 'perPlayer',
 };
 
+// No season in the game (O93): the intro is the game's, with no season colour on the card (its
+// first frame is the unit test's, O197), and the bar has no season pill.
+async function expectSeasonlessIntro(page: Page): Promise<void> {
+  const card = page.getByTestId('start-card');
+  await expect(card.getByRole('heading', { level: 1 })).toHaveText('Seasonal Mind Games');
+  await expect(page.getByTestId('round-season')).toHaveCount(0);
+  await expect(card).not.toHaveAttribute('data-sk-season', /./);
+}
+
 test('journey 38: one round of Seasonal Mind Games, everything one delay late', async ({
   browser,
 }) => {
@@ -233,13 +242,7 @@ test('journey 38: one round of Seasonal Mind Games, everything one delay late', 
     await expect(p.page.getByTestId('start-card')).toContainText(
       'Pick a season. The least chosen wins. Join within 0:30 · choices close at 0:50 · everyone sees the round 10 s late',
     );
-    // No season in the game (O93): the intro is the game's, the bar has no season pill.
-    await expect(p.page.getByTestId('start-card').getByRole('heading', { level: 1 })).toHaveText(
-      'Seasonal Mind Games',
-    );
-    await expect(p.page.getByTestId('round-season')).toHaveCount(0);
-    // And no season colour on the card (its first frame is the unit test's, O197).
-    await expect(p.page.getByTestId('start-card')).not.toHaveAttribute('data-sk-season', /./);
+    await expectSeasonlessIntro(p.page);
     await roundOpen(p.page);
     const opened = Date.now();
     // The strip marks the phase the round is in (O92).
