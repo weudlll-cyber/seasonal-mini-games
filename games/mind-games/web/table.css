@@ -39,7 +39,7 @@
   min-height: min(27rem, 85%);
   display: flex;
   /* Room outside the oval for the seats on the rim (half a seat sticks out past the rail). */
-  padding: calc(var(--fit, 1) * 1.3rem) 4.4rem;
+  padding: 1.3rem 4.4rem;
 }
 
 .mg-oval {
@@ -238,5 +238,5 @@
 /* The counts' row before the first count: the height the counts have once they come, so the table
    does not change size, and its layout does not change under the first flights. */
 .mg-counts--waiting {
-  min-height: calc(var(--fit, 1) * 5.2rem);
+  min-height: 5.2rem;
 }

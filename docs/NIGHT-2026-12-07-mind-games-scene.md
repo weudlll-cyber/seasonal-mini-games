@@ -64,12 +64,17 @@ in the next push (not swept again, per the rule; the screens concerned were look
 
 - A feed overlay over the Winter card (many sizes): the keep-out by card count and by window (see O202 7).
 - The overlay's head ("0 choices", "Log (0)") cut at 1024 × 600 and 1280 × 720: the list keeps room.
-- Fitted root cutting the table at 1024 × 600: the waiting counts' row and the table's padding follow `--fit`.
+- Fitted root cutting the table at 1024 × 600 (round screens): **not fixed.** Scaling the waiting counts' row
+  and the table's padding with `--fit` was tried and dropped: the scale then moved the cards between a
+  click's measure and its click (journey 45 failed, CI run 47593540986). In my pictures at 1024 × 600 the
+  table ends inside the scene (fit 0.61); the sweep's state differs (a longer feed note, the chat strip) and
+  needs its own picture next time.
 - 32 px root font: cards 40 px wide at 320 px (pixel edges now, 64 px wide), a desktop-sized page with the
   phone scene (info column under the stage), the seats and pills dropped at large text, the standings'
   "you" tag in its own place.
 - **Not fixed, needs a look:** at 1920 × 950 with the 32 px font the scene's foot ("Hide my switches") is still
-  cut by about 30 px and the kit's fit stays at 1 (the checked fixed parts fit the box by its measure); at
+  cut by about 30 px and the kit's fit stays at 1 (marking the control as a fixed part moved the cards
+  under a click as well and was dropped); at
   320 × 568 with 32 px the phase strip fills the screen as before the branch (the platform's). The "match
   over" screen's names (`player-name`, 32 px) and the result's own line (320 × 568, 32 px) were flagged as
   cut text: they are the platform's own large-text rules (`largeTextResult.css`), not touched by this
