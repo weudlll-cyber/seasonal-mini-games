@@ -73,8 +73,14 @@
     padding-block: calc(1.17 * var(--smg-fig-size) + 3.7rem);
   }
 
-  .mg-scene .mg-clock {
-    font-size: 1.25rem;
+  .mg-stage[data-scene='oval'] .mg-clock {
+    font-size: var(--sk-font-size-lead);
+  }
+
+  /* With the Players panel open the scene is narrower and the strip's line would wrap onto a second row
+     the table has no height for: the line waits until the panel is closed. */
+  .round-live[data-panel] .mg-stage[data-scene='oval'] .sk-phase-line {
+    display: none;
   }
 }
 
