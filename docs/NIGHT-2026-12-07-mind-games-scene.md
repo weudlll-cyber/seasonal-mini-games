@@ -187,6 +187,9 @@ One full run, by hand: red. Guess The Number, Safecracker and Seasonal Target sh
   under 30 rem), the standings' floor is 9.5 rem and the row's gaps are tighter (`look.css`, `table.css`). A first
   version without the 30 rem floor (Sweep re-check 47668922465, probe only) fixed the cut line but squeezed the
   cards to 26 px at 1024 × 600 with the panel open; the floor was added after it.
+- **Result of the last re-check** (Sweep, run 47670692289, `checks=probe`, on `774146f`): the cut standings line and
+  the small controls are gone; Mind Games keeps 7 height findings (below, plus the 1024 × 600 fitted root); the
+  platform and master findings are unchanged. CI (workflow CI, run 47670697182) on `774146f`: green, all jobs.
 - **Open after that re-check:** with the Players panel open the scene is 620 px wide at 1024 × 600, too narrow for
   the table and both overlays (they overlap the table's margin), and at 1280 × 720 the table is about 20 px
   taller than its scene (the lower seat's name is cut). A proposal for the owner: the panel open at those sizes
@@ -196,6 +199,16 @@ One full run, by hand: red. Guess The Number, Safecracker and Seasonal Target sh
   With the Players panel open at 1280 × 720 the table is also about 20 px taller than its scene.
 - **Platform, not this branch:** `match over` names at 32 px (`largeTextResult.css`) and the result's own line at
   320 × 568 with 32 px, as in the first sweep above.
+
+## Numbers and runs (round 2)
+
+- Against `master`, the whole branch: 78 files, +3711 / −699. The shared scene: `packages/ui/src/scene` 1,043 lines
+  in 8 files (`scene.css` 391 lines: one stylesheet of tokens and parts, over the 300-line rule for source files;
+  to be split if the owner wants the rule applied to CSS), `Table.tsx` 70, `seats.ts` 69, `table.css` 203.
+- Full runs: one full sweep (47666257319) and two narrowed re-checks (47668922465, 47670692289), because the first
+  re-check's fix made a new finding. One sk-compare run (`C:\Users\weudl\SeasonalCompare\mini-games\0.53.0\index.md`,
+  not released before the owner has looked). Local Mind Games specs on a loaded machine: 4 timing failures, all green
+  in CI (CI 47666251873 and 47670697182, e2e-timing mind-games-a and mind-games-b).
 
 ## Known master findings (listed, not fixed)
 
