@@ -10,11 +10,9 @@
  *                 my switches" as a small glass control; the platform draws the feed at the right
  *                 edge (../../../apps/web/src/round/roundSplit.css). The oval table (a rail, the felt
  *                 inside it, brass between) has one seat per player around its rim, the countdown in
- *                 large type and the cards on the felt, at their own size. In the phone scene
- *                 (`data-scene="phone"`, ./useScene: portrait, under 900 px, or large text) the table
- *                 is a felt surface the width of the screen, the seats a row of chips above it and the
- *                 standings a row of pills, both scrolling sideways. No bordered boxes. Classes are
- *                 prefixed `mg-`.
+ *                 large type and the cards on the felt, at their own size. The phone scene
+ *                 (`data-scene="phone"`, ./useScene) is ./phoneScene.css. No bordered boxes. Classes
+ *                 are prefixed `mg-`.
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 /* The strip: the scene's slim top row, on glass. */
@@ -41,7 +39,7 @@
   min-height: min(27rem, 85%);
   display: flex;
   /* Room outside the oval for the seats on the rim (half a seat sticks out past the rail). */
-  padding: 1.3rem 4.4rem;
+  padding: calc(var(--fit, 1) * 1.3rem) 4.4rem;
 }
 
 .mg-oval {
@@ -188,10 +186,22 @@
   font-size: var(--sk-font-size-small);
 }
 
+/* The name gives way (an ellipsis), the "you" tag beside it never does. */
 .mg-standing-name {
+  min-width: 0;
+  display: flex;
+  gap: 0.25em;
+}
+
+.mg-standing-text {
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+.mg-standing-you {
+  flex: none;
 }
 
 /* The viewer's line: a tint, strong type and the word "you", never the tint alone. */
@@ -228,108 +238,5 @@
 /* The counts' row before the first count: the height the counts have once they come, so the table
    does not change size, and its layout does not change under the first flights. */
 .mg-counts--waiting {
-  min-height: 5.2rem;
-}
-
-/* The phone scene: the table is a felt surface the width of the screen, the seats a row of chips
-   above it and the standings a row of pills, scrolling sideways; no oval and no overlay. */
-.mg-stage[data-scene='phone'] .mg-scene {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--sk-space-1);
-  overflow: visible;
-  padding: var(--sk-space-1) 0;
-}
-
-.mg-stage[data-scene='phone'] .mg-table {
-  display: block;
-  width: auto;
-  min-height: 0;
-  padding: 0;
-}
-
-/* Read out, not shown: the pills need the room. */
-.mg-stage[data-scene='phone'] .mg-standings-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.mg-stage[data-scene='phone'] .mg-seats,
-.mg-stage[data-scene='phone'] .mg-standings,
-.mg-stage[data-scene='phone'] .mg-standings-rows {
-  display: flex;
-  flex-direction: row;
-  gap: 0.4rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.mg-stage[data-scene='phone'] .mg-seats {
-  padding: 0 var(--sk-space-1) var(--sk-space-1);
-}
-
-.mg-stage[data-scene='phone'] .mg-seat {
-  position: static;
-  flex: none;
-  transform: none;
-}
-
-.mg-stage[data-scene='phone'] .mg-standings {
-  position: static;
-  width: auto;
-  max-height: none;
-  margin-inline: var(--sk-space-1);
-  align-items: center;
-  padding: 0.25rem 0.6rem;
-  border-radius: var(--sk-radius-pill);
-}
-
-.mg-stage[data-scene='phone'] .mg-standings-rows {
-  min-height: 0;
-  overflow-y: visible;
-}
-
-.mg-stage[data-scene='phone'] .mg-standing {
-  flex: none;
-  min-height: 1.8rem;
-  grid-template-columns: auto auto auto;
-  padding-inline: 0.6rem;
-  border-radius: var(--sk-radius-pill);
-  box-shadow: inset 0 0 0 1px var(--sk-color-border-strong);
-}
-
-.mg-stage[data-scene='phone'] .mg-oval {
-  margin-inline: var(--sk-space-1);
-  padding: 0.4rem;
-  border-radius: var(--sk-radius-card);
-}
-
-.mg-stage[data-scene='phone'] .mg-felt {
-  padding: var(--sk-space-1) 0.4rem;
-  border-radius: calc(var(--sk-radius-card) - 0.4rem);
-}
-
-.mg-stage[data-scene='phone'] .mg-choices {
-  width: 100%;
-}
-
-.mg-stage[data-scene='phone'] .mg-scene > .mg-hide {
-  position: static;
-  align-self: center;
-}
-
-.mg-stage[data-scene='phone'] .mg-scene > .mg-feedhead {
-  position: static;
-  max-width: none;
-  transform: none;
-}
-
-.mg-stage[data-scene='phone'] .mg-yourline {
-  color: var(--game-on-stage);
-  text-align: center;
+  min-height: calc(var(--fit, 1) * 5.2rem);
 }

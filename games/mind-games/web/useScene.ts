@@ -24,16 +24,23 @@ const LARGE_ROOT_PX = 26;
 
 const rootPx = (): number => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
 
+const largeNow = (): boolean => rootPx() >= LARGE_ROOT_PX;
+
 export function sceneNow(): SceneKind {
   const phone = typeof window.matchMedia === 'function' && window.matchMedia(PHONE).matches;
-  return phone || rootPx() >= LARGE_ROOT_PX ? 'phone' : 'oval';
+  return phone || largeNow() ? 'phone' : 'oval';
 }
 
-export function useScene(): SceneKind {
-  const [scene, setScene] = useState<SceneKind>(sceneNow);
+// The scene, and whether the text is large (then the phone scene drops what only decorates, the seats
+// and the pills, so the cards and the countdown keep their room).
+export function useScene(): { readonly scene: SceneKind; readonly large: boolean } {
+  const [state, setState] = useState({ scene: sceneNow(), large: largeNow() });
   useEffect(() => {
     const again = (): void => {
-      setScene(sceneNow());
+      setState((was) => {
+        const now = { scene: sceneNow(), large: largeNow() };
+        return was.scene === now.scene && was.large === now.large ? was : now;
+      });
     };
     again();
     window.addEventListener('resize', again);
@@ -43,5 +50,5 @@ export function useScene(): SceneKind {
       document.removeEventListener('sk-root-font', again);
     };
   }, []);
-  return scene;
+  return state;
 }

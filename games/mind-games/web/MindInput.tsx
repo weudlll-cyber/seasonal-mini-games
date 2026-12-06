@@ -42,7 +42,7 @@ const HIDE_TIP = 'While this is ticked, your switches show only in the counts.';
 
 function HideBox(p: { readonly hide: boolean; readonly set: (hide: boolean) => void }) {
   return (
-    <label className="mg-hide" title={HIDE_TIP}>
+    <label className="mg-hide" title={HIDE_TIP} data-sk-fit-fixed="">
       <input
         type="checkbox"
         checked={p.hide}

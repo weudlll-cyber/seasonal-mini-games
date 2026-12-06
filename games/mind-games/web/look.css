@@ -29,7 +29,7 @@
   --game-glass: color-mix(in srgb, var(--sk-color-surface) 86%, transparent);
   --game-on-stage: #f1ecff;
   /* The middle of the scene the overlays leave free: four cards and their gaps. */
-  --game-keepout: 32rem;
+  --game-keepout: 37rem;
   --mg-felt:
     radial-gradient(ellipse at 50% 20%, rgb(150 130 255 / 28%) 0%, transparent 60%),
     radial-gradient(ellipse at 50% 50%, #2e2874 0%, #1f1a54 65%, #151039 100%);
@@ -47,9 +47,17 @@
   --mg-glow: #8ff0ff;
 }
 
-/* Five cards (All on) need more of the middle. */
+/* Five cards (All on) need more of the middle; where the kit's fit has scaled the table down (a low
+   window of 1100 px or less) the cards are smaller, so both need less. */
 :root:has(.mg-choices[data-count='5']) {
-  --game-keepout: 37rem;
+  --game-keepout: 45rem;
+}
+
+@media (max-width: 1100px) and (max-height: 640px) {
+  :root,
+  :root:has(.mg-choices[data-count='5']) {
+    --game-keepout: 30rem;
+  }
 }
 
 :root[data-theme='dark'] {

@@ -113,3 +113,33 @@
   background: var(--game-glass, transparent);
   border-radius: var(--sk-radius-card);
 }
+
+/* A game whose scene is its phone scene on a desktop-sized page (large text: `data-scene="phone"` in
+   the stage) has no room for an overlay over its table: the info column is a row under the stage. */
+.round-live[data-view='desktop'][data-layout='split']:has([data-scene='phone']) {
+  grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 40%);
+}
+
+.round-live[data-view='desktop'][data-layout='split']:has([data-scene='phone']) > .round-column {
+  grid-row: 4;
+  justify-self: stretch;
+  align-self: stretch;
+  width: auto;
+  max-height: none;
+  overflow-y: auto;
+}
+
+/* The overlay's list always keeps room for its head (the count and "Log (N)"): the game's note above
+   it gives way and scrolls instead. */
+.round-live[data-view='desktop'][data-layout='split'] > .round-column {
+  overflow: hidden;
+}
+
+.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-panel {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
+.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-main {
+  flex: 1 0 3.6rem;
+}

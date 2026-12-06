@@ -36,8 +36,10 @@ export function Standings(p: {
             data-testid="mind-standing"
           >
             <span className="mg-standing-place">{s.rank}</span>
-            <span className="mg-standing-name" title={s.name}>
-              {s.name}
+            <span className="mg-standing-name">
+              <span className="mg-standing-text" title={s.name}>
+                {s.name}
+              </span>
               {s.playerKey === p.viewerKey ? <b className="mg-standing-you"> you</b> : null}
             </span>
             <span className="mg-standing-points">{s.points}</span>

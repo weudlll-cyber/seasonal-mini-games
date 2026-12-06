@@ -45,11 +45,20 @@ export function Scene(p: {
   readonly head?: ReactNode;
   readonly below?: ReactNode;
 }): ReactElement {
-  const scene = useScene();
+  const { scene, large } = useScene();
   const options = optionsOf(p.view.rules.allOption).length;
-  const fit = useFitScale<HTMLDivElement>('mini-games', `${scene}|${String(options)}`, true);
+  const fit = useFitScale<HTMLDivElement>(
+    'mini-games',
+    `${scene}|${String(large)}|${String(options)}`,
+    true,
+  );
   return (
-    <div className="mg-stage" data-testid="mind-stage" data-scene={scene}>
+    <div
+      className="mg-stage"
+      data-testid="mind-stage"
+      data-scene={scene}
+      {...(large ? { 'data-large-text': '' } : {})}
+    >
       <PhaseStrip view={p.view} timing={p.timing} />
       <div ref={fit} className="mg-main mg-scene">
         <Standings standings={p.standings} viewerKey={p.viewerKey} />
