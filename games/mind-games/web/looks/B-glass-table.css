@@ -1,0 +1,27 @@
+/* Direction B: night lounge. Glass, glow and depth: a dark violet room, an indigo table with a lit rim. */
+:root,
+:root[data-theme='dark'] {
+  --game-stage-bg:
+    radial-gradient(70% 60% at 50% 55%, rgb(120 90 255 / 28%) 0%, transparent 70%),
+    radial-gradient(40% 40% at 15% 20%, rgb(0 200 255 / 14%) 0%, transparent 70%),
+    linear-gradient(180deg, #1a1440 0%, #120d2e 60%, #0b0820 100%);
+  --game-stage-shadow: inset 0 0 8rem rgb(0 0 0 / 60%);
+  --game-glass: color-mix(in srgb, var(--sk-color-surface) 84%, transparent);
+  --game-on-stage: #f1ecff;
+  --game-keepout: 37rem;
+  --mg-felt:
+    radial-gradient(ellipse at 50% 20%, rgb(150 130 255 / 30%) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 50%, #2c2570 0%, #1d1850 65%, #141038 100%);
+  --mg-rail: linear-gradient(180deg, #5a4fd0 0%, #2e2790 100%);
+  --mg-rail-edge: #8ff0ff;
+  --mg-brass: #8ff0ff;
+  --mg-table-shadow:
+    0 0 34px 6px rgb(110 90 255 / 55%), 0 0 90px 10px rgb(0 220 255 / 22%),
+    0 28px 40px -14px rgb(0 0 0 / 80%);
+  --mg-on-felt: #f7f4ff;
+  --mg-seat: color-mix(in srgb, var(--sk-color-surface) 90%, transparent);
+  --mg-seat-edge: rgb(143 240 255 / 70%);
+  --mg-card-light: linear-gradient(165deg, rgb(255 255 255 / 26%) 0%, transparent 50%);
+  --mg-card-shadow: 0 0 18px rgb(120 100 255 / 45%), 0 10px 16px rgb(0 0 0 / 55%);
+  --mg-glow: #8ff0ff;
+}

@@ -1,0 +1,38 @@
+/* Direction C: clean modern tabletop. Soft light: a warm pale room, a linen table with a thin oak edge. */
+:root {
+  --game-stage-bg:
+    radial-gradient(90% 70% at 50% 35%, rgb(255 255 255 / 70%) 0%, transparent 70%),
+    linear-gradient(180deg, #efe7da 0%, #e3d8c6 100%);
+  --game-stage-shadow: inset 0 0 6rem rgb(120 90 50 / 18%);
+  --game-glass: color-mix(in srgb, var(--sk-color-surface) 88%, transparent);
+  --game-on-stage: #2a241b;
+  --game-keepout: 37rem;
+  --mg-felt:
+    radial-gradient(ellipse at 50% 25%, rgb(255 255 255 / 55%) 0%, transparent 65%),
+    linear-gradient(180deg, #5f8f7c 0%, #4d7c69 100%);
+  --mg-rail: linear-gradient(180deg, #d9bf9a 0%, #c4a57a 100%);
+  --mg-rail-edge: #a98a60;
+  --mg-brass: rgb(255 255 255 / 60%);
+  --mg-table-shadow: 0 24px 40px -16px rgb(80 55 25 / 38%), 0 4px 10px rgb(80 55 25 / 18%);
+  --mg-on-felt: #ffffff;
+  --mg-seat: color-mix(in srgb, var(--sk-color-surface) 96%, transparent);
+  --mg-seat-edge: rgb(120 90 50 / 30%);
+  --mg-card-light: linear-gradient(165deg, rgb(255 255 255 / 22%) 0%, transparent 40%);
+  --mg-card-shadow: 0 6px 12px rgb(60 40 15 / 24%);
+  --mg-glow: #ffffff;
+}
+
+:root[data-theme='dark'] {
+  --game-stage-bg:
+    radial-gradient(90% 70% at 50% 35%, rgb(255 255 255 / 8%) 0%, transparent 70%),
+    linear-gradient(180deg, #2b2620 0%, #1f1b16 100%);
+  --game-stage-shadow: inset 0 0 6rem rgb(0 0 0 / 40%);
+  --game-on-stage: #f1ece3;
+  --mg-felt:
+    radial-gradient(ellipse at 50% 25%, rgb(255 255 255 / 14%) 0%, transparent 65%),
+    linear-gradient(180deg, #3c6254 0%, #2f5144 100%);
+  --mg-rail: linear-gradient(180deg, #8a7152 0%, #6e5a40 100%);
+  --mg-rail-edge: #4a3b28;
+  --mg-table-shadow: 0 24px 40px -16px rgb(0 0 0 / 70%), 0 4px 10px rgb(0 0 0 / 40%);
+  --mg-card-shadow: 0 6px 12px rgb(0 0 0 / 45%);
+}
