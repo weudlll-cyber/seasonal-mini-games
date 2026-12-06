@@ -1,15 +1,15 @@
 /**
  * @file   games/mind-games/web/Standings.tsx
  * @module games/mind-games/web
- * @brief  The match standings in the round's left column: one compact line per player.
+ * @brief  The match standings, a glass overlay at the scene's left edge: one compact line per player.
  *
- * Responsibility: 02e §11, the table look (O200). The standings as the server ranks them before this
- *                 round (the panel's `standings`, the platform's match standings in its order, equal
- *                 points sharing a place), each line the place, the name and the points; the
- *                 viewer's line is marked by a "you" tag and strong type besides its tint. The box
- *                 scrolls inside itself where the lines do not fit, and keeps the first three places
- *                 in sight (./table.css). The client ranks nothing. Not drawn on a phone
- *                 (./table.css), and not before a match has standings (the first round).
+ * Responsibility: 02e §11, the table scene (O200, O202). The standings as the server ranks them (the
+ *                 panel's `standings`, the platform's match standings in its order, equal points
+ *                 sharing a place; in round 1 everyone at 0), each line the place, the name and the
+ *                 points; the viewer's line is marked by a "you" tag and strong type besides its tint.
+ *                 The list scrolls inside the overlay where the lines do not fit, and keeps the first
+ *                 three places in sight (./table.css); on a phone it is a row of pills. The client
+ *                 ranks nothing; nothing is drawn for a match without standings.
  * Depends on:     react, @smg/game-sdk (StandingRow)
  * Used by:        ./MindInput, ./FeedPanels
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
@@ -26,7 +26,8 @@ export function Standings(p: {
   return (
     <section className="mg-standings" aria-label="Match standings" data-testid="mind-standings">
       <h2 className="mg-standings-title">Standings</h2>
-      <ol className="mg-standings-rows" data-sk-volatile>
+      {/* Focusable, so the keyboard can scroll the list where it overflows (axe: scrollable-region-focusable). */}
+      <ol className="mg-standings-rows" data-sk-volatile tabIndex={0}>
         {rows.map((s) => (
           <li
             key={s.playerKey}

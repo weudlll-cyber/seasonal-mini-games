@@ -145,7 +145,11 @@ export function ChoiceButtons(p: ChoiceButtonsProps): ReactElement {
     if (p.choose !== null && p.canAct && own !== c) p.choose(c);
   };
   return (
-    <div className="mg-choices" style={{ ['--mg-options' as string]: String(options.length) }}>
+    <div
+      className="mg-choices"
+      data-count={options.length}
+      style={{ ['--mg-options' as string]: String(options.length) }}
+    >
       <Frames options={options} own={own} pick={pick} open={p.choose !== null && p.canAct} />
       <div
         className="mg-buttons"
