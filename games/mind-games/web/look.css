@@ -26,9 +26,10 @@
   /* The table's part of the scene's width (the felt with the cards, the figures and their names): the
      overlays take what is left on both sides. Five cards (All on) need 6 rem more than four. Where the
      scene is narrower than the window (the Players panel is open beside it) the table gives way, so the
-     overlays always keep 10 rem each side (the % is the scene's own width where the value is used). */
+     overlays keep 10 rem each side, but never below 30 rem for the table: its cards stay at 44 px and more
+     (the % is the scene's own width where the value is used). */
   --mg-keep: 66rem;
-  --game-keepout: min(calc(var(--mg-keep) + var(--mg-extra, 0rem)), calc(100% - 20rem));
+  --game-keepout: max(min(calc(var(--mg-keep) + var(--mg-extra, 0rem)), calc(100% - 20rem)), 30rem);
   --mg-card-light: linear-gradient(165deg, rgb(255 255 255 / 24%) 0%, transparent 50%);
   --mg-card-shadow: 0 0 10px rgb(0 0 0 / 20%), 0 8px 12px rgb(0 0 0 / 40%);
   --mg-glow: #fff;

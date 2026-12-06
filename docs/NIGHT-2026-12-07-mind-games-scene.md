@@ -183,8 +183,14 @@ One full run, by hand: red. Guess The Number, Safecracker and Seasonal Target sh
   Players panel open the scene is narrower than the window, the table kept its window-sized width and the standings
   fell to their 7.5 rem floor (27 px of name room). The panel's open state also let the table run under the
   standings and the feed (seen in a picture at 1280 × 720). Fix: `--game-keepout` is
-  `min(tier width, 100% − 20rem)` (the table gives way, both overlays keep 10 rem), the standings' floor is 9.5 rem
-  and the row's gaps are tighter (`look.css`, `table.css`).
+  `max(min(tier width, 100% − 20rem), 30rem)` (the table gives way, both overlays keep 10 rem, the table never
+  under 30 rem), the standings' floor is 9.5 rem and the row's gaps are tighter (`look.css`, `table.css`). A first
+  version without the 30 rem floor (Sweep re-check 47668922465, probe only) fixed the cut line but squeezed the
+  cards to 26 px at 1024 × 600 with the panel open; the floor was added after it.
+- **Open after that re-check:** with the Players panel open the scene is 620 px wide at 1024 × 600, too narrow for
+  the table and both overlays (they overlap the table's margin), and at 1280 × 720 the table is about 20 px
+  taller than its scene (the lower seat's name is cut). A proposal for the owner: the panel open at those sizes
+  shows the phone scene, or the panel covers the standings.
 - **Not fixed (owner's look):** the fitted root cutting the table at 1024 × 600 (round, players, chat; about 24 px;
   the cards' own content height, 238 px, sets it; the kit's fit marking moved the cards under a click, journey 45).
   With the Players panel open at 1280 × 720 the table is also about 20 px taller than its scene.
