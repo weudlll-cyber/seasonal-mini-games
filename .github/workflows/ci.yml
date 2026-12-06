@@ -205,8 +205,8 @@ jobs:
     # The kit's scan (K108), reporting into its job summary and artifact: Trivy over the image
     # and the lockfile, a ZAP baseline against the started app. Blocking (K113, since v0.47.0): a
     # high or critical finding, or a scan that could not run, fails the job; ZAP's lower alerts are
-    # warnings. The tag v0.53.0, by its commit.
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@4c39e68d4a8551c9974d9258b46323e134351ea1 # v0.53.0
+    # warnings. The tag v0.54.0, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@bfcede7d58a75a576c82be61e36e7a59ba2aff35 # v0.54.0
     permissions:
       contents: read
     with:

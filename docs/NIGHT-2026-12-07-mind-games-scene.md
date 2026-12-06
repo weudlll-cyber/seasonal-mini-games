@@ -298,6 +298,30 @@ Orphan branch `shots/2026-12-06-d` (commit `b458d17`, images and `play-through.t
 - Item 7: the open dependency PRs are #12 (stability days), #60 (Postgres 19) and #47 (TypeScript 7), all excluded;
   none was taken. `pnpm audit --audit-level high`: no high finding (1 low, 4 moderate).
 
+## Kit v0.54.0 (addendum, O206)
+
+- The pin moves from v0.53.0 to v0.54.0 (tag on `bfcede7`): `apps/web`, `apps/admin`, `games/seasonal-target`,
+  `load` package.json, the lockfile, the scan and release workflows (by commit) and `ops/lib/kitops.sh` (the ops
+  bundle's SHA-256 is unchanged). Taken from its CHANGELOG: K142, the strip height under 760 px high
+  (`--sk-dock-low-height`, below); the start title under about 1100 px high and the preview stand-ins following
+  the theme come by themselves. Not taken: K144 (Mini Games' result has no `ResultFrame` card to drop), K145 (the
+  one Sweep of this round ran as the repository's own one-job workflow).
+- "More below" fade (item C): Mini Games has no kit scroll box (`ScrollBox`, `.sk-scroll-box`); the feed, the
+  standings, the Players panel list and the phone feed are its own boxes without the sign, so there is no
+  `--sk-scroll-fade` to set. Kept as it is.
+- The strip (item B): `--sk-dock-low-height: 190px`; `--game-chrome` under 760 px high is `153px` plus the strip.
+  Measured with the figures and cards at their floors (table height against scene height, 20 players):
+  1280 x 720: 190 px gives 387 against 377 (no fit), 170 px 394 against 397 (fit); 1024 x 600: 190 px 277 against
+  257, 160 px fits after the cards' last tightening; the Players panel open at 1280 x 720 with the strip's line on
+  two rows: only 150 px fits (387 against 388). Set: 170 px from 641 to 759 px high, 160 px under 641 px high,
+  150 px with the Players panel open; 190 px from 760 px up (the kit's).
+- To make room: the names lean at 28° up to 800 px high (3.1 rem above and below instead of 3.7), the figures'
+  floor is 1.3 rem (0.9 rem under 641 px high, where they have no names), the cards are 8.4 rem wide from 1200 px
+  (a name and its points on one line), the flight band 46 px (36 px under 641 px high) and the waiting counts row
+  3.3 rem (3 rem).
+- Kit finding: `--sk-dock-low-height` applies under 760 px only and from 760 px the strip is a fixed 190 px, so a
+  game whose scene needs a smaller strip at 760 to 800 px high cannot ask for it (`css/dock.css`, K142).
+
 ## Measured seats
 
 - 1920 x 1000, 1366 x 768, 1280 x 720: 20 players give 20 seats, 30 players give 30 seats (measured at 1280 x 720),

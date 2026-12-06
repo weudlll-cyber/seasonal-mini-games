@@ -121,8 +121,37 @@
 }
 
 /* A desktop window under 760 px high: 12 px above and below, so three standings rows show
-   (T367, past the owner's list of what may shrink; needs the owner's word). The kit's strip
-   is 100 px there (K126). */
+   (T367, past the owner's list of what may shrink; needs the owner's word). The strip keeps the kit's full
+   190 px there as everywhere (O205: the kit's own is 100 px under 760 px high unless a game sets
+   `--sk-dock-low-height`, K142). */
+:root {
+  --sk-dock-low-height: 190px;
+}
+
+/* Where the table cannot fit its scene at 190 px even with the figures and the cards at their smallest
+   (measured, night sheet round 4) the strip is the largest height that fits, never under 150 px: 170 px
+   from 641 to 759 px high, 160 px under 641 px high, 150 px while the Players panel is open (the strip's
+   line then takes a second row). */
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
+  :root {
+    --sk-dock-low-height: 170px;
+  }
+
+  :root:has(.round-live[data-panel]) {
+    --sk-dock-low-height: 150px;
+  }
+}
+
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
+  :root {
+    --sk-dock-low-height: 160px;
+  }
+
+  :root:has(.round-live[data-panel]) {
+    --sk-dock-low-height: 150px;
+  }
+}
+
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
   #root .shell-main.shell-main:has(.match-docked) {
     padding-block: 12px 8px;

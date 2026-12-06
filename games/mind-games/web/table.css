@@ -64,7 +64,8 @@
      figure's middle (0.64 of its size and a little air), the figure, and the name leaning out above
      it (below it on the lower side; 3.7 rem of height and 4.2 rem of width for a name of 4.8 rem).
      The figure's size is set so the table is as tall as the scene (./scene.css). */
-  padding: calc(1.17 * var(--smg-fig-size) + 3.7rem) calc(0.74 * var(--smg-fig-size) + 4.2rem);
+  padding: calc(1.17 * var(--smg-fig-size) + var(--smg-names) / 2)
+    calc(0.74 * var(--smg-fig-size) + 4.2rem);
 }
 
 /* A laptop's height: the countdown a size smaller, so the felt (the figures' size is worked out for it)

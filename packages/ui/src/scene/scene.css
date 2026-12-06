@@ -37,13 +37,14 @@
   --smg-fig-crown: #f2b705;
   --smg-fig-outline: rgb(255 255 255 / 0%);
   /* A figure's width, from the height the window leaves for the scene: the table, the figures round it and
-     the names leaning above and below them (3.7 rem each side) are as tall as the scene (the page's
-     `--game-chrome` is what it takes besides, `--smg-core` the felt's own height, a game's), at most
-     4 rem and at least 1.6 rem. The rail's thickness. */
+     the names leaning above and below them (`--smg-names`, both sides) are as tall as the scene (the
+     page's `--game-chrome` is what it takes besides, `--smg-core` the felt's own height, a game's), at
+     most 4 rem and at least 1.3 rem. The rail's thickness. */
+  --smg-names: 7.4rem;
   --smg-core: 240px;
   --smg-fig-size: clamp(
-    1.6rem,
-    calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - 8.4rem) / 2.34),
+    1.3rem,
+    calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - var(--smg-names) - 1.4rem) / 2.34),
     4rem
   );
   --smg-rail: 0.95rem;
@@ -51,7 +52,15 @@
   --smg-slant: 35deg;
 }
 
-/* A low window: a slimmer rail, so the table keeps its size. */
+/* A low window: a slimmer rail, so the table keeps its size; the names lean less steeply, so they
+   reach less far above and below the figures (3.1 rem instead of 3.7 rem each side, ./table.css). */
+@media (max-height: 800px) {
+  :root {
+    --smg-slant: 28deg;
+    --smg-names: 6.2rem;
+  }
+}
+
 @media (max-height: 760px) {
   :root {
     --smg-rail: 0.65rem;
@@ -64,8 +73,8 @@
 @media (max-height: 640px) {
   :root {
     --smg-fig-size: clamp(
-      1.1rem,
-      calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - 2.2rem) / 2.54),
+      0.9rem,
+      calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - 3.4rem) / 2.54),
       4rem
     );
   }

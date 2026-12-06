@@ -142,6 +142,11 @@
    number and the count's age (not 5.2 rem). Nothing is left out. From 1200 px wide the cards are a
    little wider, so a name and its points ("Summer 1 pt") stay on one line instead of two. */
 @media (max-height: 860px) {
+  /* The felt's height with these cards (./scene.css sizes the figures from it). */
+  :root {
+    --smg-core: 220px;
+  }
+
   .mg-stage[data-scene='oval'] {
     .mg-icons {
       --mg-glyph: max(26px, calc(var(--fit, 1) * 32px));
@@ -153,18 +158,54 @@
       padding-top: var(--sk-space-1);
     }
 
+    .mg-choices {
+      --mg-band-h: 46px;
+    }
+
     .mg-counts--waiting {
-      min-height: 3.7rem;
+      min-height: 3.3rem;
     }
 
     .smg-felt {
-      padding-block: 0.3rem;
+      padding-block: 0.15rem;
+    }
+  }
+}
+
+/* 640 px high and less (1024 x 600): the cards are as short as their words allow. */
+@media (max-height: 640px) {
+  :root {
+    --smg-core: 190px;
+  }
+
+  .mg-stage[data-scene='oval'] {
+    .mg-choices {
+      --mg-band-h: 36px;
+    }
+
+    .mg-choice {
+      min-height: 60px;
+      padding-top: 4px;
+      gap: 0;
+    }
+
+    .mg-icons {
+      --mg-glyph: 22px;
+      padding: 2px;
+    }
+
+    .mg-counts--waiting {
+      min-height: 3rem;
+    }
+
+    .smg-felt {
+      padding-block: 0;
     }
   }
 }
 
 @media (max-height: 860px) and (min-width: 1200px) {
   .mg-stage[data-scene='oval'] .mg-choices {
-    --mg-card-w: 7.4rem;
+    --mg-card-w: 8.4rem;
   }
 }
