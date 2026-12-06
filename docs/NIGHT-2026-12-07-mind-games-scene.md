@@ -319,6 +319,9 @@ Orphan branch `shots/2026-12-06-d` (commit `b458d17`, images and `play-through.t
   floor is 1.3 rem (0.9 rem under 641 px high, where they have no names), the cards are 8.4 rem wide from 1200 px
   (a name and its points on one line), the flight band 46 px (36 px under 641 px high) and the waiting counts row
   3.3 rem (3 rem).
+- The strip is the platform's, so every game's docked page under 760 px high has it: CI's journey 26 (Bomb Defusal
+  in focus mode, 1280 x 720, 8 wires) then shows 14 guess rows, not 16; its target is now 14, the spec's floor
+  (02c, at least 14 rows at 1280 x 720), and Guess The Number (26) and Safecracker (20) keep theirs.
 - Kit finding: `--sk-dock-low-height` applies under 760 px only and from 760 px the strip is a fixed 190 px, so a
   game whose scene needs a smaller strip at 760 to 800 px high cannot ask for it (`css/dock.css`, K142).
 
