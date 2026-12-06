@@ -322,6 +322,22 @@ Orphan branch `shots/2026-12-06-d` (commit `b458d17`, images and `play-through.t
 - Kit finding: `--sk-dock-low-height` applies under 760 px only and from 760 px the strip is a fixed 190 px, so a
   game whose scene needs a smaller strip at 760 to 800 px high cannot ask for it (`css/dock.css`, K142).
 
+## Kit v0.55.0 (addendum 2)
+
+- The pin moves from v0.54.0 to v0.55.0 (tag on `8fe9c4c`) in every package.json, the lockfile, the scan and
+  release workflows and `ops/lib/kitops.sh` (the ops bundle's SHA-256 is unchanged). None of the new frameless
+  parts is imported this round; no visible output changes, so no browser spec, sweep or screenshot was repeated.
+- Mini Games' own equivalents of the new parts, for the next round (nothing changed now):
+  - `.sk-panel--bare`: `apps/web/src/round/roundSplit.css:206` takes the border, fill and shadow off every
+    `.sk-panel` in a split game's round by hand.
+  - `.sk-plain-list` / `--dense`: the feed's list as plain lines (`apps/web/src/round/roundSplit.css:161`) and the
+    standings as dense plain rows (`games/mind-games/web/table.css:124`, the rows at `:139`).
+  - `.sk-caption`: the standings' small title (`games/mind-games/web/table.css:117`).
+  - `Ball`: the flight's coin, a round disc in its season's colour (`games/mind-games/web/flights.css:46`).
+- Also noticed: the round-4 adoption of v0.54.0 first left four package.json files (root, `apps/server`,
+  `games/guess-the-number`, `games/mind-games`) on v0.53.0; found in the sweep's stack paths and fixed in the next
+  commit.
+
 ## Measured seats
 
 - 1920 x 1000, 1366 x 768, 1280 x 720: 20 players give 20 seats, 30 players give 30 seats (measured at 1280 x 720),
