@@ -308,3 +308,8 @@ Orphan branch `shots/2026-12-06-d` (commit `b458d17`, images and `play-through.t
 - 1024 x 600 (up to 640 px high): the seated names are left out; at 347 px of scene height the figures need the room
   the names take, and no layout, fit or smaller type keeps 14 px names there. Proposal: keep. All seats are there.
 - A feed name wider than its column ends in an ellipsis (the whole name is in the log).
+
+## Sweep and numbers (round 4)
+
+- Full Sweep 47699419890: Mind Games round findings at 1280 x 720, 1280 x 759 and 1024 x 600 (the table up to 10 px taller than its scene, the host name cut at the scene foot). Fix: smaller figures at laptop heights (scene.css); the figures floor is 1.1 rem under 640 px high. Narrowed re-check (Sweep, probe and floors) 47702526918: every Mind Games round finding gone; what is left are the known master findings (result own line at 320 x 568 and 32 px, match-over names at 32 px; Guess The Number and Safecracker with their known 844 x 480 results).
+- Against master, the whole branch: 85 files, +4022 / -976. Full runs: one full sweep and one narrowed re-check.
