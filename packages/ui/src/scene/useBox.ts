@@ -36,7 +36,7 @@ export function useBox(): { readonly ref: RefObject<HTMLDivElement | null>; read
       // A figure's width (the ring's probe, `--smg-fig-size`, which follows the window) and some air.
       const probe = el.querySelector<HTMLElement>('.smg-probe')?.offsetWidth ?? 0;
       const root = Number.parseFloat(getComputedStyle(document.documentElement).fontSize);
-      const seatPx = probe > 0 && root > 0 ? probe + 0.6 * root : SEAT_PX;
+      const seatPx = probe > 0 && root > 0 ? probe + 0.8 * root : SEAT_PX;
       setSize((s) =>
         s.width === width && s.height === height && s.seatPx === seatPx
           ? s
