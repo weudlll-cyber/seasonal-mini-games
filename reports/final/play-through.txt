@@ -1,0 +1,18 @@
+Shots of the Mind Games table scene, feat/mind-games-table (draft PR #67), seed "look", light unless named.
+All taken on the e2e test stack (own database, dropped at the end), host view, 45 s into a 180 s round.
+
+b20-<theme>-<WxH>.png   20 bots, after the first choices show. Sizes: 1920x1000, 1920x950, 1440x900,
+                        1366x768, 1280x720, 1024x600 (the oval is scaled by the kit's fit, floor 0.6:
+                        fit 1 / 1 / 1 / 0.79 / 0.98 / 0.6), 390x844 (phone scene). Themes: light and dark.
+                        Page scroll at every size: none (scrollY 0, scrollX 0).
+b40-light-1280x720.png  40 bots, 37 joined, "+19 more" seat at the rim's end.
+protos/<A|B|C>-<theme>-<WxH>.png  the three style directions at 1920x1000 and 1280x720.
+                        A casino (the O200 look), B glass table (chosen), C modern flat.
+result/nobody-<WxH>.png the result where nobody chose, 1024x600, 1280x720, 1920x950 (the sweep's finding).
+
+Judged 1-5 (author, 1920x1000 light first): A 3 (familiar baize and brass, but the table floats small in an
+empty stage), B 4 (fills the stage, the table has presence, text stays above 4.5:1 in both themes; the
+overlays still hide a seat or two at 1280 and below), C 2 (washed out on the light page, the table loses
+its identity, same empty stage as A).
+The pictures of A and C were taken before the scene's final overlay and keep-out widths; B's own pictures
+are the b20-* and b40-* files.
