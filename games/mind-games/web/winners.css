@@ -95,6 +95,17 @@
   display: none;
 }
 
+/* A desktop window up to 640 px high (1024 × 600): the headline and the chips share one line, so the
+   standings under the cards keep their rows whole (O202). */
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
+  .mg-winners {
+    flex-flow: row wrap;
+    align-items: center;
+    column-gap: 12px;
+    padding-block: 6px;
+  }
+}
+
 /* A phone (the platform's rule). */
 @media (max-width: 899px), (orientation: portrait) {
   .mg-winners {

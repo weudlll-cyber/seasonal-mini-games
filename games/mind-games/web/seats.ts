@@ -3,9 +3,11 @@
  * @module games/mind-games/web
  * @brief  The name chips around the table's rim: which players, in which colour, where.
  *
- * Responsibility: 02e §11. From the delayed view's seats (one per player in the round, the choice
- *                 the feed shows for them, a hidden switch left out, ../src/views) and the viewer's
- *                 own live choice, the chips that fit around the rim at the current size: the
+ * Responsibility: 02e §11. One seat per player of the round from its start: the round's roster (the
+ *                 names) seated in the delayed view's order (entry order, then the rest), each with
+ *                 the choice the feed shows for them (none until their first shows, a hidden switch
+ *                 left out, ../src/views) and the viewer's own live choice, the chips that fit around
+ *                 the rim at the current size: the
  *                 viewer's first and solid, then the others in entry order, as many as the rim's
  *                 length holds without overlap, and the rest counted as "+N more". Each chip has
  *                 the colour of its choice (the dot; none for a player the feed has not shown). A
@@ -37,12 +39,11 @@ export interface Rim {
 // A chip's footprint along the rim, in pixels (its width at the most, a name cut to fit).
 export const CHIP_PX = 132;
 
-// The length of an ellipse's rim (Ramanujan), for a box of `width` × `height`.
+// The table is a racetrack oval: two straight sides joined by half circles, its box `width` ×
+// `height` (a box not wider than it is high is a circle). Its rim's length, for the capacity.
 export function rimLength(width: number, height: number): number {
-  const a = width / 2;
-  const b = height / 2;
-  const h = ((a - b) / (a + b)) ** 2;
-  return Math.PI * (a + b) * (1 + (3 * h) / (10 + Math.sqrt(4 - 3 * h)));
+  const flat = Math.max(0, width - height);
+  return 2 * flat + Math.PI * Math.min(width, height);
 }
 
 // How many chips the rim holds: one footprint each, at least the viewer's.
@@ -61,9 +62,12 @@ export function rimOf(p: {
 }): Rim {
   const { view, viewerKey, capacity } = p;
   const seated = new Map(view.seats.map((s) => [s.playerKey, s.choice]));
-  const keys = view.seats.map((s) => s.playerKey).filter((k) => k !== viewerKey);
-  // Everyone in the round: the players the feed seats, and the viewer where they are in it.
-  const viewerIn = viewerKey !== null && (p.own !== null || seated.has(viewerKey));
+  // Everyone in the round, from its start: the players the feed shows first (entry order), then the
+  // rest of the round's roster (the names), neutral until the feed shows their first choice.
+  const everyone = [...new Set([...seated.keys(), ...Object.keys(p.names)])];
+  const keys = everyone.filter((k) => k !== viewerKey);
+  // The viewer is in it where their own choice, the feed or the roster says so.
+  const viewerIn = viewerKey !== null && (p.own !== null || everyone.includes(viewerKey));
   const total = Math.max(view.entrants, keys.length + (viewerIn ? 1 : 0));
   // The viewer's chip is always there, also on the smallest rim.
   const slots = Math.max(viewerIn ? 1 : 0, total > capacity ? capacity - 1 : capacity);
@@ -79,9 +83,35 @@ export function rimOf(p: {
   return { chips, more: Math.max(0, total - chips.length) };
 }
 
-// A chip's place as percentages of the table's box (x and y of its middle) on the ellipse.
-export function placeOf(angle: number): { readonly x: number; readonly y: number } {
-  const rad = (angle * Math.PI) / 180;
-  // 0° is the bottom middle; the angle runs clockwise as seen from above.
-  return { x: 50 - 50 * Math.sin(rad), y: 50 + 50 * Math.cos(rad) };
+// A point on the racetrack's rim, in px of the box, `s` px along it from the bottom middle toward
+// the left: half the bottom side, the left half circle, the top side, the right half circle and the
+// other half of the bottom side.
+function pointAt(s: number, width: number, height: number): { x: number; y: number } {
+  const r = Math.min(width, height) / 2;
+  const flat = Math.max(0, width - 2 * r);
+  const arc = Math.PI * r;
+  if (s <= flat / 2) return { x: width / 2 - s, y: height };
+  if (s <= flat / 2 + arc) {
+    const phi = (s - flat / 2) / r;
+    return { x: r - r * Math.sin(phi), y: r + r * Math.cos(phi) };
+  }
+  if (s <= flat * 1.5 + arc) return { x: r + (s - flat / 2 - arc), y: 0 };
+  if (s <= flat * 1.5 + 2 * arc) {
+    const psi = (s - flat * 1.5 - arc) / r;
+    return { x: width - r + r * Math.sin(psi), y: r - r * Math.cos(psi) };
+  }
+  return { x: width - r - (s - flat * 1.5 - 2 * arc), y: height };
+}
+
+// A chip's place as percentages of the table's box (x and y of its middle) on the rim, `angle`
+// being the share of the rim from the bottom middle (0° is there, 360° all the way round, to the
+// left first); a box not yet measured is taken as a 5:2 oval.
+export function placeOf(
+  angle: number,
+  width = 500,
+  height = 200,
+): { readonly x: number; readonly y: number } {
+  const s = (Math.min(360, Math.max(0, angle)) / 360) * rimLength(width, height);
+  const p = pointAt(s, width, height);
+  return { x: (100 * p.x) / width, y: (100 * p.y) / height };
 }

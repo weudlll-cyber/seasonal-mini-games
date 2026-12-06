@@ -1,85 +1,184 @@
 /*
  * @file   games/mind-games/web/table.css
  * @module games/mind-games/web
- * @brief  The round's table: the felt, its wooden rim, the countdown and the players' chips.
+ * @brief  The round's table scene: the strip and the standings on it, the oval table, the seats.
  *
- * Responsibility: 02e §11, the table look (O200). The game's own arena tokens, defined for light and
- *                 dark and never redefining the kit's `--sk-*`: `--mg-felt`, `--mg-rim`,
- *                 `--mg-rim-edge`, `--mg-on-felt` (text on the felt, at least 4.5:1). On a desktop
- *                 the felt is an oval with a wooden rim, the countdown in large type at its top, the
- *                 cards on it, one chip per player on the rim (./Table, ./seats); the chip is the
- *                 dot in its choice's colour and the name, the viewer's chip solid. On a phone (the
- *                 platform's query) the table is a felt box with the same rim, no oval and no chips:
- *                 the countdown and the cards in one row. Classes are prefixed `mg-`.
+ * Responsibility: 02e §11, the table scene (O200, O202). The materials are ./look.css's tokens. The
+ *                 stage is the scene: the phase strip is its slim glass top row, the body
+ *                 (`.mg-main`, a fitted root: sizes follow `--fit`, the kit's fit.css) holds the
+ *                 table in the middle, the standings as a glass overlay at the left edge, and "Hide
+ *                 my switches" as a small glass control; the platform draws the feed at the right
+ *                 edge (../../../apps/web/src/round/roundSplit.css). The oval table (a rail, the felt
+ *                 inside it, brass between) has one seat per player around its rim, the countdown in
+ *                 large type and the cards on the felt, at their own size. In the phone scene
+ *                 (`data-scene="phone"`, ./useScene: portrait, under 900 px, or large text) the table
+ *                 is a felt surface the width of the screen, the seats a row of chips above it and the
+ *                 standings a row of pills, both scrolling sideways. No bordered boxes. Classes are
+ *                 prefixed `mg-`.
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
-:root {
-  --mg-felt: #1f6b4a;
-  --mg-rim: #8a5a2b;
-  --mg-rim-edge: #5c3a17;
-  --mg-on-felt: #ffffff;
+/* The strip: the scene's slim top row, on glass. */
+.mg-stage > :first-child {
+  margin: var(--sk-space-1) var(--sk-space-1) 0;
+  padding: 0.35rem var(--sk-space-2);
+  background: var(--game-glass);
+  border-radius: var(--sk-radius-card);
+  backdrop-filter: blur(10px);
 }
 
-:root[data-theme='dark'] {
-  --mg-felt: #164d36;
-  --mg-rim: #6b4421;
-  --mg-rim-edge: #3f280f;
-  --mg-on-felt: #f1f5f2;
+/* The body: a fitted root that clips; the table is its fixed part (`data-sk-fit-fixed`). */
+.mg-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: clip;
+  padding: var(--sk-space-1);
 }
 
-/* A desktop's main part: the standings column on the left, the table (and what sits above it) in
-   the rest. Rows of a hand's width, never a viewport formula. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .mg-main:has(.mg-standings) {
-    display: grid;
-    grid-template-columns: minmax(0, min(22%, 13rem)) minmax(0, 1fr);
-    column-gap: var(--sk-space-2);
-    align-items: start;
-  }
+.mg-table {
+  position: relative;
+  min-width: 0;
+  width: min(100%, 76rem);
+  min-height: min(27rem, 85%);
+  display: flex;
+  /* Room outside the oval for the seats on the rim (half a seat sticks out past the rail). */
+  padding: 1.3rem 4.4rem;
+}
 
-  /* Where the table has no room for its oval (a narrow window, a large text) the standings give
-     way too: one column, the felt box alone (./Table sets `data-compact`). */
-  .mg-main:has(.mg-table[data-compact]) {
-    display: flex;
-    flex-direction: column;
-  }
+.mg-oval {
+  position: relative;
+  flex: 1;
+  display: flex;
+  padding: calc(var(--fit, 1) * 0.95rem);
+  background: var(--mg-rail);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 2px var(--mg-rail-edge),
+    var(--mg-table-shadow),
+    inset 0 2px 1px rgb(255 255 255 / 30%);
+}
 
-  .mg-main:has(.mg-table[data-compact]) > .mg-standings {
-    display: none;
-  }
+.mg-felt {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sk-space-1);
+  /* The cards sit inside the oval's inscribed box: side padding, and room below for its curve. */
+  padding: calc(var(--fit, 1) * 1.2rem) 12%;
+  color: var(--mg-on-felt);
+  background: var(--mg-felt);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 2px var(--mg-rail-edge),
+    inset 0 0 2.4rem rgb(0 0 0 / 45%),
+    inset 0 3px 0 rgb(255 255 255 / 12%);
+}
 
-  .mg-main:has(.mg-standings) > :not(.mg-standings) {
-    grid-column: 2;
-  }
+.mg-clock {
+  margin: 0;
+  text-align: center;
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
+  font-weight: var(--sk-font-weight-heading);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 45%);
+}
 
-  .mg-standings {
-    grid-column: 1;
-    grid-row: 1 / span 4;
-    align-self: stretch;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--sk-space-1);
-    padding: var(--sk-space-1);
-    background: var(--sk-color-surface);
-    border: 1px solid var(--sk-color-border);
-    border-radius: var(--sk-radius-card);
-  }
+.mg-rimline {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 
-  /* The box scrolls inside itself where the lines do not fit; the first three places stay. */
-  .mg-standings-rows {
-    flex: 1 1 auto;
-    min-height: calc(3 * 2rem);
-    margin: 0;
-    padding: 0;
-    overflow-y: auto;
-    list-style: none;
-  }
+/* A seat: glass with the dot of its player's season (neutral before their first choice). */
+.mg-seat {
+  position: absolute;
+  z-index: 1;
+  max-width: 8.2rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.15rem 0.6rem;
+  transform: translate(-50%, -50%);
+  color: var(--sk-color-text);
+  font: inherit;
+  font-size: var(--sk-font-size-small);
+  background: var(--mg-seat);
+  border: 2px solid var(--mg-seat-edge);
+  border-radius: var(--sk-radius-pill);
+  box-shadow: 0 3px 6px rgb(0 0 0 / 35%);
+}
+
+.mg-seat-dot {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: var(--mg-dot, transparent);
+  border: 2px solid var(--sk-color-border-strong);
+  border-radius: 999px;
+  transition: background-color 0.4s;
+}
+
+.mg-seat-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The viewer's seat: solid, with the name in strong, never colour alone. */
+.mg-seat[data-own='true'] {
+  color: var(--sk-color-on-solid);
+  font-weight: var(--sk-font-weight-strong);
+  background: var(--sk-color-solid);
+}
+
+.mg-seat--more {
+  min-height: var(--sk-hit-target);
+  pointer-events: auto;
+  cursor: pointer;
+  font-weight: var(--sk-font-weight-strong);
+}
+
+/* The standings: a glass overlay at the scene's left edge, compact lines; the lines scroll inside it
+   (the first three places stay) and their scrollbar shows on hover, focus or while scrolling only. */
+.mg-standings {
+  position: absolute;
+  z-index: 2;
+  top: var(--sk-space-1);
+  left: var(--sk-space-1);
+  width: clamp(7.5rem, calc((100% - var(--game-keepout)) / 2 - var(--sk-space-1)), 13rem);
+  /* Short of the bottom corner, where "Hide my switches" sits. */
+  max-height: min(17rem, max(42%, 8.5rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.5rem 0.6rem;
+  background: var(--game-glass);
+  border-radius: var(--sk-radius-card);
+  backdrop-filter: blur(10px);
 }
 
 .mg-standings-title {
   margin: 0;
   font-size: var(--sk-font-size-small);
+}
+
+.mg-standings-rows {
+  flex: 1 1 auto;
+  min-height: calc(3 * 2rem);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.mg-standings-rows:is(:hover, :focus-within) {
+  scrollbar-color: var(--sk-color-border-strong) transparent;
 }
 
 .mg-standing {
@@ -104,147 +203,138 @@
   border-radius: var(--sk-radius-card);
 }
 
-/* The phone's round has no standings. */
-@media (max-width: 899px), (orientation: portrait) {
-  .mg-standings {
-    display: none;
-  }
+/* "Hide my switches": a small glass control on the scene, bottom left. */
+.mg-scene > .mg-hide {
+  position: absolute;
+  z-index: 2;
+  left: var(--sk-space-1);
+  bottom: var(--sk-space-1);
+  padding: 0 var(--sk-space-2);
+  background: var(--game-glass);
+  border-radius: var(--sk-radius-pill);
+  backdrop-filter: blur(10px);
 }
 
-.mg-table {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
-  /* Room outside the oval for the chips on the rim (half a chip all around: a chip is about 1.9 rem
-     tall, so 1.1 rem holds the half that sticks out past the rim). */
-  padding: 1.1rem 4.2rem;
+/* A spectator's feed head: a glass line over the table's top. */
+.mg-scene > .mg-feedhead {
+  position: absolute;
+  z-index: 2;
+  top: var(--sk-space-1);
+  left: 50%;
+  max-width: 40%;
+  padding: 0.3rem var(--sk-space-2);
+  transform: translateX(-50%);
+  background: var(--game-glass);
+  border-radius: var(--sk-radius-card);
+  backdrop-filter: blur(10px);
 }
 
-.mg-oval {
-  position: relative;
-  border-radius: 50% / 42%;
+/* The counts' row before the first count: the height the counts have once they come, so the table
+   does not change size, and its layout does not change under the first flights. */
+.mg-counts--waiting {
+  min-height: 5.2rem;
 }
 
-.mg-felt {
+/* The phone scene: the table is a felt surface the width of the screen, the seats a row of chips
+   above it and the standings a row of pills, scrolling sideways; no oval and no overlay. */
+.mg-stage[data-scene='phone'] .mg-scene {
   display: flex;
   flex-direction: column;
   align-items: stretch;
   gap: var(--sk-space-1);
-  /* The cards sit inside the oval's inscribed box: side padding, and room below for its curve. */
-  padding: var(--sk-space-1) 16% 12%;
-  color: var(--mg-on-felt);
-  background: var(--mg-felt);
-  border: 10px solid var(--mg-rim);
-  border-radius: 50% / 42%;
-  box-shadow:
-    0 0 0 3px var(--mg-rim-edge),
-    inset 0 0 28px rgb(0 0 0 / 35%);
+  overflow: visible;
+  padding: var(--sk-space-1) 0;
 }
 
-.mg-clock {
-  margin: 0;
-  text-align: center;
-  font-size: var(--sk-font-size-title);
-  font-weight: var(--sk-font-weight-heading);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
+.mg-stage[data-scene='phone'] .mg-table {
+  display: block;
+  width: auto;
+  min-height: 0;
+  padding: 0;
 }
 
-.mg-rimline {
+/* Read out, not shown: the pills need the room. */
+.mg-stage[data-scene='phone'] .mg-standings-title {
   position: absolute;
-  inset: 0;
-  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
-.mg-chip {
-  position: absolute;
-  z-index: 1;
-  max-width: 8.2rem;
-  display: inline-flex;
-  align-items: center;
+.mg-stage[data-scene='phone'] .mg-seats,
+.mg-stage[data-scene='phone'] .mg-standings,
+.mg-stage[data-scene='phone'] .mg-standings-rows {
+  display: flex;
+  flex-direction: row;
   gap: 0.4rem;
-  padding: 0.15rem 0.6rem;
-  transform: translate(-50%, -50%);
-  color: var(--sk-color-text);
-  font: inherit;
-  font-size: var(--sk-font-size-small);
-  background: var(--sk-color-surface);
-  border: 2px solid var(--mg-rim-edge);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mg-stage[data-scene='phone'] .mg-seats {
+  padding: 0 var(--sk-space-1) var(--sk-space-1);
+}
+
+.mg-stage[data-scene='phone'] .mg-seat {
+  position: static;
+  flex: none;
+  transform: none;
+}
+
+.mg-stage[data-scene='phone'] .mg-standings {
+  position: static;
+  width: auto;
+  max-height: none;
+  margin-inline: var(--sk-space-1);
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  backdrop-filter: none;
   border-radius: var(--sk-radius-pill);
 }
 
-.mg-chip-dot {
+.mg-stage[data-scene='phone'] .mg-standings-rows {
+  min-height: 0;
+  overflow-y: visible;
+}
+
+.mg-stage[data-scene='phone'] .mg-standing {
   flex: none;
-  width: 0.8rem;
-  height: 0.8rem;
-  background: var(--mg-dot, transparent);
-  border: 2px solid var(--sk-color-border-strong);
-  border-radius: 50%;
+  min-height: 1.8rem;
+  grid-template-columns: auto auto auto;
+  padding-inline: 0.6rem;
+  border-radius: var(--sk-radius-pill);
+  box-shadow: inset 0 0 0 1px var(--sk-color-border-strong);
 }
 
-.mg-chip-name {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* The viewer's chip: solid, with the name in strong, never colour alone. */
-.mg-chip[data-own='true'] {
-  color: var(--sk-color-on-solid);
-  font-weight: var(--sk-font-weight-strong);
-  background: var(--sk-color-solid);
-}
-
-.mg-chip--more {
-  min-height: var(--sk-hit-target);
-  pointer-events: auto;
-  cursor: pointer;
-  font-weight: var(--sk-font-weight-strong);
-}
-
-/* The phone, and a table with no room for its oval (`data-compact`, ./Table: a narrow window, a
-   large text): a felt box with its rim, the countdown and the cards in one row; no oval, no chips. */
-.mg-table[data-compact] {
-  padding: 0;
-}
-
-.mg-table[data-compact] .mg-oval,
-.mg-table[data-compact] .mg-felt {
+.mg-stage[data-scene='phone'] .mg-oval {
+  margin-inline: var(--sk-space-1);
+  padding: 0.4rem;
   border-radius: var(--sk-radius-card);
 }
 
-.mg-table[data-compact] .mg-felt {
-  padding: 0;
-  border-width: 3px;
+.mg-stage[data-scene='phone'] .mg-felt {
+  padding: var(--sk-space-1) 0.4rem;
+  border-radius: calc(var(--sk-radius-card) - 0.4rem);
 }
 
-/* The cards take the box's whole width: a large text keeps its names whole. */
-.mg-table[data-compact] .mg-choice {
-  padding-inline: 2px;
+.mg-stage[data-scene='phone'] .mg-choices {
+  width: 100%;
 }
 
-.mg-table[data-compact] .mg-frames,
-.mg-table[data-compact] .mg-buttons,
-.mg-table[data-compact] .mg-counts {
-  gap: 2px;
+.mg-stage[data-scene='phone'] .mg-scene > .mg-hide {
+  position: static;
+  align-self: center;
 }
 
-.mg-table[data-compact] .mg-rimline,
-.mg-table[data-compact] .mg-chip--more {
-  display: none;
+.mg-stage[data-scene='phone'] .mg-scene > .mg-feedhead {
+  position: static;
+  max-width: none;
+  transform: none;
 }
 
-/* Before the first measure the phone's own query already hides the chips. */
-@media (max-width: 899px), (orientation: portrait) {
-  .mg-rimline,
-  .mg-chip--more {
-    display: none;
-  }
-}
-
-/* The counts' row before the first count: the height the counts have once they come, which at the
-   oval's narrow cards is three lines (the "players, 10 s ago" wraps), so the table does not change
-   size, and its layout does not change under the first flights, when the feed fills. */
-.mg-table:not([data-compact]) .mg-counts--waiting {
-  min-height: 6.2rem;
+.mg-stage[data-scene='phone'] .mg-yourline {
+  color: var(--game-on-stage);
+  text-align: center;
 }

@@ -36,7 +36,7 @@ import {
   teamStandings,
   type MatchRow,
 } from '../../match/matches.js';
-import { matchStandings } from '../../league/boards.js';
+import { standingsOf } from '../../league/boards.js';
 import type { Play } from '../../match/play.js';
 import type { SeriesRunner } from '../../match/series.js';
 import { registerPrefsRoutes } from './prefs.js';
@@ -200,7 +200,7 @@ async function matchDetails(
     connected: [...deps.play.presence.connected(match.id)],
     round: round === null ? null : { id: round.id, status: round.status() },
     teamStandings: await teamStandings(deps.pool, match.id),
-    standings: await matchStandings(deps.pool, match.id),
+    standings: await standingsOf(deps.pool, match, { begun: round !== null, names, steps }),
     nextRoundDefaults: youHost ? await deps.settings.view(`game.${match.gameId}`, []) : null,
     ended: await matchEnd(deps.pool, match),
     ...(await phasedParts(deps, match, { viewer, youPlayer })),

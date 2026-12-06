@@ -48,11 +48,11 @@ export function measureOrigins(from: HTMLElement, box: DOMRect): Origins {
   const table = from.closest('[data-testid="mind-table"]');
   if (table === null) return NO_ORIGINS;
   const chips: Record<string, Point> = {};
-  for (const chip of table.querySelectorAll<HTMLElement>('.mg-chip[data-seat]')) {
+  for (const chip of table.querySelectorAll<HTMLElement>('.mg-seat[data-seat]')) {
     const at = middleOf(chip, box);
     const key = chip.dataset['seat'];
     if (at !== null && key !== undefined) chips[key] = at;
   }
-  const more = table.querySelector('.mg-chip--more');
+  const more = table.querySelector('.mg-seat--more');
   return { chips, folded: more === null ? null : middleOf(more, box) };
 }

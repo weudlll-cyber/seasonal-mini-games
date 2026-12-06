@@ -20,7 +20,7 @@
  *                 words, and a click goes through to the card. With the device's reduced-motion
  *                 setting nothing flies.
  * Depends on:     react, react-dom, @smg/game-sdk (PhasedTiming), @smg-game/mind-games (options,
- *                 views), ./flights, ./chipOrigins, ./seasons
+ *                 views), ./flights, ./chipOrigins, ./seasons, ./useScene
  * Used by:        ./ChoiceButtons
  * Spec:           docs/spec/02e-game-mind-games.md §11.1
  */
@@ -53,9 +53,8 @@ import {
   type Timed,
 } from './flights.js';
 import { seasonsOf } from './seasons.js';
+import { sceneNow } from './useScene.js';
 
-// The platform's phone layout (./mind.css): no names, first choices rise from below.
-const PHONE = '(max-width: 899px), (orientation: portrait)';
 const REDUCED = '(prefers-reduced-motion: reduce)';
 
 const matches = (query: string): boolean =>
@@ -125,7 +124,8 @@ function useWaves(
   const last = useRef(0);
   const [waves, setWaves] = useState<readonly Wave[]>([]);
   useEffect(() => {
-    const flights = waveOf(prev.current, view, matches(PHONE));
+    // The phone scene (./useScene): no names, first choices rise from below.
+    const flights = waveOf(prev.current, view, sceneNow() === 'phone');
     prev.current = view;
     if (flights.length === 0 || matches(REDUCED) || band.current === null) return;
     const widths = labelWidths(band.current, flights, names);

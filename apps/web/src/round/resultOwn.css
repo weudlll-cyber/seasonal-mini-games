@@ -23,7 +23,7 @@
   display: grid;
   /* The reference's right column: 340 px of content and its padding (T366). */
   grid-template-columns: minmax(0, 1fr) 376px;
-  grid-template-rows: auto auto auto minmax(120px, 1fr);
+  grid-template-rows: auto auto auto minmax(64px, 1fr);
   /* The screen's scale (`--fit`, ./useFit, O111): 1 where the grid has the room. */
   gap: calc(var(--fit, 1) * 14px) calc(var(--fit, 1) * 20px);
 }
@@ -231,6 +231,25 @@
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
   .round-standing {
     padding-block: 5px;
+  }
+}
+
+/* A desktop window up to 640 px high (1024 × 600): the standings' box and its head are tighter, so the
+   box shows its rows whole beside the fitted cards (O202, the result's cut at 1024 × 600). */
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
+  .round-standings {
+    gap: 2px;
+    padding: 8px 14px;
+  }
+
+  .round-standings-head {
+    top: -8px;
+    margin: -8px -14px 0;
+    padding: 8px 14px 2px;
+  }
+
+  .round-standing {
+    padding-block: 2px;
   }
 }
 

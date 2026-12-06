@@ -25,12 +25,15 @@ const MOVES = [
   ['cy', 'winter'],
 ] as const;
 
+// The round's roster as the names carry it: those who have chosen (the viewer 'me' is not in it).
+const crew = Object.fromEntries(Object.entries(names).filter(([k]) => k !== 'me'));
+
 const rim = (capacity: number, viewerKey: string | null = null, own: Choice | null = null) =>
   rimOf({
     view: spectatorView(MOVES, Infinity, { switchVisibility: 'visible' }),
     viewerKey,
     own,
-    names,
+    names: viewerKey === 'me' && own !== null ? names : crew,
     capacity,
   });
 
@@ -51,12 +54,33 @@ describe('the chips around the rim (02e §11)', () => {
       ['anna', 'autumn', true],
     ] as const;
     const view = spectatorView(hidden, Infinity);
-    const { chips } = rimOf({ view, viewerKey: null, own: null, names, capacity: 5 });
+    const { chips } = rimOf({
+      view,
+      viewerKey: null,
+      own: null,
+      names: { anna: 'Anna' },
+      capacity: 5,
+    });
     expect(chips.map((c) => [c.name, c.choice])).toEqual([['Anna', 'summer']]);
     // The counts do carry the switch, the chip does not.
     expect(view.counts.autumn).toBe(1);
   });
 
+  it('seats the whole roster from the start, neutral until the feed shows a first choice', () => {
+    const view = spectatorView([['anna', 'summer']], Infinity);
+    const { chips, more } = rimOf({ view, viewerKey: 'me', own: null, names, capacity: 10 });
+    // The viewer first (in the roster, not yet chosen), the seated player coloured, the rest neutral.
+    expect(chips.map((c) => [c.name, c.choice])).toEqual([
+      ['Me', null],
+      ['Anna', 'summer'],
+      ['Bo', null],
+      ['Cy', null],
+    ]);
+    expect(more).toBe(0);
+  });
+});
+
+describe('the viewer and the rim’s capacity (02e §11)', () => {
   it('puts the viewer first, solid, with their own live choice', () => {
     const { chips } = rim(10, 'bo', 'all');
     expect(chips[0]).toMatchObject({ name: 'Bo', own: true, choice: 'all', angle: 0 });
@@ -76,7 +100,7 @@ describe('the chips around the rim (02e §11)', () => {
       view: spectatorView([...MOVES, ['dee', 'spring']], Infinity, { switchVisibility: 'visible' }),
       viewerKey: 'cy',
       own: 'winter',
-      names,
+      names: crew,
       capacity: 3,
     });
     // Three places: two chips and the "+N more" one.

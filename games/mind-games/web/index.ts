@@ -12,8 +12,8 @@
  * Depends on:     @smg-game/mind-games (settings), ./FeedPanels, ./formFields, ./MindInput,
  *                 ./PrefsPanel,
  *                 ./ResultPanel,
- *                 ./text, ./mind.css, ./prefs.css, ./result.css, ./winners.css,
- *                 ./flights.css
+ *                 ./text, ./look.css, ./mind.css, ./prefs.css, ./result.css, ./winners.css,
+ *                 ./flights.css, ./table.css
  * Used by:        games/registry/web
  * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02e-game-mind-games.md §11
  */
@@ -25,6 +25,7 @@ import { MindInput } from './MindInput.js';
 import { PrefsPanel } from './PrefsPanel.js';
 import { ResultPanel } from './ResultPanel.js';
 import { mindText } from './text.js';
+import './look.css';
 import './mind.css';
 import './prefs.css';
 import './result.css';

@@ -1,0 +1,63 @@
+/*
+ * @file   games/mind-games/web/look.css
+ * @module games/mind-games/web
+ * @brief  The table scene's materials: the room, the felt, the rail, the glass, the glow.
+ *
+ * Responsibility: 02e §11 (O202), the look: a night lounge (the owner compared three directions,
+ *                 DECISIONS O202; the casino table and the modern tabletop are on the branch
+ *                 experiment/mind-games-table-styles as files of this one's shape). Every colour,
+ *                 gradient and shadow of the scene is a token here, defined for light and dark and
+ *                 never redefining the kit's `--sk-*`, so the layout (./table.css, ./mind.css,
+ *                 ../../../apps/web/src/round/roundSplit.css) does not know which look it wears: a
+ *                 dusk-violet room with a soft vignette (`--game-stage-bg`, `--game-stage-shadow`),
+ *                 the glass of the overlays (`--game-glass`, with `--game-on-stage` and
+ *                 `--game-keepout`: the platform's hooks), an indigo felt with a pool of light, a
+ *                 rail with a thin lit edge and a glow under the table, the seats' glass and the
+ *                 cards' light and glow. The seasons' own colours are the cards' (the kit's
+ *                 `--sk-color-<season>`), which is why the felt is dark and quiet: they shine on it.
+ *                 Text on the felt is at least 4.5:1 (`--mg-on-felt`); text on the glass is the
+ *                 page's own colour on a surface that is over 80 % opaque. All art is drawn here in
+ *                 CSS, nothing copied; no image, no canvas, no WebGL.
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+:root {
+  --game-stage-bg:
+    radial-gradient(70% 60% at 50% 55%, rgb(120 90 255 / 26%) 0%, transparent 70%),
+    radial-gradient(40% 40% at 15% 20%, rgb(0 200 255 / 12%) 0%, transparent 70%),
+    linear-gradient(180deg, #231b57 0%, #181240 60%, #100b2c 100%);
+  --game-stage-shadow: inset 0 0 8rem rgb(0 0 0 / 50%);
+  --game-glass: color-mix(in srgb, var(--sk-color-surface) 86%, transparent);
+  --game-on-stage: #f1ecff;
+  /* The middle of the scene the overlays leave free: five cards (All on) and their gaps. */
+  --game-keepout: 37rem;
+  --mg-felt:
+    radial-gradient(ellipse at 50% 20%, rgb(150 130 255 / 28%) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 50%, #2e2874 0%, #1f1a54 65%, #151039 100%);
+  --mg-rail: linear-gradient(180deg, #6155d6 0%, #342c98 100%);
+  --mg-rail-edge: #6fd8ee;
+  --mg-lit: #8ff0ff;
+  --mg-table-shadow:
+    0 0 26px 3px rgb(110 90 255 / 45%), 0 0 70px 6px rgb(0 220 255 / 16%),
+    0 28px 40px -14px rgb(0 0 0 / 75%);
+  --mg-on-felt: #f7f4ff;
+  --mg-seat: color-mix(in srgb, var(--sk-color-surface) 92%, transparent);
+  --mg-seat-edge: rgb(143 240 255 / 65%);
+  --mg-card-light: linear-gradient(165deg, rgb(255 255 255 / 26%) 0%, transparent 50%);
+  --mg-card-shadow: 0 0 16px rgb(120 100 255 / 40%), 0 10px 16px rgb(0 0 0 / 50%);
+  --mg-glow: #8ff0ff;
+}
+
+:root[data-theme='dark'] {
+  --game-stage-bg:
+    radial-gradient(70% 60% at 50% 55%, rgb(120 90 255 / 22%) 0%, transparent 70%),
+    radial-gradient(40% 40% at 15% 20%, rgb(0 200 255 / 10%) 0%, transparent 70%),
+    linear-gradient(180deg, #1a1440 0%, #120d2e 60%, #0b0820 100%);
+  --game-stage-shadow: inset 0 0 8rem rgb(0 0 0 / 60%);
+  --mg-felt:
+    radial-gradient(ellipse at 50% 20%, rgb(150 130 255 / 22%) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 50%, #28226a 0%, #1b1649 65%, #120e33 100%);
+  --mg-rail: linear-gradient(180deg, #5246c4 0%, #2b2486 100%);
+  --mg-table-shadow:
+    0 0 30px 4px rgb(110 90 255 / 50%), 0 0 80px 8px rgb(0 220 255 / 18%),
+    0 28px 40px -14px rgb(0 0 0 / 85%);
+}

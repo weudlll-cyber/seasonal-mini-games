@@ -1,64 +1,116 @@
 /*
  * @file   apps/web/src/round/roundSplit.css
  * @module web/round
- * @brief  The round view of a split game (`GameWeb.layout` 'split', T351, O97).
+ * @brief  The round view of a split game (`GameWeb.layout` 'split', T351, O97, O202).
  *
- * Responsibility: on a desktop the stage spans both columns under the bar as a subgrid of the
- *                 round view, so the game's strip (the first child of its stage box) takes the
- *                 whole width and its main part (the second) the left 3/5, with the info column
- *                 on the right 2/5 under the strip and an open panel as a third column; on a
- *                 phone the stage at its own height under the bar, then the info line, the list
- *                 and the dock. The rest of the round view is ./round.css.
+ * Responsibility: the split game's stage is one scene filling the space between the bar and the chat
+ *                 (O202). On a desktop the stage spans the whole width under the bar as a subgrid of
+ *                 the round view, so the game's strip (the first child of its stage box) is the scene's
+ *                 slim top row and its main part (the second) fills the rest; the info column (the
+ *                 game's head, the round's list, the dock's line) is not a box beside it but an
+ *                 overlay at the scene's right edge, glass, with no border; an open panel is a
+ *                 second column that pushes the scene aside. On a phone the stage at its own height
+ *                 under the bar, then the info line, the list and the dock, all on the scene's
+ *                 backdrop. The scene's materials are the game's: `--game-stage-bg` (the backdrop),
+ *                 `--game-glass` (a translucent overlay, text on it is the page's own colour),
+ *                 `--game-on-stage` (text straight on the backdrop), `--game-keepout` (the width
+ *                 of the scene's middle the overlays leave free, so no overlay covers its cards);
+ *                 a game that sets none keeps plain panels. The rest of the round view is ./round.css.
  * Spec:           docs/spec/02e-game-mind-games.md §11; docs/spec/02-game-guess-the-number.md §12
  */
-/* A split game on a desktop (T351, O97): the stage spans both columns under the bar, as a
-   subgrid of the round view's, so the game's strip (the first child of its box) takes the
-   whole width and its main part (the second) the left 3/5; the info column takes the right
-   2/5 under the strip; an open panel is the third column beside both. */
+/* The scene's backdrop: one layer under the strip, the main part, the info and the dock, from the
+   row under the bar to the bottom, the same on a desktop and a phone. */
+.round-live[data-layout='split']::before {
+  content: '';
+  grid-row: 2 / -1;
+  grid-column: 1;
+  min-height: 0;
+  background: var(--game-stage-bg, transparent);
+  border-radius: var(--sk-radius-card);
+  box-shadow: var(--game-stage-shadow, none);
+  pointer-events: none;
+}
+
+.round-live[data-layout='split'] > * {
+  position: relative;
+}
+
+/* A split game on a desktop (T351, O97): the stage spans the width under the bar, as a subgrid of
+   the round view's, so the game's strip (the first child of its box) is the scene's top row and its
+   main part (the second) the rest; the info column is the overlay at the right edge. */
 .round-live[data-view='desktop'][data-layout='split'] {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto minmax(0, 1fr);
   grid-template-areas:
-    'bar bar'
-    'strip strip'
-    'stage info';
+    'bar'
+    'strip'
+    'stage';
 }
 
 .round-live[data-view='desktop'][data-layout='split'][data-panel] {
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) 360px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   grid-template-areas:
-    'bar bar bar'
-    'strip strip panel'
-    'stage info panel';
+    'bar bar'
+    'strip panel'
+    'stage panel';
 }
 
 .round-live[data-view='desktop'][data-layout='split'] > .round-stage,
 .round-live[data-view='desktop'][data-layout='split'] > .round-stage > * {
   grid-row: 2 / 4;
-  grid-column: 1 / 3;
+  grid-column: 1;
   display: grid;
-  grid-template-columns: subgrid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: subgrid;
 }
 
 .round-live[data-view='desktop'][data-layout='split'] > .round-stage > * {
   grid-row: 1 / -1;
-  grid-column: 1 / -1;
 }
 
 .round-live[data-view='desktop'][data-layout='split'] > .round-stage > * > :first-child {
   grid-row: 1;
-  grid-column: 1 / -1;
 }
 
 .round-live[data-view='desktop'][data-layout='split'] > .round-stage > * > :nth-child(2) {
   grid-row: 2;
+}
+
+/* The info column: a glass overlay at the scene's right edge, under the strip, never taller than
+   its content or a third of the scene's height and a half of its width. */
+.round-live[data-view='desktop'][data-layout='split'] > .round-column {
+  grid-row: 3;
   grid-column: 1;
+  z-index: 2;
+  justify-self: end;
+  align-self: start;
+  width: clamp(9rem, calc((100% - var(--game-keepout, 0px)) / 2 - var(--sk-space-1)), 22rem);
+  max-height: min(100% - var(--sk-space-1), max(50%, 12rem));
+  margin: 0 var(--sk-space-1);
+  padding: var(--sk-space-1);
+  background: var(--game-glass, transparent);
+  border-radius: var(--sk-radius-card);
+  backdrop-filter: blur(10px);
+}
+
+/* Parts of a split game's round sit on the scene, not in boxes: a panel keeps its place but loses
+   its border and its fill (the glass behind it, or the scene's own). */
+.round-live[data-layout='split'] .sk-panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 /* A split game on a phone: the stage at its own height under the bar, then the info line
-   (the game's head of the list), the list filling the rest, the dock (T351). */
+   (the game's head of the list), the list filling the rest, the dock (T351). Each part of the
+   info is a glass area on the backdrop. */
 .round-live[data-view='phone'][data-layout='split'] {
   grid-template-rows: auto auto auto minmax(0, 1fr) auto;
   grid-template-areas: 'bar' 'stage' 'line' 'main' 'dock';
+}
+
+.round-live[data-view='phone'][data-layout='split'] > :is(.round-line, .round-main) {
+  margin-inline: var(--sk-space-1);
+  background: var(--game-glass, transparent);
+  border-radius: var(--sk-radius-card);
 }
