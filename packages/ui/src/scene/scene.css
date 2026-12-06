@@ -1,19 +1,19 @@
 /*
  * @file   packages/ui/src/scene/scene.css
  * @module ui/scene
- * @brief  The shared table scene's materials and parts: room, table, figures, seats, cheering row.
+ * @brief  The shared table scene's tokens and its table: room, felt, wooden rail, the figures' sizes.
  *
- * Responsibility: DECISIONS O203. Tokens (`--smg-*`, defined for light and dark, never redefining the
- *                 kit's `--sk-*`): the room (a colour clearly apart from the felt, with a soft light
- *                 falling on the table; a game gives it to its stage through the platform's hooks),
- *                 the casino table (green felt, wooden rail), the figures' colours, the veil under
- *                 text overlays. Then the parts that use them: the oval table (`.smg-oval`,
- *                 `.smg-felt`), the figures (`.smg-fig`), the seat ring with its slanted names and
- *                 glides (`.smg-ring`, `.smg-seat`, `.smg-more`), the phone's wrapping row
- *                 (`.smg-row`) and the cheering winners (`.smg-cheer`). A game maps its own hooks to
- *                 these tokens (Mind Games: games/mind-games/web/look.css); no game's screen changes by
- *                 this file being loaded, only parts that name these classes. Text on the felt is at
- *                 least 4.5:1, text on the room is the room's `--smg-on-room` (4.5:1 on the veil too).
+ * Responsibility: DECISIONS O203, O204. Tokens (`--smg-*`, defined for light and dark, never
+ *                 redefining the kit's `--sk-*`): the room (a colour clearly apart from the felt, with
+ *                 a soft light falling on the table; a game gives it to its stage through the
+ *                 platform's hooks), the casino table (green felt, wooden rail), the figures' colours
+ *                 and size (it follows the window's height, so the table keeps its size), the veil
+ *                 under text overlays. Then the table itself (`.smg-oval`, `.smg-felt`). The figure
+ *                 and the cheering row are ./figure.css, the seats around the rail ./seats.css. A
+ *                 game maps its own hooks to these tokens (Mind Games: games/mind-games/web/look.css);
+ *                 no game's screen changes by this file being loaded, only parts that name these
+ *                 classes. Text on the felt is at least 4.5:1, text on the room is the room's
+ *                 `--smg-on-room` (4.5:1 on the veil too).
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 :root {
@@ -36,30 +36,25 @@
   --smg-fig-neutral: #aeb7c6;
   --smg-fig-crown: #f2b705;
   --smg-fig-outline: rgb(255 255 255 / 0%);
-  --smg-fig-size: 2.8rem;
+  /* A figure's width: it grows with the window's height, from 2.8 rem at 720 px (2.4 rem at the lowest)
+     to 4 rem, so a laptop keeps the room round the table that the names need. The rail's thickness. */
+  --smg-fig-size: clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem);
+  --smg-rail: 0.95rem;
   /* How steeply a name leans. */
   --smg-slant: 35deg;
 }
 
-/* A low window: smaller figures, so the table keeps its size. */
+/* A low window: a slimmer rail, so the table keeps its size. */
 @media (max-height: 760px) {
   :root {
-    --smg-fig-size: 2.2rem;
-  }
-
-  .smg-seat-name {
-    max-width: 4.8rem;
+    --smg-rail: 0.65rem;
   }
 }
 
-/* A window of 640 px or less (1024 x 600): there is no height for names above and below the rim, so the
-   figures sit without them (the standings and the Players panel name everyone). */
+/* A window of 640 px or less (1024 x 600): there is no height for names above and below the figures, so
+   they sit without them (the standings and the Players panel name everyone). */
 @media (max-height: 640px) {
-  :root {
-    --smg-fig-size: 1.9rem;
-  }
-
-  .smg-seat:not(.smg-seat--flat) .smg-seat-name {
+  .smg-seat .smg-seat-name {
     display: none;
   }
 }
@@ -86,7 +81,7 @@
   position: relative;
   flex: 1;
   display: flex;
-  padding: calc(var(--fit, 1) * 0.95rem);
+  padding: calc(var(--fit, 1) * var(--smg-rail));
   background: var(--smg-rim);
   border-radius: 999px;
   box-shadow:
@@ -112,280 +107,4 @@
     0 0 0 2px var(--smg-rim-edge),
     inset 0 0 2.4rem rgb(0 0 0 / 45%),
     inset 0 3px 0 rgb(255 255 255 / 10%);
-}
-
-/* A figure: the cap's accent is the season (`--smg-fig`), neutral before there is one. */
-.smg-fig {
-  display: block;
-  width: 100%;
-  height: auto;
-  overflow: visible;
-  stroke: var(--smg-fig-ink);
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 1px var(--smg-fig-outline)) drop-shadow(0 2px 2px rgb(0 0 0 / 35%));
-}
-
-.smg-fig-body {
-  fill: var(--smg-fig-body);
-}
-
-.smg-fig[data-hidden='true'] .smg-fig-body {
-  fill: var(--smg-fig-neutral);
-}
-
-.smg-fig-skin {
-  fill: var(--smg-fig-skin);
-}
-
-.smg-fig-accent {
-  fill: var(--smg-fig, var(--smg-fig-neutral));
-  transition: fill 0.4s;
-}
-
-.smg-fig-eye {
-  fill: var(--smg-fig-ink);
-  stroke: none;
-}
-
-.smg-fig-mouth {
-  fill: none;
-  stroke-linecap: round;
-  stroke-width: 1.4;
-}
-
-.smg-fig-crown {
-  fill: var(--smg-fig-crown);
-  stroke: #6b4a00;
-}
-
-.smg-fig-limb {
-  fill: none;
-  stroke: var(--smg-fig-body);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-/* The seat ring fills the table's box; a seat is a point on its rim with the figure centred on it. */
-.smg-ring,
-.smg-seats {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.smg-seat {
-  position: absolute;
-  width: 0;
-  height: 0;
-  --smg-fig-h: calc(var(--smg-fig-size) * 56 / 44);
-  transition: opacity 0.5s;
-}
-
-.smg-ring[data-settled='true'] .smg-seat {
-  transition:
-    left 0.55s ease-in-out,
-    top 0.55s ease-in-out,
-    opacity 0.5s;
-}
-
-.smg-seat-fig {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: var(--smg-fig-size);
-  transform: translate(-50%, -50%);
-  transition: transform 0.5s;
-}
-
-.smg-seat[data-phase='enter'] {
-  opacity: 0;
-}
-
-.smg-seat[data-phase='enter'] .smg-seat-fig {
-  transform: translate(-50%, -50%) scale(0.5);
-}
-
-.smg-seat[data-phase='leave'] {
-  animation: smg-leave 0.5s ease-in forwards;
-}
-
-@keyframes smg-leave {
-  to {
-    opacity: 0;
-  }
-}
-
-/* The name, slanted (`--smg-slant`, 35°) and leaning away from the table: up and out on its upper half, down and out
-   on its lower, to the left on the left half and to the right on the right. */
-.smg-seat-name {
-  position: absolute;
-  max-width: 6rem;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--smg-on-room);
-  font-size: var(--sk-font-size-small);
-  line-height: 1.25;
-  text-shadow:
-    0 0 3px var(--smg-veil),
-    0 0 6px var(--smg-veil);
-}
-
-.smg-seat[data-own='true'] .smg-seat-name {
-  font-weight: var(--sk-font-weight-strong);
-}
-
-.smg-seat[data-v='top'] .smg-seat-name {
-  bottom: calc(var(--smg-fig-h) * 0.42);
-}
-
-.smg-seat[data-v='bottom'] .smg-seat-name {
-  top: calc(var(--smg-fig-h) * 0.42);
-}
-
-.smg-seat[data-h='right'] .smg-seat-name {
-  left: calc(var(--smg-fig-size) * 0.1);
-  transform-origin: 0 100%;
-}
-
-.smg-seat[data-h='left'] .smg-seat-name {
-  right: calc(var(--smg-fig-size) * 0.1);
-  text-align: right;
-  transform-origin: 100% 100%;
-}
-
-.smg-seat[data-v='top'][data-h='right'] .smg-seat-name {
-  transform: rotate(calc(-1 * var(--smg-slant)));
-}
-
-.smg-seat[data-v='top'][data-h='left'] .smg-seat-name {
-  transform: rotate(var(--smg-slant));
-}
-
-.smg-seat[data-v='bottom'][data-h='right'] .smg-seat-name {
-  transform: rotate(var(--smg-slant));
-  transform-origin: 0 0;
-}
-
-.smg-seat[data-v='bottom'][data-h='left'] .smg-seat-name {
-  transform: rotate(calc(-1 * var(--smg-slant)));
-  transform-origin: 100% 0;
-}
-
-.smg-more {
-  position: absolute;
-  min-height: var(--sk-hit-target);
-  padding: 0 var(--sk-space-2);
-  transform: translate(-50%, -50%);
-  color: var(--smg-on-room);
-  font: inherit;
-  font-size: var(--sk-font-size-small);
-  font-weight: var(--sk-font-weight-strong);
-  background: var(--smg-veil);
-  border: 0;
-  border-radius: var(--sk-radius-pill);
-  pointer-events: auto;
-  cursor: pointer;
-}
-
-/* A phone: the seats are a wrapping row of small figures, the name under each, none cut. */
-.smg-row {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.15rem 0.5rem;
-}
-
-.smg-seat--flat {
-  position: static;
-  width: 4.4rem;
-  height: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  --smg-fig-size: 1.9rem;
-}
-
-.smg-seat--flat .smg-seat-fig {
-  position: static;
-  transform: none;
-}
-
-.smg-seat--flat .smg-seat-name {
-  position: static;
-  max-width: 100%;
-  overflow: visible;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  text-overflow: clip;
-  line-height: 1.15;
-  font-size: var(--sk-font-size-small);
-  transform: none;
-  text-align: center;
-}
-
-/* The cheering winners: a row of figures with their arms up; each jumps once, staggered. */
-.smg-cheer {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 0.25rem;
-}
-
-.smg-cheerer {
-  flex: none;
-  width: 4rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: smg-jump 0.6s ease-out var(--smg-delay, 0ms) 1;
-  --smg-fig-size: 2.6rem;
-}
-
-.smg-cheerer .smg-fig {
-  width: var(--smg-fig-size);
-}
-
-.smg-cheer-name {
-  max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: var(--sk-font-size-small);
-}
-
-.smg-cheerer[data-own='true'] .smg-cheer-name {
-  font-weight: var(--sk-font-weight-strong);
-}
-
-.smg-cheer-more {
-  align-self: center;
-  font-size: var(--sk-font-size-small);
-  font-weight: var(--sk-font-weight-strong);
-}
-
-@keyframes smg-jump {
-  40% {
-    transform: translateY(-0.9rem);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .smg-seat,
-  .smg-seat-fig,
-  .smg-ring[data-settled='true'] .smg-seat,
-  .smg-cheerer {
-    transition: none;
-    animation: none;
-  }
-
-  .smg-seat[data-phase='leave'] {
-    opacity: 0;
-    animation: none;
-  }
-
-  .smg-fig-accent {
-    transition: none;
-  }
 }

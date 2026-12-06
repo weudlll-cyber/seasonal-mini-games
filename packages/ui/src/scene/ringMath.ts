@@ -35,8 +35,9 @@ export interface Ring {
   readonly moreAngle: number | null;
 }
 
-// A seat's footprint along the rim, in pixels: a figure with its slanted name.
-export const SEAT_PX = 60;
+// A seat's footprint along the rim, in pixels: a figure with its slanted name. The default; the ring
+// measures the real one from the figures' size at the window's height (./useBox).
+export const SEAT_PX = 64;
 
 // The table is a racetrack: two straight sides joined by half circles, its box `width` × `height`
 // (a box not wider than it is high is a circle). Its rim's length, for the capacity.
@@ -46,8 +47,8 @@ export function rimLength(width: number, height: number): number {
 }
 
 // How many seats the rim holds: one footprint each, at least one.
-export const capacityOf = (width: number, height: number): number =>
-  Math.max(1, Math.floor(rimLength(width, height) / SEAT_PX));
+export const capacityOf = (width: number, height: number, footprint = SEAT_PX): number =>
+  Math.max(1, Math.floor(rimLength(width, height) / footprint));
 
 // The keys in a stable order: those of `previous` that are still present keep their place, the
 // newcomers follow in the order `keys` gives them. A player who joins therefore never moves anyone

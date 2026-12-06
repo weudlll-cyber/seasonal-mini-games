@@ -1,21 +1,24 @@
 /*
  * @file   apps/web/src/round/roundSplit.css
  * @module web/round
- * @brief  The round view of a split game (`GameWeb.layout` 'split', T351, O97, O202).
+ * @brief  The round view of a split game (`GameWeb.layout` 'split', T351, O97, O202, O204).
  *
  * Responsibility: the split game's stage is one scene filling the space between the bar and the chat
  *                 (O202). On a desktop the stage spans the whole width under the bar as a subgrid of
  *                 the round view, so the game's strip (the first child of its stage box) is the scene's
  *                 slim top row and its main part (the second) fills the rest; the info column (the
  *                 game's head, the round's list, the dock's line) is not a box beside it but an
- *                 overlay at the scene's right edge, text on a soft veil with no border; an open panel is a
- *                 second column that pushes the scene aside. On a phone the stage at its own height
- *                 under the bar, then the info line, the list and the dock, all on the scene's
- *                 backdrop. The scene's materials are the game's: `--game-stage-bg` (the backdrop),
- *                 `--game-veil` (the soft veil behind an overlay's words),
- *                 `--game-on-stage` (text straight on the backdrop), `--game-keepout` (the width
- *                 of the scene's middle the overlays leave free, so no overlay covers its cards);
- *                 a game that sets none keeps plain panels. The rest of the round view is ./round.css.
+ *                 overlay at the scene's right edge, text on a soft veil with no border; an open panel
+ *                 takes that edge (O204): it lies where the overlays were, which are hidden under it,
+ *                 so the game's table keeps its size. A feed line reads as one
+ *                 unit: the name and the action on one line, the age after it or under it. On a phone
+ *                 the stage at its own height under the bar, then the info line, the list and the
+ *                 dock, all on the scene's backdrop. The scene's materials are the game's:
+ *                 `--game-stage-bg` (the backdrop), `--game-veil` (the soft veil behind an overlay's
+ *                 words), `--game-on-stage` (text straight on the backdrop), `--game-keepout` (the
+ *                 width of the scene's middle the overlays leave free, so no overlay covers its
+ *                 cards); a game that sets none keeps plain panels. The rest of the round view is
+ *                 ./round.css.
  * Spec:           docs/spec/02e-game-mind-games.md §11; docs/spec/02-game-guess-the-number.md §12
  */
 /* The scene's backdrop: one layer under the strip, the main part, the info and the dock, from the
@@ -47,12 +50,19 @@
     'stage';
 }
 
+/* An open panel takes the scene's right edge (O204): it lies where the overlays were, the info column is
+   hidden under it (the game hides its own overlays the same way), and the table keeps its size, the
+   scene being as wide as the table needs. */
 .round-live[data-view='desktop'][data-layout='split'][data-panel] {
   grid-template-columns: minmax(0, 1fr) 360px;
   grid-template-areas:
     'bar bar'
     'strip panel'
     'stage panel';
+}
+
+.round-live[data-view='desktop'][data-layout='split'][data-panel] > .round-column {
+  display: none;
 }
 
 .round-live[data-view='desktop'][data-layout='split'] > .round-stage,
@@ -80,13 +90,15 @@
    scene's right edge, from under the strip to the scene's foot, no box and no border: a soft halo
    behind the words only. The list shows whole lines only: its lines run down one column and a line
    that does not fit goes to a second column that is cut off, so no line is ever half shown; the rest
-   is in the log (). */
+   is in the log ("Log (N)"). The note above the list gives way (it is cut) before the list loses
+   its room. */
 .round-live[data-view='desktop'][data-layout='split'] > .round-column {
   grid-row: 3;
   grid-column: 1;
   z-index: 2;
   justify-self: end;
   align-self: stretch;
+  overflow: hidden;
   width: clamp(9rem, calc((100% - var(--game-keepout, 0px)) / 2 - var(--sk-space-1)), 22rem);
   min-height: 8rem;
   margin: 0 var(--sk-space-1) var(--sk-space-1);
@@ -96,6 +108,63 @@
     0 0 3px var(--game-veil, transparent),
     0 0 8px var(--game-veil, transparent),
     0 0 14px var(--game-veil, transparent);
+}
+
+.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-panel {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding-inline: 0;
+}
+
+.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-main {
+  flex: 1 1 0;
+  min-height: 3.6rem;
+  padding-inline: 0;
+}
+
+.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log ol {
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  overflow: hidden;
+}
+
+.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log ol > li {
+  flex: none;
+  width: 100%;
+}
+
+/* A line is one unit (O204): the dot, the name and the action share the first line (the action takes
+   what the name leaves, wrapping inside its own part where it is long, never to a line under the name)
+   and the age stands under them, indented to the name; where the column is wide enough (1600 px and
+   more) the age follows on the same line. */
+.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-row-line {
+  gap: 0 0.3rem;
+}
+
+.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-who {
+  flex: none;
+  max-width: 45%;
+}
+
+.round-live[data-view='desktop'][data-layout='split']
+  > .round-column
+  :is(.round-value, .round-answer) {
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: normal;
+}
+
+.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-age {
+  flex: 0 0 100%;
+  padding-left: 1.1rem;
+}
+
+@media (min-width: 1600px) {
+  .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-age {
+    flex: none;
+    padding-left: 0;
+  }
 }
 
 /* Parts of a split game's round sit on the scene, not in boxes: a panel keeps its place but loses
@@ -133,150 +202,4 @@
   width: auto;
   max-height: none;
   overflow-y: auto;
-}
-
-/* The note above the list keeps its lines; the list takes the rest and its lines are whole ones (see
-   the info column). */
-.round-live[data-view='desktop'][data-layout='split'] > .round-column {
-  overflow: hidden;
-}
-
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-panel {
-  flex: 0 0 auto;
-  max-height: none;
-  overflow: visible;
-  padding-inline: 0;
-}
-
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-main {
-  flex: 1 1 0;
-  min-height: 3.6rem;
-  padding-inline: 0;
-}
-
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log ol {
-  display: flex;
-  flex-flow: column wrap;
-  align-content: flex-start;
-  overflow: hidden;
-}
-
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log ol > li {
-  flex: none;
-  width: 100%;
-} /* The info column (the game's note, the round's head and list): text straight on the room at the
-   scene's right edge, from under the strip to the scene's foot, no box and no border: a soft halo
-   behind the words only. The list shows whole lines only: its lines run down one column and a line
-   that does not fit goes to a second column that is cut off, so no line is ever half shown; the rest
-   is in the log ("Log (N)"). */
-.round-live[data-view='desktop'][data-layout='split'] > .round-column {
-  grid-row: 3;
-  grid-column: 1;
-  z-index: 2;
-  justify-self: end;
-  align-self: stretch;
-  width: clamp(9rem, calc((100% - var(--game-keepout, 0px)) / 2 - var(--sk-space-1)), 22rem);
-  min-height: 8rem;
-  margin: 0 var(--sk-space-1) var(--sk-space-1);
-  padding: 0 var(--sk-space-1);
-  color: var(--game-on-stage, inherit);
-  text-shadow:
-    0 0 3px var(--game-veil, transparent),
-    0 0 8px var(--game-veil, transparent),
-    0 0 14px var(--game-veil, transparent);
-}
-
-/* Parts of a split game's round sit on the scene, not in boxes: a panel keeps its place but loses
-   its border and its fill (the glass behind it, or the scene's own). */
-.round-live[data-layout='split'] .sk-panel {
-  background: transparent;
-  border: 0;
-  box-shadow: none;
-}
-
-/* A split game on a phone: the stage at its own height under the bar, then the info line
-   (the game's head of the list), the list filling the rest, the dock (T351). Each part of the
-   info is a glass area on the backdrop. */
-.round-live[data-view='phone'][data-layout='split'] {
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-  grid-template-areas: 'bar' 'stage' 'line' 'main' 'dock';
-}
-
-.round-live[data-view='phone'][data-layout='split'] > :is(.round-line, .round-main) {
-  margin-inline: var(--sk-space-1);
-  background: var(--game-veil, transparent);
-  border-radius: var(--sk-radius-card);
-}
-
-/* A game whose scene is its phone scene on a desktop-sized page (large text: `data-scene="phone"` in
-   the stage) has no room for an overlay over its table: the info column is a row under the stage. */
-.round-live[data-view='desktop'][data-layout='split']:has([data-scene='phone']) {
-  grid-template-rows: auto auto minmax(0, 1fr) minmax(0, 40%);
-}
-
-.round-live[data-view='desktop'][data-layout='split']:has([data-scene='phone']) > .round-column {
-  grid-row: 4;
-  justify-self: stretch;
-  align-self: stretch;
-  width: auto;
-  max-height: none;
-  overflow-y: auto;
-}
-
-/* The note above the list gives way (it is cut) before the list loses its room; the list's lines are
-   whole ones (see the info column). */
-.round-live[data-view='desktop'][data-layout='split'] > .round-column {
-  overflow: hidden;
-}
-
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-panel {
-  flex: 0 1 auto;
-  min-height: 0;
-  padding-inline: 0;
-}
-
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-main {
-  flex: 1 1 0;
-  min-height: 3.6rem;
-  padding-inline: 0;
-}
-
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log ol {
-  display: flex;
-  flex-flow: column wrap;
-  align-content: flex-start;
-  overflow: hidden;
-}
-
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log ol > li {
-  flex: none;
-  width: 100%;
-} /* The note above the list gives way (it is cut) before the list loses its room; the list's lines are
-   whole ones (see the info column). */
-.round-live[data-view='desktop'][data-layout='split'] > .round-column {
-  overflow: hidden;
-}
-
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-panel {
-  flex: 0 1 auto;
-  min-height: 0;
-  padding-inline: 0;
-}
-
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-main {
-  flex: 1 1 0;
-  min-height: 3.6rem;
-  padding-inline: 0;
-}
-
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log ol {
-  display: flex;
-  flex-flow: column wrap;
-  align-content: flex-start;
-  overflow: hidden;
-}
-
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log ol > li {
-  flex: none;
-  width: 100%;
 }

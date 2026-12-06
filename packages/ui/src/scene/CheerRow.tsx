@@ -5,13 +5,13 @@
  *
  * Responsibility: the shared table scene (DECISIONS O203; the result's cheering winners). Each winner
  *                 is a figure (./Figure) in the colour the game gives (the winning season's), name
- *                 beneath. They jump once, one after the other (`--smg-delay`, ./scene.css), and then
+ *                 beneath. They jump once, one after the other (`--smg-delay`, ./figure.css), and then
  *                 stay with their arms up; under reduced motion they only have their arms up. As many
  *                 as fit the row's width are drawn (a winner's measured width each, `CHEER_PX` before
  *                 the first is measured), the rest counted as "+N". Which
  *                 players won, and in which colour, is the game's; nothing is computed here.
  *                 Decoration for a screen reader (the winners' list says it in words).
- * Depends on:     react, ./Figure, ./useBox, ./scene.css
+ * Depends on:     react, ./Figure, ./useBox, ./figure.css
  * Used by:        games/mind-games/web/WinnersPanel
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */

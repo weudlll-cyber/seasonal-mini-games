@@ -83,10 +83,6 @@
 
   .round-live.round-live[data-view='desktop'][data-panel][data-layout='split'] {
     grid-template-columns: minmax(0, 1fr) 340px;
-    grid-template-areas:
-      'bar bar'
-      'strip panel'
-      'stage panel';
   }
 
   .round-live[data-view='desktop'][data-panel]:not([data-layout='board']) > .round-column {

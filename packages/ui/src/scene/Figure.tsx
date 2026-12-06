@@ -7,18 +7,19 @@
  *                 28 px. The cap and its pom are the accent (`color`, a CSS colour: a season's, say);
  *                 neutral grey where the view shows nothing yet. The viewer's figure wears a gold
  *                 crown, so it is marked by shape, never by colour alone. `cheer` raises both arms
- *                 (the result's winners; ./scene.css jumps them once, not under reduced motion).
+ *                 (the result's winners; ./figure.css jumps them once, not under reduced motion).
  *                 Decorative for a screen reader: the names and lines around it say the same in words.
  *                 Three variants were drawn and photographed (a pawn on a coloured base, a scarf, this
  *                 cap); the cap read best at 28 px because the accent sits on top, away from the
  *                 table's own colours (DECISIONS O203).
- * Depends on:     react, ./scene.css
+ * Depends on:     react, ./scene.css, ./figure.css
  * Used by:        ./SeatRing, ./CheerRow
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 import type { CSSProperties, ReactElement } from 'react';
 
 import './scene.css';
+import './figure.css';
 
 export interface FigureProps {
   // The accent colour; null draws the neutral figure (nothing to show yet).

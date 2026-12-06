@@ -12,7 +12,7 @@
  * Depends on:     @smg-game/mind-games (settings), ./FeedPanels, ./formFields, ./MindInput,
  *                 ./PrefsPanel,
  *                 ./ResultPanel,
- *                 ./text, ./look.css, ./mind.css, ./cardText.css, ./prefs.css, ./result.css, ./winners.css,
+ *                 ./text, ./look.css, ./mind.css, ./cardText.css, ./prefs.css, ./result.css, ./winners.css, ./resultScene.css,
  *                 ./flights.css, ./table.css, ./phoneScene.css
  * Used by:        games/registry/web
  * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02e-game-mind-games.md §11
@@ -31,6 +31,7 @@ import './cardText.css';
 import './prefs.css';
 import './result.css';
 import './winners.css';
+import './resultScene.css';
 import './flights.css';
 import './table.css';
 import './phoneScene.css';

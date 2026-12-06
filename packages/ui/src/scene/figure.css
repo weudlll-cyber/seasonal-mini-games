@@ -1,0 +1,119 @@
+/*
+ * @file   packages/ui/src/scene/figure.css
+ * @module ui/scene
+ * @brief  The scene's seated figure and the row of cheering winners.
+ *
+ * Responsibility: DECISIONS O203, O204. The figure's parts (`.smg-fig-*`: a round figure with a bobble
+ *                 hat whose accent is the season, `--smg-fig`, neutral before there is one; a crown for
+ *                 the viewer; arms up when it cheers) and the cheering row (`.smg-cheer`): the winners'
+ *                 figures, each jumping once, staggered, then keeping their arms up. Tokens are
+ *                 ./scene.css's. Under reduced motion nothing moves.
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+.smg-fig {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  stroke: var(--smg-fig-ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 1px var(--smg-fig-outline)) drop-shadow(0 2px 2px rgb(0 0 0 / 35%));
+}
+
+.smg-fig-body {
+  fill: var(--smg-fig-body);
+}
+
+.smg-fig[data-hidden='true'] .smg-fig-body {
+  fill: var(--smg-fig-neutral);
+}
+
+.smg-fig-skin {
+  fill: var(--smg-fig-skin);
+}
+
+.smg-fig-accent {
+  fill: var(--smg-fig, var(--smg-fig-neutral));
+  transition: fill 0.4s;
+}
+
+.smg-fig-eye {
+  fill: var(--smg-fig-ink);
+  stroke: none;
+}
+
+.smg-fig-mouth {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 1.4;
+}
+
+.smg-fig-crown {
+  fill: var(--smg-fig-crown);
+  stroke: #6b4a00;
+}
+
+.smg-fig-limb {
+  fill: none;
+  stroke: var(--smg-fig-body);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+/* The cheering winners: a row of figures with their arms up; each jumps once, staggered. */
+.smg-cheer {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.smg-cheerer {
+  flex: none;
+  /* A game sets `--smg-cheer-size` on the row (Mind Games: larger with the window's height). */
+  --smg-fig-size: var(--smg-cheer-size, 2.6rem);
+  width: calc(var(--smg-fig-size) * 1.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: smg-jump 0.6s ease-out var(--smg-delay, 0ms) 1;
+}
+
+.smg-cheerer .smg-fig {
+  width: var(--smg-fig-size);
+}
+
+.smg-cheer-name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--sk-font-size-small);
+}
+
+.smg-cheerer[data-own='true'] .smg-cheer-name {
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.smg-cheer-more {
+  align-self: center;
+  font-size: var(--sk-font-size-small);
+  font-weight: var(--sk-font-weight-strong);
+}
+
+@keyframes smg-jump {
+  40% {
+    transform: translateY(-0.9rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smg-cheerer {
+    animation: none;
+  }
+
+  .smg-fig-accent {
+    transition: none;
+  }
+}

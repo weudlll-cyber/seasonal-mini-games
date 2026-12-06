@@ -137,6 +137,35 @@
   }
 }
 
+/* A laptop's height (O204): the figures and their names take the height round the table, so the cards
+   are compact: a smaller icon, the count's age only read out (the number stays), a slimmer felt. */
+@media (max-height: 860px) {
+  .mg-stage[data-scene='oval'] {
+    .mg-icons {
+      --mg-glyph: max(26px, calc(var(--fit, 1) * 32px));
+      padding: 4px;
+    }
+
+    .mg-choice {
+      gap: 2px;
+      padding-top: var(--sk-space-1);
+    }
+
+    .mg-count-ago {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .smg-felt {
+      padding-block: 0.5rem;
+    }
+  }
+}
+
 /* The feed's note, and the next change in the phase strip's line (./PhaseStrip, the kit's
    strip): small text, the change in strong. */
 .mg-note {

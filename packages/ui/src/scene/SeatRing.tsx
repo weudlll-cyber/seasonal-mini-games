@@ -1,21 +1,22 @@
 /**
  * @file   packages/ui/src/scene/SeatRing.tsx
  * @module ui/scene
- * @brief  The players seated around a table: figures on the rim with slanted names, "+N more".
+ * @brief  The players seated behind a table's rail: figures with slanted names, "+N more".
  *
- * Responsibility: the shared table scene (DECISIONS O203). Fills its parent (the table's box, which it
- *                 measures) with one figure per seat (./Figure) at its place on the rim (./seatRing:
- *                 the viewer first at the front, the others in the order first seen, as many as the rim
- *                 holds, the rest one "+N more" button), the name slanted above the figure (below it
+ * Responsibility: the shared table scene (DECISIONS O203, O204). Fills the table's box grown by the
+ *                 distance to a figure's middle (./seats.css; the ring measures that box) with one
+ *                 figure per seat (./Figure) at its place on a racetrack just outside the rail
+ *                 (./ringMath: the viewer first at the front, the others in the order first seen, as
+ *                 many as the rim holds at the figures' size, the rest one "+N more" button), so no
+ *                 figure sits on the rail or the felt; the name is slanted above the figure (below it
  *                 along the table's lower side, leaning outward on both halves, so no name crosses the
  *                 table). Seats glide: when a player joins the others slide apart to make room and the
  *                 newcomer fades in; when one leaves it fades where it sat and the rest close the gap
- *                 (400-700 ms, CSS transitions of the place; instant under reduced motion). Where the
- *                 caller says `flat` (a phone) the seats are a wrapping row of small figures with their
- *                 names beneath, none cut. A figure's holder carries `data-seat` (the key), the point a
- *                 game's flights start from. The seats are decoration for a screen reader (a game's own
- *                 list says the same in words); "+N more" is a button.
- * Depends on:     react, ./Figure, ./ringMath, ./useBox, ./scene.css
+ *                 (400-700 ms, CSS transitions of the place; instant under reduced motion). A figure's
+ *                 holder carries `data-seat` (the key), the point a game's flights start from. The
+ *                 seats are decoration for a screen reader (a game's own list says the same in words);
+ *                 "+N more" is a button.
+ * Depends on:     react, ./Figure, ./ringMath, ./useBox, ./seats.css
  * Used by:        ./SceneTable, games/mind-games/web/Table
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
@@ -31,14 +32,13 @@ import {
   type SeatSpec,
 } from './ringMath.js';
 import { useBox, type Size } from './useBox.js';
+import './seats.css';
 
 export interface SeatRingProps {
   readonly seats: readonly SeatSpec[];
   // Players the game knows of but gives no seat for; they only count in "+N more".
   readonly unnamed?: number;
   readonly onMore?: () => void;
-  // A phone: a wrapping row of small figures, all of them, instead of places on a rim.
-  readonly flat?: boolean;
 }
 
 // How long a leaver stays in the picture, fading (a little over the glide's longest).
@@ -161,39 +161,20 @@ function useSettled(): boolean {
   return settled;
 }
 
-// A phone's seat: the figure with its name beneath, in the flow of a wrapping row.
-function FlatSeat(p: { readonly seat: PlacedSeat }): ReactElement {
-  return (
-    <span className="smg-seat smg-seat--flat" data-own={p.seat.own}>
-      <span className="smg-seat-fig" data-seat={p.seat.key}>
-        <Figure color={p.seat.color} own={p.seat.own} />
-      </span>
-      <span className="smg-seat-name">{p.seat.name}</span>
-    </span>
-  );
-}
-
 export function SeatRing(p: SeatRingProps): ReactElement {
   const { ref, size } = useBox();
-  const capacity = capacityOf(size.width, size.height);
+  const capacity = capacityOf(size.width, size.height, size.seatPx);
   const ordered = useStableSeats(p.seats);
-  const ring = ringOf(ordered, p.flat === true ? 10_000 : capacity, p.unnamed ?? 0);
+  const ring = ringOf(ordered, capacity, p.unnamed ?? 0);
   const shown = useShown(ring.seats);
   const settled = useSettled();
   const leaving = useLeavers(shown);
   const fresh = useEntering(shown);
-  if (p.flat === true) {
-    return (
-      <div className="smg-row" aria-hidden="true" ref={ref}>
-        {shown.map((s) => (
-          <FlatSeat key={s.key} seat={s} />
-        ))}
-      </div>
-    );
-  }
   const more = ring.moreAngle === null ? null : placeOf(ring.moreAngle, size.width, size.height);
   return (
     <div ref={ref} className="smg-ring" data-settled={settled}>
+      {/* As wide as a figure: what the ring measures to know how many seats the rim holds. */}
+      <span className="smg-probe" aria-hidden="true" />
       <div className="smg-seats" aria-hidden="true">
         {shown.map((s) => (
           <Seat key={s.key} seat={s} size={size} phase={fresh.has(s.key) ? 'enter' : 'in'} />

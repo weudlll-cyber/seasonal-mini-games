@@ -60,20 +60,16 @@
   width: min(100%, var(--game-keepout));
   min-height: min(27rem, 90%);
   display: flex;
-  /* Room outside the oval for the figures on the rim and their slanted names: half a figure sticks
-     out past the rail, a name leans out beyond it. */
-  padding: 4.6rem 5.6rem;
+  /* Room outside the oval for the figures behind the rail and their slanted names: the distance to a
+     figure's middle (0.64 of its size and a little air), the figure, and the name leaning out above
+     it (below it on the lower side; 4.3 rem of height and 4.2 rem of width for a name of 4.8 rem). */
+  padding: calc(1.17 * var(--smg-fig-size) + 4.3rem) calc(0.74 * var(--smg-fig-size) + 4.2rem);
 }
 
-@media (max-height: 760px) {
-  .mg-table {
-    padding: 4.2rem 4.4rem;
-  }
-}
-
+/* No names on the figures at this height (./scene.css): only the figures' room. */
 @media (max-height: 640px) {
   .mg-table {
-    padding: 1.8rem 3rem;
+    padding: calc(1.27 * var(--smg-fig-size) + 0.6rem);
   }
 }
 
@@ -166,6 +162,17 @@
   font-weight: var(--sk-font-weight-strong);
   background: color-mix(in srgb, var(--sk-color-accent) 22%, var(--game-veil));
   border-radius: var(--sk-radius-card);
+}
+
+/* An open Players panel takes the scene's edge (O204): the standings are under it, so to speak, and
+   "Hide my switches" moves to where they were. */
+.round-live[data-panel] .mg-standings {
+  display: none;
+}
+
+.round-live[data-panel] .mg-scene > .mg-hide {
+  top: var(--sk-space-1);
+  bottom: auto;
 }
 
 /* "Hide my switches": a small control on the scene, bottom left, on a veil. */
