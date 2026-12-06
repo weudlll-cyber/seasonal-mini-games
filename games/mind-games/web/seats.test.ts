@@ -63,7 +63,9 @@ describe('the seats (02e §11)', () => {
       ['Cy', null],
     ]);
   });
+});
 
+describe('the viewer, the roster and the unnamed (02e §11)', () => {
   it('puts the viewer first with their own live choice', () => {
     const view = spectatorView(MOVES, Infinity, { switchVisibility: 'visible' });
     const { seats } = seatsOf({ view, viewerKey: 'bo', own: 'all', names: crew });
