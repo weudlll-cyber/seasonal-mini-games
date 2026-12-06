@@ -107,3 +107,53 @@ Scene.tsx 78, Table.tsx 180, useScene.ts 47, seats.ts 117, look.css 68, table.cs
   `C:\Users\weudl\SeasonalCompare\mini-games\0.53.0\` (`index.md`); after the merge `sk-compare --clean mini-games`.
 - Local runs: the Mind Games browser specs once each, the Mind Games and web round unit tests, lint and
   typecheck of the touched paths; throw-away picture specs (not committed).
+
+# Round 2 (2026-12-06): the casino table with seated figures
+
+Spec 02e §11.2; DECISIONS O203. Pictures and their `play-through.txt` on the orphan branch `shots/2026-12-06-c`.
+
+## Done
+
+- **Style A** replaces B in light and dark (`@smg/ui` `scene.css`, mapped by `look.css`): green felt, wooden rail, in
+  a room of its own colour (warm neutral in light, deep blue in dark, a soft light on the table). B's code is gone
+  from the branch; it stays on `experiment/mind-games-table-styles` with C and the figure variants.
+- **Figures** (`Figure.tsx`): three variants drawn and photographed at 28 to 64 px in neutral and the four season
+  colours, with the viewer's crown and the cheer pose (`shots/2026-12-06-c`, `figure-variants.png`; code on the
+  experiment branch). **Chosen: the cap with a pom.** The accent (the season colour) sits on top of the head, away from
+  the green felt and the brown rail, and stays readable at 28 px; the pawn's coloured base disappears into the rail,
+  and the scarf's accent is a thin band that is lost at small sizes. A hidden switch stays hidden (the cap keeps the
+  first colour); the viewer is marked by a crown, never by colour alone.
+- **Seats from the first second** (R4): the round's roster lists a player only once their entry is old enough for the
+  delayed view, so the figures come from the match standings (`rosterOf`), which name everyone. A first picture showed
+  no figure at all with the roster alone; fixed there.
+- **Slanted names** 35° above the figures, below them on the lower side, leaning outward on both halves; 20 players
+  all sit at 1920 × 1000 and 1280 × 720; at 1024 × 600 the rim holds fewer and the rest is "+N more". 40 players at
+  1280 × 720: 36 seats on the rim (the capacity), "+16 more" for those who had joined.
+- **No boxes**: the standings (a whole number of 2 rem lines by `round()`, the viewer's line sticky, scrollbar on
+  hover) and the feed (a wrapping column that cuts whole lines, the platform's `roundSplit.css`) are text on the room
+  with a soft veil or halo; the table is `--game-keepout` wide and the overlays take the width left, so none covers a
+  figure or a name. The phase strip is one line (about 32 px against about 74 px).
+- **Phone** (390 × 844): the table first, a wrapping row of figures with their names, the standings as compact lines,
+  the feed above the chat strip; no bordered boxes.
+- **Glides**: seats move over 0.55 s; a newcomer fades in, a leaver fades out where it sat; none under reduced motion.
+  The stable order is a unit test (`ringMath.test.ts`, `seatOrder`). A picture of a join: `join-0`, `join-1`, `join-2`.
+- **Cheering winners** above the winners' list in the winning season's colour, one jump each, staggered, then arms up,
+  as many as fit one row and "+N"; at up to 640 px of height they share the headline's line without names.
+- **Shared parts** (R10): `packages/ui/src/scene` (`scene.css` tokens and parts, `Figure`, `SeatRing`, `SceneTable`,
+  `CheerRow`, `ringMath`, `useBox`); Mind Games is the first user; no other game's screen changed. New dependency:
+  none (`@smg/ui` was a workspace package; `games/mind-games` now lists it as `workspace:*`).
+
+## The same style for the other four games (follow-up, OPEN; after the owner's approval of Mind Games)
+
+- **Guess The Number**: the guess list lies on the felt as a long strip with the range as a ruler and the secret's
+  closest guesses as chips; figures sit around the rim with their last guess above them, the closest one cheers.
+- **Safecracker**: the safe's door and dial stand in the middle of the felt, the code pegs in a row under it; figures
+  around the rim, one that solved a digit shows it above their head, the opener cheers on the result.
+- **Bomb Defusal**: the bomb with its wires lies on the felt, the clock as the countdown; figures around the rim in
+  their team's cap colour, the one holding the cutters is lit, a defused bomb makes the table cheer.
+- **Seasonal Target**: the target's rings are the felt itself, the throws land on it and fly from the thrower's figure
+  like Mind Games' flights; the figures sit around the rim, the nearest to the centre cheers.
+
+## Known master findings (listed, not fixed)
+
+Guess The Number and Safecracker results at 844 × 480; the Seasonal Target special banner at 844 × 480 with 32 px.

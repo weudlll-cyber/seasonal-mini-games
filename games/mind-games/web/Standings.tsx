@@ -1,14 +1,15 @@
 /**
  * @file   games/mind-games/web/Standings.tsx
  * @module games/mind-games/web
- * @brief  The match standings, a glass overlay at the scene's left edge: one compact line per player.
+ * @brief  The match standings, text on the room at the scene's left edge: one compact line per player.
  *
  * Responsibility: 02e §11, the table scene (O200, O202). The standings as the server ranks them (the
  *                 panel's `standings`, the platform's match standings in its order, equal points
  *                 sharing a place; in round 1 everyone at 0), each line the place, the name and the
  *                 points; the viewer's line is marked by a "you" tag and strong type besides its tint.
- *                 The list scrolls inside the overlay where the lines do not fit, and keeps the first
- *                 three places in sight (./table.css); on a phone it is a row of pills. The client
+ *                 The list is a whole number of lines tall and scrolls where there are more, the first
+ *                 three places in sight and the viewer's own line stuck to its edge (./table.css; no
+ *                 box, a soft veil behind the words, O203); on a phone it is compact lines (./phoneScene.css). The client
  *                 ranks nothing; nothing is drawn for a match without standings.
  * Depends on:     react, @smg/game-sdk (StandingRow)
  * Used by:        ./MindInput, ./FeedPanels

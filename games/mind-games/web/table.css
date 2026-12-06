@@ -71,6 +71,12 @@
   }
 }
 
+@media (max-height: 640px) {
+  .mg-table {
+    padding: 1.8rem 3rem;
+  }
+}
+
 .mg-clock {
   margin: 0;
   text-align: center;

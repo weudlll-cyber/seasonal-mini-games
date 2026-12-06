@@ -1,19 +1,19 @@
 /*
  * @file   packages/ui/src/scene/scene.css
  * @module ui/scene
- * @brief  The shared table scene's materials and parts: room, table, figures, seats, text overlays.
+ * @brief  The shared table scene's materials and parts: room, table, figures, seats, cheering row.
  *
  * Responsibility: DECISIONS O203. Tokens (`--smg-*`, defined for light and dark, never redefining the
  *                 kit's `--sk-*`): the room (a colour clearly apart from the felt, with a soft light
- *                 falling on the table), the casino table (green felt, wooden rail), the figures'
- *                 colours, the veil under text overlays. Then the parts that use them: the room
- *                 (`.smg-room`), the oval table (`.smg-oval`, `.smg-felt`), the figures (`.smg-fig`), the
- *                 seat ring with its slanted names and glides (`.smg-ring`, `.smg-seat`, `.smg-more`),
- *                 the phone's wrapping row (`.smg-row`), the borderless text overlay (`.smg-overlay`)
- *                 and the cheering winners (`.smg-cheer`). A game maps its own hooks to these tokens
- *                 (Mind Games: games/mind-games/web/look.css); no game's screen changes by this file
- *                 being loaded, only parts that name these classes. Text on the felt is at least
- *                 4.5:1, text on the room is the room's `--smg-on-room` (4.5:1 on the veil as well).
+ *                 falling on the table; a game gives it to its stage through the platform's hooks),
+ *                 the casino table (green felt, wooden rail), the figures' colours, the veil under
+ *                 text overlays. Then the parts that use them: the oval table (`.smg-oval`,
+ *                 `.smg-felt`), the figures (`.smg-fig`), the seat ring with its slanted names and
+ *                 glides (`.smg-ring`, `.smg-seat`, `.smg-more`), the phone's wrapping row
+ *                 (`.smg-row`) and the cheering winners (`.smg-cheer`). A game maps its own hooks to
+ *                 these tokens (Mind Games: games/mind-games/web/look.css); no game's screen changes by
+ *                 this file being loaded, only parts that name these classes. Text on the felt is at
+ *                 least 4.5:1, text on the room is the room's `--smg-on-room` (4.5:1 on the veil too).
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 :root {
@@ -37,6 +37,8 @@
   --smg-fig-crown: #f2b705;
   --smg-fig-outline: rgb(255 255 255 / 0%);
   --smg-fig-size: 2.8rem;
+  /* How steeply a name leans. */
+  --smg-slant: 35deg;
 }
 
 /* A low window: smaller figures, so the table keeps its size. */
@@ -47,6 +49,18 @@
 
   .smg-seat-name {
     max-width: 4.8rem;
+  }
+}
+
+/* A window of 640 px or less (1024 x 600): there is no height for names above and below the rim, so the
+   figures sit without them (the standings and the Players panel name everyone). */
+@media (max-height: 640px) {
+  :root {
+    --smg-fig-size: 1.9rem;
+  }
+
+  .smg-seat:not(.smg-seat--flat) .smg-seat-name {
+    display: none;
   }
 }
 
@@ -65,12 +79,6 @@
   --smg-rim-edge: #3f280f;
   --smg-table-shadow: 0 22px 30px -12px rgb(0 0 0 / 80%), 0 0 70px 8px rgb(255 205 120 / 20%);
   --smg-fig-outline: rgb(255 255 255 / 75%);
-}
-
-.smg-room {
-  background: var(--smg-room);
-  box-shadow: var(--smg-room-shadow);
-  color: var(--smg-on-room);
 }
 
 /* The table: a wooden rail round a green felt, both a racetrack oval. */
@@ -208,7 +216,7 @@
   }
 }
 
-/* The name, slanted 35° and leaning away from the table: up and out on its upper half, down and out
+/* The name, slanted (`--smg-slant`, 35°) and leaning away from the table: up and out on its upper half, down and out
    on its lower, to the left on the left half and to the right on the right. */
 .smg-seat-name {
   position: absolute;
@@ -248,20 +256,20 @@
 }
 
 .smg-seat[data-v='top'][data-h='right'] .smg-seat-name {
-  transform: rotate(-35deg);
+  transform: rotate(calc(-1 * var(--smg-slant)));
 }
 
 .smg-seat[data-v='top'][data-h='left'] .smg-seat-name {
-  transform: rotate(35deg);
+  transform: rotate(var(--smg-slant));
 }
 
 .smg-seat[data-v='bottom'][data-h='right'] .smg-seat-name {
-  transform: rotate(35deg);
+  transform: rotate(var(--smg-slant));
   transform-origin: 0 0;
 }
 
 .smg-seat[data-v='bottom'][data-h='left'] .smg-seat-name {
-  transform: rotate(-35deg);
+  transform: rotate(calc(-1 * var(--smg-slant)));
   transform-origin: 100% 0;
 }
 
@@ -315,13 +323,6 @@
   font-size: var(--sk-font-size-small);
   transform: none;
   text-align: center;
-}
-
-/* A text overlay on the scene: no box, no border; a soft veil behind the words only. */
-.smg-overlay {
-  color: var(--smg-on-room);
-  background: radial-gradient(closest-side, var(--smg-veil) 55%, transparent);
-  text-shadow: 0 0 4px var(--smg-veil);
 }
 
 /* The cheering winners: a row of figures with their arms up; each jumps once, staggered. */

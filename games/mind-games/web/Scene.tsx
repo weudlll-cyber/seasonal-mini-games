@@ -5,8 +5,8 @@
  *
  * Responsibility: 02e §11 (O202). The stage of a player and of a spectator. The phase strip is the
  *                 scene's slim first row; below it the scene's body (`.mg-main`) holds everything
- *                 else on the scene itself: the standings as an overlay at the left edge (the
- *                 platform draws the feed's head, note and lines as an overlay at the right edge,
+ *                 else on the scene itself: the standings as text on the room at the left edge
+ *                 (the platform draws the feed's head, note and lines as text at the right edge,
  *                 ../../../apps/web/src/round/roundSplit.css), the table in the middle with the
  *                 cards on its felt, and the small controls the caller passes (`below`: "Hide my
  *                 switches", the phone's line). No bordered boxes beside the table. The body is a
