@@ -66,6 +66,18 @@
   padding: calc(1.17 * var(--smg-fig-size) + 4.3rem) calc(0.74 * var(--smg-fig-size) + 4.2rem);
 }
 
+/* A laptop's height: the countdown a size smaller and a little less air round the names, so the table
+   (a fixed part of the fitted scene) is never taller than the scene (the sweep's finding at 1280 × 720). */
+@media (max-height: 800px) {
+  .mg-table {
+    padding-block: calc(1.17 * var(--smg-fig-size) + 3.9rem);
+  }
+
+  .mg-clock {
+    font-size: 1.5rem;
+  }
+}
+
 /* No names on the figures at this height (./scene.css): only the figures' room. */
 @media (max-height: 640px) {
   .mg-table {
