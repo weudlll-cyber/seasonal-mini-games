@@ -154,6 +154,25 @@ Spec 02e §11.2; DECISIONS O203. Pictures and their `play-through.txt` on the or
 - **Seasonal Target**: the target's rings are the felt itself, the throws land on it and fly from the thrower's figure
   like Mind Games' flights; the figures sit around the rim, the nearest to the centre cheers.
 
+## Fork notes (kept today's behaviour)
+
+- At up to 640 px of window height the rim shows figures only, no names (they would be cut at 1024 × 600); the
+  standings and the Players panel name everyone. The spec is silent on names at that height.
+
+## Pictures (round 2)
+
+Shots branch `shots/2026-12-06-c` (commit `f3c64e2`): 1920 × 1000 and 1280 × 720 light and dark, 1440 × 900,
+1366 × 768, 1024 × 600, 40 players at 1280 × 720, phone light and dark, the first seconds, three join frames, the result
+at 1920 × 1000, 1280 × 720 and 1024 × 600, the figure variants; all taken on the final scene commit.
+
+## Browser specs and runs (round 2)
+
+- Mind Games specs on `chromium-timing` (one run, `--no-deps`): journeys 38, 44, 45 and 46 failed on a loaded machine
+  (round timings of 30 to 50 s, the 40-player flight timers); they are timing-bound, so the draft PR's CI on a clean
+  runner decides them and a red result is fixed on this branch.
+- A first attempt without `--no-deps` pulled in the whole non-timing suite for three browsers and ended after 42 minutes
+  with timeouts in other games' specs and in Firefox/WebKit; it is not a result.
+
 ## Known master findings (listed, not fixed)
 
 Guess The Number and Safecracker results at 844 × 480; the Seasonal Target special banner at 844 × 480 with 32 px.
