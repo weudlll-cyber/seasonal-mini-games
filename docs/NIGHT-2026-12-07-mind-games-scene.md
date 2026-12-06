@@ -213,3 +213,39 @@ One full run, by hand: red. Guess The Number, Safecracker and Seasonal Target sh
 ## Known master findings (listed, not fixed)
 
 Guess The Number and Safecracker results at 844 × 480; the Seasonal Target special banner at 844 × 480 with 32 px.
+
+# Round 3 (2026-12-06): figures outside the rail, action-only phone, the result in the scene (O204)
+
+## Done
+
+- **Figures** (item 1): 20–30 % larger (2.8 rem at 720 px high, growing continuously to 4 rem), seated on an offset
+  racetrack **outside the rail**, none on the rail or the felt; slanted names above; the table's padding follows the
+  figure's size. The ring measures a figure's real width (`.smg-probe`) for the capacity.
+- **Phone** (item 2): action only, no figures, no names, no standings, no bordered boxes; same under 32 px.
+- **Feed on laptops** (item 3): name and action together, the age after or on its own line; 14 px floor.
+- **Players panel** (item 4): a column of its own; the table keeps its size at 1024 × 600 and 1280 × 720.
+- **Result** (item 5): room behind the page; the winners are a felt table with cheering figures (3.6 rem at 720 px up
+  to 6 rem); cards without a frame (winner: green ring, glow, "✓ WINNER"); the standings text on a veil, whole rows,
+  thin scrollbar on hover/focus/scroll; up to 800 px high the figures' names and a losing card's note are left out.
+- `scene.css` (391 lines) split into `scene.css` 110, `figure.css` 119, `seats.css` 161.
+- **Updates** (item 6): nothing to merge. #12 (stability days) is still waiting for its rule; #60 (Postgres 19) and
+  #47 (TypeScript 7) are majors and need the owner's word; there is no open security update; `master` is unchanged
+  since the last merge, so there was nothing to merge into the branch.
+
+## Fork notes (kept today's behaviour)
+
+- The kit's chat strip is 190 px between 760 and 860 px high; a split live page now keeps 100 px there
+  (`apps/web/src/match/docked.css`). Needs the owner's word (kit K126 gives 100 px under 760 px only).
+- Phone feed: lines that scroll under the chat bar are cut by it while the page scrolls (as today); the head and
+  the first lines are above it.
+- 40 players at 1280 × 720: a few slanted names touch at the rim's curved ends ("+14 more" holds the rest).
+- The feed head's note ("37 seconds ago · 8 players") is cut at its second line in a narrow column (1366 × 768):
+  noticed, not changed.
+- At 1366 × 768 the feed's action can wrap under the name ("bot-04 chose" / "Winter"); name and verb stay together.
+
+## Pictures
+
+Orphan branch `shots/2026-12-06-d` (commit `b458d17`, images and `play-through.txt`), taken on `beb31be`, seed "look":
+20 bots at 1920 × 1000 light and dark, 1440 × 900, 1366 × 768, 1280 × 720 light and dark, 1024 × 600, 1280 × 720 and
+1024 × 600 with the Players panel; 40 bots at 1280 × 720; 390 × 844 light and dark; the result at 1920 × 1000,
+1280 × 720, 1024 × 600, 390 × 844. The owner deletes the branch after the review.
