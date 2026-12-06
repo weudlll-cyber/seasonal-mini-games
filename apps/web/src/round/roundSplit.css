@@ -148,6 +148,16 @@
   padding-inline: 0;
 }
 
+/* 640 px high and less: the head and the list lose their padding, so the list's first line (or "No choices
+   yet") stays whole under a two-line head. */
+@media (max-height: 640px) {
+  .round-live[data-view='desktop'][data-layout='split']
+    > .round-column
+    :is(.round-panel, .round-main) {
+    padding-block: 0;
+  }
+}
+
 .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log ol {
   display: flex;
   flex-flow: column wrap;
