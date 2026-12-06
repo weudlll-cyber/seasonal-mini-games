@@ -10,7 +10,8 @@
  *                 as fit the row's width are drawn (a winner's measured width each, `CHEER_PX` before
  *                 the first is measured), the rest counted as "+N". Which
  *                 players won, and in which colour, is the game's; nothing is computed here.
- *                 Decoration for a screen reader (the winners' list says it in words).
+ *                 The figures are decoration for a screen reader (./Figure); the names are text, and "+N
+ *                 more" is a button that a game can open its list of every winner with.
  * Depends on:     react, ./Figure, ./useBox, ./figure.css
  * Used by:        games/mind-games/web/WinnersPanel
  * Spec:           docs/spec/02e-game-mind-games.md §11
@@ -39,7 +40,15 @@ export function cheerFit(total: number, width: number, slot = CHEER_PX): number 
   return total <= places ? total : Math.max(1, places - 1);
 }
 
-export function CheerRow(p: { readonly winners: readonly Cheerer[] }): ReactElement {
+export interface CheerRowProps {
+  readonly winners: readonly Cheerer[];
+  // Makes the "+N more" place a button (a game opens its list of every winner with it).
+  readonly onMore?: () => void;
+  readonly moreExpanded?: boolean;
+  readonly moreControls?: string;
+}
+
+export function CheerRow(p: CheerRowProps): ReactElement {
   const { ref, size } = useBox();
   // A winner's real width (and the gap), so a game that draws them smaller fits more of them.
   const [slot, setSlot] = useState(CHEER_PX);
@@ -52,7 +61,7 @@ export function CheerRow(p: { readonly winners: readonly Cheerer[] }): ReactElem
   const shown = p.winners.slice(0, n);
   const rest = p.winners.length - shown.length;
   return (
-    <div ref={ref} className="smg-cheer" aria-hidden="true" data-testid="cheer-row">
+    <div ref={ref} className="smg-cheer" data-testid="cheer-row">
       {shown.map((w, i) => (
         <span
           key={w.key}
@@ -61,10 +70,22 @@ export function CheerRow(p: { readonly winners: readonly Cheerer[] }): ReactElem
           style={{ '--smg-delay': `${String(i * STAGGER_MS)}ms` } as CSSProperties}
         >
           <Figure color={w.color} own={w.own} cheer />
-          <span className="smg-cheer-name">{w.name}</span>
+          <span className="smg-cheer-name" title={w.name}>
+            {w.name}
+          </span>
         </span>
       ))}
-      {rest > 0 ? <span className="smg-cheer-more">+{rest}</span> : null}
+      {rest > 0 ? (
+        <button
+          type="button"
+          className="smg-cheer-more"
+          aria-expanded={p.moreExpanded}
+          aria-controls={p.moreControls}
+          onClick={p.onMore}
+        >
+          +{rest} more
+        </button>
+      ) : null}
     </div>
   );
 }

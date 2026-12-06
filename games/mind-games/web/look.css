@@ -38,20 +38,10 @@
   --mg-extra: 6rem;
 }
 
+/* Below 1600 px the table's part follows the window (60 % of it, 38 rem at the least, 56 rem at the most),
+   so the feed at the right edge keeps every pixel the table does not need (O204). */
 @media (max-width: 1599px) {
   :root {
-    --mg-keep: 56rem;
-  }
-}
-
-@media (max-width: 1300px) {
-  :root {
-    --mg-keep: 48rem;
-  }
-}
-
-@media (max-width: 1150px) {
-  :root {
-    --mg-keep: 38rem;
+    --mg-keep: clamp(38rem, 60vw, 56rem);
   }
 }

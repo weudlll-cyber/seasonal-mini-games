@@ -129,21 +129,6 @@
   }
 }
 
-/* A table scene (a split live page) up to 860 px high (1366 × 768): the chat strip keeps the 100 px the
-   kit gives a window under 760 px (K126), so the scene has the height its figures and names need
-   (O204; the kit's 190 px strip leaves a 768 px window 90 px too little). */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 860px) {
-  .sk-docked:has(.round-live[data-layout='split']) {
-    --sk-dock-height: 100px;
-  }
-
-  .sk-docked:has(.round-live[data-layout='split'])
-    .sk-chat-dock[data-sk-view='desktop']
-    .sk-chat-dock-body {
-    padding-block: 4px;
-  }
-}
-
 /* A phone: the content scrolls, alone; the chat bar under it is in the layout. */
 @media (max-width: 899px), (orientation: portrait) {
   #root .shell-main.shell-main:has(.match-docked) {

@@ -81,21 +81,16 @@
   opacity: 0.8;
 }
 
-/* A laptop's height (up to 800 px): the figures' names are in the chips under them and a card that did not
-   win says no more than its count, so the standings keep their first three rows whole (K138). */
+/* A laptop's height (up to 800 px): a slimmer winners' table with smaller figures, so the standings keep
+   their first three rows whole (K138); nothing is left out. */
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 800px) {
-  .round-result--own .mg-winners .smg-cheer-name,
-  .round-result--own .mg-option[data-wins='false'] .mg-option-why {
-    display: none;
-  }
-
   .round-result--own .mg-winners {
     padding-block: 4px;
     gap: 4px;
   }
 
   .round-result--own .mg-winners .smg-cheer {
-    --smg-cheer-size: 3rem;
+    --smg-cheer-size: 2.8rem;
   }
 }
 

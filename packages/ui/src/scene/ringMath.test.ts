@@ -14,7 +14,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { cheerFit } from './CheerRow.js';
-import { capacityOf, placeOf, ringOf, rimLength, seatOrder, type SeatSpec } from './ringMath.js';
+import {
+  capacityOf,
+  figureScale,
+  placeOf,
+  ringOf,
+  rimLength,
+  seatOrder,
+  type SeatSpec,
+} from './ringMath.js';
 
 const seat = (key: string, own = false): SeatSpec => ({ key, name: key, color: null, own });
 
@@ -65,6 +73,18 @@ describe('the ring', () => {
     expect(ring.seats).toHaveLength(2);
   });
 
+  it('seats up to 30 players and counts the rest in the chip from the 31st (O204)', () => {
+    const many = (n: number): SeatSpec[] =>
+      Array.from({ length: n }, (_, i) => seat(`p${String(i)}`, i === 0));
+    const thirty = ringOf(many(30), 100);
+    expect(thirty.seats).toHaveLength(30);
+    expect(thirty.more).toBe(0);
+    const thirtyOne = ringOf(many(31), 100);
+    expect(thirtyOne.seats).toHaveLength(30);
+    expect(thirtyOne.more).toBe(1);
+    expect(thirtyOne.moreAngle).toBeCloseTo(360 * (30 / 31));
+  });
+
   it('keeps the viewer on the smallest rim', () => {
     expect(ringOf([seat('me', true), seat('a')], 1).seats.map((s) => s.key)).toEqual(['me']);
   });
@@ -82,6 +102,16 @@ describe('the places and the capacity', () => {
     expect(rimLength(200, 200)).toBeCloseTo(Math.PI * 200, 0);
     expect(capacityOf(800, 300)).toBeGreaterThan(capacityOf(400, 200));
     expect(capacityOf(10, 10)).toBe(1);
+  });
+});
+
+describe('the size of the figures', () => {
+  it('is full where the seats fit and shrinks to the floor as they grow in number', () => {
+    expect(figureScale(800, 300, 10, 60, 16)).toBe(1);
+    const some = figureScale(800, 300, 30, 60, 16);
+    expect(some).toBeLessThan(1);
+    expect(figureScale(800, 300, 400, 60, 16)).toBeCloseTo((1.6 * 16) / 60);
+    expect(figureScale(800, 300, 30, 0, 16)).toBe(1);
   });
 });
 

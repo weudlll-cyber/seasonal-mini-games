@@ -35,9 +35,14 @@ export interface Ring {
   readonly moreAngle: number | null;
 }
 
-// A seat's footprint along the rim, in pixels: a figure with its slanted name. The default; the ring
-// measures the real one from the figures' size at the window's height (./useBox).
-export const SEAT_PX = 64;
+// A seat's footprint along the rim, in pixels, before the ring has measured a figure: a figure with air.
+const SEAT_PX = 64;
+// The most players that get a figure; from the next one on the rest is "+N more" (O204).
+export const MAX_SEATS = 30;
+// A figure never gets narrower than this many em of the root font, and keeps this much air beside it
+// (the slanted names of neighbours then run side by side without touching).
+const FLOOR_EM = 1.6;
+const AIR_EM = 0.8;
 
 // The table is a racetrack: two straight sides joined by half circles, its box `width` × `height`
 // (a box not wider than it is high is a circle). Its rim's length, for the capacity.
@@ -46,9 +51,27 @@ export function rimLength(width: number, height: number): number {
   return 2 * flat + Math.PI * Math.min(width, height);
 }
 
-// How many seats the rim holds: one footprint each, at least one.
-export const capacityOf = (width: number, height: number, footprint = SEAT_PX): number =>
-  Math.max(1, Math.floor(rimLength(width, height) / footprint));
+// How many seats the rim holds at the narrowest figure: one footprint each, at least one. `root`
+// is the root font size in px (0 before it is measured: the default footprint).
+export const capacityOf = (width: number, height: number, root = 0): number =>
+  Math.max(
+    1,
+    Math.floor(rimLength(width, height) / (root > 0 ? (FLOOR_EM + AIR_EM) * root : SEAT_PX)),
+  );
+
+// The share of a full-size figure (`figPx` wide) that `places` seats on the rim leave room for: 1 where
+// they all fit at full size, less as the seats grow in number, never under the narrowest figure.
+export function figureScale(
+  width: number,
+  height: number,
+  places: number,
+  figPx: number,
+  root: number,
+): number {
+  if (figPx <= 0 || root <= 0) return 1;
+  const room = rimLength(width, height) / Math.max(1, places) - AIR_EM * root;
+  return Math.min(1, Math.max((FLOOR_EM * root) / figPx, room / figPx));
+}
 
 // The keys in a stable order: those of `previous` that are still present keep their place, the
 // newcomers follow in the order `keys` gives them. A player who joins therefore never moves anyone
@@ -67,8 +90,13 @@ export function ringOf(ordered: readonly SeatSpec[], capacity: number, unnamed =
   const own = ordered.filter((s) => s.own);
   const others = ordered.filter((s) => !s.own);
   const all = [...own, ...others];
-  const folds = all.length + unnamed > capacity;
-  const slots = Math.max(own.length, folds ? capacity - 1 : capacity);
+  const folds = all.length + unnamed > Math.min(MAX_SEATS, capacity);
+  // Up to MAX_SEATS everyone sits; past that, MAX_SEATS do (fewer where the rim holds fewer: one place
+  // is left for the chip) and the chip counts the rest.
+  const slots = Math.max(
+    own.length,
+    folds ? (capacity > MAX_SEATS ? MAX_SEATS : capacity - 1) : all.length,
+  );
   const shown = all.slice(0, Math.max(0, slots));
   const places = shown.length + (folds ? 1 : 0);
   const seats = shown.map((s, i) => ({ ...s, angle: (360 * i) / Math.max(1, places) }));

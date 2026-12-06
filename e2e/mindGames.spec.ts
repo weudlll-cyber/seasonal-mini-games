@@ -196,7 +196,7 @@ async function result(p: Person): Promise<void> {
   const lit = () => p.page.evaluate(() => (window as unknown as { lit: boolean }).lit);
   await expect.poll(lit, { message: 'a winning option lit up' }).toBe(true);
   await expect(options.getByText('✓ WINNER').first()).toBeVisible();
-  await expect(p.page.getByTestId('winners').locator('.mg-chip').first()).toBeVisible();
+  await expect(p.page.getByTestId('winners').locator('.smg-cheer-name').first()).toBeVisible();
   // Every winner's points are the standings' "This round", every other player's 0 there, and
   // after one round the totals the same (T340).
   const got = await resultPoints(p.page);

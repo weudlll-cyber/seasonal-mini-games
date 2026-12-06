@@ -137,8 +137,10 @@
   }
 }
 
-/* A laptop's height (O204): the figures and their names take the height round the table, so the cards
-   are compact: a smaller icon, the count's age only read out (the number stays), a slimmer felt. */
+/* A laptop's height (up to 860 px, O204): the figures and their names take the height round the table, so
+   the cards are compact: a smaller icon, a slimmer felt, the counts' row waiting at the height of its
+   number and the count's age (not 5.2 rem). Nothing is left out. From 1200 px wide the cards are a
+   little wider, so a name and its points ("Summer 1 pt") stay on one line instead of two. */
 @media (max-height: 860px) {
   .mg-stage[data-scene='oval'] {
     .mg-icons {
@@ -151,33 +153,8 @@
       padding-top: var(--sk-space-1);
     }
 
-    .mg-count-ago {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
-
-    .smg-felt {
-      padding-block: 0.5rem;
-    }
-  }
-}
-
-/* A laptop's height (up to 800 px, sweep finding at 1280 × 720 and 1024 × 600): the table is a fixed part
-   of the fitted scene and must not be taller than it, so the counts' row waits at the height a few chips
-   need (not 5.2 rem), the felt is slimmer and a card's points ("1 pt", which wrapped the name onto two
-   lines) are left out, as on the phone (§11.2). */
-@media (max-height: 800px) {
-  .mg-stage[data-scene='oval'] {
     .mg-counts--waiting {
-      min-height: 3.2rem;
-    }
-
-    .mg-worth {
-      display: none;
+      min-height: 3.7rem;
     }
 
     .smg-felt {
@@ -186,22 +163,8 @@
   }
 }
 
-/* The feed's note, and the next change in the phase strip's line (./PhaseStrip, the kit's
-   strip): small text, the change in strong. */
-.mg-note {
-  margin: 0;
-  font-size: var(--sk-font-size-small);
-}
-
-.mg-next {
-  font-weight: var(--sk-font-weight-strong);
-}
-
-/* A desktop at large text in a narrow window: a choice's name breaks rather than ending in an
-   ellipsis. */
-@container (max-width: 50rem) and (min-width: 801px) {
-  .mg-choice .mg-name {
-    white-space: normal;
-    overflow-wrap: anywhere;
+@media (max-height: 860px) and (min-width: 1200px) {
+  .mg-stage[data-scene='oval'] .mg-choices {
+    --mg-card-w: 7.4rem;
   }
 }

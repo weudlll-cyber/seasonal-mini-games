@@ -25,6 +25,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactElement } fr
 import { Figure } from './Figure.js';
 import {
   capacityOf,
+  figureScale,
   placeOf,
   ringOf,
   seatOrder,
@@ -163,16 +164,24 @@ function useSettled(): boolean {
 
 export function SeatRing(p: SeatRingProps): ReactElement {
   const { ref, size } = useBox();
-  const capacity = capacityOf(size.width, size.height, size.seatPx);
+  const capacity = capacityOf(size.width, size.height, size.root);
   const ordered = useStableSeats(p.seats);
   const ring = ringOf(ordered, capacity, p.unnamed ?? 0);
   const shown = useShown(ring.seats);
+  // Figures shrink as the seats grow in number so they all fit the rim without touching.
+  const places = ring.seats.length + (ring.more > 0 ? 1 : 0);
+  const k = figureScale(size.width, size.height, places, size.figPx, size.root);
   const settled = useSettled();
   const leaving = useLeavers(shown);
   const fresh = useEntering(shown);
   const more = ring.moreAngle === null ? null : placeOf(ring.moreAngle, size.width, size.height);
   return (
-    <div ref={ref} className="smg-ring" data-settled={settled}>
+    <div
+      ref={ref}
+      className="smg-ring"
+      data-settled={settled}
+      style={{ '--smg-seat-k': k } as CSSProperties}
+    >
       {/* As wide as a figure: what the ring measures to know how many seats the rim holds. */}
       <span className="smg-probe" aria-hidden="true" />
       <div className="smg-seats" aria-hidden="true">

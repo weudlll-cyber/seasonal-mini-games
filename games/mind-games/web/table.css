@@ -62,25 +62,16 @@
   display: flex;
   /* Room outside the oval for the figures behind the rail and their slanted names: the distance to a
      figure's middle (0.64 of its size and a little air), the figure, and the name leaning out above
-     it (below it on the lower side; 4.3 rem of height and 4.2 rem of width for a name of 4.8 rem). */
-  padding: calc(1.17 * var(--smg-fig-size) + 4.3rem) calc(0.74 * var(--smg-fig-size) + 4.2rem);
+     it (below it on the lower side; 3.7 rem of height and 4.2 rem of width for a name of 4.8 rem).
+     The figure's size is set so the table is as tall as the scene (./scene.css). */
+  padding: calc(1.17 * var(--smg-fig-size) + 3.7rem) calc(0.74 * var(--smg-fig-size) + 4.2rem);
 }
 
-/* A laptop's height: the countdown a size smaller and a little less air round the names, so the table
-   (a fixed part of the fitted scene) is never taller than the scene (the sweep's finding at 1280 × 720). */
+/* A laptop's height: the countdown a size smaller, so the felt (the figures' size is worked out for it)
+   is as low as the cards allow. */
 @media (max-height: 800px) {
-  .mg-table {
-    padding-block: calc(1.17 * var(--smg-fig-size) + 3.7rem);
-  }
-
   .mg-stage[data-scene='oval'] .mg-clock {
     font-size: var(--sk-font-size-lead);
-  }
-
-  /* With the Players panel open the scene is narrower and the strip's line would wrap onto a second row
-     the table has no height for: the line waits until the panel is closed. */
-  .round-live[data-panel] .mg-stage[data-scene='oval'] .sk-phase-line {
-    display: none;
   }
 }
 
@@ -183,7 +174,8 @@
 }
 
 /* An open Players panel takes the scene's edge (O204): the standings are under it, so to speak, and
-   "Hide my switches" moves to where they were. */
+   "Hide my switches" moves to the top right corner, where no figure's name reaches (the top left is
+   where the ring's slanted names lie). */
 .round-live[data-panel] .mg-standings {
   display: none;
 }
@@ -191,6 +183,8 @@
 .round-live[data-panel] .mg-scene > .mg-hide {
   top: var(--sk-space-1);
   bottom: auto;
+  left: auto;
+  right: var(--sk-space-1);
 }
 
 /* "Hide my switches": a small control on the scene, bottom left, on a veil. */

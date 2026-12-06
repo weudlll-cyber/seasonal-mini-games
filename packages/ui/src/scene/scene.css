@@ -36,9 +36,16 @@
   --smg-fig-neutral: #aeb7c6;
   --smg-fig-crown: #f2b705;
   --smg-fig-outline: rgb(255 255 255 / 0%);
-  /* A figure's width: it grows with the window's height, from 2.8 rem at 720 px (2.4 rem at the lowest)
-     to 4 rem, so a laptop keeps the room round the table that the names need. The rail's thickness. */
-  --smg-fig-size: clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem);
+  /* A figure's width, from the height the window leaves for the scene: the table, the figures round it and
+     the names leaning above and below them (3.7 rem each side) are as tall as the scene (the page's
+     `--game-chrome` is what it takes besides, `--smg-core` the felt's own height, a game's), at most
+     4 rem and at least 1.6 rem. The rail's thickness. */
+  --smg-core: 240px;
+  --smg-fig-size: clamp(
+    1.6rem,
+    calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - 7.4rem) / 2.34),
+    4rem
+  );
   --smg-rail: 0.95rem;
   /* How steeply a name leans. */
   --smg-slant: 35deg;
@@ -52,8 +59,17 @@
 }
 
 /* A window of 640 px or less (1024 x 600): there is no height for names above and below the figures, so
-   they sit without them (the standings and the Players panel name everyone). */
+   they sit without them (the standings and the Players panel name everyone), and the figures take the
+   room the missing names leave. */
 @media (max-height: 640px) {
+  :root {
+    --smg-fig-size: clamp(
+      1.6rem,
+      calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - 1.2rem) / 2.54),
+      4rem
+    );
+  }
+
   .smg-seat .smg-seat-name {
     display: none;
   }
