@@ -43,7 +43,7 @@
   --smg-core: 240px;
   --smg-fig-size: clamp(
     1.6rem,
-    calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - 7.4rem) / 2.34),
+    calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - 8.4rem) / 2.34),
     4rem
   );
   --smg-rail: 0.95rem;
@@ -64,8 +64,8 @@
 @media (max-height: 640px) {
   :root {
     --smg-fig-size: clamp(
-      1.6rem,
-      calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - 1.2rem) / 2.54),
+      1.1rem,
+      calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - 2.2rem) / 2.54),
       4rem
     );
   }
