@@ -1,26 +1,48 @@
 /*
  * @file   games/mind-games/web/table.css
  * @module games/mind-games/web
- * @brief  The round's table scene: the strip and the standings on it, the oval table, the seats.
+ * @brief  The round's table scene: the slim strip, the table in the room, the standings text.
  *
- * Responsibility: 02e §11, the table scene (O200, O202). The materials are ./look.css's tokens. The
- *                 stage is the scene: the phase strip is its slim glass top row, the body
- *                 (`.mg-main`, a fitted root: sizes follow `--fit`, the kit's fit.css) holds the
- *                 table in the middle, the standings as a glass overlay at the left edge, and "Hide
- *                 my switches" as a small glass control; the platform draws the feed at the right
- *                 edge (../../../apps/web/src/round/roundSplit.css). The oval table (a rail, the felt
- *                 inside it, brass between) has one seat per player around its rim, the countdown in
- *                 large type and the cards on the felt, at their own size. The phone scene
- *                 (`data-scene="phone"`, ./useScene) is ./phoneScene.css. No bordered boxes. Classes
- *                 are prefixed `mg-`.
+ * Responsibility: 02e §11, the table scene (O200, O202, O203). The materials are ./look.css's tokens and
+ *                 the shared scene's (@smg/ui scene.css: the casino table, the figures, the seats). The
+ *                 stage is the scene: the phase strip is its slim top row (one line, about half the
+ *                 height of the kit's two-row strip), the body (`.mg-main`, a fitted root: sizes follow
+ *                 `--fit`, the kit's fit.css) holds the table in the middle, `--game-keepout` wide, the
+ *                 standings as text straight on the room at the left edge (a soft veil behind the words
+ *                 only, whole lines, the viewer's line stuck in sight), and "Hide my switches" as a small
+ *                 control; the platform draws the feed the same way at the right edge
+ *                 (../../../apps/web/src/round/roundSplit.css). Neither overlay covers the table, a
+ *                 figure or a name: they take the width the table leaves. The phone scene
+ *                 (`data-scene="phone"`, ./useScene) is ./phoneScene.css. No bordered boxes. Classes are
+ *                 prefixed `mg-`.
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
-/* The strip: the scene's slim top row, on glass. */
-.mg-stage > :first-child {
+/* The strip: the scene's slim top row, one line: the parts, then what the kit's strip says under them. */
+.mg-stage[data-scene='oval'] > :first-child {
   margin: var(--sk-space-1) var(--sk-space-1) 0;
-  padding: 0.35rem var(--sk-space-2);
-  background: var(--game-glass);
+  padding: 0.1rem var(--sk-space-1);
+  color: var(--game-on-stage);
+  background: var(--game-veil);
   border-radius: var(--sk-radius-card);
+}
+
+.mg-stage[data-scene='oval'] .sk-phase-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-2);
+}
+
+.mg-stage[data-scene='oval'] .sk-phases {
+  flex: 1 1 auto;
+}
+
+.mg-stage[data-scene='oval'] .sk-phase {
+  padding: 0 0.6rem;
+  border-width: 2px;
+}
+
+.mg-stage[data-scene='oval'] .sk-phase-line {
+  flex: 0 1 auto;
 }
 
 /* The body: a fitted root that clips; the table is its fixed part (`data-sk-fit-fixed`). */
@@ -35,43 +57,18 @@
 .mg-table {
   position: relative;
   min-width: 0;
-  width: min(100%, 76rem);
-  min-height: min(27rem, 85%);
+  width: min(100%, var(--game-keepout));
+  min-height: min(27rem, 90%);
   display: flex;
-  /* Room outside the oval for the seats on the rim (half a seat sticks out past the rail). */
-  padding: 1.3rem 4.4rem;
+  /* Room outside the oval for the figures on the rim and their slanted names: half a figure sticks
+     out past the rail, a name leans out beyond it. */
+  padding: 4.6rem 5.6rem;
 }
 
-.mg-oval {
-  position: relative;
-  flex: 1;
-  display: flex;
-  padding: calc(var(--fit, 1) * 0.95rem);
-  background: var(--mg-rail);
-  border-radius: 999px;
-  box-shadow:
-    0 0 0 2px var(--mg-rail-edge),
-    var(--mg-table-shadow),
-    inset 0 2px 1px rgb(255 255 255 / 30%);
-}
-
-.mg-felt {
-  position: relative;
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--sk-space-1);
-  /* The cards sit inside the oval's inscribed box: side padding, and room below for its curve. */
-  padding: calc(var(--fit, 1) * 1.2rem) 12%;
-  color: var(--mg-on-felt);
-  background: var(--mg-felt);
-  border-radius: 999px;
-  box-shadow:
-    0 0 0 2px var(--mg-rail-edge),
-    inset 0 0 2.4rem rgb(0 0 0 / 45%),
-    inset 0 3px 0 rgb(255 255 255 / 12%);
+@media (max-height: 760px) {
+  .mg-table {
+    padding: 4.2rem 4.4rem;
+  }
 }
 
 .mg-clock {
@@ -84,87 +81,37 @@
   text-shadow: 0 2px 6px rgb(0 0 0 / 45%);
 }
 
-.mg-rimline {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/* A seat: glass with the dot of its player's season (neutral before their first choice). */
-.mg-seat {
-  position: absolute;
-  z-index: 1;
-  max-width: 8.2rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.15rem 0.6rem;
-  transform: translate(-50%, -50%);
-  color: var(--sk-color-text);
-  font: inherit;
-  font-size: var(--sk-font-size-small);
-  background: var(--mg-seat);
-  border: 2px solid var(--mg-seat-edge);
-  border-radius: var(--sk-radius-pill);
-  box-shadow: 0 3px 6px rgb(0 0 0 / 35%);
-}
-
-.mg-seat-dot {
-  flex: none;
-  width: 0.8rem;
-  height: 0.8rem;
-  background: var(--mg-dot, transparent);
-  border: 2px solid var(--sk-color-border-strong);
-  border-radius: 999px;
-  transition: background-color 0.4s;
-}
-
-.mg-seat-name {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* The viewer's seat: solid, with the name in strong, never colour alone. */
-.mg-seat[data-own='true'] {
-  color: var(--sk-color-on-solid);
-  font-weight: var(--sk-font-weight-strong);
-  background: var(--sk-color-solid);
-}
-
-.mg-seat--more {
-  min-height: var(--sk-hit-target);
-  pointer-events: auto;
-  cursor: pointer;
-  font-weight: var(--sk-font-weight-strong);
-}
-
-/* The standings: a glass overlay at the scene's left edge, compact lines; the lines scroll inside it
-   (the first three places stay) and their scrollbar shows on hover, focus or while scrolling only. */
+/* The standings: text on the room at the scene's left edge, a veil behind the words, whole lines (the
+   list is as tall as a whole number of lines fits, at least the first three) that scroll where there
+   are more; its scrollbar shows on hover, focus or while scrolling only. */
 .mg-standings {
   position: absolute;
   z-index: 2;
   top: var(--sk-space-1);
   left: var(--sk-space-1);
-  width: clamp(7.5rem, calc((100% - var(--game-keepout)) / 2 - var(--sk-space-1)), 13rem);
-  /* Short of the bottom corner, where "Hide my switches" sits. */
-  max-height: min(17rem, max(42%, 8.5rem));
+  width: clamp(7.5rem, calc((100% - var(--game-keepout)) / 2 - var(--sk-space-2)), 13rem);
+  /* The title's line and a whole number of lines; short of the corner where "Hide my switches" sits. */
+  max-height: calc(2rem + round(down, calc(100% - 3.8rem - 2rem), 2rem));
+  min-height: 8rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 0.5rem 0.6rem;
-  background: var(--game-glass);
+  padding: 0 0.5rem;
+  color: var(--game-on-stage);
+  background: var(--game-veil);
   border-radius: var(--sk-radius-card);
+  box-shadow: 0 0 0.8rem 0.5rem var(--game-veil);
 }
 
 .mg-standings-title {
+  flex: none;
   margin: 0;
   font-size: var(--sk-font-size-small);
+  line-height: 2rem;
 }
 
 .mg-standings-rows {
-  flex: 1 1 auto;
-  min-height: calc(3 * 2rem);
+  flex: 0 1 auto;
+  min-height: 0;
   margin: 0;
   padding: 0;
   overflow-y: auto;
@@ -178,7 +125,7 @@
 }
 
 .mg-standing {
-  min-height: 2rem;
+  height: 2rem;
   display: grid;
   grid-template-columns: 1.6rem minmax(0, 1fr) auto;
   align-items: center;
@@ -204,25 +151,31 @@
   flex: none;
 }
 
-/* The viewer's line: a tint, strong type and the word "you", never the tint alone. */
+/* The viewer's line: a tint, strong type and the word "you", never the tint alone; it sticks to the
+   top or bottom of the list so it stays in sight where the list scrolls. */
 .mg-standing[data-own='true'] {
+  position: sticky;
+  top: 0;
+  bottom: 0;
   font-weight: var(--sk-font-weight-strong);
-  background: color-mix(in srgb, var(--sk-color-accent) 20%, transparent);
+  background: color-mix(in srgb, var(--sk-color-accent) 22%, var(--game-veil));
   border-radius: var(--sk-radius-card);
 }
 
-/* "Hide my switches": a small glass control on the scene, bottom left. */
+/* "Hide my switches": a small control on the scene, bottom left, on a veil. */
 .mg-scene > .mg-hide {
   position: absolute;
   z-index: 2;
   left: var(--sk-space-1);
   bottom: var(--sk-space-1);
   padding: 0 var(--sk-space-2);
-  background: var(--game-glass);
+  color: var(--game-on-stage);
+  background: var(--game-veil);
   border-radius: var(--sk-radius-pill);
+  box-shadow: 0 0 0.6rem 0.3rem var(--game-veil);
 }
 
-/* A spectator's feed head: a glass line over the table's top. */
+/* A spectator's feed head: a line over the table's top. */
 .mg-scene > .mg-feedhead {
   position: absolute;
   z-index: 2;
@@ -231,8 +184,10 @@
   max-width: 40%;
   padding: 0.3rem var(--sk-space-2);
   transform: translateX(-50%);
-  background: var(--game-glass);
+  color: var(--game-on-stage);
+  background: var(--game-veil);
   border-radius: var(--sk-radius-card);
+  box-shadow: 0 0 0.6rem 0.3rem var(--game-veil);
 }
 
 /* The counts' row before the first count: the height the counts have once they come, so the table

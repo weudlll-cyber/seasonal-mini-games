@@ -1,0 +1,390 @@
+/*
+ * @file   packages/ui/src/scene/scene.css
+ * @module ui/scene
+ * @brief  The shared table scene's materials and parts: room, table, figures, seats, text overlays.
+ *
+ * Responsibility: DECISIONS O203. Tokens (`--smg-*`, defined for light and dark, never redefining the
+ *                 kit's `--sk-*`): the room (a colour clearly apart from the felt, with a soft light
+ *                 falling on the table), the casino table (green felt, wooden rail), the figures'
+ *                 colours, the veil under text overlays. Then the parts that use them: the room
+ *                 (`.smg-room`), the oval table (`.smg-oval`, `.smg-felt`), the figures (`.smg-fig`), the
+ *                 seat ring with its slanted names and glides (`.smg-ring`, `.smg-seat`, `.smg-more`),
+ *                 the phone's wrapping row (`.smg-row`), the borderless text overlay (`.smg-overlay`)
+ *                 and the cheering winners (`.smg-cheer`). A game maps its own hooks to these tokens
+ *                 (Mind Games: games/mind-games/web/look.css); no game's screen changes by this file
+ *                 being loaded, only parts that name these classes. Text on the felt is at least
+ *                 4.5:1, text on the room is the room's `--smg-on-room` (4.5:1 on the veil as well).
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+:root {
+  --smg-room:
+    radial-gradient(58% 62% at 50% 52%, rgb(255 246 222 / 85%) 0%, transparent 72%),
+    linear-gradient(180deg, #ece2d0 0%, #ddd0b8 100%);
+  --smg-room-shadow: inset 0 0 7rem rgb(90 60 20 / 18%);
+  --smg-on-room: #2a2118;
+  --smg-veil: rgb(246 239 226 / 74%);
+  --smg-felt:
+    radial-gradient(ellipse at 50% 18%, rgb(255 255 255 / 16%) 0%, transparent 62%),
+    radial-gradient(ellipse at 50% 50%, #237752 0%, #1f6b4a 62%, #175238 100%);
+  --smg-on-felt: #fff;
+  --smg-rim: linear-gradient(180deg, #a06a33 0%, #8a5a2b 55%, #6e4521 100%);
+  --smg-rim-edge: #5c3a17;
+  --smg-table-shadow: 0 22px 30px -12px rgb(60 35 10 / 55%), 0 0 60px 6px rgb(255 238 190 / 45%);
+  --smg-fig-ink: #2b2f3a;
+  --smg-fig-skin: #f3d3b0;
+  --smg-fig-body: #7a86a0;
+  --smg-fig-neutral: #aeb7c6;
+  --smg-fig-crown: #f2b705;
+  --smg-fig-outline: rgb(255 255 255 / 0%);
+  --smg-fig-size: 2.8rem;
+}
+
+/* A low window: smaller figures, so the table keeps its size. */
+@media (max-height: 760px) {
+  :root {
+    --smg-fig-size: 2.2rem;
+  }
+
+  .smg-seat-name {
+    max-width: 4.8rem;
+  }
+}
+
+:root[data-theme='dark'] {
+  --smg-room:
+    radial-gradient(58% 62% at 50% 52%, rgb(255 214 140 / 22%) 0%, transparent 72%),
+    linear-gradient(180deg, #16254a 0%, #0d1730 100%);
+  --smg-room-shadow: inset 0 0 8rem rgb(0 0 0 / 50%);
+  --smg-on-room: #eef2fb;
+  --smg-veil: rgb(10 18 40 / 62%);
+  --smg-felt:
+    radial-gradient(ellipse at 50% 18%, rgb(255 255 255 / 10%) 0%, transparent 62%),
+    radial-gradient(ellipse at 50% 50%, #1b5a3e 0%, #164d36 62%, #103a28 100%);
+  --smg-on-felt: #f1f5f2;
+  --smg-rim: linear-gradient(180deg, #81532a 0%, #6b4421 55%, #55361a 100%);
+  --smg-rim-edge: #3f280f;
+  --smg-table-shadow: 0 22px 30px -12px rgb(0 0 0 / 80%), 0 0 70px 8px rgb(255 205 120 / 20%);
+  --smg-fig-outline: rgb(255 255 255 / 75%);
+}
+
+.smg-room {
+  background: var(--smg-room);
+  box-shadow: var(--smg-room-shadow);
+  color: var(--smg-on-room);
+}
+
+/* The table: a wooden rail round a green felt, both a racetrack oval. */
+.smg-oval {
+  position: relative;
+  flex: 1;
+  display: flex;
+  padding: calc(var(--fit, 1) * 0.95rem);
+  background: var(--smg-rim);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 2px var(--smg-rim-edge),
+    var(--smg-table-shadow),
+    inset 0 2px 1px rgb(255 255 255 / 30%);
+}
+
+.smg-felt {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sk-space-1);
+  /* The content sits inside the oval's inscribed box: side padding, and room for its curve. */
+  padding: calc(var(--fit, 1) * 1.2rem) 12%;
+  color: var(--smg-on-felt);
+  background: var(--smg-felt);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 2px var(--smg-rim-edge),
+    inset 0 0 2.4rem rgb(0 0 0 / 45%),
+    inset 0 3px 0 rgb(255 255 255 / 10%);
+}
+
+/* A figure: the cap's accent is the season (`--smg-fig`), neutral before there is one. */
+.smg-fig {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  stroke: var(--smg-fig-ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 1px var(--smg-fig-outline)) drop-shadow(0 2px 2px rgb(0 0 0 / 35%));
+}
+
+.smg-fig-body {
+  fill: var(--smg-fig-body);
+}
+
+.smg-fig[data-hidden='true'] .smg-fig-body {
+  fill: var(--smg-fig-neutral);
+}
+
+.smg-fig-skin {
+  fill: var(--smg-fig-skin);
+}
+
+.smg-fig-accent {
+  fill: var(--smg-fig, var(--smg-fig-neutral));
+  transition: fill 0.4s;
+}
+
+.smg-fig-eye {
+  fill: var(--smg-fig-ink);
+  stroke: none;
+}
+
+.smg-fig-mouth {
+  fill: none;
+  stroke-linecap: round;
+  stroke-width: 1.4;
+}
+
+.smg-fig-crown {
+  fill: var(--smg-fig-crown);
+  stroke: #6b4a00;
+}
+
+.smg-fig-limb {
+  fill: none;
+  stroke: var(--smg-fig-body);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+/* The seat ring fills the table's box; a seat is a point on its rim with the figure centred on it. */
+.smg-ring,
+.smg-seats {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.smg-seat {
+  position: absolute;
+  width: 0;
+  height: 0;
+  --smg-fig-h: calc(var(--smg-fig-size) * 56 / 44);
+  transition: opacity 0.5s;
+}
+
+.smg-ring[data-settled='true'] .smg-seat {
+  transition:
+    left 0.55s ease-in-out,
+    top 0.55s ease-in-out,
+    opacity 0.5s;
+}
+
+.smg-seat-fig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--smg-fig-size);
+  transform: translate(-50%, -50%);
+  transition: transform 0.5s;
+}
+
+.smg-seat[data-phase='enter'] {
+  opacity: 0;
+}
+
+.smg-seat[data-phase='enter'] .smg-seat-fig {
+  transform: translate(-50%, -50%) scale(0.5);
+}
+
+.smg-seat[data-phase='leave'] {
+  animation: smg-leave 0.5s ease-in forwards;
+}
+
+@keyframes smg-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The name, slanted 35° and leaning away from the table: up and out on its upper half, down and out
+   on its lower, to the left on the left half and to the right on the right. */
+.smg-seat-name {
+  position: absolute;
+  max-width: 6rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--smg-on-room);
+  font-size: var(--sk-font-size-small);
+  line-height: 1.25;
+  text-shadow:
+    0 0 3px var(--smg-veil),
+    0 0 6px var(--smg-veil);
+}
+
+.smg-seat[data-own='true'] .smg-seat-name {
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.smg-seat[data-v='top'] .smg-seat-name {
+  bottom: calc(var(--smg-fig-h) * 0.42);
+}
+
+.smg-seat[data-v='bottom'] .smg-seat-name {
+  top: calc(var(--smg-fig-h) * 0.42);
+}
+
+.smg-seat[data-h='right'] .smg-seat-name {
+  left: calc(var(--smg-fig-size) * 0.1);
+  transform-origin: 0 100%;
+}
+
+.smg-seat[data-h='left'] .smg-seat-name {
+  right: calc(var(--smg-fig-size) * 0.1);
+  text-align: right;
+  transform-origin: 100% 100%;
+}
+
+.smg-seat[data-v='top'][data-h='right'] .smg-seat-name {
+  transform: rotate(-35deg);
+}
+
+.smg-seat[data-v='top'][data-h='left'] .smg-seat-name {
+  transform: rotate(35deg);
+}
+
+.smg-seat[data-v='bottom'][data-h='right'] .smg-seat-name {
+  transform: rotate(35deg);
+  transform-origin: 0 0;
+}
+
+.smg-seat[data-v='bottom'][data-h='left'] .smg-seat-name {
+  transform: rotate(-35deg);
+  transform-origin: 100% 0;
+}
+
+.smg-more {
+  position: absolute;
+  min-height: var(--sk-hit-target);
+  padding: 0 var(--sk-space-2);
+  transform: translate(-50%, -50%);
+  color: var(--smg-on-room);
+  font: inherit;
+  font-size: var(--sk-font-size-small);
+  font-weight: var(--sk-font-weight-strong);
+  background: var(--smg-veil);
+  border: 0;
+  border-radius: var(--sk-radius-pill);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* A phone: the seats are a wrapping row of small figures, the name under each, none cut. */
+.smg-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.15rem 0.5rem;
+}
+
+.smg-seat--flat {
+  position: static;
+  width: 4.4rem;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  --smg-fig-size: 1.9rem;
+}
+
+.smg-seat--flat .smg-seat-fig {
+  position: static;
+  transform: none;
+}
+
+.smg-seat--flat .smg-seat-name {
+  position: static;
+  max-width: 100%;
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  line-height: 1.15;
+  font-size: var(--sk-font-size-small);
+  transform: none;
+  text-align: center;
+}
+
+/* A text overlay on the scene: no box, no border; a soft veil behind the words only. */
+.smg-overlay {
+  color: var(--smg-on-room);
+  background: radial-gradient(closest-side, var(--smg-veil) 55%, transparent);
+  text-shadow: 0 0 4px var(--smg-veil);
+}
+
+/* The cheering winners: a row of figures with their arms up; each jumps once, staggered. */
+.smg-cheer {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.smg-cheerer {
+  flex: none;
+  width: 4rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: smg-jump 0.6s ease-out var(--smg-delay, 0ms) 1;
+  --smg-fig-size: 2.6rem;
+}
+
+.smg-cheerer .smg-fig {
+  width: var(--smg-fig-size);
+}
+
+.smg-cheer-name {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--sk-font-size-small);
+}
+
+.smg-cheerer[data-own='true'] .smg-cheer-name {
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.smg-cheer-more {
+  align-self: center;
+  font-size: var(--sk-font-size-small);
+  font-weight: var(--sk-font-weight-strong);
+}
+
+@keyframes smg-jump {
+  40% {
+    transform: translateY(-0.9rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smg-seat,
+  .smg-seat-fig,
+  .smg-ring[data-settled='true'] .smg-seat,
+  .smg-cheerer {
+    transition: none;
+    animation: none;
+  }
+
+  .smg-seat[data-phase='leave'] {
+    opacity: 0;
+    animation: none;
+  }
+
+  .smg-fig-accent {
+    transition: none;
+  }
+}

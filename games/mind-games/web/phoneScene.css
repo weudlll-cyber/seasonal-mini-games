@@ -4,8 +4,8 @@
  * @brief  The round's phone scene: portrait, under 900 px, or the 32 px root font (./useScene).
  *
  * Responsibility: 02e §11, the phone scene (O202). The table is a felt surface the width of the screen,
- *                 the seats a row of chips above it and the standings a row of pills, both scrolling
- *                 sideways; no oval and no overlay. It overrides ./table.css, which it follows.
+ *                 the seats a wrapping row of small figures above it and the standings compact lines;
+ *                 no oval and no overlay, no bordered box. It overrides ./table.css, which it follows.
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 .mg-stage[data-scene='phone'] .mg-scene {
@@ -19,14 +19,22 @@
   padding: var(--sk-space-1) 0;
 }
 
+/* The table first (the player's choice is what the screen is for), then the seats, then the standings. */
 .mg-stage[data-scene='phone'] .mg-table {
-  display: block;
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-1);
   width: auto;
   min-height: 0;
   padding: 0;
 }
 
-/* Read out, not shown: the pills need the room. */
+.mg-stage[data-scene='phone'] .mg-table .smg-oval {
+  order: -1;
+}
+
+/* Read out, not shown: the lines need the room. */
 .mg-stage[data-scene='phone'] .mg-standings-title {
   position: absolute;
   width: 1px;
@@ -36,48 +44,42 @@
   white-space: nowrap;
 }
 
-.mg-stage[data-scene='phone'] .mg-seats,
-.mg-stage[data-scene='phone'] .mg-standings,
-.mg-stage[data-scene='phone'] .mg-standings-rows {
-  display: flex;
-  flex-direction: row;
-  gap: 0.4rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.mg-stage[data-scene='phone'] .mg-seats {
-  padding: 0 var(--sk-space-1) var(--sk-space-1);
-}
-
-.mg-stage[data-scene='phone'] .mg-seat {
-  position: static;
-  flex: none;
-  transform: none;
-}
-
+/* The standings: compact lines, as many as three rows of the wrapping flow hold, whole lines only (the
+   rest is in the Players panel); the viewer's own comes first. No box, no border, only the veil. */
 .mg-stage[data-scene='phone'] .mg-standings {
   position: static;
   width: auto;
   max-height: none;
+  min-height: 0;
   margin-inline: var(--sk-space-1);
-  align-items: center;
-  padding: 0.25rem 0.6rem;
-  border-radius: var(--sk-radius-pill);
+  padding: 0 var(--sk-space-1);
+  box-shadow: none;
+  background: transparent;
 }
 
 .mg-stage[data-scene='phone'] .mg-standings-rows {
   min-height: 0;
-  overflow-y: visible;
+  max-height: calc(3 * 1.8rem);
+  display: flex;
+  flex-flow: row wrap;
+  gap: 0 0.9rem;
+  overflow: hidden;
 }
 
 .mg-stage[data-scene='phone'] .mg-standing {
   flex: none;
-  min-height: 1.8rem;
-  grid-template-columns: auto auto auto;
-  padding-inline: 0.6rem;
-  border-radius: var(--sk-radius-pill);
-  box-shadow: inset 0 0 0 1px var(--sk-color-border-strong);
+  height: 1.8rem;
+  display: flex;
+  gap: 0.3rem;
+}
+
+.mg-stage[data-scene='phone'] .mg-standing[data-own='true'] {
+  position: static;
+  order: -1;
+}
+
+.mg-stage[data-scene='phone'] .mg-standing-text {
+  max-width: 7rem;
 }
 
 /* Edges and gaps in pixels, not in rem: at the 32 px root font a rem is too wide for four cards of
@@ -86,13 +88,13 @@
   gap: 4px;
 }
 
-.mg-stage[data-scene='phone'] .mg-oval {
+.mg-stage[data-scene='phone'] .smg-oval {
   margin-inline: 4px;
   padding: 4px;
   border-radius: var(--sk-radius-card);
 }
 
-.mg-stage[data-scene='phone'] .mg-felt {
+.mg-stage[data-scene='phone'] .smg-felt {
   padding: var(--sk-space-1) 4px;
   border-radius: calc(var(--sk-radius-card) - 4px);
 }
@@ -119,6 +121,6 @@
 
 /* Large text (the 32 px root font): the seats and the pills only decorate and take the room the cards
    and the countdown need (the standings are not drawn at large text, O202). */
-.mg-stage[data-large-text] :is(.mg-seats, .mg-standings) {
+.mg-stage[data-large-text] :is(.smg-row, .mg-standings) {
   display: none;
 }

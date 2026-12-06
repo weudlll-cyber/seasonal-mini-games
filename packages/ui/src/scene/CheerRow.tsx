@@ -1,0 +1,70 @@
+/**
+ * @file   packages/ui/src/scene/CheerRow.tsx
+ * @module ui/scene
+ * @brief  The winners as figures with their arms up, one row, "+N" for those that do not fit.
+ *
+ * Responsibility: the shared table scene (DECISIONS O203; the result's cheering winners). Each winner
+ *                 is a figure (./Figure) in the colour the game gives (the winning season's), name
+ *                 beneath. They jump once, one after the other (`--smg-delay`, ./scene.css), and then
+ *                 stay with their arms up; under reduced motion they only have their arms up. As many
+ *                 as fit the row's width are drawn (a winner's measured width each, `CHEER_PX` before
+ *                 the first is measured), the rest counted as "+N". Which
+ *                 players won, and in which colour, is the game's; nothing is computed here.
+ *                 Decoration for a screen reader (the winners' list says it in words).
+ * Depends on:     react, ./Figure, ./useBox, ./scene.css
+ * Used by:        games/mind-games/web/WinnersPanel
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+import { useLayoutEffect, useState, type CSSProperties, type ReactElement } from 'react';
+
+import { Figure } from './Figure.js';
+import { useBox } from './useBox.js';
+
+export interface Cheerer {
+  readonly key: string;
+  readonly name: string;
+  readonly color: string;
+  readonly own: boolean;
+}
+
+// One winner's width in the row, in pixels, until the first one has been measured (a game's CSS may
+// make them smaller): the figure's and a little air.
+export const CHEER_PX = 64;
+// The delay between two jumps, in milliseconds.
+const STAGGER_MS = 90;
+
+// How many of `total` winners fit `width`, the last place being "+N" where not all do.
+export function cheerFit(total: number, width: number, slot = CHEER_PX): number {
+  const places = Math.max(1, Math.floor(width / slot));
+  return total <= places ? total : Math.max(1, places - 1);
+}
+
+export function CheerRow(p: { readonly winners: readonly Cheerer[] }): ReactElement {
+  const { ref, size } = useBox();
+  // A winner's real width (and the gap), so a game that draws them smaller fits more of them.
+  const [slot, setSlot] = useState(CHEER_PX);
+  useLayoutEffect(() => {
+    const one = ref.current?.querySelector<HTMLElement>('.smg-cheerer');
+    if (one !== null && one !== undefined)
+      setSlot((s) => (s === one.offsetWidth + 4 ? s : one.offsetWidth + 4));
+  });
+  const n = cheerFit(p.winners.length, size.width, slot);
+  const shown = p.winners.slice(0, n);
+  const rest = p.winners.length - shown.length;
+  return (
+    <div ref={ref} className="smg-cheer" aria-hidden="true" data-testid="cheer-row">
+      {shown.map((w, i) => (
+        <span
+          key={w.key}
+          className="smg-cheerer"
+          data-own={w.own}
+          style={{ '--smg-delay': `${String(i * STAGGER_MS)}ms` } as CSSProperties}
+        >
+          <Figure color={w.color} own={w.own} cheer />
+          <span className="smg-cheer-name">{w.name}</span>
+        </span>
+      ))}
+      {rest > 0 ? <span className="smg-cheer-more">+{rest}</span> : null}
+    </div>
+  );
+}

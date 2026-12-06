@@ -1,14 +1,14 @@
 /**
  * @file   games/mind-games/web/chipOrigins.ts
  * @module games/mind-games/web
- * @brief  Where on the table a flight starts: the mover's name chip on the rim.
+ * @brief  Where on the table a flight starts: the mover's figure on the rim.
  *
- * Responsibility: 02e §11.1. A visible switch or a first choice flies from its player's chip into
- *                 the new card; a player whose chip is folded into "+N more" starts at that chip;
- *                 a flight without a visible mover (a hidden switch), or on a table without chips
- *                 (the phone, the felt box), has no origin and starts between the cards as before.
- *                 `measureOrigins` reads the chips' middles from the page, in px from the corner
- *                 of the box the flights are drawn in; `originOf` is the pure choice.
+ * Responsibility: 02e §11.1. A visible switch or a first choice flies from its player's figure into
+ *                 the new card; a player whose figure is folded into "+N more" starts at that button;
+ *                 a flight without a visible mover (a hidden switch) has no origin and starts between
+ *                 the cards as before. `measureOrigins` reads the figures' middles (`[data-seat]`, the
+ *                 shared ring's holder, @smg/ui SeatRing) from the page, in px from the corner of the
+ *                 box the flights are drawn in; `originOf` is the pure choice.
  * Depends on:     (none)
  * Used by:        ./FlightBand, ./flights
  * Spec:           docs/spec/02e-game-mind-games.md §11.1
@@ -48,11 +48,11 @@ export function measureOrigins(from: HTMLElement, box: DOMRect): Origins {
   const table = from.closest('[data-testid="mind-table"]');
   if (table === null) return NO_ORIGINS;
   const chips: Record<string, Point> = {};
-  for (const chip of table.querySelectorAll<HTMLElement>('.mg-seat[data-seat]')) {
+  for (const chip of table.querySelectorAll<HTMLElement>('[data-seat]')) {
     const at = middleOf(chip, box);
     const key = chip.dataset['seat'];
     if (at !== null && key !== undefined) chips[key] = at;
   }
-  const more = table.querySelector('.mg-seat--more');
+  const more = table.querySelector('.smg-more');
   return { chips, folded: more === null ? null : middleOf(more, box) };
 }

@@ -9,9 +9,11 @@
  *                 highlighted player (./highlight), the CSS files beside it. Website mode's sign-in
  *                 helpers and the open-and-close hook of menus and panels are the kit's
  *                 (@seasonal/kit websiteSignInHref, signInAgainAfter; @seasonal/kit/react
- *                 useDisclosure).
- * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./highlight
- * Used by:        ./index.test, apps/web, apps/admin, games/guess-the-number/web
+ *                 useDisclosure). The shared table scene (DECISIONS O203): the casino table, figures
+ *                 around it with slanted names, the cheering winners (./scene).
+ * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./highlight, ./scene/*
+ * Used by:        ./index.test, apps/web, apps/admin, games/guess-the-number/web,
+ *                 games/mind-games/web
  * Spec:           docs/spec/10-repository-structure.md §1
  */
 
@@ -22,3 +24,8 @@ export { flipSign, SignToggle } from './SignToggle.js';
 export { fitCount, useFit } from './useFit.js';
 export { flashHighlight, lit, setHighlight, useHighlight, useHighlightRow } from './highlight.js';
 export { PlayerMark, type MarkView } from './PlayerMark.js';
+export { CheerRow, type Cheerer } from './scene/CheerRow.js';
+export { Figure, type FigureProps } from './scene/Figure.js';
+export { SceneTable, type SceneTableProps } from './scene/SceneTable.js';
+export { SeatRing, type SeatRingProps } from './scene/SeatRing.js';
+export { type SeatSpec } from './scene/ringMath.js';

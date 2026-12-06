@@ -26,6 +26,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import { ChoiceButtons } from './ChoiceButtons.js';
 import { PhaseStrip } from './PhaseStrip.js';
+import { rosterOf } from './seats.js';
 import { Standings } from './Standings.js';
 import { Table } from './Table.js';
 import { useScene } from './useScene.js';
@@ -68,7 +69,7 @@ export function Scene(p: {
           timing={p.timing}
           viewerKey={p.viewerKey}
           own={p.own}
-          names={p.names}
+          names={rosterOf(p.standings, p.names)}
           scene={scene}
         >
           <ChoiceButtons

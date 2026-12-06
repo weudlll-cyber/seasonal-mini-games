@@ -104,6 +104,21 @@
     column-gap: 12px;
     padding-block: 6px;
   }
+
+  /* The cheering figures share the headline's line, without their names (the chips below say them). */
+  .mg-winners .smg-cheer {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .mg-winners .smg-cheerer {
+    width: 2.4rem;
+    --smg-fig-size: 1.7rem;
+  }
+
+  .mg-winners .smg-cheer-name {
+    display: none;
+  }
 }
 
 /* A phone (the platform's rule). */

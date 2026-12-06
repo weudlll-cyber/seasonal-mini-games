@@ -5,18 +5,21 @@
  *
  * Responsibility: the owner's decision of 2026-11-15 (MG-N8, O99: the cards show no names, the
  *                 winners are listed above them): the title with the points ("36 winners · +1
- *                 each", ../src/words `winnersTitle`), then one chip per winner, the viewer's
+ *                 each", ../src/words `winnersTitle`), the winners as figures with their arms up in
+ *                 their winning season's colour, one row, "+N" for those that do not fit (O203,
+ *                 @smg/ui CheerRow), then one chip per winner, the viewer's
  *                 "You" first, each name whole in its tooltip and accessible name and cut with an
  *                 ellipsis at 220 px (150 px on a phone). The chips take at most four rows (three
  *                 on a phone, two in a desktop window under 760 px high, T359); the rest become an
  *                 outline chip "+N more", which opens every winner as a list over the page
  *                 (Escape or the chip closes it; the list stays in the page while hidden). Without
  *                 a winner the panel says "Nobody wins this round." in neutral colours.
- * Depends on:     react, @smg-game/mind-games (views, words)
+ * Depends on:     react, @smg-game/mind-games (views, words), @smg/ui (CheerRow), ./seasons
  * Used by:        ./ResultPanel
  * Spec:           docs/spec/02e-game-mind-games.md §9
  */
 import { winnersTitle, type ResultView } from '@smg-game/mind-games';
+import { CheerRow } from '@smg/ui';
 import {
   useEffect,
   useId,
@@ -26,6 +29,8 @@ import {
   type ReactElement,
   type RefObject,
 } from 'react';
+
+import { colorOf } from './seasons.js';
 
 type Names = Readonly<Record<string, string>>;
 
@@ -140,6 +145,19 @@ function Chips(p: {
   );
 }
 
+// The winners as the cheering row draws them: their name and the colour of the season they won with.
+const cheerersOf = (
+  winners: readonly Winner[],
+  nameOf: (key: string) => string,
+  viewerKey: string | null,
+) =>
+  winners.map((x) => ({
+    key: x.playerKey,
+    name: nameOf(x.playerKey),
+    color: colorOf(x.choice),
+    own: x.playerKey === viewerKey,
+  }));
+
 export function WinnersPanel(p: {
   readonly r: ResultView;
   readonly names: Names;
@@ -174,6 +192,8 @@ export function WinnersPanel(p: {
       }}
     >
       <strong>{title}</strong>
+      {/* The winners cheer in the colour of their winning season: a jump, then arms up (@smg/ui). */}
+      <CheerRow winners={cheerersOf(winners, nameOf, p.viewerKey)} />
       <Chips
         winners={winners}
         shown={fit.shown}
