@@ -249,3 +249,14 @@ Orphan branch `shots/2026-12-06-d` (commit `b458d17`, images and `play-through.t
 20 bots at 1920 × 1000 light and dark, 1440 × 900, 1366 × 768, 1280 × 720 light and dark, 1024 × 600, 1280 × 720 and
 1024 × 600 with the Players panel; 40 bots at 1280 × 720; 390 × 844 light and dark; the result at 1920 × 1000,
 1280 × 720, 1024 × 600, 390 × 844. The owner deletes the branch after the review.
+
+## Sweep (round 3)
+
+- Full run 47684445106 (workflow Sweep, on `08fcae2`): guess-the-number and safecracker red with the known master
+  findings; mind-games 49 findings: the table taller than its scene at 1280 × 720, 1280 × 759 and 1024 × 600 (the
+  counts' row waiting at 5.2 rem, the names of the cards wrapping with "1 pt"), the result's standings head cut at
+  the 32 px font (my `overflow: hidden`), and the known match-over names at 32 px. A first narrowed re-check
+  (47686832169, probe and floors) changed nothing, because the fix measured wrong; the table's real heights were then
+  measured locally with the sweep's own screen (452 of 467 px at 1280 × 720, 344 of 347 at 1024 × 600 after the fix).
+- Fix: up to 800 px high the countdown 1.25 rem, the counts' row waits at 3.2 rem, a slimmer felt, no "1 pt" on the
+  cards (owner question: the points back with a taller scene?); the result's standings keep the platform's scrolling box.

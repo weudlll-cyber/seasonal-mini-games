@@ -166,6 +166,26 @@
   }
 }
 
+/* A laptop's height (up to 800 px, sweep finding at 1280 × 720 and 1024 × 600): the table is a fixed part
+   of the fitted scene and must not be taller than it, so the counts' row waits at the height a few chips
+   need (not 5.2 rem), the felt is slimmer and a card's points ("1 pt", which wrapped the name onto two
+   lines) are left out, as on the phone (§11.2). */
+@media (max-height: 800px) {
+  .mg-stage[data-scene='oval'] {
+    .mg-counts--waiting {
+      min-height: 3.2rem;
+    }
+
+    .mg-worth {
+      display: none;
+    }
+
+    .smg-felt {
+      padding-block: 0.3rem;
+    }
+  }
+}
+
 /* The feed's note, and the next change in the phase strip's line (./PhaseStrip, the kit's
    strip): small text, the change in strong. */
 .mg-note {

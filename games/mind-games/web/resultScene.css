@@ -8,9 +8,9 @@
  *                 backdrop; the winners are the felt table with cheering figures (./winners.css); the
  *                 cards are lit surfaces in their season's colour without a frame (the winner lifted
  *                 with a green ring and a glow, its mark a pill); the standings are text on a veil,
- *                 whole rows (the first three always in sight, K138), scrolling inside only where more
- *                 do not fit, with the kit's thin scrollbar that shows on hover, focus or scrolling
- *                 (K141). The next-round box stays as it is. Scoped by `:has(.mg-result)`, so no other
+ *                 the platform's rows (the first three always in sight, K138, the head stuck while
+ *                 the box scrolls where more do not fit), with a thin scrollbar that shows on hover,
+ *                 focus or scrolling (K141). The next-round box stays as it is. Scoped by `:has(.mg-result)`, so no other
  *                 game's result changes.
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
@@ -57,30 +57,17 @@
   border: 0;
   color: var(--smg-on-room);
   background: var(--smg-veil);
-  overflow: hidden;
-}
-
-.round-result--own > .round-standings .round-standings-head {
-  position: static;
-  /* Never squeezed by the rows (at the 32 px font the head wraps and keeps all its lines). */
-  flex: none;
-  flex-wrap: wrap;
-  margin: 0;
-  padding: 0 0 4px;
-  background: transparent;
-}
-
-.round-result--own > .round-standings .round-standings-rows {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  align-content: start;
   scrollbar-width: thin;
   scrollbar-color: transparent transparent;
 }
 
-.round-result--own > .round-standings .round-standings-rows:is(:hover, :focus-within) {
+.round-result--own > .round-standings:is(:hover, :focus-within) {
   scrollbar-color: var(--sk-color-border-strong) transparent;
+}
+
+/* The head stays in view while the rows scroll under it (the platform's), on the veil. */
+.round-result--own > .round-standings .round-standings-head {
+  background: var(--smg-veil);
 }
 
 .round-result--own > .round-standings .round-standing {
@@ -148,13 +135,5 @@
   .round-result--own:has(.mg-result) {
     padding: 0;
     border-radius: 0;
-  }
-
-  .round-result--own > .round-standings {
-    overflow: visible;
-  }
-
-  .round-result--own > .round-standings .round-standings-rows {
-    overflow: visible;
   }
 }

@@ -70,11 +70,11 @@
    (a fixed part of the fitted scene) is never taller than the scene (the sweep's finding at 1280 × 720). */
 @media (max-height: 800px) {
   .mg-table {
-    padding-block: calc(1.17 * var(--smg-fig-size) + 3.9rem);
+    padding-block: calc(1.17 * var(--smg-fig-size) + 3.7rem);
   }
 
-  .mg-clock {
-    font-size: 1.5rem;
+  .mg-scene .mg-clock {
+    font-size: 1.25rem;
   }
 }
 
