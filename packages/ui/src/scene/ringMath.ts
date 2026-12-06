@@ -59,17 +59,11 @@ export const capacityOf = (width: number, height: number, root = 0): number =>
     Math.floor(rimLength(width, height) / (root > 0 ? (FLOOR_EM + AIR_EM) * root : SEAT_PX)),
   );
 
-// The share of a full-size figure (`figPx` wide) that `places` seats on the rim leave room for: 1 where
+// The share of a full-size figure (`figPx` wide) that `places` seats on a rim `rim` px long leave room for: 1 where
 // they all fit at full size, less as the seats grow in number, never under the narrowest figure.
-export function figureScale(
-  width: number,
-  height: number,
-  places: number,
-  figPx: number,
-  root: number,
-): number {
+export function figureScale(rim: number, places: number, figPx: number, root: number): number {
   if (figPx <= 0 || root <= 0) return 1;
-  const room = rimLength(width, height) / Math.max(1, places) - AIR_EM * root;
+  const room = rim / Math.max(1, places) - AIR_EM * root;
   return Math.min(1, Math.max((FLOOR_EM * root) / figPx, room / figPx));
 }
 

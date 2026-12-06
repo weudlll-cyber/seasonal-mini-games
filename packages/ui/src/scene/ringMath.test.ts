@@ -107,11 +107,11 @@ describe('the places and the capacity', () => {
 
 describe('the size of the figures', () => {
   it('is full where the seats fit and shrinks to the floor as they grow in number', () => {
-    expect(figureScale(800, 300, 10, 60, 16)).toBe(1);
-    const some = figureScale(800, 300, 30, 60, 16);
+    expect(figureScale(rimLength(800, 300), 10, 60, 16)).toBe(1);
+    const some = figureScale(rimLength(800, 300), 30, 60, 16);
     expect(some).toBeLessThan(1);
-    expect(figureScale(800, 300, 400, 60, 16)).toBeCloseTo((1.6 * 16) / 60);
-    expect(figureScale(800, 300, 30, 0, 16)).toBe(1);
+    expect(figureScale(rimLength(800, 300), 400, 60, 16)).toBeCloseTo((1.6 * 16) / 60);
+    expect(figureScale(rimLength(800, 300), 30, 0, 16)).toBe(1);
   });
 });
 

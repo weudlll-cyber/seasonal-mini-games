@@ -28,6 +28,7 @@ import {
   figureScale,
   placeOf,
   ringOf,
+  rimLength,
   seatOrder,
   type PlacedSeat,
   type SeatSpec,
@@ -170,7 +171,7 @@ export function SeatRing(p: SeatRingProps): ReactElement {
   const shown = useShown(ring.seats);
   // Figures shrink as the seats grow in number so they all fit the rim without touching.
   const places = ring.seats.length + (ring.more > 0 ? 1 : 0);
-  const k = figureScale(size.width, size.height, places, size.figPx, size.root);
+  const k = figureScale(rimLength(size.width, size.height), places, size.figPx, size.root);
   const settled = useSettled();
   const leaving = useLeavers(shown);
   const fresh = useEntering(shown);
