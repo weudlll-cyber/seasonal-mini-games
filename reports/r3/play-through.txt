@@ -1,0 +1,16 @@
+light-1920x1000 1920x1000: {"vscroll":false,"seats":21,"more":"","pad":"141.691px","scene":649.234375,"table":633.609375,"fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+light-1920x1000-dark 1920x1000 dark: {"vscroll":false,"seats":21,"more":"","pad":"141.691px","scene":649.234375,"table":633.609375,"fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+light-1440x900 1440x900: {"vscroll":false,"seats":21,"more":"","pad":"134.378px","scene":549.234375,"table":539.15625,"fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+light-1366x768 1366x768: {"vscroll":false,"seats":21,"more":"","pad":"124.726px","scene":507.234375,"table":491.59375,"fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+light-1280x720 1280x720: {"vscroll":false,"seats":21,"more":"","pad":"121.216px","scene":467.234375,"table":483.625,"fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+light-1280x720-dark 1280x720 dark: {"vscroll":false,"seats":21,"more":"","pad":"121.216px","scene":467.234375,"table":483.625,"fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+light-1024x600 1024x600: {"vscroll":false,"seats":21,"more":"","pad":"58.368px","scene":347.234375,"table":354.96875,"fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+players-1280x720 1280x720: {"vscroll":false,"seats":21,"more":"","pad":"121.216px","scene":438.234375,"table":483.625,"fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+players-1024x600 1024x600: {"vscroll":false,"seats":21,"more":"","pad":"58.368px","scene":318.234375,"table":354.96875,"fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+phone-light 390x844: {"vscroll":false,"seats":0,"more":"","pad":"0px","scene":306.34375,"table":238.34375,"fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+phone-dark 390x844 dark: {"vscroll":false,"seats":0,"more":"","pad":"0px","scene":306.34375,"table":238.34375,"fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+light-1280x720-40bots 1280x720: {"vscroll":false,"seats":27,"more":"+14 more","pad":"121.216px","scene":467.234375,"table":483.625,"fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+result-390x844 390x844: {"vscroll":false,"seats":0,"more":"","pad":"","fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+result-1024x600 1024x600: {"vscroll":false,"seats":0,"more":"","pad":"","fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+result-1280x720 1280x720: {"vscroll":false,"seats":0,"more":"","pad":"","fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
+result-1920x1000 1920x1000: {"vscroll":false,"seats":0,"more":"","pad":"","fig":"clamp(2.4rem, calc(2.8rem + (100vh - 720px) * 0.0625), 4rem)"}
