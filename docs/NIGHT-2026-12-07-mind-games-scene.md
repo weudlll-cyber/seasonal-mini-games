@@ -260,3 +260,20 @@ Orphan branch `shots/2026-12-06-d` (commit `b458d17`, images and `play-through.t
   measured locally with the sweep's own screen (452 of 467 px at 1280 × 720, 344 of 347 at 1024 × 600 after the fix).
 - Fix: up to 800 px high the countdown 1.25 rem, the counts' row waits at 3.2 rem, a slimmer felt, no "1 pt" on the
   cards (owner question: the points back with a taller scene?); the result's standings keep the platform's scrolling box.
+- Second fix: the countdown at laptop heights uses the type token `--sk-font-size-lead` (a raw 1.25 rem was "outside
+  the tokens"), and with the Players panel open the strip's line waits (its wrap cost a second row the table has no
+  height for). Narrowed re-checks (Sweep, probe and floors): 47686832169 (no change), 47691188759 (round fixed, panel
+  and token findings left), 47692147515 (every Mind Games round and result finding gone; what is left is the known
+  `result 320x568 32px` own line and the platform's match-over names at 32 px; Guess The Number and Safecracker red
+  with their known master findings).
+- Owner question: the strip's line ("You see the round 37 s late · Joining closes in …") is hidden while the Players
+  panel is open up to 800 px high; proposal: keep (closing the panel brings it back).
+
+## Numbers and runs (round 3)
+
+- Against `master`, the whole branch: 83 files, +3896 / −725.
+- Full runs: one full sweep (47684445106) and three narrowed re-checks (47686832169, 47691188759, 47692147515), because
+  the first fix measured wrong and the second exposed two findings the first hid. One sk-compare run. CI on the last
+  push: see the report. Local Mind Games specs were not repeated (a local run lost its database to an overlapping run;
+  the CI e2e-timing jobs run them): one local failure in journey 45 at 390 × 844 (the "All" card disabled when clicked)
+  was seen on the first local run and is for CI to confirm.
