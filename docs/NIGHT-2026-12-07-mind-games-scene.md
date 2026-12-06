@@ -97,4 +97,13 @@ Scene.tsx 78, Table.tsx 180, useScene.ts 47, seats.ts 117, look.css 68, table.cs
 
 ## Full runs
 
-One sweep by hand and one draft-PR CI, on the last push; results below.
+- **Sweep** (workflow Sweep, run 47590825015, by hand on `abaeacf`): red, the one full run, findings above;
+  not run again.
+- **CI** (workflow CI, draft PR #67): run 47590827814 on `abaeacf` red (`verify`: the kit's command guard
+  over the line limit, fixed with an ESLint exemption; `docs`: the sheet's link); run 47593540986 on
+  `74eceba` red (`e2e-timing mind-games-b`: journey 45, see above); run 47595434307 on `a3ffa5d` (the last
+  push) green, all jobs, `verify`, `docs`, `e2e`, the four `e2e-timing` jobs, `security`, `scan`, `ops`, `image`.
+- **sk-compare** once with `--game mini-games` and the capture test (`e2e/compare.spec.ts`): images in
+  `C:\Users\weudl\SeasonalCompare\mini-games\0.53.0\` (`index.md`); after the merge `sk-compare --clean mini-games`.
+- Local runs: the Mind Games browser specs once each, the Mind Games and web round unit tests, lint and
+  typecheck of the touched paths; throw-away picture specs (not committed).
