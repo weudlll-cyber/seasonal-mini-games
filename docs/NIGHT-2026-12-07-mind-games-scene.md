@@ -173,6 +173,24 @@ at 1920 × 1000, 1280 × 720 and 1024 × 600, the figure variants; all taken on 
 - A first attempt without `--no-deps` pulled in the whole non-timing suite for three browsers and ended after 42 minutes
   with timeouts in other games' specs and in Firefox/WebKit; it is not a result.
 
+## The sweep (round 2: Sweep, run 47666257319, on `d249f87`)
+
+One full run, by hand: red. Guess The Number, Safecracker and Seasonal Target show only the known master findings
+(below). Mind Games had 26 findings:
+
+- **Fixed:** the viewer's standings line cut ("dev-host", `.mg-standing-text`) at 1280 × 720, 1280 × 759, 1599 × 950,
+  1600 × 949 and 1024 × 600 in the "players" screen. Cause, measured with a throw-away probe (removed): with the
+  Players panel open the scene is narrower than the window, the table kept its window-sized width and the standings
+  fell to their 7.5 rem floor (27 px of name room). The panel's open state also let the table run under the
+  standings and the feed (seen in a picture at 1280 × 720). Fix: `--game-keepout` is
+  `min(tier width, 100% − 20rem)` (the table gives way, both overlays keep 10 rem), the standings' floor is 9.5 rem
+  and the row's gaps are tighter (`look.css`, `table.css`).
+- **Not fixed (owner's look):** the fitted root cutting the table at 1024 × 600 (round, players, chat; about 24 px;
+  the cards' own content height, 238 px, sets it; the kit's fit marking moved the cards under a click, journey 45).
+  With the Players panel open at 1280 × 720 the table is also about 20 px taller than its scene.
+- **Platform, not this branch:** `match over` names at 32 px (`largeTextResult.css`) and the result's own line at
+  320 × 568 with 32 px, as in the first sweep above.
+
 ## Known master findings (listed, not fixed)
 
 Guess The Number and Safecracker results at 844 × 480; the Seasonal Target special banner at 844 × 480 with 32 px.

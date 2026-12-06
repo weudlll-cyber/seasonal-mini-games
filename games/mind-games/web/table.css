@@ -95,7 +95,7 @@
   z-index: 2;
   top: var(--sk-space-1);
   left: var(--sk-space-1);
-  width: clamp(7.5rem, calc((100% - var(--game-keepout)) / 2 - var(--sk-space-2)), 13rem);
+  width: clamp(9.5rem, calc((100% - var(--game-keepout)) / 2 - var(--sk-space-2)), 13rem);
   /* The title's line and a whole number of lines; short of the corner where "Hide my switches" sits. */
   max-height: calc(2rem + round(down, calc(100% - 3.8rem - 2rem), 2rem));
   min-height: 8rem;
@@ -133,9 +133,9 @@
 .mg-standing {
   height: 2rem;
   display: grid;
-  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
+  grid-template-columns: 1.4rem minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.3rem;
   font-size: var(--sk-font-size-small);
 }
 
