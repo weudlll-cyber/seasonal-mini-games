@@ -277,3 +277,34 @@ Orphan branch `shots/2026-12-06-d` (commit `b458d17`, images and `play-through.t
   push: see the report. Local Mind Games specs were not repeated (a local run lost its database to an overlapping run;
   the CI e2e-timing jobs run them): one local failure in journey 45 at 390 × 844 (the "All" card disabled when clicked)
   was seen on the first local run and is for CI to confirm.
+
+# Round 4 (2026-12-06): nothing hidden, 30 figures, the result without chips (O205)
+
+## Fixes
+
+- Item 1: the 100 px chat strip override is gone (`docked.css`), so the strip has the kit height at every size. Room
+  is made by smaller figures: `--game-chrome` (what the page takes besides the scene, `roundSplit.css`) feeds the
+  figure size in `scene.css`. "1 pt" shows on every card; the strip line stays while the Players panel is open.
+- Item 2: `ringMath.ts` seats up to 30 (`capacityOf`, `figureScale`); figures and names shrink with the seat count;
+  the "+N more" chip comes from the 31st player.
+- Item 3: the winner chips are gone; `CheerRow` shows names under the figures and one "+N more" button opens the list.
+- Item 4: "Hide my switches" moves to the scene's top right while the Players panel is open (top left met the names of
+  bot-07 and bot-08). The host's name is whole at the scene's foot at 1280 x 720.
+- Item 5: feed rows are running text and a name never breaks at its hyphen; the feed head has no height limit any
+  more (its second line was cut); on the phone the last feed row is reachable above the chat bar.
+- Item 6 (kit finding, no kit change): the docked chat strip jumps from 100 to 190 px between 759 and 760 px high
+  (`--sk-dock-height: 190px` at dock.css:29, 100 px under 759 px at dock.css:86-89); a smooth value would spare every
+  game a step in its height budget.
+- Item 7: the open dependency PRs are #12 (stability days), #60 (Postgres 19) and #47 (TypeScript 7), all excluded;
+  none was taken. `pnpm audit --audit-level high`: no high finding (1 low, 4 moderate).
+
+## Measured seats
+
+- 1920 x 1000, 1366 x 768, 1280 x 720: 20 players give 20 seats, 30 players give 30 seats (measured at 1280 x 720),
+  40 players give 30 seats and "+10 more". 1024 x 600: 30 seats (figures only, see the exemption).
+
+## Exemptions
+
+- 1024 x 600 (up to 640 px high): the seated names are left out; at 347 px of scene height the figures need the room
+  the names take, and no layout, fit or smaller type keeps 14 px names there. Proposal: keep. All seats are there.
+- A feed name wider than its column ends in an ellipsis (the whole name is in the log).
