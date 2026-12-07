@@ -9,7 +9,7 @@
  *                 a chip or button. The numbered list is the reveal of a sequence (02c §9);
  *                 the dots are a sequence in the result's history, as in the round's list.
  * Depends on:     react, @smg-game/bomb-defusal (types, wording), ./text (WIRE_COLORS), ./swatch.css
- * Used by:        ./panels, ./WireInput, ./ResultPanel
+ * Used by:        ./BombFacts, ./WireInput, ./ResultPanel, ./RankLine
  * Spec:           docs/spec/02c-game-bomb-defusal.md §9, §11
  */
 import { sequenceText, type Sequence, type Wire } from '@smg-game/bomb-defusal';

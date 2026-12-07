@@ -1,0 +1,288 @@
+/*
+ * @file   games/bomb-defusal/web/bombArt.css
+ * @module games/bomb-defusal/web
+ * @brief  The bunker's drawn bomb (./BombArt): beacon, dynamite and timer, wires, cuts, stripe.
+ *
+ * Responsibility: 02c §11.1 (O208). A wire's name stands on the panel's ground and a cut's badge on
+ *                 deep green (white on it 6.9:1), so every text keeps 4.5:1 or more in light and
+ *                 dark; a white or black wire keeps a grey edge on the wall. On a phone the object is
+ *                 small and the names are for screen readers and tooltips only (T193). The beacon
+ *                 turns, the timer's colon blinks (once a second, under three flashes a second), the
+ *                 wires sway, the sparks flicker and a new cut's badge pops only under
+ *                 `prefers-reduced-motion: no-preference`: a still frame otherwise. Sizes follow the
+ *                 object's fit (`--fit`); the tokens are ./bunker.css's.
+ * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
+ */
+/* The drawn bomb: the dynamite on top, the wires hanging from it, the warning stripe under them. */
+.bd-art {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: calc(var(--fit, 1) * 9rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* The beacon's light stays on the wall, under the bomb's parts. */
+  overflow: hidden;
+}
+
+.bd-art > :not(.bd-beacon) {
+  position: relative;
+  z-index: 1;
+}
+
+.bd-beacon {
+  position: absolute;
+  top: 0;
+  left: 0.25rem;
+  width: calc(var(--fit, 1) * 1.6rem);
+  height: calc(var(--fit, 1) * 1.6rem);
+  background: radial-gradient(circle at 40% 35%, #ff8a7a 0%, #d01c10 55%, #7a0d06 100%);
+  border: 2px solid #1b1c1e;
+  border-radius: 50%;
+}
+
+/* The beacon's light: a turning cone round the dome. */
+.bd-beacon-light {
+  position: absolute;
+  inset: -120%;
+  background: conic-gradient(from 0deg, rgb(255 60 40 / 45%) 0deg 40deg, transparent 40deg 360deg);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.bd-dynamite {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: calc(var(--fit, 1) * 0.2rem);
+}
+
+.bd-stick {
+  width: calc(var(--fit, 1) * 1.3rem);
+  height: calc(var(--fit, 1) * 4rem);
+  background: linear-gradient(90deg, #8f1b12, #d33a2c 45%, #8f1b12);
+  border: 2px solid #4a0d08;
+  border-radius: 0.35rem;
+}
+
+.bd-timer {
+  padding: 0.15rem 0.4rem;
+  color: #ff5a4f;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+  font-weight: var(--sk-font-weight-heading);
+  background: #0b0c0d;
+  border: 2px solid #5a5e64;
+  border-radius: 0.3rem;
+}
+
+/* The wires: one per colour, hanging from the dynamite, each with its name under it. */
+.bd-art-wires {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  justify-content: space-evenly;
+  gap: 0.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bd-art-wire {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  transform-origin: 50% 0;
+}
+
+.bd-art-line {
+  flex: 1 1 auto;
+  min-height: calc(var(--fit, 1) * 2.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* A wire's two ends: whole they meet, cut they part round the gap. The grey edge keeps white
+   and black wires visible on the wall. */
+.bd-art-end {
+  flex: 1 1 0;
+  width: 0.4rem;
+  background: var(--bd-wire);
+  border-radius: 0.2rem;
+  box-shadow: 0 0 0 2px #7a808c;
+}
+
+.bd-art-wire[data-harmless='true'] .bd-art-end {
+  background: repeating-linear-gradient(180deg, var(--bd-wire) 0 0.4rem, transparent 0.4rem 0.7rem);
+  opacity: 0.55;
+}
+
+.bd-art-gap {
+  position: relative;
+  flex: none;
+  width: 0.4rem;
+  height: calc(var(--fit, 1) * 1rem);
+}
+
+.bd-art-spark {
+  position: absolute;
+  left: 50%;
+  width: 0.35rem;
+  height: 0.35rem;
+  background: #ffd54a;
+  border-radius: 50%;
+  box-shadow: 0 0 0.4rem #ffb300;
+}
+
+.bd-art-spark:first-child {
+  top: 0;
+  translate: -120% 0;
+}
+
+.bd-art-spark:nth-child(2) {
+  bottom: 0;
+  translate: 20% 0;
+}
+
+/* The cut's order number, on deep green (white on it is 6.9:1). */
+.bd-art-badge {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.3rem);
+  translate: 0 -50%;
+  min-width: 1.4em;
+  padding: 0 0.25rem;
+  color: #fff;
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  font-weight: var(--sk-font-weight-heading);
+  line-height: 1.4;
+  text-align: center;
+  background: var(--bd-badge);
+  border: 1px solid #fff;
+  border-radius: var(--sk-radius-pill);
+}
+
+.bd-art-name {
+  flex: none;
+  padding: 0 0.3rem;
+  color: var(--smg-scene-ink);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  line-height: 1.3;
+  background: var(--smg-scene-panel);
+  border-radius: var(--sk-radius);
+}
+
+.bd-art-wire[data-harmless='true'] .bd-art-name {
+  text-decoration: line-through;
+}
+
+/* The warning stripe under the bomb, yellow and black. */
+.bd-stripe {
+  flex: none;
+  width: 100%;
+  height: calc(var(--fit, 1) * 0.6rem);
+  margin-top: calc(var(--fit, 1) * 0.3rem);
+  background: repeating-linear-gradient(-45deg, #f2c200 0 0.6rem, #111 0.6rem 1.2rem);
+  border-radius: 0.2rem;
+}
+
+/* A phone: the object small; a wire's name for screen readers and as a tooltip only, as the
+   slots there (T193): the wire buttons right under it name every wire. */
+@media (max-width: 899px), (orientation: portrait) {
+  .bd-art {
+    min-height: 6rem;
+  }
+
+  .bd-stick {
+    height: 2.4rem;
+  }
+
+  .bd-art-line {
+    min-height: 1.8rem;
+  }
+
+  .bd-art-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Motion: the beacon turns, the colon blinks, the wires sway, the sparks flicker, a new cut pops. */
+@media (prefers-reduced-motion: no-preference) {
+  .bd-beacon-light {
+    animation: bd-turn 1.6s linear infinite;
+  }
+
+  .bd-colon {
+    animation: bd-blink 1s steps(1, end) infinite;
+  }
+
+  .bd-art-wire {
+    animation: bd-sway 4s ease-in-out infinite alternate;
+  }
+
+  .bd-art-wire:nth-child(even) {
+    animation-duration: 5s;
+    animation-direction: alternate-reverse;
+  }
+
+  .bd-art-spark {
+    animation: bd-flicker 0.8s ease-in-out infinite alternate;
+  }
+
+  .bd-art-badge {
+    animation: bd-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+}
+
+@keyframes bd-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes bd-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes bd-sway {
+  from {
+    rotate: -1.5deg;
+  }
+
+  to {
+    rotate: 1.5deg;
+  }
+}
+
+@keyframes bd-flicker {
+  from {
+    opacity: 0.45;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes bd-pop {
+  from {
+    opacity: 0.2;
+    scale: 0.6;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}

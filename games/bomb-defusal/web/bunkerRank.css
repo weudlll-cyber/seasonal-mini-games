@@ -1,0 +1,101 @@
+/*
+ * @file   games/bomb-defusal/web/bunkerRank.css
+ * @module games/bomb-defusal/web
+ * @brief  The bunker's ranking rows (./RankLine) and the input row as the scene's bar on a desktop.
+ *
+ * Responsibility: 02c §11.1 (O208). A row's parts after the frame's place: the name, the best
+ *                 attempt's chips (a swatch with ✓ or ✂ beside it, on the panel's ground, the mark
+ *                 in green or red with its sign, so never colour alone; 4.5:1 or more on the panel
+ *                 and on the own row's gold, light and dark), "3 of 6" or "BOOM", the tries, a
+ *                 solve. Everything wraps, nothing is cut. On a desktop the input row (./WireInput)
+ *                 is a bar across the scene's foot: the help line, then the slots beside Undo,
+ *                 Clear and Cut, then the wires, so the scene keeps its height (no page scroll from
+ *                 1024 × 600 up); a phone keeps ./bd.css's rows. The tokens are ./bunker.css's.
+ * Spec:           docs/spec/02c-game-bomb-defusal.md §11, §11.1
+ */
+.bd-rank-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bd-rank-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bd-rank-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0 0.2rem;
+  border: 1px solid var(--smg-scene-muted);
+  border-radius: var(--sk-radius-pill);
+}
+
+.bd-rank-mark {
+  font-weight: var(--sk-font-weight-heading);
+  line-height: 1;
+}
+
+.bd-rank-chip[data-mark='right'] .bd-rank-mark {
+  color: var(--bd-ok);
+}
+
+.bd-rank-chip[data-mark='wrong'] {
+  border-color: var(--bd-bad);
+}
+
+.bd-rank-chip[data-mark='wrong'] .bd-rank-mark {
+  color: var(--bd-bad);
+}
+
+.bd-rank-score {
+  font-weight: var(--sk-font-weight-strong);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bd-rank-score[data-boom='true'] {
+  color: var(--bd-bad);
+}
+
+.bd-rank-tries {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bd-rank-solved {
+  font-weight: var(--sk-font-weight-strong);
+}
+
+/* A desktop: the bar keeps to three rows, the help line, the slots with the actions, the wires. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .bd-input {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--sk-space-2);
+  }
+
+  .bd-input > * {
+    grid-column: 1 / -1;
+  }
+
+  .bd-input > .bd-slots {
+    grid-column: 1;
+  }
+
+  .bd-input > .bd-actions {
+    grid-row: 2;
+    grid-column: 2;
+    flex-wrap: nowrap;
+  }
+
+  .bd-input > .bd-actions > .bd-cut {
+    min-width: 7rem;
+  }
+}

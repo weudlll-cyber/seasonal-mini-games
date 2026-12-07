@@ -6,7 +6,8 @@
  * Responsibility: a shared spring round with eight wires and six cuts: the help line above the
  *                 picker, one line at 1280 × 720 and at most two at 390 × 844; Spring's colour
  *                 locked in slot 1 (O60); a tapped filled slot empties just that one and the
- *                 next wire fills it; a cut; then the host ends the round and the result's
+ *                 next wire fills it; a cut, answered in the bunker's own ranking row (O208);
+ *                 then the host ends the round and the result's
  *                 revealed sequence and history neither scroll sideways nor cut a colour at
  *                 1280 × 720, 1920 × 1080 and 390 × 844. The match is aborted.
  * Depends on:     @playwright/test, ./guessGames, ./play, @seasonal/kit/testing
@@ -16,7 +17,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
 
 import { direct, WIDE } from './guessGames.js';
-import { abortMatch, closeAll, hostMenu, ownRows, person } from './play.js';
+import { abortMatch, closeAll, hostMenu, person } from './play.js';
 
 const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
 const FULL_HD = { width: 1920, height: 1080 };
@@ -86,7 +87,8 @@ test('journey 33: the Bomb Defusal picker, and its result without sideways scrol
     ).toBeVisible();
     for (const w of rest.slice(0, 3)) await tap(p.page, w);
     await p.page.getByTestId('cut-button').click();
-    await expect(ownRows(p.page).first().locator('.round-answer')).not.toHaveText('', {
+    // The bunker's own ranking row shows the cut's answer, "k of 6" (the scene, O208).
+    await expect(p.page.getByTestId('ranking-own').locator('.bd-rank-score')).toBeVisible({
       timeout: 10_000,
     });
     await p.page.setViewportSize(PHONE);

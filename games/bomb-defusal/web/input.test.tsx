@@ -94,7 +94,9 @@ describe('building a sequence', () => {
     const { rerender } = render(<WireInput {...p} canAct={false} waitS={6} />);
     expect(cutButton().textContent).toBe('Wait 6 s');
     rerender(<WireInput {...p} />);
-    expect(cutButton().textContent).toBe('Cut');
+    // The scissors for the eye only (02c §11.1): the button's name stays "Cut".
+    expect(cutButton().textContent).toBe('Cut ✂');
+    expect(screen.getByRole('button', { name: 'Cut' })).toBe(cutButton());
   });
 });
 
