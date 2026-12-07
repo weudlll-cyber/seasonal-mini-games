@@ -707,3 +707,245 @@ Counted once at the hand-over on 309f54d against the merge base with master (062
 | packages/ui/src/scene/useBox.ts                 |      - |    94 |
 | packages/ui/src/scene/useFlash.ts               |      - |    47 |
 | pnpm-lock.yaml                                  |   6036 |  6308 |
+
+## Fix round (2026-12-07, owner decisions E1 to E3, DECISIONS O209)
+
+The owner reviewed the pictures on `shots/2026-12-07-a` and `-b`. The decisions E1 (no object
+scroll at desktop sizes down to 1024 × 600; only 844 × 480 and 320 × 568 may scroll it), E2
+(Guess The Number without closeness comments keeps O208's order) and E3 (Seasonal Target's
+"Log (N)" in the input bar on a small phone), and the pinned row shown only when the own row is
+not already first, are DECISIONS O209. Renovate: #68 brings nothing beyond part B's hand
+update; #12, #60 and #47 left as told.
+
+### Per item
+
+1. **Mind Games, "N choices" clipped at 1024 × 600** (feat/mind-games-table, `da27f8c`): the
+   digit's ink reached about 1 px left of its text box, and the title (`overflow: hidden`) and the
+   split column's `.round-main` clipped it there. Both get an inline padding offset by a negative
+   margin (`roundLog.css`, `roundSplit.css`); the four scene games shared the same title and had
+   the same clip. The new check (journey 48, `e2e/fit.spec.ts`) widens each title's text box by
+   the font's ink (measured on a canvas, the title's words and every digit) and compares it with
+   the padding box of every clipping ancestor; it was red before the fix (five games, 1 px) and
+   green after. **Build badge** (`ec72c02`): the commit was read once when Vite loaded its config,
+   so the part A pictures, taken before their work was committed, named the previous commit. A
+   Vite plugin (`apps/web/buildBadge.ts`) writes the values as a meta tag, asking git per build
+   and in `vite dev` per page load; a tree with uncommitted changes to tracked files shows `*`
+   (DECISIONS T346 amended). `9267af1` brings `roundLog.css` back to 300 lines. Merged into
+   feat/game-scenes as `f6751b6` (no conflicts).
+2. **The bomb as an SVG** (`1392865`, then `064fea0`): a bundle of shaded sticks with darker caps,
+   brass contacts and two tape bands; a timer box with the round's remaining time as m:ss in red
+   digits with a blinking colon and a blinking LED (the round's end time reaches the game panels
+   through `PlayerPanelProps.endsAt` / `SpectatorPanelProps.endsAt` and `now`, `102bbb6`; the
+   format is the kit's `clockText`); one cable per wire, two Béziers meeting at an outermost point
+   on its own height, so cables cross and loop and every tag stands beside its own cable; a cut
+   cable split at that point with copper ends, sparks and a green badge with its position; the
+   beacon and the stripe kept; the phone draws the same picture smaller with the facts in one line
+   above it. Geometry is a pure function of the wire count (`bombGeometry.ts`, unit-tested).
+3. **Safecracker at 1024 × 600:** the safe is whole with and without the Players panel (E1: the
+   facts compact, the fit at 0.69; `62fc804` lets the peg legend flow as text so the own row and
+   one more list row stay whole).
+4. **E1 in every scene** (`32ff5c3`, `f5ec395`, `f4c1bdd`, `d41d2c0`): up to 680 px high the
+   scene's head sits beside the input; Guess The Number's studio compacts (`studioFit.css`) and
+   "Just in" scrolls in the kit's ScrollBox with a floor of two whole rows (lead's choice, spec 02
+   §12.1), so it gives way before the object would scroll; Bomb's facts use short words on a
+   phone and in a low, narrow scene (the full words stay for screen readers). Measured object
+   overflow (px) before → after: GTN 1024 × 600 91 → 0, with Players 170 → 0, 390 × 844 98 → 0;
+   Safecracker 1 → 0, with Players 6 → 0; Bomb 390 × 844 26 → 0; Target 0. The sweep's
+   `OBJECT_WHOLE` floor checks it. **E3** (`32ff5c3`): `GameWeb.logInBar` (Target) puts
+   "Log (N)" at the input bar's end on a phone; declared as the input row's intended overlap
+   (O209, `e2e/sweepLooks.ts`).
+5. **B6** (`754ad00`): the result's first part is bounded in low phone windows; at 844 × 480 it is
+   307 px in a 395 px box for both games (28 and 20 px over before). OPEN's sweep finding closed.
+6. **Cleanups:** the platform's `list` round layout removed (`7e368dc`: `roundColumns.css`,
+   `columns.test.tsx`, RoundLog's `own` and `columns`, GuessLine's `bare`, the list rules in five
+   style sheets, the sweep's two-column allowances; `GameWeb.layout` is required); the admin
+   pages' lists `.sk-plain-list` (`bae468e`); the result's "Next round" list in the kit's
+   ScrollBox with "More below" (`7e368dc`).
+7. **Pinned row** (`9d710da`): `SceneRanking` leaves the pinned copy out when the own row is the
+   list's first; unit-tested; spec 02, 02b, 02c, 02d.
+
+Also: Target's "Hint" tag at the 14 px floor (`7b40be5`); the build badge's parts never break
+inside (`89bc71b`); Mind Games at 1024 × 600: "+N more" inside the table's top padding and
+"✓ Your choice" on the card's foot, so no name is cut (`1aba71b`).
+
+### Checks
+
+- Locally (tier 1): prettier and eslint of the touched files, typecheck and unit tests of the
+  touched packages; journeys 22, 33, 42 and 48 once each in Chromium while fixing; throw-away
+  measurement specs (deleted); `pnpm audit --audit-level high`: no high finding.
+- The five games' browser specs: in the draft PR's e2e job (Chromium), green on the last code push.
+- Sweep (full): 47839362011 on `3f2f722` red (Bomb 232: the timer's display size and the phone's
+  names; Safecracker 4: with Players at 1024 × 600; Target 12: "Log (N)" in the bar), fixed in
+  `064fea0`, `62fc804`, `6548df2`; then 47851515465 on `6548df2` **green**. Two full runs: the
+  second because the fix changed the build badge, a part of every screen.
+- PR CI: feat/mind-games-table 47814537360 on `9267af1` green; feat/game-scenes 47849533800 on
+  `6548df2` green, then 47857189312 on `7d3d251` green (the last code push; the sheet's push is docs only).
+- sk-compare (kit 0.56.0, base origin/master): 66 changed, 16 unchanged, 6 not comparable; images
+  in `SeasonalCompare/mini-games/0.56.0/` on the owner's machine, kept until the merge.
+- Pictures: `shots/2026-12-07-c`, first taken on `3f2f722` (`80baf5b`), they showed the bomb too
+  small on a phone with its badges overlapping, names far from the cables at 1920 × 1000, and Mind
+  Games' "+23 more" and own name cut at 1024 × 600 (all fixed above); retaken on `6548df2`
+  (`f985e6d`, a second commit on the same branch): no page scroll and no object scroll anywhere;
+  the bomb whole at 1280 × 720 and 1920 × 1000 with its tags beside their cables; one new defect,
+  Mind Games' "✓ Your choice" pill over Spring's "1 pt" at 1024 × 600 (the previous fix had
+  centred it on the button's foot), fixed in `7d3d251` (the pill hangs in the flights' band;
+  measured at 1024 × 600 ± Players, 1280 × 720, 1366 × 768, 1920 × 1000: over neither "1 pt" nor
+  the count, the table inside the scene) and re-checked with the sweep's probe and floors,
+  47857178703 on `7d3d251`: green.
+- Left in the pictures, as detail for the owner: Bomb on a 390 × 844 phone draws the bomb about
+  75 px high (the cut marks beside badges 1 and 2 are small); Target's ranking rows wrap "1 try"
+  in some rows, and its hint breaks "rows 11-" / "20"; Guess The Number's "Just in" puts one
+  row's comment beside the name and the others' under it; Mind Games' feed head wraps to two
+  lines at 1024 × 600; the result at 844 × 480 shows the first three (K138) without the own row.
+
+### Owner's questions (fix round), with a proposal
+
+1. Seasonal Target at 375 × 367 (a phone with its keyboard open): the hint plaque alone is taller
+   than the object's row, so the board has no room; the input must stay on screen (O111, T394).
+   Proposal: under 400 px high the hint becomes a one-line "Hint" button with a sheet, like
+   "Fallen (N)".
+2. Guess The Number at 1024 × 600 with the Players panel: if both newest "Just in" rows are two
+   lines, the floor of two rows needs about 14 px more than the box. Proposal: accept (the measured
+   rounds fit); otherwise a floor of one row at that size only.
+3. The build badge marks a tree with uncommitted changes with `*`. Proposal: keep it (T346).
+4. Bomb at 1024 × 600 with the Players panel shows no whole ranking row under the own row (no
+   floor is declared at that size). Proposal: accept; the own row is whole and the list scrolls.
+5. Bomb on a phone (390 × 844): the drawing is about 75 px high beside the slots, the colour
+   buttons and the ranking's floor of 3 rows. Proposal: on a phone the ranking's floor is 2 rows
+   while the bomb has a cut to show, so the drawing can grow to about 120 px.
+6. The result at 844 × 480 shows the first three (K138) and not the own row. Proposal: the own
+   row stuck to the standings box's foot, as Mind Games' result does (O207).
+
+### Kit findings (fix round)
+
+- The sweep's cut-text check compares a text's advance box (Range rectangles) with its clipping
+  box's border box (`dist/testing/probeBase.js:18-48`, `probeRules.js:6-22`), so ink overhanging
+  by 1 to 2 px and a clip at the padding box are never reported (the "N choices" clip). Proposal:
+  widen the text box by the font's ink and compare with the padding box, as journey 48 now does.
+
+### Noticed, left alone
+
+- `e2e/sweepScreens.ts` keeps exemptions for `[guess-list]` comments; Mind Games still has that
+  list, so they may be live; to be checked with the next sweep's report.
+- No game uses the `board` round layout as its round layout any more (Target is a scene; its
+  result keeps `resultLayout: 'board'`).
+- Vite 8's lock file can be taken for live when Windows reuses its PID (a local test run waited).
+
+### Lines (fix round; before is master's merge base, after the branch's tip)
+
+feat/mind-games-table at `9267af1`, the files the fix round touched:
+
+| File                                   | Before | After |
+| -------------------------------------- | -----: | ----: |
+| apps/web/buildBadge.ts                 |      - |    61 |
+| apps/web/src/round/roundLog.css        |    300 |   300 |
+| apps/web/src/round/roundSplit.css      |     64 |   254 |
+| apps/web/src/shell/BuildBadge.tsx      |     42 |    71 |
+| apps/web/src/shell/buildBadge.test.tsx |     36 |    56 |
+| apps/web/tsconfig.json                 |     18 |    18 |
+| apps/web/vite.config.ts                |    128 |   104 |
+| docs/spec/09-testing-strategy.md       |    288 |   288 |
+| docs/spec/10-repository-structure.md   |    175 |   175 |
+| e2e/buildBadge.spec.ts                 |     97 |    98 |
+| e2e/fit.spec.ts                        |    117 |   164 |
+
+feat/game-scenes at `7d3d251`, the files changed since part B's sheet (`398755a`; with the merge
+of part A's fix round); `-` is a file that does not exist on that side:
+
+| File                                        | Before | After |
+| ------------------------------------------- | -----: | ----: |
+| apps/admin/src/abuse/AbusePage.tsx          |    123 |   123 |
+| apps/admin/src/seasons/SeasonsPage.tsx      |    137 |   140 |
+| apps/web/buildBadge.ts                      |      - |    61 |
+| apps/web/src/match/DockedMatch.tsx          |     94 |    94 |
+| apps/web/src/match/WaitingArea.tsx          |    176 |   179 |
+| apps/web/src/match/docked.css               |    285 |   221 |
+| apps/web/src/match/dockedResult.test.ts     |     69 |    55 |
+| apps/web/src/match/waiting.css              |     90 |    97 |
+| apps/web/src/round/FocusShell.tsx           |    159 |   163 |
+| apps/web/src/round/GuessLine.tsx            |    255 |   253 |
+| apps/web/src/round/InfoParts.tsx            |    137 |   143 |
+| apps/web/src/round/InputRow.tsx             |    164 |   168 |
+| apps/web/src/round/PlayerName.tsx           |     56 |    56 |
+| apps/web/src/round/ResultScreen.tsx         |    232 |   234 |
+| apps/web/src/round/RoundBody.tsx            |    205 |   215 |
+| apps/web/src/round/RoundLog.tsx             |    207 |   204 |
+| apps/web/src/round/RoundScreen.tsx          |    127 |   132 |
+| apps/web/src/round/closest.css              |    106 |   105 |
+| apps/web/src/round/columns.test.tsx         |    153 |     - |
+| apps/web/src/round/fakes.ts                 |     94 |   155 |
+| apps/web/src/round/largeText.css            |    200 |   200 |
+| apps/web/src/round/largeTextResult.css      |    223 |   244 |
+| apps/web/src/round/layout.test.tsx          |    173 |   198 |
+| apps/web/src/round/log.test.tsx             |    228 |   218 |
+| apps/web/src/round/result.css               |    221 |   244 |
+| apps/web/src/round/round.css                |    209 |   188 |
+| apps/web/src/round/round.test.tsx           |    230 |   225 |
+| apps/web/src/round/roundColumns.css         |     41 |     - |
+| apps/web/src/round/roundLog.css             |    300 |   293 |
+| apps/web/src/round/roundScene.css           |      - |   206 |
+| apps/web/src/round/roundSplit.css           |     64 |   254 |
+| apps/web/src/round/rows.test.tsx            |    155 |   143 |
+| apps/web/src/shell/BuildBadge.tsx           |     42 |    80 |
+| apps/web/src/shell/buildBadge.css           |     31 |    38 |
+| apps/web/src/shell/buildBadge.test.tsx      |     36 |    56 |
+| apps/web/tsconfig.json                      |     18 |    18 |
+| apps/web/vite.config.ts                     |    128 |   104 |
+| docs/BACKLOG.md                             |    301 |   303 |
+| docs/DECISIONS.md                           |    729 |   741 |
+| docs/OPEN.md                                |     46 |    50 |
+| docs/spec/02-game-guess-the-number.md       |    307 |   323 |
+| docs/spec/02b-game-safecracker.md           |    151 |   159 |
+| docs/spec/02c-game-bomb-defusal.md          |    146 |   155 |
+| docs/spec/02d-game-seasonal-target.md       |    210 |   214 |
+| docs/spec/04-software-architecture.md       |    359 |   362 |
+| docs/spec/09-testing-strategy.md            |    288 |   288 |
+| docs/spec/10-repository-structure.md        |    175 |   175 |
+| e2e/bombDefusal.spec.ts                     |    107 |   142 |
+| e2e/bombPicker.spec.ts                      |    109 |   111 |
+| e2e/buildBadge.spec.ts                      |     97 |    98 |
+| e2e/fit.spec.ts                             |    117 |   168 |
+| e2e/focus.spec.ts                           |    303 |   230 |
+| e2e/play.ts                                 |    263 |   279 |
+| e2e/rounds.spec.ts                          |    153 |   169 |
+| e2e/safecracker.spec.ts                     |     88 |    92 |
+| e2e/sweepLooks.ts                           |     56 |   153 |
+| e2e/sweepScreens.ts                         |    294 |   256 |
+| e2e/target.spec.ts                          |    187 |   227 |
+| games/bomb-defusal/package.json             |     28 |    30 |
+| games/bomb-defusal/web/BombArt.tsx          |      - |   133 |
+| games/bomb-defusal/web/BombFacts.tsx        |      - |    69 |
+| games/bomb-defusal/web/BombSvg.tsx          |      - |   232 |
+| games/bomb-defusal/web/Bunker.tsx           |      - |    79 |
+| games/bomb-defusal/web/bombArt.css          |      - |   220 |
+| games/bomb-defusal/web/bombClock.ts         |      - |    51 |
+| games/bomb-defusal/web/bombGeometry.test.ts |      - |   118 |
+| games/bomb-defusal/web/bombGeometry.ts      |      - |   170 |
+| games/bomb-defusal/web/bombMotion.css       |      - |    85 |
+| games/bomb-defusal/web/bombSvg.css          |      - |   100 |
+| games/bomb-defusal/web/bunker.css           |      - |   153 |
+| games/bomb-defusal/web/bunker.test.tsx      |      - |   188 |
+| games/bomb-defusal/web/index.ts             |     31 |    42 |
+| games/bomb-defusal/web/panels.tsx           |     91 |    78 |
+| games/bomb-defusal/web/text.ts              |    207 |   207 |
+| games/guess-the-number/web/JustIn.tsx       |      - |    76 |
+| games/guess-the-number/web/index.ts         |     25 |    30 |
+| games/guess-the-number/web/studio.css       |      - |   295 |
+| games/guess-the-number/web/studioFit.css    |      - |   126 |
+| games/guess-the-number/web/studioLists.css  |      - |   133 |
+| games/guess-the-number/web/useRowsFloor.ts  |      - |    62 |
+| games/mind-games/web/cardText.css           |      - |   254 |
+| games/mind-games/web/table.css              |      - |   265 |
+| games/registry/web/index.ts                 |    113 |   128 |
+| games/safecracker/web/RankLine.tsx          |      - |   112 |
+| games/safecracker/web/vault.css             |      - |   281 |
+| games/safecracker/web/vaultParts.css        |      - |   196 |
+| games/seasonal-target/web/index.ts          |     39 |    45 |
+| games/seasonal-target/web/tiles.css         |    248 |   245 |
+| packages/game-sdk/src/web.ts                |    247 |   267 |
+| packages/ui/src/scene/SceneFrame.tsx        |      - |   107 |
+| packages/ui/src/scene/SceneRanking.tsx      |      - |   100 |
+| packages/ui/src/scene/sceneFrame.css        |      - |   258 |
+| packages/ui/src/scene/sceneFrame.test.tsx   |      - |   140 |
+| packages/ui/src/tokens.css                  |     58 |    58 |
+| pnpm-lock.yaml                              |   6036 |  6311 |
