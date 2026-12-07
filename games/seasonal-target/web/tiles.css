@@ -125,7 +125,9 @@
   translate: 0 12cqh;
 }
 
-/* "Hint" in the quarter's corner tile, hanging inward from the grid's corner onto its tint. */
+/* "Hint" in the quarter's corner tile, hanging inward from the grid's corner onto its tint over
+   the quarter's next tiles (clicks pass through to them), never under the 14 px text floor
+   (O205; it was 10 px on a small tile). */
 .st-hint-tag {
   position: absolute;
   z-index: 1;
@@ -135,7 +137,7 @@
   border-radius: 2px;
   background: var(--st-quarter);
   color: var(--st-on-quarter);
-  font-size: max(0.625rem, 30cqmin);
+  font-size: max(0.875rem, 30cqmin);
   font-weight: var(--sk-font-weight-strong);
   line-height: 1.2;
   white-space: nowrap;
