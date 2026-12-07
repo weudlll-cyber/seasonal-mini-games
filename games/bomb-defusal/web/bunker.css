@@ -111,9 +111,12 @@
   .bd-stage .bd-hint {
     padding-block: 0;
   }
+}
 
-  /* A narrow centre too (the Players panel open): one line of short words, drawn from
-     `data-short` for the eye only; the full words stay for screen readers (./BombFacts). */
+/* A low desktop window with a narrow centre (the Players panel open), and a phone's narrow
+   object (390 × 844; O209, E1): short words, drawn from `data-short` for the eye only; the full
+   words stay for screen readers (./BombFacts). */
+@media (max-width: 899px), (orientation: portrait), (max-height: 640px) {
   @container bd-stage (max-width: 34rem) {
     .bd-stage .bd-full {
       position: absolute;
@@ -130,8 +133,8 @@
   }
 }
 
-/* A phone: the object small, the facts beside the drawing, so the drawing keeps its size in the
-   object's short row above the input (390 × 844). */
+/* A phone: the object small, the facts beside the drawing in their short words (above), so the
+   drawing keeps its size in the object's short row above the input (390 × 844). */
 @media (max-width: 899px), (orientation: portrait) {
   .bd-stage {
     flex-direction: row;
