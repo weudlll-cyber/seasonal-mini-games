@@ -1,0 +1,100 @@
+/*
+ * @file   games/bomb-defusal/web/bombSvg.css
+ * @module games/bomb-defusal/web
+ * @brief  The drawn bomb's parts (./BombSvg): the dynamite, the timer box, the cables, a cut.
+ *
+ * Responsibility: 02c §11.1 (O208). The SVG's fills and strokes, in the drawing's units, the same
+ *                 in light and dark (the bunker's wall is dark in both): every cable has a light grey
+ *                 edge (4.7:1 on the wall), so black and dark wires show; a harmless wire is dashed
+ *                 and dimmed; a cut shows its copper ends and sparks. The drawing's box, its HTML
+ *                 parts and the stripe are ./bombArt.css, the motion ./bombMotion.css.
+ * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1
+ */
+/* The dynamite: shaded sticks (the gradient), darker caps, brass contacts, black tape. */
+.bd-cap {
+  fill: #5a0f0a;
+}
+
+.bd-brass,
+.bd-terminal {
+  fill: #d4af37;
+  stroke: #6f5714;
+  stroke-width: 0.7;
+}
+
+.bd-tape {
+  fill: #141414;
+}
+
+.bd-tape-shine {
+  fill: rgb(255 255 255 / 18%);
+}
+
+/* The timer box: a steel housing with screws, the dark display, the red LED. */
+.bd-housing {
+  fill: #2b2e33;
+  stroke: #8a9099;
+  stroke-width: 1.5;
+}
+
+.bd-screw {
+  fill: #9aa0a8;
+}
+
+.bd-display {
+  fill: #070808;
+  stroke: #4b5057;
+  stroke-width: 1.2;
+}
+
+.bd-led {
+  fill: #ff2a1a;
+  filter: drop-shadow(0 0 3px #ff2a1a);
+}
+
+/* A cable: the light edge on the wall, the wire's colour, a thin highlight. */
+.bd-cable path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.bd-cable-edge {
+  stroke: #aab0b8;
+  stroke-width: 7;
+}
+
+.bd-cable-core {
+  stroke: var(--bd-wire);
+  stroke-width: 4.5;
+}
+
+.bd-cable-shine {
+  stroke: rgb(255 255 255 / 45%);
+  stroke-width: 1.2;
+}
+
+/* A harmless wire (Leaf Fall): dashed and dimmed; its name says so in words. */
+.bd-cable[data-harmless='true'] {
+  opacity: 0.55;
+}
+
+.bd-cable[data-harmless='true'] .bd-cable-core {
+  stroke-dasharray: 6 5;
+}
+
+/* A cut: the copper at both ends, the sparks in the gap. */
+.bd-cable-copper {
+  fill: #d0843c;
+  stroke: #7a4a1a;
+  stroke-width: 0.8;
+}
+
+.bd-sparks line {
+  stroke: #ffd54a;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.bd-sparks circle {
+  fill: #fff3b0;
+}

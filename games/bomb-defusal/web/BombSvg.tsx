@@ -8,8 +8,9 @@
  *                 LED; per wire a cable (./bombGeometry) from its terminal under the timer to its
  *                 stick's cap, edged so every colour shows on the dark wall, with a thin highlight.
  *                 A harmless wire is dashed and dimmed; a cut one (the viewer's own, D4) is split
- *                 at its middle with copper ends and sparks. The digits and the badges are HTML laid
- *                 over it (./BombArt), so their text keeps the 14 px floor at any size.
+ *                 at its outermost point with copper ends and sparks. The digits, the names and the
+ *                 badges are HTML laid over it (./BombArt), so their text keeps the 14 px floor. The
+ *                 look is ./bombSvg.css.
  * Depends on:     react, @smg-game/bomb-defusal (Wire), ./bombGeometry, ./text (WIRE_COLORS)
  * Used by:        ./BombArt
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1
@@ -42,8 +43,8 @@ export interface DrawnWire {
 }
 
 // A cable's three strokes: the edge on the wall, the colour, the highlight.
-function Strand(p: { readonly curve: Bezier }): ReactElement {
-  const d = pathOf(p.curve);
+function Strand(p: { readonly curves: readonly Bezier[] }): ReactElement {
+  const d = pathOf(p.curves);
   return (
     <>
       <path className="bd-cable-edge" d={d} />
@@ -73,9 +74,9 @@ function Sparks(p: { readonly x: number; readonly y: number }): ReactElement {
 
 function CableArt(p: { readonly drawn: DrawnWire; readonly cable: Cable }): ReactElement {
   const { drawn, cable } = p;
-  const start = cable.curve[0];
+  const start = cable.halves[0][0];
   const cut = drawn.order > 0;
-  const [before, after] = cutParts(cable.curve);
+  const [before, after] = cutParts(cable);
   const style = {
     '--bd-wire': WIRE_COLORS[drawn.wire],
     transformOrigin: `${String(start.x)}px ${String(start.y)}px`,
@@ -91,15 +92,15 @@ function CableArt(p: { readonly drawn: DrawnWire; readonly cable: Cable }): Reac
       <title>{drawn.said}</title>
       {cut ? (
         <>
-          <Strand curve={before} />
-          <Strand curve={after} />
+          <Strand curves={[before]} />
+          <Strand curves={[after]} />
           {/* The copper showing at both cut ends. */}
           <circle className="bd-cable-copper" cx={before[3].x} cy={before[3].y} r={2.6} />
           <circle className="bd-cable-copper" cx={after[0].x} cy={after[0].y} r={2.6} />
           <Sparks x={cable.mid.x} y={cable.mid.y} />
         </>
       ) : (
-        <Strand curve={cable.curve} />
+        <Strand curves={cable.halves} />
       )}
       <circle className="bd-terminal" cx={start.x} cy={start.y} r={2.4} />
     </g>

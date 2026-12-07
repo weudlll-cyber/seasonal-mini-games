@@ -7,15 +7,16 @@
  *                 under the bomb; the bomb (./BombSvg): dynamite, a timer box reading the round's
  *                 time left (./bombClock, the round bar's time; "--:--" without one) with a blinking
  *                 colon and LED, one curved cable per colour of the round in palette order, swaying
- *                 slightly. Its names stand beside it, each on its cable's side (on a phone for
- *                 screen readers and as a tooltip only, as the slots there, T193). A wire Leaf Fall
- *                 marked is dashed and dimmed, "harmless" in its text. O208 (D4): only the viewer's own
- *                 correct cuts, from their own best attempt (`ownCuts`, the server's
- *                 `ranking.own.best`): those cables split with sparks and a green badge with the
- *                 cut's order number; nothing about another player, no cut for a spectator. Meaning
- *                 is in words and numbers, never in colour alone. The digits and the badges are HTML
- *                 over the drawing, placed in its units, so their text keeps the 14 px floor. The
- *                 look is ./bombArt.css, the motion ./bombMotion.css (none under reduced motion).
+ *                 slightly. Each wire's tag stands right outside its own cable's outermost point (on
+ *                 a phone the name is for screen readers and a tooltip only, as the slots there,
+ *                 T193). A wire Leaf Fall marked is dashed and dimmed, "harmless" in its text. O208
+ *                 (D4): only the viewer's own correct cuts, from their own best attempt (`ownCuts`,
+ *                 the server's `ranking.own.best`): those cables split with sparks at that point and
+ *                 a green badge with the cut's order number first in the tag, next to the gap;
+ *                 nothing about another player, no cut for a spectator. Meaning is in words and
+ *                 numbers, never in colour alone. The digits and the tags are HTML over the drawing,
+ *                 placed in its units, so their text keeps the 14 px floor (O209). The look is
+ *                 ./bombArt.css, the motion ./bombMotion.css (none under reduced motion).
  * Depends on:     react, @smg-game/bomb-defusal (types), ./BombSvg, ./bombGeometry, ./bombClock,
  *                 ./text (WIRE_COLORS)
  * Used by:        ./Bunker
@@ -25,7 +26,7 @@ import type { PlayerView, Wire } from '@smg-game/bomb-defusal';
 import type { CSSProperties, ReactElement } from 'react';
 
 import { useTimerText, type RoundClock } from './bombClock.js';
-import { DISPLAY, cablesOf, shareOf } from './bombGeometry.js';
+import { DISPLAY, cablesOf, shareOf, type Cable } from './bombGeometry.js';
 import { BombSvg, type DrawnWire } from './BombSvg.js';
 import { WIRE_COLORS } from './text.js';
 
@@ -38,19 +39,32 @@ export function ownCuts(own: OwnRow): readonly Wire[] {
   return best === null ? [] : best.value.slice(0, best.feedback.correct);
 }
 
-// A wire's name in the row under the bomb, its state in words for screen readers and tooltips.
-function WireName(p: { readonly drawn: DrawnWire }): ReactElement {
-  const { drawn } = p;
+// A wire's tag right outside its cable's outermost point (./bombGeometry: no other cable lies
+// further out at that height, and each cable of a side has its own height, so no two tags of a side
+// meet): a cut's order badge next to the cable, then the name, its state in words for screen
+// readers and tooltips. On a phone the name is for those only (./bombArt.css).
+function WireTag(p: {
+  readonly drawn: DrawnWire;
+  readonly cable: Cable | undefined;
+}): ReactElement {
+  const { drawn, cable } = p;
   const state = drawn.said.slice(drawn.wire.length);
+  const at = cable === undefined ? {} : shareOf(cable.mid);
   return (
     <li
       className="bd-art-wire"
       data-wire={drawn.wire}
       data-cut={drawn.order > 0 ? 'true' : undefined}
       data-harmless={drawn.harmless ? 'true' : undefined}
+      data-side={cable !== undefined && cable.side < 0 ? 'left' : 'right'}
       title={drawn.said}
-      style={{ '--bd-wire': WIRE_COLORS[drawn.wire] } as CSSProperties}
+      style={{ ...at, '--bd-wire': WIRE_COLORS[drawn.wire] } as CSSProperties}
     >
+      {drawn.order > 0 ? (
+        <span className="bd-art-badge" data-wire={drawn.wire} aria-hidden="true">
+          {drawn.order}
+        </span>
+      ) : null}
       <span className="bd-art-swatch" aria-hidden="true" />
       <span className="bd-art-name">
         {drawn.wire}
@@ -60,35 +74,16 @@ function WireName(p: { readonly drawn: DrawnWire }): ReactElement {
   );
 }
 
-// The display's digits: minutes, the blinking colon, seconds.
+// The display's digits: minutes, the blinking colon, seconds; the round bar says the time in words.
 function Digits(p: { readonly clock: RoundClock | null }): ReactElement {
   const [min, sec] = useTimerText(p.clock).split(':');
   const centre = shareOf({ x: DISPLAY.x + DISPLAY.w / 2, y: DISPLAY.y + DISPLAY.h / 2 });
   return (
-    <span className="bd-art-timer" style={centre} data-testid="bomb-timer">
+    <span className="bd-art-timer" style={centre} data-testid="bomb-timer" aria-hidden="true">
       {min}
       <span className="bd-colon">:</span>
       {sec}
     </span>
-  );
-}
-
-// Each cut's order badge, beside its cable's gap, outside the loop.
-function Badges(p: { readonly wires: readonly DrawnWire[] }): ReactElement {
-  const cables = cablesOf(p.wires.length);
-  return (
-    <>
-      {p.wires.map((w, i) => {
-        const cable = cables[i];
-        if (w.order === 0 || cable === undefined) return null;
-        const at = shareOf({ x: cable.mid.x + cable.side * 15, y: cable.mid.y });
-        return (
-          <span key={w.wire} className="bd-art-badge" data-wire={w.wire} style={at}>
-            {w.order}
-          </span>
-        );
-      })}
-    </>
   );
 }
 
@@ -109,6 +104,7 @@ export function BombArt(p: {
     const said = order > 0 ? `, cut ${String(order)}` : harmless ? ', harmless' : '';
     return { wire, order, harmless, said: `${wire}${said}` };
   });
+  const cables = cablesOf(drawn.length);
   return (
     <section
       className="bd-art"
@@ -118,23 +114,18 @@ export function BombArt(p: {
     >
       {/* The wall's rotating beacon, for the eye only (still under reduced motion). */}
       <span className="bd-beacon" aria-hidden="true" />
-      {/* The names beside the drawing, each on its cable's side, in the room the object leaves
-          (./bombArt.css); the rows are the larger side's names. */}
+      {/* The room the object leaves for the drawing (./bombArt.css): the drawing keeps its
+          proportions within it, the HTML parts over it; the tags reach out beside it. */}
       <div className="bd-art-room">
-        <ul className="bd-art-wires" data-count={p.wires.length}>
-          {drawn.map((d) => (
-            <WireName key={d.wire} drawn={d} />
-          ))}
-          {/* The drawing's box between the two columns, hidden from the list: the drawing keeps
-            its proportions within it, the HTML parts over it. */}
-          <li className="bd-art-box" aria-hidden="true">
-            <div className="bd-art-draw" key={p.attempt ?? 'none'}>
-              <BombSvg wires={drawn} />
-              <Digits clock={p.clock} />
-              <Badges wires={drawn} />
-            </div>
-          </li>
-        </ul>
+        <div className="bd-art-draw" key={p.attempt ?? 'none'}>
+          <BombSvg wires={drawn} />
+          <Digits clock={p.clock} />
+          <ul className="bd-art-wires" data-count={p.wires.length}>
+            {drawn.map((d, i) => (
+              <WireTag key={d.wire} drawn={d} cable={cables[i]} />
+            ))}
+          </ul>
+        </div>
       </div>
       <span className="bd-stripe" aria-hidden="true" />
     </section>

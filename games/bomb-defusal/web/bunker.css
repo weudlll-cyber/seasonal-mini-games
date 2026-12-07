@@ -99,7 +99,7 @@
   }
 
   .bd-stage .bd-art-room {
-    min-height: max(calc(var(--fit, 1) * 6rem), calc(var(--bd-rows, 4) * 1.15rem));
+    --bd-room: 6rem;
   }
 
   .bd-stage .bd-bomb {
@@ -133,26 +133,17 @@
   }
 }
 
-/* A phone: the object small, the facts beside the drawing in their short words (above), so the
-   drawing keeps its size in the object's short row above the input (390 × 844). */
+/* A phone: the facts in one close line of short words (above) over the drawing, which gets the
+   object's height above the input (390 × 844; O209). */
 @media (max-width: 899px), (orientation: portrait) {
   .bd-stage {
-    flex-direction: row;
-    align-items: stretch;
-    gap: var(--sk-space-1);
+    gap: 0.15rem;
   }
 
-  .bd-stage > .bd-bomb,
-  .bd-stage > .bd-art {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  /* The facts close: their half of the row stays as low as the drawing. */
   .bd-stage .bd-bomb {
-    align-content: center;
+    justify-content: center;
     gap: 0.1rem 0.5rem;
-    padding: 0.3rem 0.5rem;
+    padding: 0.15rem 0.5rem;
     line-height: 1.2;
   }
 

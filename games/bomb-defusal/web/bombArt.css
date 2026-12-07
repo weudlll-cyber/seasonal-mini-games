@@ -1,19 +1,20 @@
 /*
  * @file   games/bomb-defusal/web/bombArt.css
  * @module games/bomb-defusal/web
- * @brief  The bunker's drawn bomb (./BombArt, ./BombSvg): beacon, the SVG's parts, names, stripe.
+ * @brief  The bunker's drawn bomb (./BombArt): beacon, the drawing's box, digits, tags, stripe.
  *
- * Responsibility: 02c §11.1 (O208). The drawing keeps its proportions inside its box (container
- *                 units), as large as the box allows, never scrolling: the box's floor follows the
- *                 object's fit (`--fit`). Every cable has a light grey edge (4.7:1 on the wall), so
- *                 black and dark wires show in light and dark; a name stands on the panel's ground
- *                 and a cut's badge on deep green (white on it 6.9:1): 4.5:1 or more. The digits and
- *                 badges keep the kit's 14 px floor. On a phone the drawing is smaller and the
- *                 names are for screen readers and tooltips only (T193). The motion is
+ * Responsibility: 02c §11.1 (O208, O209). The drawing keeps its proportions inside its box
+ *                 (container units), as large as the box allows, never scrolling: the box's floor
+ *                 follows the object's fit (`--fit`), the tags' heights and the timer's digits. A
+ *                 wire's tag stands outside its cable's outermost point, its name on the panel's
+ *                 ground and a cut's badge on deep green (white on it 6.9:1): 4.5:1 or more. The
+ *                 digits are sized from their box and, like the tags, keep the kit's 14 px floor.
+ *                 On a phone the drawing is a little lower and the names are for screen readers and
+ *                 tooltips only (T193). The SVG's parts are ./bombSvg.css, the motion
  *                 ./bombMotion.css; the tokens are ./bunker.css's.
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
-/* The drawn bomb: the drawing with the names beside it, the warning stripe under them. */
+/* The drawn bomb: the drawing with its tags, the warning stripe under it. */
 .bd-art {
   position: relative;
   flex: 1 1 auto;
@@ -52,60 +53,40 @@
   pointer-events: none;
 }
 
-/* The room the object leaves for the names and the drawing, down to its floor: the fitted size, and
-   never less than the names' rows (1.15rem each: a 14 px line at 1.2 and the gap). Its height sets
-   the drawing's widest column. */
+/* The room the object leaves for the drawing, down to its floor: the fitted size (`--bd-room`, less
+   in a low window and on a phone), never less than a side's tags need (each side's are spread
+   over 0.59 of the drawing's height, 1.6rem a tag: ./bombGeometry) nor than a drawing 9.6rem
+   wide, whose timer digits keep 14 px inside their box (5.5rem high). Its sides keep the room a
+   tag needs beyond the drawing's own margin (4rem; none on a phone, where a tag is its badge). */
 .bd-art-room {
+  --bd-room: 9rem;
+
   flex: 1 1 auto;
   align-self: stretch;
-  min-height: max(calc(var(--fit, 1) * 9rem), calc(var(--bd-rows, 4) * 1.15rem));
-  container-type: size;
-}
-
-/* The names and the drawing: the drawing in the middle column, no wider than its height allows, so
-   each name stands close beside it on its cable's side (wire 1, 3, … left, 2, 4, … right, the
-   order of ./bombGeometry), one pair per row; the three columns centred. */
-.bd-art-wires {
-  height: 100%;
-  display: grid;
-  grid-template-columns: max-content minmax(0, calc(100cqh * 400 / 230)) max-content;
-  grid-template-rows: repeat(var(--bd-rows, 4), auto);
-  align-content: stretch;
-  justify-content: center;
-  gap: 0.1rem 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bd-art-wire {
-  grid-column: 1;
-  justify-self: end;
-  align-self: center;
-}
-
-.bd-art-wire:nth-child(even) {
-  grid-column: 3;
-  justify-self: start;
-}
-
-/* The drawing's box, the middle column's whole height; the drawing inside is as large as both its
-   sides allow (the viewBox's 400 × 230). */
-.bd-art-box {
-  grid-column: 2;
-  grid-row: 1 / -1;
   display: flex;
   align-items: center;
   justify-content: center;
+  min-height: max(calc(var(--fit, 1) * var(--bd-room)), calc(var(--bd-rows, 4) * 1.6rem), 5.5rem);
+  padding-inline: 4rem;
   container-type: size;
 }
 
+/* The drawing, as large as both sides of the room allow (the viewBox's 400 × 230). */
 .bd-art-draw {
   position: relative;
   flex: none;
   width: min(100cqw, 100cqh * 400 / 230);
   aspect-ratio: 400 / 230;
   container-type: inline-size;
+}
+
+/* The tags over the drawing, each placed by ./BombArt at its cable's outermost point. */
+.bd-art-wires {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .bd-svg {
@@ -116,135 +97,60 @@
   overflow: visible;
 }
 
-/* The dynamite: shaded sticks (the gradient), darker caps, brass contacts, black tape. */
-.bd-cap {
-  fill: #5a0f0a;
-}
-
-.bd-brass,
-.bd-terminal {
-  fill: #d4af37;
-  stroke: #6f5714;
-  stroke-width: 0.7;
-}
-
-.bd-tape {
-  fill: #141414;
-}
-
-.bd-tape-shine {
-  fill: rgb(255 255 255 / 18%);
-}
-
-/* The timer box: a steel housing with screws, the dark display, the red LED. */
-.bd-housing {
-  fill: #2b2e33;
-  stroke: #8a9099;
-  stroke-width: 1.5;
-}
-
-.bd-screw {
-  fill: #9aa0a8;
-}
-
-.bd-display {
-  fill: #070808;
-  stroke: #4b5057;
-  stroke-width: 1.2;
-}
-
-.bd-led {
-  fill: #ff2a1a;
-  filter: drop-shadow(0 0 3px #ff2a1a);
-}
-
-/* A cable: the light edge on the wall, the wire's colour, a thin highlight. */
-.bd-cable path {
-  fill: none;
-  stroke-linecap: round;
-}
-
-.bd-cable-edge {
-  stroke: #aab0b8;
-  stroke-width: 7;
-}
-
-.bd-cable-core {
-  stroke: var(--bd-wire);
-  stroke-width: 4.5;
-}
-
-.bd-cable-shine {
-  stroke: rgb(255 255 255 / 45%);
-  stroke-width: 1.2;
-}
-
-/* A harmless wire (Leaf Fall): dashed and dimmed; its name says so in words. */
-.bd-cable[data-harmless='true'] {
-  opacity: 0.55;
-}
-
-.bd-cable[data-harmless='true'] .bd-cable-core {
-  stroke-dasharray: 6 5;
-}
-
-/* A cut: the copper at both ends, the sparks in the gap. */
-.bd-cable-copper {
-  fill: #d0843c;
-  stroke: #7a4a1a;
-  stroke-width: 0.8;
-}
-
-.bd-sparks line {
-  stroke: #ffd54a;
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-
-.bd-sparks circle {
-  fill: #fff3b0;
-}
-
-/* The display's digits, red and digital, over the drawn display; 14 px at the least. */
+/* The display's digits, red and digital, over the drawn display: sized from it (9.3 % of the
+   drawing's width: five monospace digits fill 0.9 of the box's width, a line 0.93 of its height),
+   so they stay inside it at every scale; the room's floor keeps them at 14 px at the least (the
+   sweep's declared size, O209). */
 .bd-art-timer {
   position: absolute;
   translate: -50% -50%;
   color: #ff4a3d;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: max(var(--sk-font-size-small), 7.5cqw);
+  font-size: max(var(--sk-font-size-small), 9.3cqw);
   font-weight: var(--sk-font-weight-heading);
   line-height: 1;
   white-space: nowrap;
   text-shadow: 0 0 0.3em rgb(255 60 40 / 70%);
 }
 
-/* A cut's order number beside its gap, on deep green (white on it is 6.9:1). */
-.bd-art-badge {
+/* A wire's tag, one line right outside its cable's outermost point, clear of the cable's stroke
+   and its sway (1.6 % of the drawing and 2 px): a short bar of its colour and the name on the
+   panel's ground, a cut's badge next to the cable (on the left side the parts run right to left). */
+.bd-art-wire {
   position: absolute;
-  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.35rem;
+  translate: calc(1.6cqw + 2px) -50%;
+  color: var(--smg-scene-ink);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  line-height: 1.2;
+  white-space: nowrap;
+  background: var(--smg-scene-panel);
+  border-radius: var(--sk-radius);
+}
+
+.bd-art-wire[data-side='left'] {
+  flex-direction: row-reverse;
+  translate: calc(-100% - 1.6cqw - 2px) -50%;
+}
+
+/* A cut's order number at the tag's cable end, on deep green (white on it is 6.9:1). */
+.bd-art-badge {
   min-width: 1.4em;
+  margin-inline: -0.35rem 0;
   padding: 0 0.25rem;
   color: #fff;
-  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
   font-weight: var(--sk-font-weight-heading);
-  line-height: 1.4;
   text-align: center;
   background: var(--bd-badge);
   border: 1px solid #fff;
   border-radius: var(--sk-radius-pill);
 }
 
-/* A name: a short bar of its colour, the name on the panel's ground. */
-.bd-art-wire {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0 0.35rem;
-  color: var(--smg-scene-ink);
-  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
-  line-height: 1.2;
-  background: var(--smg-scene-panel);
-  border-radius: var(--sk-radius);
+.bd-art-wire[data-side='left'] .bd-art-badge {
+  margin-inline: 0 -0.35rem;
 }
 
 .bd-art-swatch {
@@ -268,17 +174,20 @@
   border-radius: 0.2rem;
 }
 
-/* A phone: the same drawing, smaller, so the object keeps its height above the input row and the
-   ranking's floor (390 × 844); a wire's name for screen readers and as a tooltip only, as the
-   slots there (T193): the wire buttons right under it name every wire. */
+/* A phone: the same drawing, a little lower, so the object keeps its height above the input row
+   and the ranking's floor (390 × 844); a wire's name for screen readers and as a tooltip only, as
+   the slots there (T193): the wire buttons right under it name every wire. A tag is its cut's
+   badge alone, so the room needs no sides. */
 @media (max-width: 899px), (orientation: portrait) {
+  /* The stripe right under the drawing, whose cables leave a margin at its foot. */
   .bd-art {
-    gap: 0.2rem;
+    gap: 0;
   }
 
-  /* The names are hidden there: the fitted floor alone. */
   .bd-art-room {
-    min-height: calc(var(--fit, 1) * 5.5rem);
+    --bd-room: 8rem;
+
+    padding-inline: 0;
   }
 
   .bd-beacon {
@@ -287,6 +196,20 @@
   }
 
   .bd-art-wire {
+    padding: 0;
+    background: none;
+  }
+
+  .bd-art-wire[data-side] .bd-art-badge {
+    margin-inline: 0;
+  }
+
+  .bd-art-swatch {
+    display: none;
+  }
+
+  /* The name's own box is the 1 px one, so nothing reads it as cut text. */
+  .bd-art-name {
     position: absolute;
     width: 1px;
     height: 1px;
