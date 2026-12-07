@@ -27,6 +27,7 @@ import {
   fitsScreen,
   hostRound,
   openMatch,
+  ownRankRow,
   ownRows,
   person,
   search,
@@ -99,6 +100,26 @@ async function solveOrder(host: Person): Promise<void> {
   );
 }
 
+// Individual mode, seen by player 1 once player 2 solved too: player 1 learns nothing of player 2's
+// guesses: "Just in" says only that they guessed, the studio's ranking their tries (T142, O208),
+// with "solved" once they found theirs.
+async function firstSolverSees(one: Person): Promise<void> {
+  const others = one.page.getByTestId('ranking-rows').getByRole('listitem');
+  await expect(others.filter({ hasText: 'dev-player-2' })).toContainText(/[1-9] tr(y|ies)solved/);
+  await expect(others.filter({ hasText: 'dev-player-3' })).toContainText('0 tries');
+  const theirs = one.page.locator('[data-testid="just-in"] li[data-own="false"]');
+  for (const value of await theirs.locator('.gtn-value').allTextContents()) {
+    expect(value).toBe('a guess');
+  }
+  await expect(theirs.locator(`${ANSWER}, ${COMMENT}`)).toHaveCount(0);
+  // Player 1's own guesses stay theirs on screen: the LED panel's last guess and the own ranking
+  // row with the place ("Just in" holds the newest four of anyone's, O25, O208); first in the
+  // list, it has no pinned copy (O209).
+  await expect(one.page.getByTestId('led-number')).toBeVisible();
+  await expect(ownRankRow(one.page)).toContainText('solved · place 1');
+  await expect(one.page.getByTestId('ranking-own')).toHaveCount(0);
+}
+
 test('journey 2: an individual round places solvers in order and ends with time up', async ({
   browser,
 }) => {
@@ -137,20 +158,7 @@ test('journey 2: an individual round places solvers in order and ends with time 
     });
     await expect(solvedRow.locator(COMMENT)).not.toBeEmpty();
     await search(two);
-    // Individual mode: player 1 learns nothing of player 2's guesses: "Just in" says only that they
-    // guessed, the studio's ranking their tries (T142, O208), with "solved" once they found theirs.
-    const others = one.page.getByTestId('ranking-rows').getByRole('listitem');
-    await expect(others.filter({ hasText: 'dev-player-2' })).toContainText(/[1-9] tr(y|ies)solved/);
-    await expect(others.filter({ hasText: 'dev-player-3' })).toContainText('0 tries');
-    const theirs = one.page.locator('[data-testid="just-in"] li[data-own="false"]');
-    for (const value of await theirs.locator('.gtn-value').allTextContents()) {
-      expect(value).toBe('a guess');
-    }
-    await expect(theirs.locator(`${ANSWER}, ${COMMENT}`)).toHaveCount(0);
-    // Player 1's own guesses stay theirs on screen: the LED panel's last guess and the pinned
-    // ranking row with the place ("Just in" holds the newest four of anyone's, O25, O208).
-    await expect(one.page.getByTestId('led-number')).toBeVisible();
-    await expect(one.page.getByTestId('ranking-own')).toContainText('solved · place 1');
+    await firstSolverSees(one);
     for (const p of [one, two, idle, host])
       await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 90_000 });
     await solveOrder(host);

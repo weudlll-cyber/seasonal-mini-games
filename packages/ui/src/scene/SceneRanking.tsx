@@ -2,11 +2,12 @@
  * @file   packages/ui/src/scene/SceneRanking.tsx
  * @module ui/scene
  * @brief  The scene's ranking: one row per player as the server ordered them, the viewer's own
- *         pinned on the gold tint above the list.
+ *         pinned on the gold tint above the list unless it is the list's first row.
  *
- * Responsibility: 02 §12.1 (O208). Under a caption ("Ranking", the kit's `.sk-caption`) the viewer's
- *                 own row stands pinned on the gold tint, always in sight (under the game's
- *                 `legend`, its key to the rows' marks, where it has one), and the list below it
+ * Responsibility: 02 §12.1 (O208, O209). Under a caption ("Ranking", the kit's `.sk-caption`) the
+ *                 viewer's own row stands pinned on the gold tint, always in sight (under the game's
+ *                 `legend`, its key to the rows' marks, where it has one); when it already is the
+ *                 list's first row, the pinned copy is not shown (O209). The list below it
  *                 holds every row in the order given, the own row again at its place (gold too).
  *                 The frame draws each row's place and hands the rest of the row to the game
  *                 (`renderRow`); it sorts nothing and ranks nothing. The list is the kit's dense
@@ -60,11 +61,13 @@ export function SceneRanking<R extends SceneRankRow>(p: SceneRankingProps<R>): R
   const scrolls = useScrollTabStop(undefined, 'Ranking');
   const flash = (r: R): 'true' | undefined => (lit.has(r.playerId) ? 'true' : undefined);
   const ownId = p.own?.playerId ?? null;
+  // The pinned copy only where the own row is not already the list's first row (O209).
+  const pinned = p.own !== null && p.rows[0]?.playerId !== ownId;
   return (
     <section className="smg-scene-ranking" aria-label="Ranking" data-scene-row="rest">
       <h2 className="sk-caption smg-scene-caption">Ranking</h2>
       {p.legend}
-      {p.own === null ? null : (
+      {p.own === null || !pinned ? null : (
         <div
           className="smg-scene-row smg-scene-own"
           data-own="true"

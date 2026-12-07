@@ -10,7 +10,8 @@
  *                 player's row in the waiting area); the host menu's
  *                 form creates a round; `fitsScreen` checks the round view has no page
  *                 scrollbar; `ownRows` are the viewer's own rows of the round's guess list (O20)
- *                 or of Guess The Number's "Just in" (O208), `ANSWER` and `COMMENT` a
+ *                 or of Guess The Number's "Just in" (O208), `ownRankRow` the viewer's row in a
+ *                 scene's ranking at its place (O209), `ANSWER` and `COMMENT` a
  *                 row's parts in either; `search` plays a player's round from the screen only — the middle of what the
  *                 range and the player's own answers (in a scene game the Log panel's list,
  *                 opened for it) leave, until
@@ -172,6 +173,12 @@ export function ownRows(page: Page): Locator {
   return page.locator(
     ':is([data-testid="guess-list"], [data-testid="just-in"]) li[data-own="true"]',
   );
+}
+
+// The viewer's own row of a scene's ranking at its place in the list: always there for a player,
+// unlike its pinned copy, which is left out when the own row is the first (O209).
+export function ownRankRow(page: Page): Locator {
+  return page.getByTestId('ranking-rows').locator('li[data-own="true"]');
 }
 
 // A row's parts in either list: the platform's guess rows or the studio's "Just in" rows.

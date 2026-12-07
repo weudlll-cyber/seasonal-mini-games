@@ -18,7 +18,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { direct, fitsBoth, fromLobby, WIDE } from './guessGames.js';
-import { abortMatch, closeAll, person, roundOpen } from './play.js';
+import { abortMatch, closeAll, ownRankRow, person, roundOpen } from './play.js';
 
 // Types a code into the boxes from the first open one; the focus moves on by itself and steps
 // over Spring's locked hint box (O59), which keeps its digit. Returns the code that stands.
@@ -56,9 +56,9 @@ test('journey 20: Seasonal Safecracker, shared through the lobby and individual'
     const sent = await typeCode(p.page, '0123');
     await expect(p.page.getByTestId('code-box-3')).toHaveValue(sent.slice(3));
     await p.page.getByTestId('guess-button').click();
-    // The vault (O208): the own row pinned atop the ranking holds the code tried, its pegs, and
-    // the counts in words for a screen reader.
-    const own = p.page.getByTestId('ranking-own');
+    // The vault (O208): the own ranking row holds the code tried, its pegs, and the counts in
+    // words for a screen reader.
+    const own = ownRankRow(p.page);
     await expect(own.getByTestId('rank-code')).toHaveText(sent, { timeout: 10_000 });
     await expect(own.locator('.smg-visually-hidden')).toHaveText(
       /^: (\d right( · \d wrong places?)?|\d wrong places?|no digit right|correct — the safe is open)$/,

@@ -27,7 +27,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { direct, fitsBoth, fromLobby, WIDE } from './guessGames.js';
-import { abortMatch, closeAll, person, roundOpen, type Person } from './play.js';
+import { abortMatch, closeAll, ownRankRow, person, roundOpen, type Person } from './play.js';
 
 // Distance only (O43): the tiles away ("9 away" in the list) and no compass direction.
 const DISTANCE = /^\d+ away$/;
@@ -197,8 +197,8 @@ test('journey 22: Seasonal Target, warm/cold only (the default) and distance onl
     await expect(p.page.getByTestId('st-player').getByTestId('tile-grid')).toHaveCount(1);
     await selectByHand(p.page);
     await p.page.getByTestId('guess-button').click();
-    // The own row pinned on the ranking, with its tries.
-    await expect(p.page.getByTestId('ranking-own')).toContainText('1 try', { timeout: 10_000 });
+    // The own ranking row, with its tries.
+    await expect(ownRankRow(p.page)).toContainText('1 try', { timeout: 10_000 });
     // Warm/cold only, the default (O53): a tier word, no distance; the own tile its colour step
     // and its frame, but no number.
     const first = await ownAnswer(p.page);

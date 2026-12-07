@@ -22,7 +22,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 import { direct, fitsBoth, fromLobby, WIDE } from './guessGames.js';
-import { abortMatch, closeAll, person, roundOpen } from './play.js';
+import { abortMatch, closeAll, ownRankRow, person, roundOpen } from './play.js';
 
 const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
 
@@ -60,7 +60,7 @@ async function explosionCoversScreen(page: Page): Promise<void> {
 // first attempt with no right cut; after a second, the newest answer is the Log panel's row.
 async function wrongFirstCut(page: Page): Promise<void> {
   await watchExplosion(page);
-  const own = page.getByTestId('ranking-own');
+  const own = ownRankRow(page);
   const cut = async (order: readonly string[], tries: string) => {
     for (const w of order) await tap(page, w);
     // Enabled once the sequence is full and the cooldown is over.

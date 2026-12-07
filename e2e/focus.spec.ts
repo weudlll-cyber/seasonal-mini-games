@@ -31,7 +31,7 @@ import { PHONE } from '@seasonal/kit/testing';
 
 import { dockedChat, panel } from './focusPanels.js';
 import { direct, WIDE } from './guessGames.js';
-import { abortMatch, closeAll, fitsScreen, person, roundOpen } from './play.js';
+import { abortMatch, closeAll, fitsScreen, ownRankRow, person, roundOpen } from './play.js';
 
 type Size = typeof WIDE;
 // What each size must reach (T144, O208): rows the ranking has room for, a tile's size.
@@ -115,7 +115,7 @@ async function focusJourney(
       await play(p.page, n);
       // The guess comes back in the viewer's own ranking row: their tries in this match so far.
       const tries = opts.matchPerSize === true ? 1 : n + 1;
-      await expect(p.page.getByTestId('ranking-own')).toContainText(
+      await expect(ownRankRow(p.page)).toContainText(
         tries === 1 ? '1 try' : `${String(tries)} tries`,
         { timeout: 10_000 },
       );

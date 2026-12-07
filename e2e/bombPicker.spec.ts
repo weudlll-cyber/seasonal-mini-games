@@ -17,7 +17,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
 
 import { direct, WIDE } from './guessGames.js';
-import { abortMatch, closeAll, hostMenu, person } from './play.js';
+import { abortMatch, closeAll, hostMenu, ownRankRow, person } from './play.js';
 
 const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
 const FULL_HD = { width: 1920, height: 1080 };
@@ -88,7 +88,7 @@ test('journey 33: the Bomb Defusal picker, and its result without sideways scrol
     for (const w of rest.slice(0, 3)) await tap(p.page, w);
     await p.page.getByTestId('cut-button').click();
     // The bunker's own ranking row shows the cut's answer, "k of 6" (the scene, O208).
-    await expect(p.page.getByTestId('ranking-own').locator('.bd-rank-score')).toBeVisible({
+    await expect(ownRankRow(p.page).locator('.bd-rank-score')).toBeVisible({
       timeout: 10_000,
     });
     await p.page.setViewportSize(PHONE);

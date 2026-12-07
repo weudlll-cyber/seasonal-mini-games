@@ -7,7 +7,8 @@
  *
  * Responsibility: the ranking shows the rows in the order given with their places (the frame sorts
  *                 nothing), the viewer's own row pinned above the list and again at its place,
- *                 both marked for the gold tint; a spectator has no pinned row. A row whose content
+ *                 both marked for the gold tint, no pinned copy when the own row is the first (O209);
+ *                 a spectator has no pinned row. A row whose content
  *                 changed flashes once, the others and the first render not, and the flash ends.
  *                 The standings show the first three and the viewer's own row (K138), nothing
  *                 without standings.
@@ -71,6 +72,13 @@ describe('the ranking', () => {
     expect(screen.getByTestId('scene').className).toBe('smg-scene test-look');
   });
 
+  it('shows no pinned copy when the own row is already the first row (O209)', () => {
+    render(scene(rows, rows[0] ?? null));
+    expect(screen.queryByTestId('ranking-own')).toBeNull();
+    const first = within(screen.getByTestId('ranking-rows')).getAllByRole('listitem')[0];
+    expect([first?.textContent, first?.dataset['own']]).toEqual(['1c:4', 'true']);
+  });
+
   it('has no pinned row for a spectator', () => {
     render(scene(rows, null));
     expect(screen.queryByTestId('ranking-own')).toBeNull();
@@ -85,19 +93,20 @@ describe('the ranking', () => {
         .getAllByRole('listitem')
         .map((li) => li.dataset['flash'] ?? null);
     expect(lit()).toEqual([null, null, null]);
-    // "a" made a guess and moved to the top; "c" only moved down.
+    // "a" made a guess and moved to the top; "c" only moved down; "b" made a guess in place.
     const next = [
       { playerId: 'a', place: 1, tries: 3 },
       { playerId: 'c', place: 2, tries: 4 },
-      { playerId: 'b', place: 3, tries: 0 },
+      { playerId: 'b', place: 3, tries: 1 },
     ];
-    rerender(scene(next, next[0] ?? null));
-    expect(lit()).toEqual(['true', null, null]);
+    rerender(scene(next, next[2] ?? null));
+    expect(lit()).toEqual(['true', null, 'true']);
     expect(screen.getByTestId('ranking-own').dataset['flash']).toBe('true');
     act(() => {
       vi.advanceTimersByTime(1_300);
     });
     expect(lit()).toEqual([null, null, null]);
+    expect(screen.getByTestId('ranking-own').dataset['flash']).toBeUndefined();
   });
 });
 

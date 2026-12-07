@@ -200,7 +200,7 @@ Layout, top bar, banner, list, intro and accessibility follow [02](02-game-guess
 
 ### 11.1 Round screen: the target room (owner decision O208)
 
-The scene of [02](02-game-guess-the-number.md) §12.1 (standings left, ranking right, the guess control as a bar under them, the phone order there): the grid of §11 framed as a board on the wall of a room of its own, as large as the centre allows; the viewer's own guess flies to its tile as a dart, and a tile the others guess pops briefly. A ranking row: place, name, the hottest tile's colour and tier, the tries. The chat stays a button (§11, O109). The rest of §11 (selection, loupe, tags, coordinates) holds.
+The scene of [02](02-game-guess-the-number.md) §12.1 (standings left, ranking right with the own row pinned unless it is the first row, O209, the guess control as a bar under them, the phone order there): the grid of §11 framed as a board on the wall of a room of its own, as large as the centre allows; the viewer's own guess flies to its tile as a dart, and a tile the others guess pops briefly. A ranking row: place, name, the hottest tile's colour and tier, the tries. The chat stays a button (§11, O109). The rest of §11 (selection, loupe, tags, coordinates) holds.
 
 ## Decided while building (proposals)
 

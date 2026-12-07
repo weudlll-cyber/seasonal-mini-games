@@ -191,7 +191,8 @@ describe('a solved player in individual mode (O25)', () => {
     expect(screen.queryByTestId('guess-input')).toBeNull();
     // The studio stays (O208): their own guess just in, their row solved with its place.
     expect(screen.getByTestId('just-in').textContent).toBe('You92✓ correctBullseye!');
-    expect(screen.getByTestId('ranking-own').textContent).toContain('solved · place 2');
+    const ownRow = screen.getByTestId('ranking-rows').querySelector('li[data-own="true"]');
+    expect(ownRow?.textContent).toContain('solved · place 2');
   });
 });
 
