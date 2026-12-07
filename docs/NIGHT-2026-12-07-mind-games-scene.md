@@ -325,6 +325,12 @@ Orphan branch `shots/2026-12-06-d` (commit `b458d17`, images and `play-through.t
 - Kit finding: `--sk-dock-low-height` applies under 760 px only and from 760 px the strip is a fixed 190 px, so a
   game whose scene needs a smaller strip at 760 to 800 px high cannot ask for it (`css/dock.css`, K142).
 
+- The three-part sweep (kit `docs/templates/sweep.yml`) was not adopted. Before it is (Seasonal Cases, SC-N35):
+  each part needs `PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ strategy.job-index }}.zip` in the sweep step's env, and
+  `e2e/sweep.spec.ts` calls `sweep()` once per test (lobby, player pages, each game, admin), so
+  `SK_SWEEP_SHARD` would put every walk in part 1; the walks would have to be divided by test (walk k in part
+  k mod n + 1, `shard: ''`), or stay on one part until the kit fixes both.
+
 ## Kit v0.55.0 (addendum 2)
 
 - The pin moves from v0.54.0 to v0.55.0 (tag on `8fe9c4c`) in every package.json, the lockfile, the scan and

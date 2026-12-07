@@ -1,0 +1,83 @@
+/*
+ * @file   apps/web/src/match/nextRound.css
+ * @module web/match
+ * @brief  The next round's box under a game's own result on the docked page (./NextRound, O97).
+ *
+ * Responsibility: the box's column, its row with the countdown and the host's Start now, the bar and the
+ *                 game's panel under them; split from ./docked.css (the page around the dock) by
+ *                 responsibility. Colours only from the tokens.
+ * Spec:           docs/spec/02e-game-mind-games.md §7, §9, §11
+ */
+/* The next round's box under a game's own result (./NextRound, the reference of MG-N8): a
+   column, one row with "Round 3 in 0:11" and the host's Start now, the 6 px bar, then the
+   game's panel (the pre-picks) filling the rest. */
+.next-round {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--fit, 1) * 12px);
+  padding: calc(var(--fit, 1) * 16px) 18px;
+  overflow: hidden;
+}
+
+.next-round > :last-child {
+  flex: 1;
+  min-height: 0;
+}
+
+.next-round-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sk-space-1) var(--sk-space-2);
+}
+
+.next-round-when {
+  margin: 0;
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+  font-weight: var(--sk-font-weight-strong);
+}
+
+/* The accent blue of the round's winter and the focus ring, with dark text (8.4:1). */
+.next-round-start {
+  /* A full target that takes the screen's scale only in the room it asks for (journey 47), and
+     never more than the box's own gap above and below (6 px at the full scale): it reached 9 px
+     into the 7 px gap at the scale floor and lay over the countdown bar (O191). */
+  min-height: var(--sk-hit-target);
+  margin-block: max(
+    calc(var(--fit, 1) * -6px),
+    min(0px, calc((var(--fit, 1) - 1) * var(--sk-hit-target) / 2))
+  );
+  border-color: transparent;
+  border-radius: 999px;
+  background: var(--sk-color-accent);
+  color: #0a1233;
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.next-round-start:hover:not(:disabled) {
+  background: var(--sk-color-accent);
+  filter: brightness(1.08);
+}
+
+/* The track: the text colour at 10 % (white in dark, ink in light); the fill the accent. */
+.next-round-bar {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sk-color-text) 10%, transparent);
+}
+
+.next-round-fill {
+  display: block;
+  height: 100%;
+  background: var(--sk-color-accent);
+  transition: width 1s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .next-round-fill {
+    transition: none;
+  }
+}
