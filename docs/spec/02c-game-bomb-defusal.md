@@ -135,6 +135,14 @@ Inherited from 02 §12: intro card, top bar, banner above the list, the one list
 - **Phone 390 × 844:** top bar, bomb line, the list filling the height left (the only thing that scrolls, at least 11 rows, O109), team tiles in the bar, then pinned at the bottom above the chat's one-line bar (O109): slots in one row, wire buttons (at least 44 px tall) in two even rows of up to four (3 + 3 with six wires, 4 + 4 with eight, 3 + 2 with five, 4 + 3 with seven; one row with four), and a row with the ring, Undo, Clear and Cut.
 - Both sizes fit one screen without a page scrollbar, light and dark, with every necessary item visible.
 
+### 11.1 Round screen: the bunker (owner decision O208)
+
+The scene of [02](02-game-guess-the-number.md) §12.1 (standings left, ranking right, the input bar under them, the phone order there):
+
+- **The object:** a bunker wall with a rotating red beacon and a warning stripe; the bomb as sticks of dynamite with a timer whose colon blinks, and one wire per colour of the round, each swaying slightly. The drawn bomb shows only the viewer's own correct cuts, from their own best attempt (owner decision O208): those wires cut with a gap, sparks and a green badge with the cut's order number; nothing about another player's attempts.
+- **Ranking row:** place, name, the best attempt as colour chips in order, ✓ on each chip of the right start and ✂ on the first wrong cut, "k of N" or "BOOM" for an explosion, the tries; every chip carries its colour's name.
+- **The bar:** the order slots, the colour buttons, **Cut ✂** and the cooldown text, as §11 (Undo and Clear kept).
+
 ## Decided while building (night 4, proposals)
 
 - The answer carries `{ correct, defused }`; `defused` is correct = cuts, because the guess engine's `solved(answer)` does not see the number of cuts.

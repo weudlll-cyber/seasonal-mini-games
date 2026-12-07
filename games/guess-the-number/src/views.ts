@@ -11,17 +11,28 @@
  *                 fallen numbers and the hint. No view holds a range narrowed from the answers
  *                 (O17), and while the range is hidden no view holds the range at all: `range`
  *                 is null until the result reveals it with the secret (O19, T52). Only
- *                 `result` takes the secrets.
+ *                 `result` takes the secrets. The round screen's ranking (O208) is the
+ *                 engine's board, ranked by the tier of each player's hottest guess.
  *                 `reveal` words the secret for the chat's round-end line (O32).
- * Depends on:     zod, @smg/game-sdk (GameViews, Range, formatNumber), @smg/guess-engine (views),
- *                 ./secrets, ./state
+ * Depends on:     zod, @smg/game-sdk (GameViews, Range, formatNumber), @smg/guess-engine (views,
+ *                 board), ./feedback, ./secrets, ./state
  * Used by:        ./module
  * Spec:           docs/spec/02-game-guess-the-number.md §6, §9, §11, §12; docs/spec/05-security-threat-model.md §3
  */
 import { formatNumber, type GameViews, type Range } from '@smg/game-sdk';
-import { guessSchemas, othersGuesses, ownGuesses, resultGuesses } from '@smg/guess-engine';
+import {
+  boardOf,
+  boardSchema,
+  guessSchemas,
+  othersGuesses,
+  ownGuesses,
+  resultGuesses,
+  TIERS,
+  type BoardRank,
+} from '@smg/guess-engine';
 import { z } from 'zod';
 
+import type { Feedback } from './feedback.js';
 import type { Secrets } from './secrets.js';
 import type { GtnState } from './state.js';
 
@@ -35,7 +46,16 @@ const hint = z
     z.object({ kind: z.literal('half'), low: z.number().int(), high: z.number().int() }).strict(),
   ])
   .nullable();
-const guesses = guessSchemas(z.number().int(), z.enum(['higher', 'lower', 'correct']));
+const feedback = z.enum(['higher', 'lower', 'correct']);
+const guesses = guessSchemas(z.number().int(), feedback);
+const ranking = boardSchema(z.number().int(), feedback);
+
+// The round screen's list (O208, 02 §12.1): the hottest guess's tier ranks a player; without
+// closeness comments there is no tier, and only solves and first guesses order the list.
+const RANK: BoardRank<number, Feedback> = {
+  score: (g) => (g.comment === null ? null : TIERS.indexOf(g.comment.tier)),
+  solved: (g) => g.feedback === 'correct',
+};
 
 export const viewSchemas = {
   player: z
@@ -47,6 +67,7 @@ export const viewSchemas = {
       // The other players' guesses, oldest first.
       log: z.array(guesses.other),
       hint,
+      ranking,
     })
     .strict(),
   spectator: z
@@ -56,6 +77,7 @@ export const viewSchemas = {
       newest: z.array(z.number().int()).max(3),
       hint,
       log: z.array(guesses.other),
+      ranking,
     })
     .strict(),
   result: z
@@ -89,6 +111,7 @@ export const views: GameViews<GtnState, Secrets> = {
       guesses: ownGuesses(state, playerId, ctx),
       log: othersGuesses(state, ctx, playerId),
       hint: state.mode === 'shared' ? state.hint : (state.players[playerId]?.hint ?? null),
+      ranking: boardOf(state, ctx, playerId, RANK),
     };
   },
   spectator: (state, ctx) => ({
@@ -98,6 +121,7 @@ export const views: GameViews<GtnState, Secrets> = {
     // An individual hint is about a player's own number: spectators never see it (02 §11).
     hint: state.mode === 'shared' ? state.hint : null,
     log: othersGuesses(state, ctx, null),
+    ranking: boardOf(state, ctx, null, RANK),
   }),
   result: (state, secrets) => ({
     // The range the round started with, revealed with the secret.

@@ -12,20 +12,24 @@
  *                 (02d §6, 04 §4.7). No view of a running round holds a secret, another
  *                 player's quarter or area, or anything narrowed from the answers (O17, 05 §3).
  *                 `reveal` words the target for the chat's round-end line (O32), `FOUND` finding
- *                 it ("hit the target", O137).
- * Depends on:     zod, @smg/game-sdk (GameViews), @smg/guess-engine (views, closest miss),
+ *                 it ("hit the target", O137). The round screen's ranking (O208) is the
+ *                 engine's board, ranked by the tier of each player's hottest tile.
+ * Depends on:     zod, @smg/game-sdk (GameViews), @smg/guess-engine (views, closest miss, board),
  *                 ./geometry, ./secrets, ./state
  * Used by:        ./module, ./index
  * Spec:           docs/spec/02d-game-seasonal-target.md §6, §9, §10; docs/spec/05-security-threat-model.md §3.1
  */
 import type { GameViews } from '@smg/game-sdk';
 import {
+  boardOf,
+  boardSchema,
   closestMissBy,
   guessSchemas,
   othersGuesses,
   ownGuesses,
   resultGuesses,
   TIERS,
+  type BoardRank,
 } from '@smg/guess-engine';
 import { z } from 'zod';
 
@@ -37,6 +41,7 @@ import {
   squared,
   type Area,
   type Cell,
+  type Feedback,
 } from './geometry.js';
 import { cellOf, type Secrets } from './secrets.js';
 import type { StState } from './state.js';
@@ -61,7 +66,14 @@ const feedback = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('closeness'), tier }).strict(),
 ]);
 const guesses = guessSchemas(cell, feedback);
+const ranking = boardSchema(cell, feedback);
 const mode = z.enum(FEEDBACK_MODES);
+
+// The round screen's list (O208, 02d §12): the tier of each player's hottest tile.
+const RANK: BoardRank<Cell, Feedback> = {
+  score: (g) => (g.feedback.kind === 'correct' ? null : TIERS.indexOf(g.feedback.tier)),
+  solved: (g) => g.feedback.kind === 'correct',
+};
 
 export const viewSchemas = {
   player: z
@@ -76,6 +88,7 @@ export const viewSchemas = {
       guesses: z.array(guesses.own),
       // The other players' guesses, oldest first.
       log: z.array(guesses.other),
+      ranking,
     })
     .strict(),
   spectator: z
@@ -88,6 +101,7 @@ export const viewSchemas = {
       hint: quarters.nullable(),
       fallen: z.array(cell),
       log: z.array(guesses.other),
+      ranking,
     })
     .strict(),
   result: z
@@ -144,6 +158,7 @@ export const views: GameViews<StState, Secrets> = {
       fallen: within(state.fallen, playerArea),
       guesses: ownGuesses(state, playerId, ctx),
       log: othersGuesses(state, ctx, playerId),
+      ranking: boardOf(state, ctx, playerId, RANK),
     };
   },
   spectator: (state, ctx) => {
@@ -157,6 +172,7 @@ export const views: GameViews<StState, Secrets> = {
       hint: shared ? state.hint : null,
       fallen: shared ? within(state.fallen, state.area) : state.fallen,
       log: othersGuesses(state, ctx, null),
+      ranking: boardOf(state, ctx, null, RANK),
     };
   },
   result: (state, secrets) => ({

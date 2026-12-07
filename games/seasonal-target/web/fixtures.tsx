@@ -54,6 +54,7 @@ export function playerView(over: Partial<PlayerView> = {}): PlayerView {
     fallen: [],
     guesses: [],
     log: [],
+    ranking: { rows: [], own: null },
     ...over,
   };
 }

@@ -5,14 +5,16 @@
  *
  * Responsibility: secrets, the engine's state part and events, the checks and decision of a
  *                 guess, closeness tiers and comment picking, views and their schemas, the
- *                 closest miss, the Leaf Fall candidate helpers, the shared setting definitions
- *                 and `guessModule`. Pure; imported only by games/*\/src (04 §3).
- * Depends on:     ./candidates, ./closestMiss, ./comments, ./module, ./rules, ./secrets,
- *                 ./settings, ./state, ./tiers, ./views
+ *                 round screen's board (O208), the closest miss, the Leaf Fall candidate
+ *                 helpers, the shared setting definitions and `guessModule`. Pure; imported
+ *                 only by games/*\/src (04 §3).
+ * Depends on:     ./board, ./candidates, ./closestMiss, ./comments, ./module, ./rules,
+ *                 ./secrets, ./settings, ./state, ./tiers, ./views
  * Used by:        games/guess-the-number, games/safecracker, games/bomb-defusal,
  *                 games/seasonal-target
  * Spec:           docs/spec/04-software-architecture.md §4.7
  */
+export { boardOf, boardSchema, type BoardRank } from './board.js';
 export { guessedValues, pickDistinct, publicGuesses } from './candidates.js';
 export { bestGuessesBy, closestMissBy, type ClosestMiss } from './closestMiss.js';
 export {

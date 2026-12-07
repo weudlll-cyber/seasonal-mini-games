@@ -198,6 +198,10 @@ Layout, top bar, banner, list, intro and accessibility follow [02](02-game-guess
 - **Result:** the grid as large as the first part allows: on a desktop its column beside a 22rem placings column (427 px at 1280 × 720); on a phone a square as wide as the card, the placings below it one line a row ("–" for took part, "Pts" for Points), "dev-host (you)" whole (DECISIONS T195, T211). The result's grid carries the players' tags and the row↔tile highlight of the round, with its placings rows (T211). The viewer's own list rows show the "you" tag once (T204).
 - Never colour alone: own tiles by frame, others' by their tag and name, fallen tiles by hatch, answers always in words on the tile's label and in the list. A tile's accessible name starts with what it shows, the number and then its corner tag, then its position and its guesses ("9, b1, column 4, row 4: Anna — 9 tiles away"; WCAG 2.5.3, owner decisions O135, O140). In dark the corner tag's text is the theme's text colour on its marker's card, at 4.5:1 or more (O140).
 
+### 11.1 Round screen: the target room (owner decision O208)
+
+The scene of [02](02-game-guess-the-number.md) §12.1 (standings left, ranking right, the guess control as a bar under them, the phone order there): the grid of §11 framed as a board on the wall of a room of its own, as large as the centre allows; the viewer's own guess flies to its tile as a dart, and a tile the others guess pops briefly. A ranking row: place, name, the hottest tile's colour and tier, the tries. The chat stays a button (§11, O109). The rest of §11 (selection, loupe, tags, coordinates) holds.
+
 ## Decided while building (proposals)
 
 - Tiers are decided in whole numbers (10 000 · n against p² · D², and n against the minimum), so no tile is placed by float rounding.

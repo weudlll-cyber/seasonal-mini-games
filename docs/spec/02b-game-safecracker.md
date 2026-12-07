@@ -140,6 +140,14 @@ The rules of [02](02-game-guess-the-number.md) §12 apply: one screen without a 
 - **Desktop (1280 × 720):** the list with the banner above it fills the main area above the input row in two columns, newest first down the left one and on in the right one (at least 36 rows at 1440 × 900, owner decisions 35, 50 and O109); where a row is short its comment gives way first, the code, the pegs and the counts never; the right column holds the code block (the line, the digit strip, the hint, the fallen digits) and "Your guesses"; the teams are a panel from the bar and the chat is docked under the round, full width ([02](02-game-guess-the-number.md) §12, O109; the design reference [docs/design/list-games-screens.html](../design/list-games-screens.html)).
 - **Phone (390 × 844):** the short top bar; the code block compact (the line and the digit strip in one row of chips at least 28 px wide, not interactive); the list of guesses only filling the remaining height, with "Log (N)" for the events too (owner decision 49, T150); Players in the bar; the input row pinned at the bottom, above the chat's one-line bar (O109, 02 §12) on two lines when it does not fit one (the boxes on the first, the ring and **Try code** on the second): six boxes need 6 × 44 px plus gaps, inside 358 px. A history row fits one line for the code and pegs, the text and comment on a second.
 
+### 10.1 Round screen: the vault (owner decision O208)
+
+The scene of [02](02-game-guess-the-number.md) §12.1 (standings left, ranking right, the input bar under them, the phone order there):
+
+- **The object:** a safe door with hinges, a three-spoke handle, a blinking red lamp and a slow shimmer across the steel; above the handle one "?" wheel per digit of the code; the **dial**: the numbers 0–9 (the digits in use) sit on a fixed, upright outer ring, and only the inner dial turns, to the last digit the viewer typed or tried (owner decision O208); a fallen digit is struck on the ring, the hint's digit stands in its wheel.
+- **Ranking row:** place, name, the best attempt as spaced digits with its pegs (filled green for a digit in place, hollow yellow for a right digit elsewhere; shape carries the meaning, the counts are in the row's accessible text), the tries; a legend for the pegs under the caption.
+- **The bar:** one field per digit as §10, **Try code** and the cooldown text.
+
 ## Decided while building (night 4, proposals)
 
 - The answer carries `{ exact, near, solved }`; `solved` is exact = length, because the guess engine's `solved(answer)` does not see the code length.

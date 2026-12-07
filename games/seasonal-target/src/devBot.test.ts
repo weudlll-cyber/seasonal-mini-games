@@ -57,6 +57,7 @@ describe('development bot', () => {
       fallen: [{ x: 1, y: 2 }],
       guesses: [],
       log: [],
+      ranking: { rows: [], own: null },
     };
     expect(stDevBot(view, () => 0)).toEqual({ value: { x: 1, y: 1 } });
     // A pick outside the list chooses nothing.
