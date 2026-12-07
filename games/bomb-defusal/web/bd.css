@@ -112,6 +112,8 @@
 /* One row at 100 % text (the basis is 0); with larger text a slot asks for the room its colour
    name needs, and the slots take a second row (journey 47). */
 .bd-slot {
+  /* Its width, not the window's, decides whether the colour name shows (below). */
+  container: bd-slot / inline-size;
   flex: 1 1 calc((1rem - 16px) * 10);
   min-width: 0;
   min-height: var(--sk-hit-target);
@@ -260,9 +262,12 @@
   .bd-slot-number {
     font-size: var(--sk-font-size-small);
   }
+}
 
-  /* Six slots in 358 px: a filled slot shows its number and swatch, the name only to a screen
-     reader (its wire button shows the name with the slot's number, T193). */
+/* A slot too narrow for its colour name (six slots in 358 px on a phone, eight beside the actions
+   in a desktop dock narrowed by the Players panel): the slot shows its number and swatch, the
+   name only to a screen reader (its wire button shows the name with the slot's number, T193). */
+@container bd-slot (max-width: 6rem) {
   .bd-slot .bd-chip-name {
     position: absolute;
     width: 1px;

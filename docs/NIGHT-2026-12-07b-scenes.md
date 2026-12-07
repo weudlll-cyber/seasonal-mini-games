@@ -361,3 +361,11 @@ Master findings (nightly 47743419798): the result at 844 × 480 runs 28 px (GTN)
 scrolls (`.sk-docked-main`), so nothing makes the reveal (78 px: the secret 49, the range line 21)
 give way to its 4 rem floor; not fixed here (a bound on the first part's height in a low phone
 window is the likely fix). The lobby as a host at 899 × 700: 0 of the first 1 match whole (O183).
+
+Re-check 1 (probe and floors, 47781828934 on `2a2603a`): the lobby, the player pages, the admin
+areas, Mind Games and the Target room pass; GTN and Safecracker report only the master finding
+above (result 844 × 480, B6); Bomb reports one: with the Players panel at 1024 × 600, eight slots
+beside the actions left a slot too narrow for "yellow" (`.bd-slot` clips). The rule of a phone
+(the name only to a screen reader, its wire button shows it, T193) now follows the slot's own
+width (`@container bd-slot (max-width: 6rem)`, bd.css) instead of the window's. PR CI
+47781820474 on `2a2603a`: green.
