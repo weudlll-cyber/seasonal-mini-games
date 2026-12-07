@@ -11,7 +11,7 @@
  *                 shows them (02c §10), and only the shared hint. Nothing about a secret. The
  *                 phone's info line names the bomb's facts in one line (`InfoLine`, T141; the
  *                 registry's contract, which the scene layout does not show). The drawn timer's
- *                 clock comes from the props' round end and server time where they carry one.
+ *                 clock comes from the props' round end (`endsAt`) and server time (`now`).
  * Depends on:     react, @smg/game-sdk (props), @smg-game/bomb-defusal (types), ./bombClock
  *                 (type), ./BombFacts (Bomb), ./Bunker, ./text
  * Used by:        ./index
@@ -26,15 +26,9 @@ import type { Bomb } from './BombFacts.js';
 import { Bunker } from './Bunker.js';
 import { shortHint } from './text.js';
 
-// The round's end on the server's clock for the drawn timer (02c §11.1): read where the panel's
-// props carry `endsAt` beside `now`. Today's @smg/game-sdk props have no round end for a guess
-// round, so the timer reads "--:--" until the platform passes one.
-interface Clocked {
-  readonly endsAt?: number | null;
-  readonly now?: () => number;
-}
-function clockOf(props: object): RoundClock | null {
-  const p = props as Clocked;
+// The round's end on the server's clock for the drawn timer (02c §11.1); without one (no time
+// limit, the round not open) the timer reads "--:--".
+function clockOf(p: Pick<SpectatorPanelProps, 'endsAt' | 'now'>): RoundClock | null {
   return typeof p.endsAt === 'number' && p.now !== undefined
     ? { endsAt: p.endsAt, now: p.now }
     : null;

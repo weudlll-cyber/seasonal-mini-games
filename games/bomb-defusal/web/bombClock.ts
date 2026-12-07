@@ -8,10 +8,11 @@
  *                 server's clock as the platform hands them over (corrected by the measured offset,
  *                 06 §4.1); it counts nothing of the game. Without an end (no time limit, or a
  *                 platform that does not pass it) the display reads "--:--".
- * Depends on:     react
+ * Depends on:     react, @seasonal/kit (clockText)
  * Used by:        ./BombArt
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1
  */
+import { clockText } from '@seasonal/kit';
 import { useEffect, useState } from 'react';
 
 // The round's end and the server's time, as the platform gives them to the panels.
@@ -22,12 +23,10 @@ export interface RoundClock {
 
 export const NO_TIME = '--:--';
 
-// The kit's `clockText` format (the round bar's): minutes, then two-digit seconds, rounded down.
+// The round bar's reading (the kit's `clockText`): minutes, then two-digit seconds, rounded down.
 export function timerText(clock: RoundClock | null): string {
   if (clock === null) return NO_TIME;
-  const left = Math.max(0, clock.endsAt - clock.now());
-  const secs = Math.floor((left % 60_000) / 1_000);
-  return `${String(Math.floor(left / 60_000))}:${String(secs).padStart(2, '0')}`;
+  return clockText(Math.max(0, clock.endsAt - clock.now()));
 }
 
 // The reading, renewed four times a second so a new second shows within a quarter of it; React

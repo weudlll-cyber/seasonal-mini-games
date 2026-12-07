@@ -15,7 +15,8 @@
  *                 A game whose guesses are not numbers gives them and their answers in words
  *                 (`text`, `answer`) or as colour dots (`swatches`, T143), and words its own special
  *                 (`specialRule`, T119). A phased game's panels also get the round's timing and
- *                 the viewer's own part of the match (T327). The
+ *                 the viewer's own part of the match (T327); every panel the open round's end
+ *                 by its time limit (`endsAt`) and the server's time. The
  *                 panels learn the cooldown's seconds left and the players' names and colours,
  *                 and `buttonText` words every send button during the cooldown (T125).
  * Depends on:     ./module
@@ -102,6 +103,9 @@ export interface PlayerPanelProps {
   // A phased round's timing and the viewer's own part of its match (DECISIONS T327).
   readonly timing?: PhasedTiming | undefined;
   readonly own?: OwnMatchPart | undefined;
+  // When the open round ends by its time limit (server time), else null: for a game that
+  // draws the round's clock in its scene (Bomb Defusal's timer).
+  readonly endsAt?: number | null | undefined;
 }
 
 export interface SpectatorPanelProps {
@@ -109,6 +113,10 @@ export interface SpectatorPanelProps {
   readonly view: unknown;
   // A phased round's timing (DECISIONS T327).
   readonly timing?: PhasedTiming | undefined;
+  // When the open round ends by its time limit, else null, and the server's time (06 §4.1),
+  // as the player's panel has them.
+  readonly endsAt?: number | null | undefined;
+  readonly now?: () => number;
   readonly names: Readonly<Record<string, string>>;
   readonly colors: Readonly<Record<string, string>>;
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;

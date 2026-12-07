@@ -4,7 +4,8 @@
  * @brief  The round's info parts: the game's panel, the desktop's special line, the phone's line.
  *
  * Responsibility: the game's panel (`GamePart`: a roster player's range, digits, wires or
- *                 legend with the hint and what has fallen,  *                 spectator's); on a desktop
+ *                 legend with the hint and what has fallen, or a
+ *                 spectator's; both get the open round's end and the server's time); on a desktop
  *                 the special line at the top of the info column, the special's name and its
  *                 one plain sentence, whole and wrapping (T141, T150); the special's
  *                 description lives there only; on
@@ -58,6 +59,9 @@ export function GamePart(p: {
     season: state.season,
     specialOn: state.specialOn,
     timing: timingOf(state),
+    // The open round's end by its time limit, for a game that draws the clock (Bomb Defusal).
+    endsAt: state.status === 'open' ? state.endsAt : null,
+    now: serverNow,
   };
   if (state.role !== 'player') return <game.Spectator {...shared} />;
   return (
@@ -66,7 +70,6 @@ export function GamePart(p: {
       act={() => Promise.resolve({ ok: false })}
       canAct={false}
       frostDelayMs={state.frostDelayMs}
-      now={serverNow}
       waitS={null}
     />
   );
