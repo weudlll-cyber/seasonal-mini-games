@@ -56,6 +56,8 @@ export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets
     { selector: '.st-face, .st-dir', decision: 'T137' },
     { selector: '.st-hint-tag', decision: 'T144' },
     { selector: '.st-tag', decision: 'T196' },
+    // Bomb Defusal: the timer's digits are sized from the drawn display they stand in.
+    { selector: '.bd-art-timer', decision: 'O209' },
   ],
   // A phone's guess row, a button, is 24 px high (WCAG 2.5.8; O109's rows).
   intendedTargets: [
@@ -79,9 +81,17 @@ const ON_SCENE_STAGE: IntendedOverlap = {
   decision: 'O208',
 };
 
+// O209: on a short phone a game whose input bar has the room (`data-log="bar"`, Seasonal Target) has
+// "Log (N)" at the input bar's end, in the same middle row of the stage's subgrid as the input row.
+const LOG_IN_BAR: IntendedOverlap = {
+  control: ".round-live[data-view='phone'][data-log='bar'] .round-log-all",
+  over: '.round-stage',
+  decision: 'O209',
+};
+
 // A game's intended overlaps on its round's stage: Mind Games' split stage, a scene game's.
 export const stageOverlapsOf = (game: string, scene: boolean): readonly IntendedOverlap[] =>
-  game === 'mind-games' ? [ON_SPLIT_STAGE] : scene ? [ON_SCENE_STAGE] : [];
+  game === 'mind-games' ? [ON_SPLIT_STAGE] : scene ? [ON_SCENE_STAGE, LOG_IN_BAR] : [];
 
 // O48: on a phone a panel is a sheet from under the bar to above the input, over the round.
 const DRAWER = '[data-testid="players-drawer"]';
