@@ -13,8 +13,9 @@
  *                 "rest" (the viewer's own row and the ranking) below it, filling the height down
  *                 to the chat's bar (on a short phone the ranking gives way to its floor first, then
  *                 the object shrinks, T394); a sheet lies over that lower part only, so the input
- *                 row and the object stay in view. On a short desktop window the ranking's floor
- *                 of rows yields too. At large text the whole view scrolls (./largeText.css).
+ *                 row and the object stay in view. On a desktop the ranking's floor of rows yields
+ *                 to the scene's height, so its list never runs past the scene's edge. At large
+ *                 text the whole view scrolls (./largeText.css), the floor kept.
  *                 Nothing here knows a game: the scene's own layout is @smg/ui's SceneFrame. The
  *                 rest of the round view is ./round.css.
  * Spec:           docs/spec/02-game-guess-the-number.md §12, §12.1
@@ -138,10 +139,10 @@
   contain: size;
 }
 
-/* A short desktop window (1024 × 600): the ranking's floor of rows yields, so its own row and the
-   rows that fit stay whole in the scene, the rest scrolling in its box. */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
-  .round-live[data-view='desktop'][data-layout='scene'] .smg-scene {
-    --smg-scene-floor-rows: 0;
-  }
+/* A desktop: the scene has the stage's height, so the ranking's floor of rows yields to it and the
+   list never runs past the scene's edge (a floor there could only push it out): the own row and
+   the rows that fit stay whole, the rest scrolling in its box. At large text, where the scene
+   takes the height its parts need, ./largeText.css keeps the frame's floor. */
+.round-live[data-view='desktop'][data-layout='scene'] .smg-scene {
+  --smg-scene-floor-rows: 0;
 }

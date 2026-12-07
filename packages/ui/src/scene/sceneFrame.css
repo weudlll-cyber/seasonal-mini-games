@@ -9,13 +9,15 @@
  *                 `--smg-scene-gold` and `--smg-scene-gold-ink` (the viewer's own row), and
  *                 `--smg-scene-flash` (a changed row's glow). A desktop (a landscape window of
  *                 900 px or more, the platform's T141): the standings, the object and the ranking
- *                 side by side, the side parts as wide as the window allows within their bounds;
- *                 the ranking fills the height, its own row pinned above the list, the list scrolls
- *                 in its box and keeps four rows in sight. A phone: the object, then (under the
- *                 platform's input row) the own row and the ranking filling the rest, three rows
- *                 in sight (the platform lets the floor yield on a short phone, T394); the standings are left to the Players
- *                 panel there (02 §12.1). The object fits (the kit's fit), and past its floors
- *                 scrolls in its own box. Every motion is
+ *                 side by side, the side parts as wide as the window allows within their bounds,
+ *                 the padding small in a low window; the ranking fills the height, its own row
+ *                 pinned above the list, the list scrolls in its box and keeps four rows in sight
+ *                 (where the scene has the window's height the platform lets that floor yield to
+ *                 it, so the list never runs past the scene's edge). A phone: the object, then
+ *                 (under the platform's input row) the own row and the ranking filling the rest,
+ *                 three rows in sight (the platform lets the floor yield on a short phone, T394);
+ *                 the standings are left to the Players panel there (02 §12.1). The object fits
+ *                 (the kit's fit), and past its floors scrolls in its own box. Every motion is
  *                 under `prefers-reduced-motion: no-preference`, so a reduced-motion screen is a
  *                 still frame. Text keeps the kit's 14 px floor.
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
@@ -168,6 +170,14 @@
 
   .smg-scene-standings {
     align-self: start;
+  }
+}
+
+/* A low desktop window (1280 × 720): the scene's padding small, so the object and the ranking keep
+   its height (four two-line rows at 1280 × 720). */
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 800px) {
+  .smg-scene {
+    padding: var(--sk-space-1);
   }
 }
 

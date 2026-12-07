@@ -142,7 +142,8 @@ const stageOverlaps = (game: string) => stageOverlapsOf(game, game in ROWS);
 // chat: its ranking rows (O208; 3 at 390 × 844 too, the frame's floor there); the owner's
 // decisions, declared to the sweep (K116).
 type Rows = Pick<VisibleFloor, 'selector' | 'least' | 'decision'> & { readonly phone?: number };
-const RANKING = '[data-testid="ranking-rows"] li';
+// The list's own rows only, not the lists inside a row (Bomb Defusal's chips).
+const RANKING = '[data-testid="ranking-rows"] > li';
 const ROWS: Readonly<Record<string, Rows>> = {
   'guess-the-number': { selector: RANKING, least: 4, phone: 3, decision: 'O208' },
   safecracker: { selector: RANKING, least: 4, phone: 3, decision: 'O208' },

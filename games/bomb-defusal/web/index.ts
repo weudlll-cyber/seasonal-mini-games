@@ -9,7 +9,8 @@
  *                 setting definitions (for the forms' labels and help), as one value shaped like
  *                 the registry's `GameWeb` (04 §4.6).
  * Depends on:     @smg-game/bomb-defusal (settings), ./panels, ./ResultPanel, ./text,
- *                 ./WireInput, ./bd.css, ./bunker.css, ./bombArt.css, ./bunkerRank.css
+ *                 ./WireInput, ./bd.css, ./bunker.css, ./bombArt.css, ./bombMotion.css,
+ *                 ./bunkerRank.css
  * Used by:        games/registry/web
  * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02c-game-bomb-defusal.md §11, §11.1
  */
@@ -18,6 +19,7 @@ import { bdSettings } from '@smg-game/bomb-defusal';
 import './bd.css';
 import './bunker.css';
 import './bombArt.css';
+import './bombMotion.css';
 import './bunkerRank.css';
 
 import { InfoLine, PlayerPanel, SpectatorPanel } from './panels.js';

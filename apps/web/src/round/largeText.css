@@ -182,6 +182,12 @@
     overflow-y: auto;
   }
 
+  /* There the ranking keeps the frame's floor of four rows (./roundScene.css lets it yield to a
+     window-high scene). */
+  .round-live.round-live[data-view='desktop'][data-layout='scene'] .smg-scene {
+    --smg-scene-floor-rows: 4;
+  }
+
   .round-live[data-view='desktop'] .round-log .round-log-head {
     flex-wrap: wrap;
   }

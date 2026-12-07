@@ -9,8 +9,8 @@
  *                 carries text stands on a solid ground of its own (the facts on a dark veil, the
  *                 side panels the frame's), so every text keeps 4.5:1 or more in light and dark.
  *                 Sizes follow the object's fit (`--sk-fit-font-size-*`, `--fit`), never under the
- *                 kit's floors. The drawn bomb and its motion are ./bombArt.css; the ranking's rows
- *                 and the bar ./bunkerRank.css.
+ *                 kit's floors. The drawn bomb is ./bombArt.css, its motion ./bombMotion.css; the
+ *                 ranking's rows and the bar ./bunkerRank.css.
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
 /* On the frame's root, so these come before the frame's own defaults whatever order the files load. */
@@ -22,11 +22,9 @@
   --smg-scene-panel: #f3f1ec;
   --smg-scene-ink: #1d1f22;
   --smg-scene-muted: #4a4f57;
-  /* A ranking row is two lines (the name, then the chips wrap): the frame's floor counts them so. */
-  --smg-scene-row: max(
-    2 * var(--sk-floor-row, 22px),
-    2 * 1.3 * var(--sk-font-size-small) + 0.35rem
-  );
+  /* A ranking row is two lines (the name, the score and the tries, then the chips, ./bunkerRank.css):
+     the frame's floor counts them so. */
+  --smg-scene-row: max(var(--sk-floor-row, 22px), 2 * 1.3 * var(--sk-font-size-small) + 0.35rem);
   --bd-veil: #17191c;
   --bd-on-veil: #eef0f2;
   --bd-on-veil-dim: #c4c9d1;

@@ -13,8 +13,8 @@
  *                 from their own best attempt (`ownCuts`, the server's `ranking.own.best`): those
  *                 wires cut with a gap, sparks and a green badge with the cut's order number;
  *                 nothing about another player, and a spectator sees no cut at all. Meaning is in
- *                 words and numbers, never in colour alone. The look is ./bombArt.css; every motion
- *                 stops under `prefers-reduced-motion`.
+ *                 words and numbers, never in colour alone. The look is ./bombArt.css, the motion
+ *                 ./bombMotion.css; every motion stops under `prefers-reduced-motion`.
  * Depends on:     react, @smg-game/bomb-defusal (types), ./text (WIRE_COLORS)
  * Used by:        ./Bunker
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1

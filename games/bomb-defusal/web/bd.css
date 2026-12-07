@@ -7,10 +7,11 @@
  *                 swatch fills with the wire's name in text beside them (the swatches are
  *                 ./swatch.css); wire buttons, Undo, Clear and Cut at least 44 px
  *                 (`--sk-hit-target`); wires in one row on a desktop (eight too, T143),
- *                 two even rows of up to four on a phone; slots at least 44 px, the hint
- *                 locked in slot 1 (O60); the explosion's own styles are ./explosion.css, the
- *                 result's ./result.css. Every class starts with `bd-`. Layouts work down to
- *                 390 px.
+ *                 two even rows of up to four on a phone; slots at least 44 px on the card's
+ *                 ground, the hint locked in slot 1 (O60); on a phone the help line on the card's
+ *                 ground too, as the row lies across the bunker's wall there; the explosion's own
+ *                 styles are ./explosion.css, the result's ./result.css. Every class starts with
+ *                 `bd-`. Layouts work down to 390 px.
  * Spec:           docs/spec/02c-game-bomb-defusal.md §5.2, §11
  */
 .bd-bomb {
@@ -100,6 +101,16 @@
   color: var(--sk-color-text-muted);
 }
 
+/* A phone: the input row lies across the bunker's dark wall (the platform's scene layout), so the
+   help line stands on the card's ground, its text 4.5:1 or more as on the page. */
+@media (max-width: 899px), (orientation: portrait) {
+  .bd-help {
+    padding-inline: 0.4rem;
+    background: var(--sk-color-card);
+    border-radius: var(--sk-radius);
+  }
+}
+
 .bd-slots {
   margin: 0;
   padding: 0;
@@ -120,6 +131,8 @@
   display: flex;
   border-radius: var(--sk-radius);
   border: 1px dashed var(--sk-color-border-strong);
+  /* The card's ground, so its number reads on the bunker's wall too (a phone). */
+  background: var(--sk-color-card);
   overflow: hidden;
 }
 

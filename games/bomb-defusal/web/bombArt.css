@@ -6,11 +6,10 @@
  * Responsibility: 02c §11.1 (O208). A wire's name stands on the panel's ground and a cut's badge on
  *                 deep green (white on it 6.9:1), so every text keeps 4.5:1 or more in light and
  *                 dark; a white or black wire keeps a grey edge on the wall. On a phone the object is
- *                 small and the names are for screen readers and tooltips only (T193). The beacon
- *                 turns, the timer's colon blinks (once a second, under three flashes a second), the
- *                 wires sway, the sparks flicker and a new cut's badge pops only under
- *                 `prefers-reduced-motion: no-preference`: a still frame otherwise. Sizes follow the
- *                 object's fit (`--fit`); the tokens are ./bunker.css's.
+ *                 small and low, the dynamite beside the wires, and the names are for screen
+ *                 readers and tooltips only (T193). Sizes follow the object's fit (`--fit`); the
+ *                 tokens are ./bunker.css's; the motion (none under reduced motion) is
+ *                 ./bombMotion.css.
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
 /* The drawn bomb: the dynamite on top, the wires hanging from it, the warning stripe under them. */
@@ -193,19 +192,41 @@
   border-radius: 0.2rem;
 }
 
-/* A phone: the object small; a wire's name for screen readers and as a tooltip only, as the
-   slots there (T193): the wire buttons right under it name every wire. */
+/* A phone: the object small and low, so it keeps its height above the input row and the ranking's
+   floor (390 × 844): the dynamite beside the wires, not over them, the beacon left of both, the
+   stripe under them; a wire's name for screen readers and as a tooltip only, as the slots there
+   (T193): the wire buttons right under it name every wire. */
 @media (max-width: 899px), (orientation: portrait) {
   .bd-art {
-    min-height: 6rem;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0 0.5rem;
+    min-height: 0;
+    padding-inline-start: 1.25rem;
+  }
+
+  .bd-beacon {
+    left: 0;
+    width: 1rem;
+    height: 1rem;
   }
 
   .bd-stick {
-    height: 2.4rem;
+    height: 1.8rem;
+  }
+
+  .bd-art-wires {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   .bd-art-line {
     min-height: 1.8rem;
+  }
+
+  .bd-stripe {
+    flex: 1 1 100%;
   }
 
   .bd-art-name {
@@ -215,77 +236,5 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-}
-
-/* Motion: the beacon turns, the colon blinks, the wires sway, the sparks flicker, a new cut pops. */
-@media (prefers-reduced-motion: no-preference) {
-  .bd-beacon::before {
-    animation: bd-turn 1.6s linear infinite;
-  }
-
-  .bd-colon {
-    animation: bd-blink 1s steps(1, end) infinite;
-  }
-
-  .bd-art-line {
-    animation: bd-sway 4s ease-in-out infinite alternate;
-  }
-
-  .bd-art-wire:nth-child(even) .bd-art-line {
-    animation-duration: 5s;
-    animation-direction: alternate-reverse;
-  }
-
-  .bd-art-spark {
-    animation: bd-flicker 0.8s ease-in-out infinite alternate;
-  }
-
-  .bd-art-badge {
-    animation: bd-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
-  }
-}
-
-@keyframes bd-turn {
-  to {
-    rotate: 360deg;
-  }
-}
-
-@keyframes bd-blink {
-  50% {
-    opacity: 0;
-  }
-}
-
-@keyframes bd-sway {
-  from {
-    rotate: -1.5deg;
-  }
-
-  to {
-    rotate: 1.5deg;
-  }
-}
-
-@keyframes bd-flicker {
-  from {
-    opacity: 0.45;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes bd-pop {
-  from {
-    opacity: 0.2;
-    scale: 0.6;
-  }
-
-  to {
-    opacity: 1;
-    scale: 1;
   }
 }
