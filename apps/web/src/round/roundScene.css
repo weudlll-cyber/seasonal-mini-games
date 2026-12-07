@@ -133,14 +133,6 @@
   }
 }
 
-/* A phone with the keyboard open (375 × 367): too low for the object and the rows around it, so
-   the object keeps its whole height (a board, a bomb) and the view scrolls instead (above). */
-@media (max-height: 400px) {
-  .round-live[data-view='phone'][data-layout='scene']:not(:has(> .sk-start-card)) {
-    grid-template-rows: auto auto max-content auto minmax(min-content, 1fr);
-  }
-}
-
 .round-live[data-view='phone'][data-layout='scene'] > .round-stage,
 .round-live[data-view='phone'][data-layout='scene'] > .round-stage > * {
   grid-row: 3 / 6;
