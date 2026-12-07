@@ -310,6 +310,27 @@ Safecracker: in place, then elsewhere; Bomb: the longest right start). Spec 02 �
 comments has no tier, so its list is ordered as where answers are hidden (owner question).
 "Explosions last" (Bomb) follows from the order by k, an explosion being k = 0.
 
+### B1 to B4: the scenes
+
+- **The shared frame** (`011051c`, `packages/ui/src/scene`): `SceneFrame` (standings on the left
+  with K138's first three and the viewer, the object in the centre, the ranking on the right),
+  `SceneRanking` (one row per player, best first, the own row pinned gold at the top and again at
+  its place, an optional legend; `.sk-plain-list`, `.sk-caption`, `.sk-panel--bare`), `useFlash`
+  (a new best flashes once; nothing moves under reduced motion). The platform layout `scene`
+  (`RoundBody.tsx`, `SceneHead.tsx`, `roundScene.css`): the input bar at the bottom above the chat;
+  `GameWeb.layout: 'scene'`, `resultLayout?: 'board'` (Target keeps its board on the result).
+- **GTN studio** (`7243886`, split `bc52e2d`): the range, the hint and the LED with the latest
+  guess, "Just in"; the ranking by the hottest guess, no range computed (D5).
+- **Safecracker vault** (`161b0cc`): the door with its dial; the ring stands upright, only the inner
+  dial turns (D6).
+- **Bomb bunker** (`eb20067`): the wires and the slots; the viewer sees only their own right cuts (D4).
+- **Target room** (`c8c250a`): the plaque and the board under the lamp.
+- **Shared platform and browser specs** (`68ba6a3`): the sweep's floors for the three new rankings
+  (`{least: 4, phone: 3}`, O208), `focus.spec` with `e2e/focusPanels.ts`, `results.spec`, the list
+  room's helper in `play.ts` removed.
+- Server test race (`fe572bc`): Leaf Fall's specials tests take a wide range, so the bot cannot
+  end the round before the test reads it (CI 47774010075, flaky once, fixed at its cause).
+
 ### B5: the end sweep's findings (Sweep 47774060260)
 
 The one full sweep failed for the four scene games (1,474 findings in GTN alone; Mind Games, the
@@ -372,3 +393,317 @@ width (`@container bd-slot (max-width: 6rem)`, bd.css) instead of the window's. 
 
 Re-check 2 (probe and floors, 47783441632 on `f5a170f`): everything passes but the master finding
 (GTN and Safecracker, result 844 × 480, B6). PR CI 47783446293 on `f5a170f`: green.
+
+### B7: the pictures and what they showed
+
+Ten shots of real 30-bot rounds (seed "look", light, Chromium) on the orphan branch
+`shots/2026-12-07-b` (`f7efd6f`, with `play-through.txt`). Four showed what the sweep had passed,
+fixed in `309f54d`:
+
+1. **Bomb at 1280 × 720:** the ranking ran past the scene (no "More below" in view). The frame's
+   floor of rows pushed the list out of a scene whose height the window fixes; the floor now yields
+   on every desktop (`roundScene.css`) and stays at 200 % text (`largeText.css`); a bomb row is two
+   lines (`bunkerRank.css`). The sweep missed it because its floor counted Bomb's chip `li`s as
+   rows: the selector is `[data-testid="ranking-rows"] > li` now (`e2e/sweepScreens.ts`).
+2. **Bomb on a phone (390 × 844):** the wires were dots and the help line lay on the dark wall: the
+   dynamite stands beside the wires on a phone (`bombArt.css`, its motion moved unchanged to
+   `bombMotion.css`), the help line and the empty slots have the card's ground (`bd.css`).
+3. **Target at 1024 × 600:** the hint card stuck out of its panel; the heat legend widened the
+   plaque's flex line; the plaque is one column now (`room.css`).
+4. **Safecracker at 1024 × 600:** the vault scrolls in its box (B5), not a clip; left.
+
+Re-check 3 (probe and floors, 47792394687 on `309f54d`): everything passes but the master finding
+(GTN and Safecracker, result 844 × 480, B6). PR CI 47792340088 on `309f54d`: green.
+
+Seen and kept: the own row twice (pinned and at its place, D3); Safecracker's dial shows the hint,
+not the own code (question 6 below); Bomb draws only the right cuts (D4); the result's "Next
+round" list is cut at its box's edge with no "more" mark (platform, as on master; question 12).
+
+### Owner's questions (part B), with a proposal
+
+1. GTN without closeness comments has no tier, so its ranking orders by solves and first guesses
+   (B0). Proposal: keep it; the comments are the game's only measure of "hot".
+2. At 1280 × 720 the ranking shows 4 rows besides the own row (the floor). Proposal: keep it; it
+   scrolls in its box.
+3. In individual mode "Just in" names another player's guess as "bot-01 a guess" without the
+   value. Proposal: keep it; the value is that player's secret path.
+4. A solved player's own rows can leave "Just in" (O25: newest first). Proposal: keep it.
+5. Bomb's timer shows "--:--" in a round without a time limit. Proposal: keep it.
+6. Safecracker's dial rests at 0 for a spectator, who has no guess, and the vault's display shows
+   the hint ("4 ? ? ?"), the own last code only in the ranking. Proposal: keep it.
+7. Target at 375 × 367: the board is cut under the log. Proposal: on a phone "Log (N)" moves into
+   the bar as a button.
+8. 375 × 667: the ranking keeps its phone floor of 3 rows. Proposal: keep it.
+9. The `list` layout is now unused platform code (all four games use `scene`). Proposal: a cleanup
+   task removes it.
+10. The admin pages show list bullets under the kit's `plain.css` 0.56. Proposal: give them
+    `.sk-plain-list` in a small follow-up.
+11. The object scrolls in its own box past the fit's floor (B5, above). Proposal: accept it.
+12. The result's "Next round" players list ends at its box without a "more" mark (B7). Proposal:
+    the kit ScrollBox there, in the result's cleanup task.
+
+### Noticed, left alone
+
+- `e2e/website.spec.ts` has 326 lines (over 300; not touched here).
+- Journey 34 checks the round less closely since the list room's helper went (`play.ts`); the scenes'
+  own specs cover it.
+- Master finding B6 (result at 844 × 480), above.
+
+### Kit findings
+
+- The sweep's probe reports rows below a ScrollBox's edge as cut when the box itself reaches past a
+  clipping parent; the finding names the rows, not the box (B5 item 1). Proposal for the kit: name
+  the overflowing box.
+- `useFitScale` measures the element it is given; a fitted part that shrinks (`flex: 1;
+min-height: 0`) never shows its overflow, so the fit stays at 1 (B5 item 2). Proposal: a line in
+  the fit's README.
+
+### Checks (part B)
+
+- Locally: typecheck, lint of the touched files, the unit tests of the touched packages, the four
+  games' browser specs in Chromium; `pnpm audit --audit-level high`: no high finding.
+- Full sweeps: one (47774060260, red, B5); then three narrowed re-checks (probe and floors,
+  47781828934 red with one Bomb finding, 47783441632 and 47792394687 red only with master's B6).
+- PR CI: 47792340088 on `309f54d` green (the last code push).
+- sk-compare (kit 0.56.0): 66 changed, 16 unchanged, 6 not comparable; images kept under
+  `SeasonalCompare/mini-games/0.56.0/` on the owner's machine, deleted after the merge
+  (`sk-compare --clean mini-games`).
+
+### Lines (branch feat/game-scenes against master)
+
+Counted once at the hand-over on 309f54d against the merge base with master (0628d58); the branch sits on part A, so part A's files are in it too; '-' is a file that does not exist on that side.
+
+| File                                            | Before | After |
+| ----------------------------------------------- | -----: | ----: |
+| .claude/hooks/command-guard.mjs                 |    300 |   368 |
+| .github/actions/setup/action.yml                |     21 |    21 |
+| .github/workflows/ci.yml                        |    249 |   290 |
+| .github/workflows/knip.yml                      |      - |    46 |
+| .github/workflows/release.yml                   |     88 |    88 |
+| .github/workflows/sweep.yml                     |     91 |    91 |
+| CLAUDE.md                                       |    127 |   157 |
+| apps/admin/package.json                         |     29 |    29 |
+| apps/server/package.json                        |     46 |    46 |
+| apps/server/src/http/routes/matches.ts          |    300 |   300 |
+| apps/server/src/integration/webhookDelivery.ts  |    150 |   150 |
+| apps/server/src/league/boards.ts                |    212 |   253 |
+| apps/server/src/league/openingStandings.test.ts |      - |    36 |
+| apps/server/src/league/standingsTies.test.ts    |      - |    50 |
+| apps/server/test/specials.integration.test.ts   |    280 |   284 |
+| apps/web/package.json                           |     32 |    32 |
+| apps/web/src/match/NextRound.tsx                |     53 |    55 |
+| apps/web/src/match/docked.css                   |    285 |   217 |
+| apps/web/src/match/nextRound.css                |      - |    83 |
+| apps/web/src/round/InfoParts.tsx                |    137 |   140 |
+| apps/web/src/round/InputRow.tsx                 |    164 |   168 |
+| apps/web/src/round/ResultScreen.tsx             |    232 |   234 |
+| apps/web/src/round/RoundBody.tsx                |    205 |   247 |
+| apps/web/src/round/RoundLog.tsx                 |    207 |   217 |
+| apps/web/src/round/RoundScreen.tsx              |    127 |   130 |
+| apps/web/src/round/RoundStandings.tsx           |    118 |   108 |
+| apps/web/src/round/SceneHead.tsx                |      - |    45 |
+| apps/web/src/round/columns.test.tsx             |    153 |   141 |
+| apps/web/src/round/dock.test.tsx                |    107 |   114 |
+| apps/web/src/round/fakes.ts                     |     94 |   156 |
+| apps/web/src/round/largeText.css                |    200 |   222 |
+| apps/web/src/round/largeTextResult.css          |    223 |   251 |
+| apps/web/src/round/layout.test.tsx              |    173 |   196 |
+| apps/web/src/round/ownResult.test.tsx           |    150 |   145 |
+| apps/web/src/round/resultLines.css              |      - |    71 |
+| apps/web/src/round/resultOwn.css                |    293 |   300 |
+| apps/web/src/round/round.test.tsx               |    230 |   224 |
+| apps/web/src/round/roundScene.css               |      - |   148 |
+| apps/web/src/round/roundSplit.css               |     64 |   250 |
+| apps/web/src/shell/BuildBadge.tsx               |     42 |    57 |
+| apps/web/src/shell/buildBadge.css               |     31 |    33 |
+| apps/web/src/shell/buildBadge.test.tsx          |     36 |    44 |
+| docs/BACKLOG.md                                 |    301 |   303 |
+| docs/DECISIONS.md                               |    729 |   740 |
+| docs/NIGHT-2026-12-06-mind-games-table.md       |      - |   117 |
+| docs/NIGHT-2026-12-07-mind-games-scene.md       |      - |   382 |
+| docs/NIGHT-2026-12-07b-scenes.md                |      - |   374 |
+| docs/OPEN.md                                    |     46 |    50 |
+| docs/spec/02-game-guess-the-number.md           |    307 |   323 |
+| docs/spec/02b-game-safecracker.md               |    151 |   159 |
+| docs/spec/02c-game-bomb-defusal.md              |    146 |   154 |
+| docs/spec/02d-game-seasonal-target.md           |    210 |   214 |
+| docs/spec/02e-game-mind-games.md                |    223 |   239 |
+| docs/spec/04-software-architecture.md           |    359 |   360 |
+| docs/spec/10-repository-structure.md            |    175 |   175 |
+| e2e/bombDefusal.spec.ts                         |    107 |   142 |
+| e2e/bombPicker.spec.ts                          |    109 |   111 |
+| e2e/commandGuard.check.ts                       |    136 |   146 |
+| e2e/contrast.ts                                 |    178 |   186 |
+| e2e/focus.spec.ts                               |    303 |   230 |
+| e2e/focusPanels.ts                              |      - |   112 |
+| e2e/leafFall.spec.ts                            |    182 |   191 |
+| e2e/mindGames.spec.ts                           |    284 |   284 |
+| e2e/play.ts                                     |    263 |   272 |
+| e2e/players.spec.ts                             |    135 |   142 |
+| e2e/range.spec.ts                               |    142 |   146 |
+| e2e/results.spec.ts                             |    153 |   157 |
+| e2e/rounds.spec.ts                              |    153 |   161 |
+| e2e/safecracker.spec.ts                         |     88 |    92 |
+| e2e/seasons.spec.ts                             |    218 |   218 |
+| e2e/specials.spec.ts                            |    144 |   146 |
+| e2e/sweepLooks.ts                               |     56 |    84 |
+| e2e/sweepScreens.ts                             |    294 |   289 |
+| e2e/target.spec.ts                              |    187 |   227 |
+| e2e/targetTags.spec.ts                          |     97 |   105 |
+| eslint.config.js                                |    158 |   164 |
+| games/bomb-defusal/package.json                 |     28 |    29 |
+| games/bomb-defusal/src/views.ts                 |    114 |   128 |
+| games/bomb-defusal/web/BombArt.tsx              |      - |   106 |
+| games/bomb-defusal/web/BombFacts.tsx            |      - |    62 |
+| games/bomb-defusal/web/Bunker.tsx               |      - |    74 |
+| games/bomb-defusal/web/RankLine.tsx             |      - |   110 |
+| games/bomb-defusal/web/WireChip.tsx             |     80 |    80 |
+| games/bomb-defusal/web/WireInput.tsx            |    186 |   190 |
+| games/bomb-defusal/web/bd.css                   |    274 |   292 |
+| games/bomb-defusal/web/bombArt.css              |      - |   240 |
+| games/bomb-defusal/web/bombMotion.css           |      - |    82 |
+| games/bomb-defusal/web/bunker.css               |      - |    92 |
+| games/bomb-defusal/web/bunker.test.tsx          |      - |   168 |
+| games/bomb-defusal/web/bunkerRank.css           |      - |   107 |
+| games/bomb-defusal/web/index.ts                 |     31 |    41 |
+| games/bomb-defusal/web/input.test.tsx           |    192 |   194 |
+| games/bomb-defusal/web/panels.test.tsx          |    234 |   239 |
+| games/bomb-defusal/web/panels.tsx               |     91 |    66 |
+| games/bomb-defusal/web/text.ts                  |    207 |   207 |
+| games/guess-the-number/package.json             |     30 |    30 |
+| games/guess-the-number/src/golden.recorded.txt  |  13731 | 14622 |
+| games/guess-the-number/src/index.ts             |     21 |    25 |
+| games/guess-the-number/src/views.test.ts        |    243 |   250 |
+| games/guess-the-number/src/views.ts             |    117 |   141 |
+| games/guess-the-number/web/FallenNumbers.tsx    |     82 |    82 |
+| games/guess-the-number/web/JustIn.tsx           |      - |    65 |
+| games/guess-the-number/web/LedPanel.tsx         |      - |    71 |
+| games/guess-the-number/web/PlayerPanel.tsx      |    141 |   143 |
+| games/guess-the-number/web/RangeBar.tsx         |     43 |    43 |
+| games/guess-the-number/web/RankLine.tsx         |      - |    61 |
+| games/guess-the-number/web/SpectatorPanel.tsx   |     39 |    40 |
+| games/guess-the-number/web/Studio.tsx           |      - |   128 |
+| games/guess-the-number/web/fallen.test.tsx      |    129 |   130 |
+| games/guess-the-number/web/fixtures.ts          |     28 |    50 |
+| games/guess-the-number/web/gtn.css              |    224 |   215 |
+| games/guess-the-number/web/index.ts             |     25 |    29 |
+| games/guess-the-number/web/panels.test.tsx      |    194 |   200 |
+| games/guess-the-number/web/studio.css           |      - |   286 |
+| games/guess-the-number/web/studio.test.tsx      |      - |   142 |
+| games/guess-the-number/web/studioLists.css      |      - |   120 |
+| games/guess-the-number/web/studioParts.tsx      |      - |    72 |
+| games/guess-the-number/web/text.ts              |    161 |   161 |
+| games/mind-games/package.json                   |     30 |    31 |
+| games/mind-games/src/choices.ts                 |     57 |    61 |
+| games/mind-games/src/views.test.ts              |     99 |   135 |
+| games/mind-games/src/views.ts                   |    164 |   191 |
+| games/mind-games/web/ChoiceButtons.tsx          |    164 |   197 |
+| games/mind-games/web/FeedPanels.tsx             |     87 |    83 |
+| games/mind-games/web/FlightBand.test.tsx        |    167 |   168 |
+| games/mind-games/web/FlightBand.tsx             |    268 |   282 |
+| games/mind-games/web/MindInput.tsx              |    133 |   135 |
+| games/mind-games/web/PrefsPanel.tsx             |    134 |   140 |
+| games/mind-games/web/Scene.tsx                  |      - |    89 |
+| games/mind-games/web/Standings.tsx              |      - |    52 |
+| games/mind-games/web/Table.tsx                  |      - |    70 |
+| games/mind-games/web/WinnersPanel.tsx           |    199 |    94 |
+| games/mind-games/web/bandLayout.ts              |      - |    77 |
+| games/mind-games/web/cardText.css               |      - |   241 |
+| games/mind-games/web/chipOrigins.test.ts        |      - |    96 |
+| games/mind-games/web/chipOrigins.ts             |      - |    58 |
+| games/mind-games/web/flights.css                |    226 |   239 |
+| games/mind-games/web/flights.test.ts            |    238 |   242 |
+| games/mind-games/web/flights.ts                 |    264 |   286 |
+| games/mind-games/web/index.ts                   |     55 |    60 |
+| games/mind-games/web/input.test.tsx             |    115 |   118 |
+| games/mind-games/web/look.css                   |      - |    47 |
+| games/mind-games/web/mind.css                   |    300 |   224 |
+| games/mind-games/web/panels.test.tsx            |    132 |   132 |
+| games/mind-games/web/phases.ts                  |     87 |    94 |
+| games/mind-games/web/phoneScene.css             |      - |    71 |
+| games/mind-games/web/prefs.css                  |    100 |   107 |
+| games/mind-games/web/resultScene.css            |      - |   161 |
+| games/mind-games/web/seats.test.ts              |      - |    99 |
+| games/mind-games/web/seats.ts                   |      - |    69 |
+| games/mind-games/web/standings.test.tsx         |      - |    42 |
+| games/mind-games/web/table.css                  |      - |   259 |
+| games/mind-games/web/useScene.ts                |      - |    54 |
+| games/mind-games/web/winners.css                |    123 |   117 |
+| games/mind-games/web/winners.test.tsx           |    128 |    73 |
+| games/registry/package.json                     |     30 |    30 |
+| games/registry/web/index.ts                     |    113 |   124 |
+| games/safecracker/package.json                  |     28 |    29 |
+| games/safecracker/src/devBot.test.ts            |    120 |   120 |
+| games/safecracker/src/views.ts                  |     98 |   114 |
+| games/safecracker/web/Board.tsx                 |    106 |    85 |
+| games/safecracker/web/CodeInput.tsx             |    209 |   225 |
+| games/safecracker/web/Dial.tsx                  |      - |    71 |
+| games/safecracker/web/RankLine.tsx              |      - |   105 |
+| games/safecracker/web/Vault.tsx                 |      - |   146 |
+| games/safecracker/web/index.ts                  |     32 |    38 |
+| games/safecracker/web/panels.test.tsx           |    223 |   234 |
+| games/safecracker/web/sc.css                    |    259 |   212 |
+| games/safecracker/web/text.ts                   |    172 |   172 |
+| games/safecracker/web/typedDigit.ts             |      - |    40 |
+| games/safecracker/web/vault.css                 |      - |   265 |
+| games/safecracker/web/vault.test.tsx            |      - |   175 |
+| games/safecracker/web/vaultParts.css            |      - |   194 |
+| games/seasonal-target/package.json              |     32 |    32 |
+| games/seasonal-target/src/devBot.test.ts        |     79 |    80 |
+| games/seasonal-target/src/views.ts              |    187 |   203 |
+| games/seasonal-target/web/BoardFx.tsx           |      - |    96 |
+| games/seasonal-target/web/FallenCells.tsx       |     80 |    80 |
+| games/seasonal-target/web/GridLines.tsx         |      - |    72 |
+| games/seasonal-target/web/HeatLegend.tsx        |     32 |    32 |
+| games/seasonal-target/web/PlayerPanel.tsx       |     85 |    56 |
+| games/seasonal-target/web/RankLine.tsx          |      - |    65 |
+| games/seasonal-target/web/Room.tsx              |      - |    95 |
+| games/seasonal-target/web/SpectatorPanel.tsx    |     63 |    55 |
+| games/seasonal-target/web/TargetInput.tsx       |    248 |   236 |
+| games/seasonal-target/web/TileGrid.tsx          |    285 |   285 |
+| games/seasonal-target/web/boardFx.css           |      - |   100 |
+| games/seasonal-target/web/fixtures.tsx          |    114 |   115 |
+| games/seasonal-target/web/heat.css              |    184 |   190 |
+| games/seasonal-target/web/heat.ts               |    170 |   171 |
+| games/seasonal-target/web/index.ts              |     39 |    43 |
+| games/seasonal-target/web/input.test.tsx        |    238 |   250 |
+| games/seasonal-target/web/line.test.tsx         |     43 |    43 |
+| games/seasonal-target/web/measure.ts            |     78 |    89 |
+| games/seasonal-target/web/owner.test.tsx        |    111 |   113 |
+| games/seasonal-target/web/panels.test.tsx       |    278 |   280 |
+| games/seasonal-target/web/players.ts            |     25 |    25 |
+| games/seasonal-target/web/room.css              |      - |   227 |
+| games/seasonal-target/web/room.test.tsx         |      - |   141 |
+| games/seasonal-target/web/slot.ts               |      - |    62 |
+| games/seasonal-target/web/st.css                |    191 |   214 |
+| games/seasonal-target/web/tiles.css             |    248 |   243 |
+| games/seasonal-target/web/words.ts              |    125 |   131 |
+| knip.json                                       |      - |    28 |
+| load/package.json                               |     15 |    15 |
+| ops/compose.dev.yml                             |     45 |    45 |
+| ops/lib/kitops.sh                               |     57 |    57 |
+| package.json                                    |     45 |    45 |
+| packages/game-sdk/src/index.ts                  |    108 |   109 |
+| packages/game-sdk/src/web.ts                    |    247 |   259 |
+| packages/guess-engine/src/board.test.ts         |      - |   100 |
+| packages/guess-engine/src/board.ts              |      - |   162 |
+| packages/guess-engine/src/index.ts              |     42 |    44 |
+| packages/guess-engine/src/tiers.ts              |     53 |    66 |
+| packages/ui/package.json                        |     21 |    26 |
+| packages/ui/src/index.ts                        |     24 |    35 |
+| packages/ui/src/scene/CheerRow.tsx              |      - |    91 |
+| packages/ui/src/scene/Figure.tsx                |      - |    74 |
+| packages/ui/src/scene/SceneFrame.tsx            |      - |   106 |
+| packages/ui/src/scene/SceneRanking.tsx          |      - |    97 |
+| packages/ui/src/scene/SceneTable.tsx            |      - |    34 |
+| packages/ui/src/scene/SeatRing.tsx              |      - |   226 |
+| packages/ui/src/scene/figure.css                |      - |   119 |
+| packages/ui/src/scene/ringMath.test.ts          |      - |   135 |
+| packages/ui/src/scene/ringMath.ts               |      - |   157 |
+| packages/ui/src/scene/scene.css                 |      - |   142 |
+| packages/ui/src/scene/sceneFrame.css            |      - |   215 |
+| packages/ui/src/scene/sceneFrame.test.tsx       |      - |   131 |
+| packages/ui/src/scene/seats.css                 |      - |   208 |
+| packages/ui/src/scene/useBox.ts                 |      - |    94 |
+| packages/ui/src/scene/useFlash.ts               |      - |    47 |
+| pnpm-lock.yaml                                  |   6036 |  6308 |
