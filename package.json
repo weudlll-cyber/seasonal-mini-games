@@ -29,7 +29,6 @@
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.2",
     "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.56.0",
-    "@smg/contracts": "workspace:*",
     "@types/node": "22.20.7",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",

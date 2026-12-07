@@ -32,7 +32,7 @@ declare const __SMG_BUILD__: BuildInfo;
 
 // A branch name longer than this is cut to it with an ellipsis, so the badge is short
 // whatever the branch is called (the full name stays in the badge's tooltip).
-export const BRANCH_MAX = 12;
+const BRANCH_MAX = 12;
 
 const shortBranch = (branch: string): string =>
   branch.length > BRANCH_MAX ? `${branch.slice(0, BRANCH_MAX - 1)}…` : branch;

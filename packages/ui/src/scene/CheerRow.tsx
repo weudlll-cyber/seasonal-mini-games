@@ -30,7 +30,7 @@ export interface Cheerer {
 
 // One winner's width in the row, in pixels, until the first one has been measured (a game's CSS may
 // make them smaller): the figure's and a little air.
-export const CHEER_PX = 64;
+const CHEER_PX = 64;
 // The delay between two jumps, in milliseconds.
 const STAGGER_MS = 90;
 

@@ -31,7 +31,7 @@ import { byRankThenName, tiesOf } from './standingsTies.js';
 
 const PAGE = 50;
 
-export async function matchStandings(pool: DbPool, matchId: string): Promise<MatchStandingView[]> {
+async function matchStandings(pool: DbPool, matchId: string): Promise<MatchStandingView[]> {
   const r = await pool.query<{
     player_key: string;
     points: number;

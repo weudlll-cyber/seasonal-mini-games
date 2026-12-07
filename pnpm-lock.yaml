@@ -201,9 +201,6 @@ importers:
       '@seasonal/kit':
         specifier: github:weudlll-cyber/seasonal-kit#v0.56.0
         version: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/b8eff0f2c9f1d829af2410f9435b5e50bae57444(@playwright/test@1.65.2)(react@19.3.1)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-      '@smg/contracts':
-        specifier: workspace:*
-        version: link:packages/contracts
       '@types/node':
         specifier: 22.20.7
         version: 22.20.7

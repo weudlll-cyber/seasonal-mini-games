@@ -40,7 +40,7 @@ export interface Ring {
 // A seat's footprint along the rim, in pixels, before the ring has measured a figure: a figure with air.
 const SEAT_PX = 64;
 // The most players that get a figure; from the next one on the rest is "+N more" (O204).
-export const MAX_SEATS = 30;
+const MAX_SEATS = 30;
 // A figure never gets narrower than this many em of the root font. Beside it the seat keeps the air the
 // scene gives (`--smg-seat-air`, measured: the slanted names of neighbours run side by side in it, or a
 // name stands in it beside its figure, O207); this much before it is measured.

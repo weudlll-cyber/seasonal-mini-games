@@ -23,7 +23,7 @@ import type { WebhookStore } from './webhooks.js';
 
 // How long a delivery is kept, whatever its state: its payload names players (owner decision
 // 2026-12-01, DECISIONS O171).
-export const DELIVERY_RETENTION_DAYS = 30;
+const DELIVERY_RETENTION_DAYS = 30;
 
 const BATCH = 20;
 // The first attempt and three retries.

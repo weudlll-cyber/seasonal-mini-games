@@ -33,7 +33,7 @@ import { finalsBefore, type MindState, type Move } from './state.js';
 export const FEED_LINES = 60;
 
 // The seats a running round's view carries for the table's name chips (02e §11, a proposal).
-export const SEATS = 200;
+const SEATS = 200;
 
 const choice = z.enum(CHOICES);
 const counts = z.object({
