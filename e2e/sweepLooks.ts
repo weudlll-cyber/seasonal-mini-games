@@ -8,12 +8,19 @@
  *                 height where the game's own layout switches (`EDGES`, from its media queries,
  *                 K129); the texts whose size follows their component and the control under
  *                 44 px, each with its decision's number (`DECLARED`), for the whole sweep; the
- *                 round's intended overlaps, each with its decision (`stageOverlapsOf`, `SHEET`).
+ *                 round's intended overlaps, each with its decision (`stageOverlapsOf`, `SHEET`);
+ *                 a scene game's floors: its ranking rows, its object whole and the list inside
+ *                 it (`ROWS`, `floorsOf`, `objectFloors`, O208, O209).
  * Depends on:     @seasonal/kit/testing
  * Used by:        ./sweep.spec, ./sweepScreens
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47)
  */
-import type { IntendedOverlap, SweepOptions } from '@seasonal/kit/testing';
+import {
+  PHONE,
+  type IntendedOverlap,
+  type SweepOptions,
+  type VisibleFloor,
+} from '@seasonal/kit/testing';
 
 const at = (width: number, height: number) => ({ width, height });
 
@@ -81,4 +88,56 @@ const DRAWER = '[data-testid="players-drawer"]';
 export const SHEET: readonly IntendedOverlap[] = [
   { control: '.round-live > *', over: DRAWER, decision: 'O48' },
   { control: DRAWER, over: '.round-live > *', decision: 'O48' },
+];
+
+// The rows a scene game's running round shows whole at 1280 × 720 at least, under the docked
+// chat: its ranking rows (O208; 3 at 390 × 844 too, the frame's floor there); the owner's
+// decisions, declared to the sweep (K116).
+type Rows = Pick<VisibleFloor, 'selector' | 'least' | 'decision'> & { readonly phone?: number };
+// The list's own rows only, not the lists inside a row (Bomb Defusal's chips).
+const RANKING = { selector: '[data-testid="ranking-rows"] > li', least: 4, phone: 3 };
+export const ROWS: Readonly<Record<string, Rows>> = {
+  'guess-the-number': { ...RANKING, decision: 'O208' },
+  safecracker: { ...RANKING, decision: 'O208' },
+  'bomb-defusal': { ...RANKING, decision: 'O208' },
+  'seasonal-target': { ...RANKING, decision: 'O208' },
+};
+
+// O209 (E1): on every desktop size of the sweep down to 1024 × 600 and at 390 × 844 a scene's
+// object is whole in its box, its root and the root's last part, never scrolled; only 844 × 480
+// and 320 × 568 may let it scroll, so those and the other phone sizes are left out. A list in
+// the object scrolls in its own box instead, down to its floor (Guess The Number's "Just in").
+const WHOLE = {
+  first: true,
+  decision: 'O209',
+  sizes: [
+    at(1920, 950),
+    at(1600, 949),
+    at(1599, 950),
+    at(1280, 759),
+    at(1280, 720),
+    at(1024, 600),
+    PHONE,
+  ],
+};
+const OBJECT_WHOLE: VisibleFloor = {
+  ...WHOLE,
+  selector: ':is(.smg-scene-object > *, .smg-scene-object > * > :last-child)',
+  least: 2,
+};
+const IN_OBJECT: Readonly<Record<string, VisibleFloor>> = {
+  'guess-the-number': { ...WHOLE, selector: '[data-testid="just-in"] > li', least: 2 },
+};
+
+// A scene's object whole, and the floor of the list inside it where the game has one.
+export const objectFloors = (game: string): readonly VisibleFloor[] => {
+  const list = IN_OBJECT[game];
+  return list === undefined ? [OBJECT_WHOLE] : [OBJECT_WHOLE, list];
+};
+
+// A game's floors: at 1280 × 720, and on a phone where the game declares one; then the object's.
+export const floorsOf = (game: string, { phone, ...rows }: Rows): readonly VisibleFloor[] => [
+  { ...rows, first: true, sizes: [at(1280, 720)] },
+  ...(phone === undefined ? [] : [{ ...rows, least: phone, first: true, sizes: [PHONE] }]),
+  ...objectFloors(game),
 ];

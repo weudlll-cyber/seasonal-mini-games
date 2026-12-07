@@ -49,11 +49,13 @@
   --gtn-down: #ffb070;
 }
 
-/* The centre: the facts, the LED panel and "Just in" from top to bottom. It fills the object and
-   never shrinks below its parts, so the object's fit measures what they need. */
+/* The centre: the facts, the LED panel and "Just in" from top to bottom. It fills the object; the
+   facts and the LED keep their height, "Just in" gives its rows down to its floor (./studioLists.css)
+   and only then do the parts reach past the stage, so the object's fit measures what is left. */
 .gtn-stage {
   position: relative;
-  flex: 1 0 auto;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -63,7 +65,14 @@
 .gtn-stage > * {
   position: relative;
   z-index: 1;
+  flex: none;
   width: min(100%, 34rem);
+}
+
+/* "Just in" shrinks down to its floor of two whole rows and its title (./useRowsFloor), not past it. */
+.gtn-stage > .gtn-justin {
+  flex: 0 1 auto;
+  min-height: var(--gtn-rows-floor, auto);
 }
 
 /* The two spotlights, drawn by the scene's root behind its parts: the scene clips them at its

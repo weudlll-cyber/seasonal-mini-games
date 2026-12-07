@@ -12,14 +12,27 @@
  *                 the object's fit, never under the kit's floors.
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
-/* "Just in": the newest four on the veil. */
+/* "Just in": the newest four on the veil; the section yields its height to the stage (./studio.css). */
 .gtn-justin {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.2rem;
   padding: calc(var(--fit, 1) * 0.4rem) 0.75rem;
   color: var(--gtn-on-veil);
   background: var(--gtn-veil);
   border-radius: var(--sk-radius-card);
+}
+
+/* The rows' box (the kit's ScrollBox): where the stage is short it gives its rows first, down to
+   the section's floor of two whole rows (./studio.css; O209, E1); "More below" fades into the veil. */
+.gtn-justin-box {
+  --sk-scroll-fade: var(--gtn-veil);
+
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  line-height: 1.35;
 }
 
 .gtn-justin-title {

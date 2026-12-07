@@ -9,15 +9,20 @@
  *                 newest; each the name ("You" for the viewer), the number (or "a guess" where
  *                 the viewer may not see it), the answer with its arrow and word, and the comment.
  *                 The whole list with the events stays in the platform's Log panel. The viewer's
- *                 own rows are marked (`data-own`) for their tint.
- * Depends on:     react, @smg/game-sdk (GuessRow, formatNumber), ./studioParts
+ *                 own rows are marked (`data-own`) for their tint. A list: where the object has
+ *                 not the room, its rows scroll in the kit's ScrollBox ("More below") down to a
+ *                 floor of two whole rows, before the object itself would scroll (O209, E1).
+ * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), @smg/game-sdk
+ *                 (GuessRow, formatNumber), ./studioParts, ./useRowsFloor
  * Used by:        ./Studio
  * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §12.1
  */
+import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 import { formatNumber, type GuessRow } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
 import { Answer, arrivingIn } from './studioParts.js';
+import { useRowsFloor } from './useRowsFloor.js';
 
 // How many of the newest guesses the studio shows.
 const JUST_IN = 4;
@@ -35,30 +40,36 @@ export function JustIn(p: {
   readonly now: () => number;
 }): ReactElement {
   const rows = justIn(p.rows);
+  // The rows' box is a Tab stop while it scrolls (WCAG 2.1.1).
+  const scrolls = useScrollTabStop();
+  // The section's floor: the title and the first two rows whole, as tall as they are.
+  const floor = useRowsFloor(2);
   return (
-    <section className="gtn-justin" aria-label="Just in">
+    <section ref={floor} className="gtn-justin" aria-label="Just in">
       <h2 className="gtn-justin-title">Just in</h2>
       {rows.length === 0 ? (
         <p className="gtn-justin-empty">No guesses yet.</p>
       ) : (
-        <ol className="gtn-justin-rows" data-testid="just-in" aria-live="polite">
-          {rows.map((r) => (
-            <li key={r.key} className="gtn-justin-row" data-own={r.playerId === null}>
-              <span className="gtn-justin-who">
-                {r.playerId === null ? 'You' : (p.names[r.playerId] ?? r.playerId)}
-              </span>
-              <span className="gtn-value">
-                {r.value === null ? 'a guess' : formatNumber(r.value)}
-              </span>
-              <Answer
-                feedback={r.feedback}
-                pending={r.pending}
-                left={arrivingIn(r.at, p.frostMs, p.now)}
-              />
-              {r.comment === null ? null : <span className="gtn-comment">{r.comment}</span>}
-            </li>
-          ))}
-        </ol>
+        <ScrollBox className="gtn-justin-box" boxRef={scrolls}>
+          <ol className="gtn-justin-rows" data-testid="just-in" aria-live="polite">
+            {rows.map((r) => (
+              <li key={r.key} className="gtn-justin-row" data-own={r.playerId === null}>
+                <span className="gtn-justin-who">
+                  {r.playerId === null ? 'You' : (p.names[r.playerId] ?? r.playerId)}
+                </span>
+                <span className="gtn-value">
+                  {r.value === null ? 'a guess' : formatNumber(r.value)}
+                </span>
+                <Answer
+                  feedback={r.feedback}
+                  pending={r.pending}
+                  left={arrivingIn(r.at, p.frostMs, p.now)}
+                />
+                {r.comment === null ? null : <span className="gtn-comment">{r.comment}</span>}
+              </li>
+            ))}
+          </ol>
+        </ScrollBox>
       )}
     </section>
   );

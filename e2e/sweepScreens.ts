@@ -10,22 +10,17 @@
  *                 size (the sweep resizes before `open`), its fonts and themes sharing that
  *                 load; a game's matches are ./sweepMatches'. What a screen leaves out of the
  *                 findings, or declares as an intended overlap or motion, is named with the
- *                 owner's decision; the floors too (a scene's ranking rows, its object whole on a
- *                 desktop, O208, O209; the result's placings, K138).
+ *                 owner's decision; the floors too (a scene's, ./sweepLooks; the result's
+ *                 placings, K138).
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepLooks, ./sweepMatches
  * Used by:        ./sweep.spec, ./sweepAdmin, ./compare.spec, ./fit.spec
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47)
  */
 import { expect, type Page } from '@playwright/test';
-import {
-  PHONE,
-  type IntendedMotion,
-  type SweepScreen,
-  type VisibleFloor,
-} from '@seasonal/kit/testing';
+import type { IntendedMotion, SweepScreen, VisibleFloor } from '@seasonal/kit/testing';
 
 import { FROM_THE_PAGE, hostMenu, roundOpen, type Person } from './play.js';
-import { SHEET, stageOverlapsOf } from './sweepLooks.js';
+import { floorsOf, objectFloors, ROWS, SHEET, stageOverlapsOf } from './sweepLooks.js';
 import { matchesOf, type Matches } from './sweepMatches.js';
 
 // What each page last loaded: its address and the window it loaded in.
@@ -128,45 +123,6 @@ const COUNTDOWN: IntendedMotion = { selector: '.next-round-fill', decision: 'O99
 // The stage's intended overlaps (./sweepLooks): a scene game is one with a floor of ranking rows.
 const stageOverlaps = (game: string) => stageOverlapsOf(game, game in ROWS);
 
-// The rows a scene game's running round shows whole at 1280 × 720 at least, under the docked
-// chat: its ranking rows (O208; 3 at 390 × 844 too, the frame's floor there); the owner's
-// decisions, declared to the sweep (K116).
-type Rows = Pick<VisibleFloor, 'selector' | 'least' | 'decision'> & { readonly phone?: number };
-// The list's own rows only, not the lists inside a row (Bomb Defusal's chips).
-const RANKING = '[data-testid="ranking-rows"] > li';
-const ROWS: Readonly<Record<string, Rows>> = {
-  'guess-the-number': { selector: RANKING, least: 4, phone: 3, decision: 'O208' },
-  safecracker: { selector: RANKING, least: 4, phone: 3, decision: 'O208' },
-  'bomb-defusal': { selector: RANKING, least: 4, phone: 3, decision: 'O208' },
-  'seasonal-target': { selector: RANKING, least: 4, phone: 3, decision: 'O208' },
-};
-
-// O209 (E1): on every desktop size of the sweep down to 1024 × 600 a scene's object is whole in
-// its box, never scrolled; only a phone-landscape window under 500 px high (844 × 480) and
-// 320 × 568 may let it scroll there, so those, and the other phone sizes, are left out.
-const OBJECT_WHOLE: VisibleFloor = {
-  selector: '.smg-scene-object > *',
-  least: 1,
-  first: true,
-  decision: 'O209',
-  sizes: [
-    { width: 1920, height: 950 },
-    { width: 1600, height: 949 },
-    { width: 1599, height: 950 },
-    { width: 1280, height: 759 },
-    { width: 1280, height: 720 },
-    { width: 1024, height: 600 },
-  ],
-};
-
-// A game's floors: at 1280 × 720, and on a phone where the game declares one; a scene's object
-// whole on the desktop sizes.
-const floorsOf = ({ phone, ...rows }: Rows): readonly VisibleFloor[] => [
-  { ...rows, first: true, sizes: [{ width: 1280, height: 720 }] },
-  ...(phone === undefined ? [] : [{ ...rows, least: phone, first: true, sizes: [PHONE] }]),
-  OBJECT_WHOLE,
-];
-
 // O179, K138 (as amended by kit v0.50.1): every result keeps its first three placings wholly in
 // view at every size and font. No size list: the sweep measures where head, the reveal's 4 rem and
 // three real rows do not fit and accepts the result's own scroll exactly there.
@@ -185,7 +141,7 @@ function listRound(game: string, matches: Matches): SweepScreen {
     allow: ROUND,
     intendedOverlaps: stageOverlaps(game),
     // The newest rows, the list's first, or the ranking's best (K116).
-    ...(floor === undefined ? {} : { floors: floorsOf(floor) }),
+    ...(floor === undefined ? {} : { floors: floorsOf(game, floor) }),
     open: async (page) => {
       await showRound(page, matches);
       if (floor === undefined) return;
@@ -224,7 +180,7 @@ function unfolded(
     name: `round, ${name}`,
     allow: ROUND,
     intendedOverlaps: [...stageOverlaps(game), ...(sheet ? SHEET : [])],
-    ...(sheet && game in ROWS ? { floors: [OBJECT_WHOLE] } : {}),
+    ...(sheet && game in ROWS ? { floors: objectFloors(game) } : {}),
     open: async (page) => {
       if (await showRound(page, matches)) await unfold(page, button);
     },
