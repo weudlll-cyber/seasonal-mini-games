@@ -8,12 +8,13 @@
  *                 bunker: the bomb's facts (./BombFacts: wires and cuts, the penalty, the hint, the
  *                 harmless wires; a spectator's also the wires) above the drawn bomb (./BombArt),
  *                 which shows only the viewer's own correct cuts from their own best attempt, the
- *                 server's `ranking.own.best` (D4). The ranking's rows are the server's
+ *                 server's `ranking.own.best` (D4), and the round's time left on its timer (the
+ *                 platform's clock, `clock`). The ranking's rows are the server's
  *                 (`view.ranking`), each drawn by ./RankLine. The same scene for a player and a
  *                 spectator; a spectator has no own row, so no cut is drawn. The look is
  *                 ./bunker.css.
  * Depends on:     react, @smg-game/bomb-defusal (views), @smg/game-sdk (StandingRow), @smg/ui
- *                 (SceneFrame), ./BombArt, ./BombFacts, ./RankLine
+ *                 (SceneFrame), ./BombArt, ./bombClock (type), ./BombFacts, ./RankLine
  * Used by:        ./panels
  * Spec:           docs/spec/02c-game-bomb-defusal.md §10, §11, §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
@@ -23,6 +24,7 @@ import { SceneFrame } from '@smg/ui';
 import type { ReactElement } from 'react';
 
 import { BombArt, ownCuts } from './BombArt.js';
+import type { RoundClock } from './bombClock.js';
 import { BombFacts } from './BombFacts.js';
 import { RankLine, rankSignature, type RankRow } from './RankLine.js';
 
@@ -34,6 +36,8 @@ export interface BunkerProps {
   readonly names: Readonly<Record<string, string>>;
   readonly viewerKey: string | null;
   readonly standings?: readonly StandingRow[] | undefined;
+  // The round's end and the server's time, for the drawn timer; null reads "--:--".
+  readonly clock: RoundClock | null;
 }
 
 export function Bunker(p: BunkerProps): ReactElement {
@@ -56,6 +60,7 @@ export function Bunker(p: BunkerProps): ReactElement {
         cuts={cuts}
         attempt={v.ranking.own?.best?.receiveSeq ?? null}
         label={p.player ? 'Your bomb' : 'The bomb'}
+        clock={p.clock}
       />
     </div>
   );

@@ -46,6 +46,8 @@
 .bd-stage {
   position: relative;
   flex: 1 0 auto;
+  /* Its width decides whether the facts read compact (below). */
+  container: bd-stage / inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -53,7 +55,7 @@
 }
 
 .bd-stage > * {
-  width: min(100%, 40rem);
+  width: min(100%, 48rem);
 }
 
 /* The facts on the veil, in one wrapping line where the centre has the room. */
@@ -84,9 +86,74 @@
   font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
-/* A phone: the object small, its parts close. */
+/* A low desktop window (1024 × 600, the Players panel open or not; owner decision E1, O209): the
+   object never scrolls, so the facts are compact (close lines, a thin padding) and the drawing
+   takes the rest down to its fitted floor. */
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
+  .bd-stage {
+    gap: 0.2rem;
+  }
+
+  .bd-stage .bd-art {
+    gap: 0.15rem;
+  }
+
+  .bd-stage .bd-art-room {
+    min-height: max(calc(var(--fit, 1) * 6rem), calc(var(--bd-rows, 4) * 1.15rem));
+  }
+
+  .bd-stage .bd-bomb {
+    gap: 0 0.6rem;
+    padding: 0.15rem 0.6rem;
+    line-height: 1.2;
+  }
+
+  .bd-stage .bd-hint {
+    padding-block: 0;
+  }
+
+  /* A narrow centre too (the Players panel open): one line of short words, drawn from
+     `data-short` for the eye only; the full words stay for screen readers (./BombFacts). */
+  @container bd-stage (max-width: 34rem) {
+    .bd-stage .bd-full {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .bd-stage [data-short]::after {
+      content: attr(data-short) / '';
+    }
+  }
+}
+
+/* A phone: the object small, the facts beside the drawing, so the drawing keeps its size in the
+   object's short row above the input (390 × 844). */
 @media (max-width: 899px), (orientation: portrait) {
   .bd-stage {
+    flex-direction: row;
+    align-items: stretch;
     gap: var(--sk-space-1);
+  }
+
+  .bd-stage > .bd-bomb,
+  .bd-stage > .bd-art {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  /* The facts close: their half of the row stays as low as the drawing. */
+  .bd-stage .bd-bomb {
+    align-content: center;
+    gap: 0.1rem 0.5rem;
+    padding: 0.3rem 0.5rem;
+    line-height: 1.2;
+  }
+
+  .bd-stage .bd-hint {
+    padding-block: 0;
   }
 }

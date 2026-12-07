@@ -6,8 +6,9 @@
  *
  * Responsibility: the drawn bomb shows one wire per colour of the round and cuts only the
  *                 viewer's own right start from their own best attempt (the server's
- *                 `ranking.own.best`), each with its order badge 1, 2, … in cutting order; another
- *                 player's attempt cuts nothing, and a spectator sees no cut. The ranking keeps the
+ *                 `ranking.own.best`), each split with its order badge 1, 2, … in cutting order;
+ *                 another player's attempt cuts nothing, and a spectator sees no cut. The timer reads
+ *                 the round's time left where the props carry its end, else "--:--". The ranking keeps the
  *                 server's order and pins the viewer's row. A row shows the name ("(you)"), the best
  *                 attempt as chips in order, ✓ on the right start and ✂ on the first wrong cut, each
  *                 chip named (accessible text and tooltip), "k of N" or "BOOM", the tries and a
@@ -63,12 +64,14 @@ const player = {
   specialOn: true,
 };
 
-// Each drawn wire: its colour, and its badge where it is cut.
-const drawn = () =>
-  [...screen.getByTestId('bomb-art').querySelectorAll<HTMLElement>('.bd-art-wire')].map((li) => [
-    li.dataset['wire'],
-    li.querySelector('.bd-art-badge')?.textContent ?? null,
+// Each drawn cable: its colour, and its badge where it is cut.
+const drawn = () => {
+  const art = screen.getByTestId('bomb-art');
+  return [...art.querySelectorAll<SVGGElement>('.bd-cable')].map((g) => [
+    g.dataset['wire'],
+    art.querySelector(`.bd-art-badge[data-wire="${g.dataset['wire'] ?? ''}"]`)?.textContent ?? null,
   ]);
+};
 
 describe('the drawn bomb (D4)', () => {
   it('cuts only the viewer’s own right start, badges in cutting order', () => {
@@ -81,12 +84,29 @@ describe('the drawn bomb (D4)', () => {
       ['white', null],
       ['black', null],
     ]);
-    const art = within(screen.getByTestId('bomb-art'));
-    // The badge is for the eye; the name says the cut in words.
-    const yellow = art.getByTitle('yellow, cut 1');
-    expect(yellow.querySelector('.bd-art-badge')?.closest('[aria-hidden="true"]')).toBeTruthy();
-    expect(yellow.querySelector('.bd-art-name')?.textContent).toBe('yellow, cut 1');
-    expect(art.getByTitle('black, harmless')).toBeTruthy();
+    const el = screen.getByTestId('bomb-art');
+    const art = within(el);
+    // The badge and the split cable are for the eye; the name says the cut in words.
+    const badge = el.querySelector('.bd-art-badge[data-wire="yellow"]');
+    expect(badge?.closest('[aria-hidden="true"]')).toBeTruthy();
+    const yellow = el.querySelector<HTMLElement>('li.bd-art-wire[data-wire="yellow"]');
+    expect(yellow?.title).toBe('yellow, cut 1');
+    expect(yellow?.querySelector('.bd-art-name')?.textContent).toBe('yellow, cut 1');
+    expect(el.querySelector('li[data-wire="black"]')?.getAttribute('title')).toBe(
+      'black, harmless',
+    );
+    // A cut cable is drawn in two parts round its gap; a whole one in one.
+    const strands = (w: string) =>
+      el.querySelectorAll(`.bd-cable[data-wire="${w}"] .bd-cable-core`);
+    expect(strands('yellow')).toHaveLength(2);
+    expect(strands('blue')).toHaveLength(1);
+    // Without a round end from the platform the timer reads "--:--".
+    expect(art.getByTestId('bomb-timer').textContent).toBe('--:--');
+  });
+
+  it('reads the round’s time left as m:ss where the props carry its end', () => {
+    render(<PlayerPanel {...player} {...{ endsAt: 591_400 }} now={() => 0} />);
+    expect(screen.getByTestId('bomb-timer').textContent).toBe('9:51');
   });
 
   it('cuts nothing without an own best attempt, nor for a spectator', () => {

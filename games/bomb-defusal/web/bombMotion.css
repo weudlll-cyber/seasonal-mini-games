@@ -1,13 +1,13 @@
 /*
  * @file   games/bomb-defusal/web/bombMotion.css
  * @module games/bomb-defusal/web
- * @brief  The drawn bomb's motion (./BombArt): the beacon, the timer's colon, the wires, the cuts.
+ * @brief  The drawn bomb's motion (./BombArt, ./BombSvg): beacon, colon and LED, cables, cuts.
  *
- * Responsibility: 02c §11.1 (O208). The beacon turns, the timer's colon blinks (once a second, under
- *                 three flashes a second), the wires sway, the sparks flicker and a new cut's badge
- *                 pops, all only under `prefers-reduced-motion: no-preference`: a still frame
- *                 otherwise. Moved out of ./bombArt.css (the drawing) to keep each file under the
- *                 size limit; its rules are unchanged.
+ * Responsibility: 02c §11.1 (O208). The beacon turns, the timer's colon and its LED blink (once a
+ *                 second, under three flashes a second), every cable sways a little round its
+ *                 terminal (each the origin of its own turn, the drawing's units), the sparks flicker
+ *                 and a new cut's badge pops, all only under `prefers-reduced-motion:
+ *                 no-preference`: a still frame otherwise.
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
 @media (prefers-reduced-motion: no-preference) {
@@ -15,20 +15,23 @@
     animation: bd-turn 1.6s linear infinite;
   }
 
-  .bd-colon {
+  .bd-colon,
+  .bd-led {
     animation: bd-blink 1s steps(1, end) infinite;
   }
 
-  .bd-art-line {
+  /* The origin is the cable's terminal, set on the cable in the drawing's units. */
+  .bd-cable {
+    transform-box: view-box;
     animation: bd-sway 4s ease-in-out infinite alternate;
   }
 
-  .bd-art-wire:nth-child(even) .bd-art-line {
+  .bd-cable:nth-child(even) {
     animation-duration: 5s;
     animation-direction: alternate-reverse;
   }
 
-  .bd-art-spark {
+  .bd-sparks {
     animation: bd-flicker 0.8s ease-in-out infinite alternate;
   }
 
@@ -51,11 +54,11 @@
 
 @keyframes bd-sway {
   from {
-    rotate: -1.5deg;
+    transform: rotate(-1.2deg);
   }
 
   to {
-    rotate: 1.5deg;
+    transform: rotate(1.2deg);
   }
 }
 

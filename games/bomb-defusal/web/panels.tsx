@@ -10,9 +10,10 @@
  *                 it. A spectator also sees the bomb's wires as named chips, since no input row
  *                 shows them (02c §10), and only the shared hint. Nothing about a secret. The
  *                 phone's info line names the bomb's facts in one line (`InfoLine`, T141; the
- *                 registry's contract, which the scene layout does not show).
- * Depends on:     react, @smg/game-sdk (props), @smg-game/bomb-defusal (types), ./BombFacts (Bomb),
- *                 ./Bunker, ./text
+ *                 registry's contract, which the scene layout does not show). The drawn timer's
+ *                 clock comes from the props' round end and server time where they carry one.
+ * Depends on:     react, @smg/game-sdk (props), @smg-game/bomb-defusal (types), ./bombClock
+ *                 (type), ./BombFacts (Bomb), ./Bunker, ./text
  * Used by:        ./index
  * Spec:           docs/spec/02c-game-bomb-defusal.md §10, §11, §11.1
  */
@@ -20,9 +21,24 @@ import type { PlayerView, SpectatorView } from '@smg-game/bomb-defusal';
 import type { PlayerPanelProps, SpectatorPanelProps } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
+import type { RoundClock } from './bombClock.js';
 import type { Bomb } from './BombFacts.js';
 import { Bunker } from './Bunker.js';
 import { shortHint } from './text.js';
+
+// The round's end on the server's clock for the drawn timer (02c §11.1): read where the panel's
+// props carry `endsAt` beside `now`. Today's @smg/game-sdk props have no round end for a guess
+// round, so the timer reads "--:--" until the platform passes one.
+interface Clocked {
+  readonly endsAt?: number | null;
+  readonly now?: () => number;
+}
+function clockOf(props: object): RoundClock | null {
+  const p = props as Clocked;
+  return typeof p.endsAt === 'number' && p.now !== undefined
+    ? { endsAt: p.endsAt, now: p.now }
+    : null;
+}
 
 export function PlayerPanel(props: PlayerPanelProps): ReactElement {
   return (
@@ -32,6 +48,7 @@ export function PlayerPanel(props: PlayerPanelProps): ReactElement {
       names={props.names}
       viewerKey={props.viewerKey ?? null}
       standings={props.standings}
+      clock={clockOf(props)}
     />
   );
 }
@@ -44,6 +61,7 @@ export function SpectatorPanel(props: SpectatorPanelProps): ReactElement {
       names={props.names}
       viewerKey={props.viewerKey ?? null}
       standings={props.standings}
+      clock={clockOf(props)}
     />
   );
 }
