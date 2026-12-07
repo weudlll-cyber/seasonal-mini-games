@@ -109,7 +109,9 @@ async function state(id: string, who: Client = kit.clients['player-1']) {
 
 describe('specials in the fast test profile', () => {
   it('Leaf Fall strikes numbers for everyone and Heatwave lowers the cooldown', async () => {
-    const autumn = await quick('autumn');
+    // A wide range, so the one bot cannot find the number before Leaf Fall: an ended round's
+    // view is the result, which has no fallen numbers (CI 47774010075 caught that race).
+    const autumn = await quick('autumn', { rangeHigh: 1_000_000 });
     // Heatwave's interval is the round's own since O63 (the fast profile keeps it): 5 s here.
     const summer = await quick('summer', { cooldownS: 6, settings: { 'summer.stepIntervalS': 5 } });
     // Leaf Fall and Heatwave come 5 s after each round's own opening: wait for the later one
@@ -175,7 +177,9 @@ describe('Frost in the fast test profile', () => {
 
 describe('a fallen number', () => {
   it('refuses a fallen number without cost: the next guess goes through at once', async () => {
-    const autumn = await quick('autumn');
+    // A wide range, so the one bot cannot find the number before Leaf Fall: an ended round's
+    // view is the result, which has no fallen numbers (CI 47774010075 caught that race).
+    const autumn = await quick('autumn', { rangeHigh: 1_000_000 });
     const fell = await until(
       () => state(autumn.roundId),
       (v) => v.game.removed.length > 0,
