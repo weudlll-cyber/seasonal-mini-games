@@ -245,3 +245,67 @@ DECISIONS O180), not touched tonight; left alone and listed.
 | packages/ui/src/scene/seats.css                 |      - |   208 |
 | packages/ui/src/scene/useBox.ts                 |      - |    94 |
 | pnpm-lock.yaml                                  |   6036 |  5753 |
+
+## Part B: game scenes (branch `feat/game-scenes`, draft PR #69)
+
+Created from part A's final tip `51adcf1`. Owner decisions D3 to D6 are DECISIONS O208.
+
+### B-pre and the kit's v0.56.0
+
+1. **Renovate #68 by hand** (`17e80bf`): vite 8.4.1, @vitejs/plugin-react 6.3.1, @playwright/test
+   1.65.2, prettier 3.10.2, pnpm 12.26.0 (`packageManager`), actions/setup-node v7.2.0
+   (`8fccf151…`, in `.github/actions/setup/action.yml` and `sweep.yml`), mailpit v1.34.1 by digest
+   (`ops/compose.dev.yml`); the lockfile regenerated with pnpm 12.26.0. No other Renovate or
+   security PR was open besides #12, #60 and #47 (left as told).
+2. **Kit pin v0.56.0** (`4e858b0`): every package's `@seasonal/kit`, the reusable workflows by commit
+   (`b8eff0f…`, `ci.yml`'s `scan`, `release.yml`), the ops bundle's tag (`ops/lib/kitops.sh`; its
+   checksum is unchanged since v0.55.0, the release's `.sha256` asset says the same 64 digits).
+   Migration per item (CHANGELOG 0.56.0 "Migration, per game", ADOPTION):
+   - _Sweep in parts:_ the sweep stays one part (ADOPTION: a game whose sweep runs in minutes
+     keeps its old workflow), so no `PLAYWRIGHT_BLOB_OUTPUT_NAME` is needed; the three-part
+     template was not adopted.
+   - _Check tiers:_ item 3 below.
+   - _knip:_ item 4 below.
+   - _Lists in prose:_ Mini Games does not import `@seasonal/kit/plain.css` before part B; the
+     scenes that do give their bare lists a class or `role="list"`.
+   - Nothing of 0.54/0.55 was left untaken that a game must do: the strip height (O206, O207), the
+     frameless result (not wanted), the parts of 0.55.0 (used by the scenes, below).
+3. **Check tiers (K150)** (`1f3c5a1`): CLAUDE.md "Check tiers" takes the HANDBOOK's four tiers (the
+   repository's own: the browser suite without the sweep stays on every pull request, O160; the
+   databases and `pnpm preview:website` stay in "Where a check may look and write"); "A small
+   task" points to tiers 1 and 2, the audit line of "Working cheaply" to tier 1. `ci.yml`:
+   - the job `changes` (the kit's `changes.yml@v0.56.0` by commit, `not-docs` for
+     `docs/PRIVACY-DATA.md`, which `apps/server/src/privacyData.test.ts` reads);
+   - `verify`, `ops`, `e2e`, `e2e-timing` and `scan` run unless the change is docs only;
+   - `docs` runs always and, on a docs-only change, checks the changed files' format;
+   - `security` (gitleaks among it) runs on every change;
+   - `image` (the size budget) only when `image` is not false.
+     Deviation, named: the kit's `scan` (Trivy and ZAP) is not gated on `image`, because Mini Games
+     has no nightly CI that would build and scan the image instead; it stays on every change that
+     is not docs only, as before.
+4. **knip, nightly report** (`8d075ab`): devDependency `knip` 6.49.0 pinned; `knip.json` from the
+   kit's template with the repository's entry points taught (`apps/*`: `src/cli.ts`, `devStub.mjs`,
+   `tools/*.ts`; the `load` workspace's scripts; `games/*` as workspaces), the template's root
+   patterns without matches dropped; `.github/workflows/knip.yml` (minute 47 of 3 o'clock, its own;
+   setup-node at the repository's v7.2.0; no push or pull request trigger). One run by hand, what was
+   real fixed: six exports used only in their own file (`DELIVERY_RETENTION_DAYS`,
+   `matchStandings`, `BRANCH_MAX`, mind games' `SEATS`, `CHEER_PX`, `MAX_SEATS`) and the root's unused
+   devDependency `@smg/contracts`. Left, listed: `ROLES|ALL` in `apps/server/test/authzRoles.ts`, a
+   deliberate alias the authorization table reads as "every role".
+5. The three-part sweep: not adopted (item 2); part B's end sweep is the single-part workflow.
+6. sk-compare for part B keeps its images (path below), deleted only after the merge.
+
+Checks for B-pre: typecheck and the unit tests (all but the server's) green; the full `pnpm lint`
+ran out of memory on this machine (no lintable file was touched by items 1 and 2; the touched
+TypeScript files of item 4 were linted one by one), CI runs it; `pnpm audit --audit-level high`: no
+high finding (1 low, 4 moderate).
+
+### B0: the ranking from the server
+
+`packages/guess-engine/src/board.ts` (`boardOf(state, ctx, viewer, rank)`, `boardSchema`, unit
+tests `board.test.ts`); each of the four games' views carries `ranking` (`{ rows, own }`) in the
+player and the spectator view, with its own `rank` (GTN and Target: the tier of the hottest guess;
+Safecracker: in place, then elsewhere; Bomb: the longest right start). Spec 02 §12.1, 02b §10.1,
+02c §11.1, 02d §11.1, 04 §4.7. Where the spec was silent: Guess The Number without closeness
+comments has no tier, so its list is ordered as where answers are hidden (owner question).
+"Explosions last" (Bomb) follows from the order by k, an explosion being k = 0.
