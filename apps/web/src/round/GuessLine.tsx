@@ -14,7 +14,7 @@
  *                 shows or hides its own (the list keeps which, ./RoundLog). The viewer's own
  *                 rows have their own colour behind them (their dot's, `--own`). `solo` (every
  *                 row is the viewer's: individual mode) drops the dot, the name and the own
- *                 colour; `bare` ("Your guesses") keeps the guess and the answer only. Under
+ *                 colour. Under
  *                 Frost every held answer, the viewer's and another player's alike, says
  *                 "answer arriving…" with the seconds left in a small badge. An event (Spring Herald,
  *                 Heatwave, halving, solves, the round opening and ending) is a quieter row; a
@@ -62,8 +62,6 @@ interface RowProps {
   readonly phone: boolean;
   // Every row is the viewer's (individual mode): no dot, no name, no own colour (T150).
   readonly solo: boolean;
-  // The guess and its answer only ("Your guesses", T150).
-  readonly bare: boolean;
   readonly open: boolean;
   readonly toggle: () => void;
   // Every player's tag and marker when the game identifies players by tag (O62), else null.
@@ -156,9 +154,9 @@ function Name(p: { readonly name: string; readonly tagged: boolean; readonly own
 const stepsOf = (state: RoundStateView, key: string | null) =>
   key === null ? undefined : state.steps?.[key];
 
-// The player's dot and name; none where every row is the viewer's or only the guess shows.
+// The player's dot and name; none where every row is the viewer's.
 function Who(p: RowProps): ReactElement | null {
-  if (p.solo || p.bare) return null;
+  if (p.solo) return null;
   // The viewer's own rows come without a player: they are "You" (a solved player too, O25).
   const own = p.guess.playerId === null;
   const key = p.guess.playerId ?? p.viewerKey;
@@ -187,7 +185,7 @@ function Age(p: { readonly at: number; readonly now: number }): ReactElement {
 
 export function GuessLine(p: RowProps): ReactElement {
   const { guess, state } = p;
-  const comment = p.bare ? null : guess.comment;
+  const comment = guess.comment;
   const parts: ReactNode = (
     <>
       <Who {...p} />

@@ -1,15 +1,13 @@
 /**
  * @file   apps/web/src/round/RoundLog.tsx
  * @module web/round
- * @brief  The round's lists: this round's guesses, the viewer's own, and everything with events.
+ * @brief  The round's lists: this round's guesses, and everything with events.
  *
  * Responsibility: the guess rows come from the game's view of this viewer (so they survive a
  *                 reload and follow the round's visibility and Frost, DECISIONS T74), the event
  *                 rows from the live frames; newest at the top, in a box that fills the height
- *                 it gets and scrolls only inside itself; on a list game's desktop stage in two
- *                 columns instead, newest first down the left one, then on in the right one,
- *                 the older rows past them in the Log (O109). Only this round, nothing of earlier
- *                 rounds or the match (O54). Three kinds (T141, T142, T150):
+ *                 it gets and scrolls only inside itself. Only this round, nothing of earlier
+ *                 rounds or the match (O54). Two kinds (T141, T142, T150):
  *                 `main`, the round's guesses (own rows highlighted), under a one-line head
  *                 with their count ("12 guesses"), the event banner in the count's place for
  *                 5 s (./SpecialBanner) and "Log (M)" for the whole list (M: its guesses and
@@ -19,14 +17,13 @@
  *                 own secret; "timed out" beside a player out of time, O71; each name through
  *                 ./PlayerName with its Discord steps, 07 §7; ./OthersLine),
  *                 which a banner never replaces (a desktop has the info column's Others panel
- *                 instead, ./RoundSide, T260); `own`, "Your guesses", the
- *                 viewer's guesses and answers only; `all`, the guesses with every event,
+ *                 instead, ./RoundSide, T260); `all`, the guesses with every event,
  *                 where each special's line always stays (the Log panel). Rows are one line
  *                 (./GuessLine); on a phone the newest row's comment shows under it and a tap
  *                 on a row shows or hides its own. `logSize`: the whole list's count, for the
  *                 head of a scene game, which has no list (./SceneHead, O208).
  * Depends on:     react, @smg/contracts, @smg/game-sdk (rows), @smg-game/registry/web (types),
- *                 @seasonal/kit/react (useScrollTabStop), ../live/useRound, ./GuessLine, ./OthersLine, ./SpecialBanner, ./roundText, ./roundColumns.css, ./roundLog.css
+ *                 @seasonal/kit/react (useScrollTabStop), ../live/useRound, ./GuessLine, ./OthersLine, ./SpecialBanner, ./roundText, ./roundLog.css
  * Used by:        ./RoundBody, ./SceneHead
  * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §6.3, §12, §12.1; docs/spec/03-seasonal-specials.md §2.4;
  *                 docs/spec/07-integration.md §7
@@ -43,7 +40,6 @@ import { OthersLine } from './OthersLine.js';
 import { roundMarks } from './playerMarks.js';
 import { SpecialBanner } from './SpecialBanner.js';
 import { actionCount, actionWords, platformLine } from './roundText.js';
-import './roundColumns.css';
 import './roundLog.css';
 
 type Row =
@@ -71,22 +67,19 @@ export interface LogProps {
   readonly state: RoundStateView;
   readonly viewerKey: string | null;
   readonly now: number;
-  readonly kind: 'main' | 'own' | 'all';
+  readonly kind: 'main' | 'all';
   readonly phone: boolean;
   // The main list's banner line (./SpecialBanner) and its way to the All panel.
   readonly banner?: string | null;
   readonly more?: MoreRows;
-  // A list game's stage on a desktop: the rows in two columns, newest first down the left one,
-  // then on in the right one (O109, ./roundColumns.css).
-  readonly columns?: boolean;
   // Individual mode on a phone: "+N more" of the others' line opens the Players panel.
   readonly onOthers?: () => void;
 }
 
-// The guesses a list shows: in individual mode, and in "Your guesses", the viewer's own only.
+// The guesses a list shows: in individual mode the viewer's own only.
 function guessesOf(p: LogProps): Row[] {
   if (p.game === null || p.state.game === null) return [];
-  const ownOnly = p.kind === 'own' || p.state.secretMode === 'individual';
+  const ownOnly = p.state.secretMode === 'individual';
   return p.game.text
     .guesses(p.state.game)
     .filter((g) => !ownOnly || g.playerId === null)
@@ -107,7 +100,7 @@ export function logSize(p: Omit<LogProps, 'kind' | 'phone'>): number {
   return guessesOf(all).length + eventsOf(all).length;
 }
 
-const LIST_IDS = { main: 'guess-list', own: 'own-list', all: 'all-list' } as const;
+const LIST_IDS = { main: 'guess-list', all: 'all-list' } as const;
 
 // The others' line shows in individual mode on a phone only; a desktop's info column has
 // them as the Others panel (./RoundSide, T260).
@@ -116,14 +109,13 @@ const showsOthers = (p: LogProps): boolean =>
 
 // The one-line head: what the list holds, the banner in its place while one shows, "Log".
 function Head(p: LogProps & { readonly count: number; readonly all: number }): ReactElement {
-  const title = p.kind === 'own' ? 'Your guesses' : actionCount(p.state, p.count);
   const banner = p.banner ?? null;
   return (
     <div className="round-log-head">
-      {p.kind === 'main' ? <SpecialBanner text={banner} /> : null}
+      <SpecialBanner text={banner} />
       {banner === null ? (
         <span className="round-log-title" data-testid="list-title">
-          {title}
+          {actionCount(p.state, p.count)}
         </span>
       ) : null}
       {p.more === undefined ? null : (
@@ -160,17 +152,14 @@ export function RoundLog(p: LogProps): ReactElement {
   // The list is a Tab stop while it scrolls (WCAG 2.1.1).
   const scrolls = useScrollTabStop();
   const shown = guessesOf(p);
-  const events = p.kind === 'main' || p.kind === 'all' ? eventsOf(p) : [];
+  const events = eventsOf(p);
   const rows = (p.kind === 'all' ? [...shown, ...events] : shown).sort((a, b) => b.at - a.at);
   const newest = rows.find((r) => r.kind === 'guess')?.key ?? null;
   const solo = p.state.secretMode === 'individual';
   // A game with player tags: every row names its player by tag and marker (O62).
   const marks = roundMarks(p.state, p.game, p.viewerKey);
   return (
-    <section
-      className="round-log"
-      aria-label={p.kind === 'own' ? 'Your guesses' : actionWords(p.state).Many}
-    >
+    <section className="round-log" aria-label={actionWords(p.state).Many}>
       {p.kind === 'all' ? null : (
         <Head {...p} count={shown.length} all={shown.length + events.length} />
       )}
@@ -185,7 +174,6 @@ export function RoundLog(p: LogProps): ReactElement {
           // A component's list, not a list in prose: the kit's plain.css leaves it unmarked.
           className="round-log-rows"
           data-testid={LIST_IDS[p.kind]}
-          data-columns={p.columns === true ? '2' : undefined}
           aria-live="polite"
           data-sk-volatile
         >
@@ -199,7 +187,6 @@ export function RoundLog(p: LogProps): ReactElement {
                 now={p.now}
                 phone={p.phone}
                 solo={solo}
-                bare={p.kind === 'own'}
                 marks={marks}
                 open={comments.isOpen(row.key, row.key === newest)}
                 toggle={() => {

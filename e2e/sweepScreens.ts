@@ -10,7 +10,8 @@
  *                 size (the sweep resizes before `open`), its fonts and themes sharing that
  *                 load; a game's matches are ./sweepMatches'. What a screen leaves out of the
  *                 findings, or declares as an intended overlap or motion, is named with the
- *                 owner's decision.
+ *                 owner's decision; the floors too (a scene's ranking rows, its object whole on a
+ *                 desktop, O208, O209; the result's placings, K138).
  * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepLooks, ./sweepMatches
  * Used by:        ./sweep.spec, ./sweepAdmin, ./compare.spec, ./fit.spec
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47)
@@ -19,7 +20,6 @@ import { expect, type Page } from '@playwright/test';
 import {
   PHONE,
   type IntendedMotion,
-  type IntendedOverlap,
   type SweepScreen,
   type VisibleFloor,
 } from '@seasonal/kit/testing';
@@ -118,20 +118,10 @@ const opening =
 // T150, at 100 % text: a desktop row's comment gives way first, with an ellipsis, its whole
 // text in its tooltip; never the guess or the answer.
 const COMMENT = 'cut text: [guess-list] span.round-comment';
-// O109: a list game's desktop guesses stand in two columns; the rows past them are not shown
-// ("Log (N)" has them all), which a round with many players has. Only where nothing of the row
-// can be seen: a name cut in a visible row is reported.
-const PAST_COLUMNS: NonNullable<SweepScreen['allow']> = [
-  'outside the window: [guess-list] li.round-row',
-  'cut text: [guess-list] span.round-who',
-  'cut text: [guess-list] span.round-value',
-  'cut text: [guess-list] span.round-answer',
-  'cut text: [guess-list] span.round-arriving',
-].map((finding) => ({ finding, onlyNotVisible: true }));
 // O58: Guess The Number's fallen numbers keep three rows on a desktop; those past them are not
 // shown there ("+N more" has every one).
 const PAST_ROWS = { finding: 'cut text: [fallen-list] li', onlyNotVisible: true as const };
-const ROUND = [COMMENT, PAST_ROWS, ...PAST_COLUMNS];
+const ROUND = [COMMENT, PAST_ROWS];
 // O99 (the owner's reference): in a series' pause the bar under "Round 3 in 0:11" runs down to
 // the next round, a step a second, so it is meant to keep moving.
 const COUNTDOWN: IntendedMotion = { selector: '.next-round-fill', decision: 'O99' };
@@ -151,10 +141,30 @@ const ROWS: Readonly<Record<string, Rows>> = {
   'seasonal-target': { selector: RANKING, least: 4, phone: 3, decision: 'O208' },
 };
 
-// A game's floors: at 1280 × 720, and on a phone where the game declares one.
+// O209 (E1): on every desktop size of the sweep down to 1024 × 600 a scene's object is whole in
+// its box, never scrolled; only a phone-landscape window under 500 px high (844 × 480) and
+// 320 × 568 may let it scroll there, so those, and the other phone sizes, are left out.
+const OBJECT_WHOLE: VisibleFloor = {
+  selector: '.smg-scene-object > *',
+  least: 1,
+  first: true,
+  decision: 'O209',
+  sizes: [
+    { width: 1920, height: 950 },
+    { width: 1600, height: 949 },
+    { width: 1599, height: 950 },
+    { width: 1280, height: 759 },
+    { width: 1280, height: 720 },
+    { width: 1024, height: 600 },
+  ],
+};
+
+// A game's floors: at 1280 × 720, and on a phone where the game declares one; a scene's object
+// whole on the desktop sizes.
 const floorsOf = ({ phone, ...rows }: Rows): readonly VisibleFloor[] => [
   { ...rows, first: true, sizes: [{ width: 1280, height: 720 }] },
   ...(phone === undefined ? [] : [{ ...rows, least: phone, first: true, sizes: [PHONE] }]),
+  OBJECT_WHOLE,
 ];
 
 // O179, K138 (as amended by kit v0.50.1): every result keeps its first three placings wholly in
@@ -167,7 +177,7 @@ const PLACINGS_FLOOR: VisibleFloor = {
   decision: 'O179, K138',
 };
 
-// A list game's running round with its floor, opened once its rows are there.
+// The running round with its floor, opened once its rows are there.
 function listRound(game: string, matches: Matches): SweepScreen {
   const floor = ROWS[game];
   return {
@@ -203,17 +213,18 @@ async function showRound(page: Page, matches: Matches): Promise<boolean> {
   return anew;
 }
 
-// The running round with a folded part unfolded.
+// The running round with a folded part unfolded: a sheet (the Players panel) has its overlaps,
+// and beside it a scene's object stays whole on a desktop too (O209).
 function unfolded(
-  name: string,
-  button: string,
+  game: string,
   matches: Matches,
-  intendedOverlaps: readonly IntendedOverlap[],
+  { name, button, sheet }: { readonly name: string; readonly button: string; sheet: boolean },
 ): SweepScreen {
   return {
     name: `round, ${name}`,
     allow: ROUND,
-    intendedOverlaps,
+    intendedOverlaps: [...stageOverlaps(game), ...(sheet ? SHEET : [])],
+    ...(sheet && game in ROWS ? { floors: [OBJECT_WHOLE] } : {}),
     open: async (page) => {
       if (await showRound(page, matches)) await unfold(page, button);
     },
@@ -269,8 +280,8 @@ export function gameScreens(p: Person, game: string, codes: string[]): readonly 
       open: opening((page) => match(page, matches.card(), 'start-card')),
     },
     listRound(game, matches),
-    unfolded('players', 'focus-players', matches, [...stageOverlaps(game), ...SHEET]),
-    unfolded('chat', 'chat-bar', matches, stageOverlaps(game)),
+    unfolded(game, matches, { name: 'players', button: 'focus-players', sheet: true }),
+    unfolded(game, matches, { name: 'chat', button: 'chat-bar', sheet: false }),
     {
       name: 'result',
       intendedMotion: game === 'mind-games' ? [COUNTDOWN] : [],

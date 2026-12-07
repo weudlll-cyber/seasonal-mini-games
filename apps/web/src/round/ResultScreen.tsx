@@ -126,7 +126,7 @@ function OwnResult(p: ResultProps & { readonly game: GameWeb }): ReactElement {
       ref={fit}
       className="round-result round-result--own"
       data-testid="result"
-      data-layout={p.game.layout ?? 'list'}
+      data-layout={p.game.layout}
     >
       <div className="round-result-first" data-testid="result-first">
         {part('reveal')}

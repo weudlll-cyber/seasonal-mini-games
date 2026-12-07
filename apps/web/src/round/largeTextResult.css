@@ -9,7 +9,7 @@
  *                 names break instead of ending in an ellipsis (the first part is one screen high and its
  *                 reveal and placings scroll in their boxes, the kit's since v0.49.3, K138: no
  *                 rule here lifts it any more); a
- *                 running round held sideways on a phone; the Players panel, the closest
+ *                 round's list held sideways on a phone; the Players panel, the closest
  *                 guesses, the match's closing page and the waiting area's rows give the name
  *                 its room. Container queries in rem, as in ./largeText.css, so they apply
  *                 only where a part is narrow or low for the text's size.
@@ -100,15 +100,18 @@
     overflow: visible;
   }
 
-  /* The waiting area goes under the result, not beside it. */
-  .match-result-page .match-after:not(.match-after--docked) {
+  /* The waiting area goes under the result, not beside it, at its own height (no row of the
+     docked page's height, no size containment: ../match/docked.css). */
+  .match-result-page.match-result-page .match-after:not(.match-after--docked) {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     grid-auto-rows: max-content;
     align-content: start;
   }
 
-  .match-result-page .match-after:not(.match-after--docked) > .match-side {
+  .match-result-page.match-result-page .match-after:not(.match-after--docked) > .match-side {
     max-height: none;
+    contain: none;
   }
 }
 
@@ -132,19 +135,9 @@
   }
 }
 
-/* A phone held sideways at 200 % text: a list game's running round keeps the height its parts
-   need, and the content above the chat bar scrolls; the list's head and its banner wrap. */
+/* A phone held sideways at 200 % text: the list's head and its banner wrap. */
 @media (orientation: landscape) and (max-width: 899px) {
   @container (max-width: 28rem) {
-    .match-docked .sk-docked-main:has(.round-live[data-layout='list']) {
-      overflow-y: auto;
-    }
-
-    .match-docked .match-live:has(> .round-live[data-layout='list']) {
-      flex: 0 0 auto;
-      min-height: 24rem;
-    }
-
     .round-log .round-log-head {
       flex-wrap: wrap;
     }

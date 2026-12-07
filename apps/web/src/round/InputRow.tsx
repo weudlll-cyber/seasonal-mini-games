@@ -44,7 +44,7 @@ interface PlayProps {
   readonly viewerKey: string | null;
   readonly now: number;
   readonly reload: () => Promise<void>;
-  // A board game's stage, the box its input draws the board into; null for a list game.
+  // A board or split game's stage, the box its input draws into; null for a scene game.
   readonly stage: HTMLElement | null;
   // A phased game's: the viewer's own part of the match (T327).
   readonly own?: OwnMatchPart | undefined;

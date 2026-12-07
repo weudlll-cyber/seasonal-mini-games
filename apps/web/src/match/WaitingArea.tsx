@@ -21,13 +21,15 @@
  *                 chat is not part of the area: the match page shows it docked under the waiting
  *                 page (O189), or as a panel of its own beside a result (./MatchPage, T116). The
  *                 area is two parts, what the player does (state, pre-picks, team) and who is
- *                 here, which the waiting page puts side by side (./waiting.css, O190).
- * Depends on:     react, @smg/contracts, ../live/socket, ../round/PlayerName, ../round/roundText,
+ *                 here, which the waiting page puts side by side (./waiting.css, O190); who is
+ *                 here is the kit's ScrollBox, "More below" where its rows scroll (O209).
+ * Depends on:     react, @seasonal/kit/react, @smg/contracts, ../live/socket, ../round/PlayerName,
+ *                 ../round/roundText,
  *                 ../season/*, ./SeriesStatus, ./GamePrefs
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon, useScrollTabStop } from '@seasonal/kit/react';
+import { ScrollBox, SeasonIcon, useScrollTabStop } from '@seasonal/kit/react';
 import type { MatchDetailsView, TeamName } from '@smg/contracts';
 import { useState, type CSSProperties, type ReactElement } from 'react';
 
@@ -167,10 +169,11 @@ export function WaitingArea(p: Props): ReactElement {
         ) : null}
         {choosing ? <Teams {...p} /> : null}
       </div>
-      <div ref={playersScrolls} className="match-waiting-players">
+      {/* The kit's scroll box: "More below" while rows lie under its edge (O209). */}
+      <ScrollBox boxRef={playersScrolls} className="match-waiting-players">
         <h3>Players</h3>
         <Players match={match} />
-      </div>
+      </ScrollBox>
     </section>
   );
 }

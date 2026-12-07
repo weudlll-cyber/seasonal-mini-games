@@ -7,8 +7,7 @@
  *                 each: rank, dot, name, guess and how close it came, the name the only part that
  *                 gives way (an ellipsis at its end, T150), the guess and the words never; a
  *                 solve on the season's tint. A desktop: two columns of five, 1–5 down the left
- *                 one, 6–10 down the right, 28 px apart as the round's list (../round/
- *                 roundColumns.css); a phone: one column. Every guess in full opens in the same
+ *                 one, 6–10 down the right, 28 px apart; a phone: one column. Every guess in full opens in the same
  *                 box, wrapping, never cut. Its sizes follow the screen's scale (`--fit`,
  *                 ./useFit, O111), rows 22 px and text 14 px at the least; "All guesses (N)" is
  *                 the size of the round list's "Log (N)". Colours only from @smg/ui tokens.

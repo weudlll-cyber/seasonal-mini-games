@@ -3,9 +3,9 @@
  * @module web/round
  * @brief  The round's lists: the head, one-line guess rows, event rows, dots, answers, comments.
  *
- * Responsibility: a list fills the box it gets (the stage, the info column, the phone's main
- *                 row) and scrolls inside itself, newest at the top (O20), in larger text on a
- *                 large screen. Its head is one line: the count, the banner in its place,
+ * Responsibility: a list fills the box it gets (the info column, the phone's main row, the
+ *                 Log panel) and scrolls inside itself, newest at the top (O20). Its head is
+ *                 one line: the count, the banner in its place,
  *                 "Log (M)" at its end (T142, T150); in individual mode on a phone the
  *                 others' counts in a row of their own under it (T260). A guess row is one
  *                 line on both layouts: dot, name, the guess, the answer and on a desktop the
@@ -98,7 +98,7 @@
 
 .round-row {
   min-width: 0;
-  /* Close lines: 22 rows fit a list game's stage at 1280 × 720 (T142). */
+  /* Close lines: many rows fit the info column at 1280 × 720 (T142). */
   padding: 0.05rem 0.5rem;
   border-radius: var(--sk-radius);
   line-height: 1.25;
@@ -289,12 +289,5 @@ button.round-row-line {
 
   .round-who {
     min-width: 2rem;
-  }
-}
-
-/* A large screen (1920 × 1080): a larger list fills the wide stage, ~30 rows (O50, T153). */
-@media (min-width: 1600px) and (min-height: 950px) {
-  .round-stage--list .round-log {
-    font-size: var(--sk-font-size-lead);
   }
 }

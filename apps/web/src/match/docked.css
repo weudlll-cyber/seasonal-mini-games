@@ -11,14 +11,14 @@
  *                 grid shares it out, ../round/resultOwn.css); the platform's longer result with
  *                 the waiting area beside it (a list game's, O109) scrolls with it as one area
  *                 inside that height instead (O110), the waiting area's headings smaller and
- *                 its players as compact rows. A phone (the round view's rule):
+ *                 its players as compact rows in a box of their own that scrolls with the kit's
+ *                 "More below" (O209). A phone (the round view's rule):
  *                 the screen is two parts, the content, the only part that scrolls (the round view
  *                 or the result at their own height, nothing scrolling inside them), and the chat
- *                 bar under it, in the layout; no fixed or sticky part. A list game's running
- *                 round (O109), and a scene game's (O208), is the exception: it fills the content's height as without the
- *                 dock, its guesses scrolling inside and its input dock right above the chat
- *                 bar; its list's panel keeps its head whole in the short height the kit's bar and
- *                 the on-screen keyboard leave (T424). In the bar's form 'field' the sheet holds
+ *                 bar under it, in the layout; no fixed or sticky part. A scene game's running
+ *                 round (O208) is the exception: it fills the content's height as without the
+ *                 dock, its ranking scrolling inside and its input dock right above the chat
+ *                 bar. In the bar's form 'field' the sheet holds
  *                 the messages only (the bar has the field); in the form 'line' the bar is the
  *                 line alone (O109), the kit's own 54 px. The strip's height under 760 px high
  *                 (O206, O207). The next round's box under a game's own result is ./nextRound.css.
@@ -78,13 +78,35 @@
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
+    /* The row is at least the height above the chat, and the result's own where it is longer. */
+    grid-template-rows: minmax(100%, max-content);
   }
 
-  /* The column beside it scrolls with the result, never on its own (O110): no cap of its own
-     height (./match.css caps it to the screen for the chat beside a result). */
+  /* The column beside it fills the row and never sets its height (size containment): the
+     players' list scrolls in its own box with the kit's "More below" (O209, amending O110's
+     column that scrolled with the result), so no row is cut at the area's edge unmarked. */
   .match-docked .match-after:not(.match-after--docked) > .match-side {
     max-height: none;
-    overflow: visible;
+    align-self: stretch;
+    contain: size;
+  }
+
+  .match-docked .match-after:not(.match-after--docked) .match-waiting {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .match-docked .match-after:not(.match-after--docked) .match-waiting-players {
+    min-height: 0;
+    display: grid;
+    align-content: start;
+    grid-auto-rows: max-content;
+    gap: var(--sk-space-1);
+    overflow-y: auto;
+    /* The sign's fade ends in the panel's colour and takes the rows' gap back. */
+    --sk-scroll-fade: var(--sk-color-surface);
+    --sk-scroll-gap: var(--sk-space-1);
   }
 }
 
@@ -166,51 +188,33 @@
     overflow: visible;
   }
 
-  /* A list game's running round (O109), and a scene game's (O208): its own screen above the chat
-     bar, as without the dock: the guesses (a scene's ranking) scroll inside their box and the
-     input dock stays in view, so nothing hides behind the bar. */
-  .match-docked .sk-docked-main:has(.round-live:is([data-layout='list'], [data-layout='scene'])) {
+  /* A scene game's running round (O208): its own screen above the chat bar, as without the
+     dock: the scene's ranking scrolls inside its box and the input dock stays in view, so
+     nothing hides behind the bar. */
+  .match-docked .sk-docked-main:has(.round-live[data-layout='scene']) {
     overflow: hidden;
     padding: 8px 10px;
   }
 
-  .match-docked .match-live:has(> .round-live:is([data-layout='list'], [data-layout='scene'])) {
+  .match-docked .match-live:has(> .round-live[data-layout='scene']) {
     flex: 1;
     min-height: 0;
-    /* A size container again, as without the dock: the list's panel reads the height the dock
-       and the keyboard leave it (./round.css, T424). */
+    /* A size container again, as without the dock. */
     container-type: size;
-  }
-
-  /* Under 21 rem (336 px) of round view, the on-screen keyboard open on a 375 × 667 phone with
-     the kit's 54 px bar: the list's panel gives its padding so its head, a hit target high, is
-     whole in its row. */
-  @container (max-height: 21rem) {
-    .match-docked .round-live[data-layout='list'] .round-main {
-      padding-block: 0;
-    }
-  }
-
-  .match-docked .round-live[data-layout='list'] .round-main {
-    overflow: hidden;
-  }
-
-  .match-docked .round-live[data-layout='list'] .round-log ol {
-    overflow-y: auto;
   }
 }
 
 /* A short phone (640 px and less) with the chat sheet open, which takes its own room there
-   (the kit): a list game's running round keeps the height its parts need and the content
+   (the kit): a scene game's running round keeps the height its parts need and the content
    scrolls above the sheet. */
 @media (max-height: 640px) {
   .match-docked:has(.sk-chat-bar[aria-expanded='true'])
-    .sk-docked-main:has(.round-live:is([data-layout='list'], [data-layout='scene'])) {
+    .sk-docked-main:has(.round-live[data-layout='scene']) {
     overflow-y: auto;
   }
 
   .match-docked:has(.sk-chat-bar[aria-expanded='true'])
-    .match-live:has(> .round-live:is([data-layout='list'], [data-layout='scene'])) {
+    .match-live:has(> .round-live[data-layout='scene']) {
     flex: 1 0 auto;
     min-height: 24rem;
   }

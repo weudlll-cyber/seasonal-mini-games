@@ -87,4 +87,11 @@
     grid-auto-rows: max-content;
     overflow-y: auto;
   }
+
+  /* The players' box is the kit's ScrollBox (./WaitingArea): its fade ends in the panel's colour
+     and takes the rows' gap back. */
+  .match-lobby .match-waiting-players {
+    --sk-scroll-fade: var(--sk-color-surface);
+    --sk-scroll-gap: var(--sk-space-1);
+  }
 }

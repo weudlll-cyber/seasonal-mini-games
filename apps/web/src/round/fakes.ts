@@ -5,8 +5,8 @@
  *
  * Responsibility: one shared round won by Walter with Anna 0.4 s behind, both teams, the
  *                 placings, the proof's seed and the names; tests derive open and individual
- *                 rounds from it: `openList`, a list game's (Safecracker's view, played by
- *                 `listFixture`, Safecracker's screens without their scene layout), and `openGtn`,
+ *                 rounds from it: `openBoard`, a board-layout game's (Safecracker's view, played by
+ *                 `boardFixture`, Safecracker's screens in the board layout), and `openGtn`,
  *                 a scene game's (Guess The Number, O208), each with one guess of Anna's.
  *                 `viewport` sets the window's size for the round's layout.
  * Depends on:     @smg/contracts (RoundStateView), @smg-game/registry/web (GameWeb, a type)
@@ -93,9 +93,9 @@ export const ended: RoundStateView = {
 // One guess of Anna's, answered, as a guess engine's view carries it.
 const annasGuess = { receiveSeq: 1, receivedAt: 1_000, tier: 'warm', comment: 'Close.' };
 
-// An open round of a list game (Seasonal Safecracker: its guesses in the stage's list, O109)
+// An open round of a board-layout game (Seasonal Safecracker's view: its guesses in the column)
 // for Anna, with one guess of hers.
-export const openList: RoundStateView = {
+export const openBoard: RoundStateView = {
   ...ended,
   status: 'open',
   role: 'player',
@@ -138,14 +138,13 @@ export const openGtn: RoundStateView = {
   },
 };
 
-// A list game for the list layout's tests: every guessing game is a scene now (O208), so
-// Safecracker's screens without their layout stand in for one (the tests' registry mock adds it
-// as 'list-fixture'); it plays `openList`.
-export function listFixture(registry: {
+// A game in the board layout for the round's column and info line: every guessing game is a
+// scene now (O208), so Safecracker's screens in that layout stand in for one (the tests' registry
+// mock adds it as 'board-fixture'); it plays `openBoard`.
+export function boardFixture(registry: {
   readonly GAME_SCREENS: Readonly<Record<string, GameWeb>>;
 }): GameWeb {
-  const { layout: _scene, ...screens } = registry.GAME_SCREENS['safecracker'] as GameWeb;
-  return screens;
+  return { ...(registry.GAME_SCREENS['safecracker'] as GameWeb), layout: 'board' };
 }
 
 // The window's size for the round's layout (the kit's useDockView): jsdom starts at 1024 × 768, a
