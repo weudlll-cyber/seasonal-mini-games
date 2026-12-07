@@ -1,0 +1,22 @@
+Round 4 pictures on b5cdecf (kit v0.55.0), light mode, 20/30/40 bots, seed per Quick Test.
+
+r20-1920x1000 1920x1000: {"vscroll":false,"seats":21,"more":"","scene":649,"table":632,"namesCut":0,"figPx":64}
+r20-1366x768 1366x768: {"vscroll":false,"seats":21,"more":"","scene":417,"table":403,"namesCut":0,"figPx":32.21875}
+r20-1280x720 1280x720: {"vscroll":false,"seats":21,"more":"","scene":397,"table":394,"namesCut":0,"figPx":23.671875}
+r20-1024x600 1024x600: {"vscroll":false,"seats":21,"more":"","scene":287,"table":272,"namesCut":21,"figPx":16.765625}
+panel-1280x720 1280x720: {"vscroll":false,"seats":21,"more":"","scene":388,"table":387,"namesCut":0,"figPx":20.796875}
+panel-1366x768 1366x768: {"vscroll":false,"seats":21,"more":"","scene":417,"table":402,"namesCut":0,"figPx":20.796875}
+panel-1024x600 1024x600: {"vscroll":false,"seats":21,"more":"","scene":268,"table":265,"namesCut":21,"figPx":14.390625}
+r30-1280x720 1280x720: {"vscroll":false,"seats":30,"more":"","scene":397,"table":394,"namesCut":0,"figPx":23.671875}
+r30-1024x600 1024x600: {"vscroll":false,"seats":30,"more":"","scene":287,"table":271,"namesCut":30,"figPx":16.765625}
+r40-1280x720 1280x720: {"vscroll":false,"seats":30,"more":"+10 more","scene":397,"table":394,"namesCut":0,"figPx":23.671875}
+phone-390x844-end 390x844: {"vscroll":false,"seats":0,"more":"","scene":306,"table":238,"namesCut":0}
+result-1280x720 1280x720: {"vscroll":false,"seats":0,"more":"","scene":null,"table":null,"namesCut":0}
+result-1920x1000 1920x1000: {"vscroll":false,"seats":0,"more":"","scene":null,"table":null,"namesCut":0}
+result-1024x600 1024x600: {"vscroll":false,"seats":0,"more":"","scene":null,"table":null,"namesCut":0}
+
+Wrong in the pictures:
+- r40-1280x720: "+10 more" lies over the host's crown at the front.
+- panel-1280x720: "Hide my switches" touches the name of bot-14.
+- r20-1024x600: the count before "choices" is cut at the feed's left edge.
+- result-*: the standings head lets the first row show through it.
