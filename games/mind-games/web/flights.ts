@@ -133,6 +133,9 @@ export interface Layout {
   readonly cards: Readonly<Partial<Record<Choice, Card>>>;
   // The width in px of a flight's label above its coin: its name or its "×N"; 0 without.
   readonly labelPx: (f: Flight) => number;
+  // On the oval table (O210 F1): the middles of the open felt above and below the cards, in px from
+  // the host's top, the rows a flight travels along so it crosses no other card.
+  readonly rows?: { readonly above: number; readonly below: number };
 }
 
 export interface Placed {
@@ -144,6 +147,9 @@ export interface Placed {
   readonly fromY: number;
   readonly to: number;
   readonly scale: number;
+  // On the oval table, the open felt's row it travels along, above (negative) or below its landing
+  // row: from its start straight to that row, along it, and straight into its card; null: one line.
+  readonly viaY: number | null;
 }
 
 // A card's "+N" in its last slot: the players whose flights it had no room for.
@@ -211,12 +217,19 @@ function placeCard(
     const origin = originOf(flight.players, layout.origins);
     const between =
       flight.from === null ? layout.width + ICON_PX : layout.cards[flight.from]?.middle;
+    const landing = layout.bandTop + COIN_TOP + ICON_PX / 2;
+    const fromY = origin === null ? 0 : origin.y - landing;
     return {
       flight: roomless ? { ...flight, player: null } : flight,
       from: origin?.x ?? between ?? 0,
-      fromY: origin === null ? 0 : origin.y - (layout.bandTop + COIN_TOP + ICON_PX / 2),
+      fromY,
       to: xs[i] ?? card.middle,
       scale,
+      // A start below the landing row takes the row below the cards; every other the row above.
+      viaY:
+        layout.rows === undefined
+          ? null
+          : (fromY > 0 ? layout.rows.below : layout.rows.above) - landing,
     };
   });
   const n = group.slice(kept.length).reduce((sum, f) => sum + f.count, 0);

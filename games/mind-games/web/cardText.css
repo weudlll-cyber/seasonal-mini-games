@@ -145,97 +145,127 @@
   --smg-core: calc(272px + 2.6rem);
 }
 
-/* A laptop's height (up to 860 px, O204): the figures and their names take the height round the table, so
-   the cards are compact: a smaller icon, a slimmer felt, the counts' row waiting at the height of its
-   number and the count's age (not 5.2 rem). Nothing is left out. From 1200 px wide the cards are a
-   little wider, so a name and its points ("Summer 1 pt") stay on one line instead of two. */
-@media (max-height: 860px) {
-  /* The felt's height with these cards (./scene.css sizes the figures from it). */
-  :root {
-    --smg-core: 220px;
+/* The cards on the oval table (O210 F1, the owner's draft): a card is 15 % of the table's width (the oval
+   is their container, ./table.css; with All's fifth card 12.5 %), and everything on it follows that width
+   down to the text floors, so the card stays under about 45 % of the felt's height at every window and
+   the felt round the cards is open for the flights (about 96 x 140 px on a 640 px table). The cards
+   never grow to fill the table. The own card's pill hangs under the card's button in the flights' band
+   (taller than the pill), so it covers neither "1 pt" above nor the count below and the card is as
+   tall with it as without. */
+.mg-stage[data-scene='oval'] {
+  /* The cards in the felt's middle, the same open felt above and below them (the flights' rows,
+     ./flights.css), the countdown at the foot of the upper one; where the felt is short the upper
+     row keeps the countdown's height and the lower one gives way. */
+  .smg-felt {
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    justify-items: center;
+    padding: 0 6%;
   }
 
-  :root:has(.round-live[data-panel]) {
-    --smg-core: calc(220px + 2.6rem);
+  .mg-clock {
+    grid-row: 1;
+    align-self: end;
   }
 
-  .mg-stage[data-scene='oval'] {
-    .mg-icons {
-      --mg-glyph: max(26px, calc(var(--fit, 1) * 32px));
-      padding: 4px;
-    }
+  .mg-choices {
+    grid-row: 2;
+  }
 
-    .mg-choice {
-      gap: 2px;
-      padding-top: var(--sk-space-1);
-    }
+  .mg-choices {
+    --mg-card-w: 15cqw;
+    --mg-band-h: clamp(32px, 5.4cqw, 60px);
+    --mg-name-size: max(var(--sk-floor-text), 2.4cqw);
+    --mg-small-size: max(var(--sk-floor-text), 2cqw);
+    --mg-n-size: max(var(--sk-floor-display), 4.4cqw);
+  }
 
-    .mg-choices {
-      --mg-band-h: 46px;
-    }
+  .mg-choices[data-count='5'] {
+    --mg-card-w: 12.5cqw;
+  }
 
-    .mg-counts--waiting {
-      min-height: 3.3rem;
-    }
+  .mg-choice {
+    min-height: 0;
+    gap: 0;
+    padding: max(4px, 0.8cqw) 2px 0;
+    font-size: var(--mg-name-size);
+  }
 
-    .smg-felt {
-      padding-block: 0.15rem;
-    }
+  .mg-nameline {
+    column-gap: 0.25em;
+  }
+
+  .mg-count {
+    padding-bottom: max(4px, 0.6cqw);
+  }
+
+  .mg-icons {
+    --mg-glyph: clamp(22px, 4.2cqw, 56px);
+    padding: max(2px, 0.5cqw);
+    margin-bottom: 0.3cqw;
+  }
+
+  .mg-choice[data-choice='all'] .mg-icons {
+    --mg-glyph: clamp(10px, 1.9cqw, 25px);
+  }
+
+  .mg-worth,
+  .mg-count-ago {
+    font-size: var(--mg-small-size);
+  }
+
+  .mg-count-n {
+    font-size: var(--mg-n-size);
+  }
+
+  .mg-yours {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    translate: -50% 2px;
+  }
+
+  /* The counts' row before the first count: the number's line, the age's and the padding. */
+  .mg-counts--waiting {
+    min-height: calc(1.1 * var(--mg-n-size) + 1.25 * var(--mg-small-size) + max(4px, 0.6cqw));
   }
 }
 
-/* 800 px high and less (1280 x 720, 1366 x 768, 1024 x 600): the cards are as short as their words allow,
-   so the seated figures can be clearly larger (O207). */
+/* The felt's budget, from which ./scene.css sizes the figures round the table: the oval's height is
+   about the budget and 13 px (the figures take the rest of the scene's height), so the budget is the
+   draft's table (O210 F1): about 300 px of oval up to 800 px high, 340 px up to 860 px. */
+@media (max-height: 860px) {
+  :root {
+    --smg-core: 327px;
+  }
+
+  :root:has(.round-live[data-panel]) {
+    --smg-core: calc(327px + 2.6rem);
+  }
+}
+
+/* 800 px high and less (1280 x 720, 1366 x 768, 1024 x 600) (O207, O210). */
 @media (max-height: 800px) {
   :root {
-    --smg-core: 190px;
+    --smg-core: 287px;
   }
 
   /* An open Players panel puts "Hide my switches" in a row of its own over the table (./table.css):
      the felt's budget takes that row too, and the figures may be smaller than elsewhere (0.85 rem,
      measured at 1280 x 720), so they and their names stay inside the scene. */
   :root:has(.round-live[data-panel]) {
-    --smg-core: calc(190px + 2.6rem);
+    --smg-core: calc(287px + 2.6rem);
     --smg-fig-min: 0.85rem;
-  }
-
-  .mg-stage[data-scene='oval'] {
-    .mg-choices {
-      --mg-band-h: 36px;
-    }
-
-    .mg-choice {
-      min-height: 60px;
-      padding-top: 4px;
-      gap: 0;
-    }
-
-    .mg-icons {
-      --mg-glyph: 22px;
-      padding: 2px;
-    }
-
-    .mg-counts--waiting {
-      min-height: 3rem;
-    }
-
-    .smg-felt {
-      padding-block: 0;
-    }
-  }
-}
-
-@media (max-height: 860px) and (min-width: 1200px) {
-  .mg-stage[data-scene='oval'] .mg-choices {
-    --mg-card-w: 8.4rem;
   }
 }
 
 /* 640 px high and less (1024 x 600): the names stand beside the figures, so the top left corner of the
    scene is free of them; an open Players panel puts "Hide my switches" there (./table.css) and the felt
-   needs no row for it. After the 800 px block, which it overrides. */
+   needs no row for it. The oval is as wide as the scene's width allows there (O210 F1), so the budget
+   gives the figures the rest of the height. After the 800 px block, which it overrides. */
 @media (max-height: 640px) {
+  :root,
   :root:has(.round-live[data-panel]) {
-    --smg-core: 190px;
+    --smg-core: 235px;
   }
 }

@@ -27,7 +27,7 @@
      overlays take what is left on both sides. Five cards (All on) need 6 rem more than four. An open
      Players panel lies over the scene's right edge (../../../apps/web/src/round/roundSplit.css), so the
      scene keeps its width and the table its size. */
-  --mg-keep: 66rem;
+  --mg-keep: 72rem;
   --game-keepout: calc(var(--mg-keep) + var(--mg-extra, 0rem));
   --mg-card-light: linear-gradient(165deg, rgb(255 255 255 / 24%) 0%, transparent 50%);
   --mg-card-shadow: 0 0 10px rgb(0 0 0 / 20%), 0 8px 12px rgb(0 0 0 / 40%);
@@ -38,10 +38,18 @@
   --mg-extra: 6rem;
 }
 
-/* Below 1600 px the table's part follows the window (60 % of it, 38 rem at the least, 56 rem at the most),
-   so the feed at the right edge keeps every pixel the table does not need (O204). */
+/* Below 1600 px the table's part follows the window (62 % of it, 38 rem at the least, 56 rem at the most),
+   so the feed at the right edge keeps every pixel the table does not need (O204); from 1200 px 68 %, so
+   the oval keeps the draft's width (O210 F1: about 640 px at 1280 x 720) and the overlays keep their
+   least widths. */
 @media (max-width: 1599px) {
   :root {
-    --mg-keep: clamp(38rem, 60vw, 56rem);
+    --mg-keep: clamp(38rem, 62vw, 56rem);
+  }
+}
+
+@media (min-width: 1200px) and (max-width: 1599px) {
+  :root {
+    --mg-keep: clamp(38rem, 68vw, 60rem);
   }
 }

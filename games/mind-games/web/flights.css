@@ -11,8 +11,9 @@
  *                 --mg-to (px from the host's left, ./flights) over
  *                 --mg-fly (its wave's own, ./flights timesFor: shortened near the round's end,
  *                 0 for a coin that appears at its landing), reaching its landing at its scale
- *                 there (--mg-s); it stands still until --mg-fade-at, then shrinks and fades
- *                 into its card over --mg-fade. Marked gone (a newer coin landed beside it) it
+ *                 there (--mg-s); on the oval table it travels along the open felt's row above
+ *                 or below the cards (--mg-via-y, O210); it stands still until --mg-fade-at,
+ *                 then shrinks and fades into its card over --mg-fade. Marked gone (a newer coin landed beside it) it
  *                 fades at once over --mg-gone. In the first half of the flight the old season's coin turns over
  *                 like a coin into the new one's. The name or the "×N" sits centred above the
  *                 coin; both are part of the flight, so they move, shrink and fade with it. On
@@ -139,6 +140,33 @@
 @keyframes mg-fly {
   0% {
     transform: translate(var(--mg-from), var(--mg-from-y, 0px)) scale(1);
+  }
+
+  100% {
+    transform: translate(var(--mg-to), 0) scale(var(--mg-s));
+  }
+}
+
+/* On the oval table (O210 F1): from its start straight to the open felt's row above or below the
+   cards (--mg-via-y), along it, and straight into its card, so it crosses no other card. */
+.mg-flight[data-via='true'] {
+  animation-name: mg-fly-via, mg-fade;
+}
+
+@keyframes mg-fly-via {
+  0% {
+    transform: translate(var(--mg-from), var(--mg-from-y, 0px)) scale(1);
+    animation-timing-function: ease-in;
+  }
+
+  30% {
+    transform: translate(var(--mg-from), var(--mg-via-y)) scale(1);
+    animation-timing-function: ease-in-out;
+  }
+
+  70% {
+    transform: translate(var(--mg-to), var(--mg-via-y)) scale(1);
+    animation-timing-function: ease-out;
   }
 
   100% {
