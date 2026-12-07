@@ -21,19 +21,22 @@
  *                 line, ./RoundLog), and the dock at the bottom (./InputRow: the
  *                 game's input with the cooldown ring, or the solved notice). "All (N)" opens
  *                 the whole list with the events as a panel on demand (O48): a third column on
- *                 a desktop, a sheet on a phone that ends above the dock.
+ *                 a desktop, a sheet on a phone that ends above the dock. A scene game (O208)
+ *                 has neither column nor list: a slim head (./SceneHead), its scene (the
+ *                 game's player or spectator panel) in the stage and the dock as the scene's
+ *                 foot (./roundScene.css).
  * Depends on:     react, @smg/contracts, @smg-game/registry/web, @seasonal/kit/react (useScrollTabStop),
  *                 ../live/useRound, ./FocusPanel,
  *                 ./InfoParts, ./InputRow, ./playerMarks, ./RoundLog, ./RoundSide,
- *                 ./SpecialBanner, ./panels
+ *                 ./SceneHead, ./SpecialBanner, ./panels
  * Used by:        ./RoundScreen
- * Spec:           docs/spec/02-game-guess-the-number.md §7, §11, §12; docs/spec/03-seasonal-specials.md §6
+ * Spec:           docs/spec/02-game-guess-the-number.md §7, §11, §12, §12.1; docs/spec/03-seasonal-specials.md §6
  */
 import type { GameWeb } from '@smg-game/registry/web';
 import type { RoundStateView } from '@smg/contracts';
 import type { OwnMatchPart, StandingRow } from '@smg/game-sdk';
 import { useScrollTabStop } from '@seasonal/kit/react';
-import { useState, type ReactElement } from 'react';
+import { useState, type ReactElement, type ReactNode } from 'react';
 
 import type { RoundLive } from '../live/useRound.js';
 import { FocusPanel } from './FocusPanel.js';
@@ -42,6 +45,7 @@ import { InputRow } from './InputRow.js';
 import { roundMarks } from './playerMarks.js';
 import { RoundLog } from './RoundLog.js';
 import { OthersPanel } from './RoundSide.js';
+import { SceneHead } from './SceneHead.js';
 import { bannerOf, eventBanner } from './SpecialBanner.js';
 import { actionWords } from './roundText.js';
 import type { Panels } from './panels.js';
@@ -63,25 +67,28 @@ interface BodyProps {
 }
 
 // Where the game's parts go: a roster player's game (or null for a spectator), whether it is
-// a board game, and what the info column's panel shows (null: a board game's spectator,
-// who watches on the stage).
+// a board game, whether its input draws into the stage, what the stage shows of itself, and
+// what the info column's panel shows (null: a board game's spectator, who watches on the stage).
 function partsOf(
   state: RoundStateView,
   game: GameWeb | null,
   standings: readonly StandingRow[] | undefined,
 ) {
   const playing = state.role === 'player' && game !== null ? game : null;
-  // A board or split game draws into the stage (T123, T351); the rest is the same.
-  const board = game?.layout === 'board' || game?.layout === 'split';
+  // A board, split or scene game has a stage (T123, T351, O208); the rest is the same.
+  const board = game?.layout !== undefined;
+  // A scene game's stage holds its scene, the player's panel or the spectator's alike, and its
+  // input is the bar under it (O208); a board or split game's input draws into the stage.
+  const scene = game?.layout === 'scene';
   const watching =
-    playing === null ? <GamePart state={state} game={game} standings={standings} /> : null;
+    playing === null || scene ? <GamePart state={state} game={game} standings={standings} /> : null;
   const panel =
     playing !== null ? (
       <GamePart state={state} game={playing} standings={standings} />
     ) : board ? null : (
       watching
     );
-  return { playing, board, watching, panel };
+  return { playing, board, inStage: board && !scene, watching, panel };
 }
 
 // The list's way to the Log panel, and the others' "+N more" (individual mode) to the Players
@@ -104,7 +111,7 @@ function panelLinks(panels: Panels) {
 function useParts(p: BodyProps) {
   const { state, panels } = p;
   const [stage, setStage] = useState<HTMLElement | null>(null);
-  const { playing, board, watching, panel } = partsOf(state, p.game, p.standings);
+  const { playing, board, inStage, watching, panel } = partsOf(state, p.game, p.standings);
   const log = { feed: p.live.feed, game: p.game, state, viewerKey: p.viewerKey, now: p.now };
   const { more, onOthers } = panelLinks(panels);
   const banner = p.phone
@@ -117,14 +124,14 @@ function useParts(p: BodyProps) {
   ) : null;
   // The board game's input waits for its stage, so the board never draws in the column.
   const dock =
-    playing === null || (board && stage === null) ? null : (
+    playing === null || (inStage && stage === null) ? null : (
       <InputRow
         state={state}
         game={playing}
         viewerKey={p.viewerKey}
         now={p.now}
         reload={p.live.reload}
-        stage={board ? stage : null}
+        stage={inStage ? stage : null}
         own={p.own}
         standings={p.standings}
       />
@@ -153,7 +160,9 @@ function useParts(p: BodyProps) {
         <RoundLog {...log} phone={false} kind="own" />
       </section>
     ) : null;
-  return { board, panel, stageBox, dock, all, main, columns, own, onOthers };
+  // A scene game's head (O208): the special (a desktop's), the banner and "Log (N)".
+  const head = <SceneHead log={log} banner={banner} more={more} rule={p.phone ? null : p.rule} />;
+  return { board, panel, stageBox, dock, all, main, columns, own, onOthers, head };
 }
 
 // Individual mode: the other players in the column, a desktop's place for the phone's line.
@@ -163,10 +172,31 @@ function Others(p: BodyProps & { readonly onMore: () => void }): ReactElement | 
   return <OthersPanel state={p.state} viewerKey={p.viewerKey} marks={marks} onMore={p.onMore} />;
 }
 
+// A scene game's parts in their order: the grid of ./roundScene.css places them.
+function SceneBody(p: {
+  readonly head: ReactNode;
+  readonly stage: ReactNode;
+  readonly dock: ReactNode;
+  readonly all: ReactNode;
+}): ReactElement {
+  return (
+    <>
+      {p.head}
+      {p.stage}
+      {p.dock}
+      {p.all}
+    </>
+  );
+}
+
 export function RoundBody(p: BodyProps): ReactElement {
-  const { board, panel, stageBox, dock, all, main, columns, own, onOthers } = useParts(p);
+  const { board, panel, stageBox, dock, all, main, columns, own, onOthers, head } = useParts(p);
   // The info column and its panel are Tab stops while they scroll (WCAG 2.1.1).
   const scrolls = useScrollTabStop();
+  // A scene game (O208): its head, the scene in the stage, the input row as its foot (./roundScene.css).
+  if (p.game?.layout === 'scene') {
+    return <SceneBody head={head} stage={stageBox} dock={dock} all={all} />;
+  }
   const mainBox = (
     <section
       className="sk-panel round-main"

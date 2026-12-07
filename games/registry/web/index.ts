@@ -70,7 +70,13 @@ export interface GameWeb {
   // the whole width, the second on the left (3/5) beside the info column (2/5) under the strip;
   // on a phone the stage at its own height under the bar, then the info line, the list and the
   // dock (Seasonal Mind Games, owner decision O97, T351).
-  readonly layout?: 'board' | 'split';
+  // 'scene': the running round is the game's scene (O208, 02 §12.1): the stage holds the game's
+  // player panel (a spectator's panel for someone who watches), which draws the scene; it takes
+  // the whole width between a slim head (the special, the banner, "Log (N)") and the input row,
+  // a bar across the scene's foot; no info column and no list. On a phone the stage spans three
+  // rows round the input row: the scene's part marked `data-scene-row="top"` above it, the one
+  // marked "rest" below it (@smg/ui SceneFrame does both).
+  readonly layout?: 'board' | 'split' | 'scene';
   // True: a round can have 20 players or more, so the list and the Players panel give each
   // player their tag and marker (`marksOf`), the game gets them as `marks`, and a row and the
   // game's board highlight the same player (O62).
@@ -105,6 +111,8 @@ export const GAME_SCREENS: Readonly<Record<string, GameWeb>> = {
     Result: ResultPanel,
     text: gtnText,
     settings: gtnSettingDefs,
+    // The studio scene (O208, 02 §12.1).
+    layout: 'scene',
   },
   safecracker: safecrackerWeb,
   'bomb-defusal': bombDefusalWeb,

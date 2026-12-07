@@ -16,11 +16,12 @@
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47)
  */
 import { expect, type Page } from '@playwright/test';
-import type {
-  IntendedMotion,
-  IntendedOverlap,
-  SweepScreen,
-  VisibleFloor,
+import {
+  PHONE,
+  type IntendedMotion,
+  type IntendedOverlap,
+  type SweepScreen,
+  type VisibleFloor,
 } from '@seasonal/kit/testing';
 
 import { FROM_THE_PAGE, hostMenu, roundOpen, type Person } from './play.js';
@@ -149,14 +150,23 @@ const SHEET: readonly IntendedOverlap[] = [
   { control: DRAWER, over: '.round-live > *', decision: 'O48' },
 ];
 
-// The guess rows a list game's running round shows whole at 1280 × 720 at least, under the
-// docked chat: the owner's decisions, declared to the sweep (K116).
-const ROWS: Readonly<Record<string, { readonly least: number; readonly decision: string }>> = {
-  'guess-the-number': { least: 26, decision: 'O50, O109' },
-  safecracker: { least: 20, decision: 'O109' },
-  'bomb-defusal': { least: 16, decision: 'O109' },
-};
+// The rows a list game's running round shows whole at 1280 × 720 at least, under the docked
+// chat: its guess rows, or a scene game's ranking rows (O208; 3 at 390 × 844 too, the frame's
+// floor there); the owner's decisions, declared to the sweep (K116).
+type Rows = Pick<VisibleFloor, 'selector' | 'least' | 'decision'> & { readonly phone?: number };
 const GUESS_ROWS = '[data-testid="guess-list"] li.round-row';
+const RANKING = '[data-testid="ranking-rows"] li';
+const ROWS: Readonly<Record<string, Rows>> = {
+  'guess-the-number': { selector: RANKING, least: 4, phone: 3, decision: 'O208' },
+  safecracker: { selector: GUESS_ROWS, least: 20, decision: 'O109' },
+  'bomb-defusal': { selector: GUESS_ROWS, least: 16, decision: 'O109' },
+};
+
+// A game's floors: at 1280 × 720, and on a phone where the game declares one.
+const floorsOf = ({ phone, ...rows }: Rows): readonly VisibleFloor[] => [
+  { ...rows, first: true, sizes: [{ width: 1280, height: 720 }] },
+  ...(phone === undefined ? [] : [{ ...rows, least: phone, first: true, sizes: [PHONE] }]),
+];
 
 // O179, K138 (as amended by kit v0.50.1): every result keeps its first three placings wholly in
 // view at every size and font. No size list: the sweep measures where head, the reveal's 4 rem and
@@ -175,18 +185,14 @@ function listRound(game: string, matches: Matches): SweepScreen {
     name: 'round',
     allow: ROUND,
     intendedOverlaps: stageOverlaps(game),
-    ...(floor === undefined
-      ? {}
-      : {
-          floors: [
-            // The newest rows, the list's first (K116).
-            { selector: GUESS_ROWS, ...floor, first: true, sizes: [{ width: 1280, height: 720 }] },
-          ],
-        }),
+    // The newest rows, the list's first, or the ranking's best (K116).
+    ...(floor === undefined ? {} : { floors: floorsOf(floor) }),
     open: async (page) => {
       await showRound(page, matches);
       if (floor === undefined) return;
-      await expect.poll(() => page.locator(GUESS_ROWS).count()).toBeGreaterThanOrEqual(floor.least);
+      await expect
+        .poll(() => page.locator(floor.selector).count())
+        .toBeGreaterThanOrEqual(floor.least);
     },
   };
 }

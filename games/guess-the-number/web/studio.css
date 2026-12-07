@@ -1,0 +1,385 @@
+/*
+ * @file   games/guess-the-number/web/studio.css
+ * @module games/guess-the-number/web
+ * @brief  Guess The Number's studio (./Studio): the violet room, the spotlights, the LED panel,
+ *         "Just in", the ranking's rows.
+ *
+ * Responsibility: 02 §12.1 (O208). The studio is violet in both themes; what carries text stands on
+ *                 a solid ground of its own (the facts and "Just in" on a dark veil, the LED on near
+ *                 black, the side panels the frame's), so every text keeps 4.5:1 or more whatever the
+ *                 spotlights do. The frame's tokens (@smg/ui sceneFrame.css) are set for light and
+ *                 dark. Answers in their colours with their arrows and words: green "higher", orange
+ *                 "lower". Sizes follow the object's fit (`--sk-fit-font-size-*`, `--fit`), never
+ *                 under the kit's floors. The spotlights sway and a new answer pops in only under
+ *                 `prefers-reduced-motion: no-preference`: a still frame otherwise.
+ * Spec:           docs/spec/02-game-guess-the-number.md §12.1
+ */
+/* On the frame's root, so these come before the frame's own defaults whatever order the files load. */
+.smg-scene.gtn-studio {
+  --smg-scene-bg:
+    radial-gradient(70% 55% at 50% 0%, rgb(190 150 255 / 35%) 0%, transparent 70%),
+    linear-gradient(165deg, #3a1a72 0%, #24104d 55%, #170a33 100%);
+  --smg-scene-panel: #f6f2ff;
+  --smg-scene-ink: #1e1238;
+  --smg-scene-muted: #4f4470;
+  /* A ranking row is two lines (the guess, then its comment): the frame's floor counts them so. */
+  --smg-scene-row: max(
+    2 * var(--sk-floor-row, 22px),
+    2 * 1.3 * var(--sk-font-size-small) + 0.35rem
+  );
+  --gtn-veil: #1b0e38;
+  --gtn-on-veil: #f3edff;
+  --gtn-on-veil-dim: #cdbdf2;
+  --gtn-led-bg: #0c0716;
+  --gtn-led-ink: #ffe7a3;
+  --gtn-led-dim: #cdbdf2;
+  --gtn-led-up: #6cf59a;
+  --gtn-led-down: #ffb36b;
+  --gtn-up: #17692f;
+  --gtn-down: #9c4200;
+  --gtn-on-veil-up: #7cf0a4;
+  --gtn-on-veil-down: #ffb878;
+}
+
+:root[data-theme='dark'] .smg-scene.gtn-studio {
+  --smg-scene-panel: #1d1433;
+  --smg-scene-ink: #efe9ff;
+  --smg-scene-muted: #c3b6e6;
+  --gtn-up: #74e39a;
+  --gtn-down: #ffb070;
+}
+
+/* The centre: the facts, the LED panel and "Just in" from top to bottom, with the spotlights
+   behind them. */
+.gtn-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--fit, 1) * var(--sk-space-2));
+}
+
+.gtn-stage > :not(.gtn-spot) {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 34rem);
+}
+
+.gtn-spot {
+  position: absolute;
+  top: -10%;
+  width: 45%;
+  height: 120%;
+  background: radial-gradient(50% 60% at 50% 0%, rgb(255 240 200 / 30%) 0%, transparent 75%);
+  clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+
+.gtn-spot--left {
+  left: 5%;
+  transform-origin: 50% 0;
+  transform: rotate(18deg);
+}
+
+.gtn-spot--right {
+  right: 5%;
+  transform-origin: 50% 0;
+  transform: rotate(-18deg);
+}
+
+/* The range block's facts, smaller, on the veil. */
+.gtn-facts {
+  display: grid;
+  gap: 0.3rem;
+  padding: calc(var(--fit, 1) * 0.5rem) 0.75rem;
+  color: var(--gtn-on-veil);
+  background: var(--gtn-veil);
+  border-radius: var(--sk-radius-card);
+}
+
+.gtn-facts .gtn-range-title {
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+}
+
+.gtn-facts .gtn-range-bar {
+  height: calc(var(--fit, 1) * 0.6rem);
+}
+
+.gtn-facts .gtn-range-note,
+.gtn-facts .gtn-fallen-title {
+  color: var(--gtn-on-veil-dim);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+}
+
+/* The hint and the fallen chips keep their own light ground: the page's text on them. */
+.gtn-facts .gtn-hint,
+.gtn-facts .gtn-fallen-list li {
+  color: var(--sk-color-text);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+}
+
+/* The LED panel: near black, the number in large LED type. */
+.gtn-led {
+  padding: calc(var(--fit, 1) * 0.6rem) 1rem;
+  color: var(--gtn-led-ink);
+  text-align: center;
+  background: var(--gtn-led-bg);
+  border: 2px solid #5b3aa0;
+  border-radius: var(--sk-radius-card);
+  box-shadow:
+    0 0 1.2rem rgb(160 110 255 / 45%),
+    inset 0 0 1.5rem rgb(255 255 255 / 6%);
+}
+
+.gtn-led p,
+.gtn-led h2 {
+  margin: 0;
+}
+
+.gtn-led-title {
+  color: var(--gtn-led-dim);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.gtn-led-who,
+.gtn-led-empty,
+.gtn-led-comment {
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+}
+
+.gtn-led-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.2rem 0.75rem;
+}
+
+.gtn-led-number {
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: max(var(--sk-floor-display, 24px), calc(var(--fit, 1) * 3rem));
+  font-weight: var(--sk-font-weight-heading);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  text-shadow: 0 0 0.6rem rgb(255 210 110 / 55%);
+}
+
+.gtn-led .gtn-answer,
+.gtn-led .gtn-arriving {
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+}
+
+.gtn-led .gtn-answer[data-feedback='higher'],
+.gtn-led .gtn-answer[data-feedback='correct'] {
+  color: var(--gtn-led-up);
+}
+
+.gtn-led .gtn-answer[data-feedback='lower'] {
+  color: var(--gtn-led-down);
+}
+
+.gtn-led-heat {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+}
+
+/* The heat bar: a track filled to the tier's place, cold blue to burning red. */
+.gtn-heat {
+  display: inline-block;
+  flex: none;
+  width: 8rem;
+  height: 0.6rem;
+  overflow: hidden;
+  vertical-align: middle;
+  background: rgb(128 128 160 / 35%);
+  border-radius: var(--sk-radius-pill);
+}
+
+.gtn-heat[data-small='true'] {
+  width: 3rem;
+  height: 0.4rem;
+}
+
+.gtn-heat-fill {
+  display: block;
+  width: calc(var(--gtn-heat, 0) * 100%);
+  height: 100%;
+  background: linear-gradient(90deg, #4f8cff, #f2b705 60%, #ff4d3d);
+  background-size: calc(100% / max(var(--gtn-heat, 1), 0.01)) 100%;
+}
+
+/* "Just in": the newest four on the veil. */
+.gtn-justin {
+  display: grid;
+  gap: 0.2rem;
+  padding: calc(var(--fit, 1) * 0.4rem) 0.75rem;
+  color: var(--gtn-on-veil);
+  background: var(--gtn-veil);
+  border-radius: var(--sk-radius-card);
+}
+
+.gtn-justin-title {
+  margin: 0;
+  color: var(--gtn-on-veil-dim);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gtn-justin-empty {
+  margin: 0;
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+}
+
+.gtn-justin-rows {
+  display: grid;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gtn-justin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+  padding: 0 0.3rem;
+  border-radius: var(--sk-radius);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+}
+
+.gtn-justin-row[data-own='true'] {
+  outline: 1px solid var(--gtn-on-veil-dim);
+}
+
+.gtn-justin-who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gtn-justin .gtn-answer[data-feedback='higher'],
+.gtn-justin .gtn-answer[data-feedback='correct'] {
+  color: var(--gtn-on-veil-up);
+}
+
+.gtn-justin .gtn-answer[data-feedback='lower'] {
+  color: var(--gtn-on-veil-down);
+}
+
+.gtn-value,
+.gtn-answer {
+  font-weight: var(--sk-font-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.gtn-arriving {
+  font-style: italic;
+}
+
+/* A ranking row's parts (after the frame's place). */
+.gtn-rank-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gtn-rank-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.smg-scene-row .gtn-answer[data-feedback='higher'],
+.smg-scene-row .gtn-answer[data-feedback='correct'] {
+  color: var(--gtn-up);
+}
+
+.smg-scene-row .gtn-answer[data-feedback='lower'] {
+  color: var(--gtn-down);
+}
+
+/* The comment on the row's second line, after the guess, the tries and a solve. */
+.gtn-rank-comment {
+  order: 1;
+  flex: 1 1 100%;
+  min-width: 0;
+  font-style: italic;
+}
+
+.gtn-rank-tries {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.gtn-rank-solved {
+  font-weight: var(--sk-font-weight-strong);
+}
+
+/* A phone: the object small, "Just in" in one compact block. */
+@media (max-width: 899px), (orientation: portrait) {
+  .gtn-stage {
+    gap: var(--sk-space-1);
+  }
+
+  .gtn-led-number {
+    font-size: var(--sk-floor-display, 24px);
+  }
+
+  .gtn-heat {
+    width: 5rem;
+  }
+}
+
+/* Motion: the spotlights sway, a new answer pops in. */
+@media (prefers-reduced-motion: no-preference) {
+  .gtn-spot--left {
+    animation: gtn-sway-left 7s ease-in-out infinite alternate;
+  }
+
+  .gtn-spot--right {
+    animation: gtn-sway-right 9s ease-in-out infinite alternate;
+  }
+
+  .gtn-led-body {
+    animation: gtn-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1);
+  }
+}
+
+@keyframes gtn-sway-left {
+  from {
+    transform: rotate(24deg);
+  }
+
+  to {
+    transform: rotate(-8deg);
+  }
+}
+
+@keyframes gtn-sway-right {
+  from {
+    transform: rotate(-24deg);
+  }
+
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes gtn-pop {
+  from {
+    opacity: 0.2;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

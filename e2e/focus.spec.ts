@@ -11,20 +11,21 @@
  *                 under the round view, on a phone the one-line bar under the input row whose
  *                 tap opens the chat with its field above it, O109), Seasonal Target's is a
  *                 panel; Chat (Target), Players, the whole list ("All") and on a phone the
- *                 game's panel behind the info line (T141) open as panels and close with Escape
- *                 (the focus back on their button) and with Close; while each is open the
- *                 game's action button (Guess, Cut, Try) is visible and enabled or waiting, the
- *                 panel covers nothing of the game on a desktop and ends above the action dock
- *                 on a phone (O48), and the page has no scrollbar; one guess is played and
- *                 comes back as the viewer's own row; the guess list has room for its game's
- *                 rows at each size (T142, O109: Guess The Number 26 and 18 in two columns,
- *                 Safecracker 20 and 10, Bomb Defusal 16 and 11), Seasonal Target's 20 × 20
+ *                 game's panel behind the info line (T141, not in Guess The Number's scene, O208)
+ *                 open as panels and close with Escape (the focus back on their button) and with
+ *                 Close; while each is open the game's action button (Guess, Cut, Try) is
+ *                 visible and enabled or waiting, the panel covers nothing of the game on a
+ *                 desktop and nothing of the action dock on a phone (O48), and the page has no
+ *                 scrollbar; one guess is played and comes back as the viewer's own row; the
+ *                 guess list has room for its game's rows at each size (T142, O109: Safecracker
+ *                 20 and 10, Bomb Defusal 14 and 11), Guess The Number's ranking 4 and 3 (O208),
+ *                 Seasonal Target's 20 × 20
  *                 tiles at least 30 px and 18 px apart (T144); Seasonal Target is played on
  *                 the phone through the loupe, in a match of its own. The round's bot waits
  *                 60 s after each of its tries, so it cannot end the round while the journey
  *                 runs, however slow the machine (T373). The matches are aborted.
  * Depends on:     @playwright/test, ./guessGames, ./play, @seasonal/kit/testing
- * Spec:           docs/spec/09-testing-strategy.md §4 (journeys 24–27); docs/spec/02-game-guess-the-number.md §12
+ * Spec:           docs/spec/09-testing-strategy.md §4 (journeys 24–27); docs/spec/02-game-guess-the-number.md §12, §12.1
  */
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
@@ -37,6 +38,7 @@ type Size = typeof WIDE;
 interface Targets {
   readonly rows?: readonly [number, number];
   readonly tile?: readonly [number, number];
+  readonly ranking?: readonly [number, number];
 }
 // One guess of the game, different at each size (`n` is 0 on the desktop, 1 on the phone).
 type Play = (page: Page, n: number) => Promise<void>;
@@ -64,9 +66,9 @@ async function stillPlayable(page: Page, dialog: Box, size: Size): Promise<void>
     if (box === null) continue;
     if (size === WIDE) expect(overlap(dialog, box), `the panel over ${part}`).toBe(false);
     else if (part === '.round-input') {
-      expect(dialog.y + dialog.height, 'the sheet ends above the dock').toBeLessThanOrEqual(
-        box.y + 1,
-      );
+      // Above the dock, or in a scene game below it, over the ranking only (O208).
+      const clear = { ...box, y: box.y + 1, height: Math.max(0, box.height - 2) };
+      expect(overlap(dialog, clear), 'the sheet over the dock').toBe(false);
     }
   }
   await fitsScreen(page);
@@ -143,6 +145,15 @@ async function reaches(page: Page, targets: Targets, n: number, played: boolean)
   const rows = targets.rows?.[n];
   if (played && rows !== undefined)
     expect(await listRoom(page), 'guess rows in view').toBeGreaterThanOrEqual(rows);
+  const ranking = targets.ranking?.[n];
+  if (played && ranking !== undefined) {
+    // A scene's ranking (O208): the rows its box holds, by the height of one row.
+    const room = await page.locator('.smg-scene-rank-box').evaluate((box) => {
+      const row = box.querySelector('li')?.getBoundingClientRect().height ?? 20;
+      return Math.floor(box.clientHeight / (row + 2));
+    });
+    expect(room, 'ranking rows in view').toBeGreaterThanOrEqual(ranking);
+  }
   const tile = targets.tile?.[n];
   if (!played && tile !== undefined) {
     // A tile's pitch, its fill and one gap: the grid's width over its columns (T144).
@@ -165,6 +176,7 @@ async function focusJourney(
     readonly round?: Readonly<Record<string, unknown>>;
     readonly chat: 'dock' | 'panel';
     readonly matchPerSize?: boolean;
+    readonly scene?: boolean;
   },
 ): Promise<void> {
   const { targets, round = {} } = opts;
@@ -185,8 +197,10 @@ async function focusJourney(
       else await panel(p.page, 'focus-chat', 'Chat', size);
       await panel(p.page, 'focus-players', 'Players', size);
       await panel(p.page, 'list-all', 'Guesses and events', size);
-      // A phone's game panel lies behind its info line (T141).
-      if (size === PHONE) await panel(p.page, 'info-line', 'This round', size);
+      // A phone's game panel lies behind its info line (T141); a scene game has none (O208).
+      if (size === PHONE && opts.scene !== true) {
+        await panel(p.page, 'info-line', 'This round', size);
+      }
       await fitsScreen(p.page);
       // The cooldown of the guess before has run out.
       await expect(p.page.getByTestId('cooldown')).toHaveAttribute('aria-label', 'Ready', {
@@ -206,8 +220,9 @@ async function focusJourney(
 
 test('journey 24: Guess The Number in focus mode', async ({ browser }) => {
   test.setTimeout(120_000);
-  // Room for 26 guess rows in the stage's two columns at 1280 × 720 with the chat docked under
-  // the round, 18 on a phone above the chat's bar (O109; T142's 22 and 10 before).
+  // The studio scene (O208): its ranking keeps the frame's floor of rows in sight, 4 at
+  // 1280 × 720 with the chat docked under the round, 3 on a phone (the guess list's 26 and 18
+  // before, O109).
   await focusJourney(
     browser,
     'guess-the-number',
@@ -215,7 +230,7 @@ test('journey 24: Guess The Number in focus mode', async ({ browser }) => {
       await page.getByTestId('guess-input').fill(n === 0 ? '40' : '60');
       await page.getByTestId('guess-button').click();
     },
-    { targets: { rows: [26, 18] }, chat: 'dock' },
+    { targets: { ranking: [4, 3] }, chat: 'dock', scene: true },
   );
 });
 

@@ -1,0 +1,112 @@
+/*
+ * @file   apps/web/src/round/roundScene.css
+ * @module web/round
+ * @brief  The round view of a scene game (`GameWeb.layout` 'scene', O208).
+ *
+ * Responsibility: 02 §12.1. A desktop: under the bar a slim head (./SceneHead: the special, the
+ *                 banner, "Log (N)"), the stage with the game's scene in the whole width, and the
+ *                 input row as a bar across the scene's foot, above the docked chat; an open panel
+ *                 is a column on the right beside all three, so nothing of the scene is covered
+ *                 (O48). A phone: the head, then the stage over three rows round the input row
+ *                 (a subgrid, as ./roundSplit.css does): the scene's part marked
+ *                 `data-scene-row="top"` (the object, small) above the input, the part marked
+ *                 "rest" (the viewer's own row and the ranking) below it, filling the height down
+ *                 to the chat's bar; a sheet lies over that lower part only, so the input row and
+ *                 the object stay in view. Nothing here knows a game: the scene's own layout is
+ *                 @smg/ui's SceneFrame. The rest of the round view is ./round.css.
+ * Spec:           docs/spec/02-game-guess-the-number.md §12, §12.1
+ */
+.round-live[data-view='desktop'][data-layout='scene'] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'bar'
+    'head'
+    'stage'
+    'dock';
+}
+
+.round-live[data-view='desktop'][data-layout='scene'][data-panel] {
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-areas:
+    'bar bar'
+    'head panel'
+    'stage panel'
+    'dock panel';
+}
+
+.round-live[data-view='desktop'][data-layout='scene'] > .round-input {
+  grid-area: dock;
+}
+
+/* The head: one line where it has the room, the banner taking what the special leaves, "Log (N)" at
+   the end; a long special wraps rather than being cut (T150). */
+.round-scene-head {
+  grid-area: head;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sk-space-1) var(--sk-space-2);
+}
+
+.round-scene-head > .round-special-line {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.round-scene-head > .round-banner {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+/* An empty banner takes no room: the button stays at the head's end. */
+.round-scene-head > .round-banner:empty {
+  flex: 1 1 0;
+}
+
+.round-scene-head > .round-log-all {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* A phone: the head, the object, the input row, then the viewer's own row and the ranking. */
+.round-live[data-view='phone'][data-layout='scene'] {
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  grid-template-areas: 'bar' 'head' 'top' 'dock' 'rest';
+}
+
+.round-live[data-view='phone'][data-layout='scene'] > .round-stage,
+.round-live[data-view='phone'][data-layout='scene'] > .round-stage > * {
+  grid-row: 3 / 6;
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  min-height: 0;
+}
+
+.round-live[data-view='phone'][data-layout='scene'] > .round-stage > * {
+  grid-row: 1 / -1;
+}
+
+.round-live[data-view='phone'][data-layout='scene'] > .round-stage > * > [data-scene-row='top'] {
+  grid-row: 1;
+}
+
+.round-live[data-view='phone'][data-layout='scene'] > .round-stage > * > [data-scene-row='rest'] {
+  grid-row: 3;
+  min-height: 0;
+}
+
+/* The input row lies over the stage's middle row, above the scene's ground. */
+.round-live[data-view='phone'][data-layout='scene'] > .round-input {
+  z-index: 1;
+  grid-area: dock;
+}
+
+/* A sheet on a phone covers the ranking's part only: the object and the input row stay in view,
+   so the player can still guess (O48). */
+.round-live[data-view='phone'][data-layout='scene'] > .focus-panel {
+  grid-row: 5 / -1;
+}

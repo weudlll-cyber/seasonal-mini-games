@@ -23,11 +23,12 @@
  *                 viewer's guesses and answers only; `all`, the guesses with every event,
  *                 where each special's line always stays (the Log panel). Rows are one line
  *                 (./GuessLine); on a phone the newest row's comment shows under it and a tap
- *                 on a row shows or hides its own.
+ *                 on a row shows or hides its own. `logSize`: the whole list's count, for the
+ *                 head of a scene game, which has no list (./SceneHead, O208).
  * Depends on:     react, @smg/contracts, @smg/game-sdk (rows), @smg-game/registry/web (types),
  *                 @seasonal/kit/react (useScrollTabStop), ../live/useRound, ./GuessLine, ./OthersLine, ./SpecialBanner, ./roundText, ./roundColumns.css, ./roundLog.css
- * Used by:        ./RoundBody
- * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §6.3, §12; docs/spec/03-seasonal-specials.md §2.4;
+ * Used by:        ./RoundBody, ./SceneHead
+ * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §6.3, §12, §12.1; docs/spec/03-seasonal-specials.md §2.4;
  *                 docs/spec/07-integration.md §7
  */
 import type { GameWeb } from '@smg-game/registry/web';
@@ -58,7 +59,7 @@ function lineOf(event: unknown, game: GameWeb | null, names: RoundStateView['nam
 }
 
 // The compact list's way to the whole list: its panel's state and opening button.
-interface MoreRows {
+export interface MoreRows {
   readonly open: boolean;
   readonly toggle: () => void;
   readonly button: (el: HTMLButtonElement | null) => void;
@@ -97,6 +98,13 @@ function eventsOf(p: LogProps): Row[] {
     const line = lineOf(item.event, p.game, p.state.names);
     return line === null ? [] : [{ kind: 'event', key: `e${item.key}`, at: item.at, line }];
   });
+}
+
+// How many rows the whole list (the Log panel) holds, its guesses with the events: the "Log (N)"
+// of a scene game's head (./SceneHead, O208), which has no list of its own.
+export function logSize(p: Omit<LogProps, 'kind' | 'phone'>): number {
+  const all = { ...p, kind: 'all', phone: false } as const;
+  return guessesOf(all).length + eventsOf(all).length;
 }
 
 const LIST_IDS = { main: 'guess-list', own: 'own-list', all: 'all-list' } as const;
@@ -174,6 +182,8 @@ export function RoundLog(p: LogProps): ReactElement {
       ) : (
         <ol
           ref={scrolls}
+          // A component's list, not a list in prose: the kit's plain.css leaves it unmarked.
+          className="round-log-rows"
           data-testid={LIST_IDS[p.kind]}
           data-columns={p.columns === true ? '2' : undefined}
           aria-live="polite"

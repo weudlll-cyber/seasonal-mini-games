@@ -7,29 +7,20 @@
  *                 takes the round's season colour from `--season`, set by the platform's
  *                 round screen; the heading keeps its two numbers together; Spring Herald's
  *                 hint is a highlighted line (O35); the fallen numbers of a Leaf Fall round
- *                 as plain chips in three rows, the rest behind "+N more" (O58); the range
- *                 block stays compact, so the
- *                 platform's guess list under it keeps the room (O20, O46); on the result the
+ *                 as plain chips in three rows, the rest behind "+N more" (O58); the studio's
+ *                 own look (the round's scene, O208) is ./studio.css; on the result the
  *                 number large on a line of its own, the range under it (O110), at the result's
  *                 scale (`--fit`, O111, the kit's floors: 14 px text and 24 px for the number at the least); layouts work
  *                 down to 390 px wide.
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §2.3, §6
  */
-/* The range block and the hint at the top of the main area; the platform's list is below. */
-.gtn-player,
-.gtn-spectator {
-  display: grid;
-  gap: var(--sk-space-1);
-  container-type: inline-size;
-}
-
 .gtn-range {
   display: grid;
   gap: var(--sk-space-1);
 }
 
-/* Sized by the box the platform gives the range block (the round's right column on a
-   desktop, the width of a phone), so it stays large and short there (O35). */
+/* Sized by its container's width where it has one, so it stays large and short (O35); in the
+   studio its size is the studio's (./studio.css). */
 .gtn-range-title {
   margin: 0;
   font-size: clamp(1.05rem, 6.2cqi, 1.9rem);

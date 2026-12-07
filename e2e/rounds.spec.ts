@@ -8,8 +8,9 @@
  *                 screen shows, one wins, both see the result with the revealed secret; one
  *                 player plays on a 390 × 844 screen. Journey 2 — an individual round: placings
  *                 follow the solve order, a solved player can guess no more and keeps their own
- *                 rows with a notice and their place (O25), the others are rows of the info
- *                 column's Others panel with their guesses and "solved" (T260), the round ends with
+ *                 rows with a notice and their place (O25), the others are rows of the studio's
+ *                 ranking with their tries and "solved" and in "Just in" no more than that they
+ *                 guessed (T260, O208), the round ends with
  *                 "time is up" and a "not solved" row for the player who did not play (the
  *                 inactivity limit set to 0, off, in the host form, O71).
  * Depends on:     @playwright/test, ./play, @seasonal/kit/testing
@@ -20,7 +21,9 @@ import { PHONE } from '@seasonal/kit/testing';
 
 import {
   abortMatch,
+  ANSWER,
   closeAll,
+  COMMENT,
   fitsScreen,
   hostRound,
   openMatch,
@@ -58,7 +61,7 @@ test('journey 1: a shared round from start to result, also on a phone', async ({
     if (!(await won.isVisible())) {
       await expect(ownRows(one.page).first()).toContainText('15');
       // The closeness comment with the guess (O21), in smaller text (O35: on its line if it fits).
-      await expect(ownRows(one.page).first().locator('.round-comment')).not.toBeEmpty();
+      await expect(ownRows(one.page).first().locator(COMMENT)).not.toBeEmpty();
       await expect(one.page.getByTestId('guess-button')).toBeDisabled();
       // The round view is one screen on the phone (02 §12).
       await fitsScreen(two.page);
@@ -132,17 +135,22 @@ test('journey 2: an individual round places solvers in order and ends with time 
     const solvedRow = ownRows(one.page).filter({
       has: one.page.locator('[data-feedback="correct"]'),
     });
-    await expect(solvedRow.locator('.round-comment')).not.toBeEmpty();
+    await expect(solvedRow.locator(COMMENT)).not.toBeEmpty();
     await search(two);
-    // Individual mode: player 2's guesses get no rows on player 1's list, only their count in
-    // the info column's Others panel (T142, T260), with "solved" once they found theirs.
-    const others = one.page.getByTestId('others-panel').getByRole('listitem');
-    await expect(others.filter({ hasText: 'dev-player-2' })).toContainText(/[1-9] guess.*solved/);
-    await expect(others.filter({ hasText: 'dev-player-3' })).toHaveText(/0 guesses$/);
-    await expect(one.page.locator('[data-testid="guess-list"] li[data-own="false"]')).toHaveCount(
-      0,
-    );
-    await expect(ownRows(one.page).first()).toBeVisible();
+    // Individual mode: player 1 learns nothing of player 2's guesses: "Just in" says only that they
+    // guessed, the studio's ranking their tries (T142, O208), with "solved" once they found theirs.
+    const others = one.page.getByTestId('ranking-rows').getByRole('listitem');
+    await expect(others.filter({ hasText: 'dev-player-2' })).toContainText(/[1-9] tr(y|ies)solved/);
+    await expect(others.filter({ hasText: 'dev-player-3' })).toContainText('0 tries');
+    const theirs = one.page.locator('[data-testid="just-in"] li[data-own="false"]');
+    for (const value of await theirs.locator('.gtn-value').allTextContents()) {
+      expect(value).toBe('a guess');
+    }
+    await expect(theirs.locator(`${ANSWER}, ${COMMENT}`)).toHaveCount(0);
+    // Player 1's own guesses stay theirs on screen: the LED panel's last guess and the pinned
+    // ranking row with the place ("Just in" holds the newest four of anyone's, O25, O208).
+    await expect(one.page.getByTestId('led-number')).toBeVisible();
+    await expect(one.page.getByTestId('ranking-own')).toContainText('solved · place 1');
     for (const p of [one, two, idle, host])
       await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 90_000 });
     await solveOrder(host);

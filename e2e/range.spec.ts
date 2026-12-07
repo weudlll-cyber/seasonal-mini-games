@@ -8,8 +8,8 @@
  *                 range is accepted and answered, and the result reveals the range (O19,
  *                 DECISIONS T52, T53). Journey 11 (390 × 844) — the Quick Test form takes
  *                 "-500" typed key by key into Lowest number and starts a round from −500 to
- *                 500 at once ("Start from the lobby" off), the range is shown on the info line
- *                 (T141), the ± button turns a typed number negative, the guess is answered,
+ *                 500 at once ("Start from the lobby" off), the range is shown in the studio
+ *                 (O208), the ± button turns a typed number negative, the guess is answered,
  *                 and the round plays to its result (O18). Both check that the round view fits
  *                 the screen without a page scrollbar (02 §12) and that every text on it keeps
  *                 4.5:1 in light and dark (./contrast); on the phone the app header is hidden
@@ -24,6 +24,7 @@ import { PHONE } from '@seasonal/kit/testing';
 import { readable } from './contrast.js';
 import {
   abortMatch,
+  ANSWER,
   call,
   closeAll,
   fitsScreen,
@@ -68,10 +69,13 @@ test('journey 10: a hidden range reaches no screen and a guess outside it is ans
     await p.page.getByTestId('guess-input').fill('900000000');
     await p.page.getByTestId('guess-button').click();
     const row = ownRows(p.page).first();
-    await expect(row.locator('.round-answer')).toHaveAttribute('data-feedback', 'lower');
+    await expect(row.locator(ANSWER)).toHaveAttribute('data-feedback', 'lower');
     await expect(row).toContainText('900,000,000');
-    // Outside the hidden range: the farthest tier, with a comment that names no bound (O21).
-    await expect(row).toHaveAttribute('data-tier', 'wayOff');
+    // Outside the hidden range: the farthest tier on the LED panel's heat bar (O21, O208).
+    await expect(p.page.getByTestId('led').locator('.gtn-heat')).toHaveAttribute(
+      'data-tier',
+      'wayOff',
+    );
     await hostMenu(p);
     await p.page.getByTestId('end-round').click();
     await expect(p.page.getByTestId('result-range')).toHaveText('The range was -4,321 to 8,765.', {
@@ -116,8 +120,8 @@ test('journey 11: a range from -500 to 500 takes negative guesses on a phone', a
       'Shared number between -500 and 500',
     );
     await roundOpen(p.page);
-    // A phone's info line names the range (T141).
-    await expect(p.page.getByTestId('info-line')).toContainText('-500–500');
+    // The studio names the range on a phone too (O208).
+    await expect(p.page.getByTestId('range')).toContainText('between -500 and 500');
     await expect(p.page.getByTestId('guess-button')).toBeEnabled({ timeout: 10_000 });
     await fitsScreen(p.page);
     // During a round the app header is hidden and the round's own bar is one row of at most

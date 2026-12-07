@@ -9,7 +9,7 @@
  *                 a hidden range "Any whole number" and a note that negative numbers are
  *                 possible (O19). Nothing narrowed from the answers is drawn (O17).
  * Depends on:     react, @smg/game-sdk (formatNumber)
- * Used by:        ./PlayerPanel, ./SpectatorPanel
+ * Used by:        ./Studio
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §4
  */
 import { formatNumber } from '@smg/game-sdk';

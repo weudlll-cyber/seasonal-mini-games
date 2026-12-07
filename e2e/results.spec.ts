@@ -129,8 +129,13 @@ for (const gameId of ['guess-the-number', 'safecracker', 'bomb-defusal', 'season
         .matchCode;
       await roundOpen(p.page);
       if (list) {
-        const rows = p.page.getByTestId('guess-list').locator('li');
+        // Guess The Number's scene has no guess list: its Log panel's list holds every guess
+        // (O208), opened for the count.
+        const scene = gameId === 'guess-the-number';
+        if (scene) await p.page.getByTestId('list-all').click();
+        const rows = p.page.getByTestId(scene ? 'all-list' : 'guess-list').locator('li');
         await expect.poll(() => rows.count(), { timeout: 15_000 }).toBeGreaterThanOrEqual(10);
+        if (scene) await p.page.keyboard.press('Escape');
       }
       await hostMenu(p);
       await p.page.getByTestId('host-console').getByTestId('end-round').click();

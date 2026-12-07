@@ -12,7 +12,8 @@
  *                 season colour by roster order; the team tiles show each team's match points,
  *                 only when teams play; a player name stays whole, shortened, and opens on a
  *                 tap; a solved player in individual mode gets a notice with their place
- *                 instead of the input row and keeps their own rows (O25); every platform
+ *                 instead of the input row and keeps their own rows, in Guess The Number's
+ *                 studio "Just in" and the ranking's "solved · place" (O25, O208); every platform
  *                 refusal and event has its plain sentence (02 §12). The result screen has its
  *                 own tests (./result.test).
  * Depends on:     vitest, @testing-library/react, @smg/contracts, ./fakes, ./CooldownRing,
@@ -152,23 +153,17 @@ describe('a player name', () => {
 });
 
 describe('a solved player in individual mode (O25)', () => {
-  it('gets a notice with their place instead of the input row, and keeps their own rows', () => {
+  it('gets a notice with their place instead of the input row, and keeps the scene', () => {
+    const best = { receiveSeq: 1, value: 92, feedback: 'correct', tier: 'correct' };
+    const own = { playerId: 'a', place: 2, tries: 1, solvedPlace: 2, best };
     const view = {
       range: { low: 1, high: 100 },
       removed: [],
       newest: [],
-      guesses: [
-        {
-          receiveSeq: 1,
-          receivedAt: 1_000,
-          value: 92,
-          feedback: 'correct',
-          tier: 'correct',
-          comment: 'Bullseye!',
-        },
-      ],
+      guesses: [{ ...best, receivedAt: 1_000, comment: 'Bullseye!' }],
       log: [],
       hint: null,
+      ranking: { rows: [own], own },
     };
     const solved = {
       ...live,
@@ -194,10 +189,9 @@ describe('a solved player in individual mode (O25)', () => {
       'You found your number — place 2. Your guesses stay here while the others play on.',
     );
     expect(screen.queryByTestId('guess-input')).toBeNull();
-    // Every row is the viewer's in individual mode: no "You", no own colour (T150).
-    const own = screen.getByTestId('guess-list').querySelector('li[data-own="true"]');
-    expect(own?.textContent).toBe('92correct ✓Bullseye!');
-    expect(own?.getAttribute('data-solo')).toBe('true');
+    // The studio stays (O208): their own guess just in, their row solved with its place.
+    expect(screen.getByTestId('just-in').textContent).toBe('You92✓ correctBullseye!');
+    expect(screen.getByTestId('ranking-own').textContent).toContain('solved · place 2');
   });
 });
 

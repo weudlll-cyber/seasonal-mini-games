@@ -81,7 +81,13 @@ describe('the player panel', () => {
 
 describe('the spectator and result panels', () => {
   it('show what their views hold', () => {
-    const spectator = { range: { low: 1, high: 100 }, removed: [], hint: null, log: [] };
+    const spectator = {
+      range: { low: 1, high: 100 },
+      removed: [],
+      hint: null,
+      log: [],
+      ranking: { rows: [], own: null },
+    };
     render(<SpectatorPanel view={spectator} {...who} season="spring" specialOn />);
     expect(screen.getByTestId('range').textContent).toContain('between 1 and 100');
     cleanup();

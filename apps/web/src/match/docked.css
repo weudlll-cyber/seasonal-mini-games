@@ -15,7 +15,7 @@
  *                 the screen is two parts, the content, the only part that scrolls (the round view
  *                 or the result at their own height, nothing scrolling inside them), and the chat
  *                 bar under it, in the layout; no fixed or sticky part. A list game's running
- *                 round (O109) is the exception: it fills the content's height as without the
+ *                 round (O109), and a scene game's (O208), is the exception: it fills the content's height as without the
  *                 dock, its guesses scrolling inside and its input dock right above the chat
  *                 bar; its list's panel keeps its head whole in the short height the kit's bar and
  *                 the on-screen keyboard leave (T424). In the bar's form 'field' the sheet holds
@@ -166,15 +166,15 @@
     overflow: visible;
   }
 
-  /* A list game's running round (O109): its own screen above the chat bar, as without the
-     dock: the guesses scroll inside their box and the input dock stays right above the bar,
-     so nothing hides behind it. */
-  .match-docked .sk-docked-main:has(.round-live[data-layout='list']) {
+  /* A list game's running round (O109), and a scene game's (O208): its own screen above the chat
+     bar, as without the dock: the guesses (a scene's ranking) scroll inside their box and the
+     input dock stays in view, so nothing hides behind the bar. */
+  .match-docked .sk-docked-main:has(.round-live:is([data-layout='list'], [data-layout='scene'])) {
     overflow: hidden;
     padding: 8px 10px;
   }
 
-  .match-docked .match-live:has(> .round-live[data-layout='list']) {
+  .match-docked .match-live:has(> .round-live:is([data-layout='list'], [data-layout='scene'])) {
     flex: 1;
     min-height: 0;
     /* A size container again, as without the dock: the list's panel reads the height the dock
@@ -205,12 +205,12 @@
    scrolls above the sheet. */
 @media (max-height: 640px) {
   .match-docked:has(.sk-chat-bar[aria-expanded='true'])
-    .sk-docked-main:has(.round-live[data-layout='list']) {
+    .sk-docked-main:has(.round-live:is([data-layout='list'], [data-layout='scene'])) {
     overflow-y: auto;
   }
 
   .match-docked:has(.sk-chat-bar[aria-expanded='true'])
-    .match-live:has(> .round-live[data-layout='list']) {
+    .match-live:has(> .round-live:is([data-layout='list'], [data-layout='scene'])) {
     flex: 1 0 auto;
     min-height: 24rem;
   }

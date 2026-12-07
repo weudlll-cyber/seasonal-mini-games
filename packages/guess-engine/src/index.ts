@@ -40,5 +40,5 @@ export {
   type GuessPlayer,
   type Visibility,
 } from './state.js';
-export { tierByPercent, TIERS, trendOf, type Thresholds, type Tier } from './tiers.js';
+export { tierByPercent, TIER_WORDS, TIERS, trendOf, type Thresholds, type Tier } from './tiers.js';
 export { guessSchemas, LOG_LIMIT, othersGuesses, ownGuesses, resultGuesses } from './views.js';

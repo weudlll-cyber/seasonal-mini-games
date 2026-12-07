@@ -1,14 +1,15 @@
 /**
  * @file   games/guess-the-number/web/PlayerPanel.tsx
  * @module games/guess-the-number/web
- * @brief  The player's two parts: the range block at the top of the main area, and the input row.
+ * @brief  The player's two parts: the round's scene, and the input row as the bar under it.
  *
- * Responsibility: `PlayerPanel` is the range block (./RangeBar) with Spring Herald's hint under
- *                 it as a highlighted line for the whole round ("Free hint: …", O35) and, in a
- *                 Leaf Fall round, the Fallen numbers panel (./FallenNumbers, T115); the
- *                 platform draws the round's one list of guesses and events beneath it
- *                 (O20). `GuessInput` is the input row, placed by the platform (pinned at the
- *                 bottom on a phone): the platform's cooldown ring, a number field that takes
+ * Responsibility: `PlayerPanel` is the player's scene, the studio (./Studio, O208): the range
+ *                 block's facts with Spring Herald's hint ("Free hint: …", O35) and, in a Leaf
+ *                 Fall round, the fallen numbers (T115), the LED panel, "Just in" and the
+ *                 ranking; the platform draws it in the stage and keeps the whole list with
+ *                 the events in its Log panel. `GuessInput` is the input row, placed by the
+ *                 platform as the bar across the scene's foot (on a phone under the studio):
+ *                 the platform's cooldown ring, a number field that takes
  *                 a minus sign (with the shared ± button of @smg/ui where negative numbers are
  *                 possible, since phone keypads often lack one, T57) and a large Guess button
  *                 that reads "Wait 6 s" during the cooldown (`buttonText`, T125); Enter sends.
@@ -18,19 +19,19 @@
  *                 shown by the platform. A fallen number gets "Already fallen." at once,
  *                 without being sent (O37).
  * Depends on:     react, @smg/game-sdk (props, buttonText), @smg/ui (sign toggle),
- *                 @smg-game/guess-the-number (types, limit), ./FallenNumbers, ./RangeBar,
- *                 ./text
+ *                 @smg-game/guess-the-number (types, limit), ./FallenNumbers (leafFallOn),
+ *                 ./Studio, ./text
  * Used by:        ./index
- * Spec:           docs/spec/02-game-guess-the-number.md §6, §12; docs/spec/03-seasonal-specials.md §2.1, §2.4
+ * Spec:           docs/spec/02-game-guess-the-number.md §6, §12, §12.1; docs/spec/03-seasonal-specials.md §2.1, §2.4
  */
 import { GUESS_LIMIT, type PlayerView } from '@smg-game/guess-the-number';
 import { buttonText, type PlayerPanelProps } from '@smg/game-sdk';
 import { flipSign, SignToggle } from '@smg/ui';
 import { useState, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
 
-import { FallenNumbers, leafFallOn } from './FallenNumbers.js';
-import { RangeBar } from './RangeBar.js';
-import { freeHint, gtnText } from './text.js';
+import { leafFallOn } from './FallenNumbers.js';
+import { Studio } from './Studio.js';
+import { gtnText } from './text.js';
 
 // The platform hands its cooldown ring in, to sit at the start of the input row.
 type GtnPlayerProps = PlayerPanelProps & { readonly ring?: ReactNode };
@@ -125,17 +126,18 @@ export function GuessInput(props: GtnPlayerProps): ReactElement {
   );
 }
 
+// The player's round scene, the studio (./Studio, O208): the platform draws it in the stage.
 export function PlayerPanel(props: PlayerPanelProps): ReactElement {
-  const view = props.view as PlayerView;
   return (
-    <div className="gtn-player" data-testid="gtn-player">
-      <RangeBar range={view.range} />
-      {view.hint === null ? null : (
-        <p className="gtn-hint" data-testid="hint">
-          {freeHint(view.hint)}
-        </p>
-      )}
-      {leafFallOn(props) ? <FallenNumbers removed={view.removed} /> : null}
-    </div>
+    <Studio
+      view={props.view as PlayerView}
+      player
+      names={props.names}
+      viewerKey={props.viewerKey ?? null}
+      standings={props.standings}
+      leafFall={leafFallOn(props)}
+      frostMs={props.frostDelayMs}
+      now={props.now}
+    />
   );
 }

@@ -22,7 +22,7 @@ import type { RoundStateView } from '@smg/contracts';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ended, viewport } from './fakes.js';
+import { ended, openList, viewport } from './fakes.js';
 import { RoundLog } from './RoundLog.js';
 import { RoundScreen } from './RoundScreen.js';
 
@@ -104,34 +104,13 @@ describe('the two columns (O109)', () => {
   });
 });
 
-// An open Guess The Number round with Anna's one guess, on the real screen.
-const gtn: RoundStateView = {
-  ...open,
-  game: {
-    range: { low: 1, high: 100 },
-    removed: [],
-    newest: [],
-    hint: null,
-    guesses: [
-      {
-        receiveSeq: 1,
-        receivedAt: 1_000,
-        value: 40,
-        feedback: 'lower',
-        tier: 'warm',
-        comment: 'Close.',
-      },
-    ],
-    log: [],
-  },
-};
-
+// An open list game's round (Safecracker) with Anna's one guess, on the real screen.
 function screenAt(width: number, height: number): HTMLElement {
   viewport(width, height);
   render(
     <RoundScreen
-      live={{ state: gtn, feed: [], reload: () => Promise.resolve() }}
-      gameId="guess-the-number"
+      live={{ state: openList, feed: [], reload: () => Promise.resolve() }}
+      gameId="safecracker"
       viewerKey="a"
       host={null}
       teamPoints={[]}
