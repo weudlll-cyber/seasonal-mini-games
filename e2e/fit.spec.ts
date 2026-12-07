@@ -7,7 +7,8 @@
  *                 running round, result and closing page, opened as the layout sweep opens them
  *                 (./sweepScreens), at 1024 × 600, the tightest desktop corner, and 1920 × 950:
  *                 the page does not scroll, and in a running round no box clips the glyphs of a
- *                 list title ("7 choices", O207), measured by their ink. In the low window's 100 px chat strip (Guess The
+ *                 list title ("7 choices", O207) or a scene's caption ("Ranking", O208), measured
+ *                 by their ink. In the low window's 100 px chat strip (Guess The
  *                 Number's round) three messages are sent and at least two show whole, at 16 and
  *                 32 px root text. The matches
  *                 are aborted. Chromium only: a layout check.
@@ -40,8 +41,11 @@ async function fits(page: Page, what: string): Promise<void> {
 // own included) clips at its padding box. The kit's "cut text" compares the Range's box with a
 // clipping box's border box, so ink past the text's box escapes it: a "7" whose bar was cut read
 // as "/" (kit finding).
+// A list's title, or in a scene game, which has no list, its parts' captions ("Ranking", O208).
+const TITLES = ':is([data-testid="list-title"], .smg-scene-caption)';
+
 const titleClipped = (page: Page): Promise<number> =>
-  page.getByTestId('list-title').evaluateAll(async (titles) => {
+  page.locator(TITLES).evaluateAll(async (titles) => {
     await document.fonts.ready;
     const font = document.createElement('canvas').getContext('2d');
     if (font === null) return Number.POSITIVE_INFINITY;
@@ -74,7 +78,7 @@ const titleClipped = (page: Page): Promise<number> =>
 // A running round's list titles, once shown (a special's banner takes the main one's place for
 // 5 s).
 async function titlesWhole(page: Page, what: string): Promise<void> {
-  await expect(page.getByTestId('list-title').first()).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator(TITLES).first()).toBeVisible({ timeout: 10_000 });
   expect(await titleClipped(page), `${what}: px of a list title clipped`).toBeLessThanOrEqual(0.5);
 }
 
