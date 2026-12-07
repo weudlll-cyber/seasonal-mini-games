@@ -1,0 +1,93 @@
+/**
+ * @file   packages/ui/src/scene/SceneRanking.tsx
+ * @module ui/scene
+ * @brief  The scene's ranking: one row per player as the server ordered them, the viewer's own
+ *         pinned on the gold tint above the list.
+ *
+ * Responsibility: 02 §12.1 (O208). Under a caption ("Ranking", the kit's `.sk-caption`) the viewer's
+ *                 own row stands pinned on the gold tint, always in sight, and the list below it
+ *                 holds every row in the order given, the own row again at its place (gold too).
+ *                 The frame draws each row's place and hands the rest of the row to the game
+ *                 (`renderRow`); it sorts nothing and ranks nothing. The list is the kit's dense
+ *                 plain list (`.sk-plain-list--dense`) in the kit's scroll box (`ScrollBox`, its
+ *                 "More below" fade in the panel's colour), a Tab stop while it scrolls
+ *                 (`useScrollTabStop`), keeping a floor of rows in sight (./sceneFrame.css). A
+ *                 row whose content changed (the game's `signature`) flashes once (./useFlash).
+ * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), ./useFlash
+ * Used by:        ./SceneFrame
+ * Spec:           docs/spec/02-game-guess-the-number.md §12.1
+ */
+import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
+import type { ReactElement, ReactNode } from 'react';
+
+import { useFlash } from './useFlash.js';
+
+// What the frame needs of a row: whose it is and its place; the rest is the game's.
+export interface SceneRankRow {
+  readonly playerId: string;
+  readonly place: number;
+}
+
+export interface SceneRankingProps<R extends SceneRankRow> {
+  // Every row in the server's order, and the viewer's own (null for a spectator).
+  readonly rows: readonly R[];
+  readonly own: R | null;
+  // The row after its place, in the game's words: the name, the best guess, the tries.
+  readonly renderRow: (row: R) => ReactNode;
+  // The row's content in short: when it changes, the row flashes once.
+  readonly signature: (row: R) => string;
+}
+
+// One row's parts: the place, then the game's content.
+function RowBody<R extends SceneRankRow>(p: {
+  readonly row: R;
+  readonly render: (row: R) => ReactNode;
+}): ReactElement {
+  return (
+    <>
+      <span className="smg-scene-place">{p.row.place}</span>
+      <span className="smg-scene-row-body">{p.render(p.row)}</span>
+    </>
+  );
+}
+
+export function SceneRanking<R extends SceneRankRow>(p: SceneRankingProps<R>): ReactElement {
+  const lit = useFlash(p.rows.map((r) => [r.playerId, p.signature(r)] as const));
+  // The list is a Tab stop, named, while it scrolls (WCAG 2.1.1).
+  const scrolls = useScrollTabStop(undefined, 'Ranking');
+  const flash = (r: R): 'true' | undefined => (lit.has(r.playerId) ? 'true' : undefined);
+  const ownId = p.own?.playerId ?? null;
+  return (
+    <section className="smg-scene-ranking" aria-label="Ranking" data-scene-row="rest">
+      <h2 className="sk-caption smg-scene-caption">Ranking</h2>
+      {p.own === null ? null : (
+        <div
+          className="smg-scene-row smg-scene-own"
+          data-own="true"
+          data-flash={flash(p.own)}
+          data-testid="ranking-own"
+        >
+          <RowBody row={p.own} render={p.renderRow} />
+        </div>
+      )}
+      <ScrollBox className="smg-scene-rank-box" boxRef={scrolls}>
+        <ol
+          className="sk-plain-list sk-plain-list--dense smg-scene-rank-rows"
+          data-testid="ranking-rows"
+          data-sk-volatile
+        >
+          {p.rows.map((r) => (
+            <li
+              key={r.playerId}
+              className="smg-scene-row"
+              data-own={r.playerId === ownId ? 'true' : undefined}
+              data-flash={flash(r)}
+            >
+              <RowBody row={r} render={p.renderRow} />
+            </li>
+          ))}
+        </ol>
+      </ScrollBox>
+    </section>
+  );
+}

@@ -1,0 +1,200 @@
+/*
+ * @file   packages/ui/src/scene/sceneFrame.css
+ * @module ui/scene
+ * @brief  The guessing games' round scene (./SceneFrame): its three parts, the ranking, the motion.
+ *
+ * Responsibility: 02 §12.1 (O208). Tokens a game sets on its root (`look`) for its room, all with
+ *                 defaults from the kit's: `--smg-scene-bg` (the backdrop), `--smg-scene-panel` and
+ *                 `--smg-scene-ink` (the side parts' solid ground and its text, 4.5:1 or more),
+ *                 `--smg-scene-gold` and `--smg-scene-gold-ink` (the viewer's own row), and
+ *                 `--smg-scene-flash` (a changed row's glow). A desktop (a landscape window of
+ *                 900 px or more, the platform's T141): the standings, the object and the ranking
+ *                 side by side, the side parts as wide as the window allows within their bounds;
+ *                 the ranking fills the height, its own row pinned above the list, the list scrolls
+ *                 in its box and keeps four rows in sight. A phone: the object, then (under the
+ *                 platform's input row) the own row and the ranking filling the rest; the
+ *                 standings are left to the Players panel there (02 §12.1). Every motion is
+ *                 under `prefers-reduced-motion: no-preference`, so a reduced-motion screen is a
+ *                 still frame. Text keeps the kit's 14 px floor.
+ * Spec:           docs/spec/02-game-guess-the-number.md §12.1
+ */
+.smg-scene {
+  --smg-scene-bg: var(--sk-color-surface);
+  --smg-scene-panel: var(--sk-color-card);
+  --smg-scene-ink: var(--sk-color-text);
+  --smg-scene-muted: var(--sk-color-text-muted);
+  --smg-scene-gold: #fff0c2;
+  --smg-scene-gold-ink: #2a1f05;
+  --smg-scene-flash: #f2b705;
+  /* A ranking row's height and the floor of rows the list keeps in sight. */
+  --smg-scene-row: max(var(--sk-floor-row, 22px), 1.6rem);
+  --smg-scene-floor-rows: 4;
+
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  gap: var(--sk-space-2);
+  padding: var(--sk-space-2);
+  overflow: hidden;
+  color: var(--smg-scene-ink);
+  background: var(--smg-scene-bg);
+  border-radius: var(--sk-radius-card);
+}
+
+/* Dark: the own row's gold deep, its text light. */
+:root[data-theme='dark'] .smg-scene {
+  --smg-scene-gold: #4d3d0a;
+  --smg-scene-gold-ink: #fff3cf;
+}
+
+/* The side parts: a solid panel on the room, a caption over its plain list. */
+.smg-scene-standings,
+.smg-scene-ranking {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--sk-space-1) var(--sk-space-2);
+  color: var(--smg-scene-ink);
+  background: var(--smg-scene-panel);
+  border-radius: var(--sk-radius-card);
+}
+
+.smg-scene .smg-scene-caption {
+  --sk-caption-color: var(--smg-scene-muted);
+  --sk-caption-space-above: 0;
+
+  flex: none;
+}
+
+.smg-scene-object {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* A row of the standings or the ranking: the place, then the rest in one line where it fits; a
+   long part wraps, nothing is cut. */
+.smg-scene-row {
+  min-height: var(--smg-scene-row);
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--sk-radius);
+  font-size: var(--sk-font-size-small);
+  line-height: 1.3;
+}
+
+.smg-scene .sk-plain-list > li.smg-scene-row {
+  justify-content: flex-start;
+}
+
+.smg-scene-place {
+  flex: none;
+  min-width: 1.6em;
+  font-weight: var(--sk-font-weight-strong);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.smg-scene-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.smg-scene-points {
+  flex: none;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.smg-scene-row-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0.5rem;
+}
+
+/* The viewer's own row, pinned and at its place: the gold tint, strong type. */
+.smg-scene-row[data-own='true'] {
+  color: var(--smg-scene-gold-ink);
+  background: var(--smg-scene-gold);
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.smg-scene-own {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sk-space-1);
+  margin-bottom: var(--sk-space-1);
+}
+
+/* The list's box: it fills what the caption and the own row leave, scrolls inside, and keeps a
+   floor of rows in sight; the kit's fade ends in the panel's ground. */
+.smg-scene-rank-box {
+  --sk-scroll-fade: var(--smg-scene-panel);
+  --sk-scroll-gap: 2px;
+
+  flex: 1 1 0;
+  min-height: calc(var(--smg-scene-floor-rows) * (var(--smg-scene-row) + 2px));
+  overflow-y: auto;
+}
+
+/* A desktop: three parts side by side, each side as wide as the window allows within its bounds. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .smg-scene {
+    grid-template-columns:
+      clamp(10rem, 16vw, 16rem) minmax(0, 1fr)
+      clamp(15rem, 25vw, 24rem);
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .smg-scene:not(:has(> .smg-scene-standings)) {
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 25vw, 24rem);
+  }
+
+  .smg-scene-standings {
+    align-self: start;
+  }
+}
+
+/* A phone: the platform makes the scene a subgrid round its input row; the object is small. */
+@media (max-width: 899px), (orientation: portrait) {
+  .smg-scene {
+    --smg-scene-floor-rows: 3;
+
+    gap: var(--sk-space-1);
+    padding: var(--sk-space-1);
+  }
+
+  .smg-scene-standings {
+    display: none;
+  }
+}
+
+/* A changed row flashes once (./useFlash): a glow that fades; none under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .smg-scene-row[data-flash='true'] {
+    animation: smg-scene-flash 1.2s ease-out;
+  }
+}
+
+@keyframes smg-scene-flash {
+  from {
+    box-shadow:
+      inset 0 0 0 2px var(--smg-scene-flash),
+      0 0 0.75rem var(--smg-scene-flash);
+  }
+
+  to {
+    box-shadow: none;
+  }
+}
