@@ -59,7 +59,11 @@ describe('the first part', () => {
     render(<ResultScreen state={five} game={null} viewerKey="v" standings={[]} />);
     const first = screen.getByTestId('result-first');
     expect(first.contains(screen.getByTestId('placings'))).toBe(true);
-    expect(rows()).toEqual(['1 Cleo49', '2 Ben68', '3 Dan97']);
+    // The top three, then the viewer's own row for a low phone window to pin at the box's foot
+    // (./result.css shows it there only, O210 F4).
+    expect(rows()).toEqual(['1 Cleo49', '2 Ben68', '3 Dan97', 'not solved Vera (you)00']);
+    const pinned = screen.getByTestId('placings').querySelectorAll('tr[data-pinned="true"]');
+    expect([...pinned].map((r) => r.textContent)).toEqual(['not solved Vera (you)00']);
     const all = screen.getByTestId('all-placings');
     expect(all.textContent).toBe('All placings (5)');
     fireEvent.click(all);

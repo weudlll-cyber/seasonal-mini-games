@@ -7,7 +7,8 @@
  *                 player without a place after them, more guesses first (the viewer by place
  *                 like everyone else, never first for being the viewer, T145; a player out of
  *                 time "timed out", O71), the top three until "All placings (N)" shows every
- *                 one; a name cut with an ellipsis at its end only, "(you)" beside it never
+ *                 one (the viewer's own row after them for a low phone window to pin, O210 F4);
+ *                 a name cut with an ellipsis at its end only, "(you)" beside it never
  *                 cut; one team line in the first part, after the button (on its line with
  *                 "Closest to winning", O110) ("Team Spring wins the round (+1 team
  *                 point)", "No team wins this round."); the team result below, each team's
@@ -96,6 +97,8 @@ function PlacingRow(p: {
   readonly you: boolean;
   readonly marks: Readonly<Record<string, PlayerMark>> | undefined;
   readonly phone: boolean;
+  // The viewer's own row after the top three, shown only where ./result.css pins it.
+  readonly pinned?: boolean;
 }): ReactElement {
   const { r } = p;
   // A game with player tags: the row takes part in the grid's highlight (T211). It shows no
@@ -103,7 +106,11 @@ function PlacingRow(p: {
   const row = useHighlightRow(p.marks?.[r.playerId] === undefined ? null : r.playerId, p.phone);
   const phased = p.state.plan !== undefined;
   return (
-    <tr className={p.you ? 'round-you' : undefined} {...row}>
+    <tr
+      className={p.you ? 'round-you' : undefined}
+      data-pinned={p.pinned === true ? 'true' : undefined}
+      {...row}
+    >
       {phased ? null : (
         <td>
           <PlaceCell state={p.state} r={r} />
@@ -153,45 +160,60 @@ function PlacingsHead({ phased }: { readonly phased: boolean }): ReactElement {
   );
 }
 
-export function Placings(p: {
+interface PlacingsProps {
   readonly state: RoundStateView;
   readonly viewerKey: string | null;
   // A game with player tags: every player's marker and tag (O62).
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
   // After "All placings", on its line where the result has room (the team line, O110).
   readonly foot?: ReactNode;
-}): ReactElement {
+}
+
+// The table: the rows shown, then the viewer's own row where the top three leave it out, for a
+// low phone window to pin at the box's foot (./result.css, O210 F4; hidden elsewhere, as before).
+function PlacingsTable(
+  p: PlacingsProps & { readonly shown: readonly Result[]; readonly own: Result | undefined },
+): ReactElement {
   const phone = useMediaQuery(NARROW);
+  return (
+    <div className="round-table-wrap">
+      <table
+        className="round-table"
+        data-mode={p.state.secretMode}
+        data-testid="placings"
+        data-sk-volatile
+      >
+        <caption className="smg-visually-hidden">Placings</caption>
+        <PlacingsHead phased={p.state.plan !== undefined} />
+        <tbody>
+          {p.shown.map((r) => (
+            <PlacingRow
+              key={r.playerId}
+              state={p.state}
+              r={r}
+              you={r.playerId === p.viewerKey}
+              marks={p.marks}
+              phone={phone}
+            />
+          ))}
+          {p.own === undefined ? null : (
+            <PlacingRow state={p.state} r={p.own} you marks={p.marks} phone={phone} pinned />
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function Placings(p: PlacingsProps): ReactElement {
   const [all, setAll] = useState(false);
-  const phased = p.state.plan !== undefined;
   const results = p.state.results ?? [];
-  const rows = phased ? byWin(results, p.state.names) : byPlace(results);
+  const rows = p.state.plan !== undefined ? byWin(results, p.state.names) : byPlace(results);
   const shown = all ? rows : rows.slice(0, TOP);
+  const own = all ? undefined : rows.slice(TOP).find((r) => r.playerId === p.viewerKey);
   return (
     <div className="round-placings">
-      <div className="round-table-wrap">
-        <table
-          className="round-table"
-          data-mode={p.state.secretMode}
-          data-testid="placings"
-          data-sk-volatile
-        >
-          <caption className="smg-visually-hidden">Placings</caption>
-          <PlacingsHead phased={phased} />
-          <tbody>
-            {shown.map((r) => (
-              <PlacingRow
-                key={r.playerId}
-                state={p.state}
-                r={r}
-                you={r.playerId === p.viewerKey}
-                marks={p.marks}
-                phone={phone}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <PlacingsTable {...p} shown={shown} own={own} />
       <div className="round-placings-foot">
         {rows.length <= TOP ? null : (
           <button

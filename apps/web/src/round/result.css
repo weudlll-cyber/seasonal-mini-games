@@ -9,7 +9,8 @@
  *                 headline, the margin or closest miss, the proof, the game's reveal, the top
  *                 placings with the team line, "Closest to winning" or every guess in full as
  *                 its middle card (T150) and the team result and standings after it. Here:
- *                 in a low phone window (844 × 480) the first part is its box's height (B6);
+ *                 in a low phone window (844 × 480) the first part is its box's height (B6)
+ *                 and the viewer's own row stays at the placings' foot (O210 F4);
  *                 with "All placings" open the first part grows and the page scrolls; the
  *                 placings (and the match summary's standings) as a table with fixed number
  *                 columns that fits a 390 px phone without scrolling; a player's name on one
@@ -35,6 +36,12 @@
   min-height: var(--sk-result-box, calc(100dvh - var(--sk-result-top)));
 }
 
+/* The viewer's own row after the top three (./ResultParts) shows only in a low phone window
+   (below); elsewhere the top three show alone, as before (the head names the viewer's place). */
+.round-table tr[data-pinned='true'] {
+  display: none;
+}
+
 /* A low phone window (844 × 480): the result is wider than the kit's 42 rem, so its bounded one
    column (frames.css, K138) does not apply and a list game's first part kept its content's
    height, 28 px past the screen (B6). Here it is the height of its box as there: the reveal
@@ -54,6 +61,25 @@
   .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none']) .sk-result-places {
     min-height: 0;
     overflow-y: auto;
+  }
+
+  /* The viewer's own row after the top three stays in sight at the placings box's foot, on an
+     opaque ground, as Mind Games' standings (O207, O210 F4). The table's wrap lets it reach the
+     box: at this width the table never scrolls sideways. */
+  .sk-result-places .round-placings .round-table-wrap {
+    overflow: visible;
+  }
+
+  .round-table tr[data-pinned='true'] {
+    display: table-row;
+    position: sticky;
+    bottom: var(--sk-scroll-fade-height, 0px);
+    z-index: 1;
+  }
+
+  .round-table tr[data-pinned='true'] > td {
+    background:
+      linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg)), var(--sk-color-surface);
   }
 }
 

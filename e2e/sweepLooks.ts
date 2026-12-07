@@ -101,15 +101,15 @@ export const SHEET: readonly IntendedOverlap[] = [
 ];
 
 // The rows a scene game's running round shows whole at 1280 × 720 at least, under the docked
-// chat: its ranking rows (O208; 3 at 390 × 844 too, the frame's floor there); the owner's
-// decisions, declared to the sweep (K116).
+// chat: its ranking rows (O208; 3 at 390 × 844 too, the frame's floor there; Bomb Defusal's 2 while
+// its drawing shows a cut, O210 F4); the owner's decisions, declared to the sweep (K116).
 type Rows = Pick<VisibleFloor, 'selector' | 'least' | 'decision'> & { readonly phone?: number };
 // The list's own rows only, not the lists inside a row (Bomb Defusal's chips).
 const RANKING = { selector: '[data-testid="ranking-rows"] > li', least: 4, phone: 3 };
 export const ROWS: Readonly<Record<string, Rows>> = {
   'guess-the-number': { ...RANKING, decision: 'O208' },
   safecracker: { ...RANKING, decision: 'O208' },
-  'bomb-defusal': { ...RANKING, decision: 'O208' },
+  'bomb-defusal': { ...RANKING, phone: 2, decision: 'O208' },
   'seasonal-target': { ...RANKING, decision: 'O208' },
 };
 

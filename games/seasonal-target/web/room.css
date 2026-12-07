@@ -88,9 +88,16 @@
   color: var(--smg-scene-muted);
 }
 
-.st-plaque > .st-hint {
+.st-plaque > .st-hint-note {
   flex: 1 1 18rem;
   font-size: var(--sk-font-size-small);
+}
+
+/* A low window: the hint is a one-line button (./hint.css), as wide as its word. */
+@media (max-height: 399px) {
+  .st-plaque > .st-hint-note {
+    flex: none;
+  }
 }
 
 .st-plaque > .st-fallen {
@@ -138,7 +145,7 @@
       min-width: min-content;
     }
 
-    .st-plaque > .st-hint {
+    .st-plaque > .st-hint-note {
       flex: none;
     }
   }

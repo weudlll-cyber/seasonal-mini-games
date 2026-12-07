@@ -134,7 +134,8 @@
 }
 
 /* A phone: the facts in one close line of short words (above) over the drawing, which gets the
-   object's height above the input (390 × 844; O209). */
+   object's height above the input (390 × 844; O209), and a ranking row's height more while a cut
+   shows. */
 @media (max-width: 899px), (orientation: portrait) {
   .bd-stage {
     gap: 0.15rem;
@@ -149,5 +150,11 @@
 
   .bd-stage .bd-hint {
     padding-block: 0;
+  }
+
+  /* While the drawing shows a cut (the viewer's own right cuts, O208 D4), the ranking keeps two rows
+     in sight instead of three, so the bomb grows to about 120 px and its cut badges read (O210 F4). */
+  .smg-scene.bd-bunker:has(.bd-art-wire[data-cut='true']) {
+    --smg-scene-floor-rows: 2;
   }
 }

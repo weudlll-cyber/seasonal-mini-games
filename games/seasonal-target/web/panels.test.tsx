@@ -13,8 +13,8 @@
  *                 dot moving the number. The player room's plaque: legend, hint and area line (no
  *                 grid-size line) and the Fallen tiles in autumn; the spectator's grid and size
  *                 line; the result's target tile, every guess and every player in text.
- * Depends on:     vitest, @testing-library/react, ./fixtures, ./PlayerPanel, ./SpectatorPanel,
- *                 ./ResultPanel
+ * Depends on:     vitest, @testing-library/react, ./fixtures, ./HintNote, ./PlayerPanel,
+ *                 ./SpectatorPanel, ./ResultPanel
  * Spec:           docs/spec/02d-game-seasonal-target.md §6, §8, §9, §10, §11
  */
 import type { Quarter } from '@smg-game/seasonal-target';
@@ -32,6 +32,7 @@ import {
   screenOf,
   faceOf,
 } from './fixtures.js';
+import { HintNote } from './HintNote.js';
 import { NUMBER_MIN_PX } from './measure.js';
 import { PlayerPanel } from './PlayerPanel.js';
 import { ResultPanel } from './ResultPanel.js';
@@ -219,6 +220,19 @@ const guesses = {
   a: [{ value: { x: 12, y: 10 }, feedback: { kind: 'correct' } }],
   b: [{ value: { x: 4, y: 14 }, feedback: ne }],
 };
+
+describe('the hint in a low window (O210 F4)', () => {
+  it('is a one-line "Hint" button that opens the same words as a sheet', () => {
+    render(<HintNote hint={quarters} />);
+    const hint = screen.getByTestId('hint-toggle');
+    expect([hint.textContent, hint.getAttribute('aria-expanded')]).toEqual(['Hint', 'false']);
+    fireEvent.click(hint);
+    expect(hint.getAttribute('aria-expanded')).toBe('true');
+    const sheet = document.getElementById(hint.getAttribute('aria-controls') ?? '');
+    expect(sheet?.contains(screen.getByTestId('hint'))).toBe(true);
+    expect(screen.getByTestId('hint').textContent).toMatch(/^Free hint: /);
+  });
+});
 
 describe('result panel, shared', () => {
   it('marks the shared target and shows every guess', () => {
