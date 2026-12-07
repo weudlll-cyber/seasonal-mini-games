@@ -204,6 +204,25 @@
   .match-summary-page .match-summary-standings {
     min-height: max-content;
   }
+
+  /* Its table and the box around it keep their whole height too (they shrank to 0 px under the
+     card's scroll, sweep 47745000137). */
+  .match-summary-page .match-summary-standings > section,
+  .match-summary-page .match-summary-standings .round-table-wrap {
+    flex: none;
+    min-height: auto;
+  }
+}
+
+/* The closing page's standings where the text is large for the width (32 px text up to about
+   1790 px wide): the table takes the width its columns need and scrolls sideways in its box, so
+   no name is cut to a few letters by the number columns' rem widths (sweep 47745000137). */
+@container result-page (max-width: 56rem) {
+  .match-summary-standings .round-table[data-testid='match-standings'] {
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+  }
 }
 
 /* The waiting area's players (../match/matchWaiting.css): the name on a line of its own. */

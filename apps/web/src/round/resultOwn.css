@@ -3,19 +3,15 @@
  * @module web/round
  * @brief  The result of a game that draws its own first part (`ownResult`, O97, T352).
  *
- * Responsibility: the owner's reference of 2026-11-15 (docs/design/mind-games-screens.html,
- *                 MG-N8). A desktop: one grid filling the height the page leaves, never
- *                 scrolling: the game's headline row over the left column with "Round history"
- *                 in the head row's right cell, over the next-round box (O186); the left column (the game's winners and cards, then the standings,
- *                 which take the rest of the height, at least their head and the first three
- *                 places whole (K138), and scroll inside themselves when needed under their
- *                 opaque title, with the kit's fade and the viewer's row stuck to the foot, their
- *                 rows in two columns, O207); "Round history" is ./resultLines.css; the right
- *                 column, 376 px, the next-round box from the winners' top to the foot. A phone: one column
- *                 in the page's order (headline, winners, cards, next round, standings), the
- *                 standings without a height or a scroll of their own and with the viewer's own
- *                 line first. The viewer's row in amber, AA in both themes (T362). Colours from
- *                 @smg/ui tokens.
+ * Responsibility: the owner's reference of 2026-11-15 (MG-N8). A desktop: one grid filling the
+ *                 height the page leaves (scrolling only where the smallest scale does not fit):
+ *                 the headline over the left column, "Round history" (./resultLines.css) in the
+ *                 head row's right cell (O186); left the game's winners and cards, then the
+ *                 standings in two columns taking the rest, their head and first three places
+ *                 whole (K138), scrolling inside under an opaque title with the kit's fade and
+ *                 the viewer's row stuck to the foot (O207); right, 376 px, the next-round box. A
+ *                 phone: one column in the page's order, the standings without a scroll of their
+ *                 own, the viewer's line first. The viewer's row in amber, AA (T362).
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
 .round-result--own {
@@ -25,10 +21,14 @@
   display: grid;
   /* The reference's right column: 340 px of content and its padding (T366). */
   grid-template-columns: minmax(0, 1fr) 376px;
-  /* The standings at least as tall as their head and the first three places whole (K138, O207). */
-  grid-template-rows: auto auto auto minmax(9.4rem, 1fr);
+  /* The standings at least as tall as their head and the first three places whole (K138, O207), in
+     px: a floor in rem doubles at a 32 px root font and pushed the grid past its room (sweep). */
+  grid-template-rows: auto auto auto minmax(150px, 1fr);
   /* The screen's scale (`--fit`, ./useFit, O111): 1 where the grid has the room. */
   gap: calc(var(--fit, 1) * 14px) calc(var(--fit, 1) * 20px);
+  /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
+     cutting its standings or reaching over the chat (sweep 47745000137); at 16 px it fits. */
+  overflow-y: auto;
 }
 
 :root[data-theme='dark'] .round-result--own {
@@ -193,7 +193,7 @@
    padding and floor 8 px less, so the grid fits the 150 px strip's room at 1280 x 720 (O207). */
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
   .round-result--own {
-    grid-template-rows: auto auto auto minmax(8.9rem, 1fr);
+    grid-template-rows: auto auto auto minmax(142px, 1fr);
   }
 
   .round-standings {
@@ -215,7 +215,7 @@
    box shows its rows whole beside the fitted cards (O202, the result's cut at 1024 × 600). */
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
   .round-result--own {
-    grid-template-rows: auto auto auto minmax(7.2rem, 1fr);
+    grid-template-rows: auto auto auto minmax(115px, 1fr);
   }
 
   .round-standings {
@@ -240,6 +240,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     gap: 12px;
+    overflow-y: visible;
   }
 
   .round-result--own > .next-round {
@@ -283,6 +284,11 @@
 
   .round-standing-total {
     width: 26px;
+  }
+
+  /* The phone's own line wraps rather than cut "You · place 12" at large text (sweep). */
+  .round-standings-own .round-standing-name {
+    white-space: normal;
   }
 
   .round-standings-own {

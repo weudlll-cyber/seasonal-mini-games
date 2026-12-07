@@ -96,7 +96,40 @@ None.
 
 None new in part A.
 
+### The sweep's findings (Sweep 47745000137 on `054f490`)
+
+Red. Guess The Number and Safecracker: the known master findings (their result at 844 x 480, part B's
+B6); master's nightly (47743419798) also has the lobby at 899 x 700. Mind Games, 24 findings, all
+this branch's (master's nightly passes Mind Games), fixed together:
+
+- The round with the Players panel open at 1920 x 950, 1600 x 949 and 1599 x 950 (the table up to
+  15 px taller than its scene, a name cut, "Hide my switches" over the table): the panel's felt
+  budget above 860 px high is 32 px larger (`games/mind-games/web/cardText.css`).
+- The result at 1920 x 950 with a 32 px root font (the grid cut its standings, a pre-pick select over
+  the chat): the standings' floors are in px again (a floor in rem doubles at 32 px), and where even
+  the 0.6 scale does not fit the grid scrolls instead of cutting (`apps/web/src/round/resultOwn.css`).
+- The result's own line at 320 x 568 with 32 px ("You · place 1" cut): it wraps on a phone.
+- The match's closing page at 32 px (names cut at nine sizes, and at 390 x 844 the table's box 0 px
+  high under the card's scroll): where the text is large for the width the table takes the width its
+  columns need and scrolls sideways in its box, and at the narrowest the box keeps its whole height
+  (`apps/web/src/round/largeTextResult.css`). Round 4 had listed the last two as master findings;
+  master's nightly does not show them, so they are this branch's.
+
+Reproduced and checked locally with a throw-away spec (the same sizes and fonts) before the narrowed
+re-check below.
+
 ### Checks
 
-(Filled in at the end of part A: the Mind Games browser specs, the sweep, sk-compare, the draft PR's CI,
-the pictures on `shots/2026-12-07-a`.)
+- Local between items: typecheck, lint and unit tests of `packages/ui`, `apps/web` (round) and
+  `games/mind-games`; the throw-away measurement spec (not committed) for the tables above.
+- Mind Games browser specs once (`chromium-timing`): 8 passed, 1 failed locally, journey 44 at
+  1440 x 900 with 40 bots ("a flight still in the band after its 2400 ms", a timing check); the same
+  spec passed in CI on the same commit (CI 47744996697, job e2e-timing mind-games-b), so the failure is
+  this machine's load, not the change.
+- Sweep: one full run, 47745000137 (findings above), then one narrowed re-check (probe and floors)
+  after the fixes: see the report.
+- sk-compare once against `origin/master`: 63 screens changed, 19 unchanged, 6 not comparable;
+  `C:\Users\weudl\SeasonalCompare\mini-games\0.55.0\index.md`. The changes are this branch's Mind Games
+  scene (rounds 1 to 5) and the kit's newer looks since master's v0.52.1. Kept until after the merge.
+- CI (draft PR #67): 47744996697 on `054f490` green; the last push's run is in the report.
+- Pictures: `shots/2026-12-07-a` (9, light, with `play-through.txt`).

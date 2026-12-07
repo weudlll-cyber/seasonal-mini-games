@@ -140,7 +140,9 @@
 /* An open Players panel: the felt's budget (./scene.css's 240 px) takes the row of "Hide my switches"
    over the table too (./table.css, O207). */
 :root:has(.round-live[data-panel]) {
-  --smg-core: calc(240px + 2.6rem);
+  /* 32 px over the row's 2.6 rem: the table was up to 15 px taller than its scene at 1599 x 950
+     (sweep 47745000137). */
+  --smg-core: calc(272px + 2.6rem);
 }
 
 /* A laptop's height (up to 860 px, O204): the figures and their names take the height round the table, so
