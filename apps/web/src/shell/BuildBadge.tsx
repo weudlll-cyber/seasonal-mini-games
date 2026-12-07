@@ -14,7 +14,8 @@
  *                 build passes the commit in SMG_BUILD_COMMIT). It stands in the page's
  *                 flow after the main column, never over it (./buildBadge.css), so it covers no
  *                 chat, round view or button (owner, 2026-11-14; DECISIONS T346). It is the
- *                 page's footer, so it lies in a landmark of its own (journey 47).
+ *                 page's footer, so it lies in a landmark of its own (journey 47). Each part is
+ *                 unbroken, so a narrow window wraps it between parts, never inside the date.
  * Depends on:     react, ./buildBadge.css
  * Used by:        ./AppShell
  * Spec:           docs/spec/10-repository-structure.md §4
@@ -58,6 +59,9 @@ export function buildLabel(build: BuildInfo, dev: boolean, full = false): string
 
 export function BuildBadge(): ReactElement {
   const build = pageBuild();
+  // Each part unbroken (./buildBadge.css): a narrow window wraps the badge between its parts, never
+  // inside the date ("2026-12-" / "07").
+  const parts = buildLabel(build, import.meta.env.DEV).split(' · ');
   return (
     <footer
       className="build-badge smg-muted"
@@ -65,7 +69,12 @@ export function BuildBadge(): ReactElement {
       data-sk-volatile
       title={buildLabel(build, import.meta.env.DEV, true)}
     >
-      {buildLabel(build, import.meta.env.DEV)}
+      {parts.map((part, i) => (
+        <span key={i}>
+          {i > 0 ? ' · ' : null}
+          <span className="build-badge-part">{part}</span>
+        </span>
+      ))}
     </footer>
   );
 }
