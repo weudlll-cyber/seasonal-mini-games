@@ -6,8 +6,8 @@
  * Responsibility: the shared table scene (DECISIONS O203, O204). Fills the table's box grown by the
  *                 distance to a figure's middle (./seats.css; the ring measures that box) with one
  *                 figure per seat (./Figure) at its place on a racetrack just outside the rail
- *                 (./ringMath: the viewer first at the front, the others in the order first seen, as
- *                 many as the rim holds at the figures' size, the rest one "+N more" button), so no
+ *                 (./ringMath: the viewer first at the front, the others in the order first seen,
+ *                 every player up to 30, from the 31st on one "+N more" button), so no
  *                 figure sits on the rail or the felt; the name is slanted above the figure (below it
  *                 along the table's lower side, leaning outward on both halves, so no name crosses the
  *                 table). Seats glide: when a player joins the others slide apart to make room and the
@@ -24,7 +24,6 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactElement } fr
 
 import { Figure } from './Figure.js';
 import {
-  capacityOf,
   figureScale,
   placeOf,
   ringOf,
@@ -175,15 +174,12 @@ function useSettled(): boolean {
 }
 
 export function SeatRing(p: SeatRingProps): ReactElement {
-  // Measured anew when the seated names change (the widest one sets the air beside a figure
-  // where names stand beside their figures, ./scene.css, O207).
-  const { ref, size } = useBox(p.seats.map((s) => s.name).join('\n'));
-  const capacity = capacityOf(size.width, size.height, size);
+  const { ref, size } = useBox();
   const ordered = useStableSeats(p.seats);
-  const ring = ringOf(ordered, capacity, p.unnamed ?? 0);
+  const ring = ringOf(ordered, p.unnamed ?? 0);
   const shown = useShown(ring.seats);
   // Figures shrink as the seats grow in number so they all fit the rim without touching.
-  const k = figureScale(rimLength(size.width, size.height), ring.places, size.figPx, size);
+  const k = figureScale(rimLength(size.width, size.height), ring.places, size.figPx, size.air);
   const settled = useSettled();
   const leaving = useLeavers(shown);
   const fresh = useEntering(shown);
@@ -193,14 +189,9 @@ export function SeatRing(p: SeatRingProps): ReactElement {
       ref={ref}
       className="smg-ring"
       data-settled={settled}
-      style={
-        {
-          '--smg-seat-k': k,
-          ...(size.nameW > 0 ? { '--smg-name-w': `${String(size.nameW)}px` } : {}),
-        } as CSSProperties
-      }
+      style={{ '--smg-seat-k': k } as CSSProperties}
     >
-      {/* As wide as a figure and as the air beside it: what the ring measures to know how many seats the rim holds. */}
+      {/* As wide as a figure and as the air beside it: what the ring measures to size the figures. */}
       <span className="smg-probe" aria-hidden="true" />
       <span className="smg-probe-air" aria-hidden="true" />
       <div className="smg-seats" aria-hidden="true">

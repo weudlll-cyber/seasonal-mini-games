@@ -5,8 +5,9 @@
  *
  * Responsibility: 02e §11.1. The host the flights are drawn in (the table's sky, else the band),
  *                 the cards' middles and widths, the band's top and the name chips' middles in
- *                 it, on the oval table the open felt's rows above and below the cards (O210),
- *                 and each flight's label width in its own type; plus the label's text.
+ *                 it, on the oval table the open felt's rows above and below the cards (O210) and
+ *                 the scale of the picture it is drawn in (O211), and each flight's label width in
+ *                 its own type; plus the label's text.
  *                 Reads the page only; the placing is ./flights'.
  * Depends on:     @smg-game/mind-games (Choice), ./chipOrigins, ./flights
  * Used by:        ./FlightBand
@@ -67,33 +68,46 @@ export function layoutOf(
     if (frame !== undefined && r !== undefined)
       cards[c] = { middle: r.left - box.left + r.width / 2, room: frame.clientWidth };
   }
+  const unit = unitOf(band);
   const layout: Layout = {
     width: box.width,
     bandTop: band.getBoundingClientRect().top - box.top,
     origins: measureOrigins(band, box),
     cards,
     labelPx: (f) => widths.get(f.key) ?? 0,
+    unit,
   };
-  const rows = rowsOf(band, frames, box);
+  const rows = rowsOf(band, frames, box, unit);
   return rows === null ? layout : { ...layout, rows };
 }
 
-// A label's room over its coin (./flights.css: 6 px above the coin's box, 16 px high).
+// Px on the page per px of the reference inside a scaled picture (O211: its `--fit`, of a 16 px rem);
+// 1 outside one (the phone's felt).
+function unitOf(band: HTMLElement): number {
+  if (band.closest('[data-composition]') === null) return 1;
+  const fit = Number.parseFloat(getComputedStyle(band).getPropertyValue('--fit')) || 1;
+  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return (fit * rem) / 16;
+}
+
+// A label's room over its coin (./flights.css: 6 px above the coin's box, 16 px high), in px of the
+// reference.
 const LABEL_ROOM = 22;
 
 // On the oval table (O210 F1), the rows of open felt above and below the cards the flights travel
 // along, from the host's top; null elsewhere (the phone's felt, the band outside a table), where
 // flights fly straight. Above, the middle of the felt over the cards; below, the middle too, but
 // at least so far under the cards that the label over the coin clears them, as far as the coin
-// stays on the felt.
-function rowsOf(band: HTMLElement, frames: readonly HTMLElement[], box: DOMRect) {
+// stays on the felt; the coin and its label at the picture's scale (`unit`, O211).
+function rowsOf(band: HTMLElement, frames: readonly HTMLElement[], box: DOMRect, unit: number) {
   const felt = band.closest('.mg-table[data-scene="oval"]')?.querySelector('.smg-felt');
   if (felt == null || frames.length === 0) return null;
   const f = felt.getBoundingClientRect();
   const rects = frames.map((e) => e.getBoundingClientRect());
   const top = Math.min(...rects.map((r) => r.top));
   const bottom = Math.max(...rects.map((r) => r.bottom));
-  const under = Math.max((f.bottom - bottom) / 2, ICON_PX / 2 + LABEL_ROOM);
-  const below = Math.min(bottom + under, f.bottom - ICON_PX / 2);
+  const coin = (ICON_PX / 2) * unit;
+  const under = Math.max((f.bottom - bottom) / 2, coin + LABEL_ROOM * unit);
+  const below = Math.min(bottom + under, f.bottom - coin);
   return { above: (f.top + top) / 2 - box.top, below: below - box.top };
 }

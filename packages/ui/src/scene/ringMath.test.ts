@@ -1,28 +1,22 @@
 /**
  * @file   packages/ui/src/scene/ringMath.test.ts
  * @module ui/scene
- * @brief  The seat ring's pure logic: a stable order, the capacity, the ring, the places, the cheer fit.
+ * @brief  The seat ring's pure logic: a stable order, the ring, the places, the figures' size, the
+ *         cheer fit.
  *
  * Responsibility: nobody changes place when a player joins or leaves (the glides' premise); the viewer
- *                 sits first at the front; where the rim holds fewer seats than there are players the
- *                 last place is "+N more" and unnamed players only ever count there; the places are
- *                 spread evenly from the bottom middle; the capacity follows the rim's length; the
- *                 cheering row holds as many winners as its width and keeps one place for "+N".
+ *                 sits first at the front; every player up to 30 sits whatever the rim, from the
+ *                 31st on "+N more" takes the top middle (O211 H3), and unnamed players (no seat
+ *                 spec) only ever count there; the places are spread evenly from the bottom middle; the figures'
+ *                 share is the same at every scale; the cheering row holds as many winners as its
+ *                 width and keeps one place for "+N".
  * Depends on:     vitest, ./ringMath, ./CheerRow
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 import { describe, expect, it } from 'vitest';
 
 import { cheerFit } from './CheerRow.js';
-import {
-  capacityOf,
-  figureScale,
-  placeOf,
-  ringOf,
-  rimLength,
-  seatOrder,
-  type SeatSpec,
-} from './ringMath.js';
+import { figureScale, placeOf, ringOf, rimLength, seatOrder, type SeatSpec } from './ringMath.js';
 
 const seat = (key: string, own = false): SeatSpec => ({ key, name: key, color: null, own });
 
@@ -54,47 +48,36 @@ describe('the seat order', () => {
 
 describe('the ring', () => {
   it('puts the viewer first at the front and spreads the rest evenly', () => {
-    const { seats, more } = ringOf([seat('a'), seat('me', true), seat('b')], 10);
+    const { seats, more } = ringOf([seat('a'), seat('me', true), seat('b')]);
     expect(seats.map((s) => s.key)).toEqual(['me', 'a', 'b']);
     expect(seats.map((s) => s.angle)).toEqual([0, 120, 240]);
     expect(more).toBe(0);
   });
 
-  it('gives "+N more" the top middle with a free place either side when the rim is full (O207)', () => {
-    const seven = [seat('me', true), ...['a', 'b', 'c', 'd', 'e', 'f'].map((k) => seat(k))];
-    const ring = ringOf(seven, 6);
-    expect(ring.seats.map((s) => s.key)).toEqual(['me', 'a', 'b']);
-    expect(ring.seats.map((s) => s.angle)).toEqual([0, 60, 300]);
-    expect(ring.places).toBe(6);
-    expect(ring.more).toBe(4);
-    expect(ring.moreAngle).toBeCloseTo(180);
-  });
-
-  it('counts unnamed players only in "+N more"', () => {
-    const ring = ringOf([seat('me', true), seat('a')], 10, 5);
+  it('counts unnamed players only in "+N more", with the chip\'s free places', () => {
+    const ring = ringOf([seat('me', true), seat('a')], 5);
     expect(ring.more).toBe(5);
     expect(ring.seats).toHaveLength(2);
+    expect(ring.places).toBe(5);
   });
 
-  it('seats up to 30 players and counts the rest in the chip from the 31st (O204)', () => {
+  it('seats up to 30 players and counts the rest in the chip from the 31st (O204, O211 H3)', () => {
     const many = (n: number): SeatSpec[] =>
       Array.from({ length: n }, (_, i) => seat(`p${String(i)}`, i === 0));
-    const thirty = ringOf(many(30), 100);
+    const thirty = ringOf(many(30));
     expect(thirty.seats).toHaveLength(30);
     expect(thirty.more).toBe(0);
-    const thirtyOne = ringOf(many(31), 100);
+    expect(thirty.moreAngle).toBeNull();
+    const thirtyOne = ringOf(many(31));
     expect(thirtyOne.seats).toHaveLength(30);
     expect(thirtyOne.more).toBe(1);
+    // The chip at the top middle with a free place either side (O207).
     expect(thirtyOne.places).toBe(33);
     expect(thirtyOne.moreAngle).toBeCloseTo(360 * (17 / 33));
   });
-
-  it('keeps the viewer on the smallest rim', () => {
-    expect(ringOf([seat('me', true), seat('a')], 1).seats.map((s) => s.key)).toEqual(['me']);
-  });
 });
 
-describe('the places and the capacity', () => {
+describe('the places', () => {
   it('places the front at the bottom middle and a quarter turn at the left', () => {
     expect(placeOf(0)).toEqual({ x: 50, y: 100 });
     const left = placeOf(90, 200, 200);
@@ -102,27 +85,23 @@ describe('the places and the capacity', () => {
     expect(left.y).toBeCloseTo(50);
   });
 
-  it('holds as many seats as the rim is long', () => {
+  it('measures the rim of a racetrack', () => {
     expect(rimLength(200, 200)).toBeCloseTo(Math.PI * 200, 0);
-    expect(capacityOf(800, 300)).toBeGreaterThan(capacityOf(400, 200));
-    expect(capacityOf(10, 10)).toBe(1);
-  });
-
-  it('holds fewer seats where a name stands beside each figure (O207)', () => {
-    const rim = rimLength(800, 300);
-    expect(capacityOf(800, 300, { root: 16, air: 8 })).toBe(Math.floor(rim / (1.6 * 16 + 8)));
-    expect(capacityOf(800, 300, { root: 16, air: 90 })).toBe(Math.floor(rim / (1.6 * 16 + 90)));
+    expect(rimLength(800, 300)).toBeCloseTo(1000 + Math.PI * 300, 0);
   });
 });
 
 describe('the size of the figures', () => {
-  const room = { root: 16, air: 0 };
-  it('is full where the seats fit and shrinks to the floor as they grow in number', () => {
-    expect(figureScale(rimLength(800, 300), 10, 60, room)).toBe(1);
-    const some = figureScale(rimLength(800, 300), 30, 60, room);
-    expect(some).toBeLessThan(1);
-    expect(figureScale(rimLength(800, 300), 400, 60, room)).toBeCloseTo((1.6 * 16) / 60);
-    expect(figureScale(rimLength(800, 300), 30, 0, room)).toBe(1);
+  it('is full where the seats fit and shrinks as they grow in number', () => {
+    expect(figureScale(rimLength(800, 300), 10, 60, 8)).toBe(1);
+    expect(figureScale(rimLength(800, 300), 30, 60, 8)).toBeLessThan(1);
+    expect(figureScale(rimLength(800, 300), 30, 0, 8)).toBe(1);
+  });
+
+  it('is the same at every scale of the picture (O211)', () => {
+    const at = (s: number) => figureScale(rimLength(800 * s, 300 * s), 33, 60 * s, 8 * s);
+    expect(at(0.74)).toBeCloseTo(at(1));
+    expect(at(1.5)).toBeCloseTo(at(1));
   });
 });
 

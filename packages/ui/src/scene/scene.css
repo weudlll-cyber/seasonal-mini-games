@@ -7,10 +7,11 @@
  *                 redefining the kit's `--sk-*`): the room (a colour clearly apart from the felt, with
  *                 a soft light falling on the table; a game gives it to its stage through the
  *                 platform's hooks), the casino table (green felt, wooden rail), the figures' colours
- *                 and size (it follows the window's height, so the table keeps its size), the veil
- *                 under text overlays. Then the table itself (`.smg-oval`, `.smg-felt`). The figure
- *                 and the cheering row are ./figure.css, the seats around the rail ./seats.css. A
- *                 game maps its own hooks to these tokens (Mind Games: games/mind-games/web/look.css);
+ *                 and sizes (a game that draws the table as one scaled picture gives them in the
+ *                 picture's unit, O211), the veil under text overlays. Then the table itself
+ *                 (`.smg-oval`, `.smg-felt`). The figure and the cheering row are ./figure.css,
+ *                 the seats around the rail ./seats.css. A game maps its own hooks to these tokens
+ *                 (Mind Games: games/mind-games/web/look.css, its sizes .../table.css);
  *                 no game's screen changes by this file being loaded, only parts that name these
  *                 classes. Text on the felt is at least 4.5:1, text on the room is the room's
  *                 `--smg-on-room` (4.5:1 on the veil too).
@@ -39,58 +40,26 @@
   --smg-fig-neutral: #aeb7c6;
   --smg-fig-crown: #f2b705;
   --smg-fig-outline: rgb(255 255 255 / 0%);
-  /* A figure's width, from the height the window leaves for the scene: the table, the figures round it and
-     the names leaning above and below them (`--smg-names`, both sides) are as tall as the scene (the
-     page's `--game-chrome` is what it takes besides, `--smg-core` the felt's own height, a game's), at
-     most 4 rem and at least 1.3 rem. The rail's thickness. */
-  --smg-names: 7.4rem;
-  --smg-core: 240px;
-  /* The figures' floor; a game lowers it where its scene has less height (Mind Games with the Players
-     panel open, O207). */
-  --smg-fig-min: 1.3rem;
-  --smg-fig-size: clamp(
-    var(--smg-fig-min),
-    calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - var(--smg-names) - 1.8rem) / 2.34),
-    4rem
-  );
+  /* A figure's width, the rail's thickness, the air beside a figure along the rim (the slanted names
+     of neighbours run side by side in it; the ring measures it, ./seats.css `.smg-probe-air`, to size
+     the figures) and a seated name's widest: a game that draws the table as one scaled picture gives
+     them in the picture's unit (Mind Games: games/mind-games/web/table.css, O211). */
+  --smg-fig-size: 2rem;
   --smg-rail: 0.95rem;
+  --smg-seat-air: 0.5rem;
+  --smg-name-max: 4.8rem;
   /* The table's width to its height (O210 F1, the owner's draft: about 640 x 320 at 1280 x 720). A
      game that sizes its oval by it keeps the table's proportions at every window. */
   --smg-table-ratio: 2;
-  /* The air beside a figure along the rim (the slanted names of neighbours run side by side in it);
-     the ring measures it (./seats.css `.smg-probe-air`) to know how many seats the rim holds. */
-  --smg-seat-air: 0.5rem;
   /* How steeply a name leans. */
-  --smg-slant: 35deg;
+  --smg-slant: 32deg;
 }
 
-/* A low window: a slimmer rail, so the table keeps its size; the names lean less steeply, so they
-   reach less far above and below the figures (2.8 rem instead of 3.7 rem each side; at 22° the names
-   of neighbours 47 px apart along the rim still run clear of each other, O210 F3). */
-@media (max-height: 800px) {
-  :root {
-    --smg-slant: 22deg;
-    --smg-names: 5.6rem;
-  }
-}
-
+/* A low window: a slimmer rail for the result's winners frame (games/mind-games/web/winners.css); the
+   round's table has its own in its picture. */
 @media (max-height: 760px) {
   :root {
     --smg-rail: 0.65rem;
-  }
-}
-
-/* A window of 640 px or less (1024 x 600): there is no height for names above and below the figures, so
-   each name stands beside its figure, level with it (./seats.css), and a seat takes the name's width
-   along the rim besides its figure (`--smg-seat-air`: the ring seats as many as fit so, the rest is
-   "+N more", O207). The figures take the height the names leave. */
-@media (max-height: 640px) {
-  :root {
-    --smg-fig-size: clamp(
-      0.9rem,
-      calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - 3.4rem) / 2.54),
-      4rem
-    );
   }
 }
 
@@ -117,7 +86,7 @@
   position: relative;
   flex: 1;
   display: flex;
-  padding: calc(var(--fit, 1) * var(--smg-rail));
+  padding: var(--smg-rail);
   background: var(--smg-rim);
   border-radius: 999px;
   box-shadow:

@@ -1,0 +1,40 @@
+/*
+ * @file   apps/web/src/round/composition.css
+ * @module web/round
+ * @brief  A desktop round scene as one picture, scaled as a whole (O211).
+ *
+ * Responsibility: the picture a game marks with `data-composition` (its size at the reference window
+ *                 1280 × 720 in rem: `--composition-width`, `--composition-height`) at the scale
+ *                 ./useComposition sets on it (`--fit`): its size, and its units `--u` (one rem of
+ *                 the reference, scaled) and `--px` (one px of it), in which the game writes every
+ *                 size of the picture, so its parts keep their proportions at every desktop window
+ *                 (a part shared with the phone writes `var(--px, 1px)`: a plain px outside the
+ *                 picture). `--scene-text` is the
+ *                 picture's text: 1.25 rem at the reference, so it is at least 14 px at the
+ *                 smallest desktop window of the sweep (1024 × 600, a scale of about 0.74, O211 H2),
+ *                 with the kit's text floor below that. The frame round the picture centres it;
+ *                 what is left is empty ground; past the scale floor (0.6) the frame scrolls. An
+ *                 open panel lies over the scene's right edge and the picture keeps its scale
+ *                 (./roundSplit.css). The phone keeps its own layout: none of this applies there.
+ * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02e-game-mind-games.md §11
+ */
+.round-live[data-view='desktop'] [data-composition] {
+  --u: calc(var(--fit, 1) * 1rem);
+  --px: calc(var(--u) / 16);
+  --scene-text: max(var(--sk-floor-text), calc(1.25 * var(--u)));
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--composition-width) * var(--u));
+  height: calc(var(--composition-height) * var(--u));
+  font-size: var(--scene-text);
+}
+
+/* The frame: the picture in its middle, empty ground round it, scrolling only past the floor. */
+.round-live[data-view='desktop'] :has(> [data-composition]) {
+  display: grid;
+  place-items: safe center;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}

@@ -50,9 +50,6 @@ export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets
     { selector: '.gtn-range-title, .sc-line', decision: 'O35' },
     // Seasonal Mind Games' result, to the approved design's measures.
     { selector: '.mg-result-head h1, .mg-option .mg-name, .mg-option-count', decision: 'O98' },
-    // Seasonal Mind Games' cards on the table keep the draft's proportions, their names with
-    // them, from the 14 px floor up (games/mind-games/web/cardText.css).
-    { selector: '.mg-stage[data-scene="oval"] .mg-choice .mg-name', decision: 'O210' },
     // A group's "×N" over its flying coin.
     { selector: '.mg-flight-count', decision: 'T379' },
     // Seasonal Target: what a tile shows follows the tile.
@@ -61,6 +58,9 @@ export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets
     { selector: '.st-tag', decision: 'T196' },
     // Bomb Defusal: the timer's digits are sized from the drawn display they stand in.
     { selector: '.bd-art-timer', decision: 'O209' },
+    // A round scene is one picture scaled as a whole, above 1 where the window is larger than its
+    // reference (O211): its text and its info column's follow its scale, never under 14 px.
+    { selector: '[data-composition], .round-column[data-sk-fit-scale]', decision: 'O211' },
   ],
   // A phone's guess row, a button, is 24 px high (WCAG 2.5.8; O109's rows).
   intendedTargets: [

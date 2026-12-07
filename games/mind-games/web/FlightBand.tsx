@@ -15,12 +15,12 @@
  *                 there fade at once. A flight is the coin of
  *                 its old season (none for a first choice), the coin of its new one and above
  *                 it its name or its "×N"; a card's "+N" in its last slot counts the players it
- *                 had no room for. The motion is ./flights.css's, its times ./flights'. Hidden
+ *                 had no room for. The motion is ./flights.css's, its times ./flightTimes'. Hidden
  *                 from screen readers and from the pointer: the lines and counts say the same in
  *                 words, and a click goes through to the card. With the device's reduced-motion
  *                 setting nothing flies.
  * Depends on:     react, react-dom, @smg/game-sdk (PhasedTiming), @smg-game/mind-games (options,
- *                 views), ./flights, ./chipOrigins, ./seasons, ./useScene
+ *                 views), ./flights, ./flightTimes, ./chipOrigins, ./seasons, ./useScene
  * Used by:        ./ChoiceButtons
  * Spec:           docs/spec/02e-game-mind-games.md §11.1
  */
@@ -41,17 +41,14 @@ import { createPortal } from 'react-dom';
 import { hostOf, labelOf, labelWidths, layoutOf } from './bandLayout.js';
 import {
   COIN_TOP,
-  FADE_MS,
-  GONE_MS,
-  landed,
   placeWave,
-  timesFor,
   waveOf,
   type Flight,
+  type Layout,
   type More,
   type Placed,
-  type Timed,
 } from './flights.js';
+import { FADE_MS, GONE_MS, landed, timesFor, type Timed } from './flightTimes.js';
 import { seasonsOf } from './seasons.js';
 import { sceneNow } from './useScene.js';
 
@@ -98,6 +95,10 @@ function useOnResize(band: RefObject<HTMLDivElement | null>, again: () => void):
   }, [band]);
 }
 
+// A wave's coin row in px from the host's top: the band's top and the coin's place in it, at the
+// picture's scale (O211).
+const coinTop = (layout: Layout): number => layout.bandTop + COIN_TOP * (layout.unit ?? 1);
+
 // A wave placed again against the page as it is now; its times and what it holds stay.
 function placedAgain(
   w: Wave,
@@ -107,7 +108,7 @@ function placedAgain(
 ): Wave {
   const widths = labelWidths(band, w.flights, names);
   const layout = layoutOf(band, optionsOf(view.rules.allOption), widths);
-  return { ...w, top: layout.bandTop + COIN_TOP, ...placeWave(w.flights, layout) };
+  return { ...w, top: coinTop(layout), ...placeWave(w.flights, layout) };
 }
 
 // The waves on the page: each released view that moves someone adds one; each leaves at its
@@ -135,7 +136,7 @@ function useWaves(
     const id = last.current;
     const cards = [...new Set([...placed.map((p) => p.flight.to), ...more.map((m) => m.to)])];
     const times = timesFor(leftOf(clock.current));
-    const top = layout.bandTop + COIN_TOP;
+    const top = coinTop(layout);
     const sky = hostOf(band.current);
     const wave: Wave = {
       id,

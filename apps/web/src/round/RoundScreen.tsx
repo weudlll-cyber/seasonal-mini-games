@@ -15,7 +15,7 @@
  * Depends on:     react, @smg/contracts, @smg-game/registry/web, ../live/*, ../season/*,
  *                 ./FocusShell, ./ResultScreen, ./RoundBody, ./RoundIntro, ./RoundSide,
  *                 ./SeasonPill, @seasonal/kit/react (useDockView), ./round.css, ./roundDock.css, ./roundSplit.css,
- *                 ./roundScene.css
+ *                 ./roundScene.css, ./composition.css
  * Used by:        ../match/MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §4, §7, §11, §12; docs/spec/03-seasonal-specials.md §2, §6
  */
@@ -41,6 +41,7 @@ import './round.css';
 import './roundDock.css';
 import './roundSplit.css';
 import './roundScene.css';
+import './composition.css';
 
 interface RoundScreenProps {
   readonly live: RoundLive;

@@ -7,9 +7,11 @@
  *                 the colour of what the view shows for them, whether it is the viewer); this turns
  *                 them into places on a racetrack-shaped rim: the viewer first, at the bottom middle,
  *                 the others in the order they were first seen (`seatOrder`: nobody changes place when
- *                 someone joins or leaves), as many as the rim's length holds (`capacityOf`), the rest
- *                 counted as "+N more" (a chip at the top middle with a free place either side),
- *                 every shown seat spread evenly so the rest glide together when the number changes. Pure: no clock, no DOM, no game knowledge.
+ *                 someone joins or leaves), every player up to 30 at every window (O211 H3), from the
+ *                 31st on the rest counted as "+N more" (a chip at the top middle with a free place
+ *                 either side), every shown seat spread evenly so the rest glide together when the
+ *                 number changes; the figures narrow as far as their number needs (`figureScale`).
+ *                 Pure: no clock, no DOM, no game knowledge.
  * Depends on:     (none)
  * Used by:        ./SeatRing, ./CheerRow (the fit is its own), games/mind-games/web/seats
  * Spec:           docs/spec/04-software-architecture.md §4; docs/spec/02e-game-mind-games.md §11
@@ -37,55 +39,28 @@ export interface Ring {
   readonly moreAngle: number | null;
 }
 
-// A seat's footprint along the rim, in pixels, before the ring has measured a figure: a figure with air.
-const SEAT_PX = 64;
-// The most players that get a figure; from the next one on the rest is "+N more" (O204).
+// The most players that get a figure, at every window (O204, O211 H3); from the next one on the rest
+// is "+N more".
 const MAX_SEATS = 30;
-// A figure never gets narrower than this many em of the root font. Beside it the seat keeps the air the
-// scene gives (`--smg-seat-air`, measured: the slanted names of neighbours run side by side in it, or a
-// name stands in it beside its figure, O207); this much before it is measured.
-const FLOOR_EM = 1.6;
-const AIR_EM = 0.5;
 // The places "+N more" takes on the rim: its own and a free one either side, so the chip, wider than a
 // figure, covers no figure, crown or name (O207).
 const CHIP_PLACES = 3;
 
-// The measured room of a seat: the root font size and the air beside a figure, in px (0 before they
-// are measured).
-export interface SeatRoom {
-  readonly root: number;
-  readonly air: number;
-}
-
-const airOf = (room: SeatRoom): number => (room.air > 0 ? room.air : AIR_EM * room.root);
-
 // The table is a racetrack: two straight sides joined by half circles, its box `width` × `height`
-// (a box not wider than it is high is a circle). Its rim's length, for the capacity.
+// (a box not wider than it is high is a circle). Its rim's length, for the figures' size.
 export function rimLength(width: number, height: number): number {
   const flat = Math.max(0, width - height);
   return 2 * flat + Math.PI * Math.min(width, height);
 }
 
-// How many seats the rim holds at the narrowest figure: one footprint (figure and air) each, at least
-// one; the default footprint before the room is measured.
-export const capacityOf = (
-  width: number,
-  height: number,
-  room: SeatRoom = { root: 0, air: 0 },
-): number =>
-  Math.max(
-    1,
-    Math.floor(
-      rimLength(width, height) / (room.root > 0 ? FLOOR_EM * room.root + airOf(room) : SEAT_PX),
-    ),
-  );
-
-// The share of a full-size figure (`figPx` wide) that `places` seats on a rim `rim` px long leave room for: 1 where
-// they all fit at full size, less as the seats grow in number, never under the narrowest figure.
-export function figureScale(rim: number, places: number, figPx: number, room: SeatRoom): number {
-  if (figPx <= 0 || room.root <= 0) return 1;
-  const share = rim / Math.max(1, places) - airOf(room);
-  return Math.min(1, Math.max((FLOOR_EM * room.root) / figPx, share / figPx));
+// The share of a full-size figure (`figPx` wide) that `places` seats on a rim `rim` px long leave room
+// for, each with the air beside it (`airPx`, the scene's `--smg-seat-air`, measured): 1 where they all
+// fit at full size, less as the seats grow in number. Every length is the picture's, so the share is
+// the same at every scale; 1 before the figure is measured.
+export function figureScale(rim: number, places: number, figPx: number, airPx: number): number {
+  if (figPx <= 0) return 1;
+  const share = rim / Math.max(1, places) - airPx;
+  return Math.max(0, Math.min(1, share / figPx));
 }
 
 // The keys in a stable order: those of `previous` that are still present keep their place, the
@@ -98,29 +73,25 @@ export function seatOrder(previous: readonly string[], keys: readonly string[]):
   return [...kept, ...keys.filter((k) => !known.has(k))];
 }
 
-// The seats on the rim: the viewer's first, the rest in `ordered` order, `capacity` places (the last
-// one "+N more" when there are more players than that). `unnamed` counts players the table knows of
-// but has no seat spec for (a roster the game gives only in part); they are only ever "+N more".
-export function ringOf(ordered: readonly SeatSpec[], capacity: number, unnamed = 0): Ring {
+// The seats on the rim: the viewer's first, the rest in `ordered` order, up to MAX_SEATS of them (then
+// "+N more" for the rest). `unnamed` counts players the table knows of but has no seat spec for (a
+// roster the game gives only in part); they are only ever "+N more".
+export function ringOf(ordered: readonly SeatSpec[], unnamed = 0): Ring {
   const own = ordered.filter((s) => s.own);
   const others = ordered.filter((s) => !s.own);
   const all = [...own, ...others];
-  const folds = all.length + unnamed > Math.min(MAX_SEATS, capacity);
-  // Up to MAX_SEATS everyone sits; past that, MAX_SEATS do (fewer where the rim holds fewer: the
-  // chip's places are left for it) and the chip counts the rest.
-  const slots = Math.max(
-    own.length,
-    folds ? Math.min(MAX_SEATS, capacity - CHIP_PLACES) : all.length,
-  );
+  const folds = all.length + unnamed > MAX_SEATS;
+  // Up to MAX_SEATS everyone sits; past that, MAX_SEATS do and the chip counts the rest.
+  const slots = Math.max(own.length, folds ? MAX_SEATS : all.length);
   const shown = all.slice(0, Math.max(0, slots));
-  const gap = folds ? CHIP_PLACES : 0;
+  const more = all.length + unnamed - shown.length;
+  const gap = more > 0 ? CHIP_PLACES : 0;
   const places = Math.max(1, shown.length + gap);
   // The chip sits at the top middle (half the rim from the viewer at the front), with a free place
   // either side of it; the seats take the other places in order.
   const mid = Math.round(places / 2);
   const placeOfSeat = (i: number): number => (gap > 0 && i >= mid - 1 ? i + gap : i);
   const seats = shown.map((s, i) => ({ ...s, angle: (360 * placeOfSeat(i)) / places }));
-  const more = all.length + unnamed - shown.length;
   return { seats, places, more, moreAngle: more > 0 ? (360 * mid) / places : null };
 }
 

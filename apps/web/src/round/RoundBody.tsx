@@ -20,11 +20,13 @@
  *                 a desktop, a sheet on a phone that ends above the dock. A scene game (O208)
  *                 has neither column nor list: a slim head (./SceneHead), its scene (the
  *                 game's player or spectator panel) in the stage and the dock as the scene's
- *                 foot (./roundScene.css).
+ *                 foot (./roundScene.css). A desktop scene a game draws as one picture is scaled
+ *                 as a whole (./useComposition, O211), the split layout's info column over its
+ *                 edge with it.
  * Depends on:     react, @smg/contracts, @smg-game/registry/web, @seasonal/kit/react (useScrollTabStop),
  *                 ../live/useRound, ./FocusPanel,
  *                 ./InfoParts, ./InputRow, ./playerMarks, ./RoundLog, ./RoundSide,
- *                 ./SceneHead, ./SpecialBanner, ./panels
+ *                 ./SceneHead, ./SpecialBanner, ./panels, ./useComposition
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §7, §11, §12, §12.1; docs/spec/03-seasonal-specials.md §6
  */
@@ -32,7 +34,7 @@ import type { GameWeb } from '@smg-game/registry/web';
 import type { RoundStateView } from '@smg/contracts';
 import type { OwnMatchPart, StandingRow } from '@smg/game-sdk';
 import { useScrollTabStop } from '@seasonal/kit/react';
-import { useState, type ReactElement, type ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 import type { RoundLive } from '../live/useRound.js';
 import { FocusPanel } from './FocusPanel.js';
@@ -45,6 +47,7 @@ import { SceneHead } from './SceneHead.js';
 import { bannerOf, eventBanner } from './SpecialBanner.js';
 import { actionWords } from './roundText.js';
 import type { Panels } from './panels.js';
+import { useComposition, type Composition } from './useComposition.js';
 
 interface BodyProps {
   readonly live: RoundLive;
@@ -141,8 +144,20 @@ function useParts(p: BodyProps) {
   );
   // A scene game's head (O208): the special (a desktop's), the banner and "Log (N)".
   const head = <SceneHead log={log} banner={banner} more={more} rule={p.phone ? null : p.rule} />;
-  return { panel, stageBox, dock, all, main, onOthers, head };
+  return { stage, panel, stageBox, dock, all, main, onOthers, head };
 }
+
+// The info column over a scaled scene's edge (the split layout, ./roundSplit.css) takes the
+// picture's scale and the ground beside it (O211).
+const columnScale = (c: Composition | null): CSSProperties | undefined =>
+  c === null
+    ? undefined
+    : ({
+        '--fit': c.scale,
+        '--composition-x': `${String(c.x)}px`,
+        '--composition-y': `${String(c.y)}px`,
+        '--composition-h': `${String(c.height)}px`,
+      } as CSSProperties);
 
 // Individual mode: the other players in the column, a desktop's place for the phone's line.
 function Others(p: BodyProps & { readonly onMore: () => void }): ReactElement | null {
@@ -169,9 +184,11 @@ function SceneBody(p: {
 }
 
 export function RoundBody(p: BodyProps): ReactElement {
-  const { panel, stageBox, dock, all, main, onOthers, head } = useParts(p);
+  const { stage, panel, stageBox, dock, all, main, onOthers, head } = useParts(p);
   // The info column and its panel are Tab stops while they scroll (WCAG 2.1.1).
   const scrolls = useScrollTabStop();
+  // A desktop scene drawn as one picture, scaled as a whole (O211).
+  const composition = useComposition(stage, !p.phone);
   // A scene game (O208): its head, the scene in the stage, the input row as its foot (./roundScene.css).
   if (p.game?.layout === 'scene') {
     return <SceneBody head={head} stage={stageBox} dock={dock} all={all} />;
@@ -198,7 +215,13 @@ export function RoundBody(p: BodyProps): ReactElement {
   return (
     <>
       {stageBox}
-      <aside ref={scrolls} className="round-column" aria-label="About this round">
+      <aside
+        ref={scrolls}
+        className="round-column"
+        aria-label="About this round"
+        style={columnScale(composition)}
+        {...(composition === null ? {} : { 'data-sk-fit-scale': composition.scale })}
+      >
         <SpecialLine state={p.state} rule={p.rule} />
         {panel === null ? null : (
           <div ref={scrolls} className="sk-panel round-panel">
