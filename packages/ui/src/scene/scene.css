@@ -54,6 +54,9 @@
     4rem
   );
   --smg-rail: 0.95rem;
+  /* The table's width to its height (O210 F1, the owner's draft: about 640 x 320 at 1280 x 720). A
+     game that sizes its oval by it keeps the table's proportions at every window. */
+  --smg-table-ratio: 2;
   /* The air beside a figure along the rim (the slanted names of neighbours run side by side in it);
      the ring measures it (./seats.css `.smg-probe-air`) to know how many seats the rim holds. */
   --smg-seat-air: 0.5rem;

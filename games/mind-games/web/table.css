@@ -58,15 +58,35 @@
   position: relative;
   min-width: 0;
   width: min(100%, var(--game-keepout));
-  min-height: min(27rem, 90%);
   display: flex;
   /* Room outside the oval for the figures behind the rail and their slanted names: the distance to a
      figure's middle (0.64 of its size and a little air), the figure, and the name leaning out above
      it (below it on the lower side; 3.7 rem of height for a name of 4.8 rem); at the round ends the
      name stands level beside the figure (O207): the figure and a whole name of 4.8 rem in width.
-     The figure's size is set so the table is as tall as the scene (./scene.css). */
+     The figure's size is set from the scene's height and the felt's budget (./scene.css). */
   padding: calc(1.17 * var(--smg-fig-size) + var(--smg-names) / 2)
     calc(1.24 * var(--smg-fig-size) + 5.1rem);
+}
+
+/* The draft's proportions (O210 F1): the table box fills the scene (the grid's one row stretches) and
+   is a size container; the oval is the largest racetrack of `--smg-table-ratio` (2:1, ./scene.css) in
+   the room the seats leave, centred, never stretched to the box. The oval is the container the cards
+   size from (./cardText.css), so the table and its cards scale together and the felt round the cards
+   stays open for the flights. A felt whose content is taller (the text floors in a small window) grows
+   to it: nothing is cut. */
+.mg-table[data-scene='oval'] {
+  align-self: stretch;
+  min-height: 0;
+  container-type: size;
+}
+
+.mg-table[data-scene='oval'] > .smg-oval {
+  flex: none;
+  box-sizing: border-box;
+  width: min(100cqw, calc(100cqh * var(--smg-table-ratio)));
+  margin: auto;
+  aspect-ratio: var(--smg-table-ratio);
+  container-type: inline-size;
 }
 
 /* A laptop's height: the countdown a size smaller, so the felt (the figures' size is worked out for it)

@@ -93,4 +93,17 @@ describe('Mind Games flight origins: the placed start', () => {
     const [one] = placeWave([flight(['zed'], null)], layout(origins)).placed;
     expect([one?.from, one?.fromY]).toEqual([50, 200 - 339]);
   });
+
+  it('flies one line without the oval table, along the open felt with it (O210)', () => {
+    const [straight] = placeWave([flight(['anna'], 'spring')], layout(origins)).placed;
+    expect(straight?.viaY).toBeNull();
+    const oval = { ...layout(origins), rows: { above: 250, below: 520 } };
+    // A start above the coin row takes the row above the cards, one below it the row below.
+    const [high] = placeWave([flight(['anna'], 'spring')], oval).placed;
+    expect(high?.viaY).toBe(250 - 339);
+    const low = { ...oval, origins: { ...origins, chips: { anna: { x: 400, y: 600 } } } };
+    expect(placeWave([flight(['anna'], 'spring')], low).placed[0]?.viaY).toBe(520 - 339);
+    // A flight with no chip leaves its card upward, along the row above.
+    expect(placeWave([flight([], 'spring')], oval).placed[0]?.viaY).toBe(250 - 339);
+  });
 });

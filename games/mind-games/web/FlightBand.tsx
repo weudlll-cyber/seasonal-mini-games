@@ -192,7 +192,7 @@ function Flying(p: {
   readonly wave: Wave;
   readonly names: Readonly<Record<string, string>>;
 }): ReactElement {
-  const { flight: f, from, fromY, to, scale } = p.placed;
+  const { flight: f, from, fromY, to, scale, viaY } = p.placed;
   const label = labelOf(f, p.names);
   return (
     <span
@@ -201,10 +201,12 @@ function Flying(p: {
       data-from={f.from ?? ''}
       data-to={f.to}
       data-gone={p.wave.gone.includes(f.to)}
+      data-via={viaY !== null}
       style={{
         ...timesOf(p.wave),
         ['--mg-from' as string]: px(from),
         ['--mg-from-y' as string]: px(fromY),
+        ['--mg-via-y' as string]: px(viaY ?? 0),
         ['--mg-to' as string]: px(to),
         ['--mg-s' as string]: String(scale),
       }}
