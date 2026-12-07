@@ -215,14 +215,15 @@
       padding: 2px;
     }
 
-    /* The own card's pill on the card's foot, half over the flights' band: the card is as tall with
-       it as without, so the felt keeps its budget and the figures under the table their whole
-       names (O207; it made the table 25 px taller than its scene at 1024 x 600 and 1280 x 720). */
+    /* The own card's pill hangs under the card's button, in the flights' band (36 px, taller than
+       the pill), so it covers neither "1 pt" above nor the count below: the card is as tall with it
+       as without, so the felt keeps its budget and the figures under the table their whole names
+       (O207; in the flow it made the table 25 px taller than its scene at 1024 x 600 and 1280 x 720). */
     .mg-yours {
       position: absolute;
       top: 100%;
       left: 50%;
-      translate: -50% -50%;
+      translate: -50% 2px;
     }
 
     .mg-counts--waiting {
