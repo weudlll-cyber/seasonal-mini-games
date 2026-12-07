@@ -38,9 +38,14 @@
   font-size: var(--sk-font-size-small);
 }
 
+/* The title clips its overflow (the ellipsis), at its padding box: 2 px of padding each side, given
+   back by the margin so the words stay in line with the rows, leave room for ink past the text's box
+   (the bar of a "7" in "7 choices" reaches 1 px left of it and was cut, O207). */
 .round-log-title {
   flex: 1;
   min-width: 0;
+  padding-inline: 0.125rem;
+  margin-inline: -0.125rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
