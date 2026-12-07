@@ -199,6 +199,9 @@
 @container (max-width: 16rem) {
   .match-summary-page .match-summary.match-summary {
     overflow-y: auto;
+    /* The standings' row takes their whole height too, so "Back to Play" follows under them
+       (it lay over them, sweep 47749590061). */
+    grid-template-rows: auto auto auto;
   }
 
   .match-summary-page .match-summary-standings {

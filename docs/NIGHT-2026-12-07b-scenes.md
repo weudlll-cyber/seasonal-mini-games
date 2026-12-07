@@ -126,8 +126,11 @@ re-check below.
   1440 x 900 with 40 bots ("a flight still in the band after its 2400 ms", a timing check); the same
   spec passed in CI on the same commit (CI 47744996697, job e2e-timing mind-games-b), so the failure is
   this machine's load, not the change.
-- Sweep: one full run, 47745000137 (findings above), then one narrowed re-check (probe and floors)
-  after the fixes: see the report.
+- Sweep: one full run, 47745000137 (findings above). Narrowed re-check (probe and floors)
+  47749590061 on `9739c15`: every Mind Games finding gone but one the fix made, "Back to Play" over
+  the closing page's standings at 390 x 844 and 480 x 844 with 32 px (the standings kept their height
+  in a row that still shrank); the row now takes their height there. A second narrowed re-check: see
+  the report. Guess The Number and Safecracker keep their known 844 x 480 result (part B, B6).
 - sk-compare once against `origin/master`: 63 screens changed, 19 unchanged, 6 not comparable;
   `C:\Users\weudl\SeasonalCompare\mini-games\0.55.0\index.md`. The changes are this branch's Mind Games
   scene (rounds 1 to 5) and the kit's newer looks since master's v0.52.1. Kept until after the merge.
