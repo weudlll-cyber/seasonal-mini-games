@@ -369,3 +369,6 @@ beside the actions left a slot too narrow for "yellow" (`.bd-slot` clips). The r
 (the name only to a screen reader, its wire button shows it, T193) now follows the slot's own
 width (`@container bd-slot (max-width: 6rem)`, bd.css) instead of the window's. PR CI
 47781820474 on `2a2603a`: green.
+
+Re-check 2 (probe and floors, 47783441632 on `f5a170f`): everything passes but the master finding
+(GTN and Safecracker, result 844 × 480, B6). PR CI 47783446293 on `f5a170f`: green.
