@@ -9,6 +9,7 @@
  *                 headline, the margin or closest miss, the proof, the game's reveal, the top
  *                 placings with the team line, "Closest to winning" or every guess in full as
  *                 its middle card (T150) and the team result and standings after it. Here:
+ *                 in a low phone window (844 × 480) the first part is its box's height (B6);
  *                 with "All placings" open the first part grows and the page scrolls; the
  *                 placings (and the match summary's standings) as a table with fixed number
  *                 columns that fits a 390 px phone without scrolling; a player's name on one
@@ -32,6 +33,28 @@
 .sk-result-first:has([data-testid='all-placings'][aria-expanded='true']) {
   height: auto;
   min-height: var(--sk-result-box, calc(100dvh - var(--sk-result-top)));
+}
+
+/* A low phone window (844 × 480): the result is wider than the kit's 42 rem, so its bounded one
+   column (frames.css, K138) does not apply and a list game's first part kept its content's
+   height, 28 px past the screen (B6). Here it is the height of its box as there: the reveal
+   and the placings share what the head leaves, 3 to 2, each scrolling inside its own box, the
+   placings' floor the kit's; "All placings" open lets it grow as above. */
+@media (max-width: 899px) and (max-height: 499px) {
+  .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'], [data-sk-layout='board'])
+    > .sk-result-first:not(:has([data-testid='all-placings'][aria-expanded='true'])) {
+    height: var(--sk-result-box, auto);
+    min-height: min-content;
+    grid-template-rows: auto minmax(4rem, 3fr) minmax(
+        var(--sk-places-min, calc(4 * max(var(--sk-floor-target), 1.5rem) + var(--sk-space-1))),
+        2fr
+      );
+  }
+
+  .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none']) .sk-result-places {
+    min-height: 0;
+    overflow-y: auto;
+  }
 }
 
 .round-placings {
