@@ -6,10 +6,10 @@
  *         leaves out (O54).
  *
  * Responsibility: the layout follows the viewport (a landscape screen of 900 px or more is a
- *                 desktop, anything else a phone) and changes with it; a list game's desktop
- *                 (Safecracker's screens without their scene, ./fakes listFixture) has the stage with the round's guesses and the dock, and the info
- *                 column with the special line, the game's panel and "Your guesses" (shared mode
- *                 only), in individual mode the Others panel with each other player's guesses and
+ *                 desktop, anything else a phone) and changes with it; a board-layout game's
+ *                 desktop (Safecracker's screens in that layout, ./fakes boardFixture) has the info
+ *                 column with the special line, the game's panel, the round's guesses and the dock,
+ *                 in individual mode the Others panel with each other player's guesses and
  *                 "solved" (T260); its phone has the game's info line, whose tap opens the game's
  *                 panel as a sheet, the list and the dock. A scene game (Guess The Number) has
  *                 neither column nor list: the head with the special (a desktop's) and "Log (N)",
@@ -26,15 +26,15 @@ import type { RoundStateView } from '@smg/contracts';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { openGtn, openList, viewport } from './fakes.js';
+import { openBoard, openGtn, viewport } from './fakes.js';
 import { RoundScreen } from './RoundScreen.js';
 
-// Every guessing game is a scene now (O208): the list layout, still the platform's default, is
-// shown with Safecracker's screens without their layout (./fakes listFixture).
+// Every guessing game is a scene now (O208): the board layout's column and info line are shown
+// with Safecracker's screens in that layout (./fakes boardFixture).
 vi.mock('@smg-game/registry/web', async (importOriginal) => {
   const real = await importOriginal<typeof import('@smg-game/registry/web')>();
-  const { listFixture } = await import('./fakes.js');
-  return { ...real, GAME_SCREENS: { ...real.GAME_SCREENS, 'list-fixture': listFixture(real) } };
+  const { boardFixture } = await import('./fakes.js');
+  return { ...real, GAME_SCREENS: { ...real.GAME_SCREENS, 'board-fixture': boardFixture(real) } };
 });
 
 afterEach(() => {
@@ -44,7 +44,7 @@ afterEach(() => {
 
 const standings = [{ playerKey: 'w', name: 'Walter', rank: 1, points: 30, wins: 3 }];
 
-function show(state: RoundStateView = openList, gameId = 'list-fixture'): void {
+function show(state: RoundStateView = openBoard, gameId = 'board-fixture'): void {
   render(
     <RoundScreen
       live={{ state, feed: [], reload: () => Promise.resolve() }}
@@ -89,24 +89,18 @@ describe('the layout choice', () => {
   });
 });
 
-describe('a list game on a desktop', () => {
-  it('has the guesses and the dock on the stage, the panel and "Your guesses" beside it', () => {
+describe('a board-layout game on a desktop', () => {
+  it('has the special line, the panel, the guesses and the dock in the column', () => {
     show();
-    expect(screen.getByTestId('guess-list')).toBeTruthy();
-    expect(screen.getByTestId('own-list').textContent).toContain('1234');
+    expect(screen.getByTestId('guess-list').textContent).toContain('1234');
     expect(screen.getByTestId('special-line')).toBeTruthy();
     expect(screen.getByTestId('vault-door')).toBeTruthy();
     expect(screen.getByTestId('guess-button')).toBeTruthy();
     expect(screen.queryByTestId('info-line')).toBeNull();
   });
 
-  it('leaves "Your guesses" out in individual mode: the stage holds the same rows', () => {
-    show({ ...openList, secretMode: 'individual' });
-    expect(screen.queryByTestId('own-list')).toBeNull();
-  });
-
   it('lists the other players in individual mode under the panel, the phone in one line', () => {
-    show({ ...openList, secretMode: 'individual' });
+    show({ ...openBoard, secretMode: 'individual' });
     const rows = [...screen.getByTestId('others-panel').querySelectorAll('li')];
     // Walter only (the viewer is Anna), with the server's count and its solved flag.
     expect(rows.map((r) => r.textContent)).toEqual(['Walter9 guessessolved']);
@@ -124,7 +118,7 @@ describe('a list game on a desktop', () => {
   });
 });
 
-describe('a list game on a phone', () => {
+describe('a board-layout game on a phone', () => {
   it('has the game’s info line, whose tap opens the game’s panel as a sheet', () => {
     viewport(390, 844);
     show();
@@ -136,7 +130,6 @@ describe('a list game on a phone', () => {
       screen.getByTestId('game-sheet').querySelector('[data-testid="vault-door"]'),
     ).not.toBeNull();
     expect(screen.getByTestId('guess-button')).toBeTruthy();
-    expect(screen.queryByTestId('own-list')).toBeNull();
   });
 });
 
@@ -152,7 +145,7 @@ describe('a scene game (O208)', () => {
     expect(own?.textContent).toContain('Anna (you)');
     expect(screen.queryByTestId('ranking-own')).toBeNull();
     expect(screen.getByTestId('guess-input')).toBeTruthy();
-    for (const gone of ['guess-list', 'own-list', 'info-line', 'others-panel']) {
+    for (const gone of ['guess-list', 'info-line', 'others-panel']) {
       expect(screen.queryByTestId(gone), gone).toBeNull();
     }
   });
@@ -167,6 +160,12 @@ describe('a scene game (O208)', () => {
     expect(screen.getByTestId('guess-input')).toBeTruthy();
     fireEvent.click(screen.getByTestId('list-all'));
     expect(screen.getByTestId('all-list').textContent).toContain('40');
+  });
+
+  it('names where "Log (N)" goes on a short phone: the bar for a game that asks it (O209, E3)', () => {
+    expect(GAME_SCREENS['seasonal-target']?.logInBar).toBe(true);
+    show(openGtn, 'guess-the-number');
+    expect(screen.getByTestId('round-view').dataset['log']).toBeUndefined();
   });
 });
 

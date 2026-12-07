@@ -142,7 +142,7 @@ The rules of [02](02-game-guess-the-number.md) §12 apply: one screen without a 
 
 ### 10.1 Round screen: the vault (owner decision O208)
 
-The scene of [02](02-game-guess-the-number.md) §12.1 (standings left, ranking right with the own row pinned unless it is the first row, O209, the input bar under them, the phone order there):
+The scene of [02](02-game-guess-the-number.md) §12.1 (standings left, ranking right with the own row pinned unless it is the first row, O209; the whole safe in view down to 1024 × 600, with or without an open panel, E1, the input bar under them, the phone order there):
 
 - **The object:** a safe door with hinges, a three-spoke handle, a blinking red lamp and a slow shimmer across the steel; above the handle one "?" wheel per digit of the code; the **dial**: the numbers 0–9 (the digits in use) sit on a fixed, upright outer ring, and only the inner dial turns, to the last digit the viewer typed or tried (owner decision O208); a fallen digit is struck on the ring, the hint's digit stands in its wheel.
 - **Ranking row:** place, name, the best attempt as spaced digits with its pegs (filled green for a digit in place, hollow yellow for a right digit elsewhere; shape carries the meaning, the counts are in the row's accessible text), the tries; a legend for the pegs under the caption.

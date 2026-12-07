@@ -36,6 +36,8 @@ export const seasonalTargetWeb = {
   // The target room (O208, 02 §12.1): the player's panel is the scene in the stage, and the
   // input, the bar under it, draws the grid into the room's board (./slot).
   layout: 'scene' as const,
+  // A short phone: "Log (N)" at the input bar's end, which has the room (02d §11.1, O209).
+  logInBar: true as const,
   // The result keeps its board: the grid gets the result's free height (T123).
   resultLayout: 'board' as const,
   // 20 players or more: the list, the Players panel and the grid name each by tag (O62).

@@ -1,0 +1,64 @@
+/*
+ * @file   games/guess-the-number/web/studioFit.css
+ * @module games/guess-the-number/web
+ * @brief  The studio's object in a low desktop window (./Studio): its parts side by side, the LED
+ *         panel compact, so the object never scrolls in its box (O209, E1).
+ *
+ * Responsibility: 02 §12.1 (O208, O209). A desktop window up to 800 px high (1280 × 720): the LED
+ *                 panel puts the number, its answer and the heat bar on one line, the comment
+ *                 under them. Up to 680 px high in a wide scene (1024 × 600 without a panel; the
+ *                 scene's box is @smg/ui's `smg-scene-box` container): the facts span the top and
+ *                 the LED panel and "Just in" stand side by side under them. The scene's width is
+ *                 asked in rem, so at large text the parts stay one column and the view scrolls
+ *                 as a whole (apps/web largeText.css). Nothing is hidden or cut, the text keeps
+ *                 the kit's floors, and the object's fit (`--fit`, floor 0.6) shrinks the rest.
+ * Spec:           docs/spec/02-game-guess-the-number.md §12.1
+ */
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 800px) {
+  .gtn-stage {
+    gap: calc(var(--fit, 1) * var(--sk-space-1));
+  }
+
+  .gtn-led-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    column-gap: 0.75rem;
+  }
+
+  .gtn-led-who,
+  .gtn-led-comment {
+    flex: 1 0 100%;
+  }
+}
+
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 680px) {
+  @container smg-scene-box (min-width: 48rem) {
+    .gtn-stage {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-areas:
+        'facts facts'
+        'led justin';
+      align-items: start;
+      column-gap: var(--sk-space-2);
+    }
+
+    .gtn-stage > * {
+      width: auto;
+    }
+
+    .gtn-stage > .gtn-facts {
+      grid-area: facts;
+    }
+
+    .gtn-stage > .gtn-led {
+      grid-area: led;
+    }
+
+    .gtn-stage > .gtn-justin {
+      grid-area: justin;
+    }
+  }
+}

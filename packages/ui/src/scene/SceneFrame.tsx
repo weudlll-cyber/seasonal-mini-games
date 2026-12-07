@@ -8,7 +8,8 @@
  *                 parts side by side, the match standings on the left (the result's first rows,
  *                 kit K138: the first three and the viewer's own row, placing, name and points, in
  *                 the kit's plain list under a caption), the object in the centre as large as the
- *                 centre allows, the ranking on the right (./SceneRanking). A phone: the object
+ *                 centre allows, the ranking on the right (./SceneRanking); in a narrow scene box
+ *                 the standings over the ranking beside the object (O209). A phone: the object
  *                 small on top (`data-scene-row="top"`), the own row and the ranking under the
  *                 platform's input row (`data-scene-row="rest"`, the platform's layout
  *                 apps/web/src/round/roundScene.css); the standings are the Players panel's there.
