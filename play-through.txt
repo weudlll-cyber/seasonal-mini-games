@@ -1,0 +1,20 @@
+Mind Games table round 5 (O207), branch feat/mind-games-table, kit v0.55.0, light mode, Chromium.
+Rounds: Quick Test with seed "look", 30, 40 and 20 bots; result: 15 bots, 3 rounds.
+Measured per picture (own figure w x h in px, name size, seats, covers, page scroll, table inside the scene, list title):
+
+r30-1920x1000: {"seats":30,"more":"+1 more","figW":58,"figH":74,"nameFont":"14px","namesShown":30,"covers":[],"pageScroll":false,"tableInScene":8,"title":"8 choices cut=false lines=1"}
+r30-1366x768: {"seats":30,"more":"+1 more","figW":39,"figH":50,"nameFont":"14px","namesShown":30,"covers":[],"pageScroll":false,"tableInScene":1,"title":"8 choices cut=false lines=1"}
+r30-1280x720: {"seats":30,"more":"+1 more","figW":36,"figH":46,"nameFont":"14px","namesShown":30,"covers":[],"pageScroll":false,"tableInScene":4,"title":"8 choices cut=false lines=1"}
+r30-1024x600: {"seats":8,"more":"+23 more","figW":21,"figH":26,"nameFont":"14px","namesShown":8,"covers":[],"pageScroll":false,"tableInScene":8,"title":"9 choices cut=false lines=1"}
+panel-1280x720: {"seats":30,"more":"+1 more","figW":14,"figH":17,"nameFont":"14px","namesShown":30,"covers":[],"pageScroll":false,"tableInScene":0,"title":"10 choices cut=false lines=0"}
+panel-1024x600: {"seats":7,"more":"+24 more","figW":14,"figH":18,"nameFont":"14px","namesShown":7,"covers":[],"pageScroll":false,"tableInScene":4,"title":"11 choices cut=false lines=0"}
+r40-1280x720: {"seats":30,"more":"+11 more","figW":36,"figH":46,"nameFont":"14px","namesShown":30,"covers":[],"pageScroll":false,"tableInScene":4,"title":"9 choices cut=false lines=1"}
+r20-1024x600: {"seats":8,"more":"+13 more","figW":21,"figH":26,"nameFont":"14px","namesShown":8,"covers":[],"pageScroll":false,"tableInScene":8,"title":"7 choices cut=false lines=1"}
+result-1920x1000: {"pageScroll":false,"over":0,"prefsOver":0,"firstThree":true,"standingsH":220,"more":"true","prefsMore":"false","cut":[]}
+result-1366x768: {"pageScroll":false,"over":0,"prefsOver":0,"firstThree":true,"standingsH":150,"more":"true","prefsMore":"false","cut":[]}
+result-1280x720: {"pageScroll":false,"over":0,"prefsOver":0,"firstThree":true,"standingsH":142,"more":"true","prefsMore":"false","cut":[]}
+result-1024x600: {"pageScroll":false,"over":0,"prefsOver":1,"firstThree":true,"standingsH":116,"more":"true","prefsMore":"false","cut":[]}
+
+Looked at by the author. Wrong in the pictures:
+- r20-1024x600: the digit of "7 choices" looks lighter than the letters (nothing lies over it; headless Chromium's rendering, owner question 2 in the night sheet).
+- r40-1280x720: a flight chip ("bot-35", a player without a seat) crosses the clock in mid-flight; it is gone a moment later.
