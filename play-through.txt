@@ -1,0 +1,68 @@
+Round scenes (O208), part B. Branch feat/game-scenes at f54cdd3, light mode, Chromium, local e2e stack.
+Every round: Quick Test, seed "look", 30 bots, countdown 3 s, cooldown 3 s, fast specials off, bots wait
+40 s more after each guess (so each bot guessed once at the open and none ended the round). The season
+came out Spring for all four games. The viewer guessed once through the UI before the first picture:
+Guess The Number 400,000 (range 1-1,000,000), Safecracker 4170 (hint digit 4 locked), Bomb Defusal
+red-blue-yellow-green-white-black (8 wires, 6 cuts), Seasonal Target column 7 row 12. No round ended
+early; no picture shows page scroll (measured). The result: Guess The Number, 1-1,000, bots without
+delay, after the viewer's guess of 500. All matches were aborted at the end.
+
+01-gtn-30bots-1280x720.png - 1280x720 - Guess The Number - mid-round, viewer 1 try, every bot 1 try.
+  - The viewer's row shows twice at the top of the ranking: the pinned own row and, right under it, the
+    same row as rank 1 of the list. Two identical yellow rows read as a doubling.
+  - The 4th list row's comment ("...checked over its shoulder") is cut by the box's bottom, above
+    "More below" (the fade of a scrolling list; acceptable, noted).
+  - Otherwise nothing wrong: range, hint, "Your last guess", "Just in" all whole.
+
+02-safecracker-30bots-1280x720.png - 1280x720 - Safecracker - mid-round, viewer 1 try (4170: 2 right).
+  - The vault's display shows "4 ? ? ?" (the hint) and the dial points at 0: the object does not show
+    the viewer's code 4170; only the ranking row does.
+  - The legend's "wrong place" and "= right digit in the wrong place" break over two lines each in
+    a narrow column; it reads cramped.
+  - The own row is pinned at the top and again at rank 5 (same doubling as 01, less confusing here).
+
+03-bomb-30bots-1280x720.png - 1280x720 - Bomb Defusal - mid-round, viewer 1 try (2 of 6, yellow wrong).
+  - WRONG: the ranking panel is taller than the scene: its bottom is cut off by the scene's edge. The
+    own row at rank 4 shows only its top half and there is no "More below" in view.
+  - The bomb draws cuts 1 and 2 (red, blue) but not the viewer's wrong yellow cut.
+  - The scene is short (about 280 px) at this size; the wires are short but readable.
+
+04-target-30bots-1280x720.png - 1280x720 - Seasonal Target - mid-round, viewer 1 try (Cool, rank 9).
+  - Nothing wrong. Grid whole, bot tags readable, hint card whole, ranking scrolls with "More below"
+    (its 16th row half under the fade). Own tile framed with "you".
+
+05-gtn-1920x1000.png - 1920x1000 - Guess The Number - same round as 01.
+  - The pinned own row lays out oddly: the rank "1" and "1 try" sit on a line of their own under the
+    name, the comment below that; the list rows beside it are single-height.
+  - Large empty area in the studio: under "Just in" (about 190 px) and the whole left third of the
+    scene are empty purple.
+  - Same own-row doubling as 01.
+
+06-bomb-1920x1000.png - 1920x1000 - Bomb Defusal - same round as 03.
+  - Nothing cut. The own row in the list (rank 4) wraps "2 of 6" to a second line while every bot row
+    fits one line. Same own-row doubling. The bomb again shows only the two right cuts.
+
+07-safecracker-1024x600.png - 1024x600 - Safecracker - same round as 02.
+  - WRONG: the vault's lower part is cut off by the scene's bottom edge (the dial's "5" sits on the edge,
+    the safe's bottom frame is missing).
+  - The ranking shows only one list row (bot-28) under the legend and the own row; the legend takes
+    about half of the box.
+
+08-target-1024x600.png - 1024x600 - Seasonal Target - same round as 04 (selection reset to column 10,
+  row 10 by the reload).
+  - WRONG: the hint card and its white panel are out of step: the green card sticks out past the
+    white box's right edge, and the white box's bottom shows below the card, like two boxes offset.
+  - Tiles carry no bot tags at this size (small tiles; probably meant). Rank 1's "1 try" and the own
+    pinned row's "1 try" wrap to a second line.
+
+09-bomb-phone-390x844.png - 390x844 - Bomb Defusal - same round as 03, phone.
+  - WRONG: the wires are squeezed to a row of coloured dots; the bomb has no visible wires.
+  - WRONG: the instruction line "Tap colours in cutting order..." overlaps the bomb scene's lower edge
+    (dark text on the dark scene, unreadable).
+  - The ranking rows' "1 try" wraps under the score and the last visible row's "1 try" is half under
+    the fade. The footer wraps to two lines. Slot 1 shows only a red dot (its name hidden by width, as
+    the last fix intends).
+
+10-gtn-result-1280x720.png - 1280x720 - Guess The Number - result (bot-17 found 265 after 6 guesses).
+  - The "Next round" players list is cut at the box's bottom (bot-10 half visible) with no "more" mark.
+  - Otherwise nothing wrong: number, placings, "Closest to winning" whole.
