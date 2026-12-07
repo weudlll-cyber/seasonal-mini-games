@@ -14,14 +14,15 @@
  *                 apps/web/src/round/roundScene.css); the standings are the Players panel's there.
  *                 Standings without rows draw nothing. The client ranks nothing: the standings and
  *                 the rows come in the server's order. The object is a fitted root (the kit's
- *                 `useFitScale`, `self`). Layout and motion: ./sceneFrame.css.
- * Depends on:     react, @seasonal/kit/react (useFitScale), @seasonal/kit/plain.css
+ *                 `useFitScale`, `self`); what its floors leave over scrolls in its box, a Tab
+ *                 stop while it does (`useScrollTabStop`). Layout and motion: ./sceneFrame.css.
+ * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollTabStop), @seasonal/kit/plain.css
  *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ./SceneRanking,
  *                 ./sceneFrame.css
  * Used by:        ../index (games/<game>/web)
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
-import { useFitScale } from '@seasonal/kit/react';
+import { useFitScale, useScrollTabStop } from '@seasonal/kit/react';
 import type { ReactElement, ReactNode } from 'react';
 
 import { SceneRanking, type SceneRankingProps, type SceneRankRow } from './SceneRanking.js';
@@ -89,8 +90,10 @@ function SceneStandings(p: {
 
 export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): ReactElement {
   // The object is a fitted root (the kit's fit, floor 0.6): where its part of the window is
-  // short, its sizes follow `--fit` down to the kit's floors, nothing cut.
+  // short, its sizes follow `--fit` down to the kit's floors; past them the rest scrolls in the
+  // object's box (O111), a Tab stop, named, while it does (WCAG 2.1.1).
   const fit = useFitScale<HTMLDivElement>('mini-games', p.fitKey ?? 'scene', true);
+  useScrollTabStop(fit, 'This round');
   return (
     <div className={`smg-scene ${p.look}`} data-testid="scene">
       <SceneStandings rows={p.standings ?? []} viewerKey={p.viewerKey} />

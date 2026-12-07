@@ -81,9 +81,7 @@ export function BombArt(p: {
   return (
     <section className="bd-art" aria-label={p.label} data-testid="bomb-art">
       {/* The wall's rotating beacon, for the eye only (still under reduced motion). */}
-      <span className="bd-beacon" aria-hidden="true">
-        <span className="bd-beacon-light" />
-      </span>
+      <span className="bd-beacon" aria-hidden="true" />
       <div className="bd-dynamite" aria-hidden="true">
         <span className="bd-stick" />
         <span className="bd-stick" />

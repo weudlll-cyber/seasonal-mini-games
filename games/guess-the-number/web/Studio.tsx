@@ -5,7 +5,8 @@
  *
  * Responsibility: 02 §12.1 (O208). The shared frame (@smg/ui SceneFrame: the match standings, the
  *                 object, the ranking with the viewer's own row pinned) with the game's object, the
- *                 studio: two moving spotlights; the range block's facts, smaller (the range, the
+ *                 studio: two moving spotlights (drawn by ./studio.css on the scene's root, for
+ *                 the eye only); the range block's facts, smaller (the range, the
  *                 free hint, a Leaf Fall round's fallen numbers: ./RangeBar, ./FallenNumbers); the
  *                 LED panel with the last guess (./LedPanel); "Just in" with the newest four
  *                 guesses (./JustIn). The ranking's rows are the server's (`view.ranking`), each
@@ -25,7 +26,7 @@ import { SceneFrame } from '@smg/ui';
 import type { ReactElement } from 'react';
 
 import { FallenNumbers } from './FallenNumbers.js';
-import { JUST_IN, JustIn } from './JustIn.js';
+import { JustIn, justIn } from './JustIn.js';
 import { LedPanel, type LedGuess } from './LedPanel.js';
 import { RangeBar } from './RangeBar.js';
 import { RankLine, rankSignature, type RankRow } from './RankLine.js';
@@ -73,13 +74,12 @@ function ledOf(p: StudioProps, rows: readonly GuessRow[]): LedGuess | null {
   };
 }
 
-function StudioObject(p: StudioProps & { readonly rows: readonly GuessRow[] }): ReactElement {
+function StudioObject(
+  p: StudioProps & { readonly rows: readonly GuessRow[]; readonly led: LedGuess | null },
+): ReactElement {
   const v = p.view;
   return (
     <div className="gtn-stage">
-      {/* Two spotlights sweeping the studio, for the eye only (still under reduced motion). */}
-      <span className="gtn-spot gtn-spot--left" aria-hidden="true" />
-      <span className="gtn-spot gtn-spot--right" aria-hidden="true" />
       <div className="gtn-facts">
         <RangeBar range={v.range} />
         {v.hint === null ? null : (
@@ -89,7 +89,7 @@ function StudioObject(p: StudioProps & { readonly rows: readonly GuessRow[] }): 
         )}
         {p.leafFall ? <FallenNumbers removed={v.removed} /> : null}
       </div>
-      <LedPanel title={p.player ? 'Your last guess' : 'Latest guess'} guess={ledOf(p, p.rows)} />
+      <LedPanel title={p.player ? 'Your last guess' : 'Latest guess'} guess={p.led} />
       <JustIn rows={p.rows} names={p.names} frostMs={p.frostMs} now={p.now} />
     </div>
   );
@@ -106,12 +106,19 @@ export function Studio(p: StudioProps): ReactElement {
       comment={r.best === null ? null : (comments.get(r.best.receiveSeq) ?? null)}
     />
   );
-  // The object fits anew when its parts change in number (a hint, fallen numbers, new rows).
-  const fitKey = [p.view.hint === null, p.view.removed.length, Math.min(rows.length, JUST_IN)];
+  // The object fits anew when what it shows changes (a hint, fallen numbers, the LED's guess or
+  // its answer, a new row in "Just in"): a longer line may wrap and need room.
+  const led = ledOf(p, rows);
+  const fitKey = [
+    p.view.hint === null,
+    p.view.removed.length,
+    `${led?.key ?? ''}:${led?.feedback ?? ''}`,
+    ...justIn(rows).map((r) => `${r.key}:${r.feedback ?? ''}`),
+  ];
   return (
     <SceneFrame
       look="gtn-studio"
-      object={<StudioObject {...p} rows={rows} />}
+      object={<StudioObject {...p} rows={rows} led={led} />}
       standings={p.standings}
       viewerKey={p.viewerKey}
       ranking={{ ...p.view.ranking, renderRow, signature: rankSignature }}

@@ -11,7 +11,7 @@
  *                 load; a game's matches are ./sweepMatches'. What a screen leaves out of the
  *                 findings, or declares as an intended overlap or motion, is named with the
  *                 owner's decision.
- * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepMatches
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepLooks, ./sweepMatches
  * Used by:        ./sweep.spec, ./sweepAdmin, ./compare.spec, ./fit.spec
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47)
  */
@@ -25,6 +25,7 @@ import {
 } from '@seasonal/kit/testing';
 
 import { FROM_THE_PAGE, hostMenu, roundOpen, type Person } from './play.js';
+import { SHEET, stageOverlapsOf } from './sweepLooks.js';
 import { matchesOf, type Matches } from './sweepMatches.js';
 
 // What each page last loaded: its address and the window it loaded in.
@@ -134,21 +135,8 @@ const ROUND = [COMMENT, PAST_ROWS, ...PAST_COLUMNS];
 // O99 (the owner's reference): in a series' pause the bar under "Round 3 in 0:11" runs down to
 // the next round, a step a second, so it is meant to keep moving.
 const COUNTDOWN: IntendedMotion = { selector: '.next-round-fill', decision: 'O99' };
-// O97 (T351): Seasonal Mind Games' desktop stage spans the whole view as a grid, and the info
-// column stands in its free cell.
-const ON_SPLIT_STAGE: IntendedOverlap = {
-  control: '.round-column',
-  over: '.round-stage',
-  decision: 'O97',
-};
-const stageOverlaps = (game: string): readonly IntendedOverlap[] =>
-  game === 'mind-games' ? [ON_SPLIT_STAGE] : [];
-// O48: on a phone a panel is a sheet from under the bar to above the input, over the round.
-const DRAWER = '[data-testid="players-drawer"]';
-const SHEET: readonly IntendedOverlap[] = [
-  { control: '.round-live > *', over: DRAWER, decision: 'O48' },
-  { control: DRAWER, over: '.round-live > *', decision: 'O48' },
-];
+// The stage's intended overlaps (./sweepLooks): a scene game is one with a floor of ranking rows.
+const stageOverlaps = (game: string) => stageOverlapsOf(game, game in ROWS);
 
 // The rows a scene game's running round shows whole at 1280 × 720 at least, under the docked
 // chat: its ranking rows (O208; 3 at 390 × 844 too, the frame's floor there); the owner's

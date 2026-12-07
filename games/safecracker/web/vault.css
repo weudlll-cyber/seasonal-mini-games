@@ -41,14 +41,14 @@
   --sc-peg-near: #f5c542;
 }
 
-/* The centre: the facts over the door. */
+/* The centre: the facts over the door. It never shrinks below its parts, and centres them only
+   where they leave room, so the object's fit measures what they need from its top. */
 .sc-vault {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: calc(var(--fit, 1) * var(--sk-space-2));
   /* Room for the hinges outside the door's left edge. */
   padding-inline: 0.5rem;

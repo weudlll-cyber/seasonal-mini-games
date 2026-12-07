@@ -85,7 +85,8 @@ async function ownAnswer(page: Page): Promise<Locator> {
 
 // The phone round's parts top to bottom (bar, the room's board, the input bar, the ranking), the
 // grid's and the stage's width and how far the page scrolls; a missing part counts as past the
-// screen. The board as far as it shows: the scene's object clips what its row has no room for.
+// screen. The board as far as it shows: the scene's object shows what its row has room for (the
+// rest scrolls in it).
 async function phoneParts(page: Page) {
   return page.evaluate(() => {
     const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();

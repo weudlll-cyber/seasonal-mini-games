@@ -309,3 +309,55 @@ Safecracker: in place, then elsewhere; Bomb: the longest right start). Spec 02 �
 02c §11.1, 02d §11.1, 04 §4.7. Where the spec was silent: Guess The Number without closeness
 comments has no tier, so its list is ordered as where answers are hidden (owner question).
 "Explosions last" (Bomb) follows from the order by k, an explosion being k = 0.
+
+### B5: the end sweep's findings (Sweep 47774060260)
+
+The one full sweep failed for the four scene games (1,474 findings in GTN alone; Mind Games, the
+lobby, the admin areas and the player pages passed). Grouped by kind, each reproduced locally
+with a throw-away probe of the round screens at a few sizes (deleted), and fixed:
+
+1. **Ranking rows "cut".** Rows below the kit ScrollBox's edge are not findings (the probe meets
+   a text with its scroll box first); they were reported because the box itself reached past the
+   scene, which clips (`overflow: hidden`): its floor of rows (`min-height`) was taller than the
+   ranking's part at 200 % text and at 1024 × 600. Fixed by the layout (items 2 and 5); on a short
+   desktop window (≤ 640 px high) the floor yields as on a short phone (`roundScene.css`).
+   Nothing was allowed or declared for them.
+2. **The object cut at 200 % text and in low windows** (GTN's range, hint, LED, "Just in"; the
+   vault's facts and door; the bunker's facts; the room's plaque). Cause: the kit fit measured the
+   game's part, which filled the object and shrank (`flex: 1; min-height: 0`), so the fit never
+   saw the overflow and stayed at 1. The game's part now never shrinks below its parts
+   (`flex: 1 0 auto`; the vault centres them `safe`), so the fit shrinks to its floor; GTN's fit key
+   follows the LED and "Just in" (a longer line refits). At 200 % text the round view scrolls as a
+   whole (largeText.css: a desktop as the split layout already did; a phone wider than 16 rem as
+   narrower phones already did), the object and the ranking at their own size. What the floors
+   still leave over at 100 % text (1024 × 600, 320 × 568, 844 × 480) scrolls in the object's own
+   box, a Tab stop while it does (owner question below).
+3. **Spotlights and the beacon's light "outside the window" / "clipped fitted root"**: decoration
+   without a box of its own now (`.smg-scene.gtn-studio::before/::after`, `.bd-beacon::before`),
+   clipped by the scene and the drawing, never a fitted root's part (as the room's lamp already was).
+4. **Per-game symbols as cut text** (Bomb's ✓ and ✂, the pegs): text of the ranking rows of
+   item 1, cut with their rows; gone with it. Bomb's wire names on a phone (visually hidden, 1 px)
+   were counted as shown because the wire's sway rotated their box past 1 px: the drawn wire sways
+   now, its name stays level.
+5. **Start card** (899 × 700, 640 × 844, 844 × 480): new on this branch (master's nightly
+   47743419798 has none): the card spanned the phone scene's five rows. During the countdown the
+   phone scene has the list games' two rows (`:has(> .sk-start-card)`); at 200 % text item 2.
+6. **Overlapping control on phones**: the input row lies in the stage's middle row by design (the
+   subgrid, nothing of the scene there); declared as an intended overlap with O208
+   (`e2e/sweepLooks.ts`, beside Mind Games' and the sheet's, moved there from sweepScreens).
+7. **Players sheet on a phone** pushed the object and the bar off the screen: the sheet took its
+   long list's height as the ranking row's; it is size-contained now and scrolls its body.
+8. **A phone too low for the input and the own row** (Bomb at 844 × 480 and 320 × 568): the phone
+   scene's view scrolls instead of cutting the own row at the chat's bar.
+
+Owner's question, with a proposal: past the fit's floor at 100 % text (GTN at 1024 × 600 with a
+guess on the LED; any game at 320 × 568 and 844 × 480) the object scrolls in its own box. 02 §12.1
+names only the ranking as a scroll area; O111 lets the screen's scroll area take what the floors
+leave. Proposal: accept it (the object is the scene's fitted root, it scrolls only past the floor
+and is a named Tab stop then); otherwise GTN's "Just in" could keep fewer rows there.
+
+Master findings (nightly 47743419798): the result at 844 × 480 runs 28 px (GTN) and 20 px
+(Safecracker) past the screen (K138, B6): the first part takes its content's height in a page that
+scrolls (`.sk-docked-main`), so nothing makes the reveal (78 px: the secret 49, the range line 21)
+give way to its 4 rem floor; not fixed here (a bound on the first part's height in a low phone
+window is the likely fix). The lobby as a host at 899 × 700: 0 of the first 1 match whole (O183).

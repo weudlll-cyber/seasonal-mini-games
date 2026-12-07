@@ -57,6 +57,19 @@
   }
 }
 
+/* A scene game's phone view (O208) at large text, wider than that: the same, so its object and
+   ranking keep their size and the view scrolls. Never at 100 % text: no width is both under 25 rem
+   and over 400 px there, or under 50 rem and over 800 px. */
+@container live ((max-width: 25rem) and (min-width: 401px)) or
+  ((max-width: 50rem) and (min-width: 801px)) {
+  .match-live > .round-live.round-live[data-view='phone'][data-layout='scene'] {
+    grid-template-rows: none;
+    grid-auto-rows: max-content;
+    align-content: start;
+    overflow-y: auto;
+  }
+}
+
 /* A narrow desktop window (900 to about 1050 px wide), at any text: the list's guesses take
    one column, as two would cut names and answers (O109's two columns are for the wider
    window), and the list's head wraps. */
@@ -159,6 +172,13 @@
 
   .round-live.round-live[data-view='desktop'][data-layout='split'] {
     grid-template-rows: auto auto minmax(max-content, 1fr);
+    overflow-y: auto;
+  }
+
+  /* A scene game's (O208): the scene at the height its object and ranking need, the input row
+     under it, the whole view scrolling above the chat. */
+  .round-live.round-live[data-view='desktop'][data-layout='scene'] {
+    grid-template-rows: auto auto minmax(max-content, 1fr) auto;
     overflow-y: auto;
   }
 

@@ -49,43 +49,46 @@
   --gtn-down: #ffb070;
 }
 
-/* The centre: the facts, the LED panel and "Just in" from top to bottom, with the spotlights
-   behind them. */
+/* The centre: the facts, the LED panel and "Just in" from top to bottom. It fills the object and
+   never shrinks below its parts, so the object's fit measures what they need. */
 .gtn-stage {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: calc(var(--fit, 1) * var(--sk-space-2));
 }
 
-.gtn-stage > :not(.gtn-spot) {
+.gtn-stage > * {
   position: relative;
   z-index: 1;
   width: min(100%, 34rem);
 }
 
-.gtn-spot {
+/* The two spotlights, drawn by the scene's root behind its parts: the scene clips them at its
+   rounded edge, and as decoration without a box of their own they reach no window edge and no
+   fitted root. */
+.smg-scene.gtn-studio::before,
+.smg-scene.gtn-studio::after {
+  content: '';
   position: absolute;
   top: -10%;
-  width: 45%;
+  width: 30%;
   height: 120%;
   background: radial-gradient(50% 60% at 50% 0%, rgb(255 240 200 / 30%) 0%, transparent 75%);
   clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
   pointer-events: none;
 }
 
-.gtn-spot--left {
-  left: 5%;
-  transform-origin: 50% 0;
+.smg-scene.gtn-studio::before {
+  left: 18%;
   transform: rotate(18deg);
 }
 
-.gtn-spot--right {
-  right: 5%;
-  transform-origin: 50% 0;
+.smg-scene.gtn-studio::after {
+  right: 18%;
   transform: rotate(-18deg);
 }
 
@@ -221,6 +224,11 @@
     gap: var(--sk-space-1);
   }
 
+  /* Slimmer sides, so "1 and 1,000,000" stays on its line at 320 px with large text. */
+  .gtn-facts {
+    padding-inline: 0.5rem;
+  }
+
   .gtn-led-number {
     font-size: var(--sk-floor-display, 24px);
   }
@@ -232,11 +240,11 @@
 
 /* Motion: the spotlights sway, a new answer pops in. */
 @media (prefers-reduced-motion: no-preference) {
-  .gtn-spot--left {
+  .smg-scene.gtn-studio::before {
     animation: gtn-sway-left 7s ease-in-out infinite alternate;
   }
 
-  .gtn-spot--right {
+  .smg-scene.gtn-studio::after {
     animation: gtn-sway-right 9s ease-in-out infinite alternate;
   }
 

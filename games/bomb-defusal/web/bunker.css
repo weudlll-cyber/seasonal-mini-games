@@ -43,11 +43,11 @@
   --bd-bad: #ff8a80;
 }
 
-/* The centre: the facts on top, the drawn bomb filling the rest. */
+/* The centre: the facts on top, the drawn bomb filling the rest. It never shrinks below its parts,
+   so the object's fit measures what they need. */
 .bd-stage {
   position: relative;
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;

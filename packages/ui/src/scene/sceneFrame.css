@@ -14,7 +14,8 @@
  *                 in its box and keeps four rows in sight. A phone: the object, then (under the
  *                 platform's input row) the own row and the ranking filling the rest, three rows
  *                 in sight (the platform lets the floor yield on a short phone, T394); the standings are left to the Players
- *                 panel there (02 §12.1). Every motion is
+ *                 panel there (02 §12.1). The object fits (the kit's fit), and past its floors
+ *                 scrolls in its own box. Every motion is
  *                 under `prefers-reduced-motion: no-preference`, so a reduced-motion screen is a
  *                 still frame. Text keeps the kit's 14 px floor.
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
@@ -71,13 +72,16 @@
   flex: none;
 }
 
+/* The object, a fitted root: its game's part fills it and never shrinks below its own parts, so
+   the fit measures them (the game's CSS). What the kit's floors leave over scrolls here (O111);
+   sideways nothing runs out. */
 .smg-scene-object {
   position: relative;
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow: hidden auto;
 }
 
 /* A row of the standings or the ranking: the place, then the rest in one line where it fits; a

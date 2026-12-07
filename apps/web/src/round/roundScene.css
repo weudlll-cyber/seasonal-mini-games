@@ -13,8 +13,10 @@
  *                 "rest" (the viewer's own row and the ranking) below it, filling the height down
  *                 to the chat's bar (on a short phone the ranking gives way to its floor first, then
  *                 the object shrinks, T394); a sheet lies over that lower part only, so the input
- *                 row and the object stay in view. Nothing here knows a game: the scene's own layout is
- *                 @smg/ui's SceneFrame. The rest of the round view is ./round.css.
+ *                 row and the object stay in view. On a short desktop window the ranking's floor
+ *                 of rows yields too. At large text the whole view scrolls (./largeText.css).
+ *                 Nothing here knows a game: the scene's own layout is @smg/ui's SceneFrame. The
+ *                 rest of the round view is ./round.css.
  * Spec:           docs/spec/02-game-guess-the-number.md §12, §12.1
  */
 .round-live[data-view='desktop'][data-layout='scene'] {
@@ -78,6 +80,16 @@
 .round-live[data-view='phone'][data-layout='scene'] {
   grid-template-rows: auto auto minmax(0, max-content) auto minmax(min-content, 1fr);
   grid-template-areas: 'bar' 'head' 'top' 'dock' 'rest';
+  /* A phone too low even for that (844 × 480 with a tall input row): the view scrolls, so the own
+     row stays within reach under the input instead of being cut at the chat's bar. */
+  overflow-y: auto;
+}
+
+/* The countdown: the start card under the bar fills the view (./roundIntro.css), as in a list
+   game; the scene's rows wait for the round. */
+.round-live[data-view='phone'][data-layout='scene']:has(> .sk-start-card) {
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas: 'bar' '.';
 }
 
 /* A short phone view (375 × 667, the keyboard open, or large text in a low window): the frame's
@@ -121,4 +133,15 @@
    so the player can still guess (O48). */
 .round-live[data-view='phone'][data-layout='scene'] > .focus-panel {
   grid-row: 5 / -1;
+  /* The sheet takes the ranking's row as it is and scrolls its body: its own content (a long
+     Players list) never makes that row taller and pushes the object and the input away. */
+  contain: size;
+}
+
+/* A short desktop window (1024 × 600): the ranking's floor of rows yields, so its own row and the
+   rows that fit stay whole in the scene, the rest scrolling in its box. */
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
+  .round-live[data-view='desktop'][data-layout='scene'] .smg-scene {
+    --smg-scene-floor-rows: 0;
+  }
 }

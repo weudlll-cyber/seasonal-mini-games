@@ -20,7 +20,13 @@ import type { ReactElement } from 'react';
 import { Answer, arrivingIn } from './studioParts.js';
 
 // How many of the newest guesses the studio shows.
-export const JUST_IN = 4;
+const JUST_IN = 4;
+
+// The rows "Just in" shows: newest first, as the round's list orders its rows (by when the server
+// received them), the four newest.
+export function justIn(rows: readonly GuessRow[]): readonly GuessRow[] {
+  return [...rows].sort((a, b) => b.at - a.at).slice(0, JUST_IN);
+}
 
 export function JustIn(p: {
   readonly rows: readonly GuessRow[];
@@ -28,8 +34,7 @@ export function JustIn(p: {
   readonly frostMs: number | null;
   readonly now: () => number;
 }): ReactElement {
-  // Newest first, as the round's list orders its rows (by when the server received them).
-  const rows = [...p.rows].sort((a, b) => b.at - a.at).slice(0, JUST_IN);
+  const rows = justIn(p.rows);
   return (
     <section className="gtn-justin" aria-label="Just in">
       <h2 className="gtn-justin-title">Just in</h2>
