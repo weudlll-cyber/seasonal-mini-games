@@ -15,7 +15,7 @@
 import type { Choice } from '@smg-game/mind-games';
 
 import { measureOrigins } from './chipOrigins.js';
-import type { Flight, Layout } from './flights.js';
+import { ICON_PX, type Flight, type Layout } from './flights.js';
 
 // What a flight's label says, and its class.
 export const labelOf = (f: Flight, names: Readonly<Record<string, string>>) =>
@@ -78,14 +78,22 @@ export function layoutOf(
   return rows === null ? layout : { ...layout, rows };
 }
 
-// On the oval table (O210 F1), the middles of the open felt above and below the cards, from the
-// host's top; null elsewhere (the phone's felt, the band outside a table), where flights fly straight.
+// A label's room over its coin (./flights.css: 6 px above the coin's box, 16 px high).
+const LABEL_ROOM = 22;
+
+// On the oval table (O210 F1), the rows of open felt above and below the cards the flights travel
+// along, from the host's top; null elsewhere (the phone's felt, the band outside a table), where
+// flights fly straight. Above, the middle of the felt over the cards; below, the middle too, but
+// at least so far under the cards that the label over the coin clears them, as far as the coin
+// stays on the felt.
 function rowsOf(band: HTMLElement, frames: readonly HTMLElement[], box: DOMRect) {
   const felt = band.closest('.mg-table[data-scene="oval"]')?.querySelector('.smg-felt');
   if (felt == null || frames.length === 0) return null;
   const f = felt.getBoundingClientRect();
-  const tops = frames.map((e) => e.getBoundingClientRect());
-  const top = Math.min(...tops.map((r) => r.top));
-  const bottom = Math.max(...tops.map((r) => r.bottom));
-  return { above: (f.top + top) / 2 - box.top, below: (bottom + f.bottom) / 2 - box.top };
+  const rects = frames.map((e) => e.getBoundingClientRect());
+  const top = Math.min(...rects.map((r) => r.top));
+  const bottom = Math.max(...rects.map((r) => r.bottom));
+  const under = Math.max((f.bottom - bottom) / 2, ICON_PX / 2 + LABEL_ROOM);
+  const below = Math.min(bottom + under, f.bottom - ICON_PX / 2);
+  return { above: (f.top + top) / 2 - box.top, below: below - box.top };
 }

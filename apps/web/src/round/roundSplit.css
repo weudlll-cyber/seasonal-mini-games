@@ -23,11 +23,11 @@
  * Spec:           docs/spec/02e-game-mind-games.md §11; docs/spec/02-game-guess-the-number.md §12
  */
 /* What the page takes of the window's height besides the scene (`--game-chrome`): the bar, the dock (the
-   kit's 190 px strip at every desktop height, O205) and the gaps (8 px less under 760 px high, where the
-   page's padding is 12 px); a second row of text in the strip while a panel is open (O204). A game sizes
-   its figures from the height left. */
+   low strip at every desktop height, ../match/docked.css, O210 F2) and the gaps (8 px less under 760 px
+   high, where the page's padding is 12 px); a second row of text in the strip while a panel is open
+   (O204). A game sizes its figures from the height left. */
 :root {
-  --game-chrome: 351px;
+  --game-chrome: calc(161px + var(--sk-dock-low-height, 100px));
 }
 
 @media (max-height: 759px) {
@@ -37,7 +37,7 @@
 }
 
 :root:has(.round-live[data-panel]) {
-  --game-chrome: 380px;
+  --game-chrome: calc(190px + var(--sk-dock-low-height, 100px));
 }
 
 @media (max-height: 759px) {

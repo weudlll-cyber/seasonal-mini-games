@@ -172,8 +172,11 @@
     grid-row: 2;
   }
 
+  /* At least the width a name and its points need on one line ("Summer 1 pt", 5.5 rem: a second line
+     makes the card 17 px taller), as far as four cards fit the felt (20 % each where the table is small,
+     1024 x 600). */
   .mg-choices {
-    --mg-card-w: 15cqw;
+    --mg-card-w: max(15cqw, min(5.5rem, 20cqw));
     --mg-band-h: clamp(32px, 5.4cqw, 60px);
     --mg-name-size: max(var(--sk-floor-text), 2.4cqw);
     --mg-small-size: max(var(--sk-floor-text), 2cqw);
@@ -181,7 +184,7 @@
   }
 
   .mg-choices[data-count='5'] {
-    --mg-card-w: 12.5cqw;
+    --mg-card-w: max(12.5cqw, min(5.5rem, 16cqw));
   }
 
   .mg-choice {
@@ -232,29 +235,31 @@
 }
 
 /* The felt's budget, from which ./scene.css sizes the figures round the table: the oval's height is
-   about the budget and 13 px (the figures take the rest of the scene's height), so the budget is the
-   draft's table (O210 F1): about 300 px of oval up to 800 px high, 340 px up to 860 px. */
+   about the budget and 13 px, the figures take the rest of the scene's height. It shares the height the
+   low strip frees (O210 F2) between the draft's table (F1) and larger figures (F3): about 285 px of oval
+   up to 800 px high (570 x 285 at 1280 x 720, the figures 33 px there and 50 px at 1366 x 768), 313 px up
+   to 860 px (the figures at their 4 rem). */
 @media (max-height: 860px) {
   :root {
-    --smg-core: 327px;
+    --smg-core: 300px;
   }
 
   :root:has(.round-live[data-panel]) {
-    --smg-core: calc(327px + 2.6rem);
+    --smg-core: calc(300px + 2.6rem);
   }
 }
 
 /* 800 px high and less (1280 x 720, 1366 x 768, 1024 x 600) (O207, O210). */
 @media (max-height: 800px) {
   :root {
-    --smg-core: 287px;
+    --smg-core: 272px;
   }
 
   /* An open Players panel puts "Hide my switches" in a row of its own over the table (./table.css):
      the felt's budget takes that row too, and the figures may be smaller than elsewhere (0.85 rem,
      measured at 1280 x 720), so they and their names stay inside the scene. */
   :root:has(.round-live[data-panel]) {
-    --smg-core: calc(287px + 2.6rem);
+    --smg-core: calc(272px + 2.6rem);
     --smg-fig-min: 0.85rem;
   }
 }

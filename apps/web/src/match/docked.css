@@ -20,8 +20,9 @@
  *                 dock, its ranking scrolling inside and its input dock right above the chat
  *                 bar. In the bar's form 'field' the sheet holds
  *                 the messages only (the bar has the field); in the form 'line' the bar is the
- *                 line alone (O109), the kit's own 54 px. The strip's height under 760 px high
- *                 (O206, O207). The next round's box under a game's own result is ./nextRound.css.
+ *                 line alone (O109), the kit's own 54 px. The strip is the kit's low 100 px at
+ *                 every desktop height (O210 F2). The next round's box under a game's own result is
+ *                 ./nextRound.css.
  *                 Colours only from the tokens.
  * Spec:           docs/spec/02e-game-mind-games.md §11; docs/spec/02-game-guess-the-number.md §12
  */
@@ -143,15 +144,28 @@
   }
 }
 
-/* A desktop window under 760 px high: 12 px above and below, so three standings rows show
-   (T367, past the owner's list of what may shrink; needs the owner's word). The strip is 150 px there
-   (O207, the owner's decision of 2026-12-06: the table's figures clearly larger; the kit's own is 100 px
-   unless a game sets `--sk-dock-low-height`, K142); from 760 px high it is the kit's full 190 px. */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
-  :root {
-    --sk-dock-low-height: 150px;
+/* The strip is low at every desktop size (O210 F2, the approved draft: the field and the latest
+   messages, the space going to the game; superseding O206's 190 px and O207's 150 px): the kit's least,
+   100 px (`--sk-dock-low-height`, K142). The kit sets it only in a window under 760 px high and keeps its
+   own 190 px above (no setting of a game's there, @seasonal/kit/dock.css), so the docked page sets the
+   strip's height itself at every height, with the low strip's 4 px above and below its body. */
+:root {
+  --sk-dock-low-height: 100px;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .match-docked > .sk-docked {
+    --sk-dock-height: var(--sk-dock-low-height);
   }
 
+  .match-docked .sk-chat-dock[data-sk-view='desktop'] .sk-chat-dock-body {
+    padding-block: 4px;
+  }
+}
+
+/* A desktop window under 760 px high: 12 px above and below, so three standings rows show
+   (T367, past the owner's list of what may shrink; needs the owner's word). */
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
   #root .shell-main.shell-main:has(.match-docked) {
     padding-block: 12px 8px;
   }

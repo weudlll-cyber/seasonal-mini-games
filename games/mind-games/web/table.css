@@ -80,12 +80,14 @@
   container-type: size;
 }
 
+/* Its height is the ratio's (a minimum) or its felt's content where that is taller (the countdown and the
+   cards at the text floors), never cut. */
 .mg-table[data-scene='oval'] > .smg-oval {
   flex: none;
   box-sizing: border-box;
   width: min(100cqw, calc(100cqh * var(--smg-table-ratio)));
+  min-height: min(calc(100cqw / var(--smg-table-ratio)), 100cqh);
   margin: auto;
-  aspect-ratio: var(--smg-table-ratio);
   container-type: inline-size;
 }
 

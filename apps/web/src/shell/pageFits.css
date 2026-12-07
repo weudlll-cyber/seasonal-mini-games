@@ -8,7 +8,8 @@
  *                 app header (the round and the result hide it, ../match/docked.css): as high as
  *                 the window leaves it under the header and over the build badge,
  *                 filling that height (a flex column, no fixed sum), never scrolling the page. The docked chat is the kit's strip
- *                 (`@seasonal/kit/dock.css`, 190 px, 100 px under 760 px of window height) or on a
+ *                 (`@seasonal/kit/dock.css`, 190 px, 100 px under 760 px of window height; a match's
+ *                 waiting page 100 px at every height, ../match/docked.css, O210 F2) or on a
  *                 phone its bar with the sheet; the area above it scrolls where the boxes stand one
  *                 under the other. On a landscape window of 900 px and more whose column is at
  *                 least 56 rem wide (so not at large text on a small window) the page's `fits`

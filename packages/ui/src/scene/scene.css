@@ -65,11 +65,12 @@
 }
 
 /* A low window: a slimmer rail, so the table keeps its size; the names lean less steeply, so they
-   reach less far above and below the figures (3.1 rem instead of 3.7 rem each side, ./table.css). */
+   reach less far above and below the figures (2.8 rem instead of 3.7 rem each side; at 22° the names
+   of neighbours 47 px apart along the rim still run clear of each other, O210 F3). */
 @media (max-height: 800px) {
   :root {
-    --smg-slant: 28deg;
-    --smg-names: 6.2rem;
+    --smg-slant: 22deg;
+    --smg-names: 5.6rem;
   }
 }
 
