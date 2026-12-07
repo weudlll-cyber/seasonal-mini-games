@@ -7,8 +7,10 @@
  *                 MG-N8). A desktop: one grid filling the height the page leaves, never
  *                 scrolling: the game's headline row over the left column with "Round history"
  *                 in the head row's right cell, over the next-round box (O186); the left column (the game's winners and cards, then the standings,
- *                 which take the rest of the height, at least 120 px, and scroll inside
- *                 themselves when needed under their title, their rows in two columns); the right
+ *                 which take the rest of the height, at least their head and the first three
+ *                 places whole (K138), and scroll inside themselves when needed under their
+ *                 opaque title, with the kit's fade and the viewer's row stuck to the foot, their
+ *                 rows in two columns, O207); "Round history" is ./resultLines.css; the right
  *                 column, 376 px, the next-round box from the winners' top to the foot. A phone: one column
  *                 in the page's order (headline, winners, cards, next round, standings), the
  *                 standings without a height or a scroll of their own and with the viewer's own
@@ -23,7 +25,8 @@
   display: grid;
   /* The reference's right column: 340 px of content and its padding (T366). */
   grid-template-columns: minmax(0, 1fr) 376px;
-  grid-template-rows: auto auto auto minmax(64px, 1fr);
+  /* The standings at least as tall as their head and the first three places whole (K138, O207). */
+  grid-template-rows: auto auto auto minmax(9.4rem, 1fr);
   /* The screen's scale (`--fit`, ./useFit, O111): 1 where the grid has the room. */
   gap: calc(var(--fit, 1) * 14px) calc(var(--fit, 1) * 20px);
 }
@@ -72,13 +75,27 @@
   background: color-mix(in srgb, var(--sk-color-surface) 72%, transparent);
 }
 
+/* The kit's scroll box (./RoundStandings): its "More below" fade ends in the panel's ground. */
 .round-standings {
+  --sk-scroll-fade: var(--sk-color-surface);
+  /* A slim fade, so the box's floor (the head and the rows of the first three) stays small. */
+  --sk-scroll-fade-height: 1.25rem;
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 14px 18px;
   overflow-y: auto;
+}
+
+/* A desktop's viewer row stays in sight at the panel's foot, above the fade, on an opaque ground,
+   while the panel opens at its first three (K138, O207). */
+.round-standings-rows .round-standing[data-own='true'] {
+  position: sticky;
+  bottom: var(--sk-scroll-fade-height, 0px);
+  z-index: 1;
+  background: var(--sk-scroll-fade);
+  border-radius: 8px;
 }
 
 .round-standings-head {
@@ -170,65 +187,25 @@
   display: none;
 }
 
-/* "Round history": a small button at the right of the headline row; its list over the page. */
-.round-result-lines {
-  position: absolute;
-  z-index: 2;
-  top: 0;
-  right: 0;
-}
+/* "Round history", its button and list: ./resultLines.css. */
 
-/* A desktop: the button has the head row's right cell, over the next-round box's column, and the
-   headline the left column, so the button lies over nothing (O186). */
-@media (min-width: 900px) and (orientation: landscape) {
-  .round-result--own .round-result-first > * > :first-child {
-    grid-column: 1;
-  }
-
-  .round-result--own .round-result-first > .round-result-lines {
-    position: relative;
-    grid-row: 1;
-    grid-column: 2;
-    justify-self: end;
-    align-self: start;
-  }
-
-  .round-result-lines > summary {
-    margin-block: 0;
-  }
-}
-
-/* A small button to the eye and a full target (44 px, journey 47) in the line's own height. */
-.round-result-lines > summary {
-  min-height: var(--sk-hit-target);
-  /* Downwards only: above it is the screen's edge. */
-  margin-block: 0 -8px;
-  padding-inline: 0.85rem;
-  font-size: var(--sk-font-size-small);
-  list-style: none;
-}
-
-.round-result-lines > summary::-webkit-details-marker {
-  display: none;
-}
-
-.round-result-lines-body {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 0.4rem);
-  right: 0;
-  width: min(24rem, 80vw);
-  max-height: 16rem;
-  overflow-y: auto;
-  padding: var(--sk-space-2);
-  border: 1px solid var(--sk-color-border);
-  border-radius: var(--sk-radius);
-  background: var(--sk-color-surface);
-  box-shadow: var(--sk-shadow-raised);
-}
-
-/* A desktop window under 760 px high: the standings' rows 5 px above and below (T367). */
+/* A desktop window under 760 px high: the standings' rows 5 px above and below (T367), the box's
+   padding and floor 8 px less, so the grid fits the 150 px strip's room at 1280 x 720 (O207). */
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
+  .round-result--own {
+    grid-template-rows: auto auto auto minmax(8.9rem, 1fr);
+  }
+
+  .round-standings {
+    padding-block: 10px;
+  }
+
+  .round-standings-head {
+    top: -10px;
+    margin-top: -10px;
+    padding-top: 10px;
+  }
+
   .round-standing {
     padding-block: 5px;
   }
@@ -237,6 +214,10 @@
 /* A desktop window up to 640 px high (1024 × 600): the standings' box and its head are tighter, so the
    box shows its rows whole beside the fitted cards (O202, the result's cut at 1024 × 600). */
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
+  .round-result--own {
+    grid-template-rows: auto auto auto minmax(7.2rem, 1fr);
+  }
+
   .round-standings {
     gap: 2px;
     padding: 8px 14px;
@@ -273,9 +254,14 @@
     overflow: visible;
   }
 
-  /* Part of the page on a phone: nothing sticks. */
-  .round-standings-head {
+  /* Part of the page on a phone: nothing sticks (the own line above the rows says where the
+     viewer is). */
+  .round-standings-head,
+  .round-standings-rows .round-standing[data-own='true'] {
     position: static;
+  }
+
+  .round-standings-head {
     margin: 0;
     padding: 0;
     background: none;
@@ -304,9 +290,5 @@
     padding-block: 8px;
     border-top: 0;
     border-bottom: 2px solid color-mix(in srgb, var(--own-amber) 40%, transparent);
-  }
-
-  .round-result-lines > summary {
-    margin-block: 0;
   }
 }

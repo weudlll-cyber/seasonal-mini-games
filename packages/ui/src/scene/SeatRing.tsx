@@ -77,6 +77,15 @@ function useLeavers(shown: readonly PlacedSeat[]): readonly PlacedSeat[] {
 
 type Phase = 'in' | 'enter' | 'leave';
 
+// Whether a place (percentages of the box) lies on one of the racetrack's round ends, in their
+// middle part (within 0.7 of the radius from the middle height): there the seats stack upward.
+function onEnd(at: { readonly x: number; readonly y: number }, size: Size): boolean {
+  const r = Math.min(size.width, size.height) / 2;
+  const x = (at.x / 100) * size.width;
+  const y = (at.y / 100) * size.height;
+  return (x < r || x > size.width - r) && Math.abs(y - size.height / 2) < 0.7 * r;
+}
+
 function Seat(p: {
   readonly seat: PlacedSeat;
   readonly size: Size;
@@ -84,7 +93,8 @@ function Seat(p: {
 }): ReactElement {
   const at = placeOf(p.seat.angle, p.size.width, p.size.height);
   // Names lean outward: left half to the left, right half to the right; above the figure on the
-  // table's upper half, below it on the lower.
+  // table's upper half, below it on the lower. On the table's round ends, where the neighbours sit
+  // above one another, a name stands level beside its figure (./seats.css, O207).
   const style: CSSProperties = { left: `${String(at.x)}%`, top: `${String(at.y)}%` };
   return (
     <span
@@ -93,6 +103,7 @@ function Seat(p: {
       data-own={p.seat.own}
       data-v={at.y > 60 ? 'bottom' : 'top'}
       data-h={at.x < 49.5 ? 'left' : 'right'}
+      data-end={onEnd(at, p.size)}
       style={style}
     >
       <span className="smg-seat-fig" data-seat={p.seat.key}>
@@ -164,14 +175,15 @@ function useSettled(): boolean {
 }
 
 export function SeatRing(p: SeatRingProps): ReactElement {
-  const { ref, size } = useBox();
-  const capacity = capacityOf(size.width, size.height, size.root);
+  // Measured anew when the seated names change (the widest one sets the air beside a figure
+  // where names stand beside their figures, ./scene.css, O207).
+  const { ref, size } = useBox(p.seats.map((s) => s.name).join('\n'));
+  const capacity = capacityOf(size.width, size.height, size);
   const ordered = useStableSeats(p.seats);
   const ring = ringOf(ordered, capacity, p.unnamed ?? 0);
   const shown = useShown(ring.seats);
   // Figures shrink as the seats grow in number so they all fit the rim without touching.
-  const places = ring.seats.length + (ring.more > 0 ? 1 : 0);
-  const k = figureScale(rimLength(size.width, size.height), places, size.figPx, size.root);
+  const k = figureScale(rimLength(size.width, size.height), ring.places, size.figPx, size);
   const settled = useSettled();
   const leaving = useLeavers(shown);
   const fresh = useEntering(shown);
@@ -181,10 +193,16 @@ export function SeatRing(p: SeatRingProps): ReactElement {
       ref={ref}
       className="smg-ring"
       data-settled={settled}
-      style={{ '--smg-seat-k': k } as CSSProperties}
+      style={
+        {
+          '--smg-seat-k': k,
+          ...(size.nameW > 0 ? { '--smg-name-w': `${String(size.nameW)}px` } : {}),
+        } as CSSProperties
+      }
     >
-      {/* As wide as a figure: what the ring measures to know how many seats the rim holds. */}
+      {/* As wide as a figure and as the air beside it: what the ring measures to know how many seats the rim holds. */}
       <span className="smg-probe" aria-hidden="true" />
+      <span className="smg-probe-air" aria-hidden="true" />
       <div className="smg-seats" aria-hidden="true">
         {shown.map((s) => (
           <Seat key={s.key} seat={s} size={size} phase={fresh.has(s.key) ? 'enter' : 'in'} />

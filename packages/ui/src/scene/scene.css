@@ -23,6 +23,9 @@
   --smg-room-shadow: inset 0 0 7rem rgb(90 60 20 / 18%);
   --smg-on-room: #2a2118;
   --smg-veil: rgb(246 239 226 / 74%);
+  /* The veil as it looks over the room, opaque: the ground of a sticky head or row and of a scroll
+     box's fade, which nothing may show through (O207). */
+  --smg-veil-solid: #f1e9da;
   --smg-felt:
     radial-gradient(ellipse at 50% 18%, rgb(255 255 255 / 16%) 0%, transparent 62%),
     radial-gradient(ellipse at 50% 50%, #237752 0%, #1f6b4a 62%, #175238 100%);
@@ -42,12 +45,18 @@
      most 4 rem and at least 1.3 rem. The rail's thickness. */
   --smg-names: 7.4rem;
   --smg-core: 240px;
+  /* The figures' floor; a game lowers it where its scene has less height (Mind Games with the Players
+     panel open, O207). */
+  --smg-fig-min: 1.3rem;
   --smg-fig-size: clamp(
-    1.3rem,
-    calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - var(--smg-names) - 1.4rem) / 2.34),
+    var(--smg-fig-min),
+    calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - var(--smg-names) - 1.8rem) / 2.34),
     4rem
   );
   --smg-rail: 0.95rem;
+  /* The air beside a figure along the rim (the slanted names of neighbours run side by side in it);
+     the ring measures it (./seats.css `.smg-probe-air`) to know how many seats the rim holds. */
+  --smg-seat-air: 0.5rem;
   /* How steeply a name leans. */
   --smg-slant: 35deg;
 }
@@ -68,8 +77,9 @@
 }
 
 /* A window of 640 px or less (1024 x 600): there is no height for names above and below the figures, so
-   they sit without them (the standings and the Players panel name everyone), and the figures take the
-   room the missing names leave. */
+   each name stands beside its figure, level with it (./seats.css), and a seat takes the name's width
+   along the rim besides its figure (`--smg-seat-air`: the ring seats as many as fit so, the rest is
+   "+N more", O207). The figures take the height the names leave. */
 @media (max-height: 640px) {
   :root {
     --smg-fig-size: clamp(
@@ -77,10 +87,6 @@
       calc((100vh - var(--game-chrome, 351px) - var(--smg-core) - 3.4rem) / 2.54),
       4rem
     );
-  }
-
-  .smg-seat .smg-seat-name {
-    display: none;
   }
 }
 
@@ -91,6 +97,7 @@
   --smg-room-shadow: inset 0 0 8rem rgb(0 0 0 / 50%);
   --smg-on-room: #eef2fb;
   --smg-veil: rgb(10 18 40 / 62%);
+  --smg-veil-solid: #0e1832;
   --smg-felt:
     radial-gradient(ellipse at 50% 18%, rgb(255 255 255 / 10%) 0%, transparent 62%),
     radial-gradient(ellipse at 50% 50%, #1b5a3e 0%, #164d36 62%, #103a28 100%);

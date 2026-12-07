@@ -60,11 +60,14 @@ describe('the ring', () => {
     expect(more).toBe(0);
   });
 
-  it('gives the last place to "+N more" when the rim is full', () => {
-    const ring = ringOf([seat('me', true), seat('a'), seat('b'), seat('c'), seat('d')], 3);
-    expect(ring.seats.map((s) => s.key)).toEqual(['me', 'a']);
-    expect(ring.more).toBe(3);
-    expect(ring.moreAngle).toBeCloseTo(240);
+  it('gives "+N more" the top middle with a free place either side when the rim is full (O207)', () => {
+    const seven = [seat('me', true), ...['a', 'b', 'c', 'd', 'e', 'f'].map((k) => seat(k))];
+    const ring = ringOf(seven, 6);
+    expect(ring.seats.map((s) => s.key)).toEqual(['me', 'a', 'b']);
+    expect(ring.seats.map((s) => s.angle)).toEqual([0, 60, 300]);
+    expect(ring.places).toBe(6);
+    expect(ring.more).toBe(4);
+    expect(ring.moreAngle).toBeCloseTo(180);
   });
 
   it('counts unnamed players only in "+N more"', () => {
@@ -82,7 +85,8 @@ describe('the ring', () => {
     const thirtyOne = ringOf(many(31), 100);
     expect(thirtyOne.seats).toHaveLength(30);
     expect(thirtyOne.more).toBe(1);
-    expect(thirtyOne.moreAngle).toBeCloseTo(360 * (30 / 31));
+    expect(thirtyOne.places).toBe(33);
+    expect(thirtyOne.moreAngle).toBeCloseTo(360 * (17 / 33));
   });
 
   it('keeps the viewer on the smallest rim', () => {
@@ -103,15 +107,22 @@ describe('the places and the capacity', () => {
     expect(capacityOf(800, 300)).toBeGreaterThan(capacityOf(400, 200));
     expect(capacityOf(10, 10)).toBe(1);
   });
+
+  it('holds fewer seats where a name stands beside each figure (O207)', () => {
+    const rim = rimLength(800, 300);
+    expect(capacityOf(800, 300, { root: 16, air: 8 })).toBe(Math.floor(rim / (1.6 * 16 + 8)));
+    expect(capacityOf(800, 300, { root: 16, air: 90 })).toBe(Math.floor(rim / (1.6 * 16 + 90)));
+  });
 });
 
 describe('the size of the figures', () => {
+  const room = { root: 16, air: 0 };
   it('is full where the seats fit and shrinks to the floor as they grow in number', () => {
-    expect(figureScale(rimLength(800, 300), 10, 60, 16)).toBe(1);
-    const some = figureScale(rimLength(800, 300), 30, 60, 16);
+    expect(figureScale(rimLength(800, 300), 10, 60, room)).toBe(1);
+    const some = figureScale(rimLength(800, 300), 30, 60, room);
     expect(some).toBeLessThan(1);
-    expect(figureScale(rimLength(800, 300), 400, 60, 16)).toBeCloseTo((1.6 * 16) / 60);
-    expect(figureScale(rimLength(800, 300), 30, 0, 16)).toBe(1);
+    expect(figureScale(rimLength(800, 300), 400, 60, room)).toBeCloseTo((1.6 * 16) / 60);
+    expect(figureScale(rimLength(800, 300), 30, 0, room)).toBe(1);
   });
 });
 

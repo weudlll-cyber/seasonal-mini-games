@@ -137,6 +137,12 @@
   }
 }
 
+/* An open Players panel: the felt's budget (./scene.css's 240 px) takes the row of "Hide my switches"
+   over the table too (./table.css, O207). */
+:root:has(.round-live[data-panel]) {
+  --smg-core: calc(240px + 2.6rem);
+}
+
 /* A laptop's height (up to 860 px, O204): the figures and their names take the height round the table, so
    the cards are compact: a smaller icon, a slimmer felt, the counts' row waiting at the height of its
    number and the count's age (not 5.2 rem). Nothing is left out. From 1200 px wide the cards are a
@@ -145,6 +151,10 @@
   /* The felt's height with these cards (./scene.css sizes the figures from it). */
   :root {
     --smg-core: 220px;
+  }
+
+  :root:has(.round-live[data-panel]) {
+    --smg-core: calc(220px + 2.6rem);
   }
 
   .mg-stage[data-scene='oval'] {
@@ -172,10 +182,19 @@
   }
 }
 
-/* 640 px high and less (1024 x 600): the cards are as short as their words allow. */
-@media (max-height: 640px) {
+/* 800 px high and less (1280 x 720, 1366 x 768, 1024 x 600): the cards are as short as their words allow,
+   so the seated figures can be clearly larger (O207). */
+@media (max-height: 800px) {
   :root {
     --smg-core: 190px;
+  }
+
+  /* An open Players panel puts "Hide my switches" in a row of its own over the table (./table.css):
+     the felt's budget takes that row too, and the figures may be smaller than elsewhere (0.85 rem,
+     measured at 1280 x 720), so they and their names stay inside the scene. */
+  :root:has(.round-live[data-panel]) {
+    --smg-core: calc(190px + 2.6rem);
+    --smg-fig-min: 0.85rem;
   }
 
   .mg-stage[data-scene='oval'] {
@@ -207,5 +226,14 @@
 @media (max-height: 860px) and (min-width: 1200px) {
   .mg-stage[data-scene='oval'] .mg-choices {
     --mg-card-w: 8.4rem;
+  }
+}
+
+/* 640 px high and less (1024 x 600): the names stand beside the figures, so the top left corner of the
+   scene is free of them; an open Players panel puts "Hide my switches" there (./table.css) and the felt
+   needs no row for it. After the 800 px block, which it overrides. */
+@media (max-height: 640px) {
+  :root:has(.round-live[data-panel]) {
+    --smg-core: 190px;
   }
 }

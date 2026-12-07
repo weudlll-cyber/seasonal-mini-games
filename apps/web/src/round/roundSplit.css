@@ -158,6 +158,17 @@
   }
 }
 
+/* The list's title ("6 choices") is never clipped or split: it keeps its whole width on one line and
+   "Log (N)" moves under it where the column is narrow (O207; its number was cut at 1024 x 600). */
+.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log-head {
+  flex-wrap: wrap;
+}
+
+.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log-title {
+  flex: 1 0 auto;
+  overflow: visible;
+}
+
 .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log ol {
   display: flex;
   flex-flow: column wrap;

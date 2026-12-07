@@ -24,11 +24,16 @@
   inset: calc(-1 * var(--smg-seat-out));
 }
 
-.smg-probe {
+.smg-probe,
+.smg-probe-air {
   position: absolute;
   width: var(--smg-fig-size);
   height: 0;
   visibility: hidden;
+}
+
+.smg-probe-air {
+  width: var(--smg-seat-air);
 }
 
 .smg-seat {
@@ -130,6 +135,46 @@
 .smg-seat[data-v='bottom'][data-h='left'] .smg-seat-name {
   transform: rotate(calc(-1 * var(--smg-slant)));
   transform-origin: 100% 0;
+}
+
+/* On the table's round ends (`data-end`, the seats stacked upward) a name stands level beside its figure,
+   on the outer side, so it never crosses the neighbour above (O207). */
+.smg-ring .smg-seat[data-end='true'][data-v][data-h] .smg-seat-name {
+  top: 0;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.smg-ring .smg-seat[data-end='true'][data-h='right'] .smg-seat-name {
+  left: calc(var(--smg-seat-size) * 0.6);
+}
+
+.smg-ring .smg-seat[data-end='true'][data-h='left'] .smg-seat-name {
+  right: calc(var(--smg-seat-size) * 0.6);
+}
+
+/* 640 px high and less (./scene.css): every name stands beside its figure, level with its middle and
+   unslanted, on the side away from the table's middle. */
+@media (max-height: 640px) {
+  /* The seat's air is the widest seated name (measured by the ring, `--smg-name-w`, at most 4.8 rem)
+     and a gap (O207). */
+  .smg-ring {
+    --smg-seat-air: calc(var(--smg-name-w, 4.8rem) + 0.8rem);
+  }
+
+  .smg-ring .smg-seat[data-v][data-h] .smg-seat-name {
+    top: 0;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+
+  .smg-ring .smg-seat[data-h='right'] .smg-seat-name {
+    left: calc(var(--smg-seat-size) * 0.6);
+  }
+
+  .smg-ring .smg-seat[data-h='left'] .smg-seat-name {
+    right: calc(var(--smg-seat-size) * 0.6);
+  }
 }
 
 .smg-more {

@@ -27,6 +27,14 @@
   opacity: 0.85;
 }
 
+/* A desktop: "Round history" has a grid cell of its own beside the headline (resultLines.css), so the
+   headline needs no room kept for it and stays on one line at 1024 x 600 (O207). */
+@media (min-width: 900px) and (orientation: landscape) {
+  .round-result--own .mg-result-head {
+    padding-right: 0;
+  }
+}
+
 /* The cards: lit surfaces on the room, no frame. */
 .round-result--own .mg-option {
   border: 0;
@@ -54,6 +62,8 @@
 
 /* The standings: text on a veil over the room, rows whole, the head always in sight. */
 .round-result--own > .round-standings {
+  /* The kit's fade and the viewer's stuck row end in the veil as it looks, opaque (O207). */
+  --sk-scroll-fade: var(--smg-veil-solid);
   border: 0;
   color: var(--smg-on-room);
   background: var(--smg-veil);
@@ -65,9 +75,10 @@
   scrollbar-color: var(--sk-color-border-strong) transparent;
 }
 
-/* The head stays in view while the rows scroll under it (the platform's), on the veil. */
+/* The head stays in view while the rows scroll under it (the platform's), on the veil made opaque, so
+   no row shows through it (O207). */
 .round-result--own > .round-standings .round-standings-head {
-  background: var(--smg-veil);
+  background: var(--smg-veil-solid);
 }
 
 .round-result--own > .round-standings .round-standing {
@@ -81,16 +92,21 @@
   opacity: 0.8;
 }
 
-/* A laptop's height (up to 800 px): a slimmer winners' table with smaller figures, so the standings keep
-   their first three rows whole (K138); nothing is left out. */
+/* A laptop's height (up to 800 px): a slimmer winners' table with smaller figures and slimmer gaps
+   between the rows, so the standings keep their first three rows whole (K138) and the grid fits the
+   page's room (O207); nothing is left out. */
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 800px) {
+  .round-result--own:has(.mg-result) {
+    row-gap: calc(var(--fit, 1) * 10px);
+  }
+
   .round-result--own .mg-winners {
     padding-block: 4px;
     gap: 4px;
   }
 
   .round-result--own .mg-winners .smg-cheer {
-    --smg-cheer-size: 2.8rem;
+    --smg-cheer-size: 2.4rem;
   }
 }
 
@@ -103,7 +119,7 @@
   }
 
   .round-result--own .mg-result .mg-option {
-    padding: 4px 8px;
+    padding: 2px 8px;
     gap: 2px;
   }
 
@@ -122,6 +138,17 @@
 
   .round-result--own:has(.mg-result) {
     padding: 4px;
+    row-gap: 4px;
+  }
+
+  .round-result--own .mg-winners {
+    padding-block: 2px;
+  }
+
+  /* The winners' figures at their smallest here (the 800 px rule above keeps 2.4 rem), so the
+     standings keep their first three places whole and the grid fits the page (K138, O207). */
+  .round-result--own .mg-winners .smg-cheer {
+    --smg-cheer-size: 1.9rem;
   }
 }
 

@@ -86,9 +86,10 @@
   display: none;
 }
 
-/* A desktop window up to 640 px high (1024 x 600): the headline and the figures share one line, so the
-   standings under the cards keep their rows whole (O202); the names stay under the figures. */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
+/* A desktop window up to 800 px high: the headline and the figures share one line, so the standings
+   under the cards keep their rows whole (O202, O207: the grid fits at 1366 x 768 too); the names stay
+   under the figures. The figures' size per height: ./resultScene.css. */
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 800px) {
   .mg-winners {
     flex-flow: row wrap;
     align-items: center;
@@ -97,7 +98,6 @@
   }
 
   .mg-winners .smg-cheer {
-    --smg-cheer-size: 2.2rem;
     flex: 1 1 0;
     min-width: 0;
   }

@@ -62,10 +62,11 @@
   display: flex;
   /* Room outside the oval for the figures behind the rail and their slanted names: the distance to a
      figure's middle (0.64 of its size and a little air), the figure, and the name leaning out above
-     it (below it on the lower side; 3.7 rem of height and 4.2 rem of width for a name of 4.8 rem).
+     it (below it on the lower side; 3.7 rem of height for a name of 4.8 rem); at the round ends the
+     name stands level beside the figure (O207): the figure and a whole name of 4.8 rem in width.
      The figure's size is set so the table is as tall as the scene (./scene.css). */
   padding: calc(1.17 * var(--smg-fig-size) + var(--smg-names) / 2)
-    calc(0.74 * var(--smg-fig-size) + 4.2rem);
+    calc(1.24 * var(--smg-fig-size) + 5.1rem);
 }
 
 /* A laptop's height: the countdown a size smaller, so the felt (the figures' size is worked out for it)
@@ -76,10 +77,11 @@
   }
 }
 
-/* No names on the figures at this height (./scene.css): only the figures' room. */
+/* At this height the names stand beside the figures, not above them (./scene.css, O207): the figures'
+   room above and below, and at the ends the figure and a name of 4.8 rem beside it. */
 @media (max-height: 640px) {
   .mg-table {
-    padding: calc(1.27 * var(--smg-fig-size) + 0.6rem);
+    padding: calc(1.27 * var(--smg-fig-size) + 0.6rem) calc(1.27 * var(--smg-fig-size) + 5.4rem);
   }
 }
 
@@ -175,17 +177,51 @@
 }
 
 /* An open Players panel takes the scene's edge (O204): the standings are under it, so to speak, and
-   "Hide my switches" moves to the top right corner, where no figure's name reaches (the top left is
-   where the ring's slanted names lie). */
+   "Hide my switches" moves into a row of its own over the table, so it lies over no figure and no
+   name in any corner (O207; ./cardText.css gives the figures' budget that row). */
 .round-live[data-panel] .mg-standings {
   display: none;
 }
 
+.round-live[data-panel] .mg-scene {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.round-live[data-panel] .mg-scene > .mg-table {
+  grid-row: 2;
+}
+
 .round-live[data-panel] .mg-scene > .mg-hide {
-  top: var(--sk-space-1);
-  bottom: auto;
-  left: auto;
-  right: var(--sk-space-1);
+  position: static;
+  grid-row: 1;
+  justify-self: end;
+}
+
+/* Up to 800 px high the figures are at their floor while the panel is open: the countdown is a size
+   smaller, so the felt is lower by the row's difference and the names under the table stay whole. */
+@media (max-height: 800px) {
+  .round-live[data-panel] .mg-stage[data-scene='oval'] .mg-clock {
+    font-size: var(--sk-font-size-body);
+  }
+}
+
+/* 640 px high and less: the names stand beside the figures and leave the scene's top left corner free;
+   the control lies there instead of taking a row (./cardText.css). */
+@media (max-height: 640px) {
+  .round-live[data-panel] .mg-scene {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .round-live[data-panel] .mg-scene > .mg-table {
+    grid-row: 1;
+  }
+
+  .round-live[data-panel] .mg-scene > .mg-hide {
+    position: absolute;
+    top: var(--sk-space-1);
+    bottom: auto;
+    left: var(--sk-space-1);
+  }
 }
 
 /* "Hide my switches": a small control on the scene, bottom left, on a veil. */
