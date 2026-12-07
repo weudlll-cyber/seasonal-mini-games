@@ -12,7 +12,7 @@
  *                 ./playerName.css
  * Used by:        ./ResultParts, ./MatchStandings, ./RoundSide (the Players panel), ./RoundLog
  *                 (the others' line), ./GuessLine
- *                 (the round's list and "Your guesses"), ../match/WaitingArea, ../chat/ChatRoom
+ *                 (the round's lists), ../match/WaitingArea, ../chat/ChatRoom
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12; docs/spec/07-integration.md §7
  */
 import { StepBadges } from '@seasonal/kit/react';
