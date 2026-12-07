@@ -10,8 +10,8 @@
  *                 neutral in light, deep blue in dark, with a soft light falling on the table. This
  *                 file maps the platform's scene hooks to those tokens (`--game-stage-bg`,
  *                 `--game-stage-shadow`, `--game-veil` and `--game-on-stage` for the text overlays on
- *                 the room, `--game-keepout`: the width of the table's own part of the scene, which
- *                 the overlays leave free, ../../../apps/web/src/round/roundSplit.css) and defines the
+ *                 the room, `--game-column-width`: the feed column's width in the picture, in rem of
+ *                 the reference, ../../../apps/web/src/round/roundSplit.css, O211) and defines the
  *                 cards' own tokens. The other styles tried (the glass table, the flat one) are on the
  *                 branch experiment/mind-games-table-styles. All art is CSS and SVG, nothing copied; no
  *                 image, no canvas, no WebGL. The seasons' colours are the cards' and the figures' caps
@@ -23,33 +23,10 @@
   --game-stage-shadow: var(--smg-room-shadow);
   --game-veil: var(--smg-veil);
   --game-on-stage: var(--smg-on-room);
-  /* The table's part of the scene's width (the felt with the cards, the figures and their names): the
-     overlays take what is left on both sides. Five cards (All on) need 6 rem more than four. An open
-     Players panel lies over the scene's right edge (../../../apps/web/src/round/roundSplit.css), so the
-     scene keeps its width and the table its size. */
-  --mg-keep: 72rem;
-  --game-keepout: calc(var(--mg-keep) + var(--mg-extra, 0rem));
+  /* The feed's column at the picture's right edge, as wide as the standings at its left (./table.css),
+     the table between them (O211). */
+  --game-column-width: 12;
   --mg-card-light: linear-gradient(165deg, rgb(255 255 255 / 24%) 0%, transparent 50%);
   --mg-card-shadow: 0 0 10px rgb(0 0 0 / 20%), 0 8px 12px rgb(0 0 0 / 40%);
   --mg-glow: #fff;
-}
-
-:root:has(.mg-choices[data-count='5']) {
-  --mg-extra: 6rem;
-}
-
-/* Below 1600 px the table's part follows the window (62 % of it, 38 rem at the least, 56 rem at the most),
-   so the feed at the right edge keeps every pixel the table does not need (O204); from 1200 px 68 %, so
-   the oval keeps the draft's width (O210 F1: about 640 px at 1280 x 720) and the overlays keep their
-   least widths. */
-@media (max-width: 1599px) {
-  :root {
-    --mg-keep: clamp(38rem, 62vw, 56rem);
-  }
-}
-
-@media (min-width: 1200px) and (max-width: 1599px) {
-  :root {
-    --mg-keep: clamp(38rem, 68vw, 60rem);
-  }
 }

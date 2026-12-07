@@ -1,20 +1,25 @@
 /*
  * @file   games/mind-games/web/table.css
  * @module games/mind-games/web
- * @brief  The round's table scene: the slim strip, the table in the room, the standings text.
+ * @brief  The round's table scene: the slim strip, and the picture of the table in the room with the
+ *         standings beside it.
  *
- * Responsibility: 02e §11, the table scene (O200, O202, O203). The materials are ./look.css's tokens and
- *                 the shared scene's (@smg/ui scene.css: the casino table, the figures, the seats). The
- *                 stage is the scene: the phase strip is its slim top row (one line, about half the
- *                 height of the kit's two-row strip), the body (`.mg-main`, a fitted root: sizes follow
- *                 `--fit`, the kit's fit.css) holds the table in the middle, `--game-keepout` wide, the
- *                 standings as text straight on the room at the left edge (a soft veil behind the words
- *                 only, whole lines, the viewer's line stuck in sight), and "Hide my switches" as a small
- *                 control; the platform draws the feed the same way at the right edge
- *                 (../../../apps/web/src/round/roundSplit.css). Neither overlay covers the table, a
- *                 figure or a name: they take the width the table leaves. The phone scene
- *                 (`data-scene="phone"`, ./useScene) is ./phoneScene.css. No bordered boxes. Classes are
- *                 prefixed `mg-`.
+ * Responsibility: 02e §11, the table scene (O200, O202, O203, O211). The materials are ./look.css's
+ *                 tokens and the shared scene's (@smg/ui scene.css: the casino table, the figures, the
+ *                 seats). The stage is the scene: the phase strip is its slim top row (one line, about
+ *                 half the height of the kit's two-row strip); the body (`.mg-main`) is the frame of
+ *                 one picture (`.mg-composition`, O211), designed at 1280 × 720 and scaled as a whole
+ *                 at every desktop window by the platform
+ *                 (../../../apps/web/src/round/composition.css: its units `--u` and `--px`, its text
+ *                 `--scene-text`): no size of the picture follows the window. In it, left to right:
+ *                 the standings as text straight on the room (a soft veil behind the words only,
+ *                 whole lines, the viewer's line stuck in sight), the table with its thirty seats
+ *                 and the cards, and the room the platform's feed column takes at the right edge
+ *                 (../../../apps/web/src/round/roundSplit.css, `--game-column-width`); neither
+ *                 overlay covers the table, a figure or a name. "Hide my switches" is a control on
+ *                 the frame, at its own size, in the corner the standings leave free. An open panel
+ *                 lies over the picture's right part. The phone scene (`data-scene="phone"`,
+ *                 ./useScene) is ./phoneScene.css. No bordered boxes. Classes are prefixed `mg-`.
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 /* The strip: the scene's slim top row, one line: the parts, then what the kit's strip says under them. */
@@ -45,64 +50,56 @@
   flex: 0 1 auto;
 }
 
-/* The body: a fitted root that clips; the table is its fixed part (`data-sk-fit-fixed`). */
+/* The body: the picture's frame on a desktop (the platform centres the picture in it), the phone
+   scene's fitted root on a phone (the table is its fixed part, `data-sk-fit-fixed`). */
 .mg-scene {
   position: relative;
   display: grid;
   place-items: center;
   overflow: clip;
+}
+
+.mg-stage[data-scene='phone'] .mg-scene {
   padding: var(--sk-space-1);
 }
 
-.mg-table {
-  position: relative;
-  min-width: 0;
-  width: min(100%, var(--game-keepout));
-  display: flex;
-  /* Room outside the oval for the figures behind the rail and their slanted names: the distance to a
-     figure's middle (0.64 of its size and a little air), the figure, and the name leaning out above
-     it (below it on the lower side; 3.7 rem of height for a name of 4.8 rem); at the round ends the
-     name stands level beside the figure (O207): the figure and a whole name of 4.8 rem in width.
-     The figure's size is set from the scene's height and the felt's budget (./scene.css). */
-  padding: calc(1.17 * var(--smg-fig-size) + var(--smg-names) / 2)
-    calc(1.24 * var(--smg-fig-size) + 5.1rem);
+/* The picture at the reference window, in rem (1224 × 417 px, the body at 1280 × 720 below the
+   website's header; "Hide my switches" lies over its corner and takes no height): the
+   standings 12 rem wide on the left, the feed's column as wide on the right (look.css), the table
+   between them. The shared scene's sizes in the picture's unit: a figure 1.75 rem, the rail half a
+   rem, names of at most 4.5 rem leaning 32° (O211 H2: the names' text is the picture's). */
+.mg-composition {
+  --composition-width: 76.5;
+  --composition-height: 26.0625;
+  --smg-fig-size: calc(1.75 * var(--u));
+  --smg-rail: calc(0.5 * var(--u));
+  --smg-seat-air: calc(0.5 * var(--u));
+  --smg-name-max: calc(4.5 * var(--u));
 }
 
-/* The draft's proportions (O210 F1): the table box fills the scene (the grid's one row stretches) and
-   is a size container; the oval is the largest racetrack of `--smg-table-ratio` (2:1, ./scene.css) in
-   the room the seats leave, centred, never stretched to the box. The oval is the container the cards
-   size from (./cardText.css), so the table and its cards scale together and the felt round the cards
-   stays open for the flights. A felt whose content is taller (the text floors in a small window) grows
-   to it: nothing is cut. */
-.mg-table[data-scene='oval'] {
-  align-self: stretch;
-  min-height: 0;
+.mg-composition > .mg-table {
+  position: absolute;
+  inset: 0 calc(13 * var(--u));
+  display: flex;
+  /* Room outside the oval for the figures behind the rail and their slanted names: the distance to a
+     figure's middle (0.64 of its size and a little air), the figure, and a name of at most 4.5 rem
+     leaning out above it (below it on the lower side; 3.6 rem of height at 32°); at the round ends
+     the name stands level beside the figure (O207): the figure and a whole name in width. */
+  padding: calc(1.17 * var(--smg-fig-size) + 3.6 * var(--u))
+    calc(1.24 * var(--smg-fig-size) + 5.1 * var(--u));
+  /* The table box is a size container; the oval is the largest racetrack of `--smg-table-ratio`
+     (2:1, ./scene.css) in the room the seats leave, centred. The oval is the container the cards
+     size from (./cardText.css). */
   container-type: size;
 }
 
-.mg-table[data-scene='oval'] > .smg-oval {
+.mg-composition > .mg-table > .smg-oval {
   flex: none;
   box-sizing: border-box;
   width: min(100cqw, calc(100cqh * var(--smg-table-ratio)));
   margin: auto;
   aspect-ratio: var(--smg-table-ratio);
   container-type: inline-size;
-}
-
-/* A laptop's height: the countdown a size smaller, so the felt (the figures' size is worked out for it)
-   is as low as the cards allow. */
-@media (max-height: 800px) {
-  .mg-stage[data-scene='oval'] .mg-clock {
-    font-size: var(--sk-font-size-lead);
-  }
-}
-
-/* At this height the names stand beside the figures, not above them (./scene.css, O207): the figures'
-   room above and below, and at the ends the figure and a name of 4.8 rem beside it. */
-@media (max-height: 640px) {
-  .mg-table {
-    padding: calc(1.27 * var(--smg-fig-size) + 0.6rem) calc(1.27 * var(--smg-fig-size) + 5.4rem);
-  }
 }
 
 .mg-clock {
@@ -115,32 +112,40 @@
   text-shadow: 0 2px 6px rgb(0 0 0 / 45%);
 }
 
-/* The standings: text on the room at the scene's left edge, a veil behind the words, whole lines (the
-   list is as tall as a whole number of lines fits, at least the first three) that scroll where there
-   are more; its scrollbar shows on hover, focus or while scrolling only. */
+.mg-composition .mg-clock {
+  font-size: calc(1.75 * var(--u));
+  line-height: 1;
+}
+
+/* The standings: text on the room at the picture's left edge, a veil behind the words, whole lines (the
+   list as tall as a whole number of lines fits) that scroll where there are more, short of the corner
+   where "Hide my switches" sits; its scrollbar shows on hover, focus or while scrolling only. */
 .mg-standings {
   position: absolute;
   z-index: 2;
-  top: var(--sk-space-1);
-  left: var(--sk-space-1);
-  width: clamp(9.5rem, calc((100% - var(--game-keepout)) / 2 - var(--sk-space-2)), 13rem);
-  /* The title's line and a whole number of lines; short of the corner where "Hide my switches" sits. */
-  max-height: calc(2rem + round(down, calc(100% - 3.8rem - 2rem), 2rem));
-  min-height: 8rem;
+  top: calc(0.5 * var(--u));
+  left: calc(0.5 * var(--u));
+  width: calc(12 * var(--u));
+  /* The title's line and whole rows, ending above "Hide my switches", which keeps its own size (a
+     44 px control and its margin) at every scale of the picture. */
+  max-height: calc(
+    2.5 * var(--u) +
+      round(down, calc(100% - 3 * var(--u) - 2.75rem - var(--sk-space-1)), calc(2.5 * var(--u)))
+  );
   display: flex;
   flex-direction: column;
-  padding: 0 0.5rem;
+  padding: 0 calc(0.5 * var(--u));
   color: var(--game-on-stage);
   background: var(--game-veil);
   border-radius: var(--sk-radius-card);
-  box-shadow: 0 0 0.8rem 0.5rem var(--game-veil);
+  box-shadow: 0 0 calc(0.8 * var(--u)) calc(0.5 * var(--u)) var(--game-veil);
 }
 
 .mg-standings-title {
   flex: none;
   margin: 0;
-  font-size: var(--sk-font-size-small);
-  line-height: 2rem;
+  font-size: inherit;
+  line-height: calc(2.5 * var(--u));
 }
 
 .mg-standings-rows {
@@ -159,12 +164,11 @@
 }
 
 .mg-standing {
-  height: 2rem;
+  height: calc(2.5 * var(--u));
   display: grid;
-  grid-template-columns: 1.4rem minmax(0, 1fr) auto;
+  grid-template-columns: calc(1.6 * var(--u)) minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.3rem;
-  font-size: var(--sk-font-size-small);
+  gap: calc(0.3 * var(--u));
 }
 
 /* The name gives way (an ellipsis), the "you" tag beside it never does. */
@@ -186,65 +190,18 @@
 }
 
 /* The viewer's line: a tint, strong type and the word "you", never the tint alone; it sticks to the
-   top or bottom of the list so it stays in sight where the list scrolls. */
+   top or bottom of the list so it stays in sight where the list scrolls, its tint on the solid
+   surface so the line it lies over never shows through (the veil is translucent). */
 .mg-standing[data-own='true'] {
   position: sticky;
   top: 0;
   bottom: 0;
   font-weight: var(--sk-font-weight-strong);
-  background: color-mix(in srgb, var(--sk-color-accent) 22%, var(--game-veil));
+  background: color-mix(in srgb, var(--sk-color-accent) 22%, var(--sk-color-surface));
   border-radius: var(--sk-radius-card);
 }
 
-/* An open Players panel takes the scene's edge (O204): the standings are under it, so to speak, and
-   "Hide my switches" moves into a row of its own over the table, so it lies over no figure and no
-   name in any corner (O207; ./cardText.css gives the figures' budget that row). */
-.round-live[data-panel] .mg-standings {
-  display: none;
-}
-
-.round-live[data-panel] .mg-scene {
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-.round-live[data-panel] .mg-scene > .mg-table {
-  grid-row: 2;
-}
-
-.round-live[data-panel] .mg-scene > .mg-hide {
-  position: static;
-  grid-row: 1;
-  justify-self: end;
-}
-
-/* Up to 800 px high the figures are at their floor while the panel is open: the countdown is a size
-   smaller, so the felt is lower by the row's difference and the names under the table stay whole. */
-@media (max-height: 800px) {
-  .round-live[data-panel] .mg-stage[data-scene='oval'] .mg-clock {
-    font-size: var(--sk-font-size-body);
-  }
-}
-
-/* 640 px high and less: the names stand beside the figures and leave the scene's top left corner free;
-   the control lies there instead of taking a row (./cardText.css). */
-@media (max-height: 640px) {
-  .round-live[data-panel] .mg-scene {
-    grid-template-rows: minmax(0, 1fr);
-  }
-
-  .round-live[data-panel] .mg-scene > .mg-table {
-    grid-row: 1;
-  }
-
-  .round-live[data-panel] .mg-scene > .mg-hide {
-    position: absolute;
-    top: var(--sk-space-1);
-    bottom: auto;
-    left: var(--sk-space-1);
-  }
-}
-
-/* "Hide my switches": a small control on the scene, bottom left, on a veil. */
+/* "Hide my switches": a small control on the frame, bottom left, on a veil, at its own size. */
 .mg-scene > .mg-hide {
   position: absolute;
   z-index: 2;
@@ -258,18 +215,18 @@
 }
 
 /* A spectator's feed head: a line over the table's top. */
-.mg-scene > .mg-feedhead {
+:is(.mg-scene, .mg-composition) > .mg-feedhead {
   position: absolute;
   z-index: 2;
-  top: var(--sk-space-1);
+  top: calc(0.5 * var(--u, 1rem));
   left: 50%;
   max-width: 40%;
-  padding: 0.3rem var(--sk-space-2);
+  padding: calc(0.3 * var(--u, 1rem)) calc(0.75 * var(--u, 1rem));
   transform: translateX(-50%);
   color: var(--game-on-stage);
   background: var(--game-veil);
   border-radius: var(--sk-radius-card);
-  box-shadow: 0 0 0.6rem 0.3rem var(--game-veil);
+  box-shadow: 0 0 calc(0.6 * var(--u, 1rem)) calc(0.3 * var(--u, 1rem)) var(--game-veil);
 }
 
 /* The counts' row before the first count: the height the counts have once they come, so the table

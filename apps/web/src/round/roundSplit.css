@@ -8,44 +8,22 @@
  *                 the round view, so the game's strip (the first child of its stage box) is the scene's
  *                 slim top row and its main part (the second) fills the rest; the info column (the
  *                 game's head, the round's list, the dock's line) is not a box beside it but an
- *                 overlay at the scene's right edge, text on a soft veil with no border; an open panel
- *                 takes that edge (O204): it lies where the overlays were, which are hidden under it,
- *                 so the game's table keeps its size. A feed line reads as one
- *                 unit: the name and the action on one line, the age after it or under it. On a phone
- *                 the stage at its own height under the bar, then the info line, the list and the
- *                 dock, all on the scene's backdrop. The scene's materials are the game's:
- *                 `--game-stage-bg` (the backdrop), `--game-veil` (the soft veil behind an overlay's
- *                 words), `--game-on-stage` (text straight on the backdrop), `--game-keepout` (the
- *                 width of the scene's middle the overlays leave free, so no overlay covers its
- *                 cards), `--game-chrome` (the height the page takes besides the scene); a game that sets
- *                 none keeps plain panels. The rest of the round view is
+ *                 overlay at the scene's right edge, text on a soft veil with no border. The game's
+ *                 main part is one picture scaled as a whole (./composition.css, O211); the column
+ *                 is part of it: it takes the picture's scale (`--fit`, ./useComposition), stands at
+ *                 the picture's right edge (the ground beside it, `--composition-x` and `-y`), as
+ *                 wide as the game gives (`--game-column-width`, in rem of the reference) and in the
+ *                 picture's text. An open panel takes that edge (O204): it lies over the picture's
+ *                 right part, the column hidden under it, and the picture keeps its scale. A feed
+ *                 line reads as one unit: the name and the action on one line, the age after it or
+ *                 under it. On a phone the stage at its own height under the bar, then the info
+ *                 line, the list and the dock, all on the scene's backdrop. The scene's materials
+ *                 are the game's: `--game-stage-bg` (the backdrop), `--game-veil` (the soft veil
+ *                 behind an overlay's words), `--game-on-stage` (text straight on the backdrop); a
+ *                 game that sets none keeps plain panels. The rest of the round view is
  *                 ./round.css.
  * Spec:           docs/spec/02e-game-mind-games.md §11; docs/spec/02-game-guess-the-number.md §12
  */
-/* What the page takes of the window's height besides the scene (`--game-chrome`): the bar, the dock (the
-   kit's 190 px strip at every desktop height, O205) and the gaps (8 px less under 760 px high, where the
-   page's padding is 12 px); a second row of text in the strip while a panel is open (O204). A game sizes
-   its figures from the height left. */
-:root {
-  --game-chrome: 351px;
-}
-
-@media (max-height: 759px) {
-  :root {
-    --game-chrome: calc(153px + var(--sk-dock-low-height, 100px));
-  }
-}
-
-:root:has(.round-live[data-panel]) {
-  --game-chrome: 380px;
-}
-
-@media (max-height: 759px) {
-  :root:has(.round-live[data-panel]) {
-    --game-chrome: calc(182px + var(--sk-dock-low-height, 100px));
-  }
-}
-
 /* The scene's backdrop: one layer under the strip, the main part, the info and the dock, from the
    row under the bar to the bottom, the same on a desktop and a phone. */
 .round-live[data-layout='split']::before {
@@ -75,15 +53,26 @@
     'stage';
 }
 
-/* An open panel takes the scene's right edge (O204): it lies where the overlays were, the info column is
-   hidden under it (the game hides its own overlays the same way), and the table keeps its size, the
-   scene being as wide as the table needs. */
+/* An open panel takes the scene's right edge (O204): the strip gives it the width, the main part runs on
+   under it (its frame as wide as without the panel), so the picture keeps its scale and the panel lies
+   over its right part; the info column is hidden under it (O211). */
 .round-live[data-view='desktop'][data-layout='split'][data-panel] {
   grid-template-columns: minmax(0, 1fr) 360px;
   grid-template-areas:
     'bar bar'
     'strip panel'
     'stage panel';
+}
+
+.round-live[data-view='desktop'][data-layout='split'][data-panel]
+  > .round-stage
+  > *
+  > :nth-child(2) {
+  margin-right: calc(-360px - var(--sk-space-1));
+}
+
+.round-live[data-view='desktop'][data-layout='split'][data-panel] > .focus-panel {
+  z-index: 3;
 }
 
 .round-live[data-view='desktop'][data-layout='split'][data-panel] > .round-column {
@@ -117,16 +106,21 @@
    that does not fit goes to a second column that is cut off, so no line is ever half shown; the rest
    is in the log ("Log (N)"). The head above the list is shown whole (O204); the list gives way. */
 .round-live[data-view='desktop'][data-layout='split'] > .round-column {
+  /* The picture's unit and text (./composition.css), at its scale. */
+  --u: calc(var(--fit, 1) * 1rem);
+  --scene-text: max(var(--sk-floor-text), calc(1.25 * var(--u)));
   grid-row: 3;
   grid-column: 1;
   z-index: 2;
   justify-self: end;
-  align-self: stretch;
+  align-self: start;
   overflow: hidden;
-  width: clamp(9rem, calc((100% - var(--game-keepout, 0px)) / 2 - var(--sk-space-1)), 22rem);
-  min-height: 8rem;
-  margin: 0 var(--sk-space-1) var(--sk-space-1);
-  padding: 0 var(--sk-space-1);
+  width: calc(var(--game-column-width, 12) * var(--u));
+  height: calc(var(--composition-h, 100%) - var(--u));
+  margin: calc(var(--composition-y, 0px) + 0.5 * var(--u))
+    calc(var(--composition-x, 0px) + 0.5 * var(--u)) 0;
+  padding: 0 calc(0.5 * var(--u));
+  font-size: var(--scene-text);
   color: var(--game-on-stage, inherit);
   text-shadow:
     0 0 3px var(--game-veil, transparent),
@@ -134,32 +128,27 @@
     0 0 14px var(--game-veil, transparent);
 }
 
+/* Every line of the column in the picture's text: the platform's list and the game's head alike. */
+.round-live[data-view='desktop'][data-layout='split'] > .round-column * {
+  font-size: inherit;
+}
+
 .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-panel {
   /* The head ("37 seconds ago · N players") is never cut: the list gives way instead. */
   flex: none;
   max-height: none;
   overflow: visible;
-  padding-inline: 0;
+  padding: calc(0.25 * var(--u)) 0;
 }
 
-/* The list's box clips at its padding box: 4 px each side, given back by the margin (inside the column's
-   own padding), so the words stay in line with the head and a glyph's ink past the text's box (the
-   title's "7", O207) is not cut. */
+/* The list's box clips at its padding box: a quarter rem each side, given back by the margin (inside the
+   column's own padding), so the words stay in line with the head and a glyph's ink past the text's box
+   (the title's "7", O207) is not cut. */
 .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-main {
   flex: 1 1 0;
-  min-height: 3.6rem;
-  padding-inline: 0.25rem;
-  margin-inline: -0.25rem;
-}
-
-/* 640 px high and less: the head and the list lose their padding, so the list's first line (or "No choices
-   yet") stays whole under a two-line head. */
-@media (max-height: 640px) {
-  .round-live[data-view='desktop'][data-layout='split']
-    > .round-column
-    :is(.round-panel, .round-main) {
-    padding-block: 0;
-  }
+  min-height: calc(3.6 * var(--u));
+  padding: calc(0.25 * var(--u));
+  margin-inline: calc(-0.25 * var(--u));
 }
 
 /* The list's title ("6 choices") is never clipped or split: it keeps its whole width on one line and
@@ -196,7 +185,7 @@
 
 .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-dot {
   display: inline-block;
-  margin-right: 0.3rem;
+  margin-right: calc(0.3 * var(--u));
 }
 
 .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-who {
@@ -249,6 +238,8 @@
   justify-self: stretch;
   align-self: stretch;
   width: auto;
+  height: auto;
   max-height: none;
+  margin: 0 var(--sk-space-1) var(--sk-space-1);
   overflow-y: auto;
 }

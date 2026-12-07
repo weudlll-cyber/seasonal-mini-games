@@ -9,7 +9,9 @@
  *                 or the felt; the figure is centred on it. The name leans away from the table above
  *                 the figure (below it on the lower side). Seats glide between places once the ring has
  *                 been measured (`data-settled`); a newcomer fades in and a leaver out. Tokens are
- *                 ./scene.css's; under reduced motion nothing moves.
+ *                 ./scene.css's; in a game's scaled picture (O211) every size and the names' text
+ *                 are the picture's (`--u`, `--scene-text`), so the seats keep their proportions at
+ *                 every window. Under reduced motion nothing moves.
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 .smg-ring,
@@ -20,7 +22,7 @@
 }
 
 .smg-ring {
-  --smg-seat-out: calc(var(--smg-fig-size) * 56 / 88 + 0.3rem);
+  --smg-seat-out: calc(var(--smg-fig-size) * 56 / 88 + 0.3 * var(--u, 1rem));
   inset: calc(-1 * var(--smg-seat-out));
 }
 
@@ -84,12 +86,12 @@
    on its lower, to the left on the left half and to the right on the right. */
 .smg-seat-name {
   position: absolute;
-  max-width: 4.8rem;
+  max-width: var(--smg-name-max);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--smg-on-room);
-  font-size: var(--sk-font-size-small);
+  font-size: var(--scene-text, var(--sk-font-size-small));
   line-height: 1.25;
   text-shadow:
     0 0 3px var(--smg-veil),
@@ -153,38 +155,15 @@
   right: calc(var(--smg-seat-size) * 0.6);
 }
 
-/* 640 px high and less (./scene.css): every name stands beside its figure, level with its middle and
-   unslanted, on the side away from the table's middle. */
-@media (max-height: 640px) {
-  /* The seat's air is the widest seated name (measured by the ring, `--smg-name-w`, at most 4.8 rem)
-     and a gap (O207). */
-  .smg-ring {
-    --smg-seat-air: calc(var(--smg-name-w, 4.8rem) + 0.8rem);
-  }
-
-  .smg-ring .smg-seat[data-v][data-h] .smg-seat-name {
-    top: 0;
-    bottom: auto;
-    transform: translateY(-50%);
-  }
-
-  .smg-ring .smg-seat[data-h='right'] .smg-seat-name {
-    left: calc(var(--smg-seat-size) * 0.6);
-  }
-
-  .smg-ring .smg-seat[data-h='left'] .smg-seat-name {
-    right: calc(var(--smg-seat-size) * 0.6);
-  }
-}
-
+/* "+N more" (from the 31st player on): a control, so its height never goes under the touch target. */
 .smg-more {
   position: absolute;
   min-height: var(--sk-hit-target);
-  padding: 0 var(--sk-space-2);
+  padding: 0 calc(0.75 * var(--u, 1rem));
   transform: translate(-50%, -50%);
   color: var(--smg-on-room);
   font: inherit;
-  font-size: var(--sk-font-size-small);
+  font-size: var(--scene-text, var(--sk-font-size-small));
   font-weight: var(--sk-font-weight-strong);
   background: var(--smg-veil);
   border: 0;

@@ -48,6 +48,9 @@ export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets
     { selector: '.st-face, .st-dir', decision: 'T137' },
     { selector: '.st-hint-tag', decision: 'T144' },
     { selector: '.st-tag', decision: 'T196' },
+    // A round scene is one picture scaled as a whole, above 1 where the window is larger than its
+    // reference (O211): its text and its info column's follow its scale, never under 14 px.
+    { selector: '[data-composition], .round-column[data-sk-fit-scale]', decision: 'O211' },
   ],
   // A phone's guess row, a button, is 24 px high (WCAG 2.5.8; O109's rows).
   intendedTargets: [

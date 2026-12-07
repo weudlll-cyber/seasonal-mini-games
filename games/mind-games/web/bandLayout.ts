@@ -5,8 +5,9 @@
  *
  * Responsibility: 02e §11.1. The host the flights are drawn in (the table's sky, else the band),
  *                 the cards' middles and widths, the band's top and the name chips' middles in
- *                 it, on the oval table the open felt's rows above and below the cards (O210),
- *                 and each flight's label width in its own type; plus the label's text.
+ *                 it, on the oval table the open felt's rows above and below the cards (O210) and
+ *                 the scale of the picture it is drawn in (O211), and each flight's label width in
+ *                 its own type; plus the label's text.
  *                 Reads the page only; the placing is ./flights'.
  * Depends on:     @smg-game/mind-games (Choice), ./chipOrigins, ./flights
  * Used by:        ./FlightBand
@@ -73,9 +74,19 @@ export function layoutOf(
     origins: measureOrigins(band, box),
     cards,
     labelPx: (f) => widths.get(f.key) ?? 0,
+    unit: unitOf(band),
   };
   const rows = rowsOf(band, frames, box);
   return rows === null ? layout : { ...layout, rows };
+}
+
+// Px on the page per px of the reference inside a scaled picture (O211: its `--fit`, of a 16 px rem);
+// 1 outside one (the phone's felt).
+function unitOf(band: HTMLElement): number {
+  if (band.closest('[data-composition]') === null) return 1;
+  const fit = Number.parseFloat(getComputedStyle(band).getPropertyValue('--fit')) || 1;
+  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+  return (fit * rem) / 16;
 }
 
 // On the oval table (O210 F1), the middles of the open felt above and below the cards, from the
