@@ -47,10 +47,8 @@ The kit's handbook, "How we check" (kit K82, K110; taken with the move to v0.36.
 and a line under Git differ for a task, the task block names which holds.
 
 - **"Done" for a piece means built, pushed and quick-checked.**
-- **A small task:** before each push, the fast tests of the changed files, quiet; where the change
-  touches what a browser spec checks, that one spec file in one browser. The full checks run on
-  GitHub through the draft PR; do not wait for CI between the pieces of a chain, look at the latest
-  run once at its end and before a merge, and fix a red run on the same branch.
+- **A small task:** check tiers 1 and 2 below. Do not wait for CI between the pieces of a chain,
+  look at the latest run once at its end and before a merge, and fix a red run on the same branch.
 - **A big move** (a kit adoption, a migration, many known changes):
   1. Build all changes first; between them only the typecheck, the lint of the touched files and
      the unit tests of the touched package. Then one round of the real checks, each once: the
@@ -78,6 +76,38 @@ and a line under Git differ for a task, the task block names which holds.
 - Never re-run a check on an unchanged tree. Wait for CI with one blocking command.
 - Until Mini Games' own way to the server, the browser suite without the sweep stays on pull
   requests (O160, amended by O170).
+
+### Check tiers
+
+The kit's handbook, "Check tiers" (kit K150; taken with the move to v0.56.0, O208). The one rule for
+what runs where; here the browser suite without the sweep stays on every pull request (O160, above).
+
+1. **Every change, locally:** lint and format check of the touched files; typecheck; the fast tests
+   of the touched packages with a quiet reporter (dot); a browser spec only when the change touches
+   what that spec checks (a UI text, test id, route, event wording), that one spec in one browser.
+   The dependency audit (`pnpm audit --audit-level high`, all dependencies, not `--prod`; K132, T457)
+   before a task's first push and after a red `security` job, fixed in the same push. **Never a full
+   local run** (`pnpm verify`, the whole browser suite, full coverage), unless a GitHub run is red
+   and its log cannot explain why.
+2. **On GitHub, per pull request** (`.github/workflows/ci.yml`): the full `verify`; the browser
+   suite in Chromium without the sweep (O160); the image's size budget only when a Dockerfile, a
+   compose file or the lockfile changed; the kit's `scan` on every change that is not docs only. A
+   **docs-only change** (Markdown at the root, `docs/**`, `reports/**`, `.github/**/*.md`; never
+   Markdown a test reads, here `docs/PRIVACY-DATA.md`) runs only the docs job with the format check
+   of the changed files, and `security` with gitleaks; the other jobs report as skipped, which
+   satisfies a required check. The kit's change detection (`changes.yml`) **fails closed**: no base,
+   a base it cannot fetch or a failed diff runs every job. CodeQL runs as today.
+3. **Nightly:** Firefox and WebKit (`browsers.yml`, O103), the sweep on master (`sweep.yml`, O170),
+   knip (`knip.yml`, report only, K151) and the tools that come later (mutation testing).
+4. **Before any production release:** everything, including the sweep, the before/after images for
+   the owner (`sk-compare`, K140) and ZAP (`scan.yml`).
+
+**Sabotage proofs** (break the behaviour once, see the test go red, restore) only for the tests that
+guard sign-in and sessions, 2FA and recovery, roles and rights, encryption, CSRF, Origin and proxy
+trust, deletion and personal data. Everywhere else a new test needs none.
+
+**Reports are short:** the commits, the CI run and its result, what was checked locally, the open
+questions; a task block that asks for more (a night sheet, lines per file) is followed.
 
 ### Where a check may look and write
 
@@ -119,7 +149,7 @@ Spend fewer tokens without testing or checking less (the rules Seasonal Bingo Ro
 - Wait for CI with one blocking command, `gh run watch <id> --exit-status` with its output sent to a file in `logs/`, not by polling.
 - Read large files by searching first and reading only the lines needed.
 - Never re-run a check on an unchanged tree.
-- Before the first push of a task, and after every red `security` job, run `pnpm audit --audit-level high` locally (all dependencies, not `--prod`) and fix what it reports in the same push; it takes seconds and spares a CI run (DECISIONS T457).
+- The dependency audit before the first push: "Check tiers", tier 1.
 - A flaky test is fixed at its cause the first time it flakes, not re-run (the nightly Firefox/WebKit findings stay batched, Git, O103).
 
 ## Before reporting
