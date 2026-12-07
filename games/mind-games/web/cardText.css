@@ -215,6 +215,16 @@
       padding: 2px;
     }
 
+    /* The own card's pill on the card's foot, half over the flights' band: the card is as tall with
+       it as without, so the felt keeps its budget and the figures under the table their whole
+       names (O207; it made the table 25 px taller than its scene at 1024 x 600 and 1280 x 720). */
+    .mg-yours {
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      translate: -50% -50%;
+    }
+
     .mg-counts--waiting {
       min-height: 3rem;
     }
@@ -233,9 +243,11 @@
 
 /* 640 px high and less (1024 x 600): the names stand beside the figures, so the top left corner of the
    scene is free of them; an open Players panel puts "Hide my switches" there (./table.css) and the felt
-   needs no row for it. After the 800 px block, which it overrides. */
+   needs no row for it. The budget holds the room "+N more" needs over the figures' (./table.css, O207).
+   After the 800 px block, which it overrides. */
 @media (max-height: 640px) {
+  :root,
   :root:has(.round-live[data-panel]) {
-    --smg-core: 190px;
+    --smg-core: calc(190px + 0.6rem);
   }
 }

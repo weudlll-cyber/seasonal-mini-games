@@ -78,10 +78,16 @@
 }
 
 /* At this height the names stand beside the figures, not above them (./scene.css, O207): the figures'
-   room above and below, and at the ends the figure and a name of 4.8 rem beside it. */
+   room above and below, and at the ends the figure and a name of 4.8 rem beside it. Above, at least
+   the room of "+N more" at the top middle, centred on the seats' line (a figure's middle, ./seats.css):
+   half its 44 px and a little air, so the phase strip never cuts it (./cardText.css's budget). */
 @media (max-height: 640px) {
   .mg-table {
     padding: calc(1.27 * var(--smg-fig-size) + 0.6rem) calc(1.27 * var(--smg-fig-size) + 5.4rem);
+    padding-top: max(
+      calc(1.27 * var(--smg-fig-size) + 0.6rem),
+      calc(0.64 * var(--smg-fig-size) + 0.5rem + var(--sk-hit-target) / 2)
+    );
   }
 }
 
