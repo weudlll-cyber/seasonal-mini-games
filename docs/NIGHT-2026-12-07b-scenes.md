@@ -949,3 +949,172 @@ of part A's fix round); `-` is a file that does not exist on that side:
 | packages/ui/src/scene/sceneFrame.test.tsx   |      - |   140 |
 | packages/ui/src/tokens.css                  |     58 |    58 |
 | pnpm-lock.yaml                              |   6036 |  6311 |
+
+## Round 6 (2026-12-07, owner decisions F1 to F4, DECISIONS O210)
+
+F1 on `feat/mind-games-table` (draft PR #67), then merged into `feat/game-scenes` (draft PR #69);
+F2 to F4 on `feat/game-scenes`. Nothing merged into master.
+
+### Per item
+
+1. **F1, Mind Games' cards in the draft's proportions** (`33ed752`): the table is a 2:1 oval
+   (`--smg-table-ratio: 2`) sized by container queries, as wide as the scene allows and never
+   taller than its box (`table.css`); the felt is a grid with the clock above and the cards in
+   its middle row, the cards sized in the oval's width (`cqw`, a floor of 5.5 rem so a name line
+   never wraps; `cardText.css`), so they never grow to fill the felt. Flights run an L-path
+   along the open felt: up or down from the seat to the row above or below the cards, across,
+   then into the card (`flights.ts` `viaY`, `bandLayout.ts` `rowsOf`, `flights.css`
+   `mg-fly-via`; unit-tested in `chipOrigins.test.ts`). `--mg-keep` and the slant follow
+   (`look.css`, `scene.css`). Journey 44 (`f8ff36b`): with cards about 86 px wide one name fits
+   a card, two side by side do not, so in the hidden round no card got a lone first choice and
+   the test's last check ("some first choice flies with a name") depended on chance; it now asks
+   that first choices carry their names on the desktop (shown, or dropped only for room, the
+   probe's `names` check failing a lone flight whose name fits).
+2. **F2, the 100 px strip** (`e5667a4`): `--sk-dock-low-height: 100px` at the root, and at a
+   desktop width the match's dock takes it also where the kit keeps 190 px (760 px high and
+   more; `apps/web/src/match/docked.css`); the old global 150 px rule is gone; the phone keeps
+   its bar. `--game-chrome` follows the dock (`roundSplit.css`).
+3. **F3, the height to the scenes** (`e5667a4`): every scene's box grows by what the strip gives
+   up; Mind Games' figures and names grow with it (table below).
+4. **F4** (`7eed646`, `cac0890`): Seasonal Target under 400 px high shows the hint as a one-line
+   "Hint" button with a sheet and Close (`HintNote.tsx`, `hint.css`, unit-tested); "Just in"
+   keeps its two whole rows, scrolling in its box (as built); Bomb Defusal on a phone shows two
+   ranking rows while a wire is cut (`bunker.css`, the sweep's floor `phone: 2`); the result at
+   844 × 480 shows the viewer's own row after the first three (`ResultParts.tsx`,
+   `result.css`): see the owner's question 3; the build badge's `*` and Bomb's list at
+   1024 × 600 with Players stay as they are.
+
+### Measurements (Mind Games, 30 bots, Chromium, light)
+
+| Window    | Oval    | Card    | Card / felt height | Figure            | Seated        |
+| --------- | ------- | ------- | -----------------: | ----------------- | ------------- |
+| 1920x1000 | 830x415 | 120x190 |               49 % | 64 px             | 30            |
+| 1440x860  | 630x315 | 90x146  |               51 % | 50 px             | 30            |
+| 1366x768  | 570x285 | 88x138  |               54 % | 43 px (39 before) | 30            |
+| 1280x720  | 570x285 | 88x139  |               53 % | 33 px (36 before) | 30            |
+| 1024x600  | 405x237 | 77x157  |               72 % | 23 px (17 before) | 8 (as before) |
+
+At every size: no flight path crosses another card, no page scroll, the strip 100 px, seat
+names 14 px. With the Players panel open at 1280 × 720 the figures stand at the 0.85 rem floor
+(as before).
+
+### The sweep's findings
+
+- Sweep 47890310970 on `803ca09` red, two findings:
+  - the result at 844 × 480 (Guess The Number, Safecracker, Bomb Defusal): the pinned own row lay
+    over the third placing ("2 of the first 3", K138);
+  - Mind Games' card names on the table at 1599 to 1920 px wide: 14.6 and 18.7 px, off the type
+    scale; they follow the card (F1), declared as an intended size (`e2e/sweepLooks.ts`, O210),
+    as Seasonal Target's tiles (T137).
+- `1922479` gave the placings' floor the pinned row's height; re-check 47897632306 (probe, floors):
+  the first part 22 px past the screen ("head, the reveal's floor and three rows need 283 of
+  323 px"): the box has about 30 px beyond the first three, less than the row and the fade.
+- `cac0890`: the own row follows the third in the flow (not sticky), the placings taking their
+  content's height before the reveal shares the rest; re-check 47925903612 (probe, floors): **green**.
+
+### Checks
+
+- Locally (tier 1): prettier and eslint of the touched files, typecheck and unit tests of the
+  touched packages between items; throw-away measurement specs (deleted); `pnpm audit
+--audit-level high`: no high finding. Renovate #68 unchanged since part B's look; #12, #60, #47
+  left as told.
+- The five games' browser specs: in the draft PRs' e2e jobs (Chromium).
+- PR CI: feat/mind-games-table 47880960449 on `33ed752` red (journey 44, above), then
+  47891811218 on `f8ff36b` **green**; feat/game-scenes 47897632323 on `1922479` **green**; on `cac0890` the run
+  (47900024063) failed to start while GitHub's API limit was used up, and the push carrying this
+  sheet runs it again (its id in the hand-over message).
+- Sweep: one full run (47890310970) and two narrowed re-checks (probe and floors), as above;
+  a first try of the second re-check, 47899807513, never left GitHub's queue and does not count.
+- sk-compare (once, against master): 60 screens changed, 22 unchanged, 6 not comparable; the
+  images in `SeasonalCompare/mini-games/0.56.0/` on the owner's machine, kept until the merge.
+- Pictures: on the orphan branch `shots/2026-12-07-d`, taken from the website-mode preview on
+  the tip carrying this sheet, light mode; what each shows and what was wrong in its
+  `play-through.txt`.
+
+### Owner's questions (round 6), with a proposal
+
+1. F1 against F3 at 1280 × 720: the draft's 640 × 320 table and larger figures do not both fit
+   the scene's 467 px; the split chosen gives a 570 × 285 table (cards 88 × 139, 53 % of the
+   felt) and figures of 33 px against 36 before. Proposal: keep it; if the figures matter more, a
+   table of 520 × 260 gives them about 40 px.
+2. At 1024 × 600 a card is 72 % of the felt's height (77 × 157), above F1's 45 %: the name, the
+   points and the count at the 14 px floor need that height in a 237 px oval. Proposal: accept at
+   that size only.
+3. F4's own row "pinned at the foot" at 844 × 480: the placings box has about 30 px beyond the
+   head, the reveal's floor and the first three, less than one row, so a row stuck to the foot
+   lies over the third (K138) or pushes the first part off the screen. Built instead: the own row
+   follows the third and shows whenever it fits, scrolling in after it where it does not.
+   Proposal: keep it; to have it always in sight, the reveal's floor would drop from 4 rem to
+   about 2.5 rem in that window.
+4. The lobby under 760 px high now has the kit's 100 px strip as well (the old 150 px rule also
+   covered it). Proposal: keep it, as F2 says "every game at every desktop size".
+
+### Kit findings (round 6)
+
+- The kit has no per-game setting for the docked strip's height at 760 px high and more
+  (`css/dock.css:83-96`): `--sk-dock-low-height` applies only below that, so a game that wants
+  the low strip everywhere overrides `--sk-dock-height` on its own dock. Proposal: a
+  `--sk-dock-height-tall` (or a `data-sk-dock="low"` switch) read at every height.
+
+### Noticed, left alone
+
+- `gh run watch` polls every 3 s; two long sweeps waited on at once used up the API's hourly
+  limit (a watch ended with exit 1 while the run went on). A longer `--interval` would avoid it.
+
+### Lines (round 6; before is master's merge base, after the branch's tip)
+
+feat/mind-games-table at `f8ff36b`:
+
+| File                                     | Before | After |
+| ---------------------------------------- | -----: | ----: |
+| docs/BACKLOG.md                          |    301 |   302 |
+| docs/DECISIONS.md                        |    729 |   740 |
+| docs/OPEN.md                             |     46 |    50 |
+| docs/spec/02e-game-mind-games.md         |    223 |   239 |
+| e2e/mindGamesFlights.spec.ts             |    113 |   117 |
+| games/mind-games/web/FlightBand.tsx      |    268 |   284 |
+| games/mind-games/web/bandLayout.ts       |      - |    91 |
+| games/mind-games/web/cardText.css        |      - |   271 |
+| games/mind-games/web/chipOrigins.test.ts |      - |   109 |
+| games/mind-games/web/flights.css         |    226 |   267 |
+| games/mind-games/web/flights.ts          |    264 |   299 |
+| games/mind-games/web/look.css            |      - |    55 |
+| games/mind-games/web/table.css           |      - |   279 |
+| packages/ui/src/scene/scene.css          |      - |   145 |
+
+feat/game-scenes at `cac0890` (every file the branch changed against master, rounds 1 to 6;
+`-` is a file not on master; the docs before this sheet's commit):
+
+| File                                      | Before | After |
+| ----------------------------------------- | -----: | ----: |
+| apps/web/src/match/docked.css             |    285 |   235 |
+| apps/web/src/round/ResultParts.tsx        |    250 |   272 |
+| apps/web/src/round/placings.test.tsx      |    120 |   124 |
+| apps/web/src/round/result.css             |    221 |   271 |
+| apps/web/src/round/roundSplit.css         |     64 |   254 |
+| apps/web/src/shell/pageFits.css           |     63 |    64 |
+| docs/BACKLOG.md                           |    301 |   303 |
+| docs/DECISIONS.md                         |    729 |   742 |
+| docs/OPEN.md                              |     46 |    51 |
+| docs/spec/02-game-guess-the-number.md     |    307 |   323 |
+| docs/spec/02b-game-safecracker.md         |    151 |   159 |
+| docs/spec/02c-game-bomb-defusal.md        |    146 |   155 |
+| docs/spec/02d-game-seasonal-target.md     |    210 |   214 |
+| docs/spec/02e-game-mind-games.md          |    223 |   239 |
+| e2e/mindGamesFlights.spec.ts              |    113 |   117 |
+| e2e/sweepLooks.ts                         |     56 |   156 |
+| games/bomb-defusal/web/bunker.css         |      - |   160 |
+| games/mind-games/web/FlightBand.tsx       |    268 |   284 |
+| games/mind-games/web/bandLayout.ts        |      - |    99 |
+| games/mind-games/web/cardText.css         |      - |   277 |
+| games/mind-games/web/chipOrigins.test.ts  |      - |   109 |
+| games/mind-games/web/flights.css          |    226 |   267 |
+| games/mind-games/web/flights.ts           |    264 |   299 |
+| games/mind-games/web/look.css             |      - |    55 |
+| games/mind-games/web/table.css            |      - |   287 |
+| games/seasonal-target/web/GridLines.tsx   |      - |    70 |
+| games/seasonal-target/web/HintNote.tsx    |      - |    53 |
+| games/seasonal-target/web/hint.css        |      - |    48 |
+| games/seasonal-target/web/panels.test.tsx |    278 |   294 |
+| games/seasonal-target/web/room.css        |      - |   234 |
+| packages/ui/src/scene/scene.css           |      - |   146 |
