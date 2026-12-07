@@ -81,6 +81,22 @@
     background:
       linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg)), var(--sk-color-surface);
   }
+
+  /* The pinned row lies over the box's foot, so the floor (the kit's, to the third row's foot)
+     gets its height and the fade's on top: the first three stay whole above it (K138). */
+  .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'], [data-sk-layout='board'])
+    > .sk-result-first:has(tr[data-pinned='true']):not(
+      :has([data-testid='all-placings'][aria-expanded='true'])
+    ) {
+    grid-template-rows: auto minmax(4rem, 3fr) minmax(
+        calc(
+          var(--sk-places-min, calc(4 * max(var(--sk-floor-target), 1.5rem) + var(--sk-space-1))) +
+            max(var(--sk-floor-target), 1.5rem) + var(--sk-space-2) +
+            var(--sk-scroll-fade-height, 0px)
+        ),
+        2fr
+      );
+  }
 }
 
 .round-placings {

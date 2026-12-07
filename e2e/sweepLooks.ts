@@ -50,6 +50,9 @@ export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets
     { selector: '.gtn-range-title, .sc-line', decision: 'O35' },
     // Seasonal Mind Games' result, to the approved design's measures.
     { selector: '.mg-result-head h1, .mg-option .mg-name, .mg-option-count', decision: 'O98' },
+    // Seasonal Mind Games' cards on the table keep the draft's proportions, their names with
+    // them, from the 14 px floor up (games/mind-games/web/cardText.css).
+    { selector: '.mg-stage[data-scene="oval"] .mg-choice .mg-name', decision: 'O210' },
     // A group's "×N" over its flying coin.
     { selector: '.mg-flight-count', decision: 'T379' },
     // Seasonal Target: what a tile shows follows the tile.
