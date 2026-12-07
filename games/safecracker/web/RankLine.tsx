@@ -57,15 +57,22 @@ function Pegs(p: { readonly pegs: NonNullable<GuessAnswer['pegs']> }): ReactElem
   );
 }
 
-// What the pegs mean, once (02b §10.1), with the answers' words the Log panel's rows use (T143).
+// What the pegs mean, once (02b §10.1), with the answers' words the Log panel's rows use (T143). It
+// flows as text, a peg and its word never parted (./vaultParts.css).
 export function PegLegend(): ReactElement {
   return (
     <p className="sc-peg-legend" data-testid="peg-legend">
       <span className="sc-peg-key">
-        <Peg kind="hit" /> <strong>right</strong> = right digit, right place
+        <span className="sc-peg-term">
+          <Peg kind="hit" /> <strong>right</strong>
+        </span>{' '}
+        = right digit, right place
       </span>{' '}
       <span className="sc-peg-key">
-        <Peg kind="near" /> <strong>wrong place</strong> = right digit in the wrong place
+        <span className="sc-peg-term">
+          <Peg kind="near" /> <strong>wrong place</strong>
+        </span>{' '}
+        = right digit in the wrong place
       </span>
     </p>
   );

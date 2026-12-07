@@ -9,7 +9,8 @@
  *                 wheels and the dial's ring on near black, the side panels the frame's), so every
  *                 text keeps 4.5:1 or more whatever the shimmer does. The frame's tokens (@smg/ui
  *                 sceneFrame.css) are set for light and dark. The door: the dial on the left, the
- *                 wheels above the handle on the right, so the door stays short in a low window.
+ *                 wheels above the handle on the right, so the door stays short in a low window;
+ *                 in a low, narrow scene the facts close up (O209).
  *                 Sizes follow the object's fit (`--sk-fit-font-size-*`, `--fit`), never under the
  *                 kit's floors. The lamp blinks, the shimmer crosses the steel, the dial turns and
  *                 the door's edge glows once on a new own answer only under
@@ -200,6 +201,21 @@
   background: radial-gradient(circle at 35% 30%, #e3e9ee, #7d8a96 60%, #4a5662);
   border: 2px solid var(--sc-steel-edge);
   border-radius: 50%;
+}
+
+/* A low, narrow desktop scene (1024 × 600 with the Players panel open; O209, E1): the facts close
+   and the parts nearer, so the door keeps a fit above the kit's floor and the object never scrolls. */
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
+  @container smg-scene-box (max-width: 48rem) {
+    .sc-vault {
+      gap: 0.2rem;
+    }
+
+    .sc-facts {
+      gap: 0;
+      padding-block: 0.15rem;
+    }
+  }
 }
 
 /* A phone: the object small, the door's parts smaller. */
