@@ -38,9 +38,12 @@
   font-size: var(--sk-font-size-small);
 }
 
+/* Padding given back by the margin: the clip (the ellipsis) spares a "7"'s ink left of it (O207). */
 .round-log-title {
   flex: 1;
   min-width: 0;
+  padding-inline: 0.125rem;
+  margin-inline: -0.125rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -262,19 +265,16 @@ button.round-row-line {
   border: 2px solid var(--sk-color-text);
 }
 
-.round-answer[data-feedback='higher'] {
+/* Higher, and a game's own answers (T119) close and found, in the success colour; far in plain text. */
+.round-answer[data-feedback='higher'],
+.round-answer[data-feedback='close'],
+.round-answer[data-feedback='correct'] {
   color: var(--color-success-text);
 }
 
 .round-answer[data-feedback='lower'],
 .round-answer[data-feedback='boom'] {
   color: var(--sk-color-danger);
-}
-
-/* A game's own answers (T119): close and found in the success colour, far in plain text. */
-.round-answer[data-feedback='close'],
-.round-answer[data-feedback='correct'] {
-  color: var(--color-success-text);
 }
 
 /* A phone: closer parts; the head as high as "Log (M)" (night-7 review). */
