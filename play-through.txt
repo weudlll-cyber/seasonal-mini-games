@@ -1,0 +1,23 @@
+Round 6 pictures (O210), 2026-12-07, website-mode preview (127.0.0.1) on feat/game-scenes 57f4b06,
+Chromium, light mode. Each picture is its own Quick Test round: seed "look", 30 bots, started at
+once, photographed in play about 6 s after the page opened (the phone about 1.5 s).
+
+01-mind-games-1280x720.png    Mind Games, 1280x720 (Q7266A): the 2:1 table, small cards (F1), a
+                              flight in mid-air, the 100 px chat strip (F2).
+02-mind-games-1920x1000.png   Mind Games, 1920x1000 (5MP6C6): the same, larger figures (F3).
+03-mind-games-1024x600.png    Mind Games, 1024x600 (K4QEXN): eight seats and "+25 more", flights
+                              entering their cards from below.
+04-guess-1366x768.png         Guess The Number, 1366x768 (8CZ3DU): "Just in" with its rows whole.
+05-safecracker-1280x720.png   Safecracker, 1280x720 (9N54PZ).
+06-bomb-1280x720.png          Bomb Defusal, 1280x720 (ZKDQUN).
+07-target-1280x720.png        Seasonal Target, 1280x720 (HGUGEN): the hint as a note (the "Hint"
+                              button shows only below 400 px high).
+08-bomb-phone-390x844.png     Bomb Defusal, phone 390x844 (S2FQU2): two ranking rows whole while
+                              a wire is cut (F4).
+
+Checked with assertions on every picture: no page scroll, no sideways scroll on the phone, build
+badge "57f4b06".
+
+What is wrong: nothing new in round 6's scope.
+Noticed, left alone (not round 6's area): a first phone shot came after a bot had already defused
+the bomb; on that result screen the header's buttons ran past the right edge ("Back to the c...").
