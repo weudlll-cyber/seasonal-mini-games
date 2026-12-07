@@ -129,10 +129,119 @@ re-check below.
 - Sweep: one full run, 47745000137 (findings above). Narrowed re-check (probe and floors)
   47749590061 on `9739c15`: every Mind Games finding gone but one the fix made, "Back to Play" over
   the closing page's standings at 390 x 844 and 480 x 844 with 32 px (the standings kept their height
-  in a row that still shrank); the row now takes their height there. A second narrowed re-check: see
-  the report. Guess The Number and Safecracker keep their known 844 x 480 result (part B, B6).
+  in a row that still shrank). Second narrowed re-check 47751100081 on `35b1e40`: the same finding
+  (the grid's middle row stayed 0 px high under the card's scroll, so the side began on the
+  standings); the card is now one flex column there. Third narrowed re-check 47752807773 on
+  `c0b57f5`: Mind Games passes; only Guess The Number and Safecracker keep their known 844 x 480
+  result (part B, B6).
 - sk-compare once against `origin/master`: 63 screens changed, 19 unchanged, 6 not comparable;
   `C:\Users\weudl\SeasonalCompare\mini-games\0.55.0\index.md`. The changes are this branch's Mind Games
   scene (rounds 1 to 5) and the kit's newer looks since master's v0.52.1. Kept until after the merge.
-- CI (draft PR #67): 47744996697 on `054f490` green; the last push's run is in the report.
+- CI (draft PR #67): 47744996697 on `054f490` green; 47752806569 on `c0b57f5` (the last code push) green.
 - Pictures: `shots/2026-12-07-a` (9, light, with `play-through.txt`).
+
+### Lines (branch feat/mind-games-table against master)
+
+Every file the branch changed against its merge base with master ("-": new). Over 300 lines: only
+`.claude/hooks/command-guard.mjs` (368), from an earlier round of this branch (the guard's own rules,
+DECISIONS O180), not touched tonight; left alone and listed.
+
+| File                                            | Before | After |
+| ----------------------------------------------- | -----: | ----: |
+| .claude/hooks/command-guard.mjs                 |    300 |   368 |
+| .github/workflows/ci.yml                        |    249 |   249 |
+| .github/workflows/release.yml                   |     88 |    88 |
+| apps/admin/package.json                         |     29 |    29 |
+| apps/server/package.json                        |     46 |    46 |
+| apps/server/src/http/routes/matches.ts          |    300 |   300 |
+| apps/server/src/league/boards.ts                |    212 |   253 |
+| apps/server/src/league/openingStandings.test.ts |      - |    36 |
+| apps/server/src/league/standingsTies.test.ts    |      - |    50 |
+| apps/web/package.json                           |     32 |    32 |
+| apps/web/src/match/NextRound.tsx                |     53 |    55 |
+| apps/web/src/match/docked.css                   |    285 |   217 |
+| apps/web/src/match/nextRound.css                |      - |    83 |
+| apps/web/src/round/InfoParts.tsx                |    137 |   140 |
+| apps/web/src/round/InputRow.tsx                 |    164 |   168 |
+| apps/web/src/round/ResultScreen.tsx             |    232 |   233 |
+| apps/web/src/round/RoundBody.tsx                |    205 |   217 |
+| apps/web/src/round/RoundScreen.tsx              |    127 |   128 |
+| apps/web/src/round/RoundStandings.tsx           |    118 |   108 |
+| apps/web/src/round/dock.test.tsx                |    107 |   114 |
+| apps/web/src/round/largeText.css                |    200 |   196 |
+| apps/web/src/round/largeTextResult.css          |    223 |   251 |
+| apps/web/src/round/ownResult.test.tsx           |    150 |   145 |
+| apps/web/src/round/resultLines.css              |      - |    71 |
+| apps/web/src/round/resultOwn.css                |    293 |   300 |
+| apps/web/src/round/roundSplit.css               |     64 |   250 |
+| apps/web/src/shell/BuildBadge.tsx               |     42 |    57 |
+| apps/web/src/shell/buildBadge.css               |     31 |    33 |
+| apps/web/src/shell/buildBadge.test.tsx          |     36 |    44 |
+| docs/BACKLOG.md                                 |    301 |   302 |
+| docs/DECISIONS.md                               |    729 |   739 |
+| docs/NIGHT-2026-12-06-mind-games-table.md       |      - |   117 |
+| docs/NIGHT-2026-12-07-mind-games-scene.md       |      - |   382 |
+| docs/NIGHT-2026-12-07b-scenes.md                |      - |   138 |
+| docs/OPEN.md                                    |     46 |    49 |
+| docs/spec/02e-game-mind-games.md                |    223 |   239 |
+| docs/spec/10-repository-structure.md            |    175 |   175 |
+| e2e/commandGuard.check.ts                       |    136 |   146 |
+| e2e/focus.spec.ts                               |    303 |   303 |
+| e2e/mindGames.spec.ts                           |    284 |   284 |
+| eslint.config.js                                |    158 |   164 |
+| games/guess-the-number/package.json             |     30 |    30 |
+| games/mind-games/package.json                   |     30 |    31 |
+| games/mind-games/src/choices.ts                 |     57 |    61 |
+| games/mind-games/src/views.test.ts              |     99 |   135 |
+| games/mind-games/src/views.ts                   |    164 |   191 |
+| games/mind-games/web/ChoiceButtons.tsx          |    164 |   197 |
+| games/mind-games/web/FeedPanels.tsx             |     87 |    83 |
+| games/mind-games/web/FlightBand.test.tsx        |    167 |   168 |
+| games/mind-games/web/FlightBand.tsx             |    268 |   282 |
+| games/mind-games/web/MindInput.tsx              |    133 |   135 |
+| games/mind-games/web/PrefsPanel.tsx             |    134 |   140 |
+| games/mind-games/web/Scene.tsx                  |      - |    89 |
+| games/mind-games/web/Standings.tsx              |      - |    52 |
+| games/mind-games/web/Table.tsx                  |      - |    70 |
+| games/mind-games/web/WinnersPanel.tsx           |    199 |    94 |
+| games/mind-games/web/bandLayout.ts              |      - |    77 |
+| games/mind-games/web/cardText.css               |      - |   241 |
+| games/mind-games/web/chipOrigins.test.ts        |      - |    96 |
+| games/mind-games/web/chipOrigins.ts             |      - |    58 |
+| games/mind-games/web/flights.css                |    226 |   239 |
+| games/mind-games/web/flights.test.ts            |    238 |   242 |
+| games/mind-games/web/flights.ts                 |    264 |   286 |
+| games/mind-games/web/index.ts                   |     55 |    60 |
+| games/mind-games/web/input.test.tsx             |    115 |   118 |
+| games/mind-games/web/look.css                   |      - |    47 |
+| games/mind-games/web/mind.css                   |    300 |   224 |
+| games/mind-games/web/panels.test.tsx            |    132 |   132 |
+| games/mind-games/web/phases.ts                  |     87 |    94 |
+| games/mind-games/web/phoneScene.css             |      - |    71 |
+| games/mind-games/web/prefs.css                  |    100 |   107 |
+| games/mind-games/web/resultScene.css            |      - |   161 |
+| games/mind-games/web/seats.test.ts              |      - |    99 |
+| games/mind-games/web/seats.ts                   |      - |    69 |
+| games/mind-games/web/standings.test.tsx         |      - |    42 |
+| games/mind-games/web/table.css                  |      - |   259 |
+| games/mind-games/web/useScene.ts                |      - |    54 |
+| games/mind-games/web/winners.css                |    123 |   117 |
+| games/mind-games/web/winners.test.tsx           |    128 |    73 |
+| games/seasonal-target/package.json              |     32 |    32 |
+| load/package.json                               |     15 |    15 |
+| ops/lib/kitops.sh                               |     57 |    57 |
+| package.json                                    |     45 |    45 |
+| packages/game-sdk/src/index.ts                  |    108 |   109 |
+| packages/game-sdk/src/web.ts                    |    247 |   259 |
+| packages/ui/src/index.ts                        |     24 |    31 |
+| packages/ui/src/scene/CheerRow.tsx              |      - |    91 |
+| packages/ui/src/scene/Figure.tsx                |      - |    74 |
+| packages/ui/src/scene/SceneTable.tsx            |      - |    34 |
+| packages/ui/src/scene/SeatRing.tsx              |      - |   226 |
+| packages/ui/src/scene/figure.css                |      - |   119 |
+| packages/ui/src/scene/ringMath.test.ts          |      - |   135 |
+| packages/ui/src/scene/ringMath.ts               |      - |   157 |
+| packages/ui/src/scene/scene.css                 |      - |   142 |
+| packages/ui/src/scene/seats.css                 |      - |   208 |
+| packages/ui/src/scene/useBox.ts                 |      - |    94 |
+| pnpm-lock.yaml                                  |   6036 |  5753 |
