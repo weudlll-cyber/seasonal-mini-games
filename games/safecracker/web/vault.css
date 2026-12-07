@@ -1,0 +1,265 @@
+/*
+ * @file   games/safecracker/web/vault.css
+ * @module games/safecracker/web
+ * @brief  Seasonal Safecracker's vault (./Vault): the room, the facts, the safe door with its hinges,
+ *         lamp, shimmer and handle, the door's layout and the motion.
+ *
+ * Responsibility: 02b §10.1 (O208). The room is a dark steel blue in both themes; what carries text
+ *                 stands on a solid ground of its own (the facts on a dark veil, the
+ *                 wheels and the dial's ring on near black, the side panels the frame's), so every
+ *                 text keeps 4.5:1 or more whatever the shimmer does. The frame's tokens (@smg/ui
+ *                 sceneFrame.css) are set for light and dark. The door: the dial on the left, the
+ *                 wheels above the handle on the right, so the door stays short in a low window.
+ *                 Sizes follow the object's fit (`--sk-fit-font-size-*`, `--fit`), never under the
+ *                 kit's floors. The lamp blinks, the shimmer crosses the steel, the dial turns and
+ *                 the door's edge glows once on a new own answer only under
+ *                 `prefers-reduced-motion: no-preference`: a still frame otherwise. The dial, the
+ *                 wheels and the ranking's rows are ./vaultParts.css.
+ * Spec:           docs/spec/02b-game-safecracker.md §10.1; docs/spec/02-game-guess-the-number.md §12.1
+ */
+/* On the frame's root, so these come before the frame's own defaults whatever order the files load. */
+.smg-scene.sc-vault-room {
+  --smg-scene-bg:
+    radial-gradient(60% 50% at 50% 5%, rgb(140 180 220 / 28%) 0%, transparent 70%),
+    linear-gradient(165deg, #203040 0%, #142029 55%, #0b1218 100%);
+  --smg-scene-panel: #eef3f7;
+  --smg-scene-ink: #12202b;
+  --smg-scene-muted: #3f5161;
+  --sc-veil: #0e171f;
+  --sc-on-veil: #eef4f9;
+  --sc-steel-edge: #2e3943;
+  /* The pegs on the panel's ground and on the gold own row: 3:1 or more (non-text). */
+  --sc-peg-hit: #17692f;
+  --sc-peg-near: #8a6100;
+}
+
+:root[data-theme='dark'] .smg-scene.sc-vault-room {
+  --smg-scene-panel: #16212b;
+  --smg-scene-ink: #e8f0f6;
+  --smg-scene-muted: #b4c3d0;
+  --sc-peg-hit: #5fd88a;
+  --sc-peg-near: #f5c542;
+}
+
+/* The centre: the facts over the door. */
+.sc-vault {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--fit, 1) * var(--sk-space-2));
+  /* Room for the hinges outside the door's left edge. */
+  padding-inline: 0.5rem;
+}
+
+/* The code's line and Spring Herald's hint, on the veil. */
+.sc-facts {
+  display: grid;
+  gap: 0.3rem;
+  width: min(100%, 34rem);
+  padding: calc(var(--fit, 1) * 0.5rem) 0.75rem;
+  color: var(--sc-on-veil);
+  text-align: center;
+  background: var(--sc-veil);
+  border-radius: var(--sk-radius-card);
+}
+
+.sc-facts .sc-line {
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+}
+
+/* The hint keeps its own light ground (./sc.css): the page's text on it. */
+.sc-facts .sc-hint {
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+}
+
+/* The door: brushed steel, the dial on the left, the wheels above the handle on the right. */
+.sc-door {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, auto);
+  grid-template-areas:
+    'dial wheels'
+    'dial handle';
+  align-items: center;
+  justify-items: center;
+  gap: calc(var(--fit, 1) * 0.75rem) calc(var(--fit, 1) * 1.5rem);
+  max-width: 100%;
+  padding: calc(var(--fit, 1) * 1rem) calc(var(--fit, 1) * 1.75rem);
+  background: linear-gradient(145deg, #b3bec8 0%, #75838f 55%, #5a6773 100%);
+  border: 0.35rem solid var(--sc-steel-edge);
+  border-radius: 1rem;
+  box-shadow:
+    0 0.6rem 1.6rem rgb(0 0 0 / 45%),
+    inset 0 0 0 0.25rem rgb(255 255 255 / 12%);
+}
+
+/* The door's parts above its steel and the shimmer. */
+.sc-door > .sc-dial,
+.sc-door > .sc-wheels,
+.sc-door > .sc-handle {
+  position: relative;
+  z-index: 1;
+}
+
+.sc-hinge {
+  position: absolute;
+  left: -0.75rem;
+  width: 0.7rem;
+  height: 18%;
+  background: linear-gradient(90deg, #4f5c68, #c4ced7 50%, #4f5c68);
+  border-radius: 0.25rem;
+}
+
+.sc-hinge--top {
+  top: 14%;
+}
+
+.sc-hinge--bottom {
+  bottom: 14%;
+}
+
+.sc-lamp {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  z-index: 1;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: radial-gradient(circle at 35% 35%, #ff8a80, #e0241b 60%, #8f120c);
+  border-radius: 50%;
+  box-shadow: 0 0 0.5rem #ff3b30;
+}
+
+/* A band of light across the steel, behind the door's parts. */
+.sc-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 22%) 50%, transparent 65%);
+  background-position: 100% 0;
+  background-size: 250% 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* A new own answer: the door's edge glows once (nothing under reduced motion). */
+.sc-door-react {
+  position: absolute;
+  inset: -0.35rem;
+  border-radius: inherit;
+  opacity: 0;
+  box-shadow:
+    0 0 0 0.2rem #f2b705,
+    0 0 1.2rem #f2b705;
+  pointer-events: none;
+}
+
+/* The handle: three spokes with a knob each round a hub. */
+.sc-handle {
+  grid-area: handle;
+  width: max(3.25rem, calc(var(--fit, 1) * 5.5rem));
+  aspect-ratio: 1;
+}
+
+.sc-spoke {
+  position: absolute;
+  bottom: 50%;
+  left: 44%;
+  width: 12%;
+  height: 48%;
+  background: linear-gradient(90deg, #3e4a55, #d3dbe2 50%, #3e4a55);
+  border-radius: 999px;
+  transform-origin: 50% 100%;
+}
+
+.sc-spoke::after {
+  position: absolute;
+  top: -0.2rem;
+  left: 50%;
+  width: 180%;
+  aspect-ratio: 1;
+  content: '';
+  background: radial-gradient(circle at 35% 35%, #eef2f5, #6c7884);
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.sc-spoke:nth-child(2) {
+  transform: rotate(120deg);
+}
+
+.sc-spoke:nth-child(3) {
+  transform: rotate(240deg);
+}
+
+.sc-hub {
+  position: absolute;
+  inset: 32%;
+  background: radial-gradient(circle at 35% 30%, #e3e9ee, #7d8a96 60%, #4a5662);
+  border: 2px solid var(--sc-steel-edge);
+  border-radius: 50%;
+}
+
+/* A phone: the object small, the door's parts smaller. */
+@media (max-width: 899px), (orientation: portrait) {
+  .sc-vault {
+    gap: var(--sk-space-1);
+  }
+
+  .sc-door {
+    gap: 0.4rem 0.9rem;
+    padding: 0.5rem 1.1rem;
+  }
+
+  .sc-dial {
+    width: 6.5rem;
+  }
+
+  .sc-handle {
+    width: 3.25rem;
+  }
+}
+
+/* Motion: the lamp blinks, the shimmer crosses, the glow fades. */
+@media (prefers-reduced-motion: no-preference) {
+  .sc-lamp {
+    animation: sc-blink 1.6s ease-in-out infinite;
+  }
+
+  .sc-shimmer {
+    animation: sc-shimmer 7s linear infinite;
+  }
+
+  .sc-door-react {
+    animation: sc-glow 1.2s ease-out;
+  }
+}
+
+@keyframes sc-blink {
+  50% {
+    opacity: 0.3;
+    box-shadow: none;
+  }
+}
+
+@keyframes sc-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -150% 0;
+  }
+}
+
+@keyframes sc-glow {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}

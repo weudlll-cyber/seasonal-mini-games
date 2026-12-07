@@ -5,19 +5,20 @@
  *
  * Responsibility: a shared spring round from the Quick Test form through the lobby: the intro
  *                 names the code, Spring's revealed digit stays highlighted, the digit boxes
- *                 take a code key by key with the focus moving on, and the own row shows the
- *                 code with its pegs and the counts in words; then an individual autumn round
- *                 started at once: a digit falls and the strip marks it (from the round's
+ *                 take a code key by key with the focus moving on, and the vault's own ranking
+ *                 row (O208) shows the code with the counts in words for a screen reader, the
+ *                 dial turned to a digit; then an individual autumn round
+ *                 started at once: a digit falls and the dial's ring marks it (from the round's
  *                 state: a fall before the page loaded has no live row),
  *                 and a code with it is refused at once with "That digit has fallen.". Each
  *                 round view fits 1280 × 720 and 390 × 844. The matches are aborted.
  * Depends on:     @playwright/test, ./guessGames, ./play
- * Spec:           docs/spec/09-testing-strategy.md §4 (journey 20); docs/spec/02b-game-safecracker.md
+ * Spec:           docs/spec/09-testing-strategy.md §4 (journey 20); docs/spec/02b-game-safecracker.md §10, §10.1
  */
 import { expect, test, type Page } from '@playwright/test';
 
 import { direct, fitsBoth, fromLobby, WIDE } from './guessGames.js';
-import { abortMatch, closeAll, ownRows, person, roundOpen } from './play.js';
+import { abortMatch, closeAll, person, roundOpen } from './play.js';
 
 // Types a code into the boxes from the first open one; the focus moves on by itself and steps
 // over Spring's locked hint box (O59), which keeps its digit. Returns the code that stands.
@@ -55,12 +56,15 @@ test('journey 20: Seasonal Safecracker, shared through the lobby and individual'
     const sent = await typeCode(p.page, '0123');
     await expect(p.page.getByTestId('code-box-3')).toHaveValue(sent.slice(3));
     await p.page.getByTestId('guess-button').click();
-    const own = ownRows(p.page).first();
-    await expect(own.locator('.round-value')).toHaveText(sent);
-    await expect(own.locator('.round-answer')).toHaveText(
-      /^(\d right( · \d wrong places?)?|\d wrong places?|no digit right|correct — the safe is open)$/,
-      { timeout: 10_000 },
+    // The vault (O208): the own row pinned atop the ranking holds the code tried, its pegs, and
+    // the counts in words for a screen reader.
+    const own = p.page.getByTestId('ranking-own');
+    await expect(own.getByTestId('rank-code')).toHaveText(sent, { timeout: 10_000 });
+    await expect(own.locator('.smg-visually-hidden')).toHaveText(
+      /^: (\d right( · \d wrong places?)?|\d wrong places?|no digit right|correct — the safe is open)$/,
     );
+    // The dial's disc turned to a digit typed.
+    await expect(p.page.getByTestId('dial-disc')).toHaveAttribute('data-digit', /^\d$/);
     await fitsBoth(p.page);
 
     // Individual, autumn: a digit falls; a code with it is refused before sending.
@@ -74,7 +78,7 @@ test('journey 20: Seasonal Safecracker, shared through the lobby and individual'
     });
     codes.push(started.matchCode);
     // From the round's state, not the live row: a fall before the page had loaded would never
-    // show its row (CI, night 6). The strip marks the fallen digit.
+    // show its row (CI, night 6). The dial's ring marks the fallen digit.
     const fell = p.page.getByRole('listitem', { name: /^\d, fallen$/ }).first();
     await expect(fell).toBeVisible({ timeout: 30_000 });
     const digit = /^(\d)/.exec((await fell.getAttribute('aria-label')) ?? '')?.[1] ?? '';

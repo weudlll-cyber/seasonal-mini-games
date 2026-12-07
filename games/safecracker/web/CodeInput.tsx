@@ -16,13 +16,17 @@
  *                 its box from the round's opening, locked and in the season colour: no key,
  *                 paste or reset changes it, focus steps over it, and its name tells a screen
  *                 reader "hint: 3 in place 2" (O59); the server still checks the whole code.
- * Depends on:     react, @smg/game-sdk (props, buttonText), @smg-game/safecracker (types), ./text
+ *                 In the vault scene (O208) the platform places this row as the bar under the
+ *                 scene; each digit typed (or a paste's last) turns the vault's dial (./typedDigit).
+ * Depends on:     react, @smg/game-sdk (props, buttonText), @smg-game/safecracker (types), ./text,
+ *                 ./typedDigit
  * Used by:        ./index
- * Spec:           docs/spec/02b-game-safecracker.md §4, §10
+ * Spec:           docs/spec/02b-game-safecracker.md §4, §10, §10.1
  */
 import type { Hint, PlayerView } from '@smg-game/safecracker';
 import { buttonText, type PlayerPanelProps } from '@smg/game-sdk';
 import {
+  useEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -32,6 +36,7 @@ import {
 } from 'react';
 
 import { invalidCode, safecrackerText } from './text.js';
+import { setTypedDigit } from './typedDigit.js';
 
 type CodeInputProps = PlayerPanelProps & { readonly ring?: ReactNode };
 
@@ -90,7 +95,10 @@ function useBoxes(v: PlayerView) {
     setMessage(no);
     if (no !== null) return;
     put(i, ch);
-    if (ch !== '') focus(i + 1);
+    if (ch === '') return;
+    // The vault's dial turns to the digit typed (02b §10.1).
+    setTypedDigit(Number(ch));
+    focus(i + 1);
   };
   const paste = (text: string): void => {
     const code = text.replace(/\s/g, '');
@@ -98,6 +106,7 @@ function useBoxes(v: PlayerView) {
     setMessage(no);
     if (no !== null) return;
     setTyped(Array.from(code));
+    setTypedDigit(Number(code.slice(-1)));
     focus(v.length - 1);
   };
   return { cells, locked, setTyped, message, setMessage, refs, focus, put, type, paste };
@@ -180,6 +189,13 @@ export function CodeInput(props: CodeInputProps): ReactElement {
   const v = props.view as PlayerView;
   const boxes = useBoxes(v);
   const send = useSend(props, boxes);
+  // The bar gone (the round over), the dial forgets the digit typed (./typedDigit).
+  useEffect(
+    () => () => {
+      setTypedDigit(null);
+    },
+    [],
+  );
   const n = boxes.cells.length;
   return (
     <div className="sc-input">
