@@ -361,4 +361,22 @@ Orphan branch `shots/2026-12-06-d` (commit `b458d17`, images and `play-through.t
 ## Sweep and numbers (round 4)
 
 - Full Sweep 47699419890: Mind Games round findings at 1280 x 720, 1280 x 759 and 1024 x 600 (the table up to 10 px taller than its scene, the host name cut at the scene foot). Fix: smaller figures at laptop heights (scene.css); the figures floor is 1.1 rem under 640 px high. Narrowed re-check (Sweep, probe and floors) 47702526918: every Mind Games round finding gone; what is left are the known master findings (result own line at 320 x 568 and 32 px, match-over names at 32 px; Guess The Number and Safecracker with their known 844 x 480 results).
-- Against master, the whole branch: 85 files, +4022 / -976. Full runs: one full sweep and one narrowed re-check.
+- After the kit adoption (O206): full Sweep 47715022353 (Mind Games: "No choices yet." cut in the feed at 1024 x 600;
+  the rest the known master findings), fixed (the feed's head and list without padding up to 640 px high);
+  narrowed re-check (probe and floors) 47717296988: only the known master findings left.
+- CI: 47718528843 (ada8abd) red in journey 26 (fixed, see the strip notes); 47719543107 (0082c38) green;
+  47721252163 (b5cdecf) green; the last push's run is in the report.
+- sk-compare once, on v0.55.0 (`C:\Users\weudl\SeasonalCompare\mini-games\0.55.0\index.md`): against
+  `origin/master` 70 screens changed, 18 unchanged, 0 not comparable; the changes are this branch's Mind Games
+  scene, the kit's smaller start title under 1100 px high (every game's start card) and counters and the build
+  badge. A run on v0.54.0 was started and stopped when v0.55.0 came; it gave no result.
+- Pictures (`shots/2026-12-07`, 9 images, light, on b5cdecf). Wrong in them: with 40 players "+10 more" lies over
+  the host's crown at the front (1280 x 720); with the Players panel open "Hide my switches" touches bot-14's name
+  (1280 x 720); at 1024 x 600 the count before "choices" is cut at the feed's left edge; on the result the standings'
+  sticky head lets the first row show through. Open for the next round.
+- Measured on the final tip (table against scene, px): 1366 x 768 403/417, 1280 x 720 394/397 (30 seats; 40 players:
+  30 seats and "+10 more"), 1280 x 720 with the panel 387/388, 1024 x 600 272/287 (30 seats, figures only), with the
+  panel 265/268, 1920 x 1000 632/649.
+- `apps/web/src/match/docked.css` passed 300 lines; the next round's box moved to `nextRound.css` (83 lines).
+- Against master, the whole branch: 89 files, +4286 / −1071. Full runs: two full sweeps (one before and one after the
+  kit adoption) and two narrowed re-checks, each because a fix changed the table's height.
