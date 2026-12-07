@@ -6,7 +6,7 @@
  * Responsibility: 02 §12.1. A desktop: under the bar a slim head (./SceneHead: the special, the
  *                 banner, "Log (N)"), the stage with the game's scene in the whole width, and the
  *                 input row as a bar across the scene's foot, above the docked chat (in a window
- *                 up to 800 px high without an open panel the head at the bar's end, O209); an open panel
+ *                 up to 680 px high without an open panel the head at the bar's end, O209); an open panel
  *                 is a column on the right beside all three, so nothing of the scene is covered
  *                 (O48). A phone: the head, then the stage over three rows round the input row
  *                 (a subgrid, as ./roundSplit.css does): the scene's part marked
@@ -45,12 +45,13 @@
   grid-area: dock;
 }
 
-/* A low desktop window (1280 × 720 down to 1024 × 600): the head joins the input bar's row, at
+/* A low desktop window (up to 680 px high, 1024 × 600): the head joins the input bar's row, at
    its end, so the scene gets the head's height and the object never scrolls in its box (O209,
    E1). The input keeps its parts on one line; the head takes what is left and wraps there.
    With a panel open the row is too narrow for both (the input would wrap to three lines), so
-   the head keeps its own row there. */
-@media (max-height: 800px) {
+   the head keeps its own row there; at 1280 × 720 the object fits without it, and Bomb
+   Defusal's help line keeps its one line (journey 33). */
+@media (max-height: 680px) {
   .round-live[data-view='desktop'][data-layout='scene']:not([data-panel]) {
     grid-template-columns: minmax(max-content, 1fr) minmax(min-content, max-content);
     grid-template-rows: auto minmax(0, 1fr) auto;
