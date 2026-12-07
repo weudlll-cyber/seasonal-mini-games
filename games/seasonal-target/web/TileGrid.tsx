@@ -28,7 +28,7 @@
  * Depends on:     react, @smg/game-sdk (formatNumber), @smg/ui (PlayerMark, highlight),
  *                 @smg-game/seasonal-target (types, helpers), ./heat, ./readCursor,
  *                 ./tileHighlight, ./words
- * Used by:        ./TargetInput, ./Loupe, ./SpectatorPanel, ./ResultPanel
+ * Used by:        ./TargetInput, ./Loupe, ./PlayerPanel, ./SpectatorPanel, ./ResultPanel
  * Spec:           docs/spec/02d-game-seasonal-target.md §6, §8, §9, §11
  */
 import {

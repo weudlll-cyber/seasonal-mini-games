@@ -1,85 +1,56 @@
 /**
  * @file   games/seasonal-target/web/PlayerPanel.tsx
  * @module games/seasonal-target/web
- * @brief  The player's panel in the info column: legend, area and hint, Fallen tiles; the line.
+ * @brief  The player's round scene: the target room, with the board the input draws into.
  *
- * Responsibility: the grid's companions for the whole round, top to bottom (O51): the heat
- *                 legend (./HeatLegend); the current target area once a halving has shrunk it
- *                 ("Target area: columns 6–15, rows 1–20", 02d §8.4); Spring Herald's two
- *                 quarters as a highlighted "Free hint: …" line (O61) (02d §8.1, O35); in a Leaf Fall round the
- *                 Fallen tiles panel (./FallenCells, T115). The grid itself, with the selection,
- *                 belongs to the input (./TargetInput), because only the input can act. The
- *                 phone's info line says the halved area or the hint (`InfoLine`, T141).
- * Depends on:     react, @smg/game-sdk (props), @smg-game/seasonal-target (types),
- *                 ./FallenCells, ./HeatLegend, ./words
+ * Responsibility: 02d §11.1 (O208). The platform draws the player's panel in the scene's stage:
+ *                 the target room (./Room) with the plaque (legend, halved area, hint, Fallen
+ *                 tiles), the board and the ranking. The grid with the selection belongs to the
+ *                 input (./TargetInput), because only the input can act; it draws it into the
+ *                 room's board slot (./slot). While no input does (the player hit their target or
+ *                 ran out of time, and the platform shows its notice in the bar), the room draws
+ *                 the grid itself, read-only, with the player's guesses, for the rest of the round
+ *                 (T78, O136).
+ * Depends on:     react, @smg/game-sdk (props), @smg-game/seasonal-target (types), ./heat,
+ *                 ./measure, ./players, ./Room, ./slot, ./TileGrid
  * Used by:        ./index
- * Spec:           docs/spec/02d-game-seasonal-target.md §8, §11
+ * Spec:           docs/spec/02d-game-seasonal-target.md §8, §11, §11.1
  */
-import type { Area, MapSize, PlayerView, QuarterPair } from '@smg-game/seasonal-target';
-import type { PlayerPanelProps, SpectatorPanelProps } from '@smg/game-sdk';
+import type { PlayerView } from '@smg-game/seasonal-target';
+import type { PlayerPanelProps } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
-import { FallenCells, leafFallOn } from './FallenCells.js';
-import { HeatLegend } from './HeatLegend.js';
-import { areaLine, freeHint, shortHint } from './words.js';
+import { shotsOf, tilesOf } from './heat.js';
+import { readable, useTileSize } from './measure.js';
+import { marksFor } from './players.js';
+import { Room } from './Room.js';
+import { useSlot } from './slot.js';
+import { TileGrid } from './TileGrid.js';
 
-const whole = (a: Area, map: MapSize): boolean =>
-  a.left === 1 && a.top === 1 && a.right === map.width && a.bottom === map.height;
-
-// The grid's lines: a shrunk area (or the caller's size line), and the hint. The whole grid's
-// size is not repeated: the grid shows it.
-export function GridLines(p: {
-  readonly map: MapSize;
-  readonly area: Area | null;
-  readonly sizeLine: string | null;
-  readonly hint: QuarterPair | null;
-}): ReactElement {
-  const areaText = p.area !== null && !whole(p.area, p.map) ? areaLine(p.area) : p.sizeLine;
+// The board of a player no input draws for: the grid with their guesses, read-only.
+function ReadOnlyBoard(p: { readonly view: PlayerView; readonly props: PlayerPanelProps }) {
+  const v = p.view;
+  const size = useTileSize(v.map.width);
   return (
-    <>
-      {areaText === null ? null : (
-        <p className="st-area" data-testid="area-line">
-          {areaText}
-        </p>
-      )}
-      {p.hint === null ? null : (
-        <p className="st-hint" data-testid="hint">
-          {freeHint(p.hint)}
-        </p>
-      )}
-    </>
-  );
-}
-
-// The phone's info line (T141): the target area once a halving shrank it, else Spring's
-// quarters ("Hint: NW or SE", in the season colour), else the heat legend of the round's mode, its words
-// and swatches spaced (T151); a spectator's view in individual mode has no area of its own.
-export function InfoLine(props: SpectatorPanelProps): ReactElement {
-  const v = props.view as Pick<PlayerView, 'map' | 'hint' | 'feedbackMode'> & {
-    readonly area: Area | null;
-  };
-  const shrunk = v.area !== null && !whole(v.area, v.map) ? areaLine(v.area) : null;
-  if (shrunk === null && v.hint !== null) {
-    return (
-      <span className="st-line" data-testid="st-line">
-        <span className="sk-chip smg-hint">{shortHint(v.hint)}</span>
-      </span>
-    );
-  }
-  return (
-    <span className="st-line" data-testid="st-line">
-      {shrunk === null ? <HeatLegend mode={v.feedbackMode} /> : <strong>{shrunk}</strong>}
-    </span>
+    <TileGrid
+      map={v.map}
+      area={v.area}
+      quarters={v.hint}
+      fallen={v.fallen}
+      tiles={tilesOf(shotsOf(v.guesses, v.log), p.props)}
+      marks={marksFor(p.props)}
+      variant="board"
+      numbers={readable(size.px)}
+      tags={readable(size.px)}
+      gridRef={size.ref}
+      label="The grid with your guesses."
+    />
   );
 }
 
 export function PlayerPanel(props: PlayerPanelProps): ReactElement {
   const v = props.view as PlayerView;
-  return (
-    <div className="st-player" data-testid="st-player">
-      <HeatLegend mode={v.feedbackMode} />
-      <GridLines map={v.map} area={v.area} sizeLine={null} hint={v.hint} />
-      {leafFallOn(props) ? <FallenCells fallen={v.fallen} /> : null}
-    </div>
-  );
+  const { claims } = useSlot();
+  const grid = claims > 0 ? null : <ReadOnlyBoard view={v} props={props} />;
+  return <Room view={v} panel={props} sizeLine={null} grid={grid} testId="st-player" />;
 }

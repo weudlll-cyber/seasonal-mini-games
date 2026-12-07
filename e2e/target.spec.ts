@@ -9,23 +9,25 @@
  *                 tile takes its place, T144); a click selects a tile, an
  *                 arrow button behind "Type coordinates" (O51, in the loupe on a touch screen) and an
  *                 arrow key move the selection, its coordinates show as text, Guess sends and
- *                 the own tile and row appear with warm/cold only, the default (O53): no
- *                 distance in the row, the tile filled in its closeness colour and framed as
- *                 the viewer's, without a number; then an individual autumn round with
- *                 distance only, set explicitly, on a 60 s cooldown: fallen tiles are hatched,
- *                 then the row and the tile carry the distance. Each round view fits
- *                 1280 × 720 and 390 × 844, the grid left of the column on the desktop (O51);
- *                 on a 375 × 667 phone, and with its keyboard open (375 × 367), the bar, the
- *                 board, the list and the dock lie in order without overlapping, the dock on
- *                 the screen, the board as wide as the screen while it has the room (O111).
+ *                 the own tile, the pinned ranking row (its tries) and the Log panel's row
+ *                 appear with warm/cold only, the default (O53): no distance in the row, the
+ *                 tile filled in its closeness colour and framed as the viewer's, without a
+ *                 number; then an individual autumn round with distance only, set explicitly,
+ *                 on a 60 s cooldown: fallen tiles are hatched, then the row and the tile carry
+ *                 the distance. Each round view fits 1280 × 720 and 390 × 844, the grid on the
+ *                 target room's wall left of the ranking on the desktop (O208); on a 375 × 667
+ *                 phone, and with its keyboard open (375 × 367), the bar, the board, the input
+ *                 bar and the ranking lie in order without overlapping, the input on the
+ *                 screen, the ranking giving its rows down to its floor before the board gets
+ *                 narrower than the screen (O111, T394).
  *                 The matches are aborted.
  * Depends on:     @playwright/test, ./guessGames, ./play
- * Spec:           docs/spec/09-testing-strategy.md §4 (journey 22); docs/spec/02d-game-seasonal-target.md
+ * Spec:           docs/spec/09-testing-strategy.md §4 (journey 22); docs/spec/02d-game-seasonal-target.md §11, §11.1
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 import { direct, fitsBoth, fromLobby, WIDE } from './guessGames.js';
-import { abortMatch, closeAll, ownRows, person, roundOpen, type Person } from './play.js';
+import { abortMatch, closeAll, person, roundOpen, type Person } from './play.js';
 
 // Distance only (O43): the tiles away ("9 away" in the list) and no compass direction.
 const DISTANCE = /^\d+ away$/;
@@ -73,27 +75,51 @@ async function twoHints(page: Page): Promise<void> {
   await expect(tags.first()).toHaveText('Hint');
 }
 
-// The phone round's parts top to bottom (bar, board, list, dock), the grid's and the stage's
-// width and how far the page scrolls; a missing part counts as past the screen.
+// The viewer's newest answer in the Log panel's list (the scene has no list of its own, O208),
+// opened as a person would and left open.
+async function ownAnswer(page: Page): Promise<Locator> {
+  if ((await page.getByTestId('all-list').count()) === 0)
+    await page.getByTestId('list-all').click();
+  return page.locator('[data-testid="all-list"] li[data-own="true"] .round-answer').first();
+}
+
+// The phone round's parts top to bottom (bar, the room's board, the input bar, the ranking), the
+// grid's and the stage's width and how far the page scrolls; a missing part counts as past the
+// screen. The board as far as it shows: the scene's object clips what its row has no room for.
 async function phoneParts(page: Page) {
   return page.evaluate(() => {
-    const rows = ['[data-testid="game-bar"]', '.round-stage', '.round-main', '.round-input'].map(
-      (s) => document.querySelector(s)?.getBoundingClientRect(),
-    );
-    const width = (s: string) => document.querySelector(s)?.getBoundingClientRect().width ?? 0;
+    const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
+    // A part's edges as far as a clipping box shows them (empty at its edge when all is cut).
+    const clip = (a?: DOMRect, by?: DOMRect) => {
+      if (a === undefined || by === undefined) return undefined;
+      const top = Math.min(a.top, by.bottom);
+      return { top, bottom: Math.max(top, Math.min(a.bottom, by.bottom)) };
+    };
+    const rows = [
+      box('[data-testid="game-bar"]'),
+      clip(box('.st-room-board'), box('.smg-scene-object')),
+      box('.round-input'),
+      box('.smg-scene-ranking'),
+    ];
+    const width = (s: string) => box(s)?.width ?? 0;
     return {
       tops: rows.map((r) => r?.top ?? 1e9),
       bottoms: rows.map((r) => r?.bottom ?? 1e9),
       gridWidth: width('[data-testid="tile-grid"]'),
       stageWidth: width('.round-stage'),
+      // The ranking's list box and one of its rows: how many rows it still gives the board.
+      rankBox: document.querySelector('.smg-scene-rank-box')?.clientHeight ?? 0,
+      rankRow: box('.smg-scene-rank-box li')?.height ?? 0,
       pageScroll: (document.scrollingElement?.scrollHeight ?? 0) - window.innerHeight,
     };
   });
 }
 
 // A small phone, and the same with its on-screen keyboard open (300 px less): the bar, the
-// board, the list and the dock never overlap, the dock stays on the screen and the page does
-// not scroll; with the room, the board keeps the screen's width (O111, T394).
+// board, the input bar and the ranking never overlap, the input stays on the screen and the
+// page does not scroll; the ranking gives its rows first, down to its caption and own row, and
+// only then the board less than the screen's width (less the scene's padding and the board's
+// slim frame) (O111, T394, O208).
 async function smallPhone(page: Page): Promise<void> {
   for (const height of [667, 367]) {
     await page.setViewportSize({ width: 375, height });
@@ -107,9 +133,13 @@ async function smallPhone(page: Page): Promise<void> {
         (parts.bottoms[i - 1] ?? 0) - 1,
       );
     }
-    expect(parts.bottoms.at(-1), `${at}: the dock on the screen`).toBeLessThanOrEqual(height);
+    expect(parts.bottoms[2], `${at}: the input on the screen`).toBeLessThanOrEqual(height);
     expect(parts.pageScroll, `${at}: no page scroll`).toBeLessThanOrEqual(0);
-    if (height === 667) expect(parts.gridWidth).toBeGreaterThanOrEqual(parts.stageWidth - 20);
+    // The ranking gives its rows first (T394): a board narrower than the screen only once the
+    // ranking's box shows no whole row.
+    const full = parts.gridWidth >= parts.stageWidth - 20;
+    const floor = parts.rankBox < parts.rankRow;
+    expect(full || floor, `${at}: the ranking gave its rows first`).toBe(true);
   }
   await page.setViewportSize(WIDE);
 }
@@ -121,7 +151,7 @@ async function smallPhone(page: Page): Promise<void> {
 // standing tile can be the player's own target, and then no distance shows (CI run
 // 46033228480): another round is taken then, three at the most.
 async function missedRound(p: Person, codes: string[]): Promise<void> {
-  const answer = ownRows(p.page).first().locator('.round-answer');
+  let answer = p.page.locator('[data-testid="all-list"] li[data-own="true"] .round-answer');
   for (const seedText of ['acorn', 'birch', 'cedar']) {
     const started = await direct(p, {
       gameId: 'seasonal-target',
@@ -137,6 +167,7 @@ async function missedRound(p: Person, codes: string[]): Promise<void> {
     });
     await standingSelected(p.page);
     await p.page.getByTestId('guess-button').click();
+    answer = await ownAnswer(p.page);
     await expect(answer).toHaveText(/away|Target found!/, { timeout: 10_000 });
     if ((await answer.textContent()) !== FOUND) break;
   }
@@ -158,15 +189,18 @@ test('journey 22: Seasonal Target, warm/cold only (the default) and distance onl
     await roundOpen(p.page);
     await expect(p.page.locator('[data-testid="tile"][data-quarter="true"]').first()).toBeVisible();
     await twoHints(p.page);
-    // The grid on the left of the list (the board layout).
+    // The grid on the room's wall, in the scene's centre left of the ranking (O208).
     const grid = await p.page.getByTestId('tile-grid').boundingBox();
-    const list = await p.page.locator('.round-log').boundingBox();
-    expect((grid?.x ?? 0) < (list?.x ?? 0)).toBe(true);
+    const ranking = await p.page.locator('.smg-scene-ranking').boundingBox();
+    expect((grid?.x ?? 0) + (grid?.width ?? 0) <= (ranking?.x ?? 0)).toBe(true);
+    await expect(p.page.getByTestId('st-player').getByTestId('tile-grid')).toHaveCount(1);
     await selectByHand(p.page);
     await p.page.getByTestId('guess-button').click();
+    // The own row pinned on the ranking, with its tries.
+    await expect(p.page.getByTestId('ranking-own')).toContainText('1 try', { timeout: 10_000 });
     // Warm/cold only, the default (O53): a tier word, no distance; the own tile its colour step
     // and its frame, but no number.
-    const first = ownRows(p.page).first().locator('.round-answer');
+    const first = await ownAnswer(p.page);
     await expect(first).not.toHaveText('', { timeout: 10_000 });
     await expect(first).not.toHaveText(/away/);
     await expect(own).toHaveCount(1);
@@ -176,6 +210,11 @@ test('journey 22: Seasonal Target, warm/cold only (the default) and distance onl
 
     // The distance in the answer and on the tile.
     await missedRound(p, codes);
+    // The Log panel closed: its column beside the scene narrows the board's tiles under the
+    // 20 px that show a number (`NUMBER_MIN_PX`, 02d §11).
+    const log = p.page.getByRole('dialog', { name: 'Guesses and events' });
+    await log.getByRole('button', { name: 'Close' }).click();
+    await expect(log).toBeHidden();
     await expect(own).toHaveAttribute('data-step', /^([1-5]|k[1-7]|correct)$/);
     await expect(own).toHaveText(/\d/);
     await fitsBoth(p.page);

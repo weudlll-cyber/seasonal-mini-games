@@ -10,7 +10,7 @@
  *                 tile showing the closest answer and naming every guess in its title and
  *                 label; a pending own answer "…" without a fill (fallen tiles, the area and
  *                 Spring's quarters: ./quarters.test); numbers drawn from `NUMBER_MIN_PX` (20 px) up only; a corner
- *                 dot moving the number. The player panel's legend, hint and area line (no
+ *                 dot moving the number. The player room's plaque: legend, hint and area line (no
  *                 grid-size line) and the Fallen tiles in autumn; the spectator's grid and size
  *                 line; the result's target tile, every guess and every player in text.
  * Depends on:     vitest, @testing-library/react, ./fixtures, ./PlayerPanel, ./SpectatorPanel,
@@ -152,11 +152,12 @@ describe('own, others and shared tiles', () => {
   });
 });
 
+const quarters: [Quarter, Quarter] = [
+  { name: 'north-west', left: 1, right: 10, top: 1, bottom: 10 },
+  { name: 'south-east', left: 11, right: 20, top: 11, bottom: 20 },
+];
+
 describe('panels', () => {
-  const quarters: [Quarter, Quarter] = [
-    { name: 'north-west', left: 1, right: 10, top: 1, bottom: 10 },
-    { name: 'south-east', left: 11, right: 20, top: 11, bottom: 20 },
-  ];
   const base = {
     act: vi.fn(),
     canAct: false,
@@ -173,9 +174,9 @@ describe('panels', () => {
       fallen: [{ x: 7, y: 2 }],
     });
     render(<PlayerPanel {...base} view={view} season="autumn" specialOn />);
-    const panel = screen.getByTestId('st-player');
-    // The legend first, above the hint and the Fallen tiles.
-    expect(panel.firstElementChild?.getAttribute('data-testid')).toBe('heat-legend');
+    const plaque = screen.getByTestId('st-player').querySelector('.st-plaque');
+    // The legend first on the room's plaque, above the hint and the Fallen tiles (O208).
+    expect(plaque?.firstElementChild?.getAttribute('data-testid')).toBe('heat-legend');
     expect(screen.getByTestId('heat-legend').textContent).toBe('ColdHot');
     expect(screen.getByTestId('hint').textContent).toBe(
       'Free hint: the target is in one of the two green quarters, north-west (columns 1–10, rows 1–10) or south-east (columns 11–20, rows 11–20).',
@@ -202,6 +203,7 @@ describe('panels', () => {
       hint: null,
       fallen: [],
       log: [other('b', own(1, 9, 9, null))],
+      ranking: { rows: [], own: null },
     };
     render(<SpectatorPanel view={view} {...roster} season="autumn" specialOn />);
     expect(screen.getByTestId('area-line').textContent).toBe('Every target area: 10 × 20 tiles');

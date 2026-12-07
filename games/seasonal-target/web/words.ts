@@ -6,14 +6,15 @@
  * Responsibility: "(12, 34)" and "column 12, row 34", "columns 13–37, rows 1–50", the two
  *                 quarters' hint (O61), a count of tiles, and an answer long ("9 tiles away, to the north-east",
  *                 "9 tiles away") and short ("9 away, NE ↗", "9 away"), the tier words of
- *                 `closeness` mode, the grid's size in tiles; the answer's tone and tier for the
+ *                 `closeness` mode (also the ranking's tier word, `tierWord`, O208), the grid's
+ *                 size in tiles; the answer's tone and tier for the
  *                 list: only a found target takes the platform's colour, a miss is coloured by
  *                 its server tier like its tile (./st.css, O51). Every number through
  *                 `formatNumber` (T114).
  * Depends on:     @smg/game-sdk (formatNumber, GuessAnswer), @smg-game/seasonal-target (types)
- * Used by:        ./text, ./heat, ./TileGrid, ./TargetInput, ./PlayerPanel, ./SpectatorPanel,
- *                 ./ResultPanel, ./FallenCells
- * Spec:           docs/spec/02d-game-seasonal-target.md §4, §5, §7, §8.1, §8.4
+ * Used by:        ./text, ./heat, ./TileGrid, ./TargetInput, ./GridLines, ./SpectatorPanel,
+ *                 ./ResultPanel, ./FallenCells, ./RankLine
+ * Spec:           docs/spec/02d-game-seasonal-target.md §4, §5, §7, §8.1, §8.4, §11.1
  */
 import type { Area, Cell, Compass, Feedback, QuarterPair } from '@smg-game/seasonal-target';
 import { formatNumber, type GuessAnswer } from '@smg/game-sdk';
@@ -101,11 +102,16 @@ export function longAnswer(f: Feedback): string {
   return f.kind === 'direction' ? `${away}, to the ${WORDS[f.direction]}` : away;
 }
 
+// The server's tier of an answer in a word, in every mode ("Warm", "Just missed"), or "Found":
+// the ranking's row names the colour of a player's hottest tile so (O208).
+export const tierWord = (f: Feedback): string =>
+  f.kind === 'correct' ? 'Found' : (TIER_WORDS[f.tier] ?? f.tier);
+
 // "9 away, NE ↗", "9 away" or the tier's word ("Just missed") for the list.
 export function shortAnswer(f: Feedback): string {
   if (f.kind === 'direction') return `${n(f.distance)} away, ${f.direction} ${ARROWS[f.direction]}`;
   if (f.kind === 'distance') return `${n(f.distance)} away`;
-  if (f.kind === 'closeness') return TIER_WORDS[f.tier] ?? f.tier;
+  if (f.kind === 'closeness') return tierWord(f);
   return FOUND;
 }
 

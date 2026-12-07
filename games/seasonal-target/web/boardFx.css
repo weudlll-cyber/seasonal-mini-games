@@ -1,0 +1,100 @@
+/*
+ * @file   games/seasonal-target/web/boardFx.css
+ * @module games/seasonal-target/web
+ * @brief  The target room's reactions on the board (./BoardFx): the viewer's dart and the pops.
+ *
+ * Responsibility: 02d §11.1 (O208). A layer the grid's size, centred in the board like the grid
+ *                 (./tiles.css), holds a dart that flies to the viewer's own new tile and a ring
+ *                 that pops on a tile the others guess; both run only under
+ *                 `prefers-reduced-motion: no-preference` and draw nothing otherwise. The colours
+ *                 are the room's tokens (./room.css). Classes are prefixed `st-`.
+ * Spec:           docs/spec/02d-game-seasonal-target.md §11.1
+ */
+/* The reactions' layer: the grid's size, centred in the board like the grid (./tiles.css). */
+.st-fx {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: var(--st-cols) / var(--st-rows);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.st-dart,
+.st-pop {
+  position: absolute;
+  left: calc(var(--st-x) * 100% / var(--st-cols));
+  top: calc(var(--st-y) * 100% / var(--st-rows));
+  width: calc(100% / var(--st-cols));
+  height: calc(100% / var(--st-rows));
+  display: none;
+}
+
+/* Motion: the dart flies in, a pop rings out. */
+@media (prefers-reduced-motion: no-preference) {
+  .st-dart {
+    display: block;
+    animation: st-dart 0.55s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+  }
+
+  /* The dart: a head on the tile and its shaft trailing up and right. */
+  .st-dart::before,
+  .st-dart::after {
+    content: '';
+    position: absolute;
+  }
+
+  .st-dart::before {
+    inset: 25%;
+    border-radius: 50%;
+    background: var(--st-dart);
+    box-shadow: 0 0 0 2px var(--st-frame-edge);
+  }
+
+  .st-dart::after {
+    left: 50%;
+    bottom: 50%;
+    width: 3px;
+    height: 160%;
+    background: var(--st-dart);
+    transform-origin: 50% 100%;
+    transform: rotate(40deg);
+  }
+
+  .st-pop {
+    display: block;
+    border: 3px solid var(--smg-scene-flash);
+    border-radius: 50%;
+    animation: st-pop 0.7s ease-out both;
+  }
+}
+
+@keyframes st-dart {
+  from {
+    opacity: 0;
+    transform: translate(300%, -400%) scale(1.8);
+  }
+
+  60% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes st-pop {
+  from {
+    opacity: 1;
+    transform: scale(0.4);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}

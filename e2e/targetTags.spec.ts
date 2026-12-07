@@ -5,14 +5,14 @@
  *
  * Responsibility: a shared summer round on the 20 × 20 grid with 20 Quick Test bots and the
  *                 viewer: once 15 tiles or more are guessed, the tiles carry their first
- *                 guesser's tag at 1280 × 720 (30 px tiles); hovering another player's list
- *                 row makes only that player's tiles bright, every other guessed tile faded,
- *                 and the bright tiles show the row's tag; leaving the row clears it; the info
- *                 column is wider than 340 px beside the full-height grid (O62). The match is
- *                 aborted.
+ *                 guesser's tag at 1280 × 720 (20 px tiles or more on the target room's board,
+ *                 which the grid fills, O208); hovering another player's row in the Log panel
+ *                 makes only that player's tiles bright, every other guessed tile faded, and
+ *                 the bright tiles that draw a tag show the row's; leaving the row clears it
+ *                 (O62). The match is aborted.
  *                 A round a bot's random first guess has won already is started again.
  * Depends on:     @playwright/test, ./guessGames, ./play
- * Spec:           docs/spec/09-testing-strategy.md §4 (journey 34); docs/spec/02d-game-seasonal-target.md §11
+ * Spec:           docs/spec/09-testing-strategy.md §4 (journey 34); docs/spec/02d-game-seasonal-target.md §11, §11.1
  */
 import { expect, test } from '@playwright/test';
 
@@ -65,14 +65,20 @@ test('journey 34: Seasonal Target with 20 players, a hovered row highlights its 
     const page = p.page;
     const guessed = page.locator('[data-testid="tile"][data-who]');
     await expect(guessed.first().locator('.smg-mark-tag')).toBeVisible();
-    // The column beside the square grid takes the free room (O62's review).
+    // The board on the room's wall as large as its box allows, the grid square in it (O208).
+    const sides = await page.locator('.st-room-board').evaluate((board) => {
+      const style = getComputedStyle(board);
+      const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+      return Math.min(board.clientWidth - padX, board.clientHeight - padY);
+    });
     const grid = await page.getByTestId('tile-grid').boundingBox();
-    const column = await page.locator('.round-column').boundingBox();
-    expect(column?.width ?? 0).toBeGreaterThan(340);
-    expect(grid?.height ?? 0).toBeGreaterThan(600);
-    // Another player's row: hovering it lights their tiles only.
+    expect(grid?.height ?? 0).toBeGreaterThanOrEqual(sides - 2);
+    // Another player's row in the Log panel's list (the scene has none of its own): hovering
+    // it lights their tiles only.
+    await page.getByTestId('list-all').click();
     const row = page
-      .getByTestId('guess-list')
+      .getByTestId('all-list')
       .locator('li[data-own="false"]')
       .filter({ has: page.locator('.smg-mark-tag') })
       .first();
@@ -87,6 +93,8 @@ test('journey 34: Seasonal Target with 20 players, a hovered row highlights its 
     }));
     expect(counts.on + counts.off).toBe(counts.guessed);
     expect(counts.off).toBeGreaterThan(0);
+    // The panel's column narrows the board: tiles under 20 px draw no tag, those that do show
+    // the row's.
     for (const t of await on.locator('.smg-mark-tag').allTextContents()) expect(t).toBe(tag);
     await page.mouse.move(1, 1);
     await expect(page.locator('[data-testid="tile"][data-hl]')).toHaveCount(0);

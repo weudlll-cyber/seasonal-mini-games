@@ -5,8 +5,8 @@
  *
  * Responsibility: the grid's own colours (empty tile, gap, ink, hatch, Spring's quarter) as
  *                 custom properties, light on :root and dark under [data-theme='dark'] (as
- *                 packages/ui/src/tokens.css); the heat steps are ./heat.css. One CSS grid of square tiles: in the round's
- *                 stage, the spectator's and the result's box as large as the box allows
+ *                 packages/ui/src/tokens.css); the heat steps are ./heat.css. One CSS grid of square tiles: on the
+ *                 target room's board (O208) and in the result's box as large as the box allows
  *                 (`.st-board` is a size container that takes the free height; the grid is the
  *                 smaller of its width and height), in the loupe at least 44 px a tile (the
  *                 loupe's box in ./loupe.css). Empty tiles outside the target area dimmed, Spring's
@@ -39,8 +39,8 @@
   --st-hatch: #b3bcd0;
 }
 
-/* The grid's box in the round's stage, the spectator's panel and the result: the free height of
-   a flex column of definite height; the grid is square inside it. */
+/* The grid's box on the room's wall (./room.css) and in the result: the free height of a flex
+   column of definite height; the grid is square inside it. */
 .st-board {
   position: relative;
   flex: 1 1 0;
@@ -48,11 +48,6 @@
   container-type: size;
   display: grid;
   place-items: center;
-}
-
-/* The spectator's box: a larger floor, should it stand where no height is given. */
-.st-board--panel {
-  min-height: min(20rem, 50dvh);
 }
 
 .st-grid {

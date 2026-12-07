@@ -12,7 +12,7 @@
  *                 button or Escape (T115). The grid shows the same tiles hatched.
  * Depends on:     react, @smg/game-sdk (Season), @seasonal/kit/react (useDisclosure),
  *                 @smg-game/seasonal-target (types), ./words, ./fallen.css
- * Used by:        ./PlayerPanel, ./SpectatorPanel
+ * Used by:        ./Room
  * Spec:           docs/spec/02d-game-seasonal-target.md §8.3, §11; docs/spec/03-seasonal-specials.md §2.3
  */
 import type { Cell } from '@smg-game/seasonal-target';

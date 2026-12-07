@@ -15,7 +15,8 @@
  *                 tooltip and the screen reader: player (by `names`, "You" for the viewer),
  *                 coordinates and answer. Never colour alone: the words name every guess.
  * Depends on:     @smg-game/seasonal-target (types), ./words
- * Used by:        ./TileGrid, ./TargetInput, ./SpectatorPanel, ./ResultPanel
+ * Used by:        ./TileGrid, ./TargetInput, ./PlayerPanel, ./SpectatorPanel, ./ResultPanel,
+ *                 ./RankLine
  * Spec:           docs/spec/02d-game-seasonal-target.md §6
  */
 import type { Cell, Feedback, MissTier } from '@smg-game/seasonal-target';

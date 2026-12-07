@@ -4,18 +4,19 @@
  * @brief  Styles of the Seasonal Target panels: their lines, the input row, the result, the list.
  *
  * Responsibility: colours only from the design tokens (light and dark) and the heat steps of
- *                 ./tiles.css; the spectator's panel and the result as flex columns that give
- *                 the grid's box (./tiles.css) the free height and the rest its natural height,
- *                 never by viewport arithmetic (the platform's boxes are of definite height);
- *                 the hint line; the input row in the info column (O51, T141): the selected tile,
- *                 the ring with a Guess at least 44 px, the "Type coordinates" toggle with the
- *                 compact Column and Row fields and the arrow cross 44 × 44 px; the result's
- *                 lines; a miss's answer in the guess list in its tile's heat step (O51). The
- *                 grid and its tiles are styled in ./tiles.css, the loupe in ./loupe.css, the
- *                 Fallen tiles panel in ./fallen.css. Classes are prefixed `st-`.
- * Spec:           docs/spec/02d-game-seasonal-target.md §8, §11
+ *                 ./tiles.css; the result as a flex column that gives the grid's box
+ *                 (./tiles.css) the free height and the rest its natural height, never by
+ *                 viewport arithmetic (the platform's boxes are of definite height); the hint
+ *                 line; the input as the bar under the scene (O208; on a phone its lines, T141):
+ *                 the selected tile, the ring with a Guess at least 44 px, the "Type coordinates"
+ *                 toggle with the compact Column and Row fields and the arrow cross 44 × 44 px; the
+ *                 result's lines; a miss's answer in the Log panel's list in its tile's heat step
+ *                 (O51). The grid and its tiles are styled in ./tiles.css, the room in ./room.css,
+ *                 the loupe in ./loupe.css, the Fallen tiles panel in ./fallen.css. Classes are
+ *                 prefixed `st-`.
+ * Spec:           docs/spec/02d-game-seasonal-target.md §8, §11, §11.1
  */
-.st-player,
+/* The input: the bar across the scene's foot (O208); on a phone its lines one under the other. */
 .st-input {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -23,9 +24,32 @@
   min-width: 0;
 }
 
-/* The spectator's panel fills the stage, the result its box: the grid's box grows, the rest
-   keeps its height. */
-.st-spectator,
+/* A desktop: one line where it has the room, the selected tile, the ring and Guess, a refusal,
+   the coordinate toggle; the open fields and arrows wrap beside it, never covered. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .st-input {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sk-space-1) var(--sk-space-2);
+  }
+
+  .st-input > .st-row {
+    flex: 0 1 18rem;
+  }
+
+  .st-input > .st-message {
+    flex: 1 1 12rem;
+  }
+
+  .st-input > .st-typed {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+}
+
+/* The result fills its box: the grid's box grows, the rest keeps its height. */
 .st-result {
   flex: 1 1 auto;
   min-width: 0;
@@ -35,7 +59,6 @@
   gap: var(--sk-space-1);
 }
 
-.st-spectator > :not(.st-board),
 .st-result > :not(.st-board) {
   flex: none;
 }

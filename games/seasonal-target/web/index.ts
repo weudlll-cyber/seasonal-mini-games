@@ -3,18 +3,20 @@
  * @module games/seasonal-target/web
  * @brief  The screens of Seasonal Target for the player client.
  *
- * Responsibility: the game's panel (legend, hint, fallen tiles) and input (the tile grid with
- *                 its selection, drawn into the stage, and the input row), the phone's info line,
- *                 the spectator and result panels, its text and its setting definitions, as one object shaped like
- *                 the registry's `GameWeb` (04 §4.6).
- * Depends on:     @smg-game/seasonal-target (settings), ./PlayerPanel, ./TargetInput,
- *                 ./SpectatorPanel, ./ResultPanel, ./text, ./st.css, ./tiles.css
+ * Responsibility: the game's round scene, the target room, for a player and a spectator (O208),
+ *                 its input (the tile grid with its selection, drawn into the room's board, and
+ *                 the bar under the scene), the phone's info line (the registry's contract; the
+ *                 scene layout shows none), the result panel, its text and its setting
+ *                 definitions, as one object shaped like the registry's `GameWeb` (04 §4.6).
+ * Depends on:     @smg-game/seasonal-target (settings), ./GridLines, ./PlayerPanel, ./TargetInput,
+ *                 ./SpectatorPanel, ./ResultPanel, ./text, ./st.css, ./tiles.css, ./heat.css
  * Used by:        games/registry/web
- * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02d-game-seasonal-target.md §11
+ * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02d-game-seasonal-target.md §11, §11.1
  */
 import { stSettings } from '@smg-game/seasonal-target';
 
-import { InfoLine, PlayerPanel } from './PlayerPanel.js';
+import { InfoLine } from './GridLines.js';
+import { PlayerPanel } from './PlayerPanel.js';
 import { ResultPanel } from './ResultPanel.js';
 import { SpectatorPanel } from './SpectatorPanel.js';
 import { TargetInput } from './TargetInput.js';
@@ -31,9 +33,11 @@ export const seasonalTargetWeb = {
   Result: ResultPanel,
   text: stText,
   settings: stSettings.defs,
-  // The grid is the input: the platform's board layout hands the input its stage, the left
-  // column at full height, to draw the grid into (T123, O51).
-  layout: 'board' as const,
+  // The target room (O208, 02 §12.1): the player's panel is the scene in the stage, and the
+  // input, the bar under it, draws the grid into the room's board (./slot).
+  layout: 'scene' as const,
+  // The result keeps its board: the grid gets the result's free height (T123).
+  resultLayout: 'board' as const,
   // 20 players or more: the list, the Players panel and the grid name each by tag (O62).
   playerTags: true as const,
 };

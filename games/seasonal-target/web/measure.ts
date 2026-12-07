@@ -1,19 +1,22 @@
 /**
  * @file   games/seasonal-target/web/measure.ts
  * @module games/seasonal-target/web
- * @brief  React hooks: how large a grid's tiles are drawn, and whether the screen is a phone's.
+ * @brief  React hooks: how large a grid's tiles are drawn, whether the screen is a phone's, and
+ *         whether it may move.
  *
- * Responsibility: `useTileSize` measures a grid wherever it is drawn (the round's stage, the
- *                 spectator's or the result's box) with a ResizeObserver and turns its content
+ * Responsibility: `useTileSize` measures a grid wherever it is drawn (the room's board, the
+ *                 result's box) with a ResizeObserver and turns its content
  *                 width into one tile's width, so a tile under `NUMBER_MIN_PX` leaves its number
  *                 out (the tooltip and the loupe still give it, O51) and a phone knows when to
  *                 open the loupe (02d §11); `useCompact` follows the phone media query (narrow
- *                 viewport under 900 px or a coarse pointer). Both are guarded for environments
- *                 without the API (jsdom in tests): the size is then unknown (null) and the
- *                 screen not compact, so every tile shows its number and a tap selects directly.
+ *                 viewport under 900 px or a coarse pointer); `useMotion` whether the screen asks
+ *                 for no reduced motion (the room's dart and pops, O208). All are guarded for
+ *                 environments without the API (jsdom in tests): the size is then unknown (null),
+ *                 the screen not compact and still, so every tile shows its number and a tap
+ *                 selects directly.
  * Depends on:     react
- * Used by:        ./TargetInput, ./SpectatorPanel, ./ResultPanel
- * Spec:           docs/spec/02d-game-seasonal-target.md §6, §11
+ * Used by:        ./TargetInput, ./PlayerPanel, ./SpectatorPanel, ./ResultPanel, ./BoardFx
+ * Spec:           docs/spec/02d-game-seasonal-target.md §6, §11, §11.1
  */
 import { useEffect, useState } from 'react';
 
@@ -26,6 +29,7 @@ export const TOUCH_PX = 44;
 const GAP_PX = 2;
 
 const COMPACT = '(max-width: 899px), (pointer: coarse)';
+const MOTION = '(prefers-reduced-motion: no-preference)';
 
 interface TileSize {
   // A callback ref: the grid may mount later, or move into the stage through a portal.
@@ -58,21 +62,28 @@ export function useTileSize(columns: number): TileSize {
 // Whether numbers fit on the tiles: unknown sizes count as readable.
 export const readable = (px: number | null): boolean => px === null || px >= NUMBER_MIN_PX;
 
-const compactQuery = (): MediaQueryList | null =>
-  typeof window.matchMedia === 'function' ? window.matchMedia(COMPACT) : null;
+const mediaQuery = (media: string): MediaQueryList | null =>
+  typeof window.matchMedia === 'function' ? window.matchMedia(media) : null;
 
-export function useCompact(): boolean {
-  const [compact, setCompact] = useState(() => compactQuery()?.matches ?? false);
+// Whether a media query matches now, followed as it changes; false without the API.
+function useMedia(media: string): boolean {
+  const [matches, setMatches] = useState(() => mediaQuery(media)?.matches ?? false);
   useEffect(() => {
-    const query = compactQuery();
+    const query = mediaQuery(media);
     if (query === null) return undefined;
     const change = (e: MediaQueryListEvent): void => {
-      setCompact(e.matches);
+      setMatches(e.matches);
     };
     query.addEventListener('change', change);
     return () => {
       query.removeEventListener('change', change);
     };
-  }, []);
-  return compact;
+  }, [media]);
+  return matches;
 }
+
+export const useCompact = (): boolean => useMedia(COMPACT);
+
+// Whether the room may move (O208): only where the screen asks for no reduced motion, so a
+// reduced-motion screen, and one without the API, is a still frame.
+export const useMotion = (): boolean => useMedia(MOTION);

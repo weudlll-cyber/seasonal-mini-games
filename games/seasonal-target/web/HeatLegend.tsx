@@ -9,7 +9,7 @@
  *                 never alone; every answer is also in words on its tile's label and in the
  *                 guess list.
  * Depends on:     react, @smg-game/seasonal-target (types)
- * Used by:        ./TargetInput, ./SpectatorPanel, ./ResultPanel
+ * Used by:        ./Room, ./GridLines, ./ResultPanel
  * Spec:           docs/spec/02d-game-seasonal-target.md §6
  */
 import type { PlayerView } from '@smg-game/seasonal-target';

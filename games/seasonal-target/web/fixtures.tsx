@@ -9,7 +9,7 @@
  *                 (the grid's content box drawn `px` wide) and the phone media query, since
  *                 jsdom has neither.
  * Depends on:     vitest, @testing-library/react, @smg-game/seasonal-target (types), ./TargetInput
- * Used by:        ./input.test, ./panels.test
+ * Used by:        ./input.test, ./panels.test, ./owner.test, ./room.test, ./line.test
  * Spec:           docs/spec/09-testing-strategy.md §2
  */
 import type { Feedback, PlayerView } from '@smg-game/seasonal-target';
