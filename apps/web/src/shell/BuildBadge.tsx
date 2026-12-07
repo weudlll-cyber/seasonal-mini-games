@@ -7,9 +7,11 @@
  *                 shell, in every build; a development build adds "dev" and the branch
  *                 ("Mini Games · dev · <branch> · <commit> · <date>"), the branch cut to 12
  *                 characters with an ellipsis (its tooltip has the full name), so a long branch
- *                 name never makes the badge tall enough to reach a control (O201). The values come from the
- *                 Vite config (`__SMG_BUILD__`: git at the build or at the dev server's start;
- *                 a Docker build passes the commit in SMG_BUILD_COMMIT). It stands in the page's
+ *                 name never makes the badge tall enough to reach a control (O201); a commit whose
+ *                 working tree had changes when the page was made carries a `*` ("with uncommitted
+ *                 changes" in the tooltip). The values come from the page (`<meta name="smg-build">`,
+ *                 ../../buildBadge: git at the build, in `vite dev` at each page load; a Docker
+ *                 build passes the commit in SMG_BUILD_COMMIT). It stands in the page's
  *                 flow after the main column, never over it (./buildBadge.css), so it covers no
  *                 chat, round view or button (owner, 2026-11-14; DECISIONS T346). It is the
  *                 page's footer, so it lies in a landmark of its own (journey 47).
@@ -23,12 +25,21 @@ import './buildBadge.css';
 
 interface BuildInfo {
   readonly commit: string;
+  // The working tree had changes the commit does not hold.
+  readonly changed: boolean;
   readonly date: string;
   // Only in a development build.
   readonly branch: string | null;
 }
 
-declare const __SMG_BUILD__: BuildInfo;
+// The values the page was made with; a page without them (none is served so) says "unknown".
+function pageBuild(): BuildInfo {
+  const meta = document.querySelector('meta[name="smg-build"]')?.getAttribute('content');
+  if (meta === null || meta === undefined) {
+    return { commit: 'unknown', changed: false, date: 'unknown', branch: null };
+  }
+  return JSON.parse(meta) as BuildInfo;
+}
 
 // A branch name longer than this is cut to it with an ellipsis, so the badge is short
 // whatever the branch is called (the full name stays in the badge's tooltip).
@@ -40,18 +51,21 @@ const shortBranch = (branch: string): string =>
 export function buildLabel(build: BuildInfo, dev: boolean, full = false): string {
   const branch = build.branch ?? 'no branch';
   const where = dev ? ['dev', full ? branch : shortBranch(branch)] : [];
-  return ['Mini Games', ...where, build.commit, build.date].join(' · ');
+  const changed = full ? ' with uncommitted changes' : '*';
+  const commit = build.changed ? `${build.commit}${changed}` : build.commit;
+  return ['Mini Games', ...where, commit, build.date].join(' · ');
 }
 
 export function BuildBadge(): ReactElement {
+  const build = pageBuild();
   return (
     <footer
       className="build-badge smg-muted"
       data-testid="build-badge"
       data-sk-volatile
-      title={buildLabel(__SMG_BUILD__, import.meta.env.DEV, true)}
+      title={buildLabel(build, import.meta.env.DEV, true)}
     >
-      {buildLabel(__SMG_BUILD__, import.meta.env.DEV)}
+      {buildLabel(build, import.meta.env.DEV)}
     </footer>
   );
 }

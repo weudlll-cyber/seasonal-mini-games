@@ -14,5 +14,5 @@
     "noEmit": true,
     "types": ["vite/client"]
   },
-  "include": ["src", "vite.config.ts", "productionFiles.ts"]
+  "include": ["src", "vite.config.ts", "productionFiles.ts", "buildBadge.ts"]
 }
