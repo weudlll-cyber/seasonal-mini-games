@@ -63,38 +63,23 @@
     overflow-y: auto;
   }
 
-  /* The viewer's own row after the top three stays in sight at the placings box's foot, on an
-     opaque ground, as Mind Games' standings (O207, O210 F4). The table's wrap lets it reach the
-     box: at this width the table never scrolls sideways. */
-  .sk-result-places .round-placings .round-table-wrap {
-    overflow: visible;
-  }
-
+  /* The viewer's own row after the top three, marked as the own row is (O210 F4). It follows the
+     third in the flow, not sticky: at 844 × 480 the box has about 30 px beyond the head, the
+     reveal's floor and the first three (K138), less than a row, and a row stuck to the foot
+     would lie over the third. Instead the placings take their content's height before the
+     reveal shares what is left, so the own row shows whenever it fits, and scrolls in after
+     the third where it does not. */
   .round-table tr[data-pinned='true'] {
     display: table-row;
-    position: sticky;
-    bottom: var(--sk-scroll-fade-height, 0px);
-    z-index: 1;
   }
 
-  .round-table tr[data-pinned='true'] > td {
-    background:
-      linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg)), var(--sk-color-surface);
-  }
-
-  /* The pinned row lies over the box's foot, so the floor (the kit's, to the third row's foot)
-     gets its height and the fade's on top: the first three stay whole above it (K138). */
   .sk-result:not([data-sk-variant='panel'], [data-sk-reveal='none'], [data-sk-layout='board'])
     > .sk-result-first:has(tr[data-pinned='true']):not(
       :has([data-testid='all-placings'][aria-expanded='true'])
     ) {
-    grid-template-rows: auto minmax(4rem, 3fr) minmax(
-        calc(
-          var(--sk-places-min, calc(4 * max(var(--sk-floor-target), 1.5rem) + var(--sk-space-1))) +
-            max(var(--sk-floor-target), 1.5rem) + var(--sk-space-2) +
-            var(--sk-scroll-fade-height, 0px)
-        ),
-        2fr
+    grid-template-rows: auto minmax(4rem, 1fr) minmax(
+        var(--sk-places-min, calc(4 * max(var(--sk-floor-target), 1.5rem) + var(--sk-space-1))),
+        max-content
       );
   }
 }

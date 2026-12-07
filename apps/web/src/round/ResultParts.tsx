@@ -7,7 +7,7 @@
  *                 player without a place after them, more guesses first (the viewer by place
  *                 like everyone else, never first for being the viewer, T145; a player out of
  *                 time "timed out", O71), the top three until "All placings (N)" shows every
- *                 one (the viewer's own row after them for a low phone window to pin, O210 F4);
+ *                 one (the viewer's own row after them for a low phone window to show, O210 F4);
  *                 a name cut with an ellipsis at its end only, "(you)" beside it never
  *                 cut; one team line in the first part, after the button (on its line with
  *                 "Closest to winning", O110) ("Team Spring wins the round (+1 team
@@ -97,7 +97,7 @@ function PlacingRow(p: {
   readonly you: boolean;
   readonly marks: Readonly<Record<string, PlayerMark>> | undefined;
   readonly phone: boolean;
-  // The viewer's own row after the top three, shown only where ./result.css pins it.
+  // The viewer's own row after the top three, shown only where ./result.css shows it.
   readonly pinned?: boolean;
 }): ReactElement {
   const { r } = p;
@@ -170,7 +170,7 @@ interface PlacingsProps {
 }
 
 // The table: the rows shown, then the viewer's own row where the top three leave it out, for a
-// low phone window to pin at the box's foot (./result.css, O210 F4; hidden elsewhere, as before).
+// low phone window to show after the third (./result.css, O210 F4; hidden elsewhere, as before).
 function PlacingsTable(
   p: PlacingsProps & { readonly shown: readonly Result[]; readonly own: Result | undefined },
 ): ReactElement {
