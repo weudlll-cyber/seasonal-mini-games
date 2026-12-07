@@ -7,7 +7,7 @@
  *
  * Responsibility: the layout follows the viewport (a landscape screen of 900 px or more is a
  *                 desktop, anything else a phone) and changes with it; a list game's desktop
- *                 (Safecracker) has the stage with the round's guesses and the dock, and the info
+ *                 (Safecracker's screens without their scene, ./fakes listFixture) has the stage with the round's guesses and the dock, and the info
  *                 column with the special line, the game's panel and "Your guesses" (shared mode
  *                 only), in individual mode the Others panel with each other player's guesses and
  *                 "solved" (T260); its phone has the game's info line, whose tap opens the game's
@@ -24,10 +24,18 @@
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { RoundStateView } from '@smg/contracts';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { openGtn, openList, viewport } from './fakes.js';
 import { RoundScreen } from './RoundScreen.js';
+
+// Every guessing game is a scene now (O208): the list layout, still the platform's default, is
+// shown with Safecracker's screens without their layout (./fakes listFixture).
+vi.mock('@smg-game/registry/web', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@smg-game/registry/web')>();
+  const { listFixture } = await import('./fakes.js');
+  return { ...real, GAME_SCREENS: { ...real.GAME_SCREENS, 'list-fixture': listFixture(real) } };
+});
 
 afterEach(() => {
   cleanup();
@@ -36,7 +44,7 @@ afterEach(() => {
 
 const standings = [{ playerKey: 'w', name: 'Walter', rank: 1, points: 30, wins: 3 }];
 
-function show(state: RoundStateView = openList, gameId = 'safecracker'): void {
+function show(state: RoundStateView = openList, gameId = 'list-fixture'): void {
   render(
     <RoundScreen
       live={{ state, feed: [], reload: () => Promise.resolve() }}
@@ -87,7 +95,7 @@ describe('a list game on a desktop', () => {
     expect(screen.getByTestId('guess-list')).toBeTruthy();
     expect(screen.getByTestId('own-list').textContent).toContain('1234');
     expect(screen.getByTestId('special-line')).toBeTruthy();
-    expect(screen.getByTestId('sc-board')).toBeTruthy();
+    expect(screen.getByTestId('vault-door')).toBeTruthy();
     expect(screen.getByTestId('guess-button')).toBeTruthy();
     expect(screen.queryByTestId('info-line')).toBeNull();
   });
@@ -122,10 +130,10 @@ describe('a list game on a phone', () => {
     show();
     const line = screen.getByTestId('info-line');
     expect(line.querySelector('[data-testid="sc-line"]')).not.toBeNull();
-    expect(screen.queryByTestId('sc-board')).toBeNull();
+    expect(screen.queryByTestId('vault-door')).toBeNull();
     fireEvent.click(line);
     expect(
-      screen.getByTestId('game-sheet').querySelector('[data-testid="sc-board"]'),
+      screen.getByTestId('game-sheet').querySelector('[data-testid="vault-door"]'),
     ).not.toBeNull();
     expect(screen.getByTestId('guess-button')).toBeTruthy();
     expect(screen.queryByTestId('own-list')).toBeNull();
@@ -169,7 +177,10 @@ describe('what the round view leaves out (O54)', () => {
       show();
       const round = screen.getByTestId('round-view');
       expect(round.querySelector('[data-testid="team-tiles"]')).toBeNull();
-      expect(round.textContent).not.toMatch(/Team Autumn|standings|points|Round \d/i);
+      // The scene's first rows, the match standings, are allowed (O208): all else is checked.
+      const rest = round.cloneNode(true) as HTMLElement;
+      for (const part of rest.querySelectorAll('.smg-scene-standings')) part.remove();
+      expect(rest.textContent).not.toMatch(/Team Autumn|standings|points|Round \d/i);
       // The Players panel keeps the teams and their points.
       fireEvent.click(screen.getByTestId('focus-players'));
       expect(screen.getByTestId('team-tiles').textContent).toContain('Team Autumn3');

@@ -11,7 +11,8 @@
  *                 individual mode (the viewer's rows only); the columns fill in that order, each
  *                 row whole in one; an answer wider than a column wraps inside it (T426) (jsdom
  *                 has no layout: the rules themselves are checked, as ./rows.test does for T150).
- * Depends on:     vitest, @testing-library/react, @smg/contracts, ./fakes, ./RoundLog,
+ * Depends on:     vitest, @testing-library/react, @smg/contracts, @smg-game/registry/web
+ *                 (mocked: ./fakes listFixture), ./fakes, ./RoundLog,
  *                 ./RoundScreen, ./roundColumns.css (read as text)
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/09-testing-strategy.md §2
  */
@@ -20,11 +21,19 @@ import path from 'node:path';
 
 import type { RoundStateView } from '@smg/contracts';
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ended, openList, viewport } from './fakes.js';
 import { RoundLog } from './RoundLog.js';
 import { RoundScreen } from './RoundScreen.js';
+
+// Every guessing game is a scene now (O208): the list layout is shown with Safecracker's screens
+// without their layout (./fakes listFixture).
+vi.mock('@smg-game/registry/web', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@smg-game/registry/web')>();
+  const { listFixture } = await import('./fakes.js');
+  return { ...real, GAME_SCREENS: { ...real.GAME_SCREENS, 'list-fixture': listFixture(real) } };
+});
 
 // (The test file's folder as ./rows.test finds it: jsdom's import.meta.url is no file URL.)
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
@@ -104,13 +113,13 @@ describe('the two columns (O109)', () => {
   });
 });
 
-// An open list game's round (Safecracker) with Anna's one guess, on the real screen.
+// An open list game's round (the list fixture) with Anna's one guess, on the real screen.
 function screenAt(width: number, height: number): HTMLElement {
   viewport(width, height);
   render(
     <RoundScreen
       live={{ state: openList, feed: [], reload: () => Promise.resolve() }}
-      gameId="safecracker"
+      gameId="list-fixture"
       viewerKey="a"
       host={null}
       teamPoints={[]}

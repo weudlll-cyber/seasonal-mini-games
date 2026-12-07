@@ -12,8 +12,9 @@
  *                 side by side, the side parts as wide as the window allows within their bounds;
  *                 the ranking fills the height, its own row pinned above the list, the list scrolls
  *                 in its box and keeps four rows in sight. A phone: the object, then (under the
- *                 platform's input row) the own row and the ranking filling the rest; the
- *                 standings are left to the Players panel there (02 §12.1). Every motion is
+ *                 platform's input row) the own row and the ranking filling the rest, three rows
+ *                 in sight (the platform lets the floor yield on a short phone, T394); the standings are left to the Players
+ *                 panel there (02 §12.1). Every motion is
  *                 under `prefers-reduced-motion: no-preference`, so a reduced-motion screen is a
  *                 still frame. Text keeps the kit's 14 px floor.
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1

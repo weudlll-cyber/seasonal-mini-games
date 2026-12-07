@@ -11,8 +11,7 @@
  *                 form creates a round; `fitsScreen` checks the round view has no page
  *                 scrollbar; `ownRows` are the viewer's own rows of the round's guess list (O20)
  *                 or of Guess The Number's "Just in" (O208), `ANSWER` and `COMMENT` a
- *                 row's parts in either, `listRoom` the rows the guess list has room for (T142);
- *                 `search` plays a player's round from the screen only — the middle of what the
+ *                 row's parts in either; `search` plays a player's round from the screen only — the middle of what the
  *                 range and the player's own answers (in a scene game the Log panel's list,
  *                 opened for it) leave, until
  *                 the round ends or the player
@@ -194,23 +193,6 @@ async function logOpen(page: Page): Promise<void> {
     .getByTestId('list-all')
     .click({ timeout: 3_000 })
     .catch(() => undefined);
-}
-
-// How many one-line guess rows the round's list has room for (T142): the list's box over one
-// row's pitch (its line, its padding and the gap, or in two columns its margin), times its
-// columns (a desktop's two, O109), so it holds with one guess as with twenty.
-export async function listRoom(page: Page): Promise<number> {
-  return page.getByTestId('guess-list').evaluate((ol) => {
-    const list = getComputedStyle(ol);
-    const columns = Number.parseInt(list.columnCount, 10) || 1;
-    const line = ol.querySelector('.round-row-line');
-    const row = line?.closest('li');
-    const style = row == null ? null : getComputedStyle(row);
-    const gap = (parseFloat(list.rowGap) || 0) + (parseFloat(style?.marginBottom ?? '') || 0);
-    const pad = style === null ? 0 : parseFloat(style.paddingTop) * 2;
-    const pitch = (line?.getBoundingClientRect().height ?? 20) + pad + gap;
-    return Math.floor((ol.clientHeight + gap) / pitch) * columns;
-  });
 }
 
 // A number as the screen writes it, thousands separators included ("1,000,000", T114).

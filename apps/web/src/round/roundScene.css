@@ -11,8 +11,9 @@
  *                 (a subgrid, as ./roundSplit.css does): the scene's part marked
  *                 `data-scene-row="top"` (the object, small) above the input, the part marked
  *                 "rest" (the viewer's own row and the ranking) below it, filling the height down
- *                 to the chat's bar; a sheet lies over that lower part only, so the input row and
- *                 the object stay in view. Nothing here knows a game: the scene's own layout is
+ *                 to the chat's bar (on a short phone the ranking gives way to its floor first, then
+ *                 the object shrinks, T394); a sheet lies over that lower part only, so the input
+ *                 row and the object stay in view. Nothing here knows a game: the scene's own layout is
  *                 @smg/ui's SceneFrame. The rest of the round view is ./round.css.
  * Spec:           docs/spec/02-game-guess-the-number.md §12, §12.1
  */
@@ -70,10 +71,21 @@
   margin-inline-start: auto;
 }
 
-/* A phone: the head, the object, the input row, then the viewer's own row and the ranking. */
+/* A phone: the head, the object, the input row, then the viewer's own row and the ranking. On a
+   short phone (375 × 667, or the keyboard open) the input row stays on screen: the ranking gives
+   its rows first, down to its floor (its min-content: the caption, the own row and the frame's
+   floor of rows), then the object shrinks, fitted (T394, 02d §11). */
 .round-live[data-view='phone'][data-layout='scene'] {
-  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, max-content) auto minmax(min-content, 1fr);
   grid-template-areas: 'bar' 'head' 'top' 'dock' 'rest';
+}
+
+/* A short phone view (375 × 667, the keyboard open, or large text in a low window): the frame's
+   floor of ranking rows yields, down to the caption and the own row. */
+@media (max-height: 760px) {
+  .round-live[data-view='phone'][data-layout='scene'] .smg-scene {
+    --smg-scene-floor-rows: 0;
+  }
 }
 
 .round-live[data-view='phone'][data-layout='scene'] > .round-stage,

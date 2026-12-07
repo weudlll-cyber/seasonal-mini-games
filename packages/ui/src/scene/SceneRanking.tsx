@@ -5,7 +5,8 @@
  *         pinned on the gold tint above the list.
  *
  * Responsibility: 02 §12.1 (O208). Under a caption ("Ranking", the kit's `.sk-caption`) the viewer's
- *                 own row stands pinned on the gold tint, always in sight, and the list below it
+ *                 own row stands pinned on the gold tint, always in sight (under the game's
+ *                 `legend`, its key to the rows' marks, where it has one), and the list below it
  *                 holds every row in the order given, the own row again at its place (gold too).
  *                 The frame draws each row's place and hands the rest of the row to the game
  *                 (`renderRow`); it sorts nothing and ranks nothing. The list is the kit's dense
@@ -36,6 +37,8 @@ export interface SceneRankingProps<R extends SceneRankRow> {
   readonly renderRow: (row: R) => ReactNode;
   // The row's content in short: when it changes, the row flashes once.
   readonly signature: (row: R) => string;
+  // The game's key to its rows' marks (Safecracker's pegs), right under the caption.
+  readonly legend?: ReactNode;
 }
 
 // One row's parts: the place, then the game's content.
@@ -60,6 +63,7 @@ export function SceneRanking<R extends SceneRankRow>(p: SceneRankingProps<R>): R
   return (
     <section className="smg-scene-ranking" aria-label="Ranking" data-scene-row="rest">
       <h2 className="sk-caption smg-scene-caption">Ranking</h2>
+      {p.legend}
       {p.own === null ? null : (
         <div
           className="smg-scene-row smg-scene-own"

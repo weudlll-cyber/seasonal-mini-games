@@ -77,6 +77,9 @@ export interface GameWeb {
   // rows round the input row: the scene's part marked `data-scene-row="top"` above it, the one
   // marked "rest" below it (@smg/ui SceneFrame does both).
   readonly layout?: 'board' | 'split' | 'scene';
+  // 'board': the result's reveal is a board that gets the free height of the result's first
+  // part, as a 'board' game's does, whatever the round's layout (a scene game's grid, O208).
+  readonly resultLayout?: 'board';
   // True: a round can have 20 players or more, so the list and the Players panel give each
   // player their tag and marker (`marksOf`), the game gets them as `marks`, and a row and the
   // game's board highlight the same player (O62).

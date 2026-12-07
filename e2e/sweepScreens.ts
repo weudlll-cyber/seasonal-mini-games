@@ -150,16 +150,16 @@ const SHEET: readonly IntendedOverlap[] = [
   { control: DRAWER, over: '.round-live > *', decision: 'O48' },
 ];
 
-// The rows a list game's running round shows whole at 1280 × 720 at least, under the docked
-// chat: its guess rows, or a scene game's ranking rows (O208; 3 at 390 × 844 too, the frame's
-// floor there); the owner's decisions, declared to the sweep (K116).
+// The rows a scene game's running round shows whole at 1280 × 720 at least, under the docked
+// chat: its ranking rows (O208; 3 at 390 × 844 too, the frame's floor there); the owner's
+// decisions, declared to the sweep (K116).
 type Rows = Pick<VisibleFloor, 'selector' | 'least' | 'decision'> & { readonly phone?: number };
-const GUESS_ROWS = '[data-testid="guess-list"] li.round-row';
 const RANKING = '[data-testid="ranking-rows"] li';
 const ROWS: Readonly<Record<string, Rows>> = {
   'guess-the-number': { selector: RANKING, least: 4, phone: 3, decision: 'O208' },
-  safecracker: { selector: GUESS_ROWS, least: 20, decision: 'O109' },
-  'bomb-defusal': { selector: GUESS_ROWS, least: 16, decision: 'O109' },
+  safecracker: { selector: RANKING, least: 4, phone: 3, decision: 'O208' },
+  'bomb-defusal': { selector: RANKING, least: 4, phone: 3, decision: 'O208' },
+  'seasonal-target': { selector: RANKING, least: 4, phone: 3, decision: 'O208' },
 };
 
 // A game's floors: at 1280 × 720, and on a phone where the game declares one.

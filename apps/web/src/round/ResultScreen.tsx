@@ -221,8 +221,9 @@ export function ResultScreen(props: ResultProps): ReactElement {
           <MatchStandings standings={standings} viewerKey={viewerKey} />
         </>
       }
-      // A board game's grid gets the free height of the first part (./resultBoard.css).
-      layout={game?.layout === 'board' ? 'board' : 'list'}
+      // A board game's grid gets the free height of the first part (./resultBoard.css); a scene
+      // game whose reveal is a board says so with `resultLayout`.
+      layout={game?.layout === 'board' || game?.resultLayout === 'board' ? 'board' : 'list'}
       // A game with "Closest to winning" fits its first part and that card to the screen.
       fitted={closest !== null}
       // The fit again after web fonts have loaded is the kit's (v0.18.0, K55, T423 (3)).
