@@ -1,0 +1,46 @@
+Shots 2026-12-07, part C (game scenes)
+Branch feat/game-scenes, commit 3f2f722c36ed6b5435f5423122c50976983e370a (tree had uncommitted docs edits only)
+Build badge: "Mini Games · dev · feat/game-s… · 3f2f722* · 2026-12-07"
+
+Setup: local e2e stack (pnpm e2e, Chromium), light mode, signed in as dev-host.
+Rounds 1-7: development Quick Test, seed "look", 30 bots, countdown 3 s, cooldown 3 s, fast off,
+botDelayS 40 (bots guess once), round.inactivityLimitS 0; season Spring (current default).
+Mind Games: mind.delayAuto off, mind.delayS 5, totalS 600, 3 rounds.
+The viewer guessed once through the UI before each game's first picture
+(Bomb: hint white + red, blue, yellow, cut; Safecracker: 4012; GTN: 500; Target: column 3 row 3; Mind: Spring).
+Picture 8: Guess The Number, 5 bots, botDelayS 0, played until a bot found the number.
+Every match was aborted at the end.
+Measurements: page scroll = scrollHeight - innerHeight; object = .smg-scene-object scrollHeight/clientHeight.
+
+1-bomb-1280x720.png  1280x720  Bomb Defusal, round open, own 2 of 4 (white, red cut)
+  page scroll 0, object 275/275
+  Wrong: badge "2" sits on the uncut yellow cable. (Timer colon caught in its blink-off phase, not a defect.)
+2-bomb-1920x1000.png  1920x1000  Bomb Defusal, same round
+  page scroll 0, object 491/491
+  Wrong: the wire names stand ~190 px away from the drawing (columns at x~430 and ~1130, bomb at 620-940);
+  the ranking's 10th row (bot-11) is cut by the box bottom above "More below".
+3-bomb-phone-390x844.png  390x844  Bomb Defusal, same round, reloaded at phone size
+  page scroll 0, object 63/63
+  Wrong: the bomb is drawn only ~40 px high; the timer digits (9 47) overflow the timer box above the drawing;
+  the badges 1 and 2 overlap each other and cover the dynamite, the cut cables cannot be seen;
+  the build badge breaks its date over two lines ("2026-12-" / "07");
+  the ranking's 5th row is cut under "More below".
+4-safecracker-1024x600.png  1024x600  Safecracker, round open, own try 4012
+  page scroll 0, object 265/265
+  Wrong: the ranking shows only 2 rows under the own row; the legend takes the rest and wraps
+  ("wrong / place", "right digit, right / place"); a 3rd row is cut under "More below".
+5-gtn-1024x600.png  1024x600  Guess The Number, round open, own guess 500
+  page scroll 0, object 265/265
+  Wrong: the ranking shows one whole row under the own row; the 2nd (bot-11) is cut under "More below".
+6-target-1024x600.png  1024x600  Seasonal Target, round open, own guess column 3 row 3
+  page scroll 0, object 383/383
+  Wrong: the ranking's "1 try" wraps onto its own line in most rows but not in rows 1 and 5 (uneven rows);
+  row 7's "1 try" is cut under "More below"; the hint text breaks "rows 11-" / "20".
+7-mind-1024x600.png  1024x600  Mind Games, round open, 30 bots, own choice Spring; feed title "9 choices" visible
+  page scroll 0, object none (no .smg-scene-object on the table)
+  Wrong: the "+23 more" chip is cut at its top by the phase bar; the own seat's name "dev-host" is cut at
+  the scene's bottom edge; a faint ring sits over Summer's count "1"; the feed head
+  "5 seconds ago · 9 players" wraps to two lines.
+8-gtn-result-844x480.png  844x480  Guess The Number result (bot-03 found 265 after 8 guesses)
+  page scroll 0, object none (result screen)
+  Wrong: the standings show 3 of 6 rows with no "more below" sign; the viewer's own row is not in sight.
