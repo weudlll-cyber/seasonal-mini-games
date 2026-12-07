@@ -1,8 +1,8 @@
 /*
  * @file   games/guess-the-number/web/studio.css
  * @module games/guess-the-number/web
- * @brief  Guess The Number's studio (./Studio): the violet room, the spotlights, the LED panel,
- *         "Just in", the ranking's rows.
+ * @brief  Guess The Number's studio (./Studio): the violet room, the spotlights, the facts, the
+ *         LED panel and its heat bar ("Just in" and the ranking's rows are ./studioLists.css).
  *
  * Responsibility: 02 §12.1 (O208). The studio is violet in both themes; what carries text stands on
  *                 a solid ground of its own (the facts and "Just in" on a dark veil, the LED on near
@@ -213,113 +213,6 @@
   height: 100%;
   background: linear-gradient(90deg, #4f8cff, #f2b705 60%, #ff4d3d);
   background-size: calc(100% / max(var(--gtn-heat, 1), 0.01)) 100%;
-}
-
-/* "Just in": the newest four on the veil. */
-.gtn-justin {
-  display: grid;
-  gap: 0.2rem;
-  padding: calc(var(--fit, 1) * 0.4rem) 0.75rem;
-  color: var(--gtn-on-veil);
-  background: var(--gtn-veil);
-  border-radius: var(--sk-radius-card);
-}
-
-.gtn-justin-title {
-  margin: 0;
-  color: var(--gtn-on-veil-dim);
-  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
-.gtn-justin-empty {
-  margin: 0;
-  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
-}
-
-.gtn-justin-rows {
-  display: grid;
-  gap: 0.1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.gtn-justin-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.5rem;
-  padding: 0 0.3rem;
-  border-radius: var(--sk-radius);
-  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
-}
-
-.gtn-justin-row[data-own='true'] {
-  outline: 1px solid var(--gtn-on-veil-dim);
-}
-
-.gtn-justin-who {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.gtn-justin .gtn-answer[data-feedback='higher'],
-.gtn-justin .gtn-answer[data-feedback='correct'] {
-  color: var(--gtn-on-veil-up);
-}
-
-.gtn-justin .gtn-answer[data-feedback='lower'] {
-  color: var(--gtn-on-veil-down);
-}
-
-.gtn-value,
-.gtn-answer {
-  font-weight: var(--sk-font-weight-strong);
-  font-variant-numeric: tabular-nums;
-}
-
-.gtn-arriving {
-  font-style: italic;
-}
-
-/* A ranking row's parts (after the frame's place). */
-.gtn-rank-name {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.gtn-rank-best {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
-
-.smg-scene-row .gtn-answer[data-feedback='higher'],
-.smg-scene-row .gtn-answer[data-feedback='correct'] {
-  color: var(--gtn-up);
-}
-
-.smg-scene-row .gtn-answer[data-feedback='lower'] {
-  color: var(--gtn-down);
-}
-
-/* The comment on the row's second line, after the guess, the tries and a solve. */
-.gtn-rank-comment {
-  order: 1;
-  flex: 1 1 100%;
-  min-width: 0;
-  font-style: italic;
-}
-
-.gtn-rank-tries {
-  margin-inline-start: auto;
-  font-variant-numeric: tabular-nums;
-}
-
-.gtn-rank-solved {
-  font-weight: var(--sk-font-weight-strong);
 }
 
 /* A phone: the object small, "Just in" in one compact block. */
