@@ -46,6 +46,12 @@ Everything in this repository is English: code, comments, commit messages, docs,
 The kit's handbook, "How we check" (kit K82, K110; taken with the move to v0.36.0, T445). Where it
 and a line under Git differ for a task, the task block names which holds.
 
+**How to run each check:** [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md) (owner decision
+2026-12-09). Read it before the first check of every task. Whenever you had to search, guess or
+retry to run a check, write the working way into HOW-TO-CHECK.md in the same commit as the work.
+A run that searches for something the sheet already answers shows a defect of the sheet: fix the
+sheet.
+
 - **"Done" for a piece means built, pushed and quick-checked.**
 - **A small task:** check tiers 1 and 2 below. Do not wait for CI between the pieces of a chain,
   look at the latest run once at its end and before a merge, and fix a red run on the same branch.
@@ -119,7 +125,7 @@ T450).
 | A change that matters only on a server (a database health check over TCP, say) is made with the game's way to the server and rehearsed there with a fresh install, not as a change of its own before it. | Where it matters is the only place it can be seen to work; a change made apart is checked by nothing and found wrong during the move to the server.  |
 | Browser tests, sweeps and measurements never write the owner's development database: they use their own database or schema, created fresh and thrown away.                                               | The owner looks at the game in that database; test accounts and matches left there cannot be told from the owner's own, and some tables only append. |
 | Browser journeys use fixed seeds and handle every outcome chance can give. A test that fails on a lucky outcome is a test defect, not a flaky run to repeat.                                             | A run repeated until it passes hides the defect and costs a run each time; the same seed shows the same screen to whoever reads the failure.         |
-| A website-mode part is looked at in the local preview before a merge (OPERATIONS.md "The local website-mode preview"); the real shared call only on the website.                                         | The back link, the step badges, the header and the call's slot appear in website mode only, and the preview's call is a stand-in.                    |
+| A website-mode part is looked at in the local preview before a merge (docs/HOW-TO-CHECK.md §2, "The local website-mode preview"); the real shared call only on the website.                              | The back link, the step badges, the header and the call's slot appear in website mode only, and the preview's call is a stand-in.                    |
 
 Here: the runs' databases are `smg_test`, `smg_e2e_website` and `smg_load`, dropped at each run's
 end (docs/spec/09-testing-strategy.md §1.1); a measurement by hand runs against such a stack, never
