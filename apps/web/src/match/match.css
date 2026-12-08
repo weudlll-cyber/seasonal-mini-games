@@ -89,7 +89,9 @@
 
 @media (min-width: 900px) {
   .match-after {
-    grid-template-columns: minmax(0, 1fr) 340px;
+    /* 340 px and the player's bust before each name (1.5em with its gap, and a little room,
+       O212 K2), so a 24-character name stays whole beside the team and "online" (T212). */
+    grid-template-columns: minmax(0, 1fr) calc(340px + 1.75em);
   }
 
   /* Beside the result: the next round's box, then the chat in what is left of the screen,

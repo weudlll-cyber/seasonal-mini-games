@@ -246,6 +246,8 @@ describe('recovery after a restart', () => {
         ...before,
         seq: 0,
         names: undefined,
+        // Added by the state route, as `names` is (O212 K2); the round's own view has none.
+        figures: undefined,
         you: undefined,
       });
       expect(await round?.guess(p1, { value: wrong + 1 })).toMatchObject({

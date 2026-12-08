@@ -35,7 +35,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content max-content;
   /* Narrow gaps: the name column keeps the width, a 24-character name whole beside the team's
-     icon and "online" in the 340 px side column (T212). */
+     icon and "online" in the side column, 340 px and the bust's width (T212, O212 K2). */
   gap: var(--sk-space-1) 0.25rem;
 }
 
