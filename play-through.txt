@@ -1,0 +1,20 @@
+Round 7 pictures (O211), light mode, taken from the running website-mode preview
+(pnpm preview:website, 127.0.0.1) on feat/game-scenes at 2ef45cf; every picture shows the badge
+"Mini Games · 2ef45cf · 2026-12-08". Each match: POST /api/v1/dev/quicktest, seed "look",
+30 bots, the host joins 30 s late.
+
+01-mind-games-1920x1000.png   Mind Games, round 1, a flight in mid-air (match 7UVHZ2). Scale 1.522.
+02-mind-games-1280x720.png    Mind Games, the reference size, a flight in mid-air (B5B2E7). Scale 1.
+03-mind-games-1024x600.png    Mind Games, a flight in mid-air (5H222M). Scale 0.743, smallest text 14.9 px.
+                              01-03 are the same composition at three scales: 30 seats in the ring,
+                              "+1 more" for the 31st player (the host), the flight's "xN" label under
+                              its coin on the row below the cards (fix 1).
+04-guess-1024x600.png         Guess The Number (7J8BS2). Scale 0.707.
+05-safecracker-1366x768.png   Safecracker (8SVZ23). Scale 1.07.
+06-bomb-1024x600.png          Bomb Defusal after the host's first cut (7H78YW). Scale 0.648.
+07-target-1920x1000.png       Seasonal Target (K337FF). Scale 1.526.
+08-mind-games-result-390x844.png  Mind Games' result on the phone (F6RAF3): the header buttons
+                              wrap to a second row, nothing cut (fix 2).
+
+Looked at by the author: nothing wrong found. Known and asked in the night sheet: Target's tile
+tags stay under 14 px (question 7).
