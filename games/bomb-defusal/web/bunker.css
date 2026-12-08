@@ -42,9 +42,11 @@
 }
 
 /* The picture's reference height (O211 H5): the stage over Bomb's two input rows at 1280 × 720 is
-   1224 × 341 px, so the scene is designed at that height and scales to 1 there. */
+   1224 × 341 px, so the scene is designed at that height and scales to 1 there. The ranking is 28
+   rem wide, so a long name, "(you)" and the score share the row's first line. */
 .smg-scene.bd-bunker[data-composition] {
   --composition-height: 21.3125;
+  --smg-scene-ranking-width: calc(28 * var(--u));
 }
 
 :root[data-theme='dark'] .smg-scene.bd-bunker {

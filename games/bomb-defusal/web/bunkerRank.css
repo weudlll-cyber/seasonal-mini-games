@@ -5,7 +5,7 @@
  *
  * Responsibility: 02c §11.1 (O208). A row's parts after the frame's place: the name, "3 of 6" or
  *                 "BOOM", the tries, a solve on the first line, the best attempt's chips on the
- *                 second (a swatch with ✓ or ✂ beside it, on the panel's ground, the mark in green
+ *                 second (in the desktop picture the tries end the second line, O211) (a swatch with ✓ or ✂ beside it, on the panel's ground, the mark in green
  *                 or red with its sign, so never colour alone; 4.5:1 or more on the panel and on
  *                 the own row's gold, light and dark), so every row is two lines high. Everything
  *                 wraps, nothing is cut. On a desktop the input row (./WireInput) is a bar across
@@ -57,6 +57,29 @@
 
 .bd-rank-chip[data-mark='wrong'] .bd-rank-mark {
   color: var(--bd-bad);
+}
+
+/* In the picture (O211): the tries at the end of the chips' line, after a break, so the first line
+   keeps only the name, "(you)" and the score, and a long name's own row stays two lines high (the
+   ranking's floor of four rows in Bomb's lower picture, journey 26). */
+/* No gap between the lines: the break is a line of its own and would add a second gap. */
+.smg-scene.bd-bunker[data-composition] .smg-scene-row-body {
+  row-gap: 0;
+}
+
+.smg-scene.bd-bunker[data-composition] .smg-scene-row-body::after {
+  content: '';
+  order: 1;
+  flex-basis: 100%;
+}
+
+.smg-scene.bd-bunker[data-composition] .bd-rank-chips {
+  order: 2;
+  flex: 1 1 auto;
+}
+
+.smg-scene.bd-bunker[data-composition] .bd-rank-tries {
+  order: 3;
 }
 
 .bd-rank-score {

@@ -1224,3 +1224,14 @@ No page scroll and no side scroll at any of these sizes; Mind Games seats 30 and
   in from each side (the cards still fit); (3) at the 32 px root, Mind Games' info column at
   40 px, outside the tokens: the picture's text now applies only beside a picture (the column
   carrying its scale), so without one each line keeps its token.
+- CI 47965609118 on `110eaf4`: one finding left, journey 26 (Bomb Defusal, 3 of 4 rows). The
+  journey's player has a long name (188 px): on the own row the name, "(you)" and "BOOM" filled the
+  first line, the tries took a second and the chips a third. Fix: Bomb's ranking 28 rem wide, the
+  tries at the end of the chips' line (after a break, without a line gap), so every row is two
+  lines (51 px; room for 4.2 rows). Reproduced and checked with the one journey locally. A first
+  local try ran without `--no-deps`, so Playwright ran the timing project's dependencies, every
+  spec in three browsers (29.7 min), against the rule; its results were not used.
+- Sweep re-check 47965639293 (probe and floors) on `110eaf4`: green.
+- sk-compare (kit 0.56.0, against master, captured from the working tree while `8eea077` was
+  being checked): 72 screens changed, 16 unchanged, 0 not comparable; the images in
+  `SeasonalCompare/mini-games/0.56.0/` on the owner's machine, kept until the merge.
