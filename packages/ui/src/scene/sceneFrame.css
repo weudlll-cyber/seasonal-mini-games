@@ -223,12 +223,12 @@
 /* A desktop: one picture (`data-composition`, O211), designed at 1280 × 720 (1224 × 410 px, the stage
    there) and scaled as a whole by the platform (apps/web/src/round/composition.css: `--u`, the
    kit's tokens): the standings 12 rem of the reference wide (192 px), the object in the centre, the
-   ranking 24 rem (384 px, a row's name, value and tries on two lines at the 20 px text), the
-   padding small, every text the picture's. */
+   ranking 26 rem (416 px: a row's name, value and tries on one line at the 20 px text, with room
+   for CI's wider Linux font, the comment under it), the padding small, every text the picture's. */
 .smg-scene[data-composition] {
   --composition-width: 76.5;
   --composition-height: 25.625;
-  --smg-scene-ranking-width: calc(24 * var(--u));
+  --smg-scene-ranking-width: calc(26 * var(--u));
 
   grid-template-columns: calc(12 * var(--u)) minmax(0, 1fr) var(--smg-scene-ranking-width);
   gap: calc(0.5 * var(--u));
@@ -239,9 +239,23 @@
   grid-template-columns: minmax(0, 1fr) var(--smg-scene-ranking-width);
 }
 
+/* A row in the picture: the picture's 20 px text on a line of 1.2, so the ranking keeps its four
+   rows in sight at the reference with rows of two lines and an own row of three (journeys 24 to 26
+   on CI's wider Linux font). */
 .smg-scene[data-composition] .smg-scene-row {
   padding: calc(0.1 * var(--u)) calc(0.35 * var(--u));
   font-size: var(--scene-text);
+  line-height: 1.2;
+}
+
+/* The ranking's padding and the own row's margin thin in the picture, so the list keeps four rows
+   in Bomb Defusal's lower picture too (02c §11.1). */
+.smg-scene[data-composition] .smg-scene-ranking {
+  padding: calc(0.25 * var(--u)) var(--sk-space-2);
+}
+
+.smg-scene[data-composition] .smg-scene-own {
+  margin-bottom: calc(0.25 * var(--u));
 }
 
 .smg-scene[data-composition] .smg-scene-caption {

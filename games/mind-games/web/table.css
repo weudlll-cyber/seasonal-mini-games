@@ -65,28 +65,30 @@
 
 /* The picture at the reference window, in rem (1224 × 467 px, the body at 1280 × 720 below the
    website's header, over the 100 px chat strip; "Hide my switches" lies over its corner): the
-   standings 12 rem wide on the left, the feed's column as wide on the right (look.css), the table
-   between them. The shared scene's sizes in the picture's unit: a figure 1.75 rem, the rail half a
-   rem, names of at most 4.5 rem leaning 32° (O211 H2: the names' text is the picture's). */
+   standings 13 rem wide on the left, the feed's column on the right (look.css), the table between
+   them, 14 rem in from each side. The shared scene's sizes in the picture's unit: a figure 1.75
+   rem, the rail half a rem, names of at most 6 rem leaning 32° (O211 H2: the names' text is the
+   picture's 20 px, so a name of eight letters, the sweep's "dev-host" in bold, stays whole). */
 .mg-composition {
   --composition-width: 76.5;
   --composition-height: 29.1875;
   --smg-fig-size: calc(1.75 * var(--u));
   --smg-rail: calc(0.5 * var(--u));
   --smg-seat-air: calc(0.5 * var(--u));
-  --smg-name-max: calc(4.5 * var(--u));
+  --smg-name-max: calc(6 * var(--u));
 }
 
 .mg-composition > .mg-table {
   position: absolute;
-  inset: 0 calc(13 * var(--u));
+  inset: 0 calc(14 * var(--u));
   display: flex;
   /* Room outside the oval for the figures behind the rail and their slanted names: the distance to a
-     figure's middle (0.64 of its size and a little air), the figure, and a name of at most 4.5 rem
-     leaning out above it (below it on the lower side; 3.6 rem of height at 32°); at the round ends
-     the name stands level beside the figure (O207): the figure and a whole name in width. */
-  padding: calc(1.17 * var(--smg-fig-size) + 3.6 * var(--u))
-    calc(1.24 * var(--smg-fig-size) + 5.1 * var(--u));
+     figure's middle (0.64 of its size and a little air), the figure, and a name of at most 6 rem
+     leaning out above it (below it on the lower side; 4.4 rem of height at 32° with its line); at
+     the round ends the name stands level beside the figure (O207): the figure and a whole name in
+     width. */
+  padding: calc(1.17 * var(--smg-fig-size) + 4.4 * var(--u))
+    calc(1.24 * var(--smg-fig-size) + 6.6 * var(--u));
   /* The table box is a size container; the oval is the largest racetrack of `--smg-table-ratio`
      (2:1, ./scene.css) in the room the seats leave, centred. The oval is the container the cards
      size from (./cardText.css). */
@@ -125,7 +127,7 @@
   z-index: 2;
   top: calc(0.5 * var(--u));
   left: calc(0.5 * var(--u));
-  width: calc(12 * var(--u));
+  width: calc(13 * var(--u));
   /* The title's line and whole rows, ending above "Hide my switches", which keeps its own size (a
      44 px control and its margin) at every scale of the picture. */
   max-height: calc(

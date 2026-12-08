@@ -34,6 +34,14 @@
   --st-dart: #b3261e;
 }
 
+/* The picture's reference size (O211 H5): Target keeps its chat as a button, so its scene at
+   1280 × 720 is 1216 × 530 px; designed at that size, the board's tiles stay above the 20 px a
+   tag needs. */
+.smg-scene.st-room[data-composition] {
+  --composition-width: 76;
+  --composition-height: 33.125;
+}
+
 :root[data-theme='dark'] .smg-scene.st-room {
   --smg-scene-bg:
     radial-gradient(60% 45% at 50% 0%, rgb(150 170 255 / 22%) 0%, transparent 70%),

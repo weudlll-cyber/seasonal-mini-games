@@ -1141,9 +1141,10 @@ Mind Games first on `feat/mind-games-table` (H1 to H3, fix 1; `b19ead5`), merged
   "×N" are laid out at the picture's scale (`bandLayout.ts` `unitOf`, `FlightBand.tsx`), so a
   landed count covers no card text (fix 1); `flightTimes.ts` split from `flights.ts` (300 lines).
 - **H5, the four guessing games:** the shared frame (`packages/ui/src/scene`) is the picture
-  (`useSceneView`, new; Mind Games' `useScene` now wraps it): standings 12, object, ranking 24 of
+  (`useSceneView`, new; Mind Games' `useScene` now wraps it): standings 12, object, ranking 26 of
   the reference's rem, 1224 × 410 px; the games' sizes in `u`. Bomb Defusal's input is two rows,
-  so its reference height is its stage's, 1224 × 341 px (21.3125 rem). The per-size switches
+  so its reference height is its stage's, 1224 × 341 px (21.3125 rem); Seasonal Target keeps its
+  chat as a button, so its reference is its room's 1216 × 530 px (76 × 33.125 rem). The per-size switches
   (the scene box under 48 rem, Safecracker's and Bomb's 640 px blocks, Bomb's short wire names,
   the 680 px head at the input bar's end, Guess's low-box blocks) now hold only where there is no
   picture: a large text size (a root of 26 px or more). Target's "Hint" tag takes the picture's
@@ -1159,13 +1160,13 @@ Mind Games first on `feat/mind-games-table` (H1 to H3, fix 1; `b19ead5`), merged
 Smallest text measured inside the picture; the texts that follow a tile or a drawing keep their
 sweep exemptions (Target's player tag T196, Bomb's timer O209).
 
-| Game             | 1024 × 600      | 1280 × 720      | 1366 × 768      | 1920 × 1000     |
-| ---------------- | --------------- | --------------- | --------------- | --------------- |
-| Mind Games       | 0.743, 14.86 px | 1, 20 px        | –               | 1.522, 30.44 px |
-| Guess The Number | 0.707, 14.14 px | 1, 20 px        | 1.07, 21.4 px   | 1.522, 30.44 px |
-| Safecracker      | 0.707, 14.14 px | 1, 20 px        | 1.07, 21.4 px   | 1.522, 30.44 px |
-| Bomb Defusal     | 0.648, 14.0 px  | 1, 20 px        | 1.07, 21.4 px   | 1.522, 30.44 px |
-| Seasonal Target  | 0.79, 15.8 px   | 0.993, 19.86 px | 1.063, 21.26 px | 1.516, 30.32 px |
+| Game             | 1024 × 600      | 1280 × 720 | 1366 × 768    | 1920 × 1000     |
+| ---------------- | --------------- | ---------- | ------------- | --------------- |
+| Mind Games       | 0.743, 14.86 px | 1, 20 px   | –             | 1.522, 30.44 px |
+| Guess The Number | 0.707, 14.14 px | 1, 20 px   | 1.07, 21.4 px | 1.522, 30.44 px |
+| Safecracker      | 0.707, 14.14 px | 1, 20 px   | 1.07, 21.4 px | 1.522, 30.44 px |
+| Bomb Defusal     | 0.648, 14.0 px  | 1, 20 px   | 1.07, 21.4 px | 1.522, 30.44 px |
+| Seasonal Target  | 0.675, 14.0 px  | 1, 20 px   | –             | 1.526, 30.52 px |
 
 No page scroll and no side scroll at any of these sizes; Mind Games seats 30 and shows "+1 more"
 (31 players with the host) at each; no landed "×N" over card text. A name label crossing a card's
@@ -1204,3 +1205,22 @@ No page scroll and no side scroll at any of these sizes; Mind Games seats 30 and
 
 - Target's head wraps its buttons onto a second line at 1024 × 600 (outside the picture, as
   before).
+
+### The first CI run's and the sweep's findings (on `8eea077`), and their fixes
+
+- CI 47960224721 red: journey 34 (Seasonal Target's tags: no tag on a tile) and journeys 22,
+  24, 25, 26 ("ranking rows in view" 3 of 4 at 1280 × 720). Causes: Target has no chat strip,
+  so its scene at 1280 × 720 is 1216 × 530 px, but the shared reference (410 px high) left its
+  board's tiles at 16 px, under the 20 px a tag needs; the ranking's 20 px rows took two lines,
+  the own row three, so the box held 3 rows (4 locally, 3 with CI's wider Linux font). Fixes:
+  Target's own reference (76 × 33.125 rem, tiles 22.4 px); the picture's ranking 26 rem wide,
+  its rows on lines of 1.2, its padding and the own row's margin a quarter rem (room for 4.8
+  rows in Guess The Number, 4.2 in Bomb Defusal's lower picture).
+- Sweep 47960284322 red, three groups: (1) Guess The Number's and Bomb Defusal's ranking "0 of
+  the first 4" at 1280 × 720, the same cause (the kit brings the fourth row into view and counts
+  from the first); (2) Mind Games' "dev-host" cut on its seat and in the standings at every
+  size, and the bottom seat's name past the picture's edge: names may now be 6 rem (96 px)
+  long, the seats' room round the oval grown to match, the standings 13 rem, the table 14 rem
+  in from each side (the cards still fit); (3) at the 32 px root, Mind Games' info column at
+  40 px, outside the tokens: the picture's text now applies only beside a picture (the column
+  carrying its scale), so without one each line keeps its token.
