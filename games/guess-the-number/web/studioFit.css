@@ -5,7 +5,7 @@
  *         (./Studio): the LED panel compact, so the object never scrolls in its box (O209, E1, O211).
  *
  * Responsibility: 02 §12.1 (O208, O209, O211). The desktop picture (`data-composition`, designed at
- *                 1280 × 720 and scaled as a whole): the ranking 28 rem wide; the LED panel puts the number, its answer and
+ *                 1280 × 720 and scaled as a whole): the ranking 28.5 rem wide; the LED panel puts the number, its answer and
  *                 the heat bar on one line, the comment under them, at every desktop size. A desktop
  *                 window at large text (no picture) keeps the rules by size: up to 800 px high the
  *                 same compact panel; in a narrow scene the phone's number and heat bar and thin
@@ -16,11 +16,12 @@
  *                 title.
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
-/* The ranking 28 rem wide in the picture (the frame's 26, as Bomb Defusal's): the bust before each
-   name (O212 K2) takes the width a row had, so its guess and comment keep their two lines and the
-   first four rows stay in sight at the reference (sweep 48056990787). */
+/* The ranking 28.5 rem wide in the picture (the frame's 26): the bust before each name (O212 K2)
+   takes the width a row had, so with a little more room than before the busts its guess and comment
+   keep their two lines and the first four rows stay in sight at the reference on CI's wider font
+   (sweep 48056990787, re-check 48065551769). */
 .smg-scene.gtn-studio[data-composition] {
-  --smg-scene-ranking-width: calc(28 * var(--u));
+  --smg-scene-ranking-width: calc(28.5 * var(--u));
 }
 
 /* The compact LED panel: the picture's at every size, a low window's at large text. */

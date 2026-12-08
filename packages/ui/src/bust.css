@@ -4,7 +4,7 @@
  * @brief  A player's bust before the name in a list (./Bust, O212 K2).
  *
  * Responsibility: the bust sits on the line's middle, never shrinks in a tight row and keeps a
- *                 little air before the name.
+ *                 little air before the name (in a scene's ranking row, the row's gap).
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 .smg-bust {
@@ -12,4 +12,10 @@
   display: inline-block;
   vertical-align: middle;
   margin-inline-end: 0.3em;
+}
+
+/* A scene's ranking row has a gap of its own between its parts: that is the bust's air, so the
+   row's text keeps the width it had before the busts (re-check 48065551769). */
+.smg-scene-row > .smg-bust {
+  margin-inline-end: 0;
 }

@@ -67,7 +67,7 @@
    website's header, over the 100 px chat strip; "Hide my switches" lies over its corner): the
    standings 14.5 rem wide on the left (an eight-letter name with its bust and "you" whole in
    them, sweep 48056990787), the feed's column 11.5 rem on the right (look.css), the table between
-   them, 15.25 rem in from the left and 11.75 rem from the right, so the oval is about 520 × 260 px
+   them, 15.25 rem in from the left and 11.75 rem from the right, so the oval is about 518 × 259 px
    and its small cards are under half the felt's height (O212 K1). The shared scene's sizes in the
    picture's unit: a figure 1.5 rem wide, the rail half a rem, names of at most 6 rem leaning 32°
    (O211 H2: the names' text is the picture's 20 px; the sweep's "dev-host" in bold, 91 px here
@@ -87,10 +87,10 @@
   display: flex;
   /* Room outside the oval for the figures behind the rail and their slanted names: the distance to a
      figure's middle (0.64 of its size and a little air), the figure, and a name of at most 6 rem
-     leaning out above it (below it on the lower side; 4.4 rem of height at 32° with its line); at
-     the round ends the name stands level beside the figure (O207): the figure and a whole name in
-     width. */
-  padding: calc(1.17 * var(--smg-fig-size) + 4.4 * var(--u))
+     leaning out above it (below it on the lower side; 4.75 rem of height at 32° with its line, a
+     whole 6 rem name in bold inside the picture, re-check 48065551769); at the round ends the name
+     stands level beside the figure (O207): the figure and a whole name in width. */
+  padding: calc(1.17 * var(--smg-fig-size) + 4.75 * var(--u))
     calc(1.24 * var(--smg-fig-size) + 6.6 * var(--u));
   /* The table box is a size container; the oval is the largest racetrack of `--smg-table-ratio`
      (2:1, ./scene.css) in the room the seats leave, centred. The oval is the container the cards
@@ -173,7 +173,8 @@
   display: grid;
   grid-template-columns: calc(1.6 * var(--u)) minmax(0, 1fr) auto;
   align-items: center;
-  gap: calc(0.3 * var(--u));
+  /* Small gaps, so the name has 100 px of room beside its bust and "you" (re-check 48065551769). */
+  gap: calc(0.2 * var(--u));
 }
 
 /* The name gives way (an ellipsis), the "you" tag beside it never does. */
@@ -182,7 +183,7 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 0.25em;
+  gap: 0.2em;
 }
 
 /* The line's gap is the bust's air here. */
