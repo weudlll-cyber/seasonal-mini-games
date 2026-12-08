@@ -1,0 +1,15 @@
+Round 8 (O212 K1, K2) - pictures for the owner, light mode, from the local website-mode preview
+(127.0.0.1, badge "Mini Games · 46394f4 · 2026-12-08", feat/game-scenes' tip). Quick Test seed "look",
+30 bots each, driven by logs/shots8.mjs.
+
+01-mind-games-1920x1000.png   Mind Games round, 30 bots: kit figures on the seats (season disc, crown
+                              for the leaders), small cards, a coin in mid-air over free felt.
+02-mind-games-1280x720.png    The same at 1280x720.
+03-mind-games-1024x600.png    The same at 1024x600.
+04-mind-games-result-1280x720.png  The result: the cheering winners (kit figure, expression "laugh").
+05-guess-1280x720.png         Guess The Number: busts in the ranking rows.
+06-bomb-1280x720.png          Bomb Defusal: busts in the ranking rows.
+07-players-panel-1280x720.png Mind Games with the Players panel open: a bust before each name.
+08-safecracker-phone-390x844.png  Safecracker on a phone: busts in the ranking, no figures in the round.
+
+Measurements (card and felt sizes) are in docs/NIGHT-2026-12-07b-scenes.md, "Round 8".
