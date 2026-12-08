@@ -65,7 +65,7 @@
 
 /* A phone: the result's grid a square under the target's line, as wide as the card; the
    placings below fit one line a row (T195, T211; T205's narrower grid is gone). */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .st-result > .st-board {
     flex: none;
     aspect-ratio: 1;
@@ -180,7 +180,7 @@
 }
 
 /* A phone (the loupe's fields): narrow padding, so "30" fits (night-5 review). */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .st-field input {
     width: calc(3.5 * var(--u, 1rem));
     padding-inline: calc(0.3 * var(--u, 1rem));

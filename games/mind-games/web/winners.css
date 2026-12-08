@@ -36,10 +36,10 @@
   text-align: center;
 }
 
-/* The winners cheer as large as the window allows: the figure grows with the height (3.6 rem at 720 px,
-   6 rem from 1000 px), larger than the seated ones, and the row fills the panel's width. */
+/* The winners cheer larger than the seated ones (3.6 rem in the reference picture, scaled with it, N1),
+   and the row fills the panel's width. */
 .mg-winners .smg-cheer {
-  --smg-cheer-size: clamp(3.2rem, calc(3.6rem + (100vh - 720px) * 0.137), 6rem);
+  --smg-cheer-size: 3.6rem;
   width: 100%;
   flex: 1 1 auto;
   align-items: center;
@@ -86,10 +86,10 @@
   display: none;
 }
 
-/* A desktop window up to 800 px high: the headline and the figures share one line, so the standings
-   under the cards keep their rows whole (O202, O207: the grid fits at 1366 x 768 too); the names stay
-   under the figures. The figures' size per height: ./resultScene.css. */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 800px) {
+/* A desktop (the reference composition, N1): the headline and the figures share one line, so the
+   standings under the cards keep their rows whole (O202, O207); the names stay under the figures.
+   The figures' size: ./resultScene.css. */
+@media (min-width: 900px) and (orientation: landscape) {
   .mg-winners {
     flex-flow: row wrap;
     align-items: center;

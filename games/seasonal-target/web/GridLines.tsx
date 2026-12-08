@@ -6,14 +6,13 @@
  * Responsibility: `GridLines`, the grid's companions on the target room's plaque (./Room, O208):
  *                 the current target area once a halving has shrunk it ("Target area: columns
  *                 6–15, rows 1–20", 02d §8.4) or the caller's size line, and Spring Herald's two
- *                 quarters as a highlighted "Free hint: …" line (02d §8.1, O35, O61; a "Hint"
- *                 button in a low window, ./HintNote); the whole grid's size is not repeated, the
- *                 grid shows it. `InfoLine`, the phone's info line
+ *                 quarters as a highlighted "Free hint: …" line (02d §8.1, O35, O61); the whole
+ *                 grid's size is not repeated, the grid shows it. `InfoLine`, the phone's info line
  *                 of the registry's contract (T141): the halved area, else the hint in a few words,
  *                 else the heat legend (the scene layout shows none; the room's plaque says it).
  *                 Moved out of ./PlayerPanel, which now draws the room that uses these.
  * Depends on:     react, @smg/game-sdk (props), @smg-game/seasonal-target (types), ./HeatLegend,
- *                 ./HintNote, ./words
+ *                 ./words
  * Used by:        ./Room, ./index
  * Spec:           docs/spec/02d-game-seasonal-target.md §8, §11, §11.1
  */
@@ -22,8 +21,7 @@ import type { SpectatorPanelProps } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
 import { HeatLegend } from './HeatLegend.js';
-import { HintNote } from './HintNote.js';
-import { areaLine, shortHint } from './words.js';
+import { areaLine, freeHint, shortHint } from './words.js';
 
 const whole = (a: Area, map: MapSize): boolean =>
   a.left === 1 && a.top === 1 && a.right === map.width && a.bottom === map.height;
@@ -42,7 +40,13 @@ export function GridLines(p: {
           {areaText}
         </p>
       )}
-      {p.hint === null ? null : <HintNote hint={p.hint} />}
+      {p.hint === null ? null : (
+        <section className="st-hint-note" aria-label="Free hint">
+          <p className="st-hint" data-testid="hint">
+            {freeHint(p.hint)}
+          </p>
+        </section>
+      )}
     </>
   );
 }

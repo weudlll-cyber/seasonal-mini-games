@@ -14,8 +14,10 @@
  *                 around it with slanted names, the cheering winners (./scene). The guessing
  *                 games' round scene (O208): the standings, the game's object and the ranking
  *                 with the viewer's own row pinned (./scene/SceneFrame, ./scene/SceneRanking); whether
- *                 a scene is the desktop's one scaled picture (./scene/useSceneView, O211).
- * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./Bust, ./highlight, ./scene/*
+ *                 a scene is the desktop's one scaled picture (./scene/useSceneView, O211). Every
+ *                 desktop screen as the reference picture scaled as a whole (./screenScale, N1).
+ * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./Bust, ./highlight, ./scene/*,
+ *                 ./screenScale
  * Used by:        ./index.test, apps/web, apps/admin, games/guess-the-number/web,
  *                 games/mind-games/web
  * Spec:           docs/spec/10-repository-structure.md §1
@@ -44,3 +46,13 @@ export { type SeatSpec } from './scene/ringMath.js';
 export { SceneFrame, type SceneFrameProps } from './scene/SceneFrame.js';
 export { type SceneRankingProps, type SceneRankRow } from './scene/SceneRanking.js';
 export { sceneViewNow, useSceneView, type SceneView } from './scene/useSceneView.js';
+export {
+  applyScreenScale,
+  isDesktop,
+  REFERENCE_HEIGHT,
+  REFERENCE_WIDTH,
+  screenScaleFor,
+  screenZoom,
+  startScreenScale,
+  type ScreenScale,
+} from './screenScale.js';

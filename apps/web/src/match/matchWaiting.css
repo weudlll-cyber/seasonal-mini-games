@@ -74,7 +74,7 @@
   align-content: start;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (orientation: landscape) {
   .match-side .round-chat {
     flex: none;
     height: 20rem;
@@ -96,8 +96,8 @@
   right: 0;
   top: calc(100% + 0.4rem);
   z-index: 20;
-  width: min(42rem, calc(100vw - 2 * var(--sk-gutter)));
-  max-height: min(36rem, calc(100dvh - 8rem));
+  width: min(42rem, calc(var(--screen-width) - 2 * var(--sk-gutter)));
+  max-height: min(36rem, calc(var(--screen-height) - 8rem));
   overflow-y: auto;
   padding: var(--sk-space-3);
   border-radius: var(--sk-radius-card);
@@ -109,7 +109,7 @@
 
 /* A phone: the Host button sits left of Play, so a panel hung from its right edge ran past the
    screen's left one; it spans the screen under the bar instead (T207). */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .host-menu-panel {
     position: fixed;
     top: 3.75rem;

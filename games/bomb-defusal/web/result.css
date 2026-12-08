@@ -27,7 +27,7 @@
 
 /* The secret on a desktop in the body's size. The chips wrap as wholes, each number beside its
    chip, so the sequence never scrolls sideways or cuts a colour at any width. */
-@media (min-width: 900px) {
+@media (min-width: 900px) and (orientation: landscape) {
   .bd-secret {
     font-size: inherit;
   }

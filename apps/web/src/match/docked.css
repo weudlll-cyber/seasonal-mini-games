@@ -20,9 +20,9 @@
  *                 dock, its ranking scrolling inside and its input dock right above the chat
  *                 bar. In the bar's form 'field' the sheet holds
  *                 the messages only (the bar has the field); in the form 'line' the bar is the
- *                 line alone (O109), the kit's own 54 px. The strip is the kit's low 100 px at
- *                 every desktop height (O210 F2). The next round's box under a game's own result is
- *                 ./nextRound.css.
+ *                 line alone (O109), the kit's own 54 px. The strip has one low height on every
+ *                 desktop, outside the scaled picture (@smg/ui screenScale.css, N3). The next
+ *                 round's box under a game's own result is ./nextRound.css.
  *                 Colours only from the tokens.
  * Spec:           docs/spec/02e-game-mind-games.md §11; docs/spec/02-game-guess-the-number.md §12
  */
@@ -131,39 +131,12 @@
   margin: 0;
 }
 
-/* A desktop: the reference's page padding (the shell's focus mode has 8 px), but only 8 px under
-   the strip, as on the waiting page and the lobby, so the strip sits at the window's bottom edge
-   above the build badge (O192). */
+/* A desktop: the reference's page padding, 12 px above and 28 px at the sides (the shell's focus mode
+   has 8 px), and only 8 px under the strip, as on the waiting page and the lobby, so the strip sits
+   at the window's bottom edge above the build badge (O192). */
 @media (min-width: 900px) and (orientation: landscape) {
   #root .shell-main.shell-main:has(.match-docked) {
-    padding: 20px 28px 8px;
-  }
-}
-
-/* The strip is low at every desktop size (O210 F2, the approved draft: the field and the latest
-   messages, the space going to the game; superseding O206's 190 px and O207's 150 px): the kit's least,
-   100 px (`--sk-dock-low-height`, K142). The kit sets it only in a window under 760 px high and keeps its
-   own 190 px above (no setting of a game's there, @seasonal/kit/dock.css), so the docked page sets the
-   strip's height itself at every height, with the low strip's 4 px above and below its body. */
-:root {
-  --sk-dock-low-height: 100px;
-}
-
-@media (min-width: 900px) and (orientation: landscape) {
-  .match-docked > .sk-docked {
-    --sk-dock-height: var(--sk-dock-low-height);
-  }
-
-  .match-docked .sk-chat-dock[data-sk-view='desktop'] .sk-chat-dock-body {
-    padding-block: 4px;
-  }
-}
-
-/* A desktop window under 760 px high: 12 px above and below, so three standings rows show
-   (T367, past the owner's list of what may shrink; needs the owner's word). */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
-  #root .shell-main.shell-main:has(.match-docked) {
-    padding-block: 12px 8px;
+    padding: 12px 28px 8px;
   }
 }
 
@@ -211,21 +184,5 @@
     min-height: 0;
     /* A size container again, as without the dock. */
     container-type: size;
-  }
-}
-
-/* A short phone (640 px and less) with the chat sheet open, which takes its own room there
-   (the kit): a scene game's running round keeps the height its parts need and the content
-   scrolls above the sheet. */
-@media (max-height: 640px) {
-  .match-docked:has(.sk-chat-bar[aria-expanded='true'])
-    .sk-docked-main:has(.round-live[data-layout='scene']) {
-    overflow-y: auto;
-  }
-
-  .match-docked:has(.sk-chat-bar[aria-expanded='true'])
-    .match-live:has(> .round-live[data-layout='scene']) {
-    flex: 1 0 auto;
-    min-height: 24rem;
   }
 }

@@ -53,9 +53,9 @@
   --smg-slant: 32deg;
 }
 
-/* A low window: a slimmer rail for the result's winners frame (games/mind-games/web/winners.css); the
+/* A desktop (the reference composition, N1): a slimmer rail for the result's winners frame (games/mind-games/web/winners.css); the
    round's table has its own in its picture. */
-@media (max-height: 760px) {
+@media (min-width: 900px) and (orientation: landscape) {
   :root {
     --smg-rail: 0.65rem;
   }

@@ -1,19 +1,19 @@
 /*
  * @file   apps/web/src/round/composition.css
  * @module web/round
- * @brief  A desktop round scene as one picture, scaled as a whole (O211).
+ * @brief  A desktop round scene as one picture (O211), inside the page's one scale (N1).
  *
  * Responsibility: the picture a game marks with `data-composition` (its size at the reference window
  *                 1280 × 720 in rem: `--composition-width`, `--composition-height`) at the scale
- *                 ./useComposition sets on it (`--fit`): its size, and its units `--u` (one rem of
- *                 the reference, scaled) and `--px` (one px of it), in which the game writes every
- *                 size of the picture, so its parts keep their proportions at every desktop window
- *                 (a part shared with the phone writes `var(--px, 1px)`: a plain px outside the
- *                 picture). Text is written in `--t`, the picture's unit capped at a scale of 1.25
- *                 (O213 M1: on a big window text stops growing, its boxes do not). `--scene-text`
- *                 is the picture's text: 1.25 rem at the reference, so it is at least 14 px at the
- *                 smallest desktop window of the sweep (1024 × 600, a scale of about 0.74, O211 H2),
- *                 with the kit's text floor below that. Inside the picture the kit's spacing and type
+ *                 ./useComposition sets on it (`--fit`, 1 unless an open panel narrows its frame;
+ *                 the page itself is scaled to the window by @smg/ui screenScale): its size, and
+ *                 its units `--u` (one rem of the picture) and `--px` (one px of it), in which the
+ *                 game writes every size of the picture (a part shared with the phone writes
+ *                 `var(--px, 1px)`: a plain px outside the picture). Text is written in `--u` too
+ *                 (N1: text scales with the picture; M1's cap is gone). `--scene-text` is the
+ *                 picture's text: 1.25 rem at the reference, so it is at least 14 px at the
+ *                 smallest desktop window of the sweep (1024 × 600, a scale of 0.8, N4), with the
+ *                 kit's text floor below that. Inside the picture the kit's spacing and type
  *                 tokens are the picture's too (the kit's parts in it, a list or a caption, and a
  *                 game's sizes written in them scale with it; the kit's `--sk-fit-font-size-*` are
  *                 the same, since the picture is already scaled). The frame round the picture
@@ -28,21 +28,17 @@
 .round-live[data-view='desktop'] [data-composition] {
   --u: calc(var(--fit, 1) * 1rem);
   --px: calc(var(--u) / 16);
-  /* The text's unit (O213 M1): the picture's, but at most 1.25 times the reference's, so on a big
-     window the text stops growing while its boxes (in `--u`) keep growing and show more of it. At
-     a scale of 1.25 or less it is `--u`. */
-  --t: calc(min(var(--fit, 1), 1.25) * 1rem);
-  --scene-text: max(var(--sk-floor-text), calc(1.25 * var(--t)));
+  --scene-text: max(var(--sk-floor-text), calc(1.25 * var(--u)));
   /* The kit's tokens in the picture's unit: its spacing, and its type at 20, 22, 26 and 36 px of the
-     reference in the text's unit (none under the kit's floor). */
+     reference in the picture's unit (none under the kit's floor). */
   --sk-space-1: calc(0.5 * var(--u));
   --sk-space-2: var(--u);
   --sk-space-3: calc(1.5 * var(--u));
   --sk-space-4: calc(2.5 * var(--u));
   --sk-font-size-small: var(--scene-text);
-  --sk-font-size-body: max(var(--sk-floor-text), calc(1.375 * var(--t)));
-  --sk-font-size-lead: max(var(--sk-floor-text), calc(1.625 * var(--t)));
-  --sk-font-size-title: max(var(--sk-floor-text), calc(2.25 * var(--t)));
+  --sk-font-size-body: max(var(--sk-floor-text), calc(1.375 * var(--u)));
+  --sk-font-size-lead: max(var(--sk-floor-text), calc(1.625 * var(--u)));
+  --sk-font-size-title: max(var(--sk-floor-text), calc(2.25 * var(--u)));
   --sk-fit-font-size-small: var(--sk-font-size-small);
   --sk-fit-font-size-body: var(--sk-font-size-body);
   --sk-fit-font-size-lead: var(--sk-font-size-lead);

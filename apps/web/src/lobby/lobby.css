@@ -5,8 +5,8 @@
  *         the form that opens a match, and the kit's docked chat under them.
  *
  * Responsibility: the page's box, as high as the window leaves it, and the docked chat are
- *                 ../shell/pageFits.css (`.page-docked`). In a wide landscape window (its
- *                 container `fits`) the page has one column, for a host two:
+ *                 ../shell/pageFits.css (`.page-docked`). On a desktop (the one layout switch,
+ *                 N1) the page has one column, for a host two:
  *                 the welcome over the matches, and the form beside them; each long box scrolls
  *                 inside itself, and only when its content does not fit (`overflow: auto`, never
  *                 `scroll`). Elsewhere the page's boxes stand one under the other and the area
@@ -96,7 +96,7 @@
 }
 
 /* A desktop window: the boxes in columns, each long one scrolling inside itself. */
-@container fits (min-width: 56rem) {
+@media (min-width: 900px) and (orientation: landscape) {
   .lobby-page {
     height: 100%;
     grid-template-columns: minmax(0, 1fr);

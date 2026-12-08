@@ -12,12 +12,13 @@
  *                 motion it simply stands in its new place. Which group a player is in is the
  *                 caller's; nothing is computed here. The figures are decoration for a screen
  *                 reader; the labels and titles are text.
- * Depends on:     react, ./Figure, ./room.css
+ * Depends on:     react, ./Figure, ../screenScale, ./room.css
  * Used by:        apps/web/src/match/WaitingArea
  * Spec:           docs/spec/02-game-guess-the-number.md §2
  */
 import { useLayoutEffect, useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
 
+import { screenZoom } from '../screenScale.js';
 import { Figure } from './Figure.js';
 
 import './room.css';
@@ -76,7 +77,11 @@ function useWalk(root: RefObject<HTMLElement | null>): void {
       const before = last.current.get(key);
       if (still || before === undefined || before.group === spot.group) continue;
       const member = el.querySelector<HTMLElement>(`[data-member="${CSS.escape(key)}"]`);
-      const from = `translate(${String(before.x - spot.x)}px, ${String(before.y - spot.y)}px)`;
+      // The places are in the window's px, the move in the page's (a zoomed page, ../screenScale).
+      const zoom = screenZoom();
+      const dx = (before.x - spot.x) / zoom;
+      const dy = (before.y - spot.y) / zoom;
+      const from = `translate(${String(dx)}px, ${String(dy)}px)`;
       member?.animate([{ transform: from }, { transform: 'none' }], {
         duration: WALK_MS,
         easing: 'ease-in-out',

@@ -49,7 +49,7 @@
 
 /* A phone: the kit gives the reveal only the height above the first three placings (K138); the
    backdrop is lower and the gaps closer, so the game's reveal keeps its room under the podium. */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .result-stage {
     --smg-stage-min: 5.5rem;
 

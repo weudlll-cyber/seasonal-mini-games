@@ -6,7 +6,7 @@
  *
  * Responsibility: the page is the kit's `DockedScreen` in `.page-docked` (../shell/pageFits.css), so
  *                 the chat is the strip under it, as under the round, the result and the lobby, and
- *                 no column of its own. In a wide landscape window (the container `fits`) the
+ *                 no column of its own. On a desktop (the one layout switch, N1) the
  *                 waiting area takes the whole width in two columns, what the player does (state,
  *                 pre-picks, team) at the left and who is here at the right, each scrolling inside
  *                 itself and only where its rows do not fit. The rows are compact, in the kit's
@@ -70,7 +70,7 @@
   --sk-scroll-fade: var(--smg-scene-panel);
 }
 
-@container fits (min-width: 56rem) {
+@media (min-width: 900px) and (orientation: landscape) {
   .match-lobby {
     height: 100%;
     display: grid;

@@ -37,7 +37,7 @@ import { figureOf, PlayerName } from './PlayerName.js';
 const TOP = 3;
 
 // A phone's width, where the table's long words give way to short ones (./result.css).
-const NARROW = '(max-width: 480px)';
+const NARROW = '(max-width: 899px), (orientation: portrait)';
 
 type Result = NonNullable<RoundStateView['results']>[number];
 
@@ -98,8 +98,6 @@ function PlacingRow(p: {
   readonly you: boolean;
   readonly marks: Readonly<Record<string, PlayerMark>> | undefined;
   readonly phone: boolean;
-  // The viewer's own row after the top three, shown only where ./result.css shows it.
-  readonly pinned?: boolean;
 }): ReactElement {
   const { r } = p;
   // A game with player tags: the row takes part in the grid's highlight (T211). It shows no
@@ -107,11 +105,7 @@ function PlacingRow(p: {
   const row = useHighlightRow(p.marks?.[r.playerId] === undefined ? null : r.playerId, p.phone);
   const phased = p.state.plan !== undefined;
   return (
-    <tr
-      className={p.you ? 'round-you' : undefined}
-      data-pinned={p.pinned === true ? 'true' : undefined}
-      {...row}
-    >
+    <tr className={p.you ? 'round-you' : undefined} {...row}>
       {phased ? null : (
         <td>
           <PlaceCell state={p.state} r={r} />
@@ -171,11 +165,8 @@ interface PlacingsProps {
   readonly foot?: ReactNode;
 }
 
-// The table: the rows shown, then the viewer's own row where the top three leave it out, for a
-// low phone window to show after the third (./result.css, O210 F4; hidden elsewhere, as before).
-function PlacingsTable(
-  p: PlacingsProps & { readonly shown: readonly Result[]; readonly own: Result | undefined },
-): ReactElement {
+// The table: the rows shown.
+function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] }): ReactElement {
   const phone = useMediaQuery(NARROW);
   return (
     <div className="round-table-wrap">
@@ -198,9 +189,6 @@ function PlacingsTable(
               phone={phone}
             />
           ))}
-          {p.own === undefined ? null : (
-            <PlacingRow state={p.state} r={p.own} you marks={p.marks} phone={phone} pinned />
-          )}
         </tbody>
       </table>
     </div>
@@ -212,10 +200,9 @@ export function Placings(p: PlacingsProps): ReactElement {
   const results = p.state.results ?? [];
   const rows = p.state.plan !== undefined ? byWin(results, p.state.names) : byPlace(results);
   const shown = all ? rows : rows.slice(0, TOP);
-  const own = all ? undefined : rows.slice(TOP).find((r) => r.playerId === p.viewerKey);
   return (
     <div className="round-placings">
-      <PlacingsTable {...p} shown={shown} own={own} />
+      <PlacingsTable {...p} shown={shown} />
       <div className="round-placings-foot">
         {rows.length <= TOP ? null : (
           <button

@@ -10,10 +10,9 @@
  *                 4.5:1 or more; the frame's tokens (@smg/ui sceneFrame.css) are set for both
  *                 themes. The board hangs on the wall in a wooden frame (a shadow round the grid,
  *                 inside the board's padding, so nothing of it is cut), as large as the centre
- *                 allows: on a desktop the plaque stands beside the board where the centre is wide
- *                 (a container query on the object; the hint card as wide as the plaque, the plaque
- *                 at least as wide as the legend), above it where it is not; on a phone (the
- *                 frame's query) the plaque on top and the board a square as wide as the screen,
+ *                 allows: on a desktop the plaque stands beside the board (the hint card as wide as
+ *                 the plaque, the plaque at least as wide as the legend); on a phone the plaque on
+ *                 top and the board a square as wide as the screen,
  *                 which may shrink with its row (T394; ./tiles.css keeps the grid square inside).
  *                 The dart and the pops (./BoardFx) are ./boardFx.css; the lamp's soft glow runs
  *                 only under `prefers-reduced-motion: no-preference`. Text keeps the
@@ -101,13 +100,6 @@
   font-size: var(--sk-font-size-small);
 }
 
-/* A low window: the hint is a one-line button (./hint.css), as wide as its word. */
-@media (max-height: 399px) {
-  .st-plaque > .st-hint-note {
-    flex: none;
-  }
-}
-
 .st-plaque > .st-fallen {
   flex: 1 1 100%;
 }
@@ -133,30 +125,25 @@
       rgb(0 0 0 / 35%);
 }
 
-/* A desktop: the object is a size container, so the plaque goes beside a wide centre's board. */
+/* A desktop: the plaque beside the board (the reference composition's wide centre, N1). */
 @media (min-width: 900px) and (orientation: landscape) {
-  .st-room .smg-scene-object {
-    container: st-wall / size;
+  .st-room-wall {
+    flex-direction: row;
   }
 
-  @container st-wall (min-aspect-ratio: 5 / 4) {
-    .st-room-wall {
-      flex-direction: row;
-    }
+  /* One column as wide as the plaque (a quarter of the centre at the reference), and the plaque never
+     narrower than its widest part (the legend's one line), so the hint card fills it and stays
+     within it: one box. */
+  .st-plaque {
+    flex: 0 0 calc(12.6 * var(--u, 1rem));
+    flex-flow: column nowrap;
+    align-items: stretch;
+    align-self: flex-start;
+    min-width: min-content;
+  }
 
-    /* One column as wide as the plaque, and the plaque never narrower than its widest part (the
-       legend's one line), so the hint card fills it and stays within it: one box. */
-    .st-plaque {
-      flex: 0 0 clamp(calc(9 * var(--u, 1rem)), 26cqw, calc(15 * var(--u, 1rem)));
-      flex-flow: column nowrap;
-      align-items: stretch;
-      align-self: flex-start;
-      min-width: min-content;
-    }
-
-    .st-plaque > .st-hint-note {
-      flex: none;
-    }
+  .st-plaque > .st-hint-note {
+    flex: none;
   }
 }
 

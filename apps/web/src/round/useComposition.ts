@@ -1,15 +1,17 @@
 /**
  * @file   apps/web/src/round/useComposition.ts
  * @module web/round
- * @brief  A desktop round scene as one composition, scaled as a whole to the room it has (O211).
+ * @brief  A desktop round scene as one composition, shrunk as a whole where its frame is smaller (O211).
  *
  * Responsibility: a game marks its desktop scene's picture with `data-composition` and gives its
  *                 size at the reference window, 1280 × 720, in rem (`--composition-width` and
  *                 `--composition-height`, unitless). Its parent is the frame the picture fills.
- *                 This finds it in the stage, scales it uniformly to the largest size that fits
- *                 the frame (up as well as down: the kit's useFitScale only shrinks, K-finding of
- *                 round 7), never below the kit's scale floor of 0.6, and sets the scale as `--fit`
- *                 and `data-sk-fit-scale` on it, as the kit's fit does (./composition.css turns it
+ *                 The page is already the reference picture scaled to the window (@smg/ui
+ *                 screenScale, N1), so the frame is the reference's size or larger and the picture
+ *                 keeps its scale 1; only where the frame is smaller (a scene game's open panel
+ *                 beside it, O48) the picture shrinks as a whole to fit, never below the kit's
+ *                 scale floor of 0.6, and never grows. The scale is set as `--fit` and
+ *                 `data-sk-fit-scale` on it, as the kit's fit does (./composition.css turns it
  *                 into the picture's size and its unit `--u`). The frame centres the picture; what
  *                 is left round it is empty ground. It returns the scale and the ground beside and
  *                 above the picture, for a part the platform draws over the scene's edge (the
@@ -36,12 +38,12 @@ export const SCALE_FLOOR = 0.6;
 
 const px = (value: string): number => Number.parseFloat(value) || 0;
 
-// The scale that fits a picture `w` × `h` into a frame `fw` × `fh`, in thousandths, never below the
-// floor.
+// The scale that fits a picture `w` × `h` into a frame `fw` × `fh`, in thousandths: at most 1, never
+// below the floor.
 export function scaleFor(w: number, h: number, fw: number, fh: number): number {
   if (w <= 0 || h <= 0 || fw <= 0 || fh <= 0) return 1;
   const fit = Math.floor(Math.min(fw / w, fh / h) * 1000) / 1000;
-  return Math.max(SCALE_FLOOR, fit);
+  return Math.max(SCALE_FLOOR, Math.min(1, fit));
 }
 
 // The picture measured and scaled now; null where the stage holds none.

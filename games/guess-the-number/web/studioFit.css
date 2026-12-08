@@ -1,19 +1,14 @@
 /*
  * @file   games/guess-the-number/web/studioFit.css
  * @module games/guess-the-number/web
- * @brief  The studio's object in the desktop picture and in a low or narrow window at large text
- *         (./Studio): the LED panel compact, so the object never scrolls in its box (O209, E1, O211).
+ * @brief  The studio's object in the desktop picture (./Studio): the LED panel compact, so the object
+ *         never scrolls in its box (O209, E1, O211).
  *
- * Responsibility: 02 §12.1 (O208, O209, O211). The desktop picture (`data-composition`, designed at
- *                 1280 × 720 and scaled as a whole): the ranking 28.5 rem wide; the LED panel puts the number, its answer and
- *                 the heat bar on one line, the comment under them, at every desktop size. A desktop
- *                 window at large text (no picture) keeps the rules by size: up to 800 px high the
- *                 same compact panel; in a narrow scene the phone's number and heat bar and thin
- *                 padding; up to 680 px high in a wide scene (the scene's box is @smg/ui's
- *                 `smg-scene-box` container) the facts span the top and the LED panel and "Just in"
- *                 stand side by side under them. Nothing is hidden or cut, the text keeps the kit's
- *                 floors. A phone has the thin padding too, and the heat bar beside the LED panel's
- *                 title.
+ * Responsibility: 02 §12.1 (O208, O209, O211, N1). The desktop picture (`data-composition`, designed at
+ *                 1280 × 720, the page scaled as a whole): the ranking 28.5 rem wide; the LED panel
+ *                 puts the number, its answer and the heat bar on one line, the comment under
+ *                 them. Nothing is hidden or cut, the text keeps the kit's floors. A phone has
+ *                 thin padding, and the heat bar beside the LED panel's title.
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
 /* The ranking 28.5 rem wide in the picture (the frame's 26): the bust before each name (O212 K2)
@@ -24,7 +19,7 @@
   --smg-scene-ranking-width: calc(28.5 * var(--u));
 }
 
-/* The compact LED panel: the picture's at every size, a low window's at large text. */
+/* The compact LED panel of the picture. */
 .smg-scene[data-composition] {
   .gtn-stage {
     gap: var(--sk-space-1);
@@ -41,55 +36,6 @@
   .gtn-led-who,
   .gtn-led-comment {
     flex: 1 0 100%;
-  }
-}
-
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 800px) {
-  .smg-scene:not([data-composition]) {
-    .gtn-stage {
-      gap: calc(var(--fit, 1) * var(--sk-space-1));
-    }
-
-    .gtn-led-body {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: center;
-      column-gap: 0.75rem;
-    }
-
-    .gtn-led-who,
-    .gtn-led-comment {
-      flex: 1 0 100%;
-    }
-  }
-
-  /* A narrow scene: the phone's number and shorter heat bar keep that one line, and the blocks'
-     padding is thin, so "Just in" keeps its two rows. */
-  @container smg-scene-box (max-width: 48rem) {
-    .smg-scene:not([data-composition]) {
-      .gtn-led .gtn-heat {
-        width: 5rem;
-      }
-
-      .gtn-led-number {
-        font-size: var(--sk-floor-display, 24px);
-      }
-
-      .gtn-facts,
-      .gtn-led,
-      .gtn-justin {
-        padding-block: 0.2rem;
-      }
-
-      .gtn-facts {
-        gap: 0.15rem;
-      }
-
-      .gtn-facts .gtn-hint {
-        padding-block: 0.1rem;
-      }
-    }
   }
 }
 
@@ -120,39 +66,5 @@
 
   .gtn-led-body > :not(.gtn-led-heat) {
     grid-column: 1 / -1;
-  }
-}
-
-/* Low and wide at large text: the facts over the LED panel and "Just in" side by side. */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 680px) {
-  @container smg-scene-box (min-width: 48rem) {
-    .smg-scene:not([data-composition]) .gtn-stage {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: auto minmax(0, 1fr);
-      grid-template-areas:
-        'facts facts'
-        'led justin';
-      align-items: start;
-      column-gap: var(--sk-space-2);
-
-      > * {
-        width: auto;
-      }
-
-      > .gtn-facts {
-        grid-area: facts;
-      }
-
-      > .gtn-led {
-        grid-area: led;
-      }
-
-      /* "Just in" takes the row's height and scrolls its rows down to its floor (./studio.css). */
-      > .gtn-justin {
-        grid-area: justin;
-        align-self: stretch;
-      }
-    }
   }
 }

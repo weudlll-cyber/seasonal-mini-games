@@ -40,7 +40,7 @@
 
 /* A phone: one "Chat" button; open, the chat lies over the page between the app bar and the
    button (its edges measured on opening), opaque as menus are. */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .round-chat {
     flex: none;
     padding: 0;

@@ -38,8 +38,6 @@ export const seasonalTargetWeb = {
   layout: 'scene' as const,
   // The board's room, also round "Before the round" (O213 M3).
   room: 'st-room',
-  // A short phone: "Log (N)" at the input bar's end, which has the room (02d §11.1, O209).
-  logInBar: true as const,
   // The result keeps its board: the grid gets the result's free height (T123).
   resultLayout: 'board' as const,
   // 20 players or more: the list, the Players panel and the grid name each by tag (O62).

@@ -16,11 +16,14 @@
  */
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-// The items that fit whole: inside the box's height (and width) by half a pixel.
+// The items that fit whole: inside the box's height (and width) by half a pixel. The rectangles are
+// in the window's px, the box's client size in the page's (a zoomed page, @smg/ui screenScale): the
+// box's own rectangle over its layout size gives the one in the other.
 function fitting(box: HTMLElement): number {
   const b = box.getBoundingClientRect();
-  const bottom = b.top + box.clientHeight + 0.5;
-  const right = b.left + box.clientWidth + 0.5;
+  const zoom = box.offsetHeight > 0 ? b.height / box.offsetHeight : 1;
+  const bottom = b.top + box.clientHeight * zoom + 0.5;
+  const right = b.left + box.clientWidth * zoom + 0.5;
   let n = 0;
   for (const item of box.querySelectorAll('[data-fit]')) {
     const r = item.getBoundingClientRect();

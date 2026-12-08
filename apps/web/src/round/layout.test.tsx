@@ -161,12 +161,6 @@ describe('a scene game (O208)', () => {
     fireEvent.click(screen.getByTestId('list-all'));
     expect(screen.getByTestId('all-list').textContent).toContain('40');
   });
-
-  it('names where "Log (N)" goes on a short phone: the bar for a game that asks it (O209, E3)', () => {
-    expect(GAME_SCREENS['seasonal-target']?.logInBar).toBe(true);
-    show(openGtn, 'guess-the-number');
-    expect(screen.getByTestId('round-view').dataset['log']).toBeUndefined();
-  });
 });
 
 describe('what the round view leaves out (O54)', () => {

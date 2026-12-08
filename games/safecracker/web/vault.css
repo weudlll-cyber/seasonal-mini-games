@@ -205,24 +205,6 @@
   border-radius: 50%;
 }
 
-/* A low, narrow desktop scene at large text (no picture; the desktop's picture is one design at every
-   size, O211; O209, E1): the facts close and the parts nearer, so the door keeps a fit above the
-   kit's floor and the object never scrolls. */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
-  @container smg-scene-box (max-width: 48rem) {
-    .smg-scene:not([data-composition]) {
-      .sc-vault {
-        gap: 0.2rem;
-      }
-
-      .sc-facts {
-        gap: 0;
-        padding-block: 0.15rem;
-      }
-    }
-  }
-}
-
 /* A phone: the object small, the door's parts smaller. */
 @media (max-width: 899px), (orientation: portrait) {
   .sc-vault {

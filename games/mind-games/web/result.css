@@ -13,8 +13,9 @@
  *                 "✓ WINNER" pill or the reason at 4.5:1; a winner lifted with a gradient of its
  *                 season's colour, a 4 px frame, a green ring and a glow. The green is the
  *                 reference's #4acb8a in both themes; its title text, on the light page, the
- *                 theme's success text colour (T360). At 1280 × 720 the headline is 28 px and the
- *                 card's icon and count 28 px (T359); on a phone (the platform's rule) the
+ *                 theme's success text colour (T360). In the reference composition (1280 × 720,
+ *                 scaled as a whole, N1) the headline is 28 px and the card's icon and count
+ *                 28 px (T359); on a phone (the platform's rule) the
  *                 headline 26 px, cards with icon 28 px, name 12 px, count 24 px and a "✓" pill.
  *                 Where the result's grid has not the room (a desktop under about 1440 × 900),
  *                 the type and spacing shrink with the screen's scale (`--fit`, O111), 13 px
@@ -22,9 +23,10 @@
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
 .mg-result {
-  --mg-icon: 36px;
-  --mg-count: 36px;
-  --mg-head: 36px;
+  /* The reference composition's sizes (1280 × 720, T359, N1). */
+  --mg-icon: 28px;
+  --mg-count: 28px;
+  --mg-head: 28px;
   --mg-win: #4acb8a;
   --mg-win-ink: #0a1233;
   --mg-win-title: var(--mg-win);
@@ -175,16 +177,6 @@
   padding-left: 1.5em;
 }
 
-/* A desktop window under 760 px high: the headline, the card's icon and count at 28 px
-   (the owner's allowed shrinking, T359). */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
-  .mg-result {
-    --mg-icon: 28px;
-    --mg-count: 28px;
-    --mg-head: 28px;
-  }
-}
-
 /* The phone (the platform's layout, screen 4a). */
 @media (max-width: 899px), (orientation: portrait) {
   .mg-result {
@@ -248,28 +240,5 @@
       0 0 0 2px var(--mg-win),
       0 0 18px var(--mg-glow);
     transform: none;
-  }
-}
-
-/* A narrow desktop window: the card's icon, name and count stacked, so the name is whole. The
-   page's container by name (`result-page`, apps/web/src/round/largeText.css): the kit's
-   `.sk-result` is a container of its own since v0.47.0, and an unnamed query would ask that
-   narrower box, not the window (kit v0.49.1 migration). */
-@container result-page (max-width: 62rem) and (min-width: 801px) {
-  .mg-result .mg-card-top {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .mg-result .mg-option-count {
-    margin-left: 0;
-  }
-}
-
-/* Large text in a narrow place: a card's name breaks rather than ending in an ellipsis. */
-@container result-page (max-width: 16rem) or ((max-width: 50rem) and (min-width: 801px)) {
-  .mg-result .mg-option .mg-name {
-    white-space: normal;
-    overflow-wrap: anywhere;
   }
 }

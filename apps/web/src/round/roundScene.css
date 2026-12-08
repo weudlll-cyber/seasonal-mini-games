@@ -6,20 +6,16 @@
  * Responsibility: 02 §12.1. A desktop: under the bar a slim head (./SceneHead: the special, the
  *                 banner, "Log (N)"), the stage with the game's scene in the whole width, and the
  *                 input row as a bar across the scene's foot, above the docked chat; the scene is
- *                 one picture scaled as a whole (O211, ./composition.css; at large text, where it
- *                 is not, a window up to 680 px high without an open panel has the head at the
- *                 bar's end, O209); an open panel
+ *                 one picture inside the page's one scale (O211, N1, ./composition.css); an open
+ *                 panel
  *                 is a column on the right beside all three, so nothing of the scene is covered
  *                 (O48). A phone: the head, then the stage over three rows round the input row
  *                 (a subgrid, as ./roundSplit.css does): the scene's part marked
  *                 `data-scene-row="top"` (the object, small) above the input, the part marked
  *                 "rest" (the viewer's own row and the ranking) below it, filling the height down
- *                 to the chat's bar (on a short phone the ranking gives way to its floor first, then
- *                 the object shrinks, T394; on a short phone a game with `logInBar` has "Log (N)"
- *                 at the input bar's end, O209); a sheet lies over that lower part only, so the input
+ *                 to the chat's bar; a sheet lies over that lower part only, so the input
  *                 row and the object stay in view. On a desktop the ranking's floor of rows yields
- *                 to the scene's height, so its list never runs past the scene's edge. At large
- *                 text the whole view scrolls (./largeText.css), the floor kept.
+ *                 to the scene's height, so its list never runs past the scene's edge.
  *                 Nothing here knows a game: the scene's own layout is @smg/ui's SceneFrame. The
  *                 rest of the round view is ./round.css.
  * Spec:           docs/spec/02-game-guess-the-number.md §12, §12.1
@@ -45,40 +41,6 @@
 
 .round-live[data-view='desktop'][data-layout='scene'] > .round-input {
   grid-area: dock;
-}
-
-/* A low desktop window at large text (up to 680 px high; the scene is no picture there, which
-   would otherwise just scale, O211): the head joins the input bar's row, at its end, so the scene
-   gets the head's height and the object never scrolls in its box (O209, E1). The input keeps its
-   parts on one line; the head takes what is left and wraps there. With a panel open the row is
-   too narrow for both (the input would wrap to three lines), so the head keeps its own row
-   there, and Bomb Defusal's help line keeps its one line (journey 33). */
-@media (max-height: 680px) {
-  .round-live[data-view='desktop'][data-layout='scene']:not(
-      [data-panel],
-      :has([data-composition])
-    ) {
-    grid-template-columns: minmax(max-content, 1fr) minmax(min-content, max-content);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas:
-      'bar bar'
-      'stage stage'
-      'dock head';
-  }
-
-  /* One row there: the special's sentence wraps within its share, "Log (N)" stays beside it. */
-  .round-live[data-view='desktop'][data-layout='scene']:not([data-panel], :has([data-composition]))
-    > .round-scene-head {
-    flex-wrap: nowrap;
-    align-self: center;
-    justify-content: flex-end;
-  }
-
-  .round-live[data-view='desktop'][data-layout='scene']:not([data-panel], :has([data-composition]))
-    > .round-scene-head
-    > :is(.round-special-line, .round-banner) {
-    flex: 1 1 auto;
-  }
 }
 
 /* The head: one line where it has the room, the banner taking what the special leaves, "Log (N)" at
@@ -131,14 +93,6 @@
   grid-template-areas: 'bar' '.';
 }
 
-/* A short phone view (375 × 667, the keyboard open, or large text in a low window): the frame's
-   floor of ranking rows yields, down to the caption and the own row. */
-@media (max-height: 760px) {
-  .round-live[data-view='phone'][data-layout='scene'] .smg-scene {
-    --smg-scene-floor-rows: 0;
-  }
-}
-
 .round-live[data-view='phone'][data-layout='scene'] > .round-stage,
 .round-live[data-view='phone'][data-layout='scene'] > .round-stage > * {
   grid-row: 3 / 6;
@@ -168,31 +122,6 @@
   grid-area: dock;
 }
 
-/* A short phone (375 × 667, 375 × 367) of a game whose input bar has the room (`data-log`,
-   Seasonal Target, 02d §11.1, O209): "Log (N)" stands at the bar's end, the banner keeps the
-   head's row, which is empty without one, so the scene gets the head's height. */
-@media (max-height: 700px) {
-  .round-live[data-view='phone'][data-layout='scene'][data-log='bar']:not(:has(> .sk-start-card)) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'bar bar' 'head head' 'top top' 'dock log' 'rest rest';
-  }
-
-  .round-live[data-view='phone'][data-layout='scene'][data-log='bar'] > .round-scene-head {
-    display: contents;
-  }
-
-  .round-live[data-view='phone'][data-layout='scene'][data-log='bar'] .round-banner {
-    grid-area: head;
-  }
-
-  .round-live[data-view='phone'][data-layout='scene'][data-log='bar'] .round-log-all {
-    z-index: 1;
-    grid-area: log;
-    align-self: center;
-    margin-inline: 0 var(--sk-space-1);
-  }
-}
-
 /* A sheet on a phone covers the ranking's part only: the object and the input row stay in view,
    so the player can still guess (O48). */
 .round-live[data-view='phone'][data-layout='scene'] > .focus-panel {
@@ -205,8 +134,7 @@
 
 /* A desktop: the scene has the stage's height, so the ranking's floor of rows yields to it and the
    list never runs past the scene's edge (a floor there could only push it out): the own row and
-   the rows that fit stay whole, the rest scrolling in its box. At large text, where the scene
-   takes the height its parts need, ./largeText.css keeps the frame's floor. */
+   the rows that fit stay whole, the rest scrolling in its box. */
 .round-live[data-view='desktop'][data-layout='scene'] .smg-scene {
   --smg-scene-floor-rows: 0;
 }

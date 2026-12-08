@@ -24,7 +24,7 @@
   gap: var(--sk-space-2) var(--sk-space-3);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (orientation: landscape) {
   .boards-grid {
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   }

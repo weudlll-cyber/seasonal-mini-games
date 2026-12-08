@@ -122,9 +122,9 @@
   font-size: var(--sk-font-size-small);
 }
 
-/* As many columns of at least 15 rem as the box's width holds (two at 1280 x 720, five at 1920 x
-   1000), filled row by row, so the places read across: a wide window shows 30 players whole
-   without a scroll or a cut row (O213 M6); in rem, so a large root font gets fewer columns. */
+/* As many columns of at least 15 rem as the box's width holds in the reference picture (O213 M6;
+   the same at every desktop size, N1), filled row by row, so the places read across; the rest
+   scrolls in the box. */
 .round-standings-rows {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
@@ -193,9 +193,9 @@
 
 /* "Round history", its button and list: ./resultLines.css. */
 
-/* A desktop window under 760 px high: the standings' rows 5 px above and below (T367), the box's
-   padding and floor 8 px less, so the grid fits the 150 px strip's room at 1280 x 720 (O207). */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
+/* A desktop (the reference composition, N1): the standings' rows 5 px above and below (T367), the
+   box's padding and floor 8 px less, so the grid fits above the strip (O207). */
+@media (min-width: 900px) and (orientation: landscape) {
   .round-result--own {
     grid-template-rows: auto auto auto minmax(142px, 1fr);
   }
@@ -212,28 +212,5 @@
 
   .round-standing {
     padding-block: 5px;
-  }
-}
-
-/* A desktop window up to 640 px high (1024 × 600): the standings' box and its head are tighter, so the
-   box shows its rows whole beside the fitted cards (O202, the result's cut at 1024 × 600). */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
-  .round-result--own {
-    grid-template-rows: auto auto auto minmax(115px, 1fr);
-  }
-
-  .round-standings {
-    gap: 2px;
-    padding: 8px 14px;
-  }
-
-  .round-standings-head {
-    top: -8px;
-    margin: -8px -14px 0;
-    padding: 8px 14px 2px;
-  }
-
-  .round-standing {
-    padding-block: 2px;
   }
 }

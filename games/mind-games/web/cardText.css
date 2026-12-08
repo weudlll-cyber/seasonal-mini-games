@@ -92,7 +92,7 @@
   color: var(--sk-color-danger);
 }
 
-/* The phone scene (./useScene: under 900 px, upright, or large text): the cards share the felt's
+/* The phone scene (./useScene: under 900 px or upright): the cards share the felt's
    width, with icon, name and count, the choice in a line of its own. */
 .mg-stage[data-scene='phone'] {
   .mg-choices {
@@ -237,8 +237,8 @@
   }
 
   .mg-count-n {
-    /* Text: capped on a big window (O213 M1). */
-    font-size: calc(1.5 * var(--t));
+    /* Text in the picture's unit. */
+    font-size: calc(1.5 * var(--u));
     line-height: 1.05;
   }
 

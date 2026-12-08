@@ -26,7 +26,7 @@
   padding: var(--sk-space-3);
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (orientation: landscape) {
   .match-summary {
     grid-template-columns: minmax(0, 1fr) 20rem;
     grid-template-rows: auto minmax(0, max-content);
@@ -114,7 +114,7 @@
 }
 
 /* A phone: tighter. */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .match-summary {
     padding: var(--sk-space-2);
   }

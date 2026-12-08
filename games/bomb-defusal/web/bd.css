@@ -86,8 +86,6 @@
 
 /* The input row: slots, wire buttons, then the ring with Undo, Clear and Cut. */
 .bd-input {
-  /* The wire rows follow the dock's own width (a panel on demand narrows the stage). */
-  container-type: inline-size;
   display: grid;
   gap: var(--sk-space-1);
   grid-template-columns: minmax(0, 1fr);
@@ -123,8 +121,6 @@
 /* One row at 100 % text (the basis is 0); with larger text a slot asks for the room its colour
    name needs, and the slots take a second row (journey 47). */
 .bd-slot {
-  /* Its width, not the window's, decides whether the colour name shows (below). */
-  container: bd-slot / inline-size;
   flex: 1 1 calc((calc(1 * var(--u, 1rem)) - 16px) * 10);
   min-width: 0;
   min-height: var(--sk-hit-target);
@@ -199,26 +195,6 @@
   --bd-cols: 8;
 }
 
-/* A narrow dock (a desktop with a panel on demand open): eight wires in two rows of four. */
-@container (max-width: 760px) {
-  .bd-wires[data-count='8'] {
-    --bd-cols: 4;
-  }
-}
-
-/* A dock too narrow for one row of 44 px buttons (a narrow desktop window, large text). */
-@container (max-width: 22rem) {
-  .bd-wires,
-  .bd-wires[data-count='5'] {
-    --bd-cols: 3;
-  }
-  .bd-wires[data-count='4'],
-  .bd-wires[data-count='7'],
-  .bd-wires[data-count='8'] {
-    --bd-cols: 4;
-  }
-}
-
 .bd-wire {
   min-height: var(--sk-hit-target);
   min-width: 0;
@@ -258,7 +234,7 @@
 
 /* A phone: two even rows of up to four wires (3 + 3 with six, 4 + 4 with eight, 3 + 2 with
    five, 4 + 3 with seven, one row with four). */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .bd-wires {
     --bd-cols: 3;
   }
@@ -277,10 +253,10 @@
   }
 }
 
-/* A slot too narrow for its colour name (six slots in 358 px on a phone, eight beside the actions
-   in a desktop dock narrowed by the Players panel): the slot shows its number and swatch, the
-   name only to a screen reader (its wire button shows the name with the slot's number, T193). */
-@container bd-slot (max-width: 6rem) {
+/* A phone: a slot is too narrow for its colour name (six slots in 358 px): the slot shows its number
+   and swatch, the name only to a screen reader (its wire button shows the name with the slot's
+   number, T193). */
+@media (max-width: 899px), (orientation: portrait) {
   .bd-slot .bd-chip-name {
     position: absolute;
     width: 1px;

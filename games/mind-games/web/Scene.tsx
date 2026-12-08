@@ -33,7 +33,7 @@ import { PhaseStrip } from './PhaseStrip.js';
 import { figuresOf, rosterOf } from './seats.js';
 import { Standings } from './Standings.js';
 import { Table } from './Table.js';
-import { useScene } from './useScene.js';
+import { useScene, type SceneKind } from './useScene.js';
 
 interface SceneProps {
   readonly view: SpectatorView;
@@ -54,7 +54,7 @@ interface SceneProps {
 }
 
 // The table with the cards on its felt.
-function tableOf(p: SceneProps, scene: ReturnType<typeof useScene>['scene']): ReactElement {
+function tableOf(p: SceneProps, scene: SceneKind): ReactElement {
   return (
     <Table
       view={p.view}
@@ -78,23 +78,14 @@ function tableOf(p: SceneProps, scene: ReturnType<typeof useScene>['scene']): Re
 }
 
 export function Scene(p: SceneProps): ReactElement {
-  const { scene, large } = useScene();
+  const scene = useScene();
   const options = optionsOf(p.view.rules.allOption).length;
   const oval = scene === 'oval';
   // The phone's fit; the oval's picture is scaled by the platform instead (no ref given it).
-  const fit = useFitScale<HTMLDivElement>(
-    'mini-games',
-    `${scene}|${String(large)}|${String(options)}`,
-    true,
-  );
+  const fit = useFitScale<HTMLDivElement>('mini-games', `${scene}|${String(options)}`, true);
   const table = tableOf(p, scene);
   return (
-    <div
-      className="mg-stage"
-      data-testid="mind-stage"
-      data-scene={scene}
-      {...(large ? { 'data-large-text': '' } : {})}
-    >
+    <div className="mg-stage" data-testid="mind-stage" data-scene={scene}>
       <PhaseStrip view={p.view} timing={p.timing} />
       <div ref={oval ? undefined : fit} className="mg-main mg-scene">
         {oval ? (

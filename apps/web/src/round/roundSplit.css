@@ -106,9 +106,8 @@
    that does not fit goes to a second column that is cut off, so no line is ever half shown; the rest
    is in the log ("Log (N)"). The head above the list is shown whole (O204); the list gives way. */
 .round-live[data-view='desktop'][data-layout='split'] > .round-column {
-  /* The picture's unit and its text's (./composition.css), at its scale; 1 rem without a picture. */
+  /* The picture's unit (./composition.css), at its scale; 1 rem without a picture. */
   --u: calc(var(--fit, 1) * 1rem);
-  --t: calc(min(var(--fit, 1), 1.25) * 1rem);
   grid-row: 3;
   grid-column: 1;
   z-index: 2;
@@ -131,7 +130,7 @@
    the platform's list and the game's head alike. Without one (a large text size) each keeps its own
    token. */
 .round-live[data-view='desktop'][data-layout='split'] > .round-column[data-sk-fit-scale] {
-  --scene-text: max(var(--sk-floor-text), calc(1.25 * var(--t)));
+  --scene-text: max(var(--sk-floor-text), calc(1.25 * var(--u)));
 
   font-size: var(--scene-text);
 }

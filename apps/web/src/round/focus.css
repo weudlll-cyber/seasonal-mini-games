@@ -31,7 +31,7 @@
   padding: var(--sk-space-1) var(--sk-gutter);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 899px), (orientation: portrait) {
   #root .shell-main:has(.focus-mode) {
     padding: var(--sk-space-1) 0.5rem;
   }

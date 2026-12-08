@@ -102,7 +102,6 @@ export function RoundScreen(props: RoundScreenProps): ReactElement {
       mode={mode}
       // A game this build does not know has no scene: the board arrangement (./RoundBody).
       layout={game?.layout ?? 'board'}
-      logInBar={game?.logInBar === true}
       viewerKey={props.viewerKey}
       marks={roundMarks(state, game, props.viewerKey)}
       teamPoints={props.teamPoints}

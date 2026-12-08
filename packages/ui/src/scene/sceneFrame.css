@@ -8,17 +8,14 @@
  *                 `--smg-scene-ink` (the side parts' solid ground and its text, 4.5:1 or more),
  *                 `--smg-scene-gold` and `--smg-scene-gold-ink` (the viewer's own row), and
  *                 `--smg-scene-flash` (a changed row's glow). A desktop (a landscape window of
- *                 900 px or more, the platform's T141, at the normal text size): the scene is one
- *                 composition (`[data-composition]`, O211 H5), the standings, the object and the
- *                 ranking side by side at the reference 1280 × 720 and the whole scaled as one
- *                 picture in `u` (the platform's composition.css), with no layout switch per size;
- *                 the ranking's own row is pinned above the list unless it is the first row, the
- *                 list scrolls in its box. At a large text size (no picture) the side parts are as
- *                 wide as the window allows and in a scene box under 48 rem (`smg-scene-box`) the
- *                 standings stand over a narrower ranking (O209, E1). A phone: the object, then
- *                 (under the platform's input row) the own row and the ranking filling the rest,
- *                 three rows in sight (the platform lets the floor yield on a short phone, T394);
- *                 the standings are left to the Players panel there (02 §12.1). The object fits
+ *                 900 px or more, the platform's one switch, N1): the scene is one composition
+ *                 (`[data-composition]`, O211 H5), the standings, the object and the ranking side
+ *                 by side at the reference 1280 × 720, in `u` (the platform's composition.css),
+ *                 with no layout switch per size; the ranking's own row is pinned above the list
+ *                 unless it is the first row, the list scrolls in its box. A phone: the object,
+ *                 then (under the platform's input row) the own row and the ranking filling the
+ *                 rest, three rows in sight; the standings are left to the Players panel there
+ *                 (02 §12.1). The object fits
  *                 (the kit's fit), and past its floors scrolls in its own box. Every motion is
  *                 under `prefers-reduced-motion: no-preference`, so a reduced-motion screen is a
  *                 still frame. Text keeps the kit's 14 px floor.
@@ -157,66 +154,14 @@
   overflow-y: auto;
 }
 
-/* A desktop window at large text (no picture, ./useSceneView): three parts side by side, each side as
-   wide as the window allows within its bounds. */
+/* A desktop: the scene's parts side by side in one row (their columns: the picture, below). */
 @media (min-width: 900px) and (orientation: landscape) {
-  /* The scene's own box names its width, for the narrow scene below. */
-  :where(:has(> .smg-scene)) {
-    container: smg-scene-box / inline-size;
-  }
-
   .smg-scene {
-    grid-template-columns:
-      clamp(10rem, 15vw, 15rem) minmax(0, 1fr)
-      clamp(13rem, 22vw, 22rem);
     grid-template-rows: minmax(0, 1fr);
-  }
-
-  .smg-scene:not(:has(> .smg-scene-standings)) {
-    grid-template-columns: minmax(0, 1fr) clamp(13rem, 22vw, 22rem);
   }
 
   .smg-scene-standings {
     align-self: start;
-  }
-
-  /* A narrow scene (large text): one side column, narrower, the standings over the ranking, so the
-     object keeps the width (O209, E1). */
-  @container smg-scene-box (max-width: 48rem) {
-    .smg-scene:not([data-composition]) {
-      grid-template-columns: minmax(0, 1fr) clamp(11rem, 30cqw, 13rem);
-      grid-template-rows: auto minmax(0, 1fr);
-
-      > .smg-scene-object {
-        grid-area: 1 / 1 / -1 / 2;
-      }
-
-      > .smg-scene-standings {
-        grid-area: 1 / 2;
-      }
-
-      > .smg-scene-ranking {
-        grid-area: 2 / 2;
-      }
-
-      &:not(:has(> .smg-scene-standings)) > .smg-scene-ranking {
-        grid-row: 1 / -1;
-      }
-    }
-  }
-}
-
-/* A low desktop window at large text: the scene's padding small, so the object and the ranking keep
-   its height; narrow as well, the least padding above and below (O209, E1). */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 800px) {
-  .smg-scene:not([data-composition]) {
-    padding: var(--sk-space-1);
-  }
-
-  @container smg-scene-box (max-width: 48rem) {
-    .smg-scene:not([data-composition]) {
-      padding-block: 0.25rem;
-    }
   }
 }
 

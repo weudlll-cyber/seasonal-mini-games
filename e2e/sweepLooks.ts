@@ -84,17 +84,9 @@ const ON_SCENE_STAGE: IntendedOverlap = {
   decision: 'O208',
 };
 
-// O209: on a short phone a game whose input bar has the room (`data-log="bar"`, Seasonal Target) has
-// "Log (N)" at the input bar's end, in the same middle row of the stage's subgrid as the input row.
-const LOG_IN_BAR: IntendedOverlap = {
-  control: ".round-live[data-view='phone'][data-log='bar'] .round-log-all",
-  over: '.round-stage',
-  decision: 'O209',
-};
-
 // A game's intended overlaps on its round's stage: Mind Games' split stage, a scene game's.
 export const stageOverlapsOf = (game: string, scene: boolean): readonly IntendedOverlap[] =>
-  game === 'mind-games' ? [ON_SPLIT_STAGE] : scene ? [ON_SCENE_STAGE, LOG_IN_BAR] : [];
+  game === 'mind-games' ? [ON_SPLIT_STAGE] : scene ? [ON_SCENE_STAGE] : [];
 
 // O48: on a phone a panel is a sheet from under the bar to above the input, over the round.
 const DRAWER = '[data-testid="players-drawer"]';

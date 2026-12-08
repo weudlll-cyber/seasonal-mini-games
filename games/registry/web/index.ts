@@ -79,9 +79,6 @@ export interface GameWeb {
   // rows round the input row: the scene's part marked `data-scene-row="top"` above it, the one
   // marked "rest" below it (@smg/ui SceneFrame does both).
   readonly layout: 'board' | 'split' | 'scene';
-  // True: a scene game whose input bar has room for it; on a short phone (under 700 px high) the
-  // head's "Log (N)" stands at the bar's end, not in a row of its own (Seasonal Target, 02d §11.1).
-  readonly logInBar?: true;
   // 'board': the result's reveal is a board that gets the free height of the result's first
   // part, as a 'board' game's does, whatever the round's layout (a scene game's grid, O208).
   readonly resultLayout?: 'board';

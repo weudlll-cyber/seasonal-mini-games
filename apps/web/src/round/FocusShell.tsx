@@ -17,8 +17,8 @@
  *                 Full screen applies to this container, so the bar and the panels stay
  *                 inside it (the kit's useFullscreen). The content gets the panels too,
  *                 for the whole list and the phone's game panel. The container carries the
- *                 layout, desktop or phone (`data-view`, T141), the game's layout
- *                 (`data-layout`) and where a scene's "Log (N)" goes on a short phone (`data-log`).
+ *                 layout, desktop or phone (`data-view`, T141), and the game's layout
+ *                 (`data-layout`).
  * Depends on:     react, @smg/contracts, ../chat/chatArrivals, ./FocusBar, ./FocusPanel,
  *                 ./RoundSide, ./panels, @seasonal/kit/react (useFullscreen, usePanels, DockView),
  *                 ./focus.css
@@ -48,8 +48,6 @@ interface FocusShellProps {
   readonly view: DockView;
   readonly style: CSSProperties;
   readonly layout: string;
-  // A scene game's "Log (N)" at the input bar's end on a short phone (`GameWeb.logInBar`).
-  readonly logInBar?: boolean;
   readonly viewerKey: string | null;
   // A game with player tags: every player's marker and tag (O62).
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
@@ -129,7 +127,6 @@ export function FocusShell(p: FocusShellProps): ReactElement {
           style={p.style}
           data-testid="round-view"
           data-layout={p.layout}
-          data-log={p.logInBar === true ? 'bar' : undefined}
           // Desktop or phone (the kit's useDockView, T141): ./round.css lays the round out by it.
           data-view={p.view}
           data-status={p.state.status}

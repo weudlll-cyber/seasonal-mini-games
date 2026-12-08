@@ -1,11 +1,12 @@
 /**
  * @file   apps/web/src/round/composition.test.ts
  * @module web/round
- * @brief  The scale of a round scene's picture (O211): uniform, up and down, never under the floor.
+ * @brief  A round scene picture's scale (O211, N1): uniform, shrinking only, never under the floor.
  *
  * Responsibility: ./useComposition's `scaleFor`: 1 at the reference frame; the smaller of the
- *                 width's and the height's share, so the picture keeps its proportions; above 1 in
- *                 a larger frame; never under the kit's floor 0.6; 1 before anything is measured.
+ *                 width's and the height's share, so the picture keeps its proportions; 1 in a
+ *                 larger frame (the page is scaled already, N1); never under the kit's floor 0.6;
+ *                 1 before anything is measured.
  *                 The picture on the page: the layout sweep (journey 47).
  * Depends on:     vitest, ./useComposition
  * Spec:           docs/spec/04-software-architecture.md §4.6
@@ -23,8 +24,8 @@ describe('the picture scale', () => {
     expect(scaleFor(1224, 417, 2000, 417)).toBe(1);
   });
 
-  it('grows past 1 in a larger frame', () => {
-    expect(scaleFor(1224, 417, 1864, 635)).toBeCloseTo(1.522, 3);
+  it('stays 1 in a larger frame', () => {
+    expect(scaleFor(1224, 417, 1864, 635)).toBe(1);
   });
 
   it('never drops under the floor, and is 1 before it is measured', () => {

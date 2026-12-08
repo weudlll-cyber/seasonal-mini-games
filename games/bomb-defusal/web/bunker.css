@@ -9,9 +9,10 @@
  *                 carries text stands on a solid ground of its own (the facts on a dark veil, the
  *                 side panels the frame's), so every text keeps 4.5:1 or more in light and dark.
  *                 On a desktop the scene is one picture designed at 1280 × 720 (its reference
- *                 height here, O211 H5) and sizes are in the picture's `u`; at a large text size or
- *                 on a phone they follow the object's fit, never under the kit's floors. The drawn bomb is ./bombArt.css, its motion ./bombMotion.css; the
- *                 ranking's rows and the bar ./bunkerRank.css.
+ *                 height here, O211 H5, N1) and sizes are in the picture's `u`; on a phone they
+ *                 follow the object's fit, never under the kit's floors. The drawn bomb is
+ *                 ./bombArt.css, its motion ./bombMotion.css; the ranking's rows and the bar
+ *                 ./bunkerRank.css.
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
 /* On the scene's root and the lobby's room (O213 M3): these win over the defaults in any order. */
@@ -102,50 +103,20 @@
   font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
-/* A low desktop window at large text (no picture; the desktop's picture is one design at every size,
-   O211; owner decision E1, O209): the object never scrolls, so the facts are compact (close lines, a
-   thin padding) and the drawing takes the rest down to its fitted floor. */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
-  .smg-scene:not([data-composition]) .bd-stage {
-    gap: 0.2rem;
-
-    .bd-art {
-      gap: 0.15rem;
-    }
-
-    .bd-art-room {
-      --bd-room: 6rem;
-    }
-
-    .bd-bomb {
-      gap: 0 0.6rem;
-      padding: 0.15rem 0.6rem;
-      line-height: 1.2;
-    }
-
-    .bd-hint {
-      padding-block: 0;
-    }
-  }
-}
-
-/* A low desktop window at large text with a narrow centre, and a phone's narrow object (390 × 844;
-   O209, E1): short words, drawn from `data-short` for the eye only; the full words stay for screen
+/* A phone's narrow object (390 × 844; O209, E1): short words, drawn from `data-short` for the eye only; the full words stay for screen
    readers (./BombFacts). */
-@media (max-width: 899px), (orientation: portrait), (max-height: 640px) {
-  @container bd-stage (max-width: 34rem) {
-    .smg-scene:not([data-composition]) .bd-stage .bd-full {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-      white-space: nowrap;
-    }
+@media (max-width: 899px), (orientation: portrait) {
+  .bd-stage .bd-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 
-    .smg-scene:not([data-composition]) .bd-stage [data-short]::after {
-      content: attr(data-short) / '';
-    }
+  .bd-stage [data-short]::after {
+    content: attr(data-short) / '';
   }
 }
 

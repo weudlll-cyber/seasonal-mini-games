@@ -102,7 +102,7 @@
   overflow-y: auto;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 900px) and (orientation: landscape) {
   .match-after {
     /* 340 px and the player's bust before each name (1.5em with its gap, and a little room,
        O212 K2), so a 24-character name stays whole beside the team and "online" (T212). */
@@ -112,7 +112,7 @@
   /* Beside the result: the next round's box, then the chat in what is left of the screen,
      so its field stays in view (night-7 review). */
   .match-after > .match-side {
-    max-height: calc(100dvh - var(--sk-result-top));
+    max-height: calc(var(--screen-height) - var(--sk-result-top));
     display: flex;
     flex-direction: column;
     gap: var(--sk-space-2);
@@ -125,7 +125,7 @@
   }
 }
 
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .match-result-page {
     --sk-result-top: calc(52px + 3 * var(--sk-space-1));
   }
@@ -139,7 +139,7 @@
   align-items: center;
   gap: var(--sk-space-1) var(--sk-space-2);
   min-width: 0;
-  max-height: 44px;
+  max-height: var(--sk-hit-target);
   font-size: var(--sk-font-size-small);
   white-space: nowrap;
 }
@@ -173,7 +173,7 @@
    label stay out, so nothing is cut (T150). Where the buttons do not fit beside them (the host's
    menu and "Back to the call" at 390 or 320 px) they go to a second row, right-aligned, and
    wrap there too rather than cut a label (O211, fix 2). */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .result-bar {
     flex-wrap: wrap;
     gap: 0.25rem;

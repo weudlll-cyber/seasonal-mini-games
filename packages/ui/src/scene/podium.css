@@ -79,7 +79,7 @@
 
 /* A phone: the kit gives the reveal only the height above the first three placings (K138), so the
    podium is lower there and leaves the game's reveal its room (round 9's pictures). */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .smg-podium-place {
     width: 4.5rem;
     gap: 0.1rem;

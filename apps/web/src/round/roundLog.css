@@ -278,7 +278,7 @@ button.round-row-line {
 }
 
 /* A phone: closer parts; the head as high as "Log (M)" (night-7 review). */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .round-log-all {
     margin-block: 0;
   }

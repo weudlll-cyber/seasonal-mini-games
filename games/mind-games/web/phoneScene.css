@@ -1,7 +1,7 @@
 /*
  * @file   games/mind-games/web/phoneScene.css
  * @module games/mind-games/web
- * @brief  The round's phone scene: portrait, under 900 px, or the 32 px root font (./useScene).
+ * @brief  The round's phone scene: portrait or under 900 px (./useScene).
  *
  * Responsibility: 02e §11, the phone scene (O202, O204). The action only: the countdown and the cards
  *                 on a felt surface the width of the screen, the flights between the cards, the
