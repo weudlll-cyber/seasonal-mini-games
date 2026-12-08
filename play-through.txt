@@ -1,0 +1,33 @@
+Round 9 play-through (M7), 2026-12-08: one Quick Test per picture, seed look, 30 bots, light mode.
+Results: bots play 50 s, then the host ends the round from the host menu (or the bots have ended it).
+Rounds: bots slowed to one try a minute after their first, picture after 6 s (Mind Games 20 s).
+Each line: picture, what was opened (match code), page scroll, side scroll.
+
+01-start-1280x720  #/  pageScroll=false  sideScroll=false
+02-leaderboard-1280x720  #/leaderboard  pageScroll=false  sideScroll=false
+03-profile-1280x720  #/players/Preview_Host  pageScroll=true  sideScroll=false
+04-account-1280x720  #/account  pageScroll=true  sideScroll=false
+05-quick-test-1280x720  #/quick-test  pageScroll=false  sideScroll=false
+06-lobby-guess-1280x720  lobby JV3FGM  pageScroll=false  sideScroll=false
+07-round-guess-1280x720  round YVFDZS  pageScroll=false  sideScroll=false
+08-result-guess-1280x720  result 585VCX  pageScroll=false  sideScroll=false
+09-verify-1280x720  verify Q7EKG7  pageScroll=true  sideScroll=false
+10-result-mind-games-1280x720  result A7N6MF  pageScroll=false  sideScroll=false
+11-start-1920x1000  #/  pageScroll=false  sideScroll=false
+12-result-guess-1920x1000  result FGDU6T  pageScroll=false  sideScroll=false
+13-result-safecracker-1920x1000  result 5TZV4K  pageScroll=false  sideScroll=false
+14-result-bomb-1920x1000  result GN4EFC  pageScroll=false  sideScroll=false
+15-result-target-1920x1000  result KNURUQ  pageScroll=false  sideScroll=false
+16-result-mind-games-1920x1000  result 45RE8S  pageScroll=false  sideScroll=false
+17-start-phone  #/  pageScroll=false  sideScroll=false
+18-lobby-target-phone  lobby CEQSKU  pageScroll=false  sideScroll=false
+19-round-guess-phone  round HDUJ8B  pageScroll=false  sideScroll=false
+20-round-safecracker-phone  round JXWCWG  pageScroll=false  sideScroll=false
+21-round-bomb-phone  round HJX2UY  pageScroll=false  sideScroll=false
+22-round-target-phone  round HU6FBC  pageScroll=false  sideScroll=false
+23-round-mind-games-phone  round 6DH3ZK  pageScroll=false  sideScroll=false
+24-result-guess-phone  result G66DEY  pageScroll=false  sideScroll=false
+25-result-safecracker-phone  result 6BCGSC  pageScroll=false  sideScroll=false
+26-result-bomb-phone  result SKV4TN  pageScroll=false  sideScroll=false
+27-result-target-phone  result FP66ZK  pageScroll=false  sideScroll=false
+28-result-mind-games-phone  result WP2P6A  pageScroll=false  sideScroll=false
