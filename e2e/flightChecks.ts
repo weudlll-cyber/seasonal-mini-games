@@ -6,7 +6,8 @@
  * Responsibility: the checks ./flightProbe runs in the page on each wave (02e §11.1 points
  *                 2–7). At each moment of the flight: the coin turns over without going faint
  *                 and from 40 % on shows only the new season; a name label is as visible as its
- *                 coin, whole, above it and centred on it. At the landing: a lone coin on its
+ *                 coin, whole, above it (under it on the row below the cards, until it lifts
+ *                 before the landing) and centred on it. At the landing: a lone coin on its
  *                 card's middle (±2 px), several symmetric around it, no two overlapping by more
  *                 than a fifth, none under 82 % of its size; every coin, label and "+N" inside
  *                 its card's frame, every label clear of the card's button above the band.
@@ -95,6 +96,20 @@ export function coin(p: Probe, f: Element, t: number): void {
   if (t >= 0.4 && old > 0) bad(p, 'coin', `the old face shows at ${String(t)}`);
 }
 
+// A label's height against its coin: above it. A flight along the row below the cards carries
+// its label under the coin until 88 % of the flight (games/mind-games/web/flights.css,
+// mg-label-under), then lifts it above the coin by the landing: no height is judged meanwhile.
+export function height(p: Probe, f: Element, t: number, name: HTMLElement): void {
+  const icon = f.querySelector('.mg-flight-to')?.getBoundingClientRect();
+  if (icon === undefined) return;
+  const box = name.getBoundingClientRect();
+  const text = `"${name.textContent}" at ${String(t)}`;
+  const under = f.getAttribute('data-row') === 'below' && t < 1;
+  if (under && t <= 0.88 && box.top < icon.bottom - 1)
+    bad(p, 'label', `${text}: not under its coin`);
+  if (!under && box.bottom > icon.top + 1) bad(p, 'label', `${text}: not above its coin`);
+}
+
 // One flight's label (its name or its "×N") at one moment, against its coin.
 export function label(p: Probe, f: Element, t: number): void {
   const name = f.querySelector<HTMLElement>('.mg-flight-name, .mg-flight-count');
@@ -107,7 +122,7 @@ export function label(p: Probe, f: Element, t: number): void {
   const icon = f.querySelector('.mg-flight-to')?.getBoundingClientRect();
   const box = name.getBoundingClientRect();
   if (icon === undefined) return;
-  if (box.bottom > icon.top + 1) bad(p, 'label', `${text}: not above its coin`);
+  height(p, f, t, name);
   const off = box.left + box.width / 2 - (icon.left + icon.width / 2);
   if (Math.abs(off) > 2) bad(p, 'label', `${text}: ${r1(off)} px off its coin`);
 }
