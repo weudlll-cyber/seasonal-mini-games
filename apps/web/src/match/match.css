@@ -36,9 +36,11 @@
 
 /* The four team buttons in one row, a phone's too (O213 M3): equal columns, each button its icon
    over the season's name, so "Autumn ✓" fits a quarter of 390 px. */
+/* One row of four where a season's name fits (O213 M3); with large text the row wraps rather
+   than squeeze a name to a letter a line (sweep, 32 px at 390 px). */
 .match-teams {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5em), 1fr));
   gap: var(--sk-space-1);
 }
 

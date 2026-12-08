@@ -19,12 +19,16 @@ import './stage.css';
 export function Stage({ podium }: ResultPanelProps & { readonly podium: ReactNode }): ReactElement {
   const exploded = podium === null;
   return (
-    <div className="bd-stage" data-exploded={exploded ? 'true' : 'false'}>
+    <div className="bd-result-stage" data-exploded={exploded ? 'true' : 'false'}>
       {/* The digits are the picture's (stage.css draws them from `data-show`): the dark timer of
           a defused bomb is not text to read. */}
-      <span className="bd-stage-timer" data-show={exploded ? '0:00' : '--:--'} aria-hidden="true" />
+      <span
+        className="bd-result-stage-timer"
+        data-show={exploded ? '0:00' : '--:--'}
+        aria-hidden="true"
+      />
       {exploded ? (
-        <span className="bd-stage-smoke" aria-hidden="true">
+        <span className="bd-result-stage-smoke" aria-hidden="true">
           <span />
           <span />
           <span />

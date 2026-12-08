@@ -54,10 +54,15 @@
 }
 
 /* "All placings (N)": the size of the round list's "Log (N)" (../round/roundLog.css): a full
-   target that takes no more height in the column than its line (journey 47). */
+   target that takes no more height in the column than its line (journey 47). Above, it reaches
+   no further than the gap to the table, so it never lies over the placings (sweep, 1280 × 720
+   with the room's podium); the rest of the pull is below. */
 .sk-result:has([data-closest]) .round-all-placings {
+  --pull: min(0px, calc((var(--fit, 1) * 2rem - var(--sk-hit-target)) / 2));
+  --pull-up: max(var(--pull), calc(-1 * var(--sk-space-1)));
+
   min-height: var(--sk-hit-target);
-  margin-block: min(0px, calc((var(--fit, 1) * 2rem - var(--sk-hit-target)) / 2));
+  margin-block: var(--pull-up) calc(2 * var(--pull) - var(--pull-up));
   padding-inline: 0.7rem;
   box-shadow: none;
 }

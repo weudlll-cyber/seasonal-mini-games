@@ -53,8 +53,8 @@ export function ResultStage(p: {
   const podium = places.length === 0 ? null : <Podium places={places} />;
   const Stage = game?.Stage;
   return (
-    <div className={`smg-room ${game?.room ?? ''} round-stage`} data-testid="result-stage">
-      <div className="round-stage-podium">
+    <div className={`smg-room ${game?.room ?? ''} result-stage`} data-testid="result-stage">
+      <div className="result-stage-podium">
         {Stage === undefined ? (
           podium
         ) : (
@@ -70,7 +70,7 @@ export function ResultStage(p: {
           />
         )}
       </div>
-      <div className="smg-room-panel round-stage-reveal">{p.reveal}</div>
+      <div className="smg-room-panel result-stage-reveal">{p.reveal}</div>
     </div>
   );
 }
