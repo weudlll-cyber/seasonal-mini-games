@@ -119,3 +119,34 @@ Looked at on the preview: Guess at 1920 × 1000 (one winner, the spotlights), Sa
 720 (the open safe), Bomb at 1920 × 1000 and 1280 × 720 ended by the host after 3 s (no podium, smoke,
 0:00): no page scroll. At 1280 × 720 the fitted "Closest to winning" card reaches the box's edge at
 its fifth row: left to the sweep's floors (one full run at the end).
+
+## M2: every screen in the frameless look (the inventory)
+
+One shared mechanism (`apps/web/src/shell/frameless.css`, loaded after the kit): every kit panel
+of the client (`.sk-panel`, 33 uses in 19 files) is the kit's `.sk-panel--bare` (K149), no white
+card; every scrollbar is thin and shows on hover or focus only (K141), which replaces the two own
+scrollbar rules (Mind Games' table standings and result grid) and the one of round 9's M6; the
+kit's plain look (`plain.css`: `.sk-caption`, `.sk-plain-list`) is loaded. Lists longer than
+their box keep the kit's ScrollBox with its fade and "More below" where they had it.
+
+| Screen (desktop and phone)                              | State after round 9                                                                                                                |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Start page: "Open a match", the match list              | ✓ frameless (the shared rule); its list rows unchanged                                                                             |
+| Leaderboard, a player's profile                         | ✓ frameless (the shared rule); the rows have the bust (O212 K2)                                                                    |
+| Sign-in, register, account, account deleted, export     | ✓ frameless (the shared rule)                                                                                                      |
+| Quick Test form                                         | ✓ frameless (the shared rule)                                                                                                      |
+| "Before the round" / lobby                              | ✓ M3: the game's room, figures by team                                                                                             |
+| Each round (five scenes)                                | ✓ approved and unchanged (O211, O212); the text cap M1                                                                             |
+| Each result (Guess, Safecracker, Bomb, Target)          | ✓ M4: the room, the podium, the kit's `frameless` frame                                                                            |
+| Mind Games' result                                      | ✓ its room (O204), M6: the standings whole at 1900 × 1000                                                                          |
+| All placings, All guesses, the next-round panel, Teams  | ✓ inside the frameless frame and the waiting column (no card)                                                                      |
+| Fairness proof (disclosure), Verify page                | ✓ frameless (the frame's, the shared rule)                                                                                         |
+| Round history (Mind Games)                              | ✓ unchanged list in the result's head cell (O186), thin scrollbar                                                                  |
+| Players panel, Log, Pre-picks (round's side panels)     | ✓ frameless panels (the shared rule); the Players rows have the bust                                                               |
+| Host menu and its forms; the round's sheets and dialogs | Exemption: a menu or dialog over the page keeps its opaque ground, so the page under it does not show through (as the kit's menus) |
+| Match summary (closing page)                            | ✓ frameless (the shared rule)                                                                                                      |
+| Error and not-found pages                               | None of their own: an unknown route opens the start page, a refusal is a line on its screen                                        |
+| Admin pages (`apps/admin`)                              | Moved to the next round, as the task allows (admin last)                                                                           |
+
+A bust wherever a player is named was done in round 8 (O212 K2) for the lists; the lobby now shows
+the full figure and the result's podium the laughing one.

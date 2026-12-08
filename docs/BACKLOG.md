@@ -8,6 +8,10 @@ The authoritative list. `OPEN.md` is the short page over it and is aligned after
 
 - Work packages with acceptance criteria, written per phase when the phase starts (spec/11-roadmap.md)
 
+### Next round (from round 9)
+
+- The admin pages (`apps/admin`) in the frameless look, as the player client's (O213 M2; moved from round 9 as the task allowed: admin last).
+
 ### Implementation (roadmap phases, spec/11-roadmap.md)
 
 - Phase 7 — Integration, still open: the In Season feed from the website and the run on the Seasonal Entertainment website itself (website tasks, see below)
@@ -58,6 +62,8 @@ For Phase 7:
 - App icon (PNG 512×512) and sounds, as in Bingo's assets manifest
 
 ## Part two — closed
+
+- 2026-12-08: Every screen of the player client in the frameless look (O213 M2): one shared rule makes every kit panel the kit's bare panel (no white cards) and every scrollbar thin and shown on hover or focus (K141); the kit's plain look loaded; the inventory ticked off in the night sheet. The admin pages move to the next round (part one). _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-08-every-screen.md](NIGHT-2026-12-08-every-screen.md) M2
 
 - 2026-12-08: The results of Guess The Number, Safecracker, Bomb Defusal and Seasonal Target in their rooms (O213 M4): a podium of the placed players' full figures, laughing, up to three, no empty steps (@smg/ui Podium), over the game's reveal in its room; spotlights in the studio, the safe door open in the vault, the bomb's timer dark, or smoke and 0:00 with no podium when it exploded (the game's `Stage`); the result frameless (K144). _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-08-every-screen.md](NIGHT-2026-12-08-every-screen.md) M4
 

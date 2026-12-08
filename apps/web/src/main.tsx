@@ -5,8 +5,9 @@
  *
  * Responsibility: load the design system (the kit's fonts, shared tokens, win glow with the
  *                 reduced-motion rule, shell parts, fit floors, frames, the phase strip's bar
- *                 styles and the base components, then the game's tokens and base styles from
- *                 @smg/ui), redeem a
+ *                 styles, the base components and the plain look (captions, plain lists), then
+ *                 the game's tokens and base styles from
+ *                 @smg/ui, and every panel frameless, ./shell/frameless.css, O213 M2), redeem a
  *                 handoff landing (`?handoff#token=…`), then render the app shell, or, for a page opened at
  *                 `#/embed/…` inside a host page, the embed frame, inside the session provider.
  *                 Development-only parts (quick sign-in, Quick Test, bots) follow Vite's DEV
@@ -25,8 +26,11 @@ import '@seasonal/kit/bar.css';
 import '@seasonal/kit/steps.css';
 import '@seasonal/kit/components.css';
 import '@seasonal/kit/seasons.css';
+import '@seasonal/kit/plain.css';
 import '@smg/ui/tokens.css';
 import '@smg/ui/base.css';
+// Every panel frameless, no white cards (O213 M2).
+import './shell/frameless.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

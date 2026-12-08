@@ -171,14 +171,9 @@
   min-height: 0;
   margin: 0;
   padding: 0;
+  /* The client's thin scrollbar, shown on hover (K141, apps/web/src/shell/frameless.css). */
   overflow-y: auto;
   list-style: none;
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-
-.mg-standings-rows:is(:hover, :focus-within) {
-  scrollbar-color: var(--sk-color-border-strong) transparent;
 }
 
 .mg-standing {

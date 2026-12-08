@@ -1,0 +1,45 @@
+/*
+ * @file   apps/web/src/shell/frameless.css
+ * @module web/shell
+ * @brief  Every panel of the client in the frameless look, no white cards; thin hover scrollbars.
+ *
+ * Responsibility: the owner's decision of 2026-12-08 (O213 M2): every screen and dialog of Mini
+ *                 Games uses the frameless look of the round scenes. One rule instead of a class on
+ *                 each of the client's kit panels (`.sk-panel`, nineteen screens): the panel is the
+ *                 kit's `.sk-panel--bare` (K149), a layout box with no border, no surface and no
+ *                 shadow, its padding above and below kept to hold the rows apart. Loaded after the
+ *                 kit's components (../main.tsx), so it wins at the same specificity. A panel that
+ *                 stands in a game's room (`.smg-room`) keeps the room's ground. Captions and plain
+ *                 lists are the kit's (`@seasonal/kit/plain.css`, loaded beside it). Every
+ *                 scrollbar is thin and shows on hover or focus only (K141).
+ * Used by:        ../main.tsx
+ * Spec:           docs/spec/02-game-guess-the-number.md §12
+ */
+.sk-panel:not(.smg-room) {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Every scrollbar as the kit's boxes have it (K141, O213 M2): thin, unseen until the pointer is
+   over its box or the box has focus, then the muted thumb on the second surface; only where a fine
+   pointer can hover, and the system's own in forced colours. Specificity 0 (`:where`), so a box's
+   own rule still wins. */
+@media (hover: hover) and (pointer: fine) {
+  :where(*) {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  :where(*):is(:hover, :focus-within) {
+    scrollbar-color: var(--sk-color-text-muted) var(--sk-color-surface-2);
+  }
+}
+
+@media (forced-colors: active) {
+  :where(*) {
+    scrollbar-color: auto;
+  }
+}

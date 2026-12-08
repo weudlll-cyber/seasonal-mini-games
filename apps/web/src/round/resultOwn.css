@@ -29,14 +29,8 @@
   gap: calc(var(--fit, 1) * 14px) calc(var(--fit, 1) * 20px);
   /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
      cutting its standings or reaching over the chat (sweep 47745000137); at 16 px it fits. */
+  /* Its scrollbar thin and shown on hover (K141, ../shell/frameless.css). */
   overflow-y: auto;
-  /* That scrollbar as the kit's boxes have it (K141): thin, unseen until the pointer is over it. */
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-
-.round-result--own:is(:hover, :focus-within) {
-  scrollbar-color: var(--sk-color-text-muted) var(--sk-color-surface-2);
 }
 
 :root[data-theme='dark'] .round-result--own {
