@@ -218,7 +218,9 @@ describe('the game text: results, intro and entry', () => {
       'Player',
       'Result',
       'Spectator',
+      'Stage',
       'layout',
+      'room',
       'settings',
       'text',
     ]);

@@ -119,6 +119,8 @@ Winning, placings, end conditions, points and the winning margin are [02](02-gam
 
 **Closest to winning** ([02](02-game-guess-the-number.md) §9, owner decision O110): each player's best code, by the most digits in their place, then the most right digits in a wrong place, equal ones by the earlier code; a row reads the code and its counts as the round's list words them ("1243 · 2 right · 2 wrong places"), an opened safe "cracked it". Every code stays behind "All guesses (N)". The result has no closest-miss line: the second row says it (owner decision O111).
 
+**The podium's backdrop** (owner, 2026-12-08, O213 M4): behind the result's podium of the placed players ([02](02-game-guess-the-number.md) §9) the vault's round safe door stands open at the right of the lit safe (`Stage`); nobody placed: the door shut, no podium.
+
 ## 9. What a spectator sees
 
 As [02](02-game-guess-the-number.md) §11, with the code taking the number's place: codes only under `numbers` or `full`, `{ exact, near }` and comments only under `full`; the fallen digits, the code's length and digits in use, and a shared Spring Herald hint always; an individual hint never; any secret never.

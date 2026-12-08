@@ -1,0 +1,31 @@
+/*
+ * @file   apps/web/src/round/resultStage.css
+ * @module web/round
+ * @brief  The result's reveal in the game's room (./ResultStage): the podium over the reveal.
+ *
+ * Responsibility: DECISIONS O213 M4. The room fills the reveal's box: the podium (with the game's
+ *                 backdrop) at the top, centred, and under it the game's reveal on the room's solid
+ *                 panel. One column at every size: the frame's reveal box is a column beside the
+ *                 placings on a desktop and the whole width on a phone. The reveal's own rules
+ *                 (./result.css, the game's) are unchanged inside its panel.
+ * Spec:           docs/spec/02-game-guess-the-number.md §9
+ */
+.round-stage {
+  min-height: 100%;
+  display: grid;
+  align-content: start;
+  gap: var(--sk-space-2);
+  padding: var(--sk-space-2);
+}
+
+.round-stage-podium {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.round-stage-reveal {
+  min-width: 0;
+  padding: var(--sk-space-1) var(--sk-space-2);
+}

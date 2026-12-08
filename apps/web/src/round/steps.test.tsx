@@ -62,6 +62,14 @@ describe('steps beside a name', () => {
   });
 });
 
+// A player's name with its steps, by its title: the placings' (the podium names a player without
+// steps, O213 M4).
+const namedOf = (title: string) =>
+  screen
+    .getAllByTitle(title)
+    .map((el) => el.closest('.player-named'))
+    .find((el) => el !== null);
+
 describe('steps where names appear', () => {
   it("shows them in the round's result by player key", () => {
     render(
@@ -79,7 +87,7 @@ describe('steps where names appear', () => {
         chat={null}
       />,
     );
-    const walter = screen.getAllByTitle('Walter')[0]?.closest('.player-named');
+    const walter = namedOf('Walter');
     // The steps' icon, past the bust before the name (O212 K2).
     expect(walter?.querySelector('.sk-steps img')?.getAttribute('alt')).toBe('Diamond Hands');
   });

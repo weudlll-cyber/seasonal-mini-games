@@ -207,6 +207,7 @@ The platform runs one shared conformance test suite against every module in `gam
    - the spectator and result panels,
    - the running round's layout (`GameWeb.layout`, required): `'board'` (the game's board in the stage, the info column beside it), `'split'` (Seasonal Mind Games' strip over the stage, 02e §11) or `'scene'` (the game's scene, [02](02-game-guess-the-number.md) §12.1); the platform has no layout of its own for a game that names none (the list stage of owner decision O109 is gone, O209),
    - and optionally its room (`GameWeb.room`, the class of its scene's room, @smg/ui `.smg-room`), in which "Before the round" stands ([02](02-game-guess-the-number.md) §2, O213 M3); without one the waiting area stands on the kit's surface,
+   - and optionally what stands behind the result's podium (`GameWeb.Stage`, the result panel's props and the platform's `podium`, null where nobody placed), which it places in its own backdrop or leaves out ([02](02-game-guess-the-number.md) §9, O213 M4),
    - the rows of the round's one list (`GuessRow`s from its player or spectator view, and `FeedLine`s for its events), which the platform draws (owner decision 20; DECISIONS T62, T74),
    - and optionally the line about the best of the rest that the result page shows where the winning margin goes when there is none (`runnerUp`, owner decision 22; DECISIONS T77; a game with "Closest to winning" gives none, owner decision O111),
    - and optionally the round intro's line on the secret (`intro`, owner decision 36; DECISIONS T109),

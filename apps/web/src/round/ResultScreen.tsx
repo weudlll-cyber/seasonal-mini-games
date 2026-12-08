@@ -46,6 +46,7 @@ import { Placings, TeamLine, Teams } from './ResultParts.js';
 import { ClosestToWinning } from './ClosestToWinning.js';
 import { colorsOf } from './RoundSide.js';
 import { RoundStandings } from './RoundStandings.js';
+import { ResultStage } from './ResultStage.js';
 import { endHeadline, marginText } from './roundText.js';
 import './result.css';
 import './resultBoard.css';
@@ -206,7 +207,12 @@ export function ResultScreen(props: ResultProps): ReactElement {
       headline={headline}
       lines={lines}
       proof={state.commitment === null ? undefined : <Proof state={state} />}
-      reveal={part('reveal')}
+      // The reveal in the game's room with the podium of the placed players (O213 M4).
+      reveal={
+        <ResultStage state={state} game={game} viewerKey={viewerKey} reveal={part('reveal')} />
+      }
+      // Every part without the kit's card around it (O213 M2, K144).
+      frameless
       placings={
         <Placings
           state={state}

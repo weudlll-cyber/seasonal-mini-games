@@ -37,6 +37,7 @@ export {
   type FigureGroupsProps,
   type GroupMember,
 } from './scene/FigureGroups.js';
+export { Podium, type PodiumPlace } from './scene/Podium.js';
 export { SceneTable, type SceneTableProps } from './scene/SceneTable.js';
 export { SeatRing, type SeatRingProps } from './scene/SeatRing.js';
 export { type SeatSpec } from './scene/ringMath.js';

@@ -22,6 +22,7 @@ import {
   PlayerPanel,
   ResultPanel,
   SpectatorPanel,
+  Stage,
 } from '@smg-game/guess-the-number/web';
 import { bombDefusalWeb } from '@smg-game/bomb-defusal/web';
 import { mindGamesWeb } from '@smg-game/mind-games/web';
@@ -99,6 +100,10 @@ export interface GameWeb {
   // The class of the game's room (its scene's backdrop and solid panels, @smg/ui `.smg-room`), so
   // "Before the round" stands in it (O213 M3); without one the room is the kit's surface.
   readonly room?: string;
+  // What stands behind the result's podium in the room (O213 M4): the game draws its own
+  // backdrop and places `podium` (the platform's, null where nobody placed) in it, or leaves it
+  // out (Bomb Defusal's explosion); without it the podium stands alone in the room.
+  readonly Stage?: ComponentType<ResultPanelProps & { readonly podium: ReactNode }>;
   // The game's own settings of the round just ended, from its result view, for the next round's
   // form (T338); without it the form keeps only the platform's.
   readonly kept?: (resultView: unknown) => Readonly<Record<string, SettingValue>>;
@@ -124,6 +129,8 @@ export const GAME_SCREENS: Readonly<Record<string, GameWeb>> = {
     // The studio scene (O208, 02 §12.1), its room also round "Before the round" (O213 M3).
     layout: 'scene',
     room: 'gtn-studio',
+    // The spotlights on the winner behind the result's podium (O213 M4).
+    Stage,
   },
   safecracker: safecrackerWeb,
   'bomb-defusal': bombDefusalWeb,

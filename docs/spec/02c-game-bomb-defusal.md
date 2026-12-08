@@ -113,6 +113,7 @@ None. On a halving day this game runs a normal season round of that season, as o
 - Winning, placings, end conditions, winning margin, points, leaderboard and fairness proof are 02 §8–§10. The seed reproduces every secret, the Spring hints and the Leaf Fall marks.
 - **Reveal:** the secret sequence as numbered wire chips (swatch and name) that wrap as wholes within the column, never scrolling sideways or cutting a colour at 1280 × 720, 1920 × 1080 or 390 × 844 (DECISIONS T193); in individual mode every player's sequence in the result.
 - **Closest to winning** (02 §9, owner decision O110): each player's best sequence, by the most cuts right from the first, equal ones by the earlier sequence; a row shows the sequence as the round's colour dots and "first 3 cuts right" ("no cut right" for an explosion, "defused it" for a defused bomb). Every sequence stays behind "All guesses (N)". The result has no closest-miss line: the second row says it (owner decision O111).
+- **The podium's backdrop** (owner, 2026-12-08, O213 M4): defused, the bomb's timer stands dark behind the result's podium of the placed players (02 §9, `Stage`); nobody defused it (no placed player): it exploded, so no podium, smoke and the timer at 0:00 in red.
 
 ## 10. Spectator view
 

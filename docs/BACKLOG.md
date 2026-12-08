@@ -59,6 +59,8 @@ For Phase 7:
 
 ## Part two — closed
 
+- 2026-12-08: The results of Guess The Number, Safecracker, Bomb Defusal and Seasonal Target in their rooms (O213 M4): a podium of the placed players' full figures, laughing, up to three, no empty steps (@smg/ui Podium), over the game's reveal in its room; spotlights in the studio, the safe door open in the vault, the bomb's timer dark, or smoke and 0:00 with no podium when it exploded (the game's `Stage`); the result frameless (K144). _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-08-every-screen.md](NIGHT-2026-12-08-every-screen.md) M4
+
 - 2026-12-08: "Before the round" in each game's own room (O213 M3): the game names its room (`room`, the scene's room class, also for `.smg-room` of @smg/ui); the four team buttons in one row; the players as figures grouped by team and "No team yet", a player who picks walking over (@smg/ui FigureGroups); the explanation two short lines. _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-08-every-screen.md](NIGHT-2026-12-08-every-screen.md) M3
 
 - 2026-12-08: Mind Games' result at about 1900 × 1000 shows its standings whole (O213 M6): as many columns as the box's width holds (five there), the kit's thin scrollbar that shows on hover instead of the game's own. _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-08-every-screen.md](NIGHT-2026-12-08-every-screen.md) M6

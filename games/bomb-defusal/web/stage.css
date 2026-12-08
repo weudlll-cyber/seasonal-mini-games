@@ -1,0 +1,91 @@
+/*
+ * @file   games/bomb-defusal/web/stage.css
+ * @module games/bomb-defusal/web
+ * @brief  The result's podium in the bunker (./Stage): the timer dark, or smoke and 0:00.
+ *
+ * Responsibility: DECISIONS O213 M4. The timer is the bomb's LED box (its veil and ink, ./bunker.css)
+ *                 high behind the podium: dark digits when defused; red 0:00 over three grey smoke
+ *                 clouds when it exploded. The smoke drifts slowly, still under reduced motion.
+ * Spec:           docs/spec/02c-game-bomb-defusal.md §9
+ */
+.bd-stage {
+  position: relative;
+  min-height: 8.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 2.75rem var(--sk-space-3) 0;
+}
+
+.bd-stage > :not([aria-hidden]) {
+  position: relative;
+  z-index: 1;
+}
+
+.bd-stage-timer {
+  position: absolute;
+  top: 0.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.1rem 0.75rem;
+  font-family: ui-monospace, monospace;
+  font-size: 1.5rem;
+  font-weight: var(--sk-font-weight-strong);
+  color: #3a3d42;
+  background: var(--bd-veil, #17191c);
+  border-radius: 0.4rem;
+  box-shadow: inset 0 0 0 2px #2a2d31;
+}
+
+.bd-stage-timer::before {
+  content: attr(data-show);
+}
+
+.bd-stage[data-exploded='true'] .bd-stage-timer {
+  z-index: 2;
+  color: #ff6b5e;
+}
+
+.bd-stage-smoke {
+  position: relative;
+  width: 11rem;
+  height: 5rem;
+}
+
+.bd-stage-smoke > span {
+  position: absolute;
+  bottom: 0;
+  width: 4.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(150 150 150 / 85%) 0%, rgb(110 110 110 / 0%) 70%);
+}
+
+.bd-stage-smoke > span:nth-child(1) {
+  left: 0;
+}
+
+.bd-stage-smoke > span:nth-child(2) {
+  left: 3.25rem;
+  bottom: 1rem;
+}
+
+.bd-stage-smoke > span:nth-child(3) {
+  left: 6.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bd-stage-smoke > span {
+    animation: bd-smoke 4s ease-in-out infinite alternate;
+  }
+
+  .bd-stage-smoke > span:nth-child(2) {
+    animation-delay: -1.5s;
+  }
+}
+
+@keyframes bd-smoke {
+  to {
+    transform: translateY(-0.6rem) scale(1.08);
+  }
+}

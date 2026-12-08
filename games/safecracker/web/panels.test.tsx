@@ -207,7 +207,9 @@ describe('the sentences', () => {
       'Player',
       'Result',
       'Spectator',
+      'Stage',
       'layout',
+      'room',
       'settings',
       'text',
     ]);
