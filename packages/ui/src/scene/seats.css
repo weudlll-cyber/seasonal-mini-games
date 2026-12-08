@@ -88,9 +88,9 @@
 .smg-seat-name {
   position: absolute;
   max-width: var(--smg-name-max);
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  /* Whole, a longer name on a second line (O214 N4). */
+  white-space: normal;
+  overflow-wrap: break-word;
   color: var(--smg-on-room);
   font-size: var(--scene-text, var(--sk-font-size-small));
   line-height: 1.25;

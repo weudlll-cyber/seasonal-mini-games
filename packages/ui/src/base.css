@@ -172,13 +172,13 @@ input[type='checkbox']:disabled {
   font-size: var(--sk-font-size-lead);
 }
 
-/* A player's name in a game's own lists (a result's history): one line, at most half of it,
-   cut with an ellipsis at its end; the full name is the element's title (T202). */
+/* A player's name in a game's own lists (a result's history): at most half the line, whole, a
+   longer one wrapping (T202, O214 N4); the full name is also the element's title. */
 .smg-one-line {
   display: inline-block;
   max-width: 50%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
   white-space: nowrap;
   vertical-align: bottom;
 }

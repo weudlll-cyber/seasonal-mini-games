@@ -21,7 +21,7 @@
  * Spec:           docs/spec/02-game-guess-the-number.md §7, §9, §11, §12; docs/spec/09-testing-strategy.md §2
  */
 import type { RoundStateView } from '@smg/contracts';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { CooldownRing } from './CooldownRing.js';
@@ -139,16 +139,12 @@ describe('the colours and the teams', () => {
 });
 
 describe('a player name', () => {
-  it('stays on one line, shortened, and shows in full on a tap or focus', () => {
+  it('is shown whole, titled with the full name, and no tab stop of its own (O214 N4)', () => {
     render(<PlayerName name="bot-03" />);
     const name = screen.getByTitle('bot-03');
     expect(name.className).toBe('player-name');
-    expect(name.getAttribute('tabindex')).toBe('0');
-    expect(name.dataset['full']).toBe('false');
-    fireEvent.click(name);
-    expect(name.dataset['full']).toBe('true');
-    fireEvent.blur(name);
-    expect(name.dataset['full']).toBe('false');
+    expect(name.textContent).toBe('bot-03');
+    expect(name.getAttribute('tabindex')).toBeNull();
   });
 
   it('has the player’s bust before it, decorative, the same for the same key (O212 K2)', () => {

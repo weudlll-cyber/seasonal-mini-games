@@ -87,13 +87,13 @@ body {
   border-bottom: 1px solid var(--sk-color-border);
 }
 
-/* A display name on one line, cut with an ellipsis at its end; the full name is its title
-   (T202). A block inside the cell, since a table cell ignores max-width. */
+/* A display name whole, a longer one wrapping (T202, O214 N4); the full name is also its title. A
+   block inside the cell, since a table cell ignores max-width. */
 .admin-name {
   display: block;
   max-width: 12rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
   white-space: nowrap;
 }
 

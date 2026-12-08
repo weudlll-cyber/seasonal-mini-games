@@ -56,9 +56,7 @@ describe('steps beside a name', () => {
   it('leaves a name without steps as it was', () => {
     const { container } = render(<PlayerName name="Walter" steps={[]} />);
     expect(screen.queryByTestId('steps')).toBeNull();
-    expect(container.innerHTML).toBe(
-      '<span class="player-name" data-full="false" title="Walter" tabindex="0">Walter</span>',
-    );
+    expect(container.innerHTML).toBe('<span class="player-name" title="Walter">Walter</span>');
   });
 });
 

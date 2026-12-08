@@ -78,8 +78,9 @@
   --smg-fig-size: calc(1.5 * var(--u));
   --smg-rail: calc(0.5 * var(--u));
   --smg-seat-air: calc(0.5 * var(--u));
-  /* A seat's name box (N4: a name wraps to a second line, never "…"). */
-  --smg-name-max: calc(6 * var(--u));
+  /* A seat's name box: "Preview_Host" whole on one line at the picture's 20 px text (126 px), so at
+     the smallest desktop size it is whole at its floor; a longer name wraps (O214 N4). */
+  --smg-name-max: calc(8.25 * var(--u));
   /* A little flatter than the shared 32°, so a whole bold name under the front seat stays inside
      the picture: the room above and below the oval cannot grow, as the cards keep under half
      the felt's height (O212 K1; re-check 48065551769). */
@@ -197,11 +198,11 @@
   margin-inline-end: 0;
 }
 
+/* The name whole, wrapping (O214 N4). */
 .mg-standing-text {
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .mg-standing-you {

@@ -195,14 +195,12 @@
 }
 
 .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-who {
-  /* A name stays in one piece ("bot-05" never breaks at its hyphen); only a name wider than the column
-     itself gives way, with an ellipsis. */
+  /* A name whole: a name wider than the column wraps inside it, never cut (O214 N4). */
   display: inline-block;
   max-width: 100%;
-  overflow: hidden;
   vertical-align: bottom;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .round-live[data-view='desktop'][data-layout='split']

@@ -152,12 +152,12 @@
   color: var(--sk-color-text-muted);
 }
 
+/* The name whole, wrapping (O214 N4). */
 .round-standing-name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .round-standing-round {

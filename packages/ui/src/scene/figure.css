@@ -72,11 +72,11 @@
   width: var(--smg-fig-size);
 }
 
+/* The name whole under the figure, wrapping (O214 N4). */
 .smg-cheer-name {
   max-width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
   font-size: var(--sk-font-size-small);
 }
 

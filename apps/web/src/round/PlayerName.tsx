@@ -1,11 +1,10 @@
 /**
  * @file   apps/web/src/round/PlayerName.tsx
  * @module web/round
- * @brief  A player's name on one line: never broken inside a word, shortened with an ellipsis.
+ * @brief  A player's name, always whole: a longer one wraps (O214 N4).
  *
- * Responsibility: a name stays whole on its line (a hyphen in "bot-03" is no break point);
- *                 when it is longer than its room it ends in an ellipsis, and focus (Tab) or a
- *                 tap shows it in full; the full name is its accessible name and its title.
+ * Responsibility: a name is shown whole, wrapping to a second line where it is longer than
+ *                 its room (./playerName.css); the full name is also its title.
  *                 A website member's Discord steps follow it (the kit's StepBadges); the
  *                 player's figure as a small bust goes before it (@smg/ui Bust, O212 K2); name,
  *                 bust and steps are then one element, so a grid's columns stay as they are.
@@ -19,7 +18,7 @@
 import { StepBadges } from '@seasonal/kit/react';
 import type { PlayerStepView } from '@smg/contracts';
 import { Bust } from '@smg/ui';
-import { useState, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 
 import './playerName.css';
 
@@ -45,21 +44,8 @@ export function PlayerName({
   readonly steps?: readonly PlayerStepView[] | undefined;
   readonly figure?: NameFigure | undefined;
 }): ReactElement {
-  const [full, setFull] = useState(false);
   const shown = (
-    <span
-      className="player-name"
-      data-full={full}
-      title={name}
-      // Reachable by keyboard, so a shortened name can be read in full (WCAG 1.4.10).
-      tabIndex={0}
-      onClick={() => {
-        setFull((f) => !f);
-      }}
-      onBlur={() => {
-        setFull(false);
-      }}
-    >
+    <span className="player-name" title={name}>
       {name}
     </span>
   );

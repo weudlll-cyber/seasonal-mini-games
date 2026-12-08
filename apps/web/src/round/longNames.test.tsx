@@ -61,11 +61,11 @@ function expectWhole(root: HTMLElement): HTMLElement[] {
 const state: RoundStateView = { ...ended, names: { w: LONG, a: 'Anna' } };
 
 describe('a 30-character name', () => {
-  it('is cut by the stylesheet at its end, never wrapped', () => {
+  it('wraps to a second line in the stylesheet, never cut with "…" (O214 N4)', () => {
     const rule = /\.player-name\s*\{([^}]*)\}/.exec(nameCss)?.[1] ?? '';
-    expect(rule).toMatch(/text-overflow:\s*ellipsis/);
-    expect(rule).toMatch(/white-space:\s*nowrap/);
-    expect(rule).toMatch(/overflow:\s*hidden/);
+    expect(rule).toMatch(/white-space:\s*normal/);
+    expect(rule).toMatch(/overflow-wrap:\s*break-word/);
+    expect(rule).not.toMatch(/text-overflow|overflow:\s*hidden/);
   });
 });
 

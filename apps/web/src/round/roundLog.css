@@ -139,16 +139,14 @@ button.round-row-line {
   box-shadow: inset 4px 0 0 var(--own, var(--season));
 }
 
-/* The name in full where there is room, else after the comment it gives way with an ellipsis
-   down to a few letters (T150); at most half the line, so a long name never pushes the guess
-   and the answer to a second line (T202). The title holds the full name; not ../PlayerName:
-   on a phone the row is a button, and a name inside it cannot take focus of its own. */
+/* The name whole, at most half the line: a longer one wraps to a second line, never cut (T202,
+   O214 N4). The title holds the full name; not ../PlayerName: on a phone the row is a button. */
 .round-who {
   flex: 0 1 auto;
   min-width: 2.5rem;
   max-width: 50%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
   font-weight: var(--sk-font-weight-strong);
 }
 
