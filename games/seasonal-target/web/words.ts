@@ -6,8 +6,9 @@
  * Responsibility: "(12, 34)" and "column 12, row 34", "columns 13–37, rows 1–50", the two
  *                 quarters' hint (O61), a count of tiles, and an answer long ("9 tiles away, to the north-east",
  *                 "9 tiles away") and short ("9 away, NE ↗", "9 away"), the tier words of
- *                 `closeness` mode (also the ranking's tier word, `tierWord`, O208), the grid's
- *                 size in tiles; the answer's tone and tier for the
+ *                 `closeness` mode (also the ranking's tier word, `tierWord`, O208, and a heat's,
+ *                 `heatWord`, all another player's guess shows during the round, O213 M5), the
+ *                 grid's size in tiles; the answer's tone and tier for the
  *                 list: only a found target takes the platform's colour, a miss is coloured by
  *                 its server tier like its tile (./st.css, O51). Every number through
  *                 `formatNumber` (T114).
@@ -16,7 +17,15 @@
  *                 ./ResultPanel, ./FallenCells, ./RankLine
  * Spec:           docs/spec/02d-game-seasonal-target.md §4, §5, §7, §8.1, §8.4, §11.1
  */
-import type { Area, Cell, Compass, Feedback, QuarterPair } from '@smg-game/seasonal-target';
+import {
+  heatOf,
+  type Area,
+  type Cell,
+  type Compass,
+  type Feedback,
+  type Heat,
+  type QuarterPair,
+} from '@smg-game/seasonal-target';
 import { formatNumber, type GuessAnswer } from '@smg/game-sdk';
 
 const n = formatNumber;
@@ -104,8 +113,11 @@ export function longAnswer(f: Feedback): string {
 
 // The server's tier of an answer in a word, in every mode ("Warm", "Just missed"), or "Found":
 // the ranking's row names the colour of a player's hottest tile so (O208).
-export const tierWord = (f: Feedback): string =>
-  f.kind === 'correct' ? 'Found' : (TIER_WORDS[f.tier] ?? f.tier);
+// A heat in words ("Warm", "Found"): another player's guess during the round (O213 M5).
+export const heatWord = (heat: Heat): string =>
+  heat === 'correct' ? 'Found' : (TIER_WORDS[heat] ?? heat);
+
+export const tierWord = (f: Feedback): string => heatWord(heatOf(f));
 
 // "9 away, NE ↗", "9 away" or the tier's word ("Just missed") for the list.
 export function shortAnswer(f: Feedback): string {
@@ -123,9 +135,11 @@ export const toneOf = (f: Feedback): GuessAnswer['tone'] =>
 // The row's tier for the list's styles: the server's (`correct` for a found target), prefixed,
 // because the game's styles apply to the platform's list and other games' tiers share names;
 // `closeness` mode's own (`st-k-…`), coloured like its tile's step of its own (T151).
-export function rowTier(f: Feedback): string {
-  if (f.kind === 'correct') return 'st-correct';
-  return f.kind === 'closeness' ? `st-k-${f.tier}` : `st-${f.tier}`;
+export function heatTier(heat: Heat, closeness: boolean): string {
+  if (heat === 'correct') return 'st-correct';
+  return closeness ? `st-k-${heat}` : `st-${heat}`;
 }
+
+export const rowTier = (f: Feedback): string => heatTier(heatOf(f), f.kind === 'closeness');
 
 export const answerOf = (f: Feedback): GuessAnswer => ({ text: shortAnswer(f), tone: toneOf(f) });

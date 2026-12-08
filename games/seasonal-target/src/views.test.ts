@@ -3,8 +3,10 @@
  * @module games/seasonal-target
  * @brief  Views per visibility and mode, Frost, the sentinel check, the closest miss.
  *
- * Responsibility: others' cells from `numbers` on and their answers only under `full` in
- *                 shared mode, none in individual mode; Frost holds answers and comments; the
+ * Responsibility: others' guesses as who, when and heat only, the heat only under `full` in
+ *                 shared mode, never a tile in any view, room line or ranking row during the
+ *                 round (O213 M5); the ranking by the hottest heat; Frost holds answers,
+ *                 comments and heat; the
  *                 spectator sees the shared area and quarter but never an individual one; no
  *                 player or spectator view, room event or rejection of a running round holds a
  *                 target, in both modes, while the result does; every view fits its schema;
@@ -33,26 +35,42 @@ function sharedTable(config = {}) {
 const playerView = (t: Table, id: string, ctx = ALL) =>
   views.player(t.state, id, ctx) as PlayerView;
 
+// The keys of another player's guess in a running round's view: never a tile (O213 M5).
+const SEEN_KEYS = ['heat', 'held', 'playerId', 'receiveSeq', 'receivedAt'];
+
+// The room's lines of a decision (none for a refusal).
+const roomLines = (d: ReturnType<Table['play']>) =>
+  d.ok ? d.events.filter((e) => e.audience === 'room').map((e) => e.event) : [];
+
 describe('visibility', () => {
-  it('shows others nothing but the guess under own, the cell under numbers, all under full', () => {
-    for (const [visibility, value, answer] of [
-      ['own', false, false],
-      ['numbers', true, false],
-      ['full', true, true],
+  it("shows others a guess's heat under full alone, never its tile or answer", () => {
+    for (const [visibility, heat] of [
+      ['own', null],
+      ['numbers', null],
+      ['full', 'cold'],
     ] as const) {
       const t = sharedTable({ feedbackVisibility: visibility });
-      t.play('a', { x: 4, y: 14 });
+      const lines = roomLines(t.play('a', { x: 4, y: 14 }));
       const seen = playerView(t, 'b').log[0];
-      expect(seen?.value !== null).toBe(value);
-      expect(seen?.feedback !== null).toBe(answer);
-      expect(seen?.comment !== null).toBe(answer);
+      expect(Object.keys(seen ?? {}).sort()).toEqual(SEEN_KEYS);
+      expect(seen?.heat).toBe(heat);
+      expect((views.spectator(t.state, ALL) as SpectatorView).log[0]?.heat).toBe(heat);
+      // The room's line carries the heat alone, under full only.
+      expect(lines).toEqual([
+        {
+          type: 'GuessFed',
+          playerId: 'a',
+          guesses: 1,
+          ...(heat === null ? {} : { heat }),
+        },
+      ]);
       // The default answer mode (O53): the tile's tier only (O45).
       expect(playerView(t, 'a').guesses[0]?.feedback).toEqual({ kind: 'closeness', tier: 'cold' });
       expect(viewSchemas.player.safeParse(playerView(t, 'b')).success).toBe(true);
     }
   });
 
-  it('shows no other cell in individual mode, to players or spectators', () => {
+  it('shows no heat in individual mode, to players or spectators', () => {
     const inp = input('individual', ['a', 'b']);
     const t = new Table(
       targets(inp, [
@@ -62,21 +80,61 @@ describe('visibility', () => {
       inp,
     );
     t.play('a', { x: 4, y: 14 });
-    expect(playerView(t, 'b').log[0]).toMatchObject({ value: null, feedback: null });
+    expect(playerView(t, 'b').log[0]).toMatchObject({ heat: null });
     const spec = views.spectator(t.state, ALL) as SpectatorView;
-    expect(spec.log[0]).toMatchObject({ value: null, feedback: null });
+    expect(spec.log[0]).toMatchObject({ heat: null });
   });
 
-  it('holds answers and comments under Frost', () => {
+  it('holds answers, comments and heat under Frost', () => {
     const t = sharedTable();
     t.play('a', { x: 4, y: 14 }, 5_000);
     const held = { releasedBefore: 5_000 };
     expect(playerView(t, 'a', held).guesses[0]).toMatchObject({ feedback: null, comment: null });
-    expect(playerView(t, 'b', held).log[0]).toMatchObject({
-      value: { x: 4, y: 14 },
-      feedback: null,
-      comment: null,
-    });
+    expect(playerView(t, 'b', held).log[0]).toMatchObject({ heat: null, held: true });
+  });
+});
+
+// O213 M5: the ranking keeps each player's hottest heat, the viewer's own row too, no tile.
+describe('the ranking', () => {
+  it('ranks by the hottest heat without a tile', () => {
+    const t = sharedTable();
+    t.play('a', { x: 4, y: 14 });
+    t.play('b', { x: 11, y: 10 });
+    const { rows, own } = playerView(t, 'a').ranking;
+    expect(rows.map((r) => [r.playerId, r.best?.heat])).toEqual([
+      ['b', 'justMissed'],
+      ['a', 'cold'],
+      ['c', undefined],
+    ]);
+    expect(Object.keys(own?.best ?? {}).sort()).toEqual(['heat', 'receiveSeq']);
+  });
+});
+
+// O213 M5: no player or spectator view and no room line of a running round carries another
+// player's tile, in any visibility or mode (the views name a tile only as {x, y}).
+describe("no other player's tile reaches a running round", () => {
+  const visibility = fc.constantFrom('own', 'numbers', 'full');
+  const tile = fc.record({
+    x: fc.integer({ min: 1, max: 20 }),
+    y: fc.integer({ min: 1, max: 20 }),
+  });
+  it('holds for every viewer', () => {
+    fc.assert(
+      fc.property(visibility, fc.array(tile, { maxLength: 12 }), (v, tiles) => {
+        const t = sharedTable({ feedbackVisibility: v });
+        const lines: unknown[] = [];
+        for (const [k, c] of tiles.entries()) {
+          lines.push(...roomLines(t.play(['a', 'b', 'c'][k % 3] ?? 'a', c)));
+        }
+        const spec = views.spectator(t.state, ALL) as SpectatorView;
+        const shown = ['a', 'b', 'c'].map((id) => {
+          const own = playerView(t, id);
+          return [own.log, own.ranking];
+        });
+        expect(JSON.stringify([lines, spec.log, spec.ranking, shown])).not.toContain('"x":');
+      }),
+      { numRuns: 100 },
+    );
   });
 });
 

@@ -184,7 +184,7 @@ const gridOf = (view: PlayerView, props: StInputProps) => ({
   area: view.area,
   quarters: view.hint,
   fallen: view.fallen,
-  tiles: tilesOf(shotsOf(view.guesses, view.log), props),
+  tiles: tilesOf(shotsOf(view.guesses), props),
   marks: marksFor(props),
 });
 

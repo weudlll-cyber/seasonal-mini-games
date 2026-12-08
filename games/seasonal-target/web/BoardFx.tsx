@@ -1,12 +1,12 @@
 /**
  * @file   games/seasonal-target/web/BoardFx.tsx
  * @module games/seasonal-target/web
- * @brief  The board's reactions in the target room: the viewer's dart, the others' pops.
+ * @brief  The board's reaction in the target room: the viewer's dart.
  *
  * Responsibility: 02d §11.1 (O208). A layer over the grid, the grid's size, that carries no
  *                 meaning and takes no pointer: the viewer's own newest guess flies to its tile
- *                 as a dart, and a tile another player just guessed pops briefly. Only a guess
- *                 new since the last render reacts (`useFresh`: the first render, a reload,
+ *                 as a dart. Another player's tile is never on the board during the round (O213
+ *                 M5), so nothing reacts to it. Only a guess new since the last render reacts (`useFresh`: the first render, a reload,
  *                 shows none), each for `FX_MS`. Under `prefers-reduced-motion` (./measure
  *                 `useMotion`) nothing is drawn at all, and the motion itself is CSS under
  *                 `prefers-reduced-motion: no-preference` (./boardFx.css): a still frame.
@@ -20,7 +20,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactElement } fr
 import { useMotion } from './measure.js';
 import './boardFx.css';
 
-// How long a dart or a pop stays drawn: a little past its animation (./boardFx.css).
+// How long a dart stays drawn: a little past its animation (./boardFx.css).
 export const FX_MS = 900;
 
 const NONE: ReadonlySet<number> = new Set();
@@ -58,23 +58,21 @@ export interface FxGuess {
   readonly value: Cell | null;
 }
 
-// One reaction on its tile, placed by the tile's column and row on the layer.
-function Mark(p: { readonly kind: 'dart' | 'pop'; readonly at: Cell }): ReactElement {
+// The dart on its tile, placed by the tile's column and row on the layer.
+function Dart(p: { readonly at: Cell }): ReactElement {
   const style = { '--st-x': String(p.at.x - 1), '--st-y': String(p.at.y - 1) } as CSSProperties;
-  return <span className={`st-${p.kind}`} style={style} data-testid={`st-${p.kind}`} />;
+  return <span className="st-dart" style={style} data-testid="st-dart" />;
 }
 
 const placed = (g: FxGuess): g is FxGuess & { readonly value: Cell } => g.value !== null;
 
 export function BoardFx(p: {
   readonly map: MapSize;
-  // The viewer's own guesses (none for a spectator) and the others' the view carries.
+  // The viewer's own guesses (none for a spectator).
   readonly own: readonly FxGuess[];
-  readonly others: readonly FxGuess[];
 }): ReactElement | null {
   const motion = useMotion();
   const darts = useFresh(p.own.map((g) => g.receiveSeq));
-  const pops = useFresh(p.others.map((g) => g.receiveSeq));
   if (!motion) return null;
   const style = { '--st-cols': String(p.map.width), '--st-rows': String(p.map.height) };
   return (
@@ -83,13 +81,7 @@ export function BoardFx(p: {
         .filter((g) => darts.has(g.receiveSeq))
         .filter(placed)
         .map((g) => (
-          <Mark key={`d${String(g.receiveSeq)}`} kind="dart" at={g.value} />
-        ))}
-      {p.others
-        .filter((g) => pops.has(g.receiveSeq))
-        .filter(placed)
-        .map((g) => (
-          <Mark key={`p${String(g.receiveSeq)}`} kind="pop" at={g.value} />
+          <Dart key={`d${String(g.receiveSeq)}`} at={g.value} />
         ))}
     </div>
   );

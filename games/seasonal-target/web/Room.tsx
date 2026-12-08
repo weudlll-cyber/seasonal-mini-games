@@ -11,7 +11,7 @@
  *                 board, a framed box as large as the centre allows. The board holds the slot the
  *                 player's input draws the grid into (./slot, ./TargetInput) or, where no input
  *                 does (a spectator, a player who hit their target), the grid the caller gives
- *                 (`grid`); over it the dart and the pops (./BoardFx). The ranking's rows are the
+ *                 (`grid`); over it the viewer's dart (./BoardFx). The ranking's rows are the
  *                 server's (`view.ranking`), each drawn by ./RankLine. The look is ./room.css.
  * Depends on:     react, @smg-game/seasonal-target (types), @smg/game-sdk (props), @smg/ui
  *                 (SceneFrame), ./BoardFx, ./FallenCells, ./HeatLegend, ./GridLines, ./players,
@@ -63,7 +63,7 @@ function RoomObject(p: RoomProps): ReactElement {
         {/* The input's grid lands here (./slot); the box stays out of the way of its layout. */}
         <div className="st-slot" ref={setSlot} />
         {p.grid}
-        <BoardFx map={v.map} own={v.guesses ?? []} others={v.log} />
+        <BoardFx map={v.map} own={v.guesses ?? []} />
       </div>
     </div>
   );
@@ -73,7 +73,12 @@ export function Room(p: RoomProps): ReactElement {
   const { names, viewerKey = null, standings } = p.panel;
   const marks = marksFor(p.panel);
   const renderRow = (r: RankRow): ReactElement => (
-    <RankLine row={r} name={names[r.playerId] ?? r.playerId} mark={marks[r.playerId]} />
+    <RankLine
+      row={r}
+      name={names[r.playerId] ?? r.playerId}
+      mark={marks[r.playerId]}
+      closeness={p.view.feedbackMode === 'closeness'}
+    />
   );
   // The object fits anew when its plaque changes in parts (a hint, a halving, fallen tiles).
   const fitKey = [

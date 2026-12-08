@@ -4,13 +4,13 @@
  * @brief  One row of the target room's ranking, after the place the frame draws.
  *
  * Responsibility: 02d §11.1 (O208). The player's tag with its marker (O62) and name, then where
- *                 the viewer may see it the hottest tile's colour, a swatch in its heat step
- *                 (./heat.css, from the server's tier, ./heat `stepOf`), and its tier in words
- *                 ("Warm", "Found"; never colour alone), the number of tries, and "hit the target
+ *                 the viewer may see it the hottest guess's heat, a swatch in its colour step
+ *                 (./heat.css, from the server's heat, ./heat `heatStep`), and in words
+ *                 ("Warm", "Found"; never colour alone; never its tile, O213 M5), the number of tries, and "hit the target
  *                 · place 2" once the player found theirs. Where the answers are hidden the server
  *                 sends no best guess, and the row shows the name, the tries and a find only (02
  *                 §12.1 "Visibility"). `rankSignature` is what makes a row flash once when it
- *                 changes (@smg/ui SceneFrame): the tries, the best tile and its step, the find.
+ *                 changes (@smg/ui SceneFrame): the tries, the best guess and its heat, the find.
  * Depends on:     react, @smg-game/seasonal-target (PlayerView, FOUND), @smg/game-sdk
  *                 (formatNumber), @smg/ui (PlayerMark), ./heat, ./words
  * Used by:        ./Room
@@ -21,18 +21,13 @@ import { formatNumber } from '@smg/game-sdk';
 import { PlayerMark, type MarkView } from '@smg/ui';
 import type { ReactElement } from 'react';
 
-import { stepOf } from './heat.js';
-import { tierWord } from './words.js';
+import { heatStep } from './heat.js';
+import { heatWord } from './words.js';
 
 export type RankRow = PlayerView['ranking']['rows'][number];
 
 export const rankSignature = (r: RankRow): string =>
-  [
-    r.tries,
-    r.solvedPlace ?? '',
-    r.best?.receiveSeq ?? '',
-    r.best === null ? '' : stepOf(r.best.feedback),
-  ].join('|');
+  [r.tries, r.solvedPlace ?? '', r.best?.receiveSeq ?? '', r.best?.heat ?? ''].join('|');
 
 const triesText = (n: number): string => `${formatNumber(n)} ${n === 1 ? 'try' : 'tries'}`;
 
@@ -40,6 +35,8 @@ export function RankLine(p: {
   readonly row: RankRow;
   readonly name: string;
   readonly mark: MarkView | undefined;
+  // The round's answers are `closeness` mode's tiers, coloured in steps of their own (T151).
+  readonly closeness: boolean;
 }): ReactElement {
   const { best } = p.row;
   return (
@@ -50,8 +47,12 @@ export function RankLine(p: {
       </span>
       {best === null ? null : (
         <span className="st-rank-best">
-          <span className="st-swatch" data-step={stepOf(best.feedback)} aria-hidden="true" />
-          {tierWord(best.feedback)}
+          <span
+            className="st-swatch"
+            data-step={heatStep(best.heat, p.closeness)}
+            aria-hidden="true"
+          />
+          {heatWord(best.heat)}
         </span>
       )}
       <span className="st-rank-tries">{triesText(p.row.tries)}</span>

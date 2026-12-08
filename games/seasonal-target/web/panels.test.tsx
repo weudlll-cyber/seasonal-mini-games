@@ -98,58 +98,39 @@ describe('tiles by answer mode', () => {
   });
 });
 
-describe('own, others and shared tiles', () => {
-  it('frames own tiles, marks others in their colour, and shows "…" while an answer is held', () => {
+describe("own tiles, and no other player's", () => {
+  it('frames own tiles and shows "…" while an answer is held, with no other tile (O213 M5)', () => {
     renderInput(
       playerView({
         guesses: [own(1, 1, 1, ne), own(3, 2, 2, null)],
-        log: [
-          other('b', own(2, 9, 9, ne)),
-          other('c', own(4, 3, 3, null)),
-          other('b', own(5, 4, 4, null)),
-        ],
+        log: [other('b', 2, 'cold'), other('c', 4, null), other('b', 5, null, true)],
       }),
     );
     expect(tile(1, 1).dataset['own']).toBe('true');
-    expect(tile(9, 9).dataset['own']).toBe('false');
     expect(tile(2, 2).dataset['pending']).toBe('true');
     expect(tile(2, 2).dataset['step']).toBeUndefined();
     expect(faceOf(tile(2, 2))).toBe('…');
     expect(tile(2, 2).title).toBe('you, column 2, row 2: You — answer arriving');
-    // The first guesser's tag in the corner, "you" on the own tile (O62); the number moves
-    // clear of it.
-    expect(tile(9, 9).querySelector('.smg-mark-tag')?.textContent).toBe('b');
-    expect(tile(9, 9).dataset['marked']).toBe('true');
     expect(tile(1, 1).querySelector('.smg-mark-tag')?.textContent).toBe('you');
-    expect(tile(9, 9).getAttribute('aria-label')).toBe(
-      '9, b, column 9, row 9: Anna — 9 tiles away, to the north-east',
-    );
-    // A guess under `numbers`: the tile and the player, no answer, no fill.
-    expect(tile(4, 4).title).toBe('b, column 4, row 4: Anna guessed');
-    expect(tile(4, 4).dataset['step']).toBeUndefined();
-    // A player the list does not know is still named, without a tag of theirs.
-    expect(tile(3, 3).title).toBe('column 3, row 3: c guessed');
-    expect(tile(3, 3).dataset['marked']).toBe('false');
+    // Only the viewer's own tiles are guessed tiles on the grid: a guessed tile's title names
+    // its guesses after a colon.
+    const guessed = screen.getAllByTestId('tile').filter((t) => t.title.includes(': '));
+    expect(guessed.map((t) => `${t.dataset['x'] ?? ''},${t.dataset['y'] ?? ''}`)).toEqual([
+      '1,1',
+      '2,2',
+    ]);
   });
 
-  it('shows the closest answer on a tile several players guessed, and names them all', () => {
+  it('shows the closest own answer on a tile guessed twice', () => {
     const warm = { kind: 'direction', distance: 4, direction: 'S', tier: 'warm' } as const;
-    renderInput(
-      playerView({
-        guesses: [own(1, 5, 5, ne)],
-        log: [other('b', own(2, 5, 5, warm)), other('a', own(3, 5, 5, ne))],
-      }),
-    );
+    renderInput(playerView({ guesses: [own(1, 5, 5, ne), own(2, 5, 5, warm)] }));
     const t = tile(5, 5);
     expect(t.dataset['step']).toBe('3');
     expect(faceOf(t)).toBe('4↓');
-    expect(t.dataset['own']).toBe('true');
     expect(t.title).toBe(
       '4, you, column 5, row 5: You — 9 tiles away, to the north-east; ' +
-        'Anna — 4 tiles away, to the south; Walter — 9 tiles away, to the north-east',
+        'You — 4 tiles away, to the south',
     );
-    // The first guesser's tag: the viewer's own guess came first.
-    expect(t.querySelector('.smg-mark-tag')?.textContent).toBe('you');
   });
 });
 
@@ -195,7 +176,7 @@ describe('panels', () => {
     expect(screen.queryByTestId('fallen-panel')).toBeNull();
   });
 
-  it('gives the spectator the grid with named guesses, and only the size in individual mode', () => {
+  it("gives the spectator the grid without anyone's tile, and only the size in individual mode", () => {
     const view = {
       map: { width: 20, height: 20 },
       feedbackMode: 'direction',
@@ -203,13 +184,13 @@ describe('panels', () => {
       areaSize: { width: 10, height: 20 },
       hint: null,
       fallen: [],
-      log: [other('b', own(1, 9, 9, null))],
+      log: [other('b', 1, 'warm')],
       ranking: { rows: [], own: null },
     };
     render(<SpectatorPanel view={view} {...roster} season="autumn" specialOn />);
     expect(screen.getByTestId('area-line').textContent).toBe('Every target area: 10 × 20 tiles');
-    expect(tile(9, 9).title).toBe('b, column 9, row 9: Anna guessed');
-    expect(tile(9, 9).dataset['own']).toBe('false');
+    expect(tile(9, 9).title).toBe('column 9, row 9');
+    expect(tile(9, 9).dataset['step']).toBeUndefined();
     expect(tile(9, 9).tabIndex).toBe(-1);
     expect(screen.getByTestId('tile-grid').getAttribute('aria-readonly')).toBe('true');
     expect(screen.getByTestId('fallen').textContent).toBe('Fallen (0)');

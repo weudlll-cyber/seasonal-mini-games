@@ -37,7 +37,7 @@ function ReadOnlyBoard(p: { readonly view: PlayerView; readonly props: PlayerPan
       area={v.area}
       quarters={v.hint}
       fallen={v.fallen}
-      tiles={tilesOf(shotsOf(v.guesses, v.log), p.props)}
+      tiles={tilesOf(shotsOf(v.guesses), p.props)}
       marks={marksFor(p.props)}
       variant="board"
       numbers={readable(size.px)}

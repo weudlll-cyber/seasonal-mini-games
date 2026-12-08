@@ -39,6 +39,10 @@ export interface GuessRules<S extends GuessBase<V, F>, V, F, T> {
   readonly tier: (state: S, value: V, secret: T, feedback: F) => Tier;
   // Milliseconds added to this guesser's cooldown (Bomb Defusal's explosion, O40); none if absent.
   readonly extraCooldownMs?: (state: S, feedback: F) => number;
+  // A game whose guesses stay their guesser's during the round (Seasonal Target, O213 M5): the
+  // room's line names the answer's tier alone (under `full`), never the guess, the answer or its
+  // comment. Absent: the line follows the visibility as below.
+  readonly heat?: (feedback: F) => Tier;
 }
 
 const ALREADY_GUESSED = 'ALREADY_GUESSED';
@@ -66,16 +70,21 @@ interface Answered<V, F> {
 }
 
 // The room's line: individual mode and `own` say only that a guess happened (02 §6.2); the
-// comment goes only where the answer goes.
+// comment goes only where the answer goes; a game with `heat` gives the tier alone.
 function fed<V, F>(
   state: GuessBase<V, F>,
-  playerId: string,
-  guesses: number,
+  who: { readonly playerId: string; readonly guesses: number },
   answer: Answered<V, F>,
+  heat: ((feedback: F) => Tier) | undefined,
 ): Emitted<GuessEvent<V, F>> {
-  const base = { type: 'GuessFed', playerId, guesses } as const;
+  const base = { type: 'GuessFed', playerId: who.playerId, guesses: who.guesses } as const;
   if (state.mode === 'individual' || state.visibility === 'own') {
     return { audience: 'room', event: base };
+  }
+  if (heat !== undefined) {
+    return state.visibility === 'full'
+      ? { audience: 'room', feedback: true, event: { ...base, heat: heat(answer.feedback) } }
+      : { audience: 'room', event: base };
   }
   if (state.visibility === 'numbers') {
     return { audience: 'room', event: { ...base, value: answer.value } };
@@ -117,7 +126,7 @@ export function decideGuess<S extends GuessBase<V, F>, V, F, T>(
   };
   const events: Emitted<GuessEvent<V, F>>[] = [
     { audience: `player:${act.playerId}`, feedback: true, event: given },
-    fed(state, act.playerId, player.guesses.length + 1, answer),
+    fed(state, { playerId: act.playerId, guesses: player.guesses.length + 1 }, answer, rules.heat),
   ];
   const signals = rules.solved(feedback)
     ? [{ type: 'Solved', playerId: act.playerId } as const]

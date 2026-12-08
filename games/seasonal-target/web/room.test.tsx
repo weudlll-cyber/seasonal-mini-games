@@ -2,15 +2,14 @@
 /**
  * @file   games/seasonal-target/web/room.test.tsx
  * @module games/seasonal-target/web
- * @brief  The target room (O208): the ranking's rows, and the dart and the pops.
+ * @brief  The target room (O208): the ranking's rows, and the dart.
  *
  * Responsibility: the ranking keeps the server's order and pins the viewer's row; a row shows
- *                 the player's tag and name, the hottest tile's colour as a swatch and its tier in
- *                 words ("Warm", "Found": never colour alone), the tries and a find's place; a
- *                 hidden best tile shows the name and the tries only; the signature changes with
- *                 the tries, the best tile and the find, not the place. The viewer's new guess
- *                 flies in as a dart and another player's new guess pops, only where the screen
- *                 allows motion: under `prefers-reduced-motion` (and without the media API)
+ *                 the player's tag and name, the hottest heat as a swatch and in words ("Warm",
+ *                 "Found": never colour alone; no tile, O213 M5), the tries and a find's place; a
+ *                 hidden heat shows the name and the tries only; the signature changes with the
+ *                 tries, the best guess and the find, not the place. The viewer's new guess
+ *                 flies in as a dart, only where the screen allows motion: under `prefers-reduced-motion` (and without the media API)
  *                 nothing is drawn, and the first render never reacts.
  * Depends on:     vitest, @testing-library/react, ./BoardFx, ./fixtures, ./PlayerPanel, ./RankLine
  * Spec:           docs/spec/02d-game-seasonal-target.md §11.1; docs/spec/02-game-guess-the-number.md §12.1;
@@ -20,7 +19,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BoardFx } from './BoardFx.js';
-import { ne, other, own, plainScreen, playerView, props } from './fixtures.js';
+import { ne, own, plainScreen, playerView, props } from './fixtures.js';
 import { PlayerPanel } from './PlayerPanel.js';
 import { RankLine, rankSignature, type RankRow } from './RankLine.js';
 
@@ -32,43 +31,44 @@ afterEach(() => {
   plainScreen();
 });
 
-const warm = { kind: 'distance', distance: 4, tier: 'warm' } as const;
 const mark = { tag: 'b', color: 'red', shape: 'dot' } as const;
 
-const best = { receiveSeq: 7, value: { x: 5, y: 5 }, feedback: warm, tier: null };
+const best = { receiveSeq: 7, heat: 'warm' } as const;
 const row: RankRow = { playerId: 'b', place: 1, tries: 3, solvedPlace: null, best };
 
-const shown = (r: RankRow) => {
+const shown = (r: RankRow, closeness = false) => {
   render(
     <p data-testid="row">
-      <RankLine row={r} name="Anna" mark={mark} />
+      <RankLine row={r} name="Anna" mark={mark} closeness={closeness} />
     </p>,
   );
   return screen.getByTestId('row');
 };
 
 describe('a ranking row', () => {
-  it('names the hottest tile by its colour and its tier in words', () => {
+  it("names the hottest heat by its colour and in words, in its mode's steps", () => {
     const el = shown(row);
     expect(el.textContent).toBe('bAnnaWarm3 tries');
     expect(el.querySelector('.st-swatch')?.getAttribute('data-step')).toBe('3');
+    cleanup();
+    expect(shown(row, true).querySelector('.st-swatch')?.getAttribute('data-step')).toBe('k4');
   });
 
   it('says "Found" with the find and its place', () => {
-    const el = shown({ ...row, solvedPlace: 1, best: { ...best, feedback: { kind: 'correct' } } });
+    const el = shown({ ...row, solvedPlace: 1, best: { ...best, heat: 'correct' } });
     expect(el.textContent).toBe('bAnnaFound3 trieshit the target · place 1');
     expect(el.querySelector('.st-swatch')?.getAttribute('data-step')).toBe('correct');
   });
 
-  it('shows the name and the tries only where the best tile is hidden', () => {
+  it('shows the name and the tries only where the heat is hidden', () => {
     expect(shown({ ...row, best: null, tries: 1 }).textContent).toBe('bAnna1 try');
   });
 
-  it('changes its signature with the tries, the best tile and the find, not the place', () => {
+  it('changes its signature with the tries, the best heat and the find, not the place', () => {
     const base = rankSignature(row);
     expect(rankSignature({ ...row, place: 4 })).toBe(base);
     expect(rankSignature({ ...row, tries: 4 })).not.toBe(base);
-    expect(rankSignature({ ...row, best: { ...best, feedback: ne } })).not.toBe(base);
+    expect(rankSignature({ ...row, best: { ...best, heat: 'hot' } })).not.toBe(base);
     expect(rankSignature({ ...row, solvedPlace: 1 })).not.toBe(base);
   });
 });
@@ -97,25 +97,18 @@ function motion(on: boolean): void {
     }) as unknown as MediaQueryList;
 }
 
-// The board's layer, then a new own guess and a new guess of another player.
+// The board's layer, then a new own guess.
 function guessed(): void {
   const map = { width: 20, height: 20 };
-  const first = { own: [own(1, 2, 2, ne)], others: [other('b', own(2, 3, 3, ne))] };
-  const { rerender } = render(<BoardFx map={map} {...first} />);
+  const first = [own(1, 2, 2, ne)];
+  const { rerender } = render(<BoardFx map={map} own={first} />);
   // The first render never reacts: what stood before the view opened is no news.
   expect(screen.queryByTestId('st-dart')).toBeNull();
-  expect(screen.queryByTestId('st-pop')).toBeNull();
-  rerender(
-    <BoardFx
-      map={map}
-      own={[...first.own, own(3, 4, 5, null)]}
-      others={[...first.others, other('b', own(4, 9, 8, null))]}
-    />,
-  );
+  rerender(<BoardFx map={map} own={[...first, own(3, 4, 5, null)]} />);
 }
 
-describe('the dart and the pops', () => {
-  it('fly and pop on the new tiles where the screen allows motion', () => {
+describe('the dart', () => {
+  it('flies to the new own tile where the screen allows motion', () => {
     motion(true);
     guessed();
     const dart = screen.getByTestId('st-dart');
@@ -124,18 +117,15 @@ describe('the dart and the pops', () => {
       '4',
     ]);
     expect(screen.getAllByTestId('st-dart')).toHaveLength(1);
-    expect(screen.getByTestId('st-pop').style.getPropertyValue('--st-x')).toBe('8');
   });
 
-  it('draw nothing under reduced motion, nor without the media API', () => {
+  it('draws nothing under reduced motion, nor without the media API', () => {
     motion(false);
     guessed();
     expect(screen.queryByTestId('st-dart')).toBeNull();
-    expect(screen.queryByTestId('st-pop')).toBeNull();
     cleanup();
     plainScreen();
     guessed();
     expect(screen.queryByTestId('st-dart')).toBeNull();
-    expect(screen.queryByTestId('st-pop')).toBeNull();
   });
 });

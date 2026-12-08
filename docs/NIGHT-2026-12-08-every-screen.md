@@ -21,4 +21,27 @@ and "The identity headers in the route (every game, since v0.57.1)" (kit `fe3aca
 
 Checks for S0: `bash ops/test/release-image.test.sh` passed; the server's website integration tests
 (`websiteSecurity`, `websiteSignIn`: 27 tests) passed; typecheck of the server. The installer's website
-cases (`ops/test/installer-test.sh website`) are below under "Checks".
+cases (`bash ops/test/installer-test.sh nginx`, then `caddy`, in local throw-away containers, one run
+each): every route check passed in both proxies, the ten forged headers included (nginx 25 checks,
+Caddy 24, among them "the app got the website's x-acting-user-can-test" and "… x-game-testers-only"
+and "forged identity headers and secrets reach the app on no other route"). Both runs then stopped at
+the next step, `smg status` on the stand-in (it exits non-zero after the route checks, before its own
+checks; its output is not captured by the test). That step is outside S0 and was not reached by any run
+since T431/T437 (BACKLOG: the installer test belongs to the server rehearsal); listed under the owner's
+questions.
+
+## M5: Seasonal Target without others' guesses
+
+| Part         | Done                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server views | `games/seasonal-target/src/views.ts`: the player's and the spectator's `log` carry of another player's guess only `receiveSeq`, `receivedAt`, `playerId`, `heat` (the tier, `heatOf`, null where the visibility hides answers or Frost holds it) and `held`; the `ranking` rows carry `best: { receiveSeq, heat }`, never a tile (the viewer's own row too). The filter is the server's; the client gets nothing to hide.                                                          |
+| Room line    | `packages/guess-engine/src/rules.ts`: an optional `GuessRules.heat`; with it `GuessFed` carries `heat` under `full` and nothing else about the guess. Target sets it (`rules.ts`). The other three games are unchanged (their tests green).                                                                                                                                                                                                                                        |
+| Leaf Fall    | With no public answer left, `candidatesOf` uses no answer in any visibility (the old `full` rule would have made the fallen tiles tell others' answers). Recorded in O213 M5 as a consequence; spec 02d §8.3 rule 3 marked removed.                                                                                                                                                                                                                                                |
+| Client       | The board shows the viewer's own tiles only (`shotsOf(own)`); the spectator's board none (`NO_TILES`); the "pop" for another player's new tile is removed (`BoardFx`, `boardFx.css`); a list row of another player: name, time, the heat in words and colour (`heatWord`, `heatTier`); a ranking row: the heat swatch in its mode's steps (`heatStep`) and its word. The tags and the row↔tile highlight stay on the result's grid.                                                |
+| Tests        | `views.test.ts`: per visibility the keys of another's guess are exactly the five, the room line exactly `{type, playerId, guesses[, heat]}`; a property test (100 runs, every visibility): no player view, spectator view, ranking or room line of a running round holds `"x":`; the ranking by heat. `leafFall.test.ts`: `full` joins the "uses no answer" cases. Web tests moved to heat; journey 34 checks no other tile in the round and the tags and highlight on the result. |
+| Reused       | `othersGuesses` and `boardOf` from the engine (reduced, not copied); `TIERS`, `BOARD_LIMIT`; the existing result grid with its tags.                                                                                                                                                                                                                                                                                                                                               |
+| Removed      | The pop (component part, CSS, keyframes), `shotsOf`'s others branch, Leaf Fall's answer test and its two test blocks that only held for public answers.                                                                                                                                                                                                                                                                                                                            |
+
+Checks: typecheck of Target and the engine; lint; the unit tests of Target, the guess engine, the
+registry's conformance and the other three guessing games (all green). Journey 34 runs in the
+browser pass at the end.

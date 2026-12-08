@@ -3,8 +3,8 @@
  * @module games/seasonal-target/web
  * @brief  What each tile of the grid shows: its heat step, its marks and its words, from a view.
  *
- * Responsibility: every guess a view carries (own always; others' from `numbers` on in shared
- *                 mode, the engine's newest 60, 02d §6) gathered per tile: the closest answer on
+ * Responsibility: every guess with a tile a view carries (during the round the viewer's own
+ *                 alone, O213 M5; on the result every player's, 02d §9) gathered per tile: the closest answer on
  *                 it (found first, then the nearer tier, then the smaller distance) gives the
  *                 tile its colour step from the server's tier (cold 1 … hot 5 in `distance` and
  *                 `direction` mode, a step of its own for each of the seven tiers in
@@ -19,7 +19,13 @@
  *                 ./RankLine
  * Spec:           docs/spec/02d-game-seasonal-target.md §6
  */
-import type { Cell, Feedback, MissTier } from '@smg-game/seasonal-target';
+import {
+  heatOf,
+  type Cell,
+  type Feedback,
+  type Heat,
+  type MissTier,
+} from '@smg-game/seasonal-target';
 
 import { cellWords, longAnswer } from './words.js';
 
@@ -58,10 +64,14 @@ const CLOSE_STEPS: Readonly<Record<MissTier, Step>> = {
   justMissed: 'k7',
 };
 
-export function stepOf(f: Feedback): Step {
-  if (f.kind === 'correct') return 'correct';
-  return f.kind === 'closeness' ? CLOSE_STEPS[f.tier] : STEPS[f.tier];
+// The colour step of a heat (O213 M5: all a viewer sees of another player's guess), in
+// `closeness` mode the step of its own (T151).
+export function heatStep(heat: Heat, closeness: boolean): Step {
+  if (heat === 'correct') return 'correct';
+  return closeness ? CLOSE_STEPS[heat] : STEPS[heat];
 }
+
+export const stepOf = (f: Feedback): Step => heatStep(heatOf(f), f.kind === 'closeness');
 
 // One guess on the grid: whose, where, and its answer once delivered.
 export interface Shot {
@@ -114,6 +124,9 @@ function shotWords(s: Shot, players: Players): string {
 // A tile no guess is on.
 export const NO_TILE: Tile = { best: null, own: false, pending: false, who: [], words: [] };
 
+// A grid with no guess on it: a spectator's during the round (O213 M5).
+export const NO_TILES: ReadonlyMap<string, Tile> = new Map();
+
 // The closer of the tile's answer so far and a new one (null: not delivered yet).
 const better = (best: Feedback | null, f: Feedback | null): Feedback | null =>
   f === null || (best !== null && !closer(f, best)) ? best : f;
@@ -154,18 +167,8 @@ interface Seen {
   readonly feedback: Feedback | null;
 }
 
-// The shots of a view: own guesses, then the others' whose tile the view carries.
-export function shotsOf(
-  own: readonly Seen[],
-  others: readonly (Seen & { readonly playerId: string })[],
-): Shot[] {
-  const mine = own.flatMap((g) =>
+// The shots of a running round's view: the viewer's own guesses, the only tiles it carries.
+export const shotsOf = (own: readonly Seen[]): Shot[] =>
+  own.flatMap((g) =>
     g.value === null ? [] : [{ cell: g.value, own: true, playerId: null, feedback: g.feedback }],
   );
-  const theirs = others.flatMap((g) =>
-    g.value === null
-      ? []
-      : [{ cell: g.value, own: false, playerId: g.playerId, feedback: g.feedback }],
-  );
-  return [...mine, ...theirs];
-}

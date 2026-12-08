@@ -184,3 +184,7 @@ export function sameAnswer(a: Feedback, b: Feedback): boolean {
   if (a.distance !== b.distance) return false;
   return a.kind !== 'direction' || b.kind !== 'direction' || a.direction === b.direction;
 }
+
+// An answer's heat, its tier alone ("correct" for a find): all another player may learn of a
+// guess during the round, never its tile or its distance (O213 M5, 02d §6).
+export const heatOf = (f: Feedback): Tier => (f.kind === 'correct' ? 'correct' : f.tier);

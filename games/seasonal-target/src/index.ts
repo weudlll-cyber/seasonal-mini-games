@@ -15,6 +15,7 @@
 export { stConformance as seasonalTargetConformance } from './conformance.js';
 export { stDevBot as seasonalTargetDevBot } from './devBot.js';
 export {
+  heatOf,
   inArea,
   sameCell,
   type Area,
@@ -31,4 +32,4 @@ export { stSettings, type StConfig } from './settings.js';
 export { QUARTER_NAMES } from './state.js';
 export type { Quarter, QuarterPair, StEvent, StState } from './state.js';
 export { FOUND } from './views.js';
-export type { PlayerView, ResultView, SpectatorView } from './views.js';
+export type { Heat, PlayerView, ResultView, SpectatorView } from './views.js';

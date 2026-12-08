@@ -17,6 +17,7 @@
 import type { RoundInput, SecretMode, Season } from '@smg/game-sdk';
 
 import type { Comment, CommentPicker, UsedLines } from './comments.js';
+import type { Tier } from './tiers.js';
 
 export type Visibility = 'own' | 'numbers' | 'full';
 
@@ -68,6 +69,9 @@ export type GuessEvent<V, F> =
       readonly feedback?: F;
       // Only beside the feedback, under `full` (T73).
       readonly comment?: Comment;
+      // Instead of the value and the feedback, for a game whose guesses stay their guesser's
+      // (`GuessRules.heat`, O213 M5): the answer's tier, under `full`.
+      readonly heat?: Tier;
     };
 
 // The keys every guessing game reads from its settings document (08 §3, ./settings).

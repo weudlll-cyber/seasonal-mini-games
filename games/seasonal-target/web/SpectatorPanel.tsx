@@ -1,12 +1,12 @@
 /**
  * @file   games/seasonal-target/web/SpectatorPanel.tsx
  * @module games/seasonal-target/web
- * @brief  What a spectator sees in the round's scene: the target room with the players' guesses.
+ * @brief  What a spectator sees in the round's scene: the target room and the players' heat.
  *
  * Responsibility: the target room (./Room, 02d §11.1) with its board holding the grid
- *                 (./TileGrid) and the tiles of shared `numbers`/`full` (coloured by their
- *                 answers under `full`, each with its player's corner mark in their list colour
- *                 and named on its label), the fallen tiles hatched; on the plaque the heat legend,
+ *                 (./TileGrid) without any player's tile (during the round nobody sees where
+ *                 another guessed, O213 M5; the ranking and the list give their heat), the
+ *                 fallen tiles hatched; on the plaque the heat legend,
  *                 the shared target area (outside it dimmed) and quarter (tinted), in individual
  *                 mode only the size every area has, never anyone's own area or quarter (02d §10),
  *                 and in a Leaf Fall round the Fallen tiles. Nothing about a target, and nothing
@@ -20,7 +20,7 @@ import type { SpectatorView } from '@smg-game/seasonal-target';
 import type { SpectatorPanelProps } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
-import { shotsOf, tilesOf } from './heat.js';
+import { NO_TILES } from './heat.js';
 import { readable, useTileSize } from './measure.js';
 import { marksFor } from './players.js';
 import { Room } from './Room.js';
@@ -42,13 +42,13 @@ export function SpectatorPanel(props: SpectatorPanelProps): ReactElement {
       area={v.area}
       quarters={v.hint}
       fallen={v.fallen}
-      tiles={tilesOf(shotsOf([], v.log), props)}
+      tiles={NO_TILES}
       marks={marksFor(props)}
       variant="board"
       numbers={readable(size.px)}
       tags={readable(size.px)}
       gridRef={size.ref}
-      label="The grid with the players' guesses."
+      label="The grid. Where the players guessed shows after the round."
     />
   );
   return <Room view={v} panel={props} sizeLine={sizeLine} grid={grid} testId="st-spectator" />;

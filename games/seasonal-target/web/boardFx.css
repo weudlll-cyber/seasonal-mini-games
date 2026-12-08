@@ -1,12 +1,12 @@
 /*
  * @file   games/seasonal-target/web/boardFx.css
  * @module games/seasonal-target/web
- * @brief  The target room's reactions on the board (./BoardFx): the viewer's dart and the pops.
+ * @brief  The target room's reaction on the board (./BoardFx): the viewer's dart.
  *
  * Responsibility: 02d §11.1 (O208). A layer the grid's size, centred in the board like the grid
- *                 (./tiles.css), holds a dart that flies to the viewer's own new tile and a ring
- *                 that pops on a tile the others guess; both run only under
- *                 `prefers-reduced-motion: no-preference` and draw nothing otherwise. The colours
+ *                 (./tiles.css), holds a dart that flies to the viewer's own new tile (others'
+ *                 tiles are not on the board during the round, O213 M5); it runs only under
+ *                 `prefers-reduced-motion: no-preference` and draws nothing otherwise. The colours
  *                 are the room's tokens (./room.css). Classes are prefixed `st-`.
  * Spec:           docs/spec/02d-game-seasonal-target.md §11.1
  */
@@ -22,8 +22,7 @@
   pointer-events: none;
 }
 
-.st-dart,
-.st-pop {
+.st-dart {
   position: absolute;
   left: calc(var(--st-x) * 100% / var(--st-cols));
   top: calc(var(--st-y) * 100% / var(--st-rows));
@@ -32,7 +31,7 @@
   display: none;
 }
 
-/* Motion: the dart flies in, a pop rings out. */
+/* Motion: the dart flies in. */
 @media (prefers-reduced-motion: no-preference) {
   .st-dart {
     display: block;
@@ -62,13 +61,6 @@
     transform-origin: 50% 100%;
     transform: rotate(40deg);
   }
-
-  .st-pop {
-    display: block;
-    border: 3px solid var(--smg-scene-flash);
-    border-radius: 50%;
-    animation: st-pop 0.7s ease-out both;
-  }
 }
 
 @keyframes st-dart {
@@ -84,17 +76,5 @@
   to {
     opacity: 1;
     transform: none;
-  }
-}
-
-@keyframes st-pop {
-  from {
-    opacity: 1;
-    transform: scale(0.4);
-  }
-
-  to {
-    opacity: 0;
-    transform: scale(1.8);
   }
 }
