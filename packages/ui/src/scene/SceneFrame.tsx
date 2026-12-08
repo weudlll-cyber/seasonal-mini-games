@@ -14,19 +14,23 @@
  *                 platform's input row (`data-scene-row="rest"`, the platform's layout
  *                 apps/web/src/round/roundScene.css); the standings are the Players panel's there.
  *                 Standings without rows draw nothing. The client ranks nothing: the standings and
- *                 the rows come in the server's order. The object is a fitted root (the kit's
- *                 `useFitScale`, `self`); what its floors leave over scrolls in its box, a Tab
- *                 stop while it does (`useScrollTabStop`). Layout and motion: ./sceneFrame.css.
+ *                 the rows come in the server's order. On a desktop the scene is one picture
+ *                 (`data-composition`, O211), designed at 1280 × 720 and scaled as a whole by the
+ *                 platform, the object with it; elsewhere (a phone, large text: ./useSceneView) the
+ *                 object is a fitted root of its own (the kit's `useFitScale`, `self`). What the
+ *                 floors leave over scrolls in the object's box, a Tab stop while it does
+ *                 (`useScrollTabStop`). Layout and motion: ./sceneFrame.css.
  * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollTabStop), @seasonal/kit/plain.css
  *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ./SceneRanking,
- *                 ./sceneFrame.css
+ *                 ./useSceneView, ./sceneFrame.css
  * Used by:        ../index (games/<game>/web)
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
 import { useFitScale, useScrollTabStop } from '@seasonal/kit/react';
-import type { ReactElement, ReactNode } from 'react';
+import { useCallback, type ReactElement, type ReactNode } from 'react';
 
 import { SceneRanking, type SceneRankingProps, type SceneRankRow } from './SceneRanking.js';
+import { useSceneView } from './useSceneView.js';
 import '@seasonal/kit/plain.css';
 import '@seasonal/kit/scroll-box.css';
 import './sceneFrame.css';
@@ -90,15 +94,38 @@ function SceneStandings(p: {
 }
 
 export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): ReactElement {
-  // The object is a fitted root (the kit's fit, floor 0.6): where its part of the window is
-  // short, its sizes follow `--fit` down to the kit's floors; past them the rest scrolls in the
-  // object's box (O111), a Tab stop, named, while it does (WCAG 2.1.1).
-  const fit = useFitScale<HTMLDivElement>('mini-games', p.fitKey ?? 'scene', true);
-  useScrollTabStop(fit, 'This round');
+  // On a desktop the whole scene is one picture, scaled as a whole by the platform (O211): its
+  // `--fit` is the picture's, so the object takes it. Elsewhere (a phone, large text) the object is
+  // a fitted root of its own (the kit's fit, floor 0.6): where its part of the window is short, its
+  // sizes follow `--fit` down to the kit's floors. Past them the rest scrolls in the object's box
+  // (O111), a Tab stop, named, while it does (WCAG 2.1.1).
+  const { picture } = useSceneView();
+  const fit = useFitScale<HTMLDivElement>(
+    'mini-games',
+    `${p.fitKey ?? 'scene'}|${String(picture)}`,
+    true,
+  );
+  const scrolls = useScrollTabStop(undefined, 'This round');
+  const object = useCallback(
+    (el: HTMLDivElement | null): void => {
+      fit.current = picture ? null : el;
+      // A fit of its own left from before the window became a desktop's would hide the picture's.
+      if (picture && el !== null) {
+        el.style.removeProperty('--fit');
+        el.removeAttribute('data-sk-fit-scale');
+      }
+      scrolls(el);
+    },
+    [picture, fit, scrolls],
+  );
   return (
-    <div className={`smg-scene ${p.look}`} data-testid="scene">
+    <div
+      className={`smg-scene ${p.look}`}
+      data-testid="scene"
+      {...(picture ? { 'data-composition': '' } : {})}
+    >
       <SceneStandings rows={p.standings ?? []} viewerKey={p.viewerKey} />
-      <div ref={fit} className="smg-scene-object" data-scene-row="top">
+      <div ref={object} className="smg-scene-object" data-scene-row="top">
         {p.object}
       </div>
       <SceneRanking {...p.ranking} />

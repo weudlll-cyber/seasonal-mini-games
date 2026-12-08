@@ -61,7 +61,7 @@
 .st-room-wall::before {
   content: '';
   position: absolute;
-  inset: -0.5rem 20% auto;
+  inset: calc(-0.5 * var(--u, 1rem)) 20% auto;
   height: 55%;
   background: radial-gradient(50% 60% at 50% 0%, rgb(255 240 200 / 30%) 0%, transparent 75%);
   pointer-events: none;
@@ -76,8 +76,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem 0.75rem;
-  padding: calc(var(--fit, 1) * 0.35rem) 0.6rem;
+  gap: calc(0.25 * var(--u, 1rem)) calc(0.75 * var(--u, 1rem));
+  padding: calc(var(--fit, 1) * calc(0.35 * var(--u, 1rem))) calc(0.6 * var(--u, 1rem));
   color: var(--smg-scene-ink);
   background: var(--smg-scene-panel);
   border-radius: var(--sk-radius-card);
@@ -89,7 +89,7 @@
 }
 
 .st-plaque > .st-hint-note {
-  flex: 1 1 18rem;
+  flex: 1 1 calc(18 * var(--u, 1rem));
   font-size: var(--sk-font-size-small);
 }
 
@@ -108,8 +108,8 @@
    both classes, so this wins whichever file loads last. */
 .st-board.st-room-board {
   z-index: 1;
-  min-height: 8rem;
-  padding: 0.75rem;
+  min-height: calc(8 * var(--u, 1rem));
+  padding: calc(0.75 * var(--u, 1rem));
 }
 
 /* The input's grid lands in the slot; the slot itself takes no box. */
@@ -119,9 +119,10 @@
 
 .st-room .st-grid--board {
   box-shadow:
-    0 0 0 0.4rem var(--st-frame),
-    0 0 0 0.5rem var(--st-frame-edge),
-    0 0.5rem 1.2rem 0.4rem rgb(0 0 0 / 35%);
+    0 0 0 calc(0.4 * var(--u, 1rem)) var(--st-frame),
+    0 0 0 calc(0.5 * var(--u, 1rem)) var(--st-frame-edge),
+    0 calc(0.5 * var(--u, 1rem)) calc(1.2 * var(--u, 1rem)) calc(0.4 * var(--u, 1rem))
+      rgb(0 0 0 / 35%);
 }
 
 /* A desktop: the object is a size container, so the plaque goes beside a wide centre's board. */
@@ -138,7 +139,7 @@
     /* One column as wide as the plaque, and the plaque never narrower than its widest part (the
        legend's one line), so the hint card fills it and stays within it: one box. */
     .st-plaque {
-      flex: 0 0 clamp(9rem, 26cqw, 15rem);
+      flex: 0 0 clamp(calc(9 * var(--u, 1rem)), 26cqw, calc(15 * var(--u, 1rem)));
       flex-flow: column nowrap;
       align-items: stretch;
       align-self: flex-start;
@@ -175,7 +176,7 @@
   }
 
   .st-plaque {
-    padding: 0.25rem 0.5rem;
+    padding: calc(0.25 * var(--u, 1rem)) calc(0.5 * var(--u, 1rem));
   }
 
   /* The phone's "Fallen (N)" button on the legend's line; its sheet opens over the screen. */
@@ -188,7 +189,7 @@
 .st-rank-name {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: calc(0.3 * var(--u, 1rem));
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -196,13 +197,13 @@
 .st-rank-best {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
+  gap: calc(0.3 * var(--u, 1rem));
 }
 
 .st-rank-best .st-swatch {
   flex: none;
-  width: 0.9rem;
-  height: 0.9rem;
+  width: calc(0.9 * var(--u, 1rem));
+  height: calc(0.9 * var(--u, 1rem));
   border-radius: 3px;
   box-shadow: 0 0 0 1px var(--smg-scene-ink);
 }

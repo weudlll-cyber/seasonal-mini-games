@@ -29,20 +29,20 @@
 
 .st-fallen-body {
   display: grid;
-  gap: 0.25rem;
+  gap: calc(0.25 * var(--u, 1rem));
 }
 
 /* Rows of one height: the box holds exactly three of them, and scrolling stops on a row. */
 .st-fallen-list {
-  --st-chip: 1.45rem;
+  --st-chip: calc(1.45 * var(--u, 1rem));
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(4.75rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(calc(4.75 * var(--u, 1rem)), 100%), 1fr));
   grid-auto-rows: var(--st-chip);
-  gap: 0.2rem;
-  max-height: calc(3 * var(--st-chip) + 2 * 0.2rem);
+  gap: calc(0.2 * var(--u, 1rem));
+  max-height: calc(3 * var(--st-chip) + 2 * calc(0.2 * var(--u, 1rem)));
   overflow-y: auto;
   scroll-snap-type: y mandatory;
 }
@@ -52,7 +52,7 @@
   display: grid;
   place-items: center;
   white-space: nowrap;
-  padding: 0 0.4rem;
+  padding: 0 calc(0.4 * var(--u, 1rem));
   border-radius: var(--sk-radius-pill);
   border: 1px solid var(--season, var(--sk-color-border));
   background: color-mix(in srgb, var(--season, var(--sk-color-accent)) 14%, var(--sk-color-card));

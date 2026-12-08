@@ -21,7 +21,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: calc(var(--fit, 1) * 0.3rem);
+  gap: calc(var(--fit, 1) * calc(0.3 * var(--u, 1rem)));
   /* The beacon's light stays on the wall, under the bomb's parts. */
   overflow: hidden;
 }
@@ -34,9 +34,9 @@
 .bd-beacon {
   position: absolute;
   top: 0;
-  left: 0.25rem;
-  width: calc(var(--fit, 1) * 1.6rem);
-  height: calc(var(--fit, 1) * 1.6rem);
+  left: calc(0.25 * var(--u, 1rem));
+  width: calc(var(--fit, 1) * calc(1.6 * var(--u, 1rem)));
+  height: calc(var(--fit, 1) * calc(1.6 * var(--u, 1rem)));
   background: radial-gradient(circle at 40% 35%, #ff8a7a 0%, #d01c10 55%, #7a0d06 100%);
   border: 2px solid #1b1c1e;
   border-radius: 50%;
@@ -59,15 +59,19 @@
    wide, whose timer digits keep 14 px inside their box (5.5rem high). Its sides keep the room a
    tag needs beyond the drawing's own margin (4rem; none on a phone, where a tag is its badge). */
 .bd-art-room {
-  --bd-room: 9rem;
+  --bd-room: calc(9 * var(--u, 1rem));
 
   flex: 1 1 auto;
   align-self: stretch;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: max(calc(var(--fit, 1) * var(--bd-room)), calc(var(--bd-rows, 4) * 1.6rem), 5.5rem);
-  padding-inline: 4rem;
+  min-height: max(
+    calc(var(--fit, 1) * var(--bd-room)),
+    calc(var(--bd-rows, 4) * calc(1.6 * var(--u, 1rem))),
+    calc(5.5 * var(--u, 1rem))
+  );
+  padding-inline: calc(4 * var(--u, 1rem));
   container-type: size;
 }
 
@@ -120,8 +124,8 @@
   position: absolute;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0 0.35rem;
+  gap: calc(0.3 * var(--u, 1rem));
+  padding: 0 calc(0.35 * var(--u, 1rem));
   translate: calc(1.6cqw + 2px) -50%;
   color: var(--smg-scene-ink);
   font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
@@ -139,8 +143,8 @@
 /* A cut's order number at the tag's cable end, on deep green (white on it is 6.9:1). */
 .bd-art-badge {
   min-width: 1.4em;
-  margin-inline: -0.35rem 0;
-  padding: 0 0.25rem;
+  margin-inline: calc(-0.35 * var(--u, 1rem)) 0;
+  padding: 0 calc(0.25 * var(--u, 1rem));
   color: #fff;
   font-weight: var(--sk-font-weight-heading);
   text-align: center;
@@ -150,7 +154,7 @@
 }
 
 .bd-art-wire[data-side='left'] .bd-art-badge {
-  margin-inline: 0 -0.35rem;
+  margin-inline: 0 calc(-0.35 * var(--u, 1rem));
 }
 
 .bd-art-swatch {
@@ -169,9 +173,13 @@
 .bd-stripe {
   flex: none;
   align-self: stretch;
-  height: calc(var(--fit, 1) * 0.6rem);
-  background: repeating-linear-gradient(-45deg, #f2c200 0 0.6rem, #111 0.6rem 1.2rem);
-  border-radius: 0.2rem;
+  height: calc(var(--fit, 1) * calc(0.6 * var(--u, 1rem)));
+  background: repeating-linear-gradient(
+    -45deg,
+    #f2c200 0 calc(0.6 * var(--u, 1rem)),
+    #111 calc(0.6 * var(--u, 1rem)) calc(1.2 * var(--u, 1rem))
+  );
+  border-radius: calc(0.2 * var(--u, 1rem));
 }
 
 /* A phone: the same drawing, a little lower, so the object keeps its height above the input row
@@ -185,14 +193,14 @@
   }
 
   .bd-art-room {
-    --bd-room: 8rem;
+    --bd-room: calc(8 * var(--u, 1rem));
 
     padding-inline: 0;
   }
 
   .bd-beacon {
-    width: 1rem;
-    height: 1rem;
+    width: calc(1 * var(--u, 1rem));
+    height: calc(1 * var(--u, 1rem));
   }
 
   .bd-art-wire {

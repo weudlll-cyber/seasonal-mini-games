@@ -8,16 +8,14 @@
  *                 `--smg-scene-ink` (the side parts' solid ground and its text, 4.5:1 or more),
  *                 `--smg-scene-gold` and `--smg-scene-gold-ink` (the viewer's own row), and
  *                 `--smg-scene-flash` (a changed row's glow). A desktop (a landscape window of
- *                 900 px or more, the platform's T141): the standings, the object and the ranking
- *                 side by side, the side parts as wide as the window allows within their bounds,
- *                 the padding small in a low window; in a scene box under 48 rem (1024 × 600 with
- *                 the Players panel open; `smg-scene-box`, a container a game may ask too) the
- *                 object takes the whole height on the left and the standings stand over a
- *                 narrower ranking on the right, so the object keeps its width (O209, E1); the
- *                 ranking fills the height, its own row pinned above the list unless it is the
- *                 first row, the list scrolls in its box and keeps four rows in sight
- *                 (where the scene has the window's height the platform lets that floor yield to
- *                 it, so the list never runs past the scene's edge). A phone: the object, then
+ *                 900 px or more, the platform's T141, at the normal text size): the scene is one
+ *                 composition (`[data-composition]`, O211 H5), the standings, the object and the
+ *                 ranking side by side at the reference 1280 × 720 and the whole scaled as one
+ *                 picture in `u` (the platform's composition.css), with no layout switch per size;
+ *                 the ranking's own row is pinned above the list unless it is the first row, the
+ *                 list scrolls in its box. At a large text size (no picture) the side parts are as
+ *                 wide as the window allows and in a scene box under 48 rem (`smg-scene-box`) the
+ *                 standings stand over a narrower ranking (O209, E1). A phone: the object, then
  *                 (under the platform's input row) the own row and the ranking filling the rest,
  *                 three rows in sight (the platform lets the floor yield on a short phone, T394);
  *                 the standings are left to the Players panel there (02 §12.1). The object fits
@@ -35,7 +33,7 @@
   --smg-scene-gold-ink: #2a1f05;
   --smg-scene-flash: #f2b705;
   /* A ranking row's height and the floor of rows the list keeps in sight. */
-  --smg-scene-row: max(var(--sk-floor-row, 22px), 1.6rem);
+  --smg-scene-row: max(var(--sk-floor-row, 22px), calc(1.6 * var(--u, 1rem)));
   --smg-scene-floor-rows: 4;
 
   position: relative;
@@ -159,7 +157,8 @@
   overflow-y: auto;
 }
 
-/* A desktop: three parts side by side, each side as wide as the window allows within its bounds. */
+/* A desktop window at large text (no picture, ./useSceneView): three parts side by side, each side as
+   wide as the window allows within its bounds. */
 @media (min-width: 900px) and (orientation: landscape) {
   /* The scene's own box names its width, for the narrow scene below. */
   :where(:has(> .smg-scene)) {
@@ -181,47 +180,72 @@
     align-self: start;
   }
 
-  /* A narrow scene (a 1024 px window with the Players panel open): one side column, narrower,
-     the standings over the ranking, so the object keeps the width (O209, E1). */
+  /* A narrow scene (large text): one side column, narrower, the standings over the ranking, so the
+     object keeps the width (O209, E1). */
   @container smg-scene-box (max-width: 48rem) {
-    .smg-scene,
-    .smg-scene:not(:has(> .smg-scene-standings)) {
+    .smg-scene:not([data-composition]) {
       grid-template-columns: minmax(0, 1fr) clamp(11rem, 30cqw, 13rem);
       grid-template-rows: auto minmax(0, 1fr);
-    }
 
-    .smg-scene-object {
-      grid-area: 1 / 1 / -1 / 2;
-    }
+      > .smg-scene-object {
+        grid-area: 1 / 1 / -1 / 2;
+      }
 
-    .smg-scene-standings {
-      grid-area: 1 / 2;
-    }
+      > .smg-scene-standings {
+        grid-area: 1 / 2;
+      }
 
-    .smg-scene-ranking {
-      grid-area: 2 / 2;
-    }
+      > .smg-scene-ranking {
+        grid-area: 2 / 2;
+      }
 
-    .smg-scene:not(:has(> .smg-scene-standings)) > .smg-scene-ranking {
-      grid-row: 1 / -1;
+      &:not(:has(> .smg-scene-standings)) > .smg-scene-ranking {
+        grid-row: 1 / -1;
+      }
     }
   }
 }
 
-/* A low desktop window (1280 × 720): the scene's padding small, so the object and the ranking keep
-   its height (four two-line rows at 1280 × 720). */
+/* A low desktop window at large text: the scene's padding small, so the object and the ranking keep
+   its height; narrow as well, the least padding above and below (O209, E1). */
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 800px) {
-  .smg-scene {
+  .smg-scene:not([data-composition]) {
     padding: var(--sk-space-1);
   }
 
-  /* Narrow and low as well (1024 × 600 with a panel open): the least padding above and below,
-     the object's last pixels (O209, E1). */
   @container smg-scene-box (max-width: 48rem) {
-    .smg-scene {
+    .smg-scene:not([data-composition]) {
       padding-block: 0.25rem;
     }
   }
+}
+
+/* A desktop: one picture (`data-composition`, O211), designed at 1280 × 720 (1224 × 410 px, the stage
+   there) and scaled as a whole by the platform (apps/web/src/round/composition.css: `--u`, the
+   kit's tokens): the standings 12 rem of the reference wide (192 px), the object in the centre, the
+   ranking 24 rem (384 px, a row's name, value and tries on two lines at the 20 px text), the
+   padding small, every text the picture's. */
+.smg-scene[data-composition] {
+  --composition-width: 76.5;
+  --composition-height: 25.625;
+  --smg-scene-ranking-width: calc(24 * var(--u));
+
+  grid-template-columns: calc(12 * var(--u)) minmax(0, 1fr) var(--smg-scene-ranking-width);
+  gap: calc(0.5 * var(--u));
+  padding: calc(0.5 * var(--u));
+}
+
+.smg-scene[data-composition]:not(:has(> .smg-scene-standings)) {
+  grid-template-columns: minmax(0, 1fr) var(--smg-scene-ranking-width);
+}
+
+.smg-scene[data-composition] .smg-scene-row {
+  padding: calc(0.1 * var(--u)) calc(0.35 * var(--u));
+  font-size: var(--scene-text);
+}
+
+.smg-scene[data-composition] .smg-scene-caption {
+  font-size: var(--scene-text);
 }
 
 /* A phone: the platform makes the scene a subgrid round its input row; the object is small. */

@@ -21,7 +21,7 @@
 /* The code's line, large and short (O35); in the vault its size is the scene's (./vault.css). */
 .sc-line {
   margin: 0;
-  font-size: clamp(1.05rem, 6.2cqi, 1.9rem);
+  font-size: clamp(calc(1.05 * var(--u, 1rem)), 6.2cqi, calc(1.9 * var(--u, 1rem)));
   font-weight: var(--sk-font-weight-heading);
   line-height: 1.15;
 }
@@ -33,16 +33,16 @@
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.1rem;
+  gap: calc(0.1 * var(--u, 1rem));
 }
 
 .sc-chip {
   position: relative;
   display: inline-grid;
   place-items: center;
-  flex: 0 0 1.35rem;
-  min-width: 1.35rem;
-  min-height: 1.5rem;
+  flex: 0 0 calc(1.35 * var(--u, 1rem));
+  min-width: calc(1.35 * var(--u, 1rem));
+  min-height: calc(1.5 * var(--u, 1rem));
   border-radius: var(--sk-radius);
   border: 1px solid var(--season, var(--sk-color-border));
   background: color-mix(in srgb, var(--season, var(--sk-color-accent)) 14%, var(--sk-color-card));
@@ -77,7 +77,7 @@
 /* Spring Herald's hint for the whole round: a highlighted line (O35). */
 .sc-hint {
   margin: 0;
-  padding: 0.3rem 0.6rem;
+  padding: calc(0.3 * var(--u, 1rem)) calc(0.6 * var(--u, 1rem));
   border-radius: var(--sk-radius);
   border-left: 4px solid var(--season, var(--sk-color-accent));
   background: color-mix(in srgb, var(--season, var(--sk-color-accent)) 22%, var(--sk-color-card));
@@ -101,15 +101,15 @@
 
 .sc-boxes {
   display: flex;
-  gap: 0.375rem;
+  gap: calc(0.375 * var(--u, 1rem));
   flex-wrap: wrap;
 }
 
 .sc-box {
   flex: 0 1 auto;
-  min-width: 2rem;
-  width: max(var(--sk-hit-target, 44px), 2.75rem);
-  height: max(var(--sk-hit-target, 44px), 3.25rem);
+  min-width: calc(2 * var(--u, 1rem));
+  width: max(var(--sk-hit-target, 44px), calc(2.75 * var(--u, 1rem)));
+  height: max(var(--sk-hit-target, 44px), calc(3.25 * var(--u, 1rem)));
   padding: 0;
   border: 2px solid var(--sk-color-text-muted);
   border-radius: var(--sk-radius);
@@ -135,8 +135,8 @@
 /* The large Try code button */
 .sc-go {
   flex: none;
-  min-height: 3.25rem;
-  padding: 0 1.5rem;
+  min-height: calc(3.25 * var(--u, 1rem));
+  padding: 0 calc(1.5 * var(--u, 1rem));
   font-size: var(--sk-font-size-lead);
 }
 
@@ -183,7 +183,7 @@
 /* Every player's codes in full, below the result's first part (T150). */
 .sc-players {
   margin: 0;
-  padding-left: 1.25rem;
+  padding-left: calc(1.25 * var(--u, 1rem));
   display: grid;
   gap: var(--sk-space-1);
 }
@@ -203,7 +203,7 @@
     order: -1;
     flex: 1 0 100%;
     justify-content: center;
-    gap: 0.25rem;
+    gap: calc(0.25 * var(--u, 1rem));
   }
 
   .sc-go {

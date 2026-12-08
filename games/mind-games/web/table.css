@@ -63,14 +63,14 @@
   padding: var(--sk-space-1);
 }
 
-/* The picture at the reference window, in rem (1224 × 417 px, the body at 1280 × 720 below the
-   website's header; "Hide my switches" lies over its corner and takes no height): the
+/* The picture at the reference window, in rem (1224 × 467 px, the body at 1280 × 720 below the
+   website's header, over the 100 px chat strip; "Hide my switches" lies over its corner): the
    standings 12 rem wide on the left, the feed's column as wide on the right (look.css), the table
    between them. The shared scene's sizes in the picture's unit: a figure 1.75 rem, the rail half a
    rem, names of at most 4.5 rem leaning 32° (O211 H2: the names' text is the picture's). */
 .mg-composition {
   --composition-width: 76.5;
-  --composition-height: 26.0625;
+  --composition-height: 29.1875;
   --smg-fig-size: calc(1.75 * var(--u));
   --smg-rail: calc(0.5 * var(--u));
   --smg-seat-air: calc(0.5 * var(--u));
@@ -113,7 +113,7 @@
 }
 
 .mg-composition .mg-clock {
-  font-size: calc(1.75 * var(--u));
+  font-size: calc(2.25 * var(--u));
   line-height: 1;
 }
 

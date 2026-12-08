@@ -27,7 +27,7 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.15rem;
+  gap: calc(0.15 * var(--u, 1rem));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -36,8 +36,8 @@
 .bd-rank-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.1rem;
-  padding: 0 0.2rem;
+  gap: calc(0.1 * var(--u, 1rem));
+  padding: 0 calc(0.2 * var(--u, 1rem));
   border: 1px solid var(--smg-scene-muted);
   border-radius: var(--sk-radius-pill);
 }
@@ -84,7 +84,7 @@
 @media (min-width: 900px) and (orientation: landscape) {
   .bd-input {
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.25rem var(--sk-space-2);
+    gap: calc(0.25 * var(--u, 1rem)) var(--sk-space-2);
   }
 
   .bd-input > * {
@@ -102,6 +102,6 @@
   }
 
   .bd-input > .bd-actions > .bd-cut {
-    min-width: 7rem;
+    min-width: calc(7 * var(--u, 1rem));
   }
 }

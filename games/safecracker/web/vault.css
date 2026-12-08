@@ -52,15 +52,15 @@
   justify-content: safe center;
   gap: calc(var(--fit, 1) * var(--sk-space-2));
   /* Room for the hinges outside the door's left edge. */
-  padding-inline: 0.5rem;
+  padding-inline: calc(0.5 * var(--u, 1rem));
 }
 
 /* The code's line and Spring Herald's hint, on the veil. */
 .sc-facts {
   display: grid;
-  gap: 0.3rem;
-  width: min(100%, 34rem);
-  padding: calc(var(--fit, 1) * 0.5rem) 0.75rem;
+  gap: calc(0.3 * var(--u, 1rem));
+  width: min(100%, calc(34 * var(--u, 1rem)));
+  padding: calc(var(--fit, 1) * calc(0.5 * var(--u, 1rem))) calc(0.75 * var(--u, 1rem));
   color: var(--sc-on-veil);
   text-align: center;
   background: var(--sc-veil);
@@ -86,15 +86,17 @@
     'dial handle';
   align-items: center;
   justify-items: center;
-  gap: calc(var(--fit, 1) * 0.75rem) calc(var(--fit, 1) * 1.5rem);
+  gap: calc(var(--fit, 1) * calc(0.75 * var(--u, 1rem)))
+    calc(var(--fit, 1) * calc(1.5 * var(--u, 1rem)));
   max-width: 100%;
-  padding: calc(var(--fit, 1) * 1rem) calc(var(--fit, 1) * 1.75rem);
+  padding: calc(var(--fit, 1) * calc(1 * var(--u, 1rem)))
+    calc(var(--fit, 1) * calc(1.75 * var(--u, 1rem)));
   background: linear-gradient(145deg, #b3bec8 0%, #75838f 55%, #5a6773 100%);
-  border: 0.35rem solid var(--sc-steel-edge);
-  border-radius: 1rem;
+  border: calc(0.35 * var(--u, 1rem)) solid var(--sc-steel-edge);
+  border-radius: calc(1 * var(--u, 1rem));
   box-shadow:
-    0 0.6rem 1.6rem rgb(0 0 0 / 45%),
-    inset 0 0 0 0.25rem rgb(255 255 255 / 12%);
+    0 calc(0.6 * var(--u, 1rem)) calc(1.6 * var(--u, 1rem)) rgb(0 0 0 / 45%),
+    inset 0 0 0 calc(0.25 * var(--u, 1rem)) rgb(255 255 255 / 12%);
 }
 
 /* The door's parts above its steel and the shimmer. */
@@ -107,11 +109,11 @@
 
 .sc-hinge {
   position: absolute;
-  left: -0.75rem;
-  width: 0.7rem;
+  left: calc(-0.75 * var(--u, 1rem));
+  width: calc(0.7 * var(--u, 1rem));
   height: 18%;
   background: linear-gradient(90deg, #4f5c68, #c4ced7 50%, #4f5c68);
-  border-radius: 0.25rem;
+  border-radius: calc(0.25 * var(--u, 1rem));
 }
 
 .sc-hinge--top {
@@ -124,14 +126,14 @@
 
 .sc-lamp {
   position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
+  top: calc(0.5 * var(--u, 1rem));
+  right: calc(0.5 * var(--u, 1rem));
   z-index: 1;
-  width: 0.8rem;
-  height: 0.8rem;
+  width: calc(0.8 * var(--u, 1rem));
+  height: calc(0.8 * var(--u, 1rem));
   background: radial-gradient(circle at 35% 35%, #ff8a80, #e0241b 60%, #8f120c);
   border-radius: 50%;
-  box-shadow: 0 0 0.5rem #ff3b30;
+  box-shadow: 0 0 calc(0.5 * var(--u, 1rem)) #ff3b30;
 }
 
 /* A band of light across the steel, behind the door's parts. */
@@ -148,19 +150,19 @@
 /* A new own answer: the door's edge glows once (nothing under reduced motion). */
 .sc-door-react {
   position: absolute;
-  inset: -0.35rem;
+  inset: calc(-0.35 * var(--u, 1rem));
   border-radius: inherit;
   opacity: 0;
   box-shadow:
-    0 0 0 0.2rem #f2b705,
-    0 0 1.2rem #f2b705;
+    0 0 0 calc(0.2 * var(--u, 1rem)) #f2b705,
+    0 0 calc(1.2 * var(--u, 1rem)) #f2b705;
   pointer-events: none;
 }
 
 /* The handle: three spokes with a knob each round a hub. */
 .sc-handle {
   grid-area: handle;
-  width: max(3.25rem, calc(var(--fit, 1) * 5.5rem));
+  width: max(calc(3.25 * var(--u, 1rem)), calc(var(--fit, 1) * calc(5.5 * var(--u, 1rem))));
   aspect-ratio: 1;
 }
 
@@ -177,7 +179,7 @@
 
 .sc-spoke::after {
   position: absolute;
-  top: -0.2rem;
+  top: calc(-0.2 * var(--u, 1rem));
   left: 50%;
   width: 180%;
   aspect-ratio: 1;
@@ -203,17 +205,20 @@
   border-radius: 50%;
 }
 
-/* A low, narrow desktop scene (1024 × 600 with the Players panel open; O209, E1): the facts close
-   and the parts nearer, so the door keeps a fit above the kit's floor and the object never scrolls. */
+/* A low, narrow desktop scene at large text (no picture; the desktop's picture is one design at every
+   size, O211; O209, E1): the facts close and the parts nearer, so the door keeps a fit above the
+   kit's floor and the object never scrolls. */
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 640px) {
   @container smg-scene-box (max-width: 48rem) {
-    .sc-vault {
-      gap: 0.2rem;
-    }
+    .smg-scene:not([data-composition]) {
+      .sc-vault {
+        gap: 0.2rem;
+      }
 
-    .sc-facts {
-      gap: 0;
-      padding-block: 0.15rem;
+      .sc-facts {
+        gap: 0;
+        padding-block: 0.15rem;
+      }
     }
   }
 }
@@ -225,16 +230,16 @@
   }
 
   .sc-door {
-    gap: 0.4rem 0.9rem;
-    padding: 0.5rem 1.1rem;
+    gap: calc(0.4 * var(--u, 1rem)) calc(0.9 * var(--u, 1rem));
+    padding: calc(0.5 * var(--u, 1rem)) calc(1.1 * var(--u, 1rem));
   }
 
   .sc-dial {
-    width: 6.5rem;
+    width: calc(6.5 * var(--u, 1rem));
   }
 
   .sc-handle {
-    width: 3.25rem;
+    width: calc(3.25 * var(--u, 1rem));
   }
 }
 

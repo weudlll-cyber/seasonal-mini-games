@@ -5,8 +5,10 @@
  *
  * Responsibility: 02 §12.1. A desktop: under the bar a slim head (./SceneHead: the special, the
  *                 banner, "Log (N)"), the stage with the game's scene in the whole width, and the
- *                 input row as a bar across the scene's foot, above the docked chat (in a window
- *                 up to 680 px high without an open panel the head at the bar's end, O209); an open panel
+ *                 input row as a bar across the scene's foot, above the docked chat; the scene is
+ *                 one picture scaled as a whole (O211, ./composition.css; at large text, where it
+ *                 is not, a window up to 680 px high without an open panel has the head at the
+ *                 bar's end, O209); an open panel
  *                 is a column on the right beside all three, so nothing of the scene is covered
  *                 (O48). A phone: the head, then the stage over three rows round the input row
  *                 (a subgrid, as ./roundSplit.css does): the scene's part marked
@@ -45,14 +47,17 @@
   grid-area: dock;
 }
 
-/* A low desktop window (up to 680 px high, 1024 × 600): the head joins the input bar's row, at
-   its end, so the scene gets the head's height and the object never scrolls in its box (O209,
-   E1). The input keeps its parts on one line; the head takes what is left and wraps there.
-   With a panel open the row is too narrow for both (the input would wrap to three lines), so
-   the head keeps its own row there; at 1280 × 720 the object fits without it, and Bomb
-   Defusal's help line keeps its one line (journey 33). */
+/* A low desktop window at large text (up to 680 px high; the scene is no picture there, which
+   would otherwise just scale, O211): the head joins the input bar's row, at its end, so the scene
+   gets the head's height and the object never scrolls in its box (O209, E1). The input keeps its
+   parts on one line; the head takes what is left and wraps there. With a panel open the row is
+   too narrow for both (the input would wrap to three lines), so the head keeps its own row
+   there, and Bomb Defusal's help line keeps its one line (journey 33). */
 @media (max-height: 680px) {
-  .round-live[data-view='desktop'][data-layout='scene']:not([data-panel]) {
+  .round-live[data-view='desktop'][data-layout='scene']:not(
+      [data-panel],
+      :has([data-composition])
+    ) {
     grid-template-columns: minmax(max-content, 1fr) minmax(min-content, max-content);
     grid-template-rows: auto minmax(0, 1fr) auto;
     grid-template-areas:
@@ -62,13 +67,14 @@
   }
 
   /* One row there: the special's sentence wraps within its share, "Log (N)" stays beside it. */
-  .round-live[data-view='desktop'][data-layout='scene']:not([data-panel]) > .round-scene-head {
+  .round-live[data-view='desktop'][data-layout='scene']:not([data-panel], :has([data-composition]))
+    > .round-scene-head {
     flex-wrap: nowrap;
     align-self: center;
     justify-content: flex-end;
   }
 
-  .round-live[data-view='desktop'][data-layout='scene']:not([data-panel])
+  .round-live[data-view='desktop'][data-layout='scene']:not([data-panel], :has([data-composition]))
     > .round-scene-head
     > :is(.round-special-line, .round-banner) {
     flex: 1 1 auto;

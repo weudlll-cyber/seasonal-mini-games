@@ -35,7 +35,7 @@
 /* Spring Herald's hint for the whole round: a highlighted line (O35). */
 .bd-hint {
   margin: 0;
-  padding: 0.3rem 0.6rem;
+  padding: calc(0.3 * var(--u, 1rem)) calc(0.6 * var(--u, 1rem));
   border-radius: var(--sk-radius);
   border-left: 4px solid var(--season, var(--sk-color-accent));
   background: color-mix(in srgb, var(--season, var(--sk-color-accent)) 22%, var(--sk-color-card));
@@ -49,7 +49,7 @@
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: calc(0.3 * var(--u, 1rem));
 }
 
 .bd-sequence {
@@ -66,8 +66,8 @@
 .bd-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.05rem 0.45rem;
+  gap: calc(0.3 * var(--u, 1rem));
+  padding: calc(0.05 * var(--u, 1rem)) calc(0.45 * var(--u, 1rem));
   border-radius: var(--sk-radius-pill);
   border: 1px solid var(--sk-color-border-strong);
   background: var(--sk-color-card);
@@ -105,7 +105,7 @@
    help line stands on the card's ground, its text 4.5:1 or more as on the page. */
 @media (max-width: 899px), (orientation: portrait) {
   .bd-help {
-    padding-inline: 0.4rem;
+    padding-inline: calc(0.4 * var(--u, 1rem));
     background: var(--sk-color-card);
     border-radius: var(--sk-radius);
   }
@@ -117,7 +117,7 @@
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: calc(0.3 * var(--u, 1rem));
 }
 
 /* One row at 100 % text (the basis is 0); with larger text a slot asks for the room its colour
@@ -125,7 +125,7 @@
 .bd-slot {
   /* Its width, not the window's, decides whether the colour name shows (below). */
   container: bd-slot / inline-size;
-  flex: 1 1 calc((1rem - 16px) * 10);
+  flex: 1 1 calc((calc(1 * var(--u, 1rem)) - 16px) * 10);
   min-width: 0;
   min-height: var(--sk-hit-target);
   display: flex;
@@ -153,8 +153,8 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0 0.3rem;
+  gap: calc(0.25 * var(--u, 1rem));
+  padding: 0 calc(0.3 * var(--u, 1rem));
   border: none;
   background: none;
   color: inherit;
@@ -183,7 +183,7 @@
 .bd-wires {
   display: grid;
   grid-template-columns: repeat(var(--bd-cols, 6), minmax(var(--sk-hit-target), 1fr));
-  gap: 0.3rem;
+  gap: calc(0.3 * var(--u, 1rem));
 }
 
 .bd-wires[data-count='4'] {
@@ -225,8 +225,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
-  padding: 0 0.4rem;
+  gap: calc(0.3 * var(--u, 1rem));
+  padding: 0 calc(0.4 * var(--u, 1rem));
 }
 
 .bd-wire[data-harmless='true'] .bd-wire-name {

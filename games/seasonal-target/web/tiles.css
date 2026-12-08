@@ -44,7 +44,7 @@
 .st-board {
   position: relative;
   flex: 1 1 0;
-  min-height: 10rem;
+  min-height: calc(10 * var(--u, 1rem));
   container-type: size;
   display: grid;
   place-items: center;
@@ -133,11 +133,13 @@
   z-index: 1;
   top: 1px;
   left: 1px;
-  padding: 0 0.15rem;
+  padding: 0 calc(0.15 * var(--u, 1rem));
   border-radius: 2px;
   background: var(--st-quarter);
   color: var(--st-on-quarter);
-  font-size: max(0.875rem, 30cqmin);
+  /* The picture's text (20 px at the reference, never under 14 px at the smallest scale, O211 H2);
+     0.875 rem outside the picture. */
+  font-size: max(var(--scene-text, 0.875rem), 30cqmin);
   font-weight: var(--sk-font-weight-strong);
   line-height: 1.2;
   white-space: nowrap;
@@ -198,7 +200,7 @@
   border-radius: 2px;
   background: var(--sk-color-card);
   color: var(--sk-color-text);
-  font-size: max(0.5rem, 26cqmin);
+  font-size: max(calc(0.5 * var(--u, 1rem)), 26cqmin);
   line-height: 1.1;
 }
 

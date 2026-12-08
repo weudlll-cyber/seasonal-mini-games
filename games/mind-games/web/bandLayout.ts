@@ -84,8 +84,10 @@ export function layoutOf(
 // Px on the page per px of the reference inside a scaled picture (O211: its `--fit`, of a 16 px rem);
 // 1 outside one (the phone's felt).
 function unitOf(band: HTMLElement): number {
-  if (band.closest('[data-composition]') === null) return 1;
-  const fit = Number.parseFloat(getComputedStyle(band).getPropertyValue('--fit')) || 1;
+  const picture = band.closest('[data-composition]');
+  if (picture === null) return 1;
+  // The picture's own: its parts take `--fit` as 1 (apps/web/src/round/composition.css).
+  const fit = Number.parseFloat(getComputedStyle(picture).getPropertyValue('--fit')) || 1;
   const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   return (fit * rem) / 16;
 }

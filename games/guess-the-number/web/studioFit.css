@@ -1,25 +1,25 @@
 /*
  * @file   games/guess-the-number/web/studioFit.css
  * @module games/guess-the-number/web
- * @brief  The studio's object in a low desktop window (./Studio): its parts side by side, the LED
- *         panel compact, so the object never scrolls in its box (O209, E1).
+ * @brief  The studio's object in the desktop picture and in a low or narrow window at large text
+ *         (./Studio): the LED panel compact, so the object never scrolls in its box (O209, E1, O211).
  *
- * Responsibility: 02 §12.1 (O208, O209). A desktop window up to 800 px high (1280 × 720): the LED
- *                 panel puts the number, its answer and the heat bar on one line, the comment
- *                 under them; in a narrow scene (the Players panel open) with the phone's number
- *                 and heat bar and thin padding. Up to 680 px high in a wide scene (1024 × 600
- *                 without a panel; the scene's box is @smg/ui's `smg-scene-box` container): the
- *                 facts span the top and
- *                 the LED panel and "Just in" stand side by side under them. The scene's width is
- *                 asked in rem, so at large text the parts stay one column and the view scrolls
- *                 as a whole (apps/web largeText.css). Nothing is hidden or cut, the text keeps
- *                 the kit's floors, and the object's fit (`--fit`, floor 0.6) shrinks the rest. A
- *                 phone has the thin padding too, and the heat bar beside the LED panel's title.
+ * Responsibility: 02 §12.1 (O208, O209, O211). The desktop picture (`data-composition`, designed at
+ *                 1280 × 720 and scaled as a whole): the LED panel puts the number, its answer and
+ *                 the heat bar on one line, the comment under them, at every desktop size. A desktop
+ *                 window at large text (no picture) keeps the rules by size: up to 800 px high the
+ *                 same compact panel; in a narrow scene the phone's number and heat bar and thin
+ *                 padding; up to 680 px high in a wide scene (the scene's box is @smg/ui's
+ *                 `smg-scene-box` container) the facts span the top and the LED panel and "Just in"
+ *                 stand side by side under them. Nothing is hidden or cut, the text keeps the kit's
+ *                 floors. A phone has the thin padding too, and the heat bar beside the LED panel's
+ *                 title.
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 800px) {
+/* The compact LED panel: the picture's at every size, a low window's at large text. */
+.smg-scene[data-composition] {
   .gtn-stage {
-    gap: calc(var(--fit, 1) * var(--sk-space-1));
+    gap: var(--sk-space-1);
   }
 
   .gtn-led-body {
@@ -27,37 +27,60 @@
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: center;
-    column-gap: 0.75rem;
+    column-gap: calc(0.75 * var(--u));
   }
 
   .gtn-led-who,
   .gtn-led-comment {
     flex: 1 0 100%;
   }
+}
 
-  /* A narrow scene (the Players panel open): the phone's number and shorter heat bar keep that one
-     line, and the blocks' padding is thin, so "Just in" keeps its two rows. */
+@media (min-width: 900px) and (orientation: landscape) and (max-height: 800px) {
+  .smg-scene:not([data-composition]) {
+    .gtn-stage {
+      gap: calc(var(--fit, 1) * var(--sk-space-1));
+    }
+
+    .gtn-led-body {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      column-gap: 0.75rem;
+    }
+
+    .gtn-led-who,
+    .gtn-led-comment {
+      flex: 1 0 100%;
+    }
+  }
+
+  /* A narrow scene: the phone's number and shorter heat bar keep that one line, and the blocks'
+     padding is thin, so "Just in" keeps its two rows. */
   @container smg-scene-box (max-width: 48rem) {
-    .gtn-led .gtn-heat {
-      width: 5rem;
-    }
+    .smg-scene:not([data-composition]) {
+      .gtn-led .gtn-heat {
+        width: 5rem;
+      }
 
-    .gtn-led-number {
-      font-size: var(--sk-floor-display, 24px);
-    }
+      .gtn-led-number {
+        font-size: var(--sk-floor-display, 24px);
+      }
 
-    .gtn-facts,
-    .gtn-led,
-    .gtn-justin {
-      padding-block: 0.2rem;
-    }
+      .gtn-facts,
+      .gtn-led,
+      .gtn-justin {
+        padding-block: 0.2rem;
+      }
 
-    .gtn-facts {
-      gap: 0.15rem;
-    }
+      .gtn-facts {
+        gap: 0.15rem;
+      }
 
-    .gtn-facts .gtn-hint {
-      padding-block: 0.1rem;
+      .gtn-facts .gtn-hint {
+        padding-block: 0.1rem;
+      }
     }
   }
 }
@@ -92,9 +115,10 @@
   }
 }
 
+/* Low and wide at large text: the facts over the LED panel and "Just in" side by side. */
 @media (min-width: 900px) and (orientation: landscape) and (max-height: 680px) {
   @container smg-scene-box (min-width: 48rem) {
-    .gtn-stage {
+    .smg-scene:not([data-composition]) .gtn-stage {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       grid-template-rows: auto minmax(0, 1fr);
@@ -103,24 +127,24 @@
         'led justin';
       align-items: start;
       column-gap: var(--sk-space-2);
-    }
 
-    .gtn-stage > * {
-      width: auto;
-    }
+      > * {
+        width: auto;
+      }
 
-    .gtn-stage > .gtn-facts {
-      grid-area: facts;
-    }
+      > .gtn-facts {
+        grid-area: facts;
+      }
 
-    .gtn-stage > .gtn-led {
-      grid-area: led;
-    }
+      > .gtn-led {
+        grid-area: led;
+      }
 
-    /* "Just in" takes the row's height and scrolls its rows down to its floor (./studio.css). */
-    .gtn-stage > .gtn-justin {
-      grid-area: justin;
-      align-self: stretch;
+      /* "Just in" takes the row's height and scrolls its rows down to its floor (./studio.css). */
+      > .gtn-justin {
+        grid-area: justin;
+        align-self: stretch;
+      }
     }
   }
 }

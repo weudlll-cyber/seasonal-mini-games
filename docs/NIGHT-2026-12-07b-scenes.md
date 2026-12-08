@@ -1118,3 +1118,89 @@ feat/game-scenes at `cac0890` (every file the branch changed against master, rou
 | games/seasonal-target/web/panels.test.tsx |    278 |   294 |
 | games/seasonal-target/web/room.css        |      - |   234 |
 | packages/ui/src/scene/scene.css           |      - |   146 |
+
+## Round 7 (2026-12-07/08, owner decisions H1 to H5, DECISIONS O211)
+
+One composition per game, designed at 1280 × 720 and scaled as a whole at every desktop size.
+Mind Games first on `feat/mind-games-table` (H1 to H3, fix 1; `b19ead5`), merged into
+`feat/game-scenes` (`ad3e7e5`), then H5 and fix 2 there.
+
+### Per item
+
+- **H1, the platform's composition** (`apps/web/src/round/useComposition.ts`, `composition.css`):
+  the frame gives `[data-composition]` its scale, the smaller of the frame's width and height over
+  the reference's, at least 0.6, above 1 on a larger window; the picture is written in real
+  lengths (`--u`, the picture's rem; `--scene-text`, 20 px at the reference, never under 14 px;
+  the kit's space and font tokens restated in `u`), not a zoom or transform, so the kit's probe
+  measures what is shown. A child of the picture gets `--fit: 1`, so nothing is scaled twice.
+  The picture is centred on empty ground. The docked chat strip and the input bar are outside it.
+- **Mind Games** (H1 to H3, fix 1): the table, the cards, the seats, the standings and the feed in
+  the picture (reference 76.5 × 29.1875 rem, 1224 × 467 px over the 100 px strip); the
+  per-height rules, round 6's large cards at 1024 × 600, the level names and D2's seat cut are
+  gone; 30 seats at every size, "+N more" from the 31st (`ringMath.ts`); a flight's coin and
+  "×N" are laid out at the picture's scale (`bandLayout.ts` `unitOf`, `FlightBand.tsx`), so a
+  landed count covers no card text (fix 1); `flightTimes.ts` split from `flights.ts` (300 lines).
+- **H5, the four guessing games:** the shared frame (`packages/ui/src/scene`) is the picture
+  (`useSceneView`, new; Mind Games' `useScene` now wraps it): standings 12, object, ranking 24 of
+  the reference's rem, 1224 × 410 px; the games' sizes in `u`. Bomb Defusal's input is two rows,
+  so its reference height is its stage's, 1224 × 341 px (21.3125 rem). The per-size switches
+  (the scene box under 48 rem, Safecracker's and Bomb's 640 px blocks, Bomb's short wire names,
+  the 680 px head at the input bar's end, Guess's low-box blocks) now hold only where there is no
+  picture: a large text size (a root of 26 px or more). Target's "Hint" tag takes the picture's
+  text (20 px at the reference).
+- **H4:** the phone keeps its layout (the picture only from 900 px wide, landscape, as the kit's
+  dock).
+- **Fix 2:** the result's slim bar on a phone puts its buttons on a second row, right-aligned,
+  where they do not fit (`apps/web/src/match/match.css`); at 390 × 844 and 320 × 568 "Host",
+  "Back to the call" and "Play" are whole, no side scroll.
+
+### Scale and smallest text per game and size (Chromium, light, 30 bots, `logs/measure7.mjs`)
+
+Smallest text measured inside the picture; the texts that follow a tile or a drawing keep their
+sweep exemptions (Target's player tag T196, Bomb's timer O209).
+
+| Game             | 1024 × 600      | 1280 × 720      | 1366 × 768      | 1920 × 1000     |
+| ---------------- | --------------- | --------------- | --------------- | --------------- |
+| Mind Games       | 0.743, 14.86 px | 1, 20 px        | –               | 1.522, 30.44 px |
+| Guess The Number | 0.707, 14.14 px | 1, 20 px        | 1.07, 21.4 px   | 1.522, 30.44 px |
+| Safecracker      | 0.707, 14.14 px | 1, 20 px        | 1.07, 21.4 px   | 1.522, 30.44 px |
+| Bomb Defusal     | 0.648, 14.0 px  | 1, 20 px        | 1.07, 21.4 px   | 1.522, 30.44 px |
+| Seasonal Target  | 0.79, 15.8 px   | 0.993, 19.86 px | 1.063, 21.26 px | 1.516, 30.32 px |
+
+No page scroll and no side scroll at any of these sizes; Mind Games seats 30 and shows "+1 more"
+(31 players with the host) at each; no landed "×N" over card text. A name label crossing a card's
+"1 pt" while a flight descends remains (owner question below).
+
+### Owner's questions (round 7), with a proposal
+
+1. **Mind Games with a panel open:** the panel lies over the picture's right part (the feed), the
+   picture keeping its scale. Proposal: keep it; the panel is a moment's look.
+2. **The guessing games with a panel open** at 1024 × 600 or 900 px wide: the panel stays a column
+   beside the scene (O48), the picture scales to the narrower frame and, below the floor 0.6, the
+   scene's box scrolls. Proposal: keep it (kit O111's semantics), or let the panel lie over the
+   ranking as in Mind Games.
+3. **The reference text is 20 px** (raised from 16 px so 1024 × 600 keeps 14 px). Proposal: keep.
+4. **A 20 px root font** (the kit's larger text, under 26 px) is neutralised inside the picture,
+   which scales by the window; from 26 px on there is no picture. Proposal: keep.
+5. **A name label crossing "1 pt"** on a card while its flight descends (about 0.3 s). Proposal:
+   keep; it lands clear.
+6. **The phase strip and "Hide my switches"** stay at their own size outside or over the corner of
+   the picture. Proposal: keep (44 px targets).
+7. **Target's player tag on a tile** (T196) stays tile-sized, under 14 px at small sizes; a 14 px
+   tag cannot fit an 18 px tile. Proposal: keep the exemption.
+8. **The reference height differs per branch** (Mind Games 417 px on `feat/mind-games-table`, 467 px
+   on `feat/game-scenes`, where the chat strip is 100 px). Proposal: none needed; the merge of
+   `feat/game-scenes` carries 467.
+
+### Kit findings (round 7)
+
+- `useFitScale` only shrinks (a scale above 1 is the game's own); `FIT_FLOORS` is not exported.
+- The probe's `allowedSizes` accepts only a scale under 1, and the probe is not zoom-aware (the
+  reason for real lengths over a zoom).
+- `fit.css`'s `--sk-fit-*` are recomputed from the root's tokens, so a scaled picture restates
+  them.
+
+### Noticed, left alone
+
+- Target's head wraps its buttons onto a second line at 1024 × 600 (outside the picture, as
+  before).

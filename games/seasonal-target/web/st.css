@@ -35,11 +35,11 @@
   }
 
   .st-input > .st-row {
-    flex: 0 1 18rem;
+    flex: 0 1 calc(18 * var(--u, 1rem));
   }
 
   .st-input > .st-message {
-    flex: 1 1 12rem;
+    flex: 1 1 calc(12 * var(--u, 1rem));
   }
 
   .st-input > .st-typed {
@@ -82,7 +82,7 @@
 /* Spring Herald's quarter for the whole round: a highlighted line (O35). */
 .st-hint {
   margin: 0;
-  padding: 0.3rem 0.6rem;
+  padding: calc(0.3 * var(--u, 1rem)) calc(0.6 * var(--u, 1rem));
   border-radius: var(--sk-radius);
   border-left: 4px solid var(--season, var(--sk-color-accent));
   background: color-mix(in srgb, var(--season, var(--sk-color-accent)) 22%, var(--sk-color-card));
@@ -129,14 +129,14 @@
 }
 
 .st-field input {
-  width: 4rem;
+  width: calc(4 * var(--u, 1rem));
   min-height: var(--sk-hit-target);
 }
 
 .st-cross {
   display: grid;
   grid-template-columns: repeat(4, var(--sk-hit-target));
-  gap: 0.25rem;
+  gap: calc(0.25 * var(--u, 1rem));
 }
 
 .st-move {
@@ -150,8 +150,8 @@
 
 .st-go {
   flex: 1;
-  min-height: 3.25rem;
-  padding: 0 1.75rem;
+  min-height: calc(3.25 * var(--u, 1rem));
+  padding: 0 calc(1.75 * var(--u, 1rem));
   font-size: var(--sk-font-size-lead);
 }
 
@@ -170,7 +170,7 @@
    keeps the first part's height. */
 .st-players {
   margin: 0;
-  padding-left: 1.25rem;
+  padding-left: calc(1.25 * var(--u, 1rem));
   display: grid;
   gap: var(--sk-space-1);
 }
@@ -182,8 +182,8 @@
 /* A phone (the loupe's fields): narrow padding, so "30" fits (night-5 review). */
 @media (max-width: 899px) {
   .st-field input {
-    width: 3.5rem;
-    padding-inline: 0.3rem;
+    width: calc(3.5 * var(--u, 1rem));
+    padding-inline: calc(0.3 * var(--u, 1rem));
     text-align: center;
   }
 }
