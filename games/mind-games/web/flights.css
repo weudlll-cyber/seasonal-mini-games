@@ -3,8 +3,9 @@
  * @module games/mind-games/web
  * @brief  The flight band and its motion: coins flying between the seasons' cards (02e §11.1).
  *
- * Responsibility: the band, a row of the card's own layout that holds the flights' row (60 px on
- *                 the phone, the cards' `--mg-band-h` on the oval table), and the table's sky,
+ * Responsibility: the band, a row of the card's own layout that holds the flights' row on the
+ *                 phone (60 px; on the oval table a line over the cards' icons, where the coins
+ *                 land, ./cardText.css, O212 K1), and the table's sky,
  *                 where they are drawn (clipped at the table's edges, so a flight never covers the
  *                 chat), neither catching a click (it goes through to the card). Every length is
  *                 in the scaled picture's px (`--px`, O211; 1 px on the phone), so coins, labels
@@ -25,8 +26,8 @@
  *                 nothing is drawn (./FlightBand).
  * Spec:           docs/spec/02e-game-mind-games.md §11.1
  */
-/* Its height holds 4 px clear under the card's button and its "✓ Your choice" pill, a label
-   (16 or 17 px) and All's square (36 px). */
+/* On the phone its height holds 4 px clear under the card's button, a label (16 or 17 px) and
+   All's square (36 px). */
 .mg-band {
   position: relative;
   height: var(--mg-band-h, 60px);

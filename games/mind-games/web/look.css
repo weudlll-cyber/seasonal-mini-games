@@ -23,9 +23,9 @@
   --game-stage-shadow: var(--smg-room-shadow);
   --game-veil: var(--smg-veil);
   --game-on-stage: var(--smg-on-room);
-  /* The feed's column at the picture's right edge, as wide as the standings at its left (./table.css),
-     the table between them (O211). */
-  --game-column-width: 12;
+  /* The feed's column at the picture's right edge, the table between it and the standings
+     (./table.css; O211, narrower for the table's room, O212 K1). */
+  --game-column-width: 11.5;
   --mg-card-light: linear-gradient(165deg, rgb(255 255 255 / 24%) 0%, transparent 50%);
   --mg-card-shadow: 0 0 10px rgb(0 0 0 / 20%), 0 8px 12px rgb(0 0 0 / 40%);
   --mg-glow: #fff;
