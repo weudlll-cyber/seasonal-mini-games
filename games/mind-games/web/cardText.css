@@ -139,9 +139,9 @@
 }
 
 /* The cards on the oval table (O210 F1, O211, O212 K1): written in the picture's unit and text, so
-   they keep the draft's proportions at every window. A card is small on the felt: 5.75 rem wide
-   (5.5 rem with All's fifth) and about 7.6 rem high at the reference (92 x 121 px on a felt about
-   540 x 262 px: under half its height and 17 % of the table's width), with its icon, its name and "1
+   they keep the draft's proportions at every window. A card is small on the felt: 5.5 rem wide
+   (5.25 rem with All's fifth) and about 7.6 rem high at the reference (88 x 121 px on a felt about
+   505 x 245 px: under half its height and under 17 % of the table's width), with its icon, its name and "1
    pt" on two short lines, the count large and "N s ago", all in the picture's 20 px text (O211 H2);
    the cards never grow to fill the table. They sit in the felt's middle, the countdown at the felt's
    top, open felt around them for the flights, which land on the card's icon (./flights.css), their
@@ -164,7 +164,7 @@
   }
 
   .mg-choices {
-    --mg-card-w: calc(5.75 * var(--u));
+    --mg-card-w: calc(5.5 * var(--u));
     /* The counts' row: the number's line, the age's and the padding under them. */
     --mg-counts-h: calc(1.575 * var(--u) + 1.05 * var(--scene-text) + 0.15 * var(--u));
     grid-row: 2;
@@ -172,7 +172,7 @@
   }
 
   .mg-choices[data-count='5'] {
-    --mg-card-w: calc(5.5 * var(--u));
+    --mg-card-w: calc(5.25 * var(--u));
   }
 
   /* The band is no row of the card here: a line over the cards' icons, so a coin's middle lands on

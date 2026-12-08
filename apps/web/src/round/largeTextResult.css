@@ -90,6 +90,16 @@
     overflow-wrap: anywhere;
   }
 
+  /* A name with its bust and steps (./PlayerName, O212 K2) wraps too, so the name keeps a line
+     of its own rather than shrink to nothing beside them. */
+  .match-result-page .player-named {
+    flex-wrap: wrap;
+  }
+
+  .match-result-page .player-named > .player-name {
+    min-width: min-content;
+  }
+
   /* A game's own result scrolls as one, its next round's box at its own height. */
   .match-result-page .round-result.round-result--own {
     grid-template-rows: none;
@@ -152,6 +162,16 @@
       max-width: 100%;
       white-space: normal;
       overflow-wrap: anywhere;
+    }
+
+    /* "(you)", the bust and the steps go to lines of their own where the name has no room
+       beside them (sweep 48056990787: "dev-host" cut to nothing beside its bust, O212 K2). */
+    .match-result-page :is(.round-player, .player-named) {
+      flex-wrap: wrap;
+    }
+
+    .match-result-page .player-named > .player-name {
+      min-width: min-content;
     }
   }
 }
