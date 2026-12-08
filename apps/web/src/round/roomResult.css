@@ -53,6 +53,11 @@
   border-radius: 18px;
 }
 
+/* The team result and the standings: a gap between the one's last line and the other's heading. */
+.room-result-more > * + * {
+  margin-top: var(--sk-space-2);
+}
+
 .room-result-more:empty {
   display: none;
 }

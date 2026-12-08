@@ -11,9 +11,9 @@
  *                 its middle card (T150) and the team result and standings after it. Here:
  *                 with "All placings" open the first part grows and the page scrolls; the
  *                 placings (and the match summary's standings) as a table with fixed number
- *                 columns that fits a 390 px phone without scrolling; a player's name on one
- *                 line, shrinking with an ellipsis at its end until focus or a tap shows it
- *                 whole (./PlayerName, ./playerName.css), "(you)" never cut; the viewer's own
+ *                 columns that fits a 390 px phone without scrolling; a player's name whole,
+ *                 wrapping where it has no room, never with an ellipsis, its steps and "(you)"
+ *                 going under it (./PlayerName, ./playerName.css, O214 N4); the viewer's own
  *                 line highlighted; the team result list. Colours only from the tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12
  */
@@ -97,17 +97,28 @@
   width: 5rem;
 }
 
-/* The player cell: icon, name and "(you)" on one line; only the name shrinks, "(you)" never. */
+/* The player cell: icon, name, Discord steps and "(you)" on one line where they fit; where they
+   do not, the steps and "(you)" go to the next line and the name keeps its longest word whole,
+   a longer one wrapping, never one letter a line (O214 N4). */
 .round-player {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sk-space-1);
   min-width: 0;
   white-space: nowrap;
 }
 
-.round-player .player-name {
-  min-width: 0;
+/* The name block starts on the icon's line (its narrowest), grows to its whole width where the
+   cell has it, and wraps its steps under the name where it does not. */
+.round-player .player-named {
+  flex: 1 1 min-content;
+  flex-wrap: wrap;
+  max-width: max-content;
+}
+
+.round-player .player-named > .player-name {
+  min-width: auto;
   max-width: none;
 }
 
@@ -172,11 +183,6 @@
 
   .round-table[data-testid='match-standings'] :is(th, td) {
     padding-inline: 2px;
-  }
-
-  /* "(you)" goes under a name that has no room beside it. */
-  .round-table[data-testid='match-standings'] .round-player {
-    flex-wrap: wrap;
   }
 
   /* The last column ("Pts", "Wins") needs less than "Guesses". */
