@@ -1,0 +1,20 @@
+Round 8 (O212 K1, K2) - pictures for the owner, light mode, from the local website-mode preview
+(127.0.0.1, badge "Mini Games · 87552b9 · 2026-12-08", feat/game-scenes' final tip, after the
+end sweep's fixes). Quick Test seed "look", 30 bots each, driven by logs/shots8.mjs. They
+replace shots/2026-12-08-a (taken on 46394f4, before the fixes).
+
+01-mind-games-1920x1000.png   Mind Games round, 30 bots: kit figures on the seats (season disc, crown
+                              for the viewer), small cards, a coin in mid-air.
+02-mind-games-1280x720.png    The same at 1280x720 (oval 518x259, card 88x121).
+03-mind-games-1024x600.png    The same at 1024x600.
+04-mind-games-result-1280x720.png  The result: the cheering winners (kit figure, expression "laugh").
+05-guess-1280x720.png         Guess The Number: busts in the ranking rows (ranking 28.5 rem).
+06-bomb-1280x720.png          Bomb Defusal: busts in the ranking rows.
+07-players-panel-1280x720.png Mind Games with the Players panel open: a bust before each name.
+08-safecracker-phone-390x844.png  Safecracker on a phone: busts in the ranking, no figures in the round.
+
+What is wrong (owner's questions in the night sheet): in 01 to 03 the coin caught mid-air crosses
+the countdown for a moment on its way to its card (question 7); in 07 the Players panel names only
+the players the delayed roster shows yet (question 5).
+
+Measurements are in docs/NIGHT-2026-12-07b-scenes.md, "Round 8".
