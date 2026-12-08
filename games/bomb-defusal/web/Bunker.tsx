@@ -13,13 +13,13 @@
  *                 (`view.ranking`), each drawn by ./RankLine. The same scene for a player and a
  *                 spectator; a spectator has no own row, so no cut is drawn. The look is
  *                 ./bunker.css.
- * Depends on:     react, @smg-game/bomb-defusal (views), @smg/game-sdk (StandingRow), @smg/ui
+ * Depends on:     react, @smg-game/bomb-defusal (views), @smg/game-sdk (Figures, StandingRow), @smg/ui
  *                 (SceneFrame), ./BombArt, ./bombClock (type), ./BombFacts, ./RankLine
  * Used by:        ./panels
  * Spec:           docs/spec/02c-game-bomb-defusal.md §10, §11, §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
 import type { SpectatorView } from '@smg-game/bomb-defusal';
-import type { StandingRow } from '@smg/game-sdk';
+import type { Figures, StandingRow } from '@smg/game-sdk';
 import { SceneFrame } from '@smg/ui';
 import type { ReactElement } from 'react';
 
@@ -36,6 +36,8 @@ export interface BunkerProps {
   readonly names: Readonly<Record<string, string>>;
   readonly viewerKey: string | null;
   readonly standings?: readonly StandingRow[] | undefined;
+  // Each player's figure code by key, for the ranking rows' busts (O212 K2).
+  readonly figures?: Figures | undefined;
   // The round's end and the server's time, for the drawn timer; null reads "--:--".
   readonly clock: RoundClock | null;
 }
@@ -72,7 +74,7 @@ export function Bunker(p: BunkerProps): ReactElement {
       object={object}
       standings={p.standings}
       viewerKey={p.viewerKey}
-      ranking={{ ...v.ranking, renderRow, signature: rankSignature }}
+      ranking={{ ...v.ranking, renderRow, signature: rankSignature, figures: p.figures }}
       fitKey={fitKey.join('|')}
     />
   );

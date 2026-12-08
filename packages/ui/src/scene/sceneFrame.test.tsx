@@ -11,7 +11,8 @@
  *                 a spectator has no pinned row. A row whose content
  *                 changed flashes once, the others and the first render not, and the flash ends.
  *                 The standings show the first three and the viewer's own row (K138), nothing
- *                 without standings.
+ *                 without standings. Every ranking row and standings line has the player's bust,
+ *                 decorative, the same figure for the same player (O212 K2).
  * Depends on:     vitest, @testing-library/react, ./SceneFrame
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1; docs/spec/09-testing-strategy.md §2
  */
@@ -136,5 +137,36 @@ describe('the standings', () => {
     cleanup();
     render(scene(rows, null));
     expect(screen.queryByTestId('scene-standings')).toBeNull();
+  });
+});
+
+describe('the busts (O212 K2)', () => {
+  const srcOf = (li: HTMLElement | undefined) =>
+    li?.querySelector<HTMLImageElement>('.smg-bust')?.getAttribute('src') ?? null;
+
+  it("stand before every ranking row and standings line, a player's the same in both", () => {
+    const figures = { c: 'x' };
+    render(
+      <SceneFrame
+        look="test-look"
+        object={null}
+        standings={[{ playerKey: 'c', name: 'C', rank: 1, points: 3, figure: 'x' }]}
+        viewerKey={null}
+        ranking={{
+          rows,
+          own: null,
+          renderRow: (r) => r.playerId,
+          signature: (r) => String(r.tries),
+          figures,
+        }}
+      />,
+    );
+    const ranked = within(screen.getByTestId('ranking-rows')).getAllByRole('listitem');
+    expect(ranked.map((li) => li.querySelectorAll('.smg-bust').length)).toEqual([1, 1, 1]);
+    const standing = within(screen.getByTestId('scene-standings')).getAllByRole('listitem')[0];
+    // Decorative: the name stands beside it.
+    expect(standing?.querySelector('.smg-bust')?.getAttribute('alt')).toBe('');
+    expect(srcOf(standing)).toBe(srcOf(ranked[0]));
+    expect(srcOf(ranked[0])).not.toBe(srcOf(ranked[1]));
   });
 });

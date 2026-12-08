@@ -42,6 +42,7 @@ export function PlayerPanel(props: PlayerPanelProps): ReactElement {
       names={props.names}
       viewerKey={props.viewerKey ?? null}
       standings={props.standings}
+      figures={props.figures}
       clock={clockOf(props)}
     />
   );
@@ -55,6 +56,7 @@ export function SpectatorPanel(props: SpectatorPanelProps): ReactElement {
       names={props.names}
       viewerKey={props.viewerKey ?? null}
       standings={props.standings}
+      figures={props.figures}
       clock={clockOf(props)}
     />
   );

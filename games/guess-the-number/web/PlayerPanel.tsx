@@ -135,6 +135,7 @@ export function PlayerPanel(props: PlayerPanelProps): ReactElement {
       names={props.names}
       viewerKey={props.viewerKey ?? null}
       standings={props.standings}
+      figures={props.figures}
       leafFall={leafFallOn(props)}
       frostMs={props.frostDelayMs}
       now={props.now}

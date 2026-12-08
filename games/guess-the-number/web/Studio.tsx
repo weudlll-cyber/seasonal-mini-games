@@ -14,14 +14,14 @@
  *                 scene for a player and a spectator; only the LED's guess differs (the player's
  *                 own newest, or the round's newest with its player's name). The look is
  *                 ./studio.css.
- * Depends on:     react, @smg-game/guess-the-number (views), @smg/game-sdk (GuessRow, StandingRow),
+ * Depends on:     react, @smg-game/guess-the-number (views), @smg/game-sdk (Figures, GuessRow, StandingRow),
  *                 @smg/ui (SceneFrame), ./FallenNumbers, ./JustIn, ./LedPanel, ./RangeBar,
  *                 ./RankLine, ./studioParts, ./text
  * Used by:        ./PlayerPanel, ./SpectatorPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
 import type { PlayerView, SpectatorView } from '@smg-game/guess-the-number';
-import type { GuessRow, StandingRow } from '@smg/game-sdk';
+import type { Figures, GuessRow, StandingRow } from '@smg/game-sdk';
 import { SceneFrame } from '@smg/ui';
 import type { ReactElement } from 'react';
 
@@ -43,6 +43,8 @@ export interface StudioProps {
   readonly names: Readonly<Record<string, string>>;
   readonly viewerKey: string | null;
   readonly standings?: readonly StandingRow[] | undefined;
+  // Each player's figure code by key, for the ranking rows' busts (O212 K2).
+  readonly figures?: Figures | undefined;
   // A Leaf Fall round: the fallen numbers stand among the facts.
   readonly leafFall: boolean;
   readonly frostMs: number | null;
@@ -121,7 +123,7 @@ export function Studio(p: StudioProps): ReactElement {
       object={<StudioObject {...p} rows={rows} led={led} />}
       standings={p.standings}
       viewerKey={p.viewerKey}
-      ranking={{ ...p.view.ranking, renderRow, signature: rankSignature }}
+      ranking={{ ...p.view.ranking, renderRow, signature: rankSignature, figures: p.figures }}
       fitKey={fitKey.join('|')}
     />
   );

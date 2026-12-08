@@ -88,7 +88,8 @@ export function Room(p: RoomProps): ReactElement {
       object={<RoomObject {...p} />}
       standings={standings}
       viewerKey={viewerKey}
-      ranking={{ ...p.view.ranking, renderRow, signature: rankSignature }}
+      // The round's figure codes for each ranking row's bust (O212 K2).
+      ranking={{ ...p.view.ranking, renderRow, signature: rankSignature, figures: p.panel.figures }}
       fitKey={fitKey.join('|')}
     />
   );

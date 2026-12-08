@@ -6,7 +6,8 @@
  * Responsibility: 02 §12.1 (O208), the part every guessing game shares; the game gives its object,
  *                 its ranking rows' content and its look (a class on the root). A desktop: three
  *                 parts side by side, the match standings on the left (the result's first rows,
- *                 kit K138: the first three and the viewer's own row, placing, name and points, in
+ *                 kit K138: the first three and the viewer's own row, placing, the player's bust
+ *                 (../Bust, O212 K2), name and points, in
  *                 the kit's plain list under a caption), the object in the centre as large as the
  *                 centre allows, the ranking on the right (./SceneRanking); in a narrow scene box
  *                 the standings over the ranking beside the object (O209). A phone: the object
@@ -21,7 +22,7 @@
  *                 floors leave over scrolls in the object's box, a Tab stop while it does
  *                 (`useScrollTabStop`). Layout and motion: ./sceneFrame.css.
  * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollTabStop), @seasonal/kit/plain.css
- *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ./SceneRanking,
+ *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ../Bust, ./SceneRanking,
  *                 ./useSceneView, ./sceneFrame.css
  * Used by:        ../index (games/<game>/web)
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
@@ -29,6 +30,7 @@
 import { useFitScale, useScrollTabStop } from '@seasonal/kit/react';
 import { useCallback, type ReactElement, type ReactNode } from 'react';
 
+import { Bust } from '../Bust.js';
 import { SceneRanking, type SceneRankingProps, type SceneRankRow } from './SceneRanking.js';
 import { useSceneView } from './useSceneView.js';
 import '@seasonal/kit/plain.css';
@@ -41,6 +43,8 @@ export interface SceneStanding {
   readonly name: string;
   readonly rank: number;
   readonly points: number;
+  // The player's figure code, as the server sends it (O212 K2).
+  readonly figure?: string | undefined;
 }
 
 export interface SceneFrameProps<R extends SceneRankRow> {
@@ -81,6 +85,7 @@ function SceneStandings(p: {
             data-own={s.playerKey === p.viewerKey ? 'true' : undefined}
           >
             <span className="smg-scene-place">{s.rank}</span>
+            <Bust code={s.figure} seed={s.playerKey} />
             <span className="smg-scene-name" title={s.name}>
               {s.name}
             </span>

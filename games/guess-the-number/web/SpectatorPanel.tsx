@@ -32,6 +32,7 @@ export function SpectatorPanel(props: SpectatorPanelProps): ReactElement {
       names={props.names}
       viewerKey={props.viewerKey ?? null}
       standings={props.standings}
+      figures={props.figures}
       leafFall={leafFallOn(props)}
       frostMs={null}
       now={NO_CLOCK}

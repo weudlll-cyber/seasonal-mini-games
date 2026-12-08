@@ -14,13 +14,13 @@
  *                 door's edge glow once. The ranking's rows are the server's (`view.ranking`), each
  *                 drawn by ./RankLine. The same scene for a player and a spectator; a spectator types
  *                 and tries nothing, so their dial rests. The look is ./vault.css.
- * Depends on:     react, @smg-game/safecracker (views), @smg/game-sdk (StandingRow), @smg/ui
+ * Depends on:     react, @smg-game/safecracker (views), @smg/game-sdk (Figures, StandingRow), @smg/ui
  *                 (SceneFrame), ./Dial, ./RankLine, ./text, ./typedDigit
  * Used by:        ./Board
  * Spec:           docs/spec/02b-game-safecracker.md §10, §10.1; docs/spec/02-game-guess-the-number.md §12.1
  */
 import type { Hint, PlayerView, SpectatorView } from '@smg-game/safecracker';
-import type { StandingRow } from '@smg/game-sdk';
+import type { Figures, StandingRow } from '@smg/game-sdk';
 import { SceneFrame } from '@smg/ui';
 import { useRef, type ReactElement } from 'react';
 
@@ -38,6 +38,8 @@ export interface VaultProps {
   readonly names: Readonly<Record<string, string>>;
   readonly viewerKey: string | null;
   readonly standings?: readonly StandingRow[] | undefined;
+  // Each player's figure code by key, for the ranking rows' busts (O212 K2).
+  readonly figures?: Figures | undefined;
 }
 
 // The viewer's newest code, or null (a spectator, or no code yet).
@@ -139,6 +141,7 @@ export function Vault(p: VaultProps): ReactElement {
         renderRow,
         signature: rankSignature,
         legend: <PegLegend />,
+        figures: p.figures,
       }}
       fitKey={fitKey.join('|')}
     />
