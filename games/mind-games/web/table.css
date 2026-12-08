@@ -65,32 +65,33 @@
 
 /* The picture at the reference window, in rem (1224 × 467 px, the body at 1280 × 720 below the
    website's header, over the 100 px chat strip; "Hide my switches" lies over its corner): the
-   standings 13 rem wide on the left (an eight-letter name with "you" whole in them), the feed's
-   column 11.5 rem on the right (look.css), the table between them, 13.75 rem in from the left and
-   11.75 rem from the right, so the oval is about 550 × 275 px and its small cards are under half
-   the felt's height (O212 K1). The shared scene's sizes in the picture's unit: a figure 1.5 rem
-   wide, the rail half a rem, names of at most 5.75 rem leaning 32° (O211 H2: the names' text is
-   the picture's 20 px; the sweep's "dev-host" in bold, 91 px, stays whole). */
+   standings 14.5 rem wide on the left (an eight-letter name with its bust and "you" whole in
+   them, sweep 48056990787), the feed's column 11.5 rem on the right (look.css), the table between
+   them, 15.25 rem in from the left and 11.75 rem from the right, so the oval is about 520 × 260 px
+   and its small cards are under half the felt's height (O212 K1). The shared scene's sizes in the
+   picture's unit: a figure 1.5 rem wide, the rail half a rem, names of at most 6 rem leaning 32°
+   (O211 H2: the names' text is the picture's 20 px; the sweep's "dev-host" in bold, 91 px here
+   and more on CI's Linux font, stays whole). */
 .mg-composition {
   --composition-width: 76.5;
   --composition-height: 29.1875;
   --smg-fig-size: calc(1.5 * var(--u));
   --smg-rail: calc(0.5 * var(--u));
   --smg-seat-air: calc(0.5 * var(--u));
-  --smg-name-max: calc(5.75 * var(--u));
+  --smg-name-max: calc(6 * var(--u));
 }
 
 .mg-composition > .mg-table {
   position: absolute;
-  inset: 0 calc(11.75 * var(--u)) 0 calc(13.75 * var(--u));
+  inset: 0 calc(11.75 * var(--u)) 0 calc(15.25 * var(--u));
   display: flex;
   /* Room outside the oval for the figures behind the rail and their slanted names: the distance to a
-     figure's middle (0.64 of its size and a little air), the figure, and a name of at most 5.75 rem
-     leaning out above it (below it on the lower side; 4.3 rem of height at 32° with its line); at
+     figure's middle (0.64 of its size and a little air), the figure, and a name of at most 6 rem
+     leaning out above it (below it on the lower side; 4.4 rem of height at 32° with its line); at
      the round ends the name stands level beside the figure (O207): the figure and a whole name in
      width. */
-  padding: calc(1.17 * var(--smg-fig-size) + 4.3 * var(--u))
-    calc(1.24 * var(--smg-fig-size) + 6.35 * var(--u));
+  padding: calc(1.17 * var(--smg-fig-size) + 4.4 * var(--u))
+    calc(1.24 * var(--smg-fig-size) + 6.6 * var(--u));
   /* The table box is a size container; the oval is the largest racetrack of `--smg-table-ratio`
      (2:1, ./scene.css) in the room the seats leave, centred. The oval is the container the cards
      size from (./cardText.css). */
@@ -129,7 +130,7 @@
   z-index: 2;
   top: calc(0.5 * var(--u));
   left: calc(0.5 * var(--u));
-  width: calc(13 * var(--u));
+  width: calc(14.5 * var(--u));
   /* The title's line and whole rows, ending above "Hide my switches", which keeps its own size (a
      44 px control and its margin) at every scale of the picture. */
   max-height: calc(
@@ -182,6 +183,11 @@
   display: flex;
   align-items: center;
   gap: 0.25em;
+}
+
+/* The line's gap is the bust's air here. */
+.mg-standing-name > .smg-bust {
+  margin-inline-end: 0;
 }
 
 .mg-standing-text {
