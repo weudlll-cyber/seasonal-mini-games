@@ -33,7 +33,7 @@
     scrollbar-color: transparent transparent;
   }
 
-  :where(*):is(:hover, :focus-within) {
+  :where(:hover, :focus-within) {
     scrollbar-color: var(--sk-color-text-muted) var(--sk-color-surface-2);
   }
 }
