@@ -8,10 +8,6 @@ The authoritative list. `OPEN.md` is the short page over it and is aligned after
 
 - Work packages with acceptance criteria, written per phase when the phase starts (spec/11-roadmap.md)
 
-### Next round (from round 9)
-
-- The admin pages (`apps/admin`) in the frameless look, as the player client's (O213 M2; moved from round 9 as the task allowed: admin last).
-
 ### Implementation (roadmap phases, spec/11-roadmap.md)
 
 - Phase 7 — Integration, still open: the In Season feed from the website and the run on the Seasonal Entertainment website itself (website tasks, see below)
@@ -63,6 +59,11 @@ For Phase 7:
 
 ## Part two — closed
 
+- 2026-12-09: The admin pages and the match summary in the frameless look (O213 M2, O214 N8): the frameless sheet moved to `@smg/ui` and loaded by both apps, the admin with the kit's plain look; a modal dialog keeps its surface. _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-09-one-rule.md](NIGHT-2026-12-09-one-rule.md) N8
+- 2026-12-09: "Before the round" without boxes (O214 N6): plain text on the room's ground in the room's ink for it (`--smg-scene-on-bg`), the teams as groups on the floor under small captions. _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-09-one-rule.md](NIGHT-2026-12-09-one-rule.md) N6
+- 2026-12-09: The results of Guess The Number, Safecracker, Bomb Defusal and Seasonal Target as rooms like Mind Games' (O214 N5): the stage with the podium and the game's object (the LED panel, the open safe, the bomb defused or in smoke, the board), the placings and "Closest to winning" as plain lists, the waiting area at the right; Target's board on a phone taking the height under the podium (N7). _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-09-one-rule.md](NIGHT-2026-12-09-one-rule.md) N5
+- 2026-12-09: A name wraps, never an ellipsis (O214 N4): "Preview_Host" whole at the 14 px floor at 1024 × 600, the seats', standings', rankings' and lists' names wrapping. _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-09-one-rule.md](NIGHT-2026-12-09-one-rule.md) N4
+- 2026-12-09: One rule for every size (O214 N1 to N3, kit K155): every desktop screen one 1280 × 720 picture zoomed as a whole (`@smg/ui` screenScale), the only switch desktop or phone at the kit's value, every other size rule removed (O213 M1's text cap included), the kit's own chat strip from 760 px of height and 100 px below. _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-09-one-rule.md](NIGHT-2026-12-09-one-rule.md) N1 to N3
 - 2026-12-08: Every screen of the player client in the frameless look (O213 M2): one shared rule makes every kit panel the kit's bare panel (no white cards) and every scrollbar thin and shown on hover or focus (K141); the kit's plain look loaded; the inventory ticked off in the night sheet. The admin pages move to the next round (part one). _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-08-every-screen.md](NIGHT-2026-12-08-every-screen.md) M2
 
 - 2026-12-08: The results of Guess The Number, Safecracker, Bomb Defusal and Seasonal Target in their rooms (O213 M4): a podium of the placed players' full figures, laughing, up to three, no empty steps (@smg/ui Podium), over the game's reveal in its room; spotlights in the studio, the safe door open in the vault, the bomb's timer dark, or smoke and 0:00 with no podium when it exploded (the game's `Stage`); the result frameless (K144). _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-08-every-screen.md](NIGHT-2026-12-08-every-screen.md) M4
