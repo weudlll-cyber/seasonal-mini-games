@@ -5,8 +5,8 @@
  *         owner decided is of a size of its own.
  *
  * Responsibility: besides the kit's five windows (K128), one size just below each width or
- *                 height where the game's own layout switches (`EDGES`, from its media queries,
- *                 K129); the texts whose size follows their component and the control under
+ *                 height where the layout switches (`EDGES`: the kit's desktop or phone switch
+ *                 and its low strip, the only ones left, O214 N2, K129, K155); the texts whose size follows their component and the control under
  *                 44 px, each with its decision's number (`DECLARED`), for the whole sweep; the
  *                 round's intended overlaps, each with its decision (`stageOverlapsOf`, `SHEET`);
  *                 a scene game's floors: its ranking rows, its object whole and the list inside
@@ -30,18 +30,9 @@ export const EDGES: NonNullable<SweepOptions['edges']> = [
   // too narrow, and a window higher than wide.
   at(899, 700),
   at(900, 901),
-  // Under 760 px high: the 100 px strip and the low window's rules.
+  // Under 760 px high: the kit's low strip (100 px, --sk-dock-low-height).
   at(1280, 759),
-  // Phones: up to 640 and 480 px wide (the round bar, the result), 640 high (the open chat
-  // sheet), 480 high (the Players panel).
-  at(640, 844),
-  at(480, 844),
-  at(390, 640),
-  at(844, 480),
-  // The large screen's larger guess list from 1600 × 950: just short of it in width, and in
-  // height.
-  at(1599, 950),
-  at(1600, 949),
+  // No other switch: one composition scaled as a whole (O214 N1, N2; K155).
 ];
 
 export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets'> = {
@@ -109,21 +100,13 @@ export const ROWS: Readonly<Record<string, Rows>> = {
 };
 
 // O209 (E1): on every desktop size of the sweep down to 1024 × 600 and at 390 × 844 a scene's
-// object is whole in its box, its root and the root's last part, never scrolled; only 844 × 480
-// and 320 × 568 may let it scroll, so those and the other phone sizes are left out. A list in
-// the object scrolls in its own box instead, down to its floor (Guess The Number's "Just in").
+// object is whole in its box, its root and the root's last part, never scrolled; only 320 × 568
+// may let it scroll, so it and the phone edges are left out. A list in the object scrolls in its
+// own box instead, down to its floor (Guess The Number's "Just in").
 const WHOLE = {
   first: true,
   decision: 'O209',
-  sizes: [
-    at(1920, 950),
-    at(1600, 949),
-    at(1599, 950),
-    at(1280, 759),
-    at(1280, 720),
-    at(1024, 600),
-    PHONE,
-  ],
+  sizes: [at(1920, 950), at(1280, 759), at(1280, 720), at(1024, 600), PHONE],
 };
 const OBJECT_WHOLE: VisibleFloor = {
   ...WHOLE,
