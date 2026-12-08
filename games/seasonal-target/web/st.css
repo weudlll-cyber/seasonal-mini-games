@@ -6,7 +6,8 @@
  * Responsibility: colours only from the design tokens (light and dark) and the heat steps of
  *                 ./tiles.css; the result as a flex column that gives the grid's box
  *                 (./tiles.css) the free height and the rest its natural height, never by
- *                 viewport arithmetic (the platform's boxes are of definite height); the hint
+ *                 viewport arithmetic (the platform's boxes are of definite height; on a phone
+ *                 the result room's first part, 02d §11); the hint
  *                 line; the input as the bar under the scene (O208; on a phone its lines, T141):
  *                 the selected tile, the ring with a Guess at least 44 px, the "Type coordinates"
  *                 toggle with the compact Column and Row fields and the arrow cross 44 × 44 px; the
@@ -61,15 +62,6 @@
 
 .st-result > :not(.st-board) {
   flex: none;
-}
-
-/* A phone: the result's grid a square under the target's line, as wide as the card; the
-   placings below fit one line a row (T195, T211; T205's narrower grid is gone). */
-@media (max-width: 899px), (orientation: portrait) {
-  .st-result > .st-board {
-    flex: none;
-    aspect-ratio: 1;
-  }
 }
 
 .st-area,
