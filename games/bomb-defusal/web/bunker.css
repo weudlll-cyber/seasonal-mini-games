@@ -36,6 +36,8 @@
   );
   --bd-veil: #17191c;
   --bd-on-veil: #eef0f2;
+  /* Text on the bunker's ground without a box (O214 N6), both themes: its bg is dark in both. */
+  --smg-scene-on-bg: var(--bd-on-veil);
   --bd-on-veil-dim: #c4c9d1;
   --bd-badge: #17692f;
   --bd-ok: #17692f;

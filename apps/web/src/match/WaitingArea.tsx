@@ -13,8 +13,8 @@
  *                 icon's accessible name and tooltip, "no team yet" a named dash,
  *                 ../season/TeamIcon, T212) and the connection (a dot and "online" or "away").
  *                 Before the round the area is the game's room (its `room`, @smg/ui `.smg-room`,
- *                 O213 M3), what is read on the room's solid panels; beside a result it is a
- *                 frameless column. A player picks a team once and keeps it for the match
+ *                 O213 M3), without boxes: what is read is plain text on its ground (O214 N6);
+ *                 beside a result it is a frameless column. A player picks a team once and keeps it for the match
  *                 (O26): until their first round the area says in two short lines what teams
  *                 are for and shows the four team buttons in one row, the chosen one pressed, in
  *                 its season colour with its icon in the text colour and a check (03 §5);
@@ -195,7 +195,7 @@ export function WaitingArea(p: Props): ReactElement {
       <h2 id="waiting-title">{p.after ? 'Next round' : 'Before the round'}</h2>
       {/* Two parts a wide waiting page puts side by side (./waiting.css, O190); elsewhere they
           are transparent and the area is one column as before. */}
-      <div ref={mainScrolls} className="match-waiting-main smg-room-panel">
+      <div ref={mainScrolls} className="match-waiting-main">
         <p data-testid="waiting-state">{stateText(match)}</p>
         <SeriesStatus match={match} />
         <GamePrefs match={match} />
@@ -211,7 +211,7 @@ export function WaitingArea(p: Props): ReactElement {
       {/* The kit's scroll box: "More below" while figures lie under its edge (O209). */}
       <ScrollBox boxRef={playersScrolls} className="match-waiting-players">
         {/* Over the team groups; a match without teams has one group, its title "Players". */}
-        {match.teamMatch ? <h3 className="smg-room-panel match-players-title">Players</h3> : null}
+        {match.teamMatch ? <h3 className="match-players-title">Players</h3> : null}
         <Players {...p} />
       </ScrollBox>
     </section>

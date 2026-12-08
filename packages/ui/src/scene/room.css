@@ -6,10 +6,13 @@
  * Responsibility: DECISIONS O213 M3. `.smg-room` is the room of the round's scene (./sceneFrame.css)
  *                 for "Before the round": the same tokens, which a game sets on its room class for
  *                 both (`:is(.smg-scene, .smg-room).gtn-studio` and so on), with the kit's colours
- *                 as defaults. The room is the backdrop; what is read stands on `.smg-room-panel`,
- *                 the scene's solid panel in its ink (4.5:1 or more, as the scene's side parts), so
- *                 no room needs a text colour of its own. Mind Games' room is the casino room of
- *                 ./scene.css, mapped here, as its round has no `.smg-scene`.
+ *                 as defaults. The room is the backdrop; what is read stands on the scene's solid
+ *                 panel (`--smg-scene-panel`) in its ink (4.5:1 or more, as the scene's side
+ *                 parts), or, without a box (O214 N6), on the ground in the room's ink for it,
+ *                 `--smg-scene-on-bg` (a dark room sets a light one; the panel's ink by default).
+ *                 Mind Games' room is the casino room of ./scene.css, mapped here, as its round
+ *                 has no `.smg-scene`. The figure groups stand on the floor, each with a small
+ *                 caption, no box (O214 N6).
  * Spec:           docs/spec/02-game-guess-the-number.md §2
  */
 .smg-room {
@@ -17,8 +20,9 @@
   --smg-scene-panel: var(--sk-color-card);
   --smg-scene-ink: var(--sk-color-text);
   --smg-scene-muted: var(--sk-color-text-muted);
+  --smg-scene-on-bg: var(--smg-scene-ink);
 
-  color: var(--smg-scene-ink);
+  color: var(--smg-scene-on-bg);
   background: var(--smg-scene-bg);
   border-radius: var(--sk-radius-card);
 }
@@ -33,23 +37,16 @@
   box-shadow: var(--smg-room-shadow);
 }
 
-/* A part on the room: the scene's solid panel, its text in the scene's ink. */
-.smg-room-panel {
-  color: var(--smg-scene-ink);
-  background: var(--smg-scene-panel);
-  border-radius: var(--sk-radius-card);
-}
-
-/* The groups (./FigureGroups): one panel per group, one under the other, so each group's figures
-   stand side by side across the room's width. */
+/* The groups (./FigureGroups): groups on the floor, one under the other, each under its small
+   caption, so each group's figures stand side by side across the room's width (O214 N6). */
 .smg-groups {
   display: grid;
-  gap: var(--sk-space-1);
+  gap: var(--sk-space-2);
 }
 
 .smg-group {
   min-width: 0;
-  padding: var(--sk-space-1) var(--sk-space-2);
+  padding: 0 var(--sk-space-1);
 }
 
 .smg-group-title {
@@ -57,11 +54,10 @@
   align-items: center;
   gap: 0.4rem;
   margin: 0 0 var(--sk-space-1);
-  font-size: var(--sk-font-size-body);
+  font-size: var(--sk-font-size-small);
 }
 
 .smg-group-count {
-  color: var(--smg-scene-muted);
   font-weight: var(--sk-font-weight-normal, 400);
 }
 

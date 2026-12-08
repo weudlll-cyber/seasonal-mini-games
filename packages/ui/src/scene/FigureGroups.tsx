@@ -3,10 +3,10 @@
  * @module ui/scene
  * @brief  Players standing as figures in groups on a game's room; one who changes group walks over.
  *
- * Responsibility: DECISIONS O213 M3 ("Before the round" in the game's room). Each group is a solid
- *                 panel on the room (./room.css) with its title and its members, each the player's
- *                 figure (./Figure, the kit's) over a label the caller gives (the name and what goes
- *                 with it). When a member's group changes between two renders, the figure walks from
+ * Responsibility: DECISIONS O213 M3 ("Before the round" in the game's room). Each group stands on
+ *                 the room's floor without a box (./room.css, O214 N6), its small caption over its
+ *                 members, each the player's figure (./Figure, the kit's) over a label the caller
+ *                 gives (the name and what goes with it). When a member's group changes between two renders, the figure walks from
  *                 where it stood to its new place (the browser's animation of a transform, from the
  *                 old position to none); a resize or a new member moves nothing. Under reduced
  *                 motion it simply stands in its new place. Which group a player is in is the
@@ -97,7 +97,7 @@ export function FigureGroups(p: FigureGroupsProps): ReactElement {
   return (
     <div ref={root} className="smg-groups" data-testid={p.testId}>
       {p.groups.map((g) => (
-        <section key={g.key} className="smg-group smg-room-panel" data-group-key={g.key}>
+        <section key={g.key} className="smg-group" data-group-key={g.key}>
           <h4 className="smg-group-title">
             {g.title} <span className="smg-group-count">{g.members.length}</span>
           </h4>

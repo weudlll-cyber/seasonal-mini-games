@@ -29,6 +29,8 @@
   );
   --gtn-veil: #1b0e38;
   --gtn-on-veil: #f3edff;
+  /* Text on the studio's ground without a box (O214 N6), both themes: its bg is dark in both. */
+  --smg-scene-on-bg: var(--gtn-on-veil);
   --gtn-on-veil-dim: #cdbdf2;
   --gtn-led-bg: #0c0716;
   --gtn-led-ink: #ffe7a3;

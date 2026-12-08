@@ -28,6 +28,8 @@
   --smg-scene-muted: #3f5161;
   --sc-veil: #0e171f;
   --sc-on-veil: #eef4f9;
+  /* Text on the vault's ground without a box (O214 N6), both themes: its bg is dark in both. */
+  --smg-scene-on-bg: var(--sc-on-veil);
   --sc-steel-edge: #2e3943;
   /* The pegs on the panel's ground and on the gold own row: 3:1 or more (non-text). */
   --sc-peg-hit: #17692f;

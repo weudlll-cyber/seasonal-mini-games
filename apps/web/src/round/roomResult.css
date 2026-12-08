@@ -42,6 +42,8 @@
   --sk-color-text: var(--smg-scene-ink);
   --sk-color-text-muted: var(--smg-scene-muted);
   --sk-scroll-fade: var(--smg-scene-panel);
+  /* Text "on the ground" inside a panel (the waiting area's groups) is the panel's ink. */
+  --smg-scene-on-bg: var(--smg-scene-ink);
 
   min-width: 0;
   min-height: 0;

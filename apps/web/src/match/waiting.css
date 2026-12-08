@@ -13,8 +13,9 @@
  *                 dense-list tokens (gaps 0.25 rem, rows at least `--sk-floor-row`; the selects
  *                 and buttons keep their 44 px target). Elsewhere the parts stand in one column
  *                 and the area above the chat scrolls. Before the round the area is the game's
- *                 room (O213 M3): its title and "Players" small plates on the room's panel, the
- *                 player's part a panel, the figures the wide column. Colours only from the tokens.
+ *                 room (O213 M3) without boxes (O214 N6): its title, the player's part and
+ *                 "Players" plain text on the room's ground, the figures the wide column.
+ *                 Colours only from the tokens.
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2; DECISIONS O189, O190
  */
@@ -40,29 +41,23 @@
   margin: 0;
 }
 
-/* In the game's room (O213 M3): the title and "Players" on the room's solid panel, as small
-   plates, so they read on every room; what the player does is one panel with air around it. */
+/* In the game's room (O214 N6): no boxes; the title, the explanation and "Players" are plain text
+   on the room's ground in the room's ink for it (`--smg-scene-on-bg`, @smg/ui room.css, 4.5:1 or
+   more), the teams groups of figures on the floor (@smg/ui FigureGroups). */
 .match-waiting.smg-room {
   padding: var(--sk-space-2);
   box-shadow: var(--smg-room-shadow, none);
 }
 
-.match-waiting.smg-room > h2,
 .match-waiting.smg-room .match-players-title {
-  justify-self: start;
-  width: fit-content;
-  padding: 0.15rem var(--sk-space-2);
-  color: var(--smg-scene-ink);
-  background: var(--smg-scene-panel);
-  border-radius: var(--sk-radius-card);
+  font-size: var(--sk-font-size-body);
 }
 
-/* A box of its own in one column too (never `contents`), so no text stands on the bare room. */
+/* A box of its own in one column too (never `contents`): the player's part keeps its rows. */
 .match-waiting.smg-room .match-waiting-main {
   display: grid;
   align-content: start;
   gap: var(--sk-space-1);
-  padding: var(--sk-space-2);
 }
 
 /* The players' box ends in the room's panel colour where "More below" shows. */
