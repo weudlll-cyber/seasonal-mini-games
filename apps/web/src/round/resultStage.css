@@ -12,22 +12,48 @@
  *                 every round this padding (sweep, round 9).
  * Spec:          docs/spec/02-game-guess-the-number.md §9
  */
+/* The kit's reveal box is a flex column whose child takes its free height (`.sk-result-reveal >
+   *`); the stage passes it on as the kit does, so a board game's grid (`resultLayout: 'board'`,
+   Seasonal Target's `.st-board`) still gets the height left under the podium. */
 .result-stage {
-  min-height: 100%;
-  display: grid;
-  align-content: start;
+  /* The floor of a game's backdrop behind the podium (its Stage's stylesheet). */
+  --smg-stage-min: 8.5rem;
+
+  display: flex;
+  flex-direction: column;
   gap: var(--sk-space-2);
   padding: var(--sk-space-2);
 }
 
 .result-stage-podium {
   position: relative;
+  flex: none;
   min-width: 0;
   display: flex;
   justify-content: center;
 }
 
 .result-stage-reveal {
+  flex: 1;
   min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   padding: var(--sk-space-1) var(--sk-space-2);
+}
+
+.result-stage-reveal > * {
+  flex: 1;
+  min-height: 0;
+}
+
+/* A phone: the kit gives the reveal only the height above the first three placings (K138); the
+   backdrop is lower and the gaps closer, so the game's reveal keeps its room under the podium. */
+@media (max-width: 899px) {
+  .result-stage {
+    --smg-stage-min: 5.5rem;
+
+    gap: var(--sk-space-1);
+    padding: var(--sk-space-1);
+  }
 }

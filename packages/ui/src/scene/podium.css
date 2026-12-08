@@ -76,3 +76,36 @@
   font-weight: var(--sk-font-weight-strong);
   line-height: 1.1;
 }
+
+/* A phone: the kit gives the reveal only the height above the first three placings (K138), so the
+   podium is lower there and leaves the game's reveal its room (round 9's pictures). */
+@media (max-width: 899px) {
+  .smg-podium-place {
+    width: 4.5rem;
+    gap: 0.1rem;
+  }
+
+  .smg-podium-figure {
+    width: 2rem;
+  }
+
+  .smg-podium-place[data-step='1'] .smg-podium-figure {
+    width: 2.25rem;
+  }
+
+  .smg-podium-place[data-step='1'] .smg-podium-step {
+    height: 1.6rem;
+  }
+
+  .smg-podium-place[data-step='2'] .smg-podium-step {
+    height: 1.2rem;
+  }
+
+  .smg-podium-place[data-step='3'] .smg-podium-step {
+    height: 0.9rem;
+  }
+
+  .smg-podium-no {
+    font-size: var(--sk-font-size-body);
+  }
+}

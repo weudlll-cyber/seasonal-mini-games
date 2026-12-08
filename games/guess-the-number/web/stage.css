@@ -9,7 +9,7 @@
  */
 .gtn-stage-floor {
   position: relative;
-  min-height: 8.5rem;
+  min-height: var(--smg-stage-min, 8.5rem);
   display: flex;
   align-items: flex-end;
   justify-content: center;

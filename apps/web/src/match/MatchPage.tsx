@@ -9,7 +9,8 @@
  *                 ../round/FocusShell). The result keeps the app header hidden: the slim
  *                 result bar (./ResultBar) over the result, the next round's box and the chat
  *                 beside it on a desktop and under it on a phone (T145, replacing T128), one
- *                 screen whose area under the bar scrolls, never the page (O111). A game
+ *                 screen whose area under the bar scrolls, never the page (O111), with the
+ *                 kit's "More below" since its scrollbar shows only under the pointer (O213 M2). A game
  *                 that docks its chat (O97, O109) has it under the round and the result instead
  *                 (./DockedMatch); with a result of its own (Seasonal Mind Games) the next
  *                 round's box is in that result, else the waiting area stays beside it.
@@ -25,12 +26,13 @@
  *                 without them, the last round's season and halving (T209) and its inactivity
  *                 limit and warning (O75, `keptOf`).
  *                 A closed or aborted match shows its summary (./MatchSummary, O27).
- * Depends on:     react, @smg/contracts, ../chat/*, ../live/*, ../shell/*, ./HostMenu,
+ * Depends on:     react, @seasonal/kit/react, @smg/contracts, ../chat/*, ../live/*, ../shell/*, ./HostMenu,
  *                 ./MatchSummary, ./ResultBar, ./WaitingArea, ../round/RoundChat, ../round/RoundScreen,
  *                 ../round/roundText, ../lobby/games, ./match.css, ./matchWaiting.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4, §11; docs/spec/03-seasonal-specials.md §5
  */
+import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { GameInfoView, MatchDetailsView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
@@ -220,6 +222,9 @@ function AfterView(
   },
 ): ReactElement {
   const games = useGames();
+  // The area under the bar scrolls on a desktop (./docked.css); its scrollbar shows only under
+  // the pointer (O213 M2), so it is the kit's box with "More below" and a Tab stop while it does.
+  const scrolls = useScrollTabStop(undefined, 'Round result');
   return (
     <div {...p.outer}>
       <ResultBar
@@ -228,10 +233,13 @@ function AfterView(
         code={p.match.code}
         host={p.hostMenu}
       />
-      <div className={p.ownAfter ? 'match-after match-after--docked' : 'match-after'}>
+      <ScrollBox
+        boxRef={scrolls}
+        className={p.ownAfter ? 'match-after match-after--docked' : 'match-after'}
+      >
         {p.round}
         {p.ownAfter ? null : <Side {...p} after />}
-      </div>
+      </ScrollBox>
     </div>
   );
 }
