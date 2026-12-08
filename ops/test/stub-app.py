@@ -8,7 +8,8 @@
 #                 200 to SMG_WEBSITE_SYNC_TOKEN, polled every 2 s); <base> 200; <base>auth/website
 #                 403 without the right X-Smg-Proxy-Secret, a member (X-Acting-User-Id and
 #                 X-Acting-User) sent to "next" with the cookie smg_stub=<id>:<name>:<can host>:<steps
-#                 present>:<figure code or "none">, a guest sent to <base>auth/website/login with "next";
+#                 present>:<figure code or "none"> and in X-Seen-Identity every identity header it was
+#                 sent (name=value; sorted), a guest sent to <base>auth/website/login with "next";
 #                 <base>auth/website/login to SMG_WEBSITE_LOGIN_PATH with the sign-in route and
 #                 "next"; <base>api/v1/session the identity and secret headers it was sent (JSON);
 #                 <base>metrics 200 (the proxy must answer it 404); a WebSocket upgrade on any
@@ -33,6 +34,8 @@ BASE = os.environ.get("SMG_BASE_PATH", "/")
 SECRET = os.environ.get("SMG_WEBSITE_PROXY_SECRET", "")
 LOGIN = os.environ.get("SMG_WEBSITE_LOGIN_PATH", "/login?next=")
 FEED = {"lastSuccessAt": None}
+# The prefixes of the website's identity headers (X-Acting-*, X-Game-Testers-Only).
+IDENTITY = ("x-acting-", "x-game-")
 
 
 def poll_feed():
@@ -71,8 +74,13 @@ class Handler(BaseHTTPRequestHandler):
             steps = "steps" if self.headers.get("X-Acting-User-Steps") else "none"
             host, figure = self.headers.get("X-Acting-User-Can-Host"), self.headers.get("X-Acting-User-Figure")
             cookie = f"smg_stub={user_id}:{name}:{host}:{steps}:{figure or 'none'}"
-            return self.answer(302, {"Location": nxt, "Set-Cookie": cookie})
+            return self.answer(302, {"Location": nxt, "Set-Cookie": cookie, "X-Seen-Identity": self.identity()})
         self.answer(302, {"Location": f"{BASE}auth/website/login?next={quote(nxt, safe='')}"})
+
+    # Every identity header the app was sent, so the test sees each value the route passed (K154).
+    def identity(self):
+        seen = sorted(f"{k.lower()}={v}" for k, v in self.headers.items() if k.lower().startswith(IDENTITY))
+        return "; ".join(seen) or "none"
 
     # The WebSocket handshake's answer (RFC 6455 §4.2.2); the connection closes after it.
     def upgrade(self):
@@ -101,7 +109,7 @@ class Handler(BaseHTTPRequestHandler):
             back = f"{BASE}auth/website?next={quote(nxt, safe='')}"
             self.answer(302, {"Location": LOGIN + quote(back, safe="")})
         elif path == "/api/v1/session":
-            seen = {k: v for k, v in self.headers.items() if k.lower().startswith(("x-acting-", "x-smg-"))}
+            seen = {k: v for k, v in self.headers.items() if k.lower().startswith(IDENTITY + ("x-smg-",))}
             self.json({"headers": seen})
         elif path.startswith("/metrics"):
             self.answer(200, body=b"metrics\n")

@@ -132,7 +132,7 @@ browser ──GET /games/mini-games/auth/website?next=…──► website proxy
                                                          ▼
                                                        website ── 204 + X-Acting-User-* (a member) or X-Acting-Guest: true
                                                          │
-          proxy clears any client-sent X-Acting-User* (X-Acting-User-Figure too), X-Acting-Guest and X-Smg-Proxy-Secret,
+          proxy clears any client-sent identity header (all ten the kit's identityFrom reads, kit v0.57.1 K154: X-Acting-User*, X-Acting-Guest, X-Game-Testers-Only) and X-Smg-Proxy-Secret,
           copies the answer's headers, adds X-Smg-Proxy-Secret,
           drops the website's session cookie from Cookie ──► game app
 ```

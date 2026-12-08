@@ -44,6 +44,8 @@ export interface Member {
   readonly verified?: 'true' | 'false';
   readonly canHost?: 'true' | 'false';
   readonly canTest?: 'true' | 'false';
+  // The website's "Coming soon" flag for the game (kit K139); absent: no header.
+  readonly testersOnly?: 'true' | 'false';
   readonly steps?: readonly PlayerStepView[];
   // The player figure code the website sends (O212 K2); absent: no header.
   readonly figure?: string;
@@ -56,6 +58,7 @@ export const headersOf = (m: Member): Record<string, string> => ({
   'x-acting-user-email-verified': m.verified ?? 'true',
   'x-acting-user-can-host': m.canHost ?? 'false',
   ...(m.canTest === undefined ? {} : { 'x-acting-user-can-test': m.canTest }),
+  ...(m.testersOnly === undefined ? {} : { 'x-game-testers-only': m.testersOnly }),
   ...(m.steps === undefined
     ? {}
     : { 'x-acting-user-steps': Buffer.from(JSON.stringify(m.steps)).toString('base64url') }),

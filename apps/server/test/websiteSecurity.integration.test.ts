@@ -8,8 +8,9 @@
  *                 peer, without the proxy secret, with a wrong one, on any other route (a
  *                 client's X-Acting-User* on GET /session or the guest route), or on a server in
  *                 local mode (the route does not exist there); a browser-sent
- *                 X-Acting-User-Figure never changes a member's stored figure (O212 K2); a
- *                 trusted request without a valid
+ *                 X-Acting-User-Figure, X-Acting-User-Can-Test or X-Game-Testers-Only signs
+ *                 nobody in and changes no stored figure, and passed by the proxy the latter
+ *                 two give no right (kit v0.57.1 K154, O212 K2); a trusted request without a valid
  *                 identity is 403, one the website names a guest goes on to its login, as
  *                 GET <base>auth/website/login does. A `next` with a scheme, a host, "//" or a
  *                 backslash goes to the lobby. Registration, password sign-in, the password
@@ -104,23 +105,6 @@ describe('forged identity headers (O66)', () => {
     ]);
   });
 
-  it('never set a figure: only the authorize answer passed by the trusted proxy does (O212 K2)', async () => {
-    const who = { id: '71', name: 'Figura', figure: figureCode(randomFigure('chosen')) };
-    expect((await viaProxy(website(), who)).statusCode).toBe(302);
-    const forged = figureCode(randomFigure('forged'));
-    const tries = [
-      await viaProxy(website(), { ...who, figure: forged }, { peer: '10.0.0.9' }),
-      await viaProxy(website(), { ...who, figure: forged }, { secret: null }),
-    ];
-    expect(tries.map((r) => r.statusCode)).toEqual([403, 403]);
-    await sessionOf(website(), null, { ...headersOf(who), 'x-acting-user-figure': forged });
-    const stored = await harness.pool.query<{ figure: string }>(
-      `SELECT a.figure FROM smg.accounts a JOIN smg.external_identities e ON e.account_id = a.id
-        WHERE e.subject = '71'`,
-    );
-    expect(stored.rows.map((r) => r.figure)).toEqual([who.figure]);
-  });
-
   it('sign nobody in on a server in local mode, where the route does not exist', async () => {
     const there = await local.fastify.inject({
       method: 'GET',
@@ -130,6 +114,35 @@ describe('forged identity headers (O66)', () => {
     });
     expect(there.statusCode).toBe(404);
     expect(cookieOf(there)).toBeNull();
+  });
+});
+
+describe('the late identity headers (kit v0.57.1)', () => {
+  // The three headers the kit's route clears only since v0.57.1 (K154): Figure (O212 K2),
+  // Can-Test and X-Game-Testers-Only (K139), forged by a browser beside the identity.
+  it('take Figure, Can-Test and Testers-Only from the trusted proxy alone (K154)', async () => {
+    const who = { id: '71', name: 'Figura', figure: figureCode(randomFigure('chosen')) };
+    expect((await viaProxy(website(), who)).statusCode).toBe(302);
+    const late = { ...who, figure: figureCode(randomFigure('f')), canTest: 'true' } as const;
+    const tries = [{ peer: '10.0.0.9' }, { secret: null }].map((via) =>
+      viaProxy(website(), { ...late, testersOnly: 'true' }, via),
+    );
+    const refused = (await Promise.all(tries)).map((r) => [r.statusCode, cookieOf(r)]);
+    expect(refused).toEqual([
+      [403, null],
+      [403, null],
+    ]);
+    const elsewhere = await sessionOf(website(), null, headersOf(late));
+    expect([elsewhere.signedIn, elsewhere.account]).toEqual([false, null]);
+    const stored = await harness.pool.query<{ figure: string }>(
+      `SELECT a.figure FROM smg.accounts a JOIN smg.external_identities e ON e.account_id = a.id
+        WHERE e.subject = '71'`,
+    );
+    expect(stored.rows.map((r) => r.figure)).toEqual([who.figure]);
+    // Even passed by the proxy, Can-Test and Testers-Only give no right: the game reads neither.
+    const plain = await signedIn(website(), { id: '72', name: 'Plain' });
+    const tester = await signedIn(website(), { ...late, id: '73', testersOnly: 'true' });
+    expect(tester.session.permissions).toEqual(plain.session.permissions);
   });
 });
 

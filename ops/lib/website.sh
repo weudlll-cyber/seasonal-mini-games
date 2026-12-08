@@ -22,7 +22,7 @@
 #                 the sign-in mode, the authorize endpoint's answer, the feed's last success,
 #                 and whether the trusted ranges still match. The game's route file in the
 #                 website's proxy is the kit's (ops/lib/website-route.sh, T437): here its
-#                 settings (the game, its path, the app's address, the proxy secret, the identity
+#                 settings (the game, its path, the app's address, the proxy secret, the kit's ten identity
 #                 headers, nginx or Caddy with their check and reload), its install, and the end-of-install check
 #                 through the website: /games/mini-games/ answers, the sign-in route without a
 #                 session ends at the website's /login?next=…, and /embed/chat?room=mini-games
@@ -39,10 +39,6 @@ SEASONAL_ETC=/etc/seasonal
 AUTHORIZE_PATH=/api/games/mini-games/authorize
 # The site container on the website's network, in both modes (its compose service and port).
 SITE_UPSTREAM=site:3800
-# The identity headers the route clears from a browser and passes from the authorize answer: the
-# kit's seven and the player figure, which the kit's v0.57.0 list lacks (O212 K2).
-SMG_IDENTITY_HEADERS='X-Acting-User-Id X-Acting-User X-Acting-User-Roles X-Acting-User-Email-Verified
-X-Acting-User-Can-Host X-Acting-User-Steps X-Acting-User-Figure X-Acting-Guest'
 
 # website_container <service>: the running container of that service of the website's project.
 website_container() {
@@ -237,7 +233,10 @@ route_settings() {
   unset SK_ROUTE_TRUSTED
   if [[ $trusted =~ ^[0-9A-Fa-f.:/]+(,\ ?[0-9A-Fa-f.:/]+)*$ ]]; then SK_ROUTE_TRUSTED=$trusted; fi
   SK_ROUTE_GAME=mini-games SK_ROUTE_BASE=$BASE SK_ROUTE_SECRET_HEADER=X-Smg-Proxy-Secret
-  SK_ROUTE_IDENTITY_HEADERS="$SMG_IDENTITY_HEADERS"
+  # The identity headers are the kit's default, every header identityFrom reads (kit v0.57.1,
+  # K154): Mini Games reads no header of its own, so it passes no list, and an own list left
+  # over from the environment is dropped (2026-12-08, the kit's route fix).
+  unset SK_ROUTE_IDENTITY_HEADERS
   SK_ROUTE_SECRET=$(env_value "$file" SMG_WEBSITE_PROXY_SECRET)
   SK_ROUTE_MODE=$(env_value "$file" SMG_WEBSITE_MODE)
   SK_ROUTE_FILE=$(env_value "$file" SMG_WEBSITE_ROUTE_FILE)
