@@ -1235,3 +1235,11 @@ No page scroll and no side scroll at any of these sizes; Mind Games seats 30 and
 - sk-compare (kit 0.56.0, against master, captured from the working tree while `8eea077` was
   being checked): 72 screens changed, 16 unchanged, 0 not comparable; the images in
   `SeasonalCompare/mini-games/0.56.0/` on the owner's machine, kept until the merge.
+- CI 47974057014 on `9059553`: green. Sweep re-check 47974073124 (probe and floors): green.
+- The pictures on `9059553` showed fix 1's defect in mid-air: a group's "×3" flying along the row
+  below the cards lay on "30 s ago" (the felt under the cards is narrow, the label over the coin).
+  Fix: a flight on that row carries `data-row="below"` (./FlightBand), and its label stays under
+  the coin until just before it lands (./flights.css). Measured again at 1024 × 600, 1280 × 720
+  and 1920 × 1000 (`logs/measure7.mjs`, the labels sampled through the flights): no "×N" over a
+  card's text; names still cross "1 pt" on the top line while descending (owner question 5).
+  Mind Games' unit tests (129) green.

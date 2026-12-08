@@ -19,7 +19,7 @@
  *                 Marked gone (a newer coin landed beside it) it fades at once over --mg-gone. In
  *                 the first half of the flight the old season's coin turns over like a coin into
  *                 the new one's. The name or the "×N" sits centred above the
- *                 coin; both are part of the flight, so they move, shrink and fade with it. On
+ *                 coin (under it on the row below the cards until it lands, O211); both are part of the flight, so they move, shrink and fade with it. On
  *                 the phone layout a first choice rises from below. A card's "+N" stands in its
  *                 last slot from the landing on and fades with the coins. Under reduced motion
  *                 nothing is drawn (./FlightBand).
@@ -174,6 +174,25 @@
 
   100% {
     transform: translate(var(--mg-to), 0) scale(var(--mg-s));
+  }
+}
+
+/* Along the row below the cards the label goes under its coin (O211 fix 1): the felt there is
+   narrow, and a label over the coin would lie on the cards' last line ("30 s ago"). It stays under
+   from the start (the coin rises from a seat below the table) and moves back over the coin just
+   before it lands, where it is clear. */
+.mg-flight[data-row='below'] > :is(.mg-flight-name, .mg-flight-count) {
+  animation: mg-label-under var(--mg-fly) linear both;
+}
+
+@keyframes mg-label-under {
+  0%,
+  88% {
+    transform: translate(-50%, calc(100% + 37 * var(--px, 1px)));
+  }
+
+  100% {
+    transform: translate(-50%, 0);
   }
 }
 

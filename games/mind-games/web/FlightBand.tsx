@@ -203,6 +203,9 @@ function Flying(p: {
       data-to={f.to}
       data-gone={p.wave.gone.includes(f.to)}
       data-via={viaY !== null}
+      // The row below the cards (./flights: a start below the landing row): its label goes under
+      // the coin along it, clear of the cards' last line (./flights.css, O211 fix 1).
+      data-row={viaY === null ? undefined : fromY > 0 ? 'below' : 'above'}
       style={{
         ...timesOf(p.wave),
         ['--mg-from' as string]: px(from),
