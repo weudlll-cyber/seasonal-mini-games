@@ -26,7 +26,7 @@
  *                 @smg-game/registry/web (types), ../season/*, ../shell/router,
  *                 ./ClosestToWinning, ./MatchStandings, ./ResultParts, ./RoundSide,
  *                 ./RoundStandings, ./roundText, ./result.css, ./resultBoard.css,
- *                 ./resultOwn.css, ./resultLines.css, ./resultClosest.css
+ *                 ./resultOwn.css, ./resultOwnPhone.css, ./resultLines.css, ./resultClosest.css
  *                 A game that draws its own first part (`ownResult`, O97, T352) gets its
  *                 reveal (a headline row, the winners, the cards) with every line behind a
  *                 disclosure at the right, the match standings (./RoundStandings) under it and
@@ -51,6 +51,7 @@ import { endHeadline, marginText } from './roundText.js';
 import './result.css';
 import './resultBoard.css';
 import './resultOwn.css';
+import './resultOwnPhone.css';
 import './resultLines.css';
 import './resultClosest.css';
 

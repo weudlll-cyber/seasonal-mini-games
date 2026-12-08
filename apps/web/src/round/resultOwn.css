@@ -10,9 +10,8 @@
  *                 standings in as many columns as the width holds (O213 M6), taking the rest,
  *                 their head and first three places whole (K138), scrolling inside where they
  *                 still do not fit, under an opaque title with the kit's fade and
- *                 the viewer's row stuck to the foot (O207); right, 376 px, the next-round box. A
- *                 phone: one column in the page's order, the standings without a scroll of their
- *                 own, the viewer's line first. The viewer's row in amber, AA (T362).
+ *                 the viewer's row stuck to the foot (O207); right, 376 px, the next-round box.
+ *                 The phone's layout: ./resultOwnPhone.css. The viewer's row in amber, AA (T362).
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
 .round-result--own {
@@ -236,70 +235,5 @@
 
   .round-standing {
     padding-block: 2px;
-  }
-}
-
-/* A phone (screens 4a, 4b): one column in the page's order, the standings part of the page. */
-@media (max-width: 899px), (orientation: portrait) {
-  .round-result--own {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: none;
-    gap: 12px;
-    overflow-y: visible;
-  }
-
-  .round-result--own > .next-round {
-    grid-row: 4;
-    grid-column: 1;
-  }
-
-  .round-result--own > .round-standings {
-    grid-row: 5;
-    grid-column: 1;
-    padding: 10px 12px;
-    overflow: visible;
-  }
-
-  /* Part of the page on a phone: nothing sticks (the own line above the rows says where the
-     viewer is). */
-  .round-standings-head,
-  .round-standings-rows .round-standing[data-own='true'] {
-    position: static;
-  }
-
-  .round-standings-head {
-    margin: 0;
-    padding: 0;
-    background: none;
-  }
-
-  .round-standings-rows {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .round-standing,
-  .round-standings-own {
-    padding: 6px 4px;
-    font-size: var(--sk-font-size-small);
-  }
-
-  .round-standing-round {
-    width: 30px;
-  }
-
-  .round-standing-total {
-    width: 26px;
-  }
-
-  /* The phone's own line wraps rather than cut "You · place 12" at large text (sweep). */
-  .round-standings-own .round-standing-name {
-    white-space: normal;
-  }
-
-  .round-standings-own {
-    display: flex;
-    padding-block: 8px;
-    border-top: 0;
-    border-bottom: 2px solid color-mix(in srgb, var(--own-amber) 40%, transparent);
   }
 }

@@ -1,0 +1,76 @@
+/*
+ * @file   apps/web/src/round/resultOwnPhone.css
+ * @module web/round
+ * @brief  The phone layout of a game that draws its own first part (`ownResult`, O97, T352).
+ *
+ * Responsibility: one column in the page's order, the standings part of the page without a scroll
+ *                 of their own, the viewer's line first and nothing sticky. Loaded after
+ *                 ./resultOwn.css (the desktop grid), whose rules it overrides; taken out of it
+ *                 to keep that file within 300 lines (O213, round 9).
+ * Spec:           docs/spec/02e-game-mind-games.md §9, §11
+ */
+
+/* A phone (screens 4a, 4b): one column in the page's order, the standings part of the page. */
+@media (max-width: 899px), (orientation: portrait) {
+  .round-result--own {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: 12px;
+    overflow-y: visible;
+  }
+
+  .round-result--own > .next-round {
+    grid-row: 4;
+    grid-column: 1;
+  }
+
+  .round-result--own > .round-standings {
+    grid-row: 5;
+    grid-column: 1;
+    padding: 10px 12px;
+    overflow: visible;
+  }
+
+  /* Part of the page on a phone: nothing sticks (the own line above the rows says where the
+     viewer is). */
+  .round-standings-head,
+  .round-standings-rows .round-standing[data-own='true'] {
+    position: static;
+  }
+
+  .round-standings-head {
+    margin: 0;
+    padding: 0;
+    background: none;
+  }
+
+  .round-standings-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .round-standing,
+  .round-standings-own {
+    padding: 6px 4px;
+    font-size: var(--sk-font-size-small);
+  }
+
+  .round-standing-round {
+    width: 30px;
+  }
+
+  .round-standing-total {
+    width: 26px;
+  }
+
+  /* The phone's own line wraps rather than cut "You · place 12" at large text (sweep). */
+  .round-standings-own .round-standing-name {
+    white-space: normal;
+  }
+
+  .round-standings-own {
+    display: flex;
+    padding-block: 8px;
+    border-top: 0;
+    border-bottom: 2px solid color-mix(in srgb, var(--own-amber) 40%, transparent);
+  }
+}
