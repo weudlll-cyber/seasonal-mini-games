@@ -82,7 +82,8 @@
 .match-summary .round-table thead th {
   position: sticky;
   top: 0;
-  background: var(--sk-color-card);
+  /* The page's ground, no white strip (O214 N8): the rows scroll under it. */
+  background: var(--sk-color-background);
 }
 
 .match-summary-side {

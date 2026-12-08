@@ -7,7 +7,7 @@
  *                 reduced-motion rule, shell parts, fit floors, frames, the phase strip's bar
  *                 styles, the base components and the plain look (captions, plain lists), then
  *                 the game's tokens and base styles from
- *                 @smg/ui, and every panel frameless, ./shell/frameless.css, O213 M2), scale
+ *                 @smg/ui, and every panel frameless, @smg/ui frameless.css, O213 M2), scale
  *                 every desktop screen as one picture (@smg/ui startScreenScale, N1), redeem a
  *                 handoff landing (`?handoff#token=…`), then render the app shell, or, for a page opened at
  *                 `#/embed/…` inside a host page, the embed frame, inside the session provider.
@@ -33,7 +33,7 @@ import '@smg/ui/base.css';
 // Every desktop screen one picture, scaled as a whole (N1).
 import '@smg/ui/screenScale.css';
 // Every panel frameless, no white cards (O213 M2).
-import './shell/frameless.css';
+import '@smg/ui/frameless.css';
 
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
