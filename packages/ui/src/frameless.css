@@ -1,21 +1,23 @@
 /*
- * @file   apps/web/src/shell/frameless.css
- * @module web/shell
- * @brief  Every panel of the client in the frameless look, no white cards; thin hover scrollbars.
+ * @file   packages/ui/src/frameless.css
+ * @module ui
+ * @brief  Every panel of the client and the admin in the frameless look, no white cards; thin
+ *         hover scrollbars.
  *
- * Responsibility: the owner's decision of 2026-12-08 (O213 M2): every screen and dialog of Mini
- *                 Games uses the frameless look of the round scenes. One rule instead of a class on
- *                 each of the client's kit panels (`.sk-panel`, nineteen screens): the panel is the
- *                 kit's `.sk-panel--bare` (K149), a layout box with no border, no surface and no
- *                 shadow, its padding above and below kept to hold the rows apart. Loaded after the
- *                 kit's components (../main.tsx), so it wins at the same specificity. A panel that
- *                 stands in a game's room (`.smg-room`) keeps the room's ground. Captions and plain
- *                 lists are the kit's (`@seasonal/kit/plain.css`, loaded beside it). Every
- *                 scrollbar is thin and shows on hover or focus only (K141).
- * Used by:        ../main.tsx
+ * Responsibility: the owner's decisions of 2026-12-08 (O213 M2, O214 N8): every screen of Mini
+ *                 Games, the admin pages included, uses the frameless look of the round scenes. One
+ *                 rule instead of a class on each kit panel (`.sk-panel`): the panel is the kit's
+ *                 `.sk-panel--bare` (K149), a layout box with no border, no surface and no shadow,
+ *                 its padding above and below kept to hold the rows apart. Loaded after the kit's
+ *                 components (each app's main), so it wins at the same specificity. A panel that
+ *                 stands in a game's room (`.smg-room`) keeps the room's ground, and a modal dialog
+ *                 (`aria-modal`) its surface over the scrim. Captions and plain lists are the kit's
+ *                 (`@seasonal/kit/plain.css`, loaded beside it). Every scrollbar is thin and shows
+ *                 on hover or focus only (K141).
+ * Used by:        apps/web/src/main, apps/admin/src/main
  * Spec:           docs/spec/02-game-guess-the-number.md §12
  */
-.sk-panel:not(.smg-room) {
+.sk-panel:not(.smg-room, [aria-modal='true']) {
   padding-inline: 0;
   border: 0;
   border-radius: 0;
