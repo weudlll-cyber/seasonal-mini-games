@@ -19,7 +19,9 @@
  *                 ./bombArt.css, the motion ./bombMotion.css (none under reduced motion).
  * Depends on:     react, @smg-game/bomb-defusal (types), ./BombSvg, ./bombGeometry, ./bombClock,
  *                 ./text (WIRE_COLORS)
- * Used by:        ./Bunker
+ *                 The result shows the same bomb still (`end`, O214 N5): the dark "--:--" when it
+ *                 was defused, with the secret's cuts; "0:00" in smoke when it exploded.
+ * Used by:        ./Bunker, ./ResultPanel
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
 import type { PlayerView, Wire } from '@smg-game/bomb-defusal';
@@ -75,8 +77,13 @@ function WireTag(p: {
 }
 
 // The display's digits: minutes, the blinking colon, seconds; the round bar says the time in words.
-function Digits(p: { readonly clock: RoundClock | null }): ReactElement {
-  const [min, sec] = useTimerText(p.clock).split(':');
+// After the round they are still (`shown`): dark when defused, 0:00 when it exploded.
+function Digits(p: {
+  readonly clock: RoundClock | null;
+  readonly shown?: string | undefined;
+}): ReactElement {
+  const running = useTimerText(p.clock);
+  const [min, sec] = (p.shown ?? running).split(':');
   const centre = shareOf({ x: DISPLAY.x + DISPLAY.w / 2, y: DISPLAY.y + DISPLAY.h / 2 });
   return (
     <span className="bd-art-timer" style={centre} data-testid="bomb-timer" aria-hidden="true">
@@ -97,6 +104,8 @@ export function BombArt(p: {
   readonly label: string;
   // The round's end and the server's time, for the timer; null reads "--:--".
   readonly clock: RoundClock | null;
+  // The result's bomb (./ResultPanel, O214 N5): defused, the timer dark and still; exploded, 0:00.
+  readonly end?: 'defused' | 'exploded';
 }): ReactElement {
   const drawn: readonly DrawnWire[] = p.wires.map((wire) => {
     const order = p.cuts.indexOf(wire) + 1;
@@ -110,6 +119,7 @@ export function BombArt(p: {
       className="bd-art"
       aria-label={p.label}
       data-testid="bomb-art"
+      data-end={p.end}
       style={{ '--bd-rows': Math.ceil(p.wires.length / 2) } as CSSProperties}
     >
       {/* The wall's rotating beacon, for the eye only (still under reduced motion). */}
@@ -119,7 +129,7 @@ export function BombArt(p: {
       <div className="bd-art-room">
         <div className="bd-art-draw" key={p.attempt ?? 'none'}>
           <BombSvg wires={drawn} />
-          <Digits clock={p.clock} />
+          <Digits clock={p.clock} shown={p.end === 'exploded' ? '0:00' : p.end && '--:--'} />
           <ul className="bd-art-wires" data-count={p.wires.length}>
             {drawn.map((d, i) => (
               <WireTag key={d.wire} drawn={d} cable={cables[i]} />

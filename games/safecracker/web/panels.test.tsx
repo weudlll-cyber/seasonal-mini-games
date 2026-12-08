@@ -98,7 +98,9 @@ describe('the result panel', () => {
     };
     const props = { view: result, names, colors, viewerKey: 'p2' };
     render(<ResultPanel {...props} part="reveal" />);
-    expect(screen.getByTestId('sc-result').textContent).toBe('Code: 0427 (4 digits, 0–9)');
+    const reveal = screen.getByTestId('sc-result');
+    expect(reveal.querySelector('.sc-secret')?.textContent).toBe('Code: 0427 (4 digits, 0–9)');
+    expect(reveal.querySelector('.sc-result-code')?.textContent).toBe('0427');
     cleanup();
     render(<ResultPanel {...props} part="history" />);
     const rows = screen.getAllByRole('listitem').map((li) => li.textContent);
@@ -207,7 +209,6 @@ describe('the sentences', () => {
       'Player',
       'Result',
       'Spectator',
-      'Stage',
       'layout',
       'room',
       'settings',

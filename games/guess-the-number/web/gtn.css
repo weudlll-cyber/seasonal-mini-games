@@ -9,9 +9,8 @@
  *                 hint is a highlighted line (O35); the fallen numbers of a Leaf Fall round
  *                 as plain chips in three rows, the rest behind "+N more" (O58); the studio's
  *                 own look (the round's scene, O208) is ./studio.css; on the result the
- *                 number large on a line of its own, the range under it (O110), at the result's
- *                 scale (`--fit`, O111, the kit's floors: 14 px text and 24 px for the number at the least); layouts work
- *                 down to 390 px wide.
+ *                 studio's LED panel with the number, the range under it (O110, O214 N5);
+ *                 layouts work down to 390 px wide.
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §2.3, §6
  */
 .gtn-range {
@@ -173,10 +172,17 @@
   font-size: var(--sk-font-size-lead);
 }
 
+/* The result's object (O214 N5): the studio's LED panel (./studio.css) filling its place beside the
+   podium, the number in the title size, the range under it. */
 .gtn-result {
   display: grid;
+  align-content: center;
   gap: var(--sk-space-1);
-  align-content: start;
+  padding: var(--sk-space-2) var(--sk-space-3);
+}
+
+.gtn-result .gtn-led-number {
+  font-size: var(--sk-font-size-title);
 }
 
 /* Every player's guesses in full, below the result's first part (T150). */
@@ -190,24 +196,6 @@
 .gtn-message {
   margin: 0;
   color: var(--sk-color-danger);
-}
-
-.gtn-secret {
-  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
-  margin: 0;
-}
-
-/* The number large on a line of its own, the range under it (the result's reveal, O110). */
-.gtn-secret strong {
-  display: block;
-  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-
-.gtn-result [data-testid='result-range'] {
-  margin: 0;
-  color: var(--sk-color-text-muted);
 }
 
 .gtn-you {

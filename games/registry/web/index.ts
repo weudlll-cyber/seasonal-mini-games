@@ -95,11 +95,12 @@ export interface GameWeb {
   // §4.8 rule 8); the platform shows it to the match's players and saves what it hands back.
   readonly Prefs?: ComponentType<PrefsPanelProps>;
   // The class of the game's room (its scene's backdrop and solid panels, @smg/ui `.smg-room`), so
-  // "Before the round" stands in it (O213 M3); without one the room is the kit's surface.
+  // "Before the round" stands in it (O213 M3) and the result is a room with the podium and the
+  // game's reveal as its object (O214 N5); without one the result is the kit's frame.
   readonly room?: string;
   // What stands behind the result's podium in the room (O213 M4): the game draws its own
-  // backdrop and places `podium` (the platform's, null where nobody placed) in it, or leaves it
-  // out (Bomb Defusal's explosion); without it the podium stands alone in the room.
+  // backdrop and places `podium` (the platform's, null where nobody placed) in it (Guess The
+  // Number's spotlights); without it the podium stands alone in the room.
   readonly Stage?: ComponentType<ResultPanelProps & { readonly podium: ReactNode }>;
   // The game's own settings of the round just ended, from its result view, for the next round's
   // form (T338); without it the form keeps only the platform's.

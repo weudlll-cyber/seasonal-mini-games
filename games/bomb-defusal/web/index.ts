@@ -5,11 +5,11 @@
  *
  * Responsibility: the game's round scene, the bunker, for a player and a spectator (02c §11.1,
  *                 O208), its input row (the scene's bar), its phone info line (the registry's
- *                 contract; the scene layout shows none), its result panel and the podium's
- *                 backdrop (./Stage, O213 M4), its text and its
- *                 setting definitions (for the forms' labels and help), as one value shaped like
- *                 the registry's `GameWeb` (04 §4.6).
- * Depends on:     @smg-game/bomb-defusal (settings), ./panels, ./ResultPanel, ./Stage, ./text,
+ *                 contract; the scene layout shows none), its result panel (with the bomb as the
+ *                 result room's object, O214 N5), its text and its setting definitions (for the
+ *                 forms' labels and help), as one value shaped like the registry's `GameWeb`
+ *                 (04 §4.6).
+ * Depends on:     @smg-game/bomb-defusal (settings), ./panels, ./ResultPanel, ./text,
  *                 ./WireInput, ./bd.css, ./bunker.css, ./bombArt.css, ./bombSvg.css,
  *                 ./bombMotion.css, ./bunkerRank.css
  * Used by:        games/registry/web
@@ -26,7 +26,6 @@ import './bunkerRank.css';
 
 import { InfoLine, PlayerPanel, SpectatorPanel } from './panels.js';
 import { ResultPanel } from './ResultPanel.js';
-import { Stage } from './Stage.js';
 import { bdText } from './text.js';
 import { WireInput } from './WireInput.js';
 
@@ -43,6 +42,4 @@ export const bombDefusalWeb = {
   layout: 'scene' as const,
   // The bunker, also round "Before the round" (O213 M3).
   room: 'bd-bunker',
-  // The timer dark behind the result's podium, or its smoke and 0:00 (O213 M4).
-  Stage,
 };

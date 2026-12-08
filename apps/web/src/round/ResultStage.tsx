@@ -1,19 +1,18 @@
 /**
  * @file   apps/web/src/round/ResultStage.tsx
  * @module web/round
- * @brief  The result's reveal in the game's room: the podium of the placed players, and the reveal.
+ * @brief  The result room's stage: the podium of the placed players, and the game's object beside.
  *
- * Responsibility: DECISIONS O213 M4. The result's first part stands in the game's room (its
- *                 `room`, @smg/ui `.smg-room`), as "Before the round" does: the podium of the
- *                 players who placed, up to three, by place (@smg/ui Podium, their full figures
- *                 laughing), drawn in the game's own backdrop where it has one (`Stage`: spotlights,
- *                 the open safe door, the bomb's timer or its smoke), and beside it the game's
- *                 reveal on the room's solid panel. Nobody placed: no podium (the game's Stage may
- *                 still draw its scene). Who placed is the server's result; nothing is computed
- *                 here but the order the result already gives.
+ * Responsibility: DECISIONS O214 N5 (amending O213 M4). Across the result room's top: the podium of
+ *                 the players who placed, up to three, by place (@smg/ui Podium, their full figures
+ *                 laughing, no empty steps), drawn in the game's own backdrop where it has one
+ *                 (`Stage`: Guess's spotlights), and beside it, large, the game's object (its
+ *                 reveal: the LED panel with the number, the open safe with the code, the bomb, the
+ *                 board with the target). Nobody placed: no podium. Who placed is the server's
+ *                 result; nothing is computed here but the order the result already gives.
  * Depends on:     react, @smg-game/registry/web (types), @smg/contracts, @smg/ui, ./RoundSide,
  *                 ./playerMarks, ./resultStage.css
- * Used by:        ./ResultScreen
+ * Used by:        ./RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
 import type { GameWeb } from '@smg-game/registry/web';
@@ -44,33 +43,34 @@ export function podiumOf(state: RoundStateView, viewerKey: string | null): Podiu
 
 export function ResultStage(p: {
   readonly state: RoundStateView;
-  readonly game: GameWeb | null;
+  readonly game: GameWeb;
   readonly viewerKey: string | null;
   readonly reveal: ReactNode;
 }): ReactElement {
   const { state, game } = p;
   const places = podiumOf(state, p.viewerKey);
   const podium = places.length === 0 ? null : <Podium places={places} />;
-  const Stage = game?.Stage;
+  const Stage = game.Stage;
+  // The game's backdrop holds the podium; without one the podium stands alone, if anyone placed.
+  const left =
+    Stage === undefined ? (
+      podium
+    ) : (
+      <Stage
+        view={state.game}
+        names={state.names}
+        colors={colorsOf(state)}
+        figures={state.figures}
+        viewerKey={p.viewerKey}
+        marks={roundMarks(state, game, p.viewerKey)}
+        part="reveal"
+        podium={podium}
+      />
+    );
   return (
-    <div className={`smg-room ${game?.room ?? ''} result-stage`} data-testid="result-stage">
-      <div className="result-stage-podium">
-        {Stage === undefined ? (
-          podium
-        ) : (
-          <Stage
-            view={state.game}
-            names={state.names}
-            colors={colorsOf(state)}
-            figures={state.figures}
-            viewerKey={p.viewerKey}
-            marks={roundMarks(state, game ?? null, p.viewerKey)}
-            part="reveal"
-            podium={podium}
-          />
-        )}
-      </div>
-      <div className="smg-room-panel result-stage-reveal">{p.reveal}</div>
+    <div className="result-stage" data-testid="result-stage">
+      {left === null ? null : <div className="result-stage-podium">{left}</div>}
+      <div className="result-stage-reveal">{p.reveal}</div>
     </div>
   );
 }

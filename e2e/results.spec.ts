@@ -43,23 +43,25 @@ async function firstPartFits(page: Page): Promise<void> {
   expect(Math.round(fit.lines), 'the headline').toBeLessThanOrEqual(2);
 }
 
-// A list game's result with the chat docked (O110): the first part above the chat on a
-// desktop, one scroll area, "Closest to winning" and its "All guesses".
+// A list game's result room with the chat docked (O110, O214 N5): the first part above the chat
+// on a desktop, the waiting area in the result (no column beside it), "Closest to winning" and
+// its "All guesses".
 async function closestDocked(page: Page, desktop: boolean): Promise<void> {
   const m = await page.evaluate(() => {
     const box = (s: string) => document.querySelector(s)?.getBoundingClientRect() ?? null;
-    const side = document.querySelector('.match-after > .match-side');
     return {
       first: box('[data-testid="result-first"]')?.bottom ?? 0,
       chat: box('[data-testid="chat-dock"]')?.top ?? 0,
       page: (document.scrollingElement?.scrollHeight ?? 0) - window.innerHeight,
-      side: side === null ? null : getComputedStyle(side).overflowY,
+      side: document.querySelector('.match-after > .match-side') !== null,
+      next: document.querySelector('.room-result-next [data-testid="waiting-area"]') !== null,
     };
   });
   expect(m.page, 'the page itself never scrolls').toBeLessThanOrEqual(0);
+  expect(m.side, 'no column beside the result').toBe(false);
+  expect(m.next, 'the waiting area in the result').toBe(true);
   if (desktop) {
     expect(m.first, 'the first part above the chat').toBeLessThanOrEqual(m.chat + 1);
-    expect(m.side, 'no scroll of its own beside the result').toBe('visible');
   }
   const closest = page.getByTestId('result-closest');
   await closest.scrollIntoViewIfNeeded();

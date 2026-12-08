@@ -107,14 +107,27 @@ const nextBox = (match: MatchDetailsView, live: RoundLive, reload: () => void) =
   <NextRound match={match} since={live.state?.endedAt ?? null} reload={reload} />
 );
 
+// What a docked result holds at its right: Mind Games' next-round box (O97), or for a result room
+// the waiting area that stood beside the result ("Next round", the players and their teams,
+// joining or leaving; O214 N5), without the chat, which is docked.
+function afterNext(lobby: LobbyProps, live: RoundLive): ReactElement {
+  const { match, refresh } = lobby;
+  return GAME_SCREENS[match.gameId]?.ownResult === true ? (
+    nextBox(match, live, refresh)
+  ) : (
+    <Side {...lobby} chat={null} after />
+  );
+}
+
 // Where the chat sits in this phase. A game that docks its chat under the round (O97, O109) has
 // one chat for the round and the result, with its phone bar's form; docked with a result of its
-// own (Seasonal Mind Games) the next round's box is in the result instead of the waiting area
-// beside it, while the platform's result (the list games, O109) keeps the waiting area beside
-// it, the chat docked under both.
+// own (Seasonal Mind Games) or a result room (O214 N5) the next round's box is in the result
+// instead of the waiting area beside it, while the kit's result frame (O109) keeps the waiting
+// area beside it, the chat docked under both.
 function chatPlace(games: readonly GameInfoView[], gameId: string, phase: Phase) {
   const docked = docksChat(games, gameId) && phase !== 'waiting';
-  const ownAfter = docked && GAME_SCREENS[gameId]?.ownResult === true;
+  const screens = GAME_SCREENS[gameId];
+  const ownAfter = docked && (screens?.ownResult === true || screens?.room !== undefined);
   return { docked, ownAfter, bar: chatBarOf(games, gameId) };
 }
 
@@ -137,6 +150,13 @@ function MatchView(p: {
   const hostMenu = <HostMenu {...menu} />;
   const phase = phaseOf(match, status);
   const { docked, ownAfter, bar } = chatPlace(useGames(), match.gameId, phase);
+  const lobby = {
+    match,
+    viewerKey: match.you,
+    refresh,
+    hostMenu,
+    chat: docked ? null : chat,
+  };
   // Mounted only by the phases that show a round (./PhaseBody: live and after).
   const round = (
     <RoundScreen
@@ -153,18 +173,12 @@ function MatchView(p: {
       own={own}
       // A player's pre-picks for the later rounds, from the round bar (O117).
       prefs={roundPrefsOf(match, own)}
-      // Docked with its own result, the next round's box goes beside the standings (O97).
-      next={ownAfter ? nextBox(match, live, refresh) : undefined}
+      // Docked with its own result, the next round's box goes beside the standings (O97); a
+      // result room holds the waiting area at its right (O214 N5).
+      next={ownAfter ? afterNext(lobby, live) : undefined}
       roundNo={playedOf(match)}
     />
   );
-  const lobby = {
-    match,
-    viewerKey: match.you,
-    refresh,
-    hostMenu,
-    chat: docked ? null : chat,
-  };
   if (phase === 'waiting') {
     return <WaitingPage {...lobby} chat={chat} bar={bar} />;
   }

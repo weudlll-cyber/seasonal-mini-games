@@ -1,28 +1,32 @@
 /*
  * @file   apps/web/src/round/resultStage.css
  * @module web/round
- * @brief  The result's reveal in the game's room (./ResultStage): the podium over the reveal.
+ * @brief  The result room's stage (./ResultStage): the podium, and the game's object beside it.
  *
- * Responsibility: DECISIONS O213 M4. The room fills the reveal's box: the podium (with the game's
- *                 backdrop) at the top, centred, and under it the game's reveal on the room's solid
- *                 panel. One column at every size: the frame's reveal box is a column beside the
- *                 placings on a desktop and the whole width on a phone. The reveal's own rules
- *                 (./result.css, the game's) are unchanged inside its panel. Named `result-stage`:
- *                 the live round's box is `.round-stage` (./round.css), and a shared name gave
- *                 every round this padding (sweep, round 9).
+ * Responsibility: DECISIONS O214 N5. One row across the room: the podium (with the game's backdrop)
+ *                 and the game's object, both at the foot, centred, on the room's ground; where the
+ *                 width does not hold both (a phone), the object goes under the podium. The game's
+ *                 own rules for its object are unchanged. A board game's stage is placed by
+ *                 ./roomResult.css. Named `result-stage`: the live round's box is `.round-stage`
+ *                 (./round.css), and a shared name gave every round this padding (sweep, round 9).
  * Spec:          docs/spec/02-game-guess-the-number.md §9
  */
-/* The kit's reveal box is a flex column whose child takes its free height (`.sk-result-reveal >
-   *`); the stage passes it on as the kit does, so a board game's grid (`resultLayout: 'board'`,
-   Seasonal Target's `.st-board`) still gets the height left under the podium. */
 .result-stage {
   /* The floor of a game's backdrop behind the podium (its Stage's stylesheet). */
   --smg-stage-min: 8.5rem;
 
+  min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: var(--sk-space-2);
-  padding: var(--sk-space-2);
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--sk-space-2) calc(2 * var(--sk-space-3));
+}
+
+/* A phone (the kit's switch): the object under the podium where the width holds not both. */
+@media (max-width: 899px), (orientation: portrait) {
+  .result-stage {
+    flex-wrap: wrap;
+  }
 }
 
 .result-stage-podium {
@@ -34,26 +38,10 @@
 }
 
 .result-stage-reveal {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: var(--sk-space-1) var(--sk-space-2);
-}
-
-.result-stage-reveal > * {
-  flex: 1;
-  min-height: 0;
-}
-
-/* A phone: the kit gives the reveal only the height above the first three placings (K138); the
-   backdrop is lower and the gaps closer, so the game's reveal keeps its room under the podium. */
-@media (max-width: 899px), (orientation: portrait) {
-  .result-stage {
-    --smg-stage-min: 5.5rem;
-
-    gap: var(--sk-space-1);
-    padding: var(--sk-space-1);
-  }
+  align-items: center;
 }
