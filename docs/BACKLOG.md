@@ -59,6 +59,8 @@ For Phase 7:
 
 ## Part two — closed
 
+- 2026-12-08: "Before the round" in each game's own room (O213 M3): the game names its room (`room`, the scene's room class, also for `.smg-room` of @smg/ui); the four team buttons in one row; the players as figures grouped by team and "No team yet", a player who picks walking over (@smg/ui FigureGroups); the explanation two short lines. _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-08-every-screen.md](NIGHT-2026-12-08-every-screen.md) M3
+
 - 2026-12-08: Mind Games' result at about 1900 × 1000 shows its standings whole (O213 M6): as many columns as the box's width holds (five there), the kit's thin scrollbar that shows on hover instead of the game's own. _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-08-every-screen.md](NIGHT-2026-12-08-every-screen.md) M6
 - 2026-12-08: The text cap on big windows (O213 M1): text scale = min(picture scale, 1.25) through one shared unit `--t` in the picture; boxes keep the picture's scale, so "Preview_Host" is whole at its Mind Games seat and in the standings at 1920 × 1000; nothing changes at a scale of 1.25 or less. _Closed by:_ branch `feat/game-scenes` (draft PR #69); sheet [NIGHT-2026-12-08-every-screen.md](NIGHT-2026-12-08-every-screen.md) M1
 

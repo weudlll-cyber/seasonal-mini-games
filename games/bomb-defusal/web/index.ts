@@ -39,4 +39,6 @@ export const bombDefusalWeb = {
   // The bunker (O208, 02 §12.1): the player's panel is the scene in the stage, the wire row the
   // bar under it.
   layout: 'scene' as const,
+  // The bunker, also round "Before the round" (O213 M3).
+  room: 'bd-bunker',
 };

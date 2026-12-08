@@ -35,4 +35,6 @@ export const safecrackerWeb = {
   // The vault (O208, 02 §12.1): the player's panel is the scene in the stage, the input row the
   // bar under it.
   layout: 'scene' as const,
+  // The vault, also round "Before the round" (O213 M3).
+  room: 'sc-vault-room',
 };

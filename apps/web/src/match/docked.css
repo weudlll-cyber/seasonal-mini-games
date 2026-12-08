@@ -121,10 +121,6 @@
   font-size: var(--sk-font-size-body);
 }
 
-.match-docked .match-after:not(.match-after--docked) .match-players {
-  row-gap: 0.25rem;
-}
-
 /* Compact: no empty space between "Next round", its line and "Players" (O111). */
 .match-docked .match-after:not(.match-after--docked) .match-side,
 .match-docked .match-after:not(.match-after--docked) .match-waiting {

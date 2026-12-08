@@ -1,0 +1,92 @@
+/*
+ * @file   packages/ui/src/scene/room.css
+ * @module ui/scene
+ * @brief  A game's room around a screen outside the round: the backdrop, and solid panels on it.
+ *
+ * Responsibility: DECISIONS O213 M3. `.smg-room` is the room of the round's scene (./sceneFrame.css)
+ *                 for "Before the round": the same tokens, which a game sets on its room class for
+ *                 both (`:is(.smg-scene, .smg-room).gtn-studio` and so on), with the kit's colours
+ *                 as defaults. The room is the backdrop; what is read stands on `.smg-room-panel`,
+ *                 the scene's solid panel in its ink (4.5:1 or more, as the scene's side parts), so
+ *                 no room needs a text colour of its own. Mind Games' room is the casino room of
+ *                 ./scene.css, mapped here, as its round has no `.smg-scene`.
+ * Spec:           docs/spec/02-game-guess-the-number.md §2
+ */
+.smg-room {
+  --smg-scene-bg: var(--sk-color-surface);
+  --smg-scene-panel: var(--sk-color-card);
+  --smg-scene-ink: var(--sk-color-text);
+  --smg-scene-muted: var(--sk-color-text-muted);
+
+  color: var(--smg-scene-ink);
+  background: var(--smg-scene-bg);
+  border-radius: var(--sk-radius-card);
+}
+
+/* Mind Games: the warm (light) or deep blue (dark) room round the casino table. */
+.smg-room.smg-room--casino {
+  --smg-scene-bg: var(--smg-room);
+  --smg-scene-panel: var(--smg-veil-solid);
+  --smg-scene-ink: var(--smg-on-room);
+  --smg-scene-muted: var(--smg-on-room);
+
+  box-shadow: var(--smg-room-shadow);
+}
+
+/* A part on the room: the scene's solid panel, its text in the scene's ink. */
+.smg-room-panel {
+  color: var(--smg-scene-ink);
+  background: var(--smg-scene-panel);
+  border-radius: var(--sk-radius-card);
+}
+
+/* The groups (./FigureGroups): one panel per group, one under the other, so each group's figures
+   stand side by side across the room's width. */
+.smg-groups {
+  display: grid;
+  gap: var(--sk-space-1);
+}
+
+.smg-group {
+  min-width: 0;
+  padding: var(--sk-space-1) var(--sk-space-2);
+}
+
+.smg-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 var(--sk-space-1);
+  font-size: var(--sk-font-size-body);
+}
+
+.smg-group-count {
+  color: var(--smg-scene-muted);
+  font-weight: var(--sk-font-weight-normal, 400);
+}
+
+/* The members: figures standing in a row that wraps, each with its label under it. */
+.smg-group-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sk-space-1) var(--sk-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* As wide as its name up to 9 rem (a longer one wraps), at least a figure's room. */
+.smg-member {
+  min-width: 4.5rem;
+  max-width: 9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-size: var(--sk-font-size-small);
+}
+
+.smg-member-figure {
+  width: 2.5rem;
+  margin-bottom: 0.3rem;
+}

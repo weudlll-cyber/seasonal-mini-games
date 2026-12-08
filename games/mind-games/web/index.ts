@@ -57,4 +57,6 @@ export const mindGamesWeb = {
   // across the width and its cards on the left, with the feed's head, the lines and the dock
   // in the info column on the right (O97, T351).
   layout: 'split' as const,
+  // The casino room (@smg/ui room.css), also round "Before the round" (O213 M3).
+  room: 'smg-room--casino',
 };

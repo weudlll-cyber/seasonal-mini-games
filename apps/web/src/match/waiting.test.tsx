@@ -8,10 +8,12 @@
  *                 the whole match) and sees the four team buttons, their own pressed, checked
  *                 and with its icon in the text colour; a watcher sees no buttons; once the
  *                 player's team is fixed there are no buttons, and beside a result only the
- *                 status line and the players remain; every player row names the team (or
- *                 "no team yet") and, apart from it, "online" or "away" with a dot; the line on
- *                 top says whether the next round is set up and who acts; a match without
- *                 teams shows no team text, buttons or column (O34).
+ *                 status line and the players remain; the players stand as figures grouped by
+ *                 team, then "No team yet", the viewer's crowned, each naming the team (or "no
+ *                 team yet") and, apart from it, "online" or "away" with a dot, in the game's
+ *                 room before the round (O213 M3); the line on top says whether the next round
+ *                 is set up and who acts; a match without teams shows no team text, buttons or
+ *                 icon, one group (O34).
  * Depends on:     vitest, @testing-library/react, @smg/contracts, ./WaitingArea
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/03-seasonal-specials.md §5
  */
@@ -65,10 +67,14 @@ describe('the waiting area before the player’s first round', () => {
     show(match, 'a');
     const area = screen.getByTestId('waiting-area');
     expect(area.textContent).toContain('in shared rounds the winner’s team gets a point');
-    expect(area.textContent).toContain('You keep it for the whole match');
-    expect(area.textContent).toContain('you join the smallest team when your first round starts');
+    // Two short lines (O213 M3).
+    expect(area.querySelector('.match-team-why')?.textContent.replace(/\s+/g, ' ')).toBe(
+      'Pick a season team: in shared rounds the winner’s team gets a point. You keep it all ' +
+        'match; without a pick you join the smallest team.',
+    );
     const pressed = teamButtons().filter((b) => b.ariaPressed === 'true');
-    expect(pressed.map((b) => b.textContent)).toEqual([' Team Summer✓']);
+    // The season alone, so the four fit one row (O213 M3); the group's name says "Season team".
+    expect(pressed.map((b) => b.textContent)).toEqual([' Summer✓']);
     expect(teamButtons()).toHaveLength(4);
     // The pressed team's icon alone is drawn in the button's text colour (the kit's mono form).
     const icon = pressed[0]?.querySelector('[role="img"]');
@@ -105,48 +111,73 @@ describe('the waiting area once the team is fixed (O26)', () => {
   });
 });
 
-describe('the player rows', () => {
-  it('show the team as its icon under "Team", named, and the connection apart with a dot', () => {
+describe('the players as figures in their teams (O213 M3)', () => {
+  it('group them by team, then "No team yet", each with the team icon and the connection', () => {
     show(match, 'a');
     const list = screen.getByTestId('match-players');
-    // The heading row over the team column, hidden from a screen reader (T212).
-    const head = list.querySelector('.match-players-head');
-    expect(head?.getAttribute('aria-hidden')).toBe('true');
-    expect(head?.textContent.trim()).toBe('Team');
-    const rows = [...list.querySelectorAll('li:not(.match-players-head)')];
+    // The four teams in their order, then the players without one; a group shows its count.
+    const groups = [...list.querySelectorAll<HTMLElement>('[data-group-key]')];
+    expect(groups.map((g) => g.dataset['groupKey'])).toEqual([
+      'spring',
+      'summer',
+      'autumn',
+      'winter',
+      'none',
+    ]);
+    expect(groups.map((g) => g.querySelector('.smg-group-count')?.textContent)).toEqual([
+      '0',
+      '1',
+      '0',
+      '1',
+      '1',
+    ]);
+    const rows = [...list.querySelectorAll('li')];
+    expect(rows.map((li) => li.querySelector('.player-name')?.textContent)).toEqual([
+      'Anna',
+      'bot-01',
+      'Hanna',
+    ]);
+    // Each a figure, the viewer's crowned; the name has no bust of its own under it.
+    expect(rows.map((li) => li.querySelector('.smg-fig')?.getAttribute('data-own'))).toEqual([
+      'true',
+      'false',
+      'false',
+    ]);
+    expect(list.querySelector('.player-named')).toBeNull();
     const teams = rows.map((li) => li.querySelector('.match-player-team'));
     // The icon alone: the team's name is its accessible name and tooltip, never text.
     expect(teams.map((t) => t?.getAttribute('aria-label'))).toEqual([
-      'no team yet',
       'Team Summer',
       'Team Winter',
-    ]);
-    expect(teams.map((t) => t?.getAttribute('title'))).toEqual([
       'no team yet',
-      'Team Summer',
-      'Team Winter',
     ]);
     expect(teams.every((t) => t?.getAttribute('role') === 'img')).toBe(true);
-    expect(teams.map((t) => t?.textContent.trim())).toEqual(['–', '', '']);
-    expect(rows.map((li) => li.querySelector('.player-name')?.textContent)).toEqual([
-      'Hanna',
-      'Anna',
-      'bot-01',
-    ]);
+    expect(teams.map((t) => t?.textContent.trim())).toEqual(['', '', '–']);
     const presence = rows.map((li) => li.querySelector('.match-presence'));
-    expect(presence.map((p) => p?.getAttribute('data-online'))).toEqual(['true', 'false', 'true']);
+    expect(presence.map((p) => p?.getAttribute('data-online'))).toEqual(['false', 'true', 'true']);
     expect(presence.every((p) => p?.querySelector('.match-dot[aria-hidden="true"]'))).toBe(true);
+  });
+
+  it('stand in the game’s room before the round, beside a result frameless', () => {
+    show(match, 'a');
+    expect(screen.getByTestId('waiting-area').className).toContain('smg-room gtn-studio');
+    cleanup();
+    show(match, 'a', true);
+    expect(screen.getByTestId('waiting-area').className).not.toContain('smg-room');
   });
 });
 
 describe('a match without teams (O34)', () => {
-  it('shows no team text or buttons, and rows of name and connection only', () => {
+  it('shows no team text or buttons, and one group of figures with name and connection', () => {
     show({ ...match, teamMatch: false }, 'a');
     const area = screen.getByTestId('waiting-area');
     expect(teamButtons()).toHaveLength(0);
     expect(area.textContent).not.toMatch(/team/i);
-    const rows = [...screen.getByTestId('match-players').querySelectorAll('li')];
-    expect(rows.map((li) => li.children.length)).toEqual([2, 2, 2]);
+    const list = screen.getByTestId('match-players');
+    expect(list.querySelectorAll('[data-group-key]')).toHaveLength(1);
+    const rows = [...list.querySelectorAll('li')];
+    // The figure, the name, the connection.
+    expect(rows.map((li) => li.children.length)).toEqual([3, 3, 3]);
     expect(rows[1]?.textContent.replace(/\s+/g, ' ').trim()).toBe('Anna away');
   });
 });

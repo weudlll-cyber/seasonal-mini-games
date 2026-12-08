@@ -34,10 +34,20 @@
   margin-left: auto;
 }
 
+/* The four team buttons in one row, a phone's too (O213 M3): equal columns, each button its icon
+   over the season's name, so "Autumn ✓" fits a quarter of 390 px. */
 .match-teams {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sk-space-2);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sk-space-1);
+}
+
+.match-teams .sk-btn {
+  position: relative;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: var(--sk-space-1) 0.25rem;
 }
 
 /* The chosen team keeps its colour under the pointer too. */
@@ -48,8 +58,11 @@
   border-color: var(--season);
 }
 
+/* The chosen team's check in the button's top corner, not a line of its own. */
 .match-team-check {
-  margin-left: var(--sk-space-1);
+  position: absolute;
+  top: 0.2rem;
+  right: 0.45rem;
   font-weight: var(--sk-font-weight-strong);
 }
 

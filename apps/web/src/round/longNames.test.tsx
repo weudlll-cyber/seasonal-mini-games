@@ -73,13 +73,18 @@ describe('the player lists (T210)', () => {
   it('give the name every width the team and status columns leave', () => {
     // The list holds the columns, the rows take them: the team and the status as wide as
     // their widest entry, the same on every row; the name all the rest.
-    for (const [css, list, cols] of [
-      [listCss.waiting, '.match-players', 'minmax(0, 1fr) max-content max-content'],
-      [listCss.players, '.round-player-list', 'auto minmax(0, 1fr) max-content max-content'],
-    ] as const) {
-      expect(ruleOf(css, list)).toContain(`grid-template-columns: ${cols}`);
-      expect(ruleOf(css, `${list} li`)).toMatch(/grid-template-columns:\s*subgrid/);
-    }
+    const list = '.round-player-list';
+    expect(ruleOf(listCss.players, list)).toContain(
+      'grid-template-columns: auto minmax(0, 1fr) max-content max-content',
+    );
+    expect(ruleOf(listCss.players, `${list} li`)).toMatch(/grid-template-columns:\s*subgrid/);
+  });
+
+  it('in the waiting area, under a figure, show the whole name, wrapping (O213 M3)', () => {
+    const rule = ruleOf(listCss.waiting, '.match-waiting .smg-member .player-name');
+    expect(rule).toMatch(/white-space:\s*normal/);
+    expect(rule).toMatch(/overflow-wrap:\s*anywhere/);
+    expect(rule).toMatch(/text-overflow:\s*clip/);
   });
 });
 
@@ -110,7 +115,7 @@ describe('a 30-character name, in its cells', () => {
     expect(row?.parentElement?.dataset.teams).toBe('true');
   });
 
-  it('in the waiting area ("Next round"), its team and connection in columns of their own', () => {
+  it('in the waiting area ("Next round"), under its figure, then its team and connection', () => {
     const match = {
       code: 'ABC123',
       teamMatch: true,
@@ -128,8 +133,13 @@ describe('a 30-character name, in its cells', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Next round');
     const [name] = expectWhole(screen.getByTestId('match-players'));
     const parts = [...(name?.closest('li')?.children ?? [])].map((c) => c.className);
-    // The name and its bust are one element (O212 K2), the team and connection columns of their own.
-    expect(parts).toEqual(['player-named', 'match-player-team', 'match-presence']);
+    // The figure over the name, so no bust; the team and the connection apart (O213 M3).
+    expect(parts).toEqual([
+      'smg-member-figure',
+      'player-name',
+      'match-player-team',
+      'match-presence',
+    ]);
     expect(screen.getByRole('img', { name: 'no team yet' }).className).toBe('match-player-team');
   });
 });

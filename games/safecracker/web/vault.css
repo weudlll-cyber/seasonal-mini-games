@@ -18,8 +18,8 @@
  *                 wheels and the ranking's rows are ./vaultParts.css.
  * Spec:           docs/spec/02b-game-safecracker.md §10.1; docs/spec/02-game-guess-the-number.md §12.1
  */
-/* On the frame's root, so these come before the frame's own defaults whatever order the files load. */
-.smg-scene.sc-vault-room {
+/* On the scene's root and the lobby's room (O213 M3): these win over the defaults in any order. */
+:is(.smg-scene, .smg-room).sc-vault-room {
   --smg-scene-bg:
     radial-gradient(60% 50% at 50% 5%, rgb(140 180 220 / 28%) 0%, transparent 70%),
     linear-gradient(165deg, #203040 0%, #142029 55%, #0b1218 100%);
@@ -34,7 +34,7 @@
   --sc-peg-near: #8a6100;
 }
 
-:root[data-theme='dark'] .smg-scene.sc-vault-room {
+:root[data-theme='dark'] :is(.smg-scene, .smg-room).sc-vault-room {
   --smg-scene-panel: #16212b;
   --smg-scene-ink: #e8f0f6;
   --smg-scene-muted: #b4c3d0;

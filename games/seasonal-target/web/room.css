@@ -20,8 +20,8 @@
  *                 kit's 14 px floor. Classes are prefixed `st-`.
  * Spec:           docs/spec/02d-game-seasonal-target.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
-/* On the frame's root, so these come before the frame's own defaults whatever order the files load. */
-.smg-scene.st-room {
+/* On the scene's root and the lobby's room (O213 M3): these win over the defaults in any order. */
+:is(.smg-scene, .smg-room).st-room {
   --smg-scene-bg:
     radial-gradient(60% 45% at 50% 0%, rgb(255 236 190 / 45%) 0%, transparent 70%),
     repeating-linear-gradient(90deg, rgb(120 90 50 / 6%) 0 2px, transparent 2px 28px),
@@ -42,7 +42,7 @@
   --composition-height: 33.125;
 }
 
-:root[data-theme='dark'] .smg-scene.st-room {
+:root[data-theme='dark'] :is(.smg-scene, .smg-room).st-room {
   --smg-scene-bg:
     radial-gradient(60% 45% at 50% 0%, rgb(150 170 255 / 22%) 0%, transparent 70%),
     repeating-linear-gradient(90deg, rgb(255 255 255 / 3%) 0 2px, transparent 2px 28px),

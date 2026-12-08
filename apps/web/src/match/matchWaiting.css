@@ -24,37 +24,30 @@
   margin: 0;
 }
 
-/* One row per player: name, team, connection. The list holds the columns and every row
-   takes them (subgrid), so the team and the connection are as wide as their widest entry
-   and start at the same place on every row, and the name takes all the rest; it gives way
-   with an ellipsis only where the row is too narrow (../round/PlayerName, T202, T210). */
-.match-players {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) max-content max-content;
-  /* Narrow gaps: the name column keeps the width, a 24-character name whole beside the team's
-     icon and "online" in the side column, 340 px and the bust's width (T212, O212 K2). */
-  gap: var(--sk-space-1) 0.25rem;
+/* Under a player's figure (@smg/ui FigureGroups, O213 M3): the whole name, wrapping where it is
+   longer than the figure's column (never an ellipsis), then the team's icon and the connection. */
+.match-waiting .smg-member .player-name {
+  flex-basis: 100%;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
 }
 
-.match-players li {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-  align-items: center;
+/* A member's name and its Discord steps: the steps under the name, so the name keeps the width. */
+.match-waiting .smg-member .player-named {
+  max-width: 100%;
+  flex-wrap: wrap;
+  justify-content: center;
 }
 
 .match-player-team,
 .match-presence {
-  justify-self: start;
   white-space: nowrap;
 }
 
-/* A match without teams (O34): the name and the connection only. */
-.match-players[data-teams='false'] {
-  grid-template-columns: minmax(0, 1fr) max-content;
+.match-presence {
+  font-size: var(--sk-font-size-small);
 }
 
 /* Online: a filled dot; away: a hollow one. The word says it too. */
@@ -130,10 +123,4 @@
   display: grid;
   gap: var(--sk-space-2);
   grid-template-columns: repeat(auto-fill, minmax(min(12rem, 100%), 1fr));
-}
-
-/* The heading row over the team column ("Team"), in the muted small type (T212). */
-.match-players-head {
-  font-size: var(--sk-font-size-small);
-  color: var(--sk-color-text-muted);
 }

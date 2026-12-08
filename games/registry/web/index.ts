@@ -96,6 +96,9 @@ export interface GameWeb {
   // A phased game's panel in the waiting area for the viewer's own value (its pre-picks, 04
   // §4.8 rule 8); the platform shows it to the match's players and saves what it hands back.
   readonly Prefs?: ComponentType<PrefsPanelProps>;
+  // The class of the game's room (its scene's backdrop and solid panels, @smg/ui `.smg-room`), so
+  // "Before the round" stands in it (O213 M3); without one the room is the kit's surface.
+  readonly room?: string;
   // The game's own settings of the round just ended, from its result view, for the next round's
   // form (T338); without it the form keeps only the platform's.
   readonly kept?: (resultView: unknown) => Readonly<Record<string, SettingValue>>;
@@ -118,8 +121,9 @@ export const GAME_SCREENS: Readonly<Record<string, GameWeb>> = {
     Result: ResultPanel,
     text: gtnText,
     settings: gtnSettingDefs,
-    // The studio scene (O208, 02 §12.1).
+    // The studio scene (O208, 02 §12.1), its room also round "Before the round" (O213 M3).
     layout: 'scene',
+    room: 'gtn-studio',
   },
   safecracker: safecrackerWeb,
   'bomb-defusal': bombDefusalWeb,

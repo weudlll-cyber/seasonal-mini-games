@@ -31,6 +31,12 @@ export { PlayerMark, type MarkView } from './PlayerMark.js';
 export { Bust } from './Bust.js';
 export { CheerRow, type Cheerer } from './scene/CheerRow.js';
 export { Figure, type FigureProps } from './scene/Figure.js';
+export {
+  FigureGroups,
+  type FigureGroup,
+  type FigureGroupsProps,
+  type GroupMember,
+} from './scene/FigureGroups.js';
 export { SceneTable, type SceneTableProps } from './scene/SceneTable.js';
 export { SeatRing, type SeatRingProps } from './scene/SeatRing.js';
 export { type SeatSpec } from './scene/ringMath.js';

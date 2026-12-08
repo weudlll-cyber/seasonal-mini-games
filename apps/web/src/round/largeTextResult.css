@@ -10,7 +10,7 @@
  *                 reveal and placings scroll in their boxes, the kit's since v0.49.3, K138: no
  *                 rule here lifts it any more); a
  *                 round's list held sideways on a phone; the Players panel, the closest
- *                 guesses, the match's closing page and the waiting area's rows give the name
+ *                 guesses and the match's closing page give the name
  *                 its room. Container queries in rem, as in ./largeText.css, so they apply
  *                 only where a part is narrow or low for the text's size.
  * Used by:        ../main.tsx (after ./largeText.css)
@@ -244,21 +244,5 @@
     width: max-content;
     min-width: 100%;
     table-layout: auto;
-  }
-}
-
-/* The waiting area's players (../match/matchWaiting.css): the name on a line of its own. */
-@container (max-width: 16rem) {
-  .match-waiting .match-players.match-players {
-    grid-template-columns: minmax(0, 1fr) max-content;
-  }
-
-  .match-waiting .match-players li > :first-child {
-    grid-column: 1 / -1;
-  }
-
-  .match-waiting .player-name {
-    white-space: normal;
-    overflow-wrap: anywhere;
   }
 }

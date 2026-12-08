@@ -14,8 +14,8 @@
  *                 ranking's rows and the bar ./bunkerRank.css.
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
-/* On the frame's root, so these come before the frame's own defaults whatever order the files load. */
-.smg-scene.bd-bunker {
+/* On the scene's root and the lobby's room (O213 M3): these win over the defaults in any order. */
+:is(.smg-scene, .smg-room).bd-bunker {
   --smg-scene-bg:
     radial-gradient(60% 45% at 50% 0%, rgb(255 80 60 / 18%) 0%, transparent 70%),
     repeating-linear-gradient(
@@ -49,7 +49,7 @@
   --smg-scene-ranking-width: calc(28 * var(--u));
 }
 
-:root[data-theme='dark'] .smg-scene.bd-bunker {
+:root[data-theme='dark'] :is(.smg-scene, .smg-room).bd-bunker {
   --smg-scene-panel: #1f2126;
   --smg-scene-ink: #eceef1;
   --smg-scene-muted: #b9bec7;
