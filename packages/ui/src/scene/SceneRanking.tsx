@@ -9,19 +9,21 @@
  *                 `legend`, its key to the rows' marks, where it has one); when it already is the
  *                 list's first row, the pinned copy is not shown (O209). The list below it
  *                 holds every row in the order given, the own row again at its place (gold too).
- *                 The frame draws each row's place and hands the rest of the row to the game
- *                 (`renderRow`); it sorts nothing and ranks nothing. The list is the kit's dense
+ *                 The frame draws each row's place and the player's bust (../Bust, the kit's
+ *                 player figure from the view's `figures`, O212 K2) and hands the rest of the row
+ *                 to the game (`renderRow`); it sorts nothing and ranks nothing. The list is the kit's dense
  *                 plain list (`.sk-plain-list--dense`) in the kit's scroll box (`ScrollBox`, its
  *                 "More below" fade in the panel's colour), a Tab stop while it scrolls
  *                 (`useScrollTabStop`), keeping a floor of rows in sight (./sceneFrame.css). A
  *                 row whose content changed (the game's `signature`) flashes once (./useFlash).
- * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), ./useFlash
+ * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), ../Bust, ./useFlash
  * Used by:        ./SceneFrame
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
 import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 import type { ReactElement, ReactNode } from 'react';
 
+import { Bust } from '../Bust.js';
 import { useFlash } from './useFlash.js';
 
 // What the frame needs of a row: whose it is and its place; the rest is the game's.
@@ -40,16 +42,20 @@ export interface SceneRankingProps<R extends SceneRankRow> {
   readonly signature: (row: R) => string;
   // The game's key to its rows' marks (Safecracker's pegs), right under the caption.
   readonly legend?: ReactNode;
+  // Every player's figure code by key (the round view's `figures`, O212 K2): each row's bust.
+  readonly figures?: Readonly<Record<string, string>> | undefined;
 }
 
-// One row's parts: the place, then the game's content.
+// One row's parts: the place, the player's bust, then the game's content.
 function RowBody<R extends SceneRankRow>(p: {
   readonly row: R;
   readonly render: (row: R) => ReactNode;
+  readonly figures: Readonly<Record<string, string>> | undefined;
 }): ReactElement {
   return (
     <>
       <span className="smg-scene-place">{p.row.place}</span>
+      <Bust code={p.figures?.[p.row.playerId]} seed={p.row.playerId} />
       <span className="smg-scene-row-body">{p.render(p.row)}</span>
     </>
   );
@@ -74,7 +80,7 @@ export function SceneRanking<R extends SceneRankRow>(p: SceneRankingProps<R>): R
           data-flash={flash(p.own)}
           data-testid="ranking-own"
         >
-          <RowBody row={p.own} render={p.renderRow} />
+          <RowBody row={p.own} render={p.renderRow} figures={p.figures} />
         </div>
       )}
       <ScrollBox className="smg-scene-rank-box" boxRef={scrolls}>
@@ -90,7 +96,7 @@ export function SceneRanking<R extends SceneRankRow>(p: SceneRankingProps<R>): R
               data-own={r.playerId === ownId ? 'true' : undefined}
               data-flash={flash(r)}
             >
-              <RowBody row={r} render={p.renderRow} />
+              <RowBody row={r} render={p.renderRow} figures={p.figures} />
             </li>
           ))}
         </ol>

@@ -13,11 +13,15 @@
  *                 standings and on the boards, starts a rotated game session and redirects to
  *                 `next`; a later sign-in follows a new name and recomputes roles and steps;
  *                 another member with the same name gets a suffix; a suspended account is
- *                 refused. GET /session reports the auth mode and the sign-in route. Matches
- *                 made here are aborted. Adapted from Bingo's websiteLogin and websiteRules tests.
- * Depends on:     vitest, ./harness, ./websiteHelpers
+ *                 refused; the player figure (X-Acting-User-Figure, O212 K2) is stored, else the
+ *                 random figure of the website user id, followed at the next sign-in and shown
+ *                 with the match's players. GET /session reports the auth mode and the sign-in
+ *                 route. Matches made here are aborted. Adapted from Bingo's websiteLogin and
+ *                 websiteRules tests.
+ * Depends on:     vitest, @seasonal/kit (figureCode, randomFigure), ./harness, ./websiteHelpers
  * Spec:           docs/spec/07-integration.md §7; Bingo 07 §2.1, §2.3
  */
+import { figureCode, randomFigure } from '@seasonal/kit';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
@@ -172,6 +176,47 @@ describe('website roles (O66)', () => {
       'organizer',
       'player',
     ]);
+  });
+});
+
+describe('the player figure (O212 K2)', () => {
+  const figureOf = async (subject: string) =>
+    (
+      await harness.pool.query<{ figure: string | null }>(
+        `SELECT a.figure FROM smg.accounts a JOIN smg.external_identities e ON e.account_id = a.id
+          WHERE e.subject = $1`,
+        [subject],
+      )
+    ).rows[0]?.figure;
+
+  it("stores the website's code, else the random figure of the website user id", async () => {
+    const chosen = figureCode(randomFigure('chosen'));
+    await signedIn(app(), { id: '30', name: 'Fiona', figure: chosen });
+    await signedIn(app(), { id: '31', name: 'Felix' });
+    // A code the kit does not parse is refused like none.
+    await signedIn(app(), { id: '32', name: 'Frida', figure: 'NOT-A-CODE!' });
+    expect(await figureOf('30')).toBe(chosen);
+    expect(await figureOf('31')).toBe(figureCode(randomFigure('31')));
+    expect(await figureOf('32')).toBe(figureCode(randomFigure('32')));
+  });
+
+  it('follows a changed figure at the next sign-in and shows it in the match players', async () => {
+    const changed = figureCode(randomFigure('changed'));
+    const host = await signedIn(app(), { id: '33', name: 'Fritz', canHost: 'true' });
+    const player = await signedIn(app(), { id: '30', name: 'Fiona', figure: changed });
+    expect(await figureOf('30')).toBe(changed);
+    const made = await callWith(app(), host, 'matches', {
+      gameId: 'guess-the-number',
+      title: 'figures',
+      maxPlayers: 10,
+    });
+    const code = made.json<{ code: string }>().code;
+    expect((await callWith(app(), player, `matches/${code}/join`, {})).statusCode).toBe(204);
+    const details = await callWith(app(), player, `matches/${code}`);
+    const players = details.json<{ players: { name: string; figure?: string }[] }>().players;
+    expect(players.find((p) => p.name === 'Fiona')?.figure).toBe(changed);
+    expect(players.find((p) => p.name === 'Fritz')?.figure).toBe(figureCode(randomFigure('33')));
+    await callWith(app(), host, `matches/${code}/abort`, { reason: 'test' });
   });
 });
 

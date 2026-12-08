@@ -10,7 +10,8 @@
 #                 of the commit that is there already is used untouched; a ref without a release,
 #                 a refused signature and a failed pull stop; docker is never asked to build. The
 #                 route settings give the kit's route file the trusted proxies only where they
-#                 are addresses. Seconds; no root, no Docker, no network.
+#                 are addresses, and the identity headers with X-Acting-User-Figure (O212 K2).
+#                 Seconds; no root, no Docker, no network.
 # Depends on:     bash, git, ../lib/common.sh, ../lib/release.sh, ../lib/website.sh
 # Used by:        the operator or a night run, by hand: bash ops/test/release-image.test.sh
 # Spec:           docs/spec/10-repository-structure.md §6; DECISIONS T454
@@ -132,5 +133,17 @@ trusted() {
 [[ $(trusted uniquelocal) == unset ]] || fail "a word that is no address was passed on"
 [[ $(trusted '') == unset ]] || fail "an empty value was passed on"
 ok 'the route file gets the trusted proxies where they are addresses'
+
+# The route clears and passes the player figure like the other identity headers (O212 K2).
+headers=$(
+  # shellcheck disable=SC2034 # read by route_settings
+  SMG_ETC=$WORK/etc
+  route_settings prod
+  printf '%s' "$SK_ROUTE_IDENTITY_HEADERS"
+)
+for h in X-Acting-User-Id X-Acting-User-Steps X-Acting-User-Figure X-Acting-Guest; do
+  [[ " ${headers//$'\n'/ } " == *" $h "* ]] || fail "the route file's headers lack $h"
+done
+ok "the route file's identity headers include the player figure"
 
 printf 'release-image test passed\n'

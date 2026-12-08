@@ -1,12 +1,13 @@
 /**
  * @file   packages/ui/src/scene/CheerRow.tsx
  * @module ui/scene
- * @brief  The winners as figures with their arms up, one row, "+N" for those that do not fit.
+ * @brief  The winners as cheering figures, one row, "+N" for those that do not fit.
  *
- * Responsibility: the shared table scene (DECISIONS O203; the result's cheering winners). Each winner
- *                 is a figure (./Figure) in the colour the game gives (the winning season's), name
- *                 beneath. They jump once, one after the other (`--smg-delay`, ./figure.css), and then
- *                 stay with their arms up; under reduced motion they only have their arms up. As many
+ * Responsibility: the shared table scene (DECISIONS O203, O212 K2; the result's cheering winners).
+ *                 Each winner is their own figure (./Figure, the kit's, laughing) on a disc in the
+ *                 colour the game gives (the winning season's), name beneath. They jump once, one
+ *                 after the other (`--smg-delay`, ./figure.css); under reduced motion they stand
+ *                 still. As many
  *                 as fit the row's width are drawn (a winner's measured width each, `CHEER_PX` before
  *                 the first is measured), the rest counted as "+N". Which
  *                 players won, and in which colour, is the game's; nothing is computed here.
@@ -26,6 +27,8 @@ export interface Cheerer {
   readonly name: string;
   readonly color: string;
   readonly own: boolean;
+  // The winner's figure code (kit K153, O212 K2); absent: the random figure of the key.
+  readonly figure?: string | undefined;
 }
 
 // One winner's width in the row, in pixels, until the first one has been measured (a game's CSS may
@@ -69,7 +72,7 @@ export function CheerRow(p: CheerRowProps): ReactElement {
           data-own={w.own}
           style={{ '--smg-delay': `${String(i * STAGGER_MS)}ms` } as CSSProperties}
         >
-          <Figure color={w.color} own={w.own} cheer />
+          <Figure code={w.figure} seed={w.key} color={w.color} own={w.own} cheer />
           <span className="smg-cheer-name" title={w.name}>
             {w.name}
           </span>

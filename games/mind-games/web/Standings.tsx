@@ -5,17 +5,18 @@
  *
  * Responsibility: 02e §11, the table scene (O200, O202). The standings as the server ranks them (the
  *                 panel's `standings`, the platform's match standings in its order, equal points
- *                 sharing a place; in round 1 everyone at 0), each line the place, the name and the
- *                 points; the viewer's line is marked by a "you" tag and strong type besides its tint.
+ *                 sharing a place; in round 1 everyone at 0), each line the place, the player's
+ *                 bust (the kit's player figure, O212 K2), the name and the points; the viewer's line is marked by a "you" tag and strong type besides its tint.
  *                 The list is a whole number of lines tall and scrolls where there are more, the first
  *                 three places in sight and the viewer's own line stuck to its edge (./table.css; no
  *                 box, a soft veil behind the words, O203); on a phone it is compact lines (./phoneScene.css). The client
  *                 ranks nothing; nothing is drawn for a match without standings.
- * Depends on:     react, @smg/game-sdk (StandingRow)
+ * Depends on:     react, @smg/game-sdk (StandingRow), @smg/ui (Bust)
  * Used by:        ./MindInput, ./FeedPanels
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
 import type { StandingRow } from '@smg/game-sdk';
+import { Bust } from '@smg/ui';
 import type { ReactElement } from 'react';
 
 export function Standings(p: {
@@ -38,6 +39,8 @@ export function Standings(p: {
           >
             <span className="mg-standing-place">{s.rank}</span>
             <span className="mg-standing-name">
+              {/* The player's figure as a small bust before the name (O212 K2). */}
+              <Bust code={s.figure} seed={s.playerKey} />
               <span className="mg-standing-text" title={s.name}>
                 {s.name}
               </span>

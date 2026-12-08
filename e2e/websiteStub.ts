@@ -104,6 +104,8 @@ const IDENTITY = [
   'X-Acting-User-Email-Verified',
   'X-Acting-User-Can-Host',
   'X-Acting-User-Steps',
+  // The member's player figure code (kit K153, O212 K2).
+  'X-Acting-User-Figure',
   'X-Acting-Guest',
 ];
 

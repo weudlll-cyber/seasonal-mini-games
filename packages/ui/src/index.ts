@@ -5,7 +5,8 @@
  *
  * Responsibility: shared React components and design tokens for web, admin and the game
  *                 screens: the ± sign toggle (./SignToggle), how many of a clipped list's
- *                 items show (./useFit), a player's marker and tag (./PlayerMark) and the one
+ *                 items show (./useFit), a player's marker and tag (./PlayerMark), a player's bust
+ *                 before the name in a list (./Bust, the kit's player figure, O212) and the one
  *                 highlighted player (./highlight), the CSS files beside it. Website mode's sign-in
  *                 helpers and the open-and-close hook of menus and panels are the kit's
  *                 (@seasonal/kit websiteSignInHref, signInAgainAfter; @seasonal/kit/react
@@ -14,7 +15,7 @@
  *                 games' round scene (O208): the standings, the game's object and the ranking
  *                 with the viewer's own row pinned (./scene/SceneFrame, ./scene/SceneRanking); whether
  *                 a scene is the desktop's one scaled picture (./scene/useSceneView, O211).
- * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./highlight, ./scene/*
+ * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./Bust, ./highlight, ./scene/*
  * Used by:        ./index.test, apps/web, apps/admin, games/guess-the-number/web,
  *                 games/mind-games/web
  * Spec:           docs/spec/10-repository-structure.md §1
@@ -27,6 +28,7 @@ export { flipSign, SignToggle } from './SignToggle.js';
 export { fitCount, useFit } from './useFit.js';
 export { flashHighlight, lit, setHighlight, useHighlight, useHighlightRow } from './highlight.js';
 export { PlayerMark, type MarkView } from './PlayerMark.js';
+export { Bust } from './Bust.js';
 export { CheerRow, type Cheerer } from './scene/CheerRow.js';
 export { Figure, type FigureProps } from './scene/Figure.js';
 export { SceneTable, type SceneTableProps } from './scene/SceneTable.js';

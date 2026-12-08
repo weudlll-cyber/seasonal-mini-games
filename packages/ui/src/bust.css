@@ -1,0 +1,15 @@
+/*
+ * @file   packages/ui/src/bust.css
+ * @module ui
+ * @brief  A player's bust before the name in a list (./Bust, O212 K2).
+ *
+ * Responsibility: the bust sits on the line's middle, never shrinks in a tight row and keeps a
+ *                 little air before the name.
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+.smg-bust {
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  margin-inline-end: 0.3em;
+}

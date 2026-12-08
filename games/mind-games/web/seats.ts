@@ -1,23 +1,26 @@
 /**
  * @file   games/mind-games/web/seats.ts
  * @module games/mind-games/web
- * @brief  The players around the table, as the shared scene's seats: who, and in which colour.
+ * @brief  The players around the table, as the shared scene's seats: who, as which figure, and in
+ *         which colour.
  *
  * Responsibility: 02e §11. One seat per player of the round from its start: the round's roster (the
- *                 names) in the delayed view's order (entry order, then the rest), each with the colour
+ *                 names) in the delayed view's order (entry order, then the rest), each with their
+ *                 figure code (the kit's player figure, O212 K2; `figuresOf`) and the colour
  *                 of the choice the feed shows for them (none until their first shows, a hidden switch
  *                 left out, ../src/views) and the viewer's own live choice. Where the places are, how
  *                 many fit and the order that never shuffles are the shared scene's
  *                 (@smg/ui, packages/ui/src/scene/ringMath); the players the round counts but the
  *                 roster does not name are `unnamed`, only ever "+N more". Pure: no clock, no DOM; the
  *                 client counts nothing the view does not carry.
- * Depends on:     @smg-game/mind-games (views, Choice), @smg/game-sdk (StandingRow), @smg/ui (SeatSpec),
+ * Depends on:     @smg-game/mind-games (views, Choice), @smg/game-sdk (Figures, StandingRow),
+ *                 @smg/ui (SeatSpec),
  *                 ./seasons
  * Used by:        ./Table
  * Spec:           docs/spec/02e-game-mind-games.md §6.1, §11
  */
 import type { Choice, SpectatorView } from '@smg-game/mind-games';
-import type { StandingRow } from '@smg/game-sdk';
+import type { Figures, StandingRow } from '@smg/game-sdk';
 import type { SeatSpec } from '@smg/ui';
 
 import { colorOf } from './seasons.js';
@@ -41,12 +44,25 @@ export function rosterOf(
   };
 }
 
+// Every player's figure code by key (O212 K2): the standings' for the match's players, the round's
+// `figures` over them; a player in neither draws the random figure of their key (@smg/ui Figure).
+export function figuresOf(
+  standings: readonly StandingRow[] | undefined,
+  figures: Figures | undefined,
+): Figures {
+  const ranked = (standings ?? []).flatMap((s) =>
+    s.figure === undefined ? [] : [[s.playerKey, s.figure] as const],
+  );
+  return { ...Object.fromEntries(ranked), ...figures };
+}
+
 export function seatsOf(p: {
   readonly view: SpectatorView;
   readonly viewerKey: string | null;
   // The viewer's own current choice, live (a viewer not yet seated shows it too).
   readonly own: Choice | null;
   readonly names: Readonly<Record<string, string>>;
+  readonly figures: Figures;
 }): Seating {
   const { view, viewerKey } = p;
   const shows = new Map(view.seats.map((s) => [s.playerKey, s.choice]));
@@ -61,6 +77,7 @@ export function seatsOf(p: {
     return {
       key,
       name: p.names[key] ?? key,
+      figure: p.figures[key],
       color: choice === null ? null : colorOf(choice),
       own: key === viewerKey,
     };

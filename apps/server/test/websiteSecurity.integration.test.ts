@@ -7,7 +7,9 @@
  *                 the same database. The identity headers sign nobody in from an untrusted
  *                 peer, without the proxy secret, with a wrong one, on any other route (a
  *                 client's X-Acting-User* on GET /session or the guest route), or on a server in
- *                 local mode (the route does not exist there); a trusted request without a valid
+ *                 local mode (the route does not exist there); a browser-sent
+ *                 X-Acting-User-Figure never changes a member's stored figure (O212 K2); a
+ *                 trusted request without a valid
  *                 identity is 403, one the website names a guest goes on to its login, as
  *                 GET <base>auth/website/login does. A `next` with a scheme, a host, "//" or a
  *                 backslash goes to the lobby. Registration, password sign-in, the password
@@ -19,11 +21,13 @@
  *                 out (T222); the integrations document names the website's chat in effect and
  *                 why while no admin chose one (T240).
  *                 Adapted from Bingo's websiteLogin and websiteRules tests.
- * Depends on:     vitest, @smg/contracts (types), ../src/index (types), ./chatKit, ./harness,
+ * Depends on:     vitest, @seasonal/kit (figureCode, randomFigure), @smg/contracts (types),
+ *                 ../src/index (types), ./chatKit, ./harness,
  *                 ./websiteHelpers
  * Spec:           docs/spec/07-integration.md §7; docs/spec/05-security-threat-model.md §1;
  *                 Bingo 07 §2.3; Bingo 03 §2.2
  */
+import { figureCode, randomFigure } from '@seasonal/kit';
 import type { SettingsDocumentView } from '@smg/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
@@ -98,6 +102,23 @@ describe('forged identity headers (O66)', () => {
       false,
       ['match.watch'],
     ]);
+  });
+
+  it('never set a figure: only the authorize answer passed by the trusted proxy does (O212 K2)', async () => {
+    const who = { id: '71', name: 'Figura', figure: figureCode(randomFigure('chosen')) };
+    expect((await viaProxy(website(), who)).statusCode).toBe(302);
+    const forged = figureCode(randomFigure('forged'));
+    const tries = [
+      await viaProxy(website(), { ...who, figure: forged }, { peer: '10.0.0.9' }),
+      await viaProxy(website(), { ...who, figure: forged }, { secret: null }),
+    ];
+    expect(tries.map((r) => r.statusCode)).toEqual([403, 403]);
+    await sessionOf(website(), null, { ...headersOf(who), 'x-acting-user-figure': forged });
+    const stored = await harness.pool.query<{ figure: string }>(
+      `SELECT a.figure FROM smg.accounts a JOIN smg.external_identities e ON e.account_id = a.id
+        WHERE e.subject = '71'`,
+    );
+    expect(stored.rows.map((r) => r.figure)).toEqual([who.figure]);
   });
 
   it('sign nobody in on a server in local mode, where the route does not exist', async () => {

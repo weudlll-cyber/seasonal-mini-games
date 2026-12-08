@@ -111,6 +111,7 @@ export function MindInput(p: MindInputProps): ReactElement {
       viewerKey={p.viewerKey ?? null}
       own={mine}
       names={p.names}
+      figures={p.figures}
       choose={choose}
       canAct={p.canAct && !shut}
       below={

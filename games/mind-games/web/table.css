@@ -176,9 +176,11 @@
 }
 
 /* The name gives way (an ellipsis), the "you" tag beside it never does. */
+/* The bust, the name and "you" on one line, centred on it (O212 K2). */
 .mg-standing-name {
   min-width: 0;
   display: flex;
+  align-items: center;
   gap: 0.25em;
 }
 

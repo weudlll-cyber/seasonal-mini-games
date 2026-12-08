@@ -6,8 +6,8 @@
  * Responsibility: DECISIONS O203, O204. Tokens (`--smg-*`, defined for light and dark, never
  *                 redefining the kit's `--sk-*`): the room (a colour clearly apart from the felt, with
  *                 a soft light falling on the table; a game gives it to its stage through the
- *                 platform's hooks), the casino table (green felt, wooden rail), the figures' colours
- *                 and sizes (a game that draws the table as one scaled picture gives them in the
+ *                 platform's hooks), the casino table (green felt, wooden rail), the figures' discs,
+ *                 crown and sizes (the figure itself is the kit's, O212) (a game that draws the table as one scaled picture gives them in the
  *                 picture's unit, O211), the veil under text overlays. Then the table itself
  *                 (`.smg-oval`, `.smg-felt`). The figure and the cheering row are ./figure.css,
  *                 the seats around the rail ./seats.css. A game maps its own hooks to these tokens
@@ -34,12 +34,10 @@
   --smg-rim: linear-gradient(180deg, #a06a33 0%, #8a5a2b 55%, #6e4521 100%);
   --smg-rim-edge: #5c3a17;
   --smg-table-shadow: 0 22px 30px -12px rgb(60 35 10 / 55%), 0 0 60px 6px rgb(255 238 190 / 45%);
-  --smg-fig-ink: #2b2f3a;
-  --smg-fig-skin: #f3d3b0;
-  --smg-fig-body: #7a86a0;
+  /* A figure's disc (neutral, and its rim) and the viewer's crown (./figure.css). */
   --smg-fig-neutral: #aeb7c6;
+  --smg-fig-rim: rgb(42 33 24 / 55%);
   --smg-fig-crown: #f2b705;
-  --smg-fig-outline: rgb(255 255 255 / 0%);
   /* A figure's width, the rail's thickness, the air beside a figure along the rim (the slanted names
      of neighbours run side by side in it; the ring measures it, ./seats.css `.smg-probe-air`, to size
      the figures) and a seated name's widest: a game that draws the table as one scaled picture gives
@@ -78,7 +76,7 @@
   --smg-rim: linear-gradient(180deg, #81532a 0%, #6b4421 55%, #55361a 100%);
   --smg-rim-edge: #3f280f;
   --smg-table-shadow: 0 22px 30px -12px rgb(0 0 0 / 80%), 0 0 70px 8px rgb(255 205 120 / 20%);
-  --smg-fig-outline: rgb(255 255 255 / 75%);
+  --smg-fig-rim: rgb(238 242 251 / 70%);
 }
 
 /* The table: a wooden rail round a green felt, both a racetrack oval. */

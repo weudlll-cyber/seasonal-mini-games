@@ -150,6 +150,21 @@ describe('a player name', () => {
     fireEvent.blur(name);
     expect(name.dataset['full']).toBe('false');
   });
+
+  it('has the player’s bust before it, decorative, the same for the same key (O212 K2)', () => {
+    const { container } = render(
+      <>
+        <PlayerName name="Anna" figure={{ code: undefined, seed: 'p1' }} />
+        <PlayerName name="Anna again" figure={{ code: undefined, seed: 'p1' }} />
+      </>,
+    );
+    const busts = [...container.querySelectorAll<HTMLImageElement>('.player-named > .smg-bust')];
+    expect(busts).toHaveLength(2);
+    expect(busts[0]?.nextElementSibling?.className).toBe('player-name');
+    expect(busts[0]?.getAttribute('alt')).toBe('');
+    // No code: the key's random figure, so it never changes for that player.
+    expect(busts[0]?.getAttribute('src')).toBe(busts[1]?.getAttribute('src'));
+  });
 });
 
 describe('a solved player in individual mode (O25)', () => {

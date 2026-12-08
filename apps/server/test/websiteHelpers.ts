@@ -5,7 +5,8 @@
  *
  * Responsibility: the website-mode settings under /games/mini-games/ (the test runner's address
  *                 as the trusted proxy, a proxy secret, a feed address and token), the identity
- *                 headers of a member (steps encoded as the website does), the proxy's request
+ *                 headers of a member (steps encoded as the website does, the player figure),
+ *                 the proxy's request
  *                 for GET <base>auth/website (peer, `next`, the proxy secret and extra headers
  *                 adjustable), the session cookie of a response, GET /session and a signed-in
  *                 client's write. Adapted from Bingo's websiteHelpers.ts.
@@ -44,6 +45,8 @@ export interface Member {
   readonly canHost?: 'true' | 'false';
   readonly canTest?: 'true' | 'false';
   readonly steps?: readonly PlayerStepView[];
+  // The player figure code the website sends (O212 K2); absent: no header.
+  readonly figure?: string;
 }
 
 export const headersOf = (m: Member): Record<string, string> => ({
@@ -56,6 +59,7 @@ export const headersOf = (m: Member): Record<string, string> => ({
   ...(m.steps === undefined
     ? {}
     : { 'x-acting-user-steps': Buffer.from(JSON.stringify(m.steps)).toString('base64url') }),
+  ...(m.figure === undefined ? {} : { 'x-acting-user-figure': m.figure }),
 });
 
 interface Via {

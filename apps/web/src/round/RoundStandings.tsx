@@ -5,7 +5,8 @@
  *
  * Responsibility: the owner's reference of 2026-11-15 (MG-N8, O99): "Standings after round 3"
  *                 with the number of players beside it, then every player in the server's rank
- *                 and order (02 §9; the client ranks nothing), each row the place, the name (cut
+ *                 and order (02 §9; the client ranks nothing), each row the place, the
+ *                 player's bust (O212 K2), the name (cut
  *                 with an ellipsis, whole in its tooltip), this round's points ("+1", "0", "—"
  *                 for a player not in it) and the total; the viewer's row in amber, nothing in a
  *                 winner's colour. On a desktop the rows run in two columns in a panel that
@@ -42,7 +43,12 @@ function Row(p: {
     <li className="round-standing" data-own={p.you}>
       <span className="round-standing-place">{formatNumber(p.s.rank)}</span>
       <span className="round-standing-name" title={p.s.name}>
-        {p.you ? 'You' : <PlayerName name={p.s.name} steps={p.s.steps} />}
+        {/* The viewer's own row says "You" without steps; every row has its bust (O212 K2). */}
+        <PlayerName
+          name={p.you ? 'You' : p.s.name}
+          steps={p.you ? undefined : p.s.steps}
+          figure={{ code: p.s.figure, seed: p.s.playerKey }}
+        />
       </span>
       <span className="round-standing-round">{roundText(p.points)}</span>
       <span className="round-standing-total">{formatNumber(p.s.points)}</span>

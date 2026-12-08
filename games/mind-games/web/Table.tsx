@@ -7,23 +7,24 @@
  * Responsibility: 02e §11, the table scene (O200, O202, O203, O204). The shared scene's table (@smg/ui
  *                 SceneTable) holds the countdown in large type, the same time as the round bar's
  *                 (`tableClock`, ./phases), and the cards (the children) on its felt. One figure per
- *                 player of the round sits around the rim from the round's start (./seats): the
- *                 viewer's first and crowned at the front, as many as the rim holds, the rest one
- *                 "+N more" button that opens the round bar's Players panel; a figure's cap is neutral
- *                 until the delayed view shows its player's first choice, then it carries that
- *                 season's colour (a hidden switch stays hidden). Players who join or leave glide in
+ *                 player of the round sits around the rim from the round's start (./seats), the kit's
+ *                 player figure of that player (O212 K2): the viewer's first and crowned at the
+ *                 front, as many as the rim holds, the rest one "+N more" button that opens the
+ *                 round bar's Players panel; the disc under a figure is neutral until the delayed
+ *                 view shows its player's first choice, then it carries that season's colour (a
+ *                 hidden switch stays hidden). Players who join or leave glide in
  *                 and out (the shared ring). Nothing here counts or decides. In the phone scene
  *                 (./useScene) there are no figures and no names: a felt surface the width of the
  *                 screen with the action only. The seats are decoration for a screen reader (the Players panel
  *                 and the lines say the same in words). The sky over the table is the layer the flights
  *                 are drawn in (./FlightBand), so one can leave its mover's figure.
- * Depends on:     react, @smg-game/mind-games (views), @smg/game-sdk (PhasedTiming), @smg/ui
- *                 (SceneTable), ./phases, ./seats, ./useScene
+ * Depends on:     react, @smg-game/mind-games (views), @smg/game-sdk (Figures, PhasedTiming),
+ *                 @smg/ui (SceneTable), ./phases, ./seats, ./useScene
  * Used by:        ./Scene
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 import type { Choice, SpectatorView } from '@smg-game/mind-games';
-import type { PhasedTiming } from '@smg/game-sdk';
+import type { Figures, PhasedTiming } from '@smg/game-sdk';
 import { SceneTable } from '@smg/ui';
 import type { ReactElement, ReactNode } from 'react';
 
@@ -37,6 +38,8 @@ interface TableProps {
   readonly viewerKey: string | null;
   readonly own: Choice | null;
   readonly names: Readonly<Record<string, string>>;
+  // Every player's figure code by key (./seats figuresOf, O212 K2).
+  readonly figures: Figures;
   readonly scene: SceneKind;
   readonly children: ReactNode;
 }
@@ -52,6 +55,7 @@ export function Table(p: TableProps): ReactElement {
     viewerKey: p.viewerKey,
     own: p.own,
     names: p.names,
+    figures: p.figures,
   });
   return (
     <div className="mg-table" data-testid="mind-table" data-scene={p.scene} data-sk-fit-fixed="">

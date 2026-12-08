@@ -8,7 +8,8 @@
  *                 like everyone else, never first for being the viewer, T145; a player out of
  *                 time "timed out", O71), the top three until "All placings (N)" shows every
  *                 one (the viewer's own row after them for a low phone window to show, O210 F4);
- *                 a name cut with an ellipsis at its end only, "(you)" beside it never
+ *                 a name with the player's bust before it (O212 K2), cut with an ellipsis at
+ *                 its end only, "(you)" beside it never
  *                 cut; one team line in the first part, after the button (on its line with
  *                 "Closest to winning", O110) ("Team Spring wins the round (+1 team
  *                 point)", "No team wins this round."); the team result below, each team's
@@ -30,7 +31,7 @@ import { useState, type ReactElement, type ReactNode } from 'react';
 
 import { teamName } from '../season/season.js';
 import { useMediaQuery } from '../useMediaQuery.js';
-import { PlayerName } from './PlayerName.js';
+import { figureOf, PlayerName } from './PlayerName.js';
 
 // The first part's placings: the top three.
 const TOP = 3;
@@ -126,6 +127,7 @@ function PlacingRow(p: {
           <PlayerName
             name={p.state.names[r.playerId] ?? r.playerId}
             steps={p.state.steps?.[r.playerId]}
+            figure={figureOf(p.state.figures, r.playerId)}
           />
           {p.you ? <span className="round-you-mark"> (you)</span> : null}
         </span>

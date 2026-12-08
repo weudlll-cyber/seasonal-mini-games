@@ -90,6 +90,8 @@ function GamePart(p: {
       view={state.game}
       names={state.names}
       colors={colorsOf(state)}
+      // Each round player's figure code for the game's cheering winners and lists (O212 K2).
+      figures={state.figures}
       viewerKey={p.viewerKey}
       // A game with player tags: the round's marks on its grid too (O62, T211).
       marks={roundMarks(state, p.game, p.viewerKey)}

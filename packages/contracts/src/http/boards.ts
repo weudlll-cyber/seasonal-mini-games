@@ -60,6 +60,9 @@ export interface MatchStandingView {
   readonly name: string;
   // The member's Discord steps (website mode, O66); absent without any.
   readonly steps?: readonly PlayerStepView[];
+  // The player's figure code (the kit's player figure, K153, O212 K2): the member's chosen one,
+  // else their random one; the client draws it as a bust before the name.
+  readonly figure?: string;
   readonly points: number;
   readonly wins: number;
 }

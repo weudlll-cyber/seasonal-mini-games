@@ -4,7 +4,8 @@
  * @brief  The match's player standings on the result screen: rank, player, points, round wins.
  *
  * Responsibility: the sum over the match's ended rounds as the server ranks it (02 §9), as a
- *                 table with the viewer's line highlighted like the placings, with the
+ *                 table with each player's bust before the name (O212 K2) and the viewer's
+ *                 line highlighted like the placings, with the
  *                 placings' fixed columns so it fits a 390 px phone; nothing before the match
  *                 has a standing. The match summary shows the same table (../match/MatchSummary).
  * Depends on:     react, @smg/contracts (MatchStandingView), @smg/game-sdk (formatNumber),
@@ -52,7 +53,11 @@ export function MatchStandings({
                 <td>{formatNumber(s.rank)}</td>
                 <td>
                   <span className="round-player">
-                    <PlayerName name={s.name} steps={s.steps} />
+                    <PlayerName
+                      name={s.name}
+                      steps={s.steps}
+                      figure={{ code: s.figure, seed: s.playerKey }}
+                    />
                     {s.playerKey === viewerKey ? (
                       <span className="round-you-mark"> (you)</span>
                     ) : null}

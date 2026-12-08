@@ -89,7 +89,10 @@ describe('a 30-character name, in its cells', () => {
     render(<ResultScreen state={state} game={null} viewerKey="w" standings={standings} />);
     for (const table of ['placings', 'match-standings']) {
       const [name] = expectWhole(screen.getByTestId(table));
-      const mark = name?.nextElementSibling;
+      // The name with its bust before it is one element (O212 K2); "(you)" follows that.
+      const named = name?.parentElement;
+      expect(named?.firstElementChild?.classList.contains('smg-bust')).toBe(true);
+      const mark = named?.nextElementSibling;
       expect(mark?.className).toBe('round-you-mark');
       expect(mark?.textContent).toBe(' (you)');
     }
@@ -125,7 +128,8 @@ describe('a 30-character name, in its cells', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Next round');
     const [name] = expectWhole(screen.getByTestId('match-players'));
     const parts = [...(name?.closest('li')?.children ?? [])].map((c) => c.className);
-    expect(parts).toEqual(['player-name', 'match-player-team', 'match-presence']);
+    // The name and its bust are one element (O212 K2), the team and connection columns of their own.
+    expect(parts).toEqual(['player-named', 'match-player-team', 'match-presence']);
     expect(screen.getByRole('img', { name: 'no team yet' }).className).toBe('match-player-team');
   });
 });

@@ -22,6 +22,9 @@ export interface SeatSpec {
   // A CSS colour for what the view shows for this player; null before it shows anything.
   readonly color: string | null;
   readonly own: boolean;
+  // The player's figure code as the server sends it (kit K153, O212 K2); absent: the random figure of
+  // the key.
+  readonly figure?: string | undefined;
 }
 
 export interface PlacedSeat extends SeatSpec {

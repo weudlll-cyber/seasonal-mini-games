@@ -54,6 +54,8 @@ export function GamePart(p: {
     view: state.game,
     names: state.names,
     colors: colorsOf(state),
+    // Each round player's figure code for the game's seats and lists (O212 K2).
+    figures: state.figures,
     marks: roundMarks(state, game, state.you ?? null),
     viewerKey: state.you ?? null,
     season: state.season,

@@ -129,7 +129,7 @@ export function ResultPanel(p: ResultPanelProps): ReactElement {
         <h1 data-testid="result-title">{resultTitle(r)}</h1>
         {line === null ? null : <p data-testid="result-line">{line}</p>}
       </header>
-      <WinnersPanel r={r} names={p.names} viewerKey={p.viewerKey} />
+      <WinnersPanel r={r} names={p.names} figures={p.figures} viewerKey={p.viewerKey} />
       <ul
         className="mg-options"
         data-count={options.length}

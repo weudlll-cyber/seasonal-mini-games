@@ -17,7 +17,8 @@
  *                 GET <base>auth/website/login: a redirect to SMG_WEBSITE_LOGIN_PATH with the
  *                 sign-in route and `next` as return path (Bingo D43). Both rate-limited per
  *                 address. The checks are the kit's (`websiteSignInCheck` with the game's header
- *                 names and steps 'each', `safeNext`, `websiteLoginLocation`); the route, the
+ *                 names, X-Acting-User-Figure among them (O212 K2), and steps 'each', `safeNext`,
+ *                 `websiteLoginLocation`); the route, the
  *                 accounts and the sessions are the game's. Adapted from Bingo's websiteSignIn.ts.
  * Depends on:     fastify, @seasonal/kit/server, ../../auth/websiteAccounts, ./auth,
  *                 ../../auth/sessionPlugin (types), @seasonal/kit/server (SessionEnds, RateLimiter), ../../auth/sessions,
@@ -101,6 +102,7 @@ function websiteSignIn(deps: WebsiteSignInDeps) {
       emailVerified: env.SMG_WEBSITE_HEADER_EMAIL_VERIFIED,
       canHost: env.SMG_WEBSITE_HEADER_CAN_HOST,
       steps: env.SMG_WEBSITE_HEADER_STEPS,
+      figure: env.SMG_WEBSITE_HEADER_FIGURE,
       guest: env.SMG_WEBSITE_HEADER_GUEST,
     },
   });

@@ -25,12 +25,12 @@
  */
 import { useFitScale } from '@seasonal/kit/react';
 import { optionsOf, type Choice, type SpectatorView } from '@smg-game/mind-games';
-import type { PhasedTiming, StandingRow } from '@smg/game-sdk';
+import type { Figures, PhasedTiming, StandingRow } from '@smg/game-sdk';
 import type { ReactElement, ReactNode } from 'react';
 
 import { ChoiceButtons } from './ChoiceButtons.js';
 import { PhaseStrip } from './PhaseStrip.js';
-import { rosterOf } from './seats.js';
+import { figuresOf, rosterOf } from './seats.js';
 import { Standings } from './Standings.js';
 import { Table } from './Table.js';
 import { useScene } from './useScene.js';
@@ -43,6 +43,8 @@ interface SceneProps {
   // The viewer's current choice, live; null without one (and for a spectator).
   readonly own: Choice | null;
   readonly names: Readonly<Record<string, string>>;
+  // The round's figure codes by key, as the platform passes them (O212 K2).
+  readonly figures: Figures | undefined;
   // Null: a spectator, who watches without choosing.
   readonly choose: ((c: Choice) => void) | null;
   readonly canAct: boolean;
@@ -60,6 +62,7 @@ function tableOf(p: SceneProps, scene: ReturnType<typeof useScene>['scene']): Re
       viewerKey={p.viewerKey}
       own={p.own}
       names={rosterOf(p.standings, p.names)}
+      figures={figuresOf(p.standings, p.figures)}
       scene={scene}
     >
       <ChoiceButtons

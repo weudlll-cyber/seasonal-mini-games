@@ -136,6 +136,8 @@ export function InputRow({
     waitS: me === null || state.plan !== undefined ? null : waitOf(state, me.cooldownEndsAt, now),
     names: state.names,
     colors: colorsOf(state),
+    // Each round player's figure code for the game's seats and lists (O212 K2).
+    figures: state.figures,
     marks: roundMarks(state, game, viewerKey),
     viewerKey,
     stage,

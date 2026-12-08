@@ -17,7 +17,8 @@
  *                 (`specialRule`, T119). A phased game's panels also get the round's timing and
  *                 the viewer's own part of the match (T327); every panel the open round's end
  *                 by its time limit (`endsAt`) and the server's time. The
- *                 panels learn the cooldown's seconds left and the players' names and colours,
+ *                 panels learn the cooldown's seconds left and the players' names, colours and
+ *                 figure codes (the kit's player figure, O212),
  *                 and `buttonText` words every send button during the cooldown (T125).
  * Depends on:     ./module
  * Used by:        ./index, games/<game>/web, games/registry/web, apps/web
@@ -71,7 +72,14 @@ export interface StandingRow {
   readonly name: string;
   readonly rank: number;
   readonly points: number;
+  // The player's figure code (the kit's player figure, K153, O212 K2), as the server sends it.
+  readonly figure?: string | undefined;
 }
+
+// Every player's figure code by key (the round's `figures` and the match's players, O212 K2): a
+// game draws its players with the kit's player figure from it (a bust before a name in a list,
+// the full figure in a scene).
+export type Figures = Readonly<Record<string, string>>;
 
 export interface PlayerPanelProps {
   // The match's standings before this round, for a game that shows them beside the round.
@@ -96,6 +104,7 @@ export interface PlayerPanelProps {
   // a game that draws players elsewhere too (Seasonal Target's dots, T125).
   readonly names: Readonly<Record<string, string>>;
   readonly colors: Readonly<Record<string, string>>;
+  readonly figures?: Figures | undefined;
   // A game with player tags (O62): every player's tag and marker, as the list shows them, and
   // the viewer's own key; absent for the other games.
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
@@ -119,6 +128,7 @@ export interface SpectatorPanelProps {
   readonly now?: () => number;
   readonly names: Readonly<Record<string, string>>;
   readonly colors: Readonly<Record<string, string>>;
+  readonly figures?: Figures | undefined;
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
   readonly viewerKey?: string | null | undefined;
   readonly season: Season;
@@ -132,6 +142,7 @@ export interface ResultPanelProps {
   readonly view: unknown;
   readonly names: Readonly<Record<string, string>>;
   readonly colors: Readonly<Record<string, string>>;
+  readonly figures?: Figures | undefined;
   readonly viewerKey: string | null;
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
   readonly part: 'reveal' | 'history';

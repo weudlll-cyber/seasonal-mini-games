@@ -5,7 +5,7 @@
  *
  * Responsibility: the shared table scene (DECISIONS O203, O204). Fills the table's box grown by the
  *                 distance to a figure's middle (./seats.css; the ring measures that box) with one
- *                 figure per seat (./Figure) at its place on a racetrack just outside the rail
+ *                 figure per seat (./Figure: the kit's player figure, O212 K2) at its place on a racetrack just outside the rail
  *                 (./ringMath: the viewer first at the front, the others in the order first seen,
  *                 every player up to 30, from the 31st on one "+N more" button), so no
  *                 figure sits on the rail or the felt; the name is slanted above the figure (below it
@@ -106,7 +106,7 @@ function Seat(p: {
       style={style}
     >
       <span className="smg-seat-fig" data-seat={p.seat.key}>
-        <Figure color={p.seat.color} own={p.seat.own} />
+        <Figure code={p.seat.figure} seed={p.seat.key} color={p.seat.color} own={p.seat.own} />
       </span>
       <span className="smg-seat-name">{p.seat.name}</span>
     </span>
@@ -138,7 +138,7 @@ function useEntering(shown: readonly PlacedSeat[]): ReadonlySet<string> {
 }
 
 // The placed seats as a state that only changes when something shows (a key, a place, a colour, a
-// name), so the effects of the glides below do not run on every render.
+// name, a figure), so the effects of the glides below do not run on every render.
 function useShown(next: readonly PlacedSeat[]): readonly PlacedSeat[] {
   const [shown, setShown] = useState<readonly PlacedSeat[]>([]);
   const same =
@@ -150,7 +150,8 @@ function useShown(next: readonly PlacedSeat[]): readonly PlacedSeat[] {
         s.angle === n.angle &&
         s.color === n.color &&
         s.name === n.name &&
-        s.own === n.own
+        s.own === n.own &&
+        s.figure === n.figure
       );
     });
   if (!same) setShown(next);

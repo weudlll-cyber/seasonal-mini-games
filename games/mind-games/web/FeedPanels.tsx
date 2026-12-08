@@ -75,6 +75,7 @@ export function MindSpectator(p: SpectatorPanelProps): ReactElement {
       viewerKey={null}
       own={null}
       names={p.names}
+      figures={p.figures}
       choose={null}
       canAct={false}
       head={<FeedHead view={view} timing={p.timing} />}

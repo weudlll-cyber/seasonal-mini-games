@@ -157,7 +157,7 @@ website_cookie_checks() {
 
 website_checks() {
   local s=$1 mode=$2 route=$3 secret page signin status direct forged
-  forged='-H X-Acting-User-Id:u-9 -H X-Acting-User:Mallory -H X-Acting-Guest:false -H X-Smg-Proxy-Secret:forged'
+  forged='-H X-Acting-User-Id:u-9 -H X-Acting-User:Mallory -H X-Acting-User-Figure:f0rged -H X-Acting-Guest:false -H X-Smg-Proxy-Secret:forged'
   check "the app answers through the website" "$(on "$s" "curl -s -o /dev/null -w '%{http_code}' $H $URL/")" 200
   check "the route file is private" "$(on "$s" "stat -c %a $route")" 600
   # shellcheck disable=SC2016 # expanded in the server
@@ -166,8 +166,9 @@ website_checks() {
   check "... and did not print it" "$(on "$s" "grep -c '$secret' /root/install.log || true")" 0
   page='%2Fgames%2Fmini-games%2F%23%2Fmatch%2FABC123'
   # The stand-in website knows the member by its session cookie only.
-  signin=$(seen "$s" "-b 'se.sid=u-1; smg_game=keep' -H X-Smg-Proxy-Secret:forged '$URL/auth/website?next=$page'")
-  check "a website member is signed in with name, host right and steps" "$signin" 'smg_stub=u-1:Walter:true:steps'
+  # A browser-sent figure is replaced by the authorize answer's (O212 K2).
+  signin=$(seen "$s" "-b 'se.sid=u-1; smg_game=keep' -H X-Smg-Proxy-Secret:forged -H X-Acting-User-Figure:f0rged '$URL/auth/website?next=$page'")
+  check "a website member is signed in with name, host right, steps and the website's figure" "$signin" 'smg_stub=u-1:Walter:true:steps:a1b2'
   check "... and sent back to the page" "$signin" 'Location: /games/mini-games/#/match/ABC123'
   check "... while the app got the game's cookie, not the website's" "$signin" $'X-Seen-Cookie: smg_game=keep\n'
   website_cookie_checks "$s"

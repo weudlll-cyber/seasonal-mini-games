@@ -22,7 +22,8 @@
 }
 
 .smg-ring {
-  --smg-seat-out: calc(var(--smg-fig-size) * 56 / 88 + 0.3 * var(--u, 1rem));
+  /* Half a figure's height (the kit's figure is 3:4, ./figure.css) and a little more. */
+  --smg-seat-out: calc(var(--smg-fig-size) * 2 / 3 + 0.3 * var(--u, 1rem));
   inset: calc(-1 * var(--smg-seat-out));
 }
 
@@ -44,7 +45,7 @@
   height: 0;
   /* A figure's width here: the full size, less where many seats share the rim (`--smg-seat-k`, set by the ring). */
   --smg-seat-size: calc(var(--smg-fig-size) * var(--smg-seat-k, 1));
-  --smg-fig-h: calc(var(--smg-seat-size) * 56 / 44);
+  --smg-fig-h: calc(var(--smg-seat-size) * 4 / 3);
   transition: opacity 0.5s;
 }
 

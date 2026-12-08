@@ -5,19 +5,22 @@
  *
  * Responsibility: the owner's decision of 2026-11-15 (MG-N8, O99: the cards show no names, the
  *                 winners are listed above them): the title with the points ("36 winners · +1
- *                 each", ../src/words `winnersTitle`), the winners as figures with their arms up in
- *                 their winning season's colour, each with its name under it (the viewer's "You"
+ *                 each", ../src/words `winnersTitle`), the winners as their own figures (the kit's
+ *                 player figure, laughing and jumping, O212 K2) on a disc in their winning
+ *                 season's colour, each with its name under it (the viewer's "You"
  *                 first, the name whole in its tooltip, cut with an ellipsis where it is long), one row,
  *                 and for those that do not fit one button "+N more" (O203, O204, @smg/ui CheerRow),
- *                 which opens every winner as a list over the page (Escape or the button closes it; the
+ *                 which opens every winner as a list over the page, each with their bust (Escape or the button closes it; the
  *                 list stays in the page while hidden). The names are no longer repeated as chips
  *                 (O204). Without a winner the panel says "Nobody wins this round." in neutral colours.
- * Depends on:     react, @smg-game/mind-games (views, words), @smg/ui (CheerRow), ./seasons
+ * Depends on:     react, @smg-game/mind-games (views, words), @smg/game-sdk (Figures),
+ *                 @smg/ui (Bust, CheerRow), ./seasons
  * Used by:        ./ResultPanel
  * Spec:           docs/spec/02e-game-mind-games.md §9
  */
 import { winnersTitle, type ResultView } from '@smg-game/mind-games';
-import { CheerRow } from '@smg/ui';
+import type { Figures } from '@smg/game-sdk';
+import { Bust, CheerRow } from '@smg/ui';
 import { useId, useState, type ReactElement } from 'react';
 
 import { colorOf } from './seasons.js';
@@ -27,14 +30,17 @@ type Names = Readonly<Record<string, string>>;
 type Winner = ResultView['players'][number];
 
 // The winners as the cheering row draws them: their name and the colour of the season they won with.
+// Each as their own figure (the kit's player figure from the round's codes, O212 K2).
 const cheerersOf = (
   winners: readonly Winner[],
   nameOf: (key: string) => string,
   viewerKey: string | null,
+  figures: Figures | undefined,
 ) =>
   winners.map((x) => ({
     key: x.playerKey,
     name: nameOf(x.playerKey),
+    figure: figures?.[x.playerKey],
     color: colorOf(x.choice),
     own: x.playerKey === viewerKey,
   }));
@@ -42,6 +48,7 @@ const cheerersOf = (
 export function WinnersPanel(p: {
   readonly r: ResultView;
   readonly names: Names;
+  readonly figures: Figures | undefined;
   readonly viewerKey: string | null;
 }): ReactElement {
   const winners = [
@@ -72,9 +79,9 @@ export function WinnersPanel(p: {
       }}
     >
       <strong>{title}</strong>
-      {/* The winners cheer in the colour of their winning season: a jump, then arms up (@smg/ui). */}
+      {/* The winners cheer on the colour of their winning season: a jump and a laugh (@smg/ui). */}
       <CheerRow
-        winners={cheerersOf(winners, nameOf, p.viewerKey)}
+        winners={cheerersOf(winners, nameOf, p.viewerKey, p.figures)}
         onMore={() => {
           setOpen(!open);
         }}
@@ -85,6 +92,7 @@ export function WinnersPanel(p: {
       <ol id={listId} className="mg-winners-all" aria-label="Every winner" hidden={!open}>
         {winners.map((x) => (
           <li key={x.playerKey}>
+            <Bust code={p.figures?.[x.playerKey]} seed={x.playerKey} />
             {nameOf(x.playerKey)} +{x.points}
           </li>
         ))}

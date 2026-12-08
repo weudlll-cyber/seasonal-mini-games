@@ -14,7 +14,7 @@
  *                 as a value and as an object key, anywhere in an answer; the game's own views
  *                 are translated the same way, without the game knowing.
  * Depends on:     ../db/pool
- * Used by:        ./play, ../http/routes/matches, ../http/routes/rounds, ../realtime/gateway
+ * Used by:        ./play, ../http/routes/matchDetails, ../http/routes/rounds, ../realtime/gateway
  * Spec:           docs/spec/05-security-threat-model.md §1; docs/spec/06-data-model-api-realtime.md §3.1, §4.4
  */
 import type { DbPool } from '../db/pool.js';

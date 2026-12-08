@@ -6,7 +6,8 @@
  * Responsibility: shown before the first round and between rounds (O23): whether the next
  *                 round is set up and who starts it (in a series: that it starts by itself, with
  *                 its round count and pause, ./SeriesStatus); a phased game's own panel for the
- *                 viewer's pre-picks (./GamePrefs); and every player with their name (one
+ *                 viewer's pre-picks (./GamePrefs); and every player with their bust (the
+ *                 player's figure, O212 K2) and name (one
  *                 line, cut with an ellipsis only where the row is too narrow,
  *                 ../round/PlayerName), their team under the heading "Team" as its icon alone
  *                 (its name the icon's accessible name and tooltip, "no team yet" a named dash,
@@ -106,7 +107,11 @@ function Players({ match }: { readonly match: MatchDetailsView }): ReactElement 
           // The spaces between the parts keep them apart for screen readers; the grid
           // does not render them.
           <li key={p.playerKey}>
-            <PlayerName name={p.name} steps={p.steps} />{' '}
+            <PlayerName
+              name={p.name}
+              steps={p.steps}
+              figure={{ code: p.figure, seed: p.playerKey }}
+            />{' '}
             {match.teamMatch ? (
               <>
                 <TeamIcon team={p.team} className="match-player-team" />{' '}

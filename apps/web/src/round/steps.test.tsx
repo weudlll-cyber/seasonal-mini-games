@@ -80,7 +80,8 @@ describe('steps where names appear', () => {
       />,
     );
     const walter = screen.getAllByTitle('Walter')[0]?.closest('.player-named');
-    expect(walter?.querySelector('img')?.getAttribute('alt')).toBe('Diamond Hands');
+    // The steps' icon, past the bust before the name (O212 K2).
+    expect(walter?.querySelector('.sk-steps img')?.getAttribute('alt')).toBe('Diamond Hands');
   });
 
   it('shows them on the leaderboard and the profile', async () => {

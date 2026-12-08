@@ -1,67 +1,55 @@
 /*
  * @file   packages/ui/src/scene/figure.css
  * @module ui/scene
- * @brief  The scene's seated figure and the row of cheering winners.
+ * @brief  The scene's figure (the kit's player figure on its disc) and the row of cheering winners.
  *
- * Responsibility: DECISIONS O203, O204. The figure's parts (`.smg-fig-*`: a round figure with a bobble
- *                 hat whose accent is the season, `--smg-fig`, neutral before there is one; a crown for
- *                 the viewer; arms up when it cheers) and the cheering row (`.smg-cheer`): the winners'
- *                 figures, each jumping once, staggered, then keeping their arms up. Tokens are
- *                 ./scene.css's. Under reduced motion nothing moves.
+ * Responsibility: DECISIONS O203, O204, O212 K2. A figure is a 3:4 box as wide as its holder: the
+ *                 kit's figure in it, full height, a flat disc at its feet in the accent colour
+ *                 (`--smg-fig`, neutral before there is one), and a gold crown over the viewer's
+ *                 head; the cheering row (`.smg-cheer`): the winners' figures, each jumping once,
+ *                 staggered. Tokens are ./scene.css's. Under reduced motion nothing moves.
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 .smg-fig {
+  position: relative;
   display: block;
   width: 100%;
-  height: auto;
-  overflow: visible;
-  stroke: var(--smg-fig-ink);
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 1px var(--smg-fig-outline)) drop-shadow(0 2px 2px rgb(0 0 0 / 35%));
+  aspect-ratio: 3 / 4;
 }
 
-.smg-fig-body {
-  fill: var(--smg-fig-body);
+/* The disc at the feet, behind the figure: the accent, a dark rim so it reads on the room. */
+.smg-fig::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -4%;
+  height: 16%;
+  background: var(--smg-fig, var(--smg-fig-neutral));
+  border: 1px solid var(--smg-fig-rim);
+  border-radius: 50%;
+  transition: background-color 0.4s;
 }
 
-.smg-fig[data-hidden='true'] .smg-fig-body {
-  fill: var(--smg-fig-neutral);
+.smg-fig-person {
+  position: relative;
+  display: block;
+  margin: 0 auto;
 }
 
-.smg-fig-skin {
-  fill: var(--smg-fig-skin);
-}
-
-.smg-fig-accent {
-  fill: var(--smg-fig, var(--smg-fig-neutral));
-  transition: fill 0.4s;
-}
-
-.smg-fig-eye {
-  fill: var(--smg-fig-ink);
-  stroke: none;
-}
-
-.smg-fig-mouth {
-  fill: none;
-  stroke-linecap: round;
-  stroke-width: 1.4;
-}
-
+/* The viewer's crown, over the head. */
 .smg-fig-crown {
+  position: absolute;
+  left: 30%;
+  top: -16%;
+  width: 40%;
   fill: var(--smg-fig-crown);
   stroke: #6b4a00;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
 }
 
-.smg-fig-limb {
-  fill: none;
-  stroke: var(--smg-fig-body);
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-
-/* The cheering winners: a row of figures with their arms up; each jumps once, staggered. */
+/* The cheering winners: a row of figures; each jumps once, staggered. */
 .smg-cheer {
   display: flex;
   justify-content: center;
@@ -113,7 +101,7 @@
     animation: none;
   }
 
-  .smg-fig-accent {
+  .smg-fig::before {
     transition: none;
   }
 }

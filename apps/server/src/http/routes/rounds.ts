@@ -23,6 +23,7 @@ import { z } from 'zod';
 import { displayNames, findMatch, matchById, type MatchRow } from '../../match/matches.js';
 import type { Play } from '../../match/play.js';
 import { PlayError } from '../../match/playError.js';
+import { playerFigures } from '../../match/playerFigures.js';
 import { playerSteps } from '../../match/playerSteps.js';
 import { forViewer, toPublic } from '../../match/publicIds.js';
 import type { GuessLimits } from '../../round/guessLimits.js';
@@ -180,9 +181,11 @@ function registerReadRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
     // A website member's Discord steps beside the name (O66); none in a standalone install.
     const steps = await playerSteps(deps.pool, keys);
     const withSteps = Object.keys(steps).length > 0 ? { steps } : {};
+    // Every rostered player's figure (kit K153, O212 K2).
+    const figures = await playerFigures(deps.pool, keys);
     // Players by their number in the match; `you` is the viewer's own (T104).
     const numbers = await deps.play.numbers.ready(round.matchId);
-    return forViewer({ ...view, names, ...withSteps }, numbers, viewer);
+    return forViewer({ ...view, names, ...withSteps, figures }, numbers, viewer);
   });
 
   app.post('/api/v1/rounds/:id/guesses', async (request, reply) => {

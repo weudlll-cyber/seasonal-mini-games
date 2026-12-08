@@ -8,7 +8,7 @@
 #                 200 to SMG_WEBSITE_SYNC_TOKEN, polled every 2 s); <base> 200; <base>auth/website
 #                 403 without the right X-Smg-Proxy-Secret, a member (X-Acting-User-Id and
 #                 X-Acting-User) sent to "next" with the cookie smg_stub=<id>:<name>:<can host>:<steps
-#                 present>, a guest sent to <base>auth/website/login with "next";
+#                 present>:<figure code or "none">, a guest sent to <base>auth/website/login with "next";
 #                 <base>auth/website/login to SMG_WEBSITE_LOGIN_PATH with the sign-in route and
 #                 "next"; <base>api/v1/session the identity and secret headers it was sent (JSON);
 #                 <base>metrics 200 (the proxy must answer it 404); a WebSocket upgrade on any
@@ -69,7 +69,8 @@ class Handler(BaseHTTPRequestHandler):
         user_id, name = self.headers.get("X-Acting-User-Id"), self.headers.get("X-Acting-User")
         if user_id and name:
             steps = "steps" if self.headers.get("X-Acting-User-Steps") else "none"
-            cookie = f"smg_stub={user_id}:{name}:{self.headers.get('X-Acting-User-Can-Host')}:{steps}"
+            host, figure = self.headers.get("X-Acting-User-Can-Host"), self.headers.get("X-Acting-User-Figure")
+            cookie = f"smg_stub={user_id}:{name}:{host}:{steps}:{figure or 'none'}"
             return self.answer(302, {"Location": nxt, "Set-Cookie": cookie})
         self.answer(302, {"Location": f"{BASE}auth/website/login?next={quote(nxt, safe='')}"})
 

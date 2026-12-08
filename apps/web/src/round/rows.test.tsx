@@ -138,6 +138,8 @@ describe('names in a table', () => {
     render(<MatchStandings standings={standings as never} viewerKey="a" />);
     const mark = screen.getByText('(you)', { exact: false });
     expect(mark.className).toBe('round-you-mark');
-    expect(mark.previousElementSibling?.className).toBe('player-name');
+    // Before it the name with its bust, one element (O212 K2).
+    expect(mark.previousElementSibling?.className).toBe('player-named');
+    expect(mark.previousElementSibling?.querySelector('.player-name')).not.toBeNull();
   });
 });
