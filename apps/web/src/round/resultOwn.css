@@ -7,8 +7,9 @@
  *                 height the page leaves (scrolling only where the smallest scale does not fit):
  *                 the headline over the left column, "Round history" (./resultLines.css) in the
  *                 head row's right cell (O186); left the game's winners and cards, then the
- *                 standings in two columns taking the rest, their head and first three places
- *                 whole (K138), scrolling inside under an opaque title with the kit's fade and
+ *                 standings in as many columns as the width holds (O213 M6), taking the rest,
+ *                 their head and first three places whole (K138), scrolling inside where they
+ *                 still do not fit, under an opaque title with the kit's fade and
  *                 the viewer's row stuck to the foot (O207); right, 376 px, the next-round box. A
  *                 phone: one column in the page's order, the standings without a scroll of their
  *                 own, the viewer's line first. The viewer's row in amber, AA (T362).
@@ -29,6 +30,13 @@
   /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
      cutting its standings or reaching over the chat (sweep 47745000137); at 16 px it fits. */
   overflow-y: auto;
+  /* That scrollbar as the kit's boxes have it (K141): thin, unseen until the pointer is over it. */
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.round-result--own:is(:hover, :focus-within) {
+  scrollbar-color: var(--sk-color-text-muted) var(--sk-color-surface-2);
 }
 
 :root[data-theme='dark'] .round-result--own {
@@ -121,9 +129,12 @@
   font-size: var(--sk-font-size-small);
 }
 
+/* As many columns of at least 15 rem as the box's width holds (two at 1280 x 720, five at 1920 x
+   1000), filled row by row, so the places read across: a wide window shows 30 players whole
+   without a scroll or a cut row (O213 M6); in rem, so a large root font gets fewer columns. */
 .round-standings-rows {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   column-gap: 28px;
   margin: 0;
   padding: 0;

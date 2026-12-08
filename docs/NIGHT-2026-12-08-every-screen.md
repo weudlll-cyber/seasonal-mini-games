@@ -45,3 +45,46 @@ questions.
 Checks: typecheck of Target and the engine; lint; the unit tests of Target, the guess engine, the
 registry's conformance and the other three guessing games (all green). Journey 34 runs in the
 browser pass at the end.
+
+## M1: the text cap on big windows
+
+One shared mechanism in the picture (`apps/web/src/round/composition.css`, and the split layout's
+column in `roundSplit.css`): `--t` = min(`--fit`, 1.25) rem is the text's unit beside the picture's
+`--u`; `--scene-text` is 1.25 `--t` (never under the kit's floor), and the kit's body, lead and title
+font tokens inside the picture follow `--t`. Boxes stay in `--u`. Mind Games' clock and card counts
+(text set in `--u` of their own) moved to `--t`. Left at the picture's scale on purpose, as they are
+pictures, not text: the objects' glyphs (Guess's digits, the studio's, the safe's dial numbers, the
+board's tile marks). Mind Games' seat name box (`--smg-name-max`) grows above the cap by six times the
+width the capped text gives back (12 `--u` − 6 `--t`), so up to a scale of 1.25 it is the 6 rem it was.
+
+Measurements (the preview, Quick Test seed "look", 30 bots, the host as a player):
+
+| Window      | Game             | Picture scale | Scene text | "Preview_Host" at its seat (text / box) | In the standings |
+| ----------- | ---------------- | ------------- | ---------- | --------------------------------------- | ---------------- |
+| 1920 × 1000 | Mind Games       | 1.522         | 25 px      | 166 / 166 px, whole (146 px box before) | 261 / 261, whole |
+| 1920 × 1000 | Guess The Number | 1.522         | 25 px      | (no seats)                              | 240 / 240, whole |
+| 1280 × 720  | Mind Games       | 1             | 20 px      | 133 / 96 px, unchanged (owner question) | 169 / 169, whole |
+
+Without the cap the text at 1920 × 1000 would be 30.4 px. No page scroll at either size.
+
+## M6: Mind Games' result at about 1900 × 1000
+
+Found (1900 × 1000 and 1900 × 900): the standings box held two columns of 12 rows and scrolled inside
+(169 px over at 1000, 250 px at 900), so its last visible row was cut under "More below"; its own
+scrollbar rule (thin, `--sk-color-border-strong` on hover) stood in for the kit's K141 rule. The grid
+itself did not overflow at either size; its fallback scroll (only at a 32 px root font) had the system
+scrollbar.
+
+| Part       | Done                                                                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Columns    | `apps/web/src/round/resultOwn.css`: the standings take as many columns of at least 15 rem as the box holds, filled row by row: five at 1900 × 1000 (25 players whole, no scroll), three at 1280 × 720. |
+| Scrollbars | Mind Games' own standings scrollbar rule removed (`resultScene.css`), so the kit's K141 rule applies; the grid's fallback scroll is thin and unseen until hovered.                                     |
+| Spec       | 02e §9.                                                                                                                                                                                                |
+
+Measured after: 1900 × 1000 no element scrolls but the closed "Round history" list; 1280 × 720 the
+standings scroll inside as before (three columns, first three places whole).
+
+Branch: the Mind Games lines of M1 and M6 (`table.css`, `cardText.css`, `resultScene.css`) use the
+platform's new `--t` and the platform's standings columns, so they are committed with them on
+`feat/game-scenes` rather than first on `feat/mind-games-table`, which would not build them alone;
+`feat/mind-games-table` is left as it was (a fork kept and noted, not asked).

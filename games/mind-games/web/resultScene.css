@@ -9,9 +9,9 @@
  *                 cards are lit surfaces in their season's colour without a frame (the winner lifted
  *                 with a green ring and a glow, its mark a pill); the standings are text on a veil,
  *                 the platform's rows (the first three always in sight, K138, the head stuck while
- *                 the box scrolls where more do not fit), with a thin scrollbar that shows on hover,
- *                 focus or scrolling (K141). The next-round box stays as it is. Scoped by `:has(.mg-result)`, so no other
- *                 game's result changes.
+ *                 the box scrolls where more do not fit, with the kit's thin scrollbar that shows
+ *                 on hover, focus or scrolling, K141). The next-round box stays as it is. Scoped
+ *                 by `:has(.mg-result)`, so no other game's result changes.
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 .round-result--own:has(.mg-result) {
@@ -67,12 +67,6 @@
   border: 0;
   color: var(--smg-on-room);
   background: var(--smg-veil);
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-}
-
-.round-result--own > .round-standings:is(:hover, :focus-within) {
-  scrollbar-color: var(--sk-color-border-strong) transparent;
 }
 
 /* The head stays in view while the rows scroll under it (the platform's), on the veil made opaque, so

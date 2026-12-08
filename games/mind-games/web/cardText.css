@@ -237,7 +237,8 @@
   }
 
   .mg-count-n {
-    font-size: calc(1.5 * var(--u));
+    /* Text: capped on a big window (O213 M1). */
+    font-size: calc(1.5 * var(--t));
     line-height: 1.05;
   }
 
