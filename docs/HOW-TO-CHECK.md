@@ -169,6 +169,13 @@ whose command lines are `tools/previewWebsite.ts` and `src/main.ts`:
 Stop-Process -Id <id1>,<id2> -Confirm:$false
 ```
 
+**Where the preview's log is.** The task that started `pnpm preview:website` sends its output to the file
+the command names (`logs/preview-*.log`); the server prints only its start lines there, no request lines. A
+page error of the client (a crash, a script error, a rejected promise) is one `page error of the client` line
+with the stack, address and build, written by `POST /dev/client-error` (O219); search the log for
+`clientError`. The same record is in the browser console as `[page error] <kind>/<page|extension>`. Round 15
+searched for this and found nothing, because nothing wrote it before O219.
+
 A preview stopped with Ctrl+C drops `smg_preview` itself. One killed this way leaves it, and
 the next start recreates it. Verified 2026-12-09.
 

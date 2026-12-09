@@ -52,6 +52,7 @@ For Phase 7:
 - Seen on 2026-12-02, needing the owner (proposals in [NIGHT-2026-12-02-production-2.md](NIGHT-2026-12-02-production-2.md)): the IP address in abuse signals, the four open Renovate pull requests, the move sheet.
 - The way to production, still open: the database health checks (`ops/compose.yml`, and the development one) ask over TCP, rehearsed with a fresh install (kit K125, OPERATIONS.md "Waiting for the database"); `ops/test/installer-test.sh` and the rehearsal on a real server before the first deployment (O164, [PROD-READINESS.md](PROD-READINESS.md)); a first release; no full browser suite on pull requests (O160 keeps it until the server).
 - Seen on 2026-11-30 while writing [PRIVACY-DATA.md](PRIVACY-DATA.md), read from the schema and the code: `settings_versions.created_by` keeps a deleted account's id. Proposal: leave it, and say so in the privacy page.
+- The blank white page the owner saw on 2026-12-09 (Mind Games match MYW9RX, build 1da4eb9, O219): not reproduced, so its cause is open; the root error boundary and the page-error record (console, and the preview's log in development) are built, so the next one shows "Something went wrong" and leaves its stack. Lead: a browser extension's injected script (its "Extension context invalidated" errors were in the owner's console); to try: the same match in a private window without extensions. Sheet: [NIGHT-2026-12-09-round-14.md](NIGHT-2026-12-09-round-14.md) "The blank white page".
 
 ### Optional inputs
 
