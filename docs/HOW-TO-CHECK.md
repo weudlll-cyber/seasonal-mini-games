@@ -236,6 +236,26 @@ gh workflow run sweep.yml --ref feat/game-scenes -f checks=probe,floors
   The HTML report is the artifact `sweep-report`:
   `gh run download <id> -n sweep-report -D logs/sweep-<id>`.
 - Never in full on the owner's machine. Verified (rounds 9 and 10).
+- Reading many findings: each finding line has the form
+  `<screen> <W>x<H> <font>px <theme>: <kind>: <what>`. Count by kind and size first; a kind with
+  hundreds of lines is usually one cause. Search `logs/sweep.log` for one kind at a time (for
+  example `: overlapping control:`), never read the whole log. Verified 2026-12-09.
+
+### One sweep finding by hand on the preview
+
+Reproduce a finding at its size against the running preview (section 2) with a throwaway
+Playwright script under `logs/`: open the screen at the finding's window size, measure the
+element's `getBoundingClientRect()` and its parents', and print them.
+
+- The 32 px font is set the way the sweep sets it, by script:
+  `document.documentElement.style.fontSize = '32px'` in `page.evaluate`. `page.addStyleTag` is
+  refused by the page's Content Security Policy (`style-src 'self'`).
+- The preview is website mode: its chat is the website's stand-in, with no `chat-input`. A finding
+  in the game's own chat panel can only be reproduced by the sweep (standalone mode).
+- Under the page zoom (`--screen-zoom`, `@smg/ui` screenScale) a rect is in the window's pixels and
+  `clientWidth`, `offsetHeight` and CSS values are in the page's own. Divide or multiply by
+  `rect.width / el.offsetWidth` before comparing them.
+- Touches: the preview's database only (`smg_preview`). Time: 10–30 s a run. Verified 2026-12-09.
 
 ### Firefox and WebKit
 

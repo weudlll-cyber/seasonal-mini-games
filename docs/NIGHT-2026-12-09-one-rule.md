@@ -6,39 +6,42 @@ branch also holds rounds 7 to 9, so the lines below compare it with master as a 
 
 ## What was done
 
-| Item  | What changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Commits                            |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| N1–N3 | One composition at 1280 x 720 for every screen, zoomed as a whole (`@smg/ui` screenScale: CSS zoom on `#root`, the smaller of width / 1280 and height / 720, floor 0.6, cap 1 for the composition's inner fit); the only switch is desktop (900 px wide or more, landscape) or phone; every other size rule removed (list below). The chat strip is outside the zoom. K155: the kit's own strip height from 760 px of height, `--sk-dock-low-height: 100px` below it, no override above. | d9fda68, 1b99d23                   |
-| N4    | A name wraps, never "…"; seat names hold "Preview_Host" at the 14 px floor. Tonight also: in the placings and standings a long name keeps its longest word whole, and its Discord steps and "(you)" go under it, never one letter a line (seen on the exploded Bomb result at 1280 x 720).                                                                                                                                                                                               | bd22e5e, 7d50b19                   |
-| N5    | Guess, Safecracker, Bomb and Target results as the game's room (`RoomResult`): the stage with the podium and the object (the LED number, the safe with the open door and the code, the bomb defused or exploded, the board), the placings and "Closest to winning" as plain lists, the next-round panel at the right, the team result without bullets and a gap before the standings.                                                                                                    | 4bfd87a, 7d50b19                   |
-| N6    | "Before the round" without white boxes: the explanation as plain text in the room's ink on its ground, the teams as groups on the floor with a small caption.                                                                                                                                                                                                                                                                                                                            | 7c72eb3                            |
-| N7    | `smg status` recorded in OPEN; Target's phone result board takes the height under the podium (its own phone rule `aspect-ratio: 1`, which made it as wide as the card and drew it over the placings, removed); the merge and PR #67 at the end.                                                                                                                                                                                                                                          | dc09020, c360617                   |
-| N8    | The admin pages and the match summary frameless (`@smg/ui/frameless.css` in both apps; a modal dialog keeps its surface). The local preview now builds and serves the admin app under `/admin/` as the image does, so the owner can look at it there.                                                                                                                                                                                                                                    | 7d983f2, 5998697, f2cec98, 8709939 |
-| Sweep | `e2e/sweepLooks.ts`: the edges at switches that no longer exist (640, 480, 390 x 640, 844 x 480, 1599 x 950, 1600 x 949) removed, and the two from the object-whole floor; left: 899 x 700, 900 x 901, 1280 x 759.                                                                                                                                                                                                                                                                       | 070637b                            |
-| O215  | `docs/HOW-TO-CHECK.md`; CLAUDE.md links it and has the standing rule; its dead `OPERATIONS.md` reference now points to the sheet.                                                                                                                                                                                                                                                                                                                                                        | 205437b                            |
-| Deps  | Renovate #68's one new entry by hand: pnpm 12.27.0. The rest of its commit is older than this branch (kit v0.53.0 against v0.57.1, and so on) and was not taken. #12, #60 and #47 not taken, as asked. `pnpm audit --audit-level high`: no high finding (1 low, 4 moderate).                                                                                                                                                                                                             | 5632b1b                            |
-| Docs  | Specs 02 §2, §9, §12, §12.1; 02b, 02c, 02d (§9, §11), 02e; 04 §4.6; OPEN; BACKLOG.                                                                                                                                                                                                                                                                                                                                                                                                       | dc09020                            |
+| Item  | What changed                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Commits                            |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| N1–N3 | One composition at 1280 x 720 for every screen, zoomed as a whole (`@smg/ui` screenScale: CSS zoom on `#root`, the smaller of width / 1280 and height / 720, floor 0.6, cap 1 for the composition's inner fit); the only switch is desktop (900 px wide or more, landscape) or phone; every other size rule removed (list below). The chat strip is outside the zoom. K155: the kit's own strip height from 760 px of height, `--sk-dock-low-height: 100px` below it, no override above.                                                                                                                                                                                                                                                                                                                                                                                                                | d9fda68, 1b99d23                   |
+| N4    | A name wraps, never "…"; seat names hold "Preview_Host" at the 14 px floor. Tonight also: in the placings and standings a long name keeps its longest word whole, and its Discord steps and "(you)" go under it, never one letter a line (seen on the exploded Bomb result at 1280 x 720).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | bd22e5e, 7d50b19                   |
+| N5    | Guess, Safecracker, Bomb and Target results as the game's room (`RoomResult`): the stage with the podium and the object (the LED number, the safe with the open door and the code, the bomb defused or exploded, the board), the placings and "Closest to winning" as plain lists, the next-round panel at the right, the team result without bullets and a gap before the standings.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 4bfd87a, 7d50b19                   |
+| N6    | "Before the round" without white boxes: the explanation as plain text in the room's ink on its ground, the teams as groups on the floor with a small caption.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 7c72eb3                            |
+| N7    | `smg status` recorded in OPEN; Target's phone result board takes the height under the podium (its own phone rule `aspect-ratio: 1`, which made it as wide as the card and drew it over the placings, removed); the merge and PR #67 at the end.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | dc09020, c360617                   |
+| N8    | The admin pages and the match summary frameless (`@smg/ui/frameless.css` in both apps; a modal dialog keeps its surface). The local preview now builds and serves the admin app under `/admin/` as the image does, so the owner can look at it there.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 7d983f2, 5998697, f2cec98, 8709939 |
+| Sweep | `e2e/sweepLooks.ts`: the edges at switches that no longer exist (640, 480, 390 x 640, 844 x 480, 1599 x 950, 1600 x 949) removed, and the two from the object-whole floor; left: 899 x 700, 900 x 901, 1280 x 759.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 070637b                            |
+| O215  | `docs/HOW-TO-CHECK.md`; CLAUDE.md links it and has the standing rule; its dead `OPERATIONS.md` reference now points to the sheet.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 205437b                            |
+| Deps  | Renovate #68's one new entry by hand: pnpm 12.27.0. The rest of its commit is older than this branch (kit v0.53.0 against v0.57.1, and so on) and was not taken. #12, #60 and #47 not taken, as asked. `pnpm audit --audit-level high`: no high finding (1 low, 4 moderate).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 5632b1b                            |
+| Fixes | What CI and the sweep found under the zoom, in two rounds: the text tokens and floors on `html` (the probe read them unzoomed on `#root`); Mind Games' flight landings and Guess's "Just in" floor measured in the page's pixels; the result room's fixed parts (the head, the podium, the object, the placings, "Closest to winning"), its first part without a box of its own on a desktop, its phone fit against the area that scrolls; the scrolling boxes focusable (axe); the 44 px target kept under a fit below 1; Target's phone result (only the board gives way) and its ranking's own phone rule (T394); the Bomb result never wider than its stage; the lobby's welcome box one track wide; "Log (N)" never pulled into its line. Tests: the chat's place under the waiting area, the sideways check, the flights' card frame and the result's first part measured as the page draws them. | c0b9e2c, 3097784                   |
+| Docs  | Specs 02 §2, §9, §12, §12.1; 02b, 02c, 02d (§9, §11), 02e; 04 §4.6; OPEN; BACKLOG.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | dc09020                            |
 
 ## Scale per screen type at each sweep size
 
-Measured on the preview (Guess The Number, Quick Test, 6 bots; `logs/r10-scales.mjs`). "Zoom" is
+Measured on the preview at `3097784` (Guess The Number, Quick Test, 6 bots; `logs/r10-scales.mjs`). "Zoom" is
 the whole page's (`--screen-zoom`); "fit" is the kit's `useFitScale` inside a screen where one is
 used (round: the scene's object; result: the result's box). No size had a page scroll.
 
-| Size                                 | Start  | Lobby  | Round (zoom / fit) | Result (zoom / fit) |
-| ------------------------------------ | ------ | ------ | ------------------ | ------------------- |
-| 1920 x 950                           | 1.3193 | 1.3193 | 1.3193 / 0.895     | 1.3193 / 0.6        |
-| 1280 x 720                           | 1      | 1      | 1 / 1              | 1 / 0.6             |
-| 1024 x 600                           | 0.8    | 0.8    | 0.8 / 0.968        | 0.8 / 0.6           |
-| 1280 x 759                           | 1      | 1      | 1 / 1              | 1 / 0.6             |
-| 900 x 901 (desktop, portrait: phone) | 1      | 1      | 1 / 1              | 1 / 1               |
-| 899 x 700 (phone)                    | 1      | 1      | 1 / 0.6            | 1 / 1               |
-| 390 x 844 (phone)                    | 1      | 1      | 1 / 0.6            | 1 / 1               |
-| 320 x 568 (phone)                    | 1      | 1      | 1 / 0.6            | 1 / 1               |
+| Size                        | Start  | Lobby  | Round (zoom / fit) | Result (zoom / fit) |
+| --------------------------- | ------ | ------ | ------------------ | ------------------- |
+| 1920 x 950                  | 1.3193 | 1.3193 | 1.3193 / 0.868     | 1.3193 / 0.6        |
+| 1280 x 720                  | 1      | 1      | 1 / 0.973          | 1 / 0.6             |
+| 1024 x 600                  | 0.8    | 0.8    | 0.8 / 0.914        | 0.8 / 1             |
+| 1280 x 759                  | 1      | 1      | 1 / 1              | 1 / 1               |
+| 900 x 901 (portrait: phone) | 1      | 1      | 1 / 1              | 1 / 0.6             |
+| 899 x 700 (phone)           | 1      | 1      | 1 / 0.6            | 1 / 0.6             |
+| 390 x 844 (phone)           | 1      | 1      | 1 / 0.6            | 1 / 0.6             |
+| 320 x 568 (phone)           | 1      | 1      | 1 / 0.6            | 1 / 0.6             |
 
-The phone is never zoomed (N1: the switch). The desktop result's fit reads 0.6 at every desktop
-size, but the pictures show the result at its full size with nothing cut. See the owner's
-question 1.
+The phone is never zoomed (N1: the switch). The result's fit follows what its fixed parts hold:
+the bots' guesses differ from run to run, and with all ten rows of "Closest to winning" the
+desktop result stands at the floor (1920 x 950, 1280 x 720); with fewer it needs no fit (1024 x 600,
+1280 x 759). A phone's list result fits the area that scrolls around it (the head, the stage, the
+placings and "Closest to winning" in one screen at the floor, journey 28). See question 1.
 
 ## Removed size rules, the remaining queries, the K155 findings, lines per file
 
@@ -46,7 +49,7 @@ Generated on the tip by `logs/r10-sheetdata.mjs` from the lists taken before the
 (`logs/r10-media-before.txt`, `logs/r10-media-games.txt`). The remaining queries are all at the
 kit's values (desktop or phone: 900 px and landscape; the low strip: under 760 px of height) or
 preference queries (motion, hover, forced colours). None is a finding. The one media query read in
-code, `apps/web/src/round/ResultParts.tsx:40`, is the kit's phone switch.
+code, `PHONE` in `apps/web/src/useMediaQuery.ts:17`, is the kit's phone switch.
 
 K155 findings, game-own size rules that remain: no media or container query. The fixed px and rem
 sizes listed below are measures inside the 1280 x 720 composition (the safe 9.5rem, the bomb
@@ -138,7 +141,7 @@ its button (`RoundChat.tsx:32`) and `useSceneView`'s desktop test (the kit's swi
 | games/seasonal-target/web/hint.css:18        | `(max-height: 399px)`                                                              | removed                                                                       |
 | games/seasonal-target/web/room.css:105       | `(max-height: 399px)`                                                              | removed                                                                       |
 | games/seasonal-target/web/room.css:142       | `st-wall (min-aspect-ratio: 5 / 4)`                                                | removed                                                                       |
-| games/seasonal-target/web/st.css:68          | `(max-width: 899px)`                                                               | rewritten, then removed (the phone result board under the podium, 02d §11)    |
+| games/seasonal-target/web/st.css:68          | `(max-width: 899px)`                                                               | rewritten to the kit's switch (900 px and landscape, or under it or portrait) |
 | games/seasonal-target/web/st.css:183         | `(max-width: 899px)`                                                               | rewritten to the kit's switch (900 px and landscape, or under it or portrait) |
 
 ### Remaining @media and @container conditions (git grep on the tip)
@@ -147,7 +150,7 @@ its button (`RoundChat.tsx:32`) and `useSceneView`'s desktop test (the kit's swi
 | ------------------------------------------- | ------------------------------------------------- | --------------------- |
 | apps/web/src/boards/boards.css:27           | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
 | apps/web/src/chat/chat.css:140              | `(max-height: 759px)`                             | kit: low strip        |
-| apps/web/src/lobby/lobby.css:99             | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
+| apps/web/src/lobby/lobby.css:108            | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
 | apps/web/src/match/docked.css:74            | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
 | apps/web/src/match/docked.css:137           | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
 | apps/web/src/match/docked.css:144           | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
@@ -175,11 +178,11 @@ its button (`RoundChat.tsx:32`) and `useSceneView`'s desktop test (the kit's swi
 | apps/web/src/round/resultOwn.css:198        | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
 | apps/web/src/round/resultOwnPhone.css:14    | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/round/resultStage.css:26       | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
-| apps/web/src/round/roomResult.css:123       | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
-| apps/web/src/round/roomResult.css:246       | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
+| apps/web/src/round/roomResult.css:132       | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
+| apps/web/src/round/roomResult.css:256       | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/round/roundChat.css:43         | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/round/roundDock.css:120        | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
-| apps/web/src/round/roundLog.css:279         | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
+| apps/web/src/round/roundLog.css:282         | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/round/roundSpecials.css:43     | `(prefers-reduced-motion: reduce)`                | preference            |
 | apps/web/src/round/roundSpecials.css:131    | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/shell/pageFits.css:56          | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
@@ -193,8 +196,8 @@ its button (`RoundChat.tsx:32`) and `useSceneView`'s desktop test (the kit's swi
 | games/bomb-defusal/web/bunker.css:128       | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | games/bomb-defusal/web/bunkerRank.css:107   | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
 | games/bomb-defusal/web/explosion.css:75     | `(prefers-reduced-motion: reduce)`                | preference            |
-| games/bomb-defusal/web/result.css:84        | `(prefers-reduced-motion: no-preference)`         | preference            |
-| games/bomb-defusal/web/result.css:112       | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
+| games/bomb-defusal/web/result.css:87        | `(prefers-reduced-motion: no-preference)`         | preference            |
+| games/bomb-defusal/web/result.css:115       | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
 | games/guess-the-number/web/gtn.css:131      | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | games/guess-the-number/web/studio.css:233   | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | games/guess-the-number/web/studio.css:253   | `(prefers-reduced-motion: no-preference)`         | preference            |
@@ -216,7 +219,7 @@ its button (`RoundChat.tsx:32`) and `useSceneView`'s desktop test (the kit's swi
 | games/seasonal-target/web/fallen.css:64     | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | games/seasonal-target/web/room.css:129      | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
 | games/seasonal-target/web/room.css:151      | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
-| games/seasonal-target/web/room.css:216      | `(prefers-reduced-motion: no-preference)`         | preference            |
+| games/seasonal-target/web/room.css:223      | `(prefers-reduced-motion: no-preference)`         | preference            |
 | games/seasonal-target/web/st.css:30         | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
 | games/seasonal-target/web/st.css:175        | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | packages/ui/src/frameless.css:32            | `(hover: hover) and (pointer: fine)`              | preference            |
@@ -291,20 +294,20 @@ apps/web/src/round/resultOwnPhone.css:14:@media (max-width: 899px), (orientation
 apps/web/src/round/resultOwnPhone.css:58: width: 30px;
 apps/web/src/round/resultOwnPhone.css:62: width: 26px;
 apps/web/src/round/resultStage.css:26:@media (max-width: 899px), (orientation: portrait) {
-apps/web/src/round/roomResult.css:123:@media (min-width: 900px) and (orientation: landscape) {
-apps/web/src/round/roomResult.css:220: height: 28rem;
-apps/web/src/round/roomResult.css:246:@media (max-width: 899px), (orientation: portrait) {
+apps/web/src/round/roomResult.css:132:@media (min-width: 900px) and (orientation: landscape) {
+apps/web/src/round/roomResult.css:230: height: 28rem;
+apps/web/src/round/roomResult.css:256:@media (max-width: 899px), (orientation: portrait) {
 apps/web/src/round/roundChat.css:43:@media (max-width: 899px), (orientation: portrait) {
 apps/web/src/round/roundDock.css:120:@media (max-width: 899px), (orientation: portrait) {
 apps/web/src/round/roundLog.css:37: min-height: 2rem;
-apps/web/src/round/roundLog.css:124: min-height: 24px;
-apps/web/src/round/roundLog.css:146: min-width: 2.5rem;
-apps/web/src/round/roundLog.css:244: width: 1.4rem;
-apps/web/src/round/roundLog.css:245: height: 1.4rem;
-apps/web/src/round/roundLog.css:252: width: 0.7rem;
-apps/web/src/round/roundLog.css:253: height: 0.7rem;
-apps/web/src/round/roundLog.css:279:@media (max-width: 899px), (orientation: portrait) {
-apps/web/src/round/roundLog.css:289: min-width: 2rem;
+apps/web/src/round/roundLog.css:127: min-height: 24px;
+apps/web/src/round/roundLog.css:149: min-width: 2.5rem;
+apps/web/src/round/roundLog.css:247: width: 1.4rem;
+apps/web/src/round/roundLog.css:248: height: 1.4rem;
+apps/web/src/round/roundLog.css:255: width: 0.7rem;
+apps/web/src/round/roundLog.css:256: height: 0.7rem;
+apps/web/src/round/roundLog.css:282:@media (max-width: 899px), (orientation: portrait) {
+apps/web/src/round/roundLog.css:288: min-width: 2rem;
 apps/web/src/round/roundMarks.css:23: width: 0.6rem;
 apps/web/src/round/roundMarks.css:24: height: 0.6rem;
 apps/web/src/round/roundMarks.css:50: width: 0.85rem;
@@ -323,9 +326,9 @@ games/bomb-defusal/web/bombArt.css:189:@media (max-width: 899px), (orientation: 
 games/bomb-defusal/web/bunker.css:110:@media (max-width: 899px), (orientation: portrait) {
 games/bomb-defusal/web/bunker.css:128:@media (max-width: 899px), (orientation: portrait) {
 games/bomb-defusal/web/bunkerRank.css:107:@media (min-width: 900px) and (orientation: landscape) {
-games/bomb-defusal/web/result.css:36: width: 21rem;
-games/bomb-defusal/web/result.css:38: height: 10rem;
-games/bomb-defusal/web/result.css:112:@media (min-width: 900px) and (orientation: landscape) {
+games/bomb-defusal/web/result.css:39: width: 21rem;
+games/bomb-defusal/web/result.css:41: height: 10rem;
+games/bomb-defusal/web/result.css:115:@media (min-width: 900px) and (orientation: landscape) {
 games/guess-the-number/web/gtn.css:131:@media (max-width: 899px), (orientation: portrait) {
 games/guess-the-number/web/stage.css:28: width: 4.5rem;
 games/guess-the-number/web/studio.css:233:@media (max-width: 899px), (orientation: portrait) {
@@ -390,9 +393,9 @@ apps/web/src/round/useFit.ts:26: const right = b.left + box.clientWidth * zoom +
 apps/web/src/round/useFit.ts:37: box.scrollHeight > box.clientHeight + 1 || box.scrollWidth > box.clientWidth + 1;
 apps/web/src/round/useFit.ts:70: setSize(`${String(box.clientWidth)}x${String(box.clientHeight)}@${font}`);
 apps/web/src/useMediaQuery.ts:6: * Responsibility: read a media query once and follow its `change` events; without matchMedia
-apps/web/src/useMediaQuery.ts:16: typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
-apps/web/src/useMediaQuery.ts:21: if (typeof window.matchMedia !== 'function') return undefined;
-apps/web/src/useMediaQuery.ts:22: const media = window.matchMedia(query);
+apps/web/src/useMediaQuery.ts:20: typeof window.matchMedia === 'function' && window.matchMedia(query).matches;
+apps/web/src/useMediaQuery.ts:25: if (typeof window.matchMedia !== 'function') return undefined;
+apps/web/src/useMediaQuery.ts:26: const media = window.matchMedia(query);
 packages/ui/src/scene/FigureGroups.tsx:74: typeof window.matchMedia !== 'function' ||
 packages/ui/src/scene/FigureGroups.tsx:75: window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 packages/ui/src/scene/useSceneView.ts:26: return { picture: isDesktop(window.innerWidth, window.innerHeight) };
@@ -444,7 +447,7 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | apps/web/package.json                                 |     32 |    32 |
 | apps/web/src/boards/boards.css                        |    113 |   113 |
 | apps/web/src/chat/chat.css                            |    157 |   158 |
-| apps/web/src/lobby/lobby.css                          |    116 |   116 |
+| apps/web/src/lobby/lobby.css                          |    116 |   125 |
 | apps/web/src/main.tsx                                 |     63 |    72 |
 | apps/web/src/match/DockedMatch.tsx                    |     94 |    94 |
 | apps/web/src/match/MatchPage.tsx                      |    237 |   259 |
@@ -460,17 +463,18 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | apps/web/src/match/summary.css                        |    121 |   122 |
 | apps/web/src/match/waiting.css                        |     90 |   121 |
 | apps/web/src/match/waiting.test.tsx                   |    169 |   200 |
+| apps/web/src/round/FocusPanel.tsx                     |     71 |    74 |
 | apps/web/src/round/FocusShell.tsx                     |    159 |   160 |
 | apps/web/src/round/GuessLine.tsx                      |    255 |   253 |
 | apps/web/src/round/InfoParts.tsx                      |    137 |   145 |
 | apps/web/src/round/InputRow.tsx                       |    164 |   170 |
-| apps/web/src/round/MatchStandings.tsx                 |     70 |    75 |
+| apps/web/src/round/MatchStandings.tsx                 |     70 |    81 |
 | apps/web/src/round/PlayerName.tsx                     |     56 |    61 |
-| apps/web/src/round/ResultParts.tsx                    |    250 |   261 |
+| apps/web/src/round/ResultParts.tsx                    |    250 |   259 |
 | apps/web/src/round/ResultPieces.tsx                   |      - |   126 |
 | apps/web/src/round/ResultScreen.tsx                   |    232 |   134 |
-| apps/web/src/round/ResultStage.tsx                    |      - |    76 |
-| apps/web/src/round/RoomResult.tsx                     |      - |    93 |
+| apps/web/src/round/ResultStage.tsx                    |      - |    84 |
+| apps/web/src/round/RoomResult.tsx                     |      - |   124 |
 | apps/web/src/round/RoundBody.tsx                      |    205 |   238 |
 | apps/web/src/round/RoundChat.tsx                      |     69 |    74 |
 | apps/web/src/round/RoundLog.tsx                       |    207 |   204 |
@@ -501,14 +505,14 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | apps/web/src/round/resultOwn.css                      |    293 |   216 |
 | apps/web/src/round/resultOwnPhone.css                 |      - |    76 |
 | apps/web/src/round/resultStage.css                    |      - |    47 |
-| apps/web/src/round/roomResult.css                     |      - |   266 |
+| apps/web/src/round/roomResult.css                     |      - |   284 |
 | apps/web/src/round/round.css                          |    209 |   188 |
 | apps/web/src/round/round.test.tsx                     |    230 |   236 |
 | apps/web/src/round/roundChat.css                      |     83 |    83 |
 | apps/web/src/round/roundColumns.css                   |     41 |     - |
 | apps/web/src/round/roundDock.css                      |    130 |   130 |
-| apps/web/src/round/roundLog.css                       |    300 |   291 |
-| apps/web/src/round/roundScene.css                     |      - |   140 |
+| apps/web/src/round/roundLog.css                       |    300 |   290 |
+| apps/web/src/round/roundScene.css                     |      - |   142 |
 | apps/web/src/round/roundSpecials.css                  |    162 |   162 |
 | apps/web/src/round/roundSplit.css                     |     64 |   249 |
 | apps/web/src/round/rows.test.tsx                      |    155 |   145 |
@@ -520,6 +524,7 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | apps/web/src/shell/buildBadge.test.tsx                |     36 |    56 |
 | apps/web/src/shell/pageFits.css                       |     63 |    60 |
 | apps/web/src/shell/shell.css                          |     64 |    65 |
+| apps/web/src/useMediaQuery.ts                         |     34 |    38 |
 | apps/web/tsconfig.json                                |     18 |    18 |
 | apps/web/vite.config.ts                               |    128 |   104 |
 | docs/BACKLOG.md                                       |    301 |   319 |
@@ -529,6 +534,7 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | docs/NIGHT-2026-12-07-mind-games-scene.md             |      - |   382 |
 | docs/NIGHT-2026-12-07b-scenes.md                      |      - |  2165 |
 | docs/NIGHT-2026-12-08-every-screen.md                 |      - |   535 |
+| docs/NIGHT-2026-12-09-one-rule.md                     |      - |   830 |
 | docs/OPEN.md                                          |     46 |    56 |
 | docs/PRIVACY-DATA.md                                  |     65 |    66 |
 | docs/spec/02-game-guess-the-number.md                 |    307 |   337 |
@@ -543,22 +549,23 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | docs/spec/09-testing-strategy.md                      |    288 |   288 |
 | docs/spec/10-repository-structure.md                  |    175 |   175 |
 | e2e/bombDefusal.spec.ts                               |    107 |   142 |
-| e2e/bombPicker.spec.ts                                |    109 |   111 |
+| e2e/bombPicker.spec.ts                                |    109 |   116 |
 | e2e/buildBadge.spec.ts                                |     97 |    98 |
 | e2e/commandGuard.check.ts                             |    136 |   146 |
 | e2e/contrast.ts                                       |    178 |   186 |
 | e2e/fit.spec.ts                                       |    117 |   168 |
-| e2e/flightChecks.ts                                   |    200 |   215 |
+| e2e/flightChecks.ts                                   |    200 |   218 |
 | e2e/flightProbe.ts                                    |    241 |   243 |
 | e2e/focus.spec.ts                                     |    303 |   230 |
 | e2e/focusPanels.ts                                    |      - |   112 |
 | e2e/leafFall.spec.ts                                  |    182 |   191 |
+| e2e/lobby.spec.ts                                     |    192 |   200 |
 | e2e/mindGames.spec.ts                                 |    284 |   284 |
 | e2e/mindGamesFlights.spec.ts                          |    113 |   117 |
 | e2e/play.ts                                           |    263 |   279 |
 | e2e/players.spec.ts                                   |    135 |   142 |
 | e2e/range.spec.ts                                     |    142 |   146 |
-| e2e/results.spec.ts                                   |    153 |   159 |
+| e2e/results.spec.ts                                   |    153 |   166 |
 | e2e/rounds.spec.ts                                    |    153 |   169 |
 | e2e/safecracker.spec.ts                               |     88 |    92 |
 | e2e/seasons.spec.ts                                   |    218 |   218 |
@@ -593,7 +600,7 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | games/bomb-defusal/web/input.test.tsx                 |    192 |   194 |
 | games/bomb-defusal/web/panels.test.tsx                |    234 |   240 |
 | games/bomb-defusal/web/panels.tsx                     |     91 |    80 |
-| games/bomb-defusal/web/result.css                     |     77 |   159 |
+| games/bomb-defusal/web/result.css                     |     77 |   162 |
 | games/bomb-defusal/web/swatch.css                     |     39 |    40 |
 | games/bomb-defusal/web/text.ts                        |    207 |   207 |
 | games/guess-the-number/package.json                   |     30 |    30 |
@@ -623,7 +630,7 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | games/guess-the-number/web/studioLists.css            |      - |   133 |
 | games/guess-the-number/web/studioParts.tsx            |      - |    72 |
 | games/guess-the-number/web/text.ts                    |    161 |   161 |
-| games/guess-the-number/web/useRowsFloor.ts            |      - |    62 |
+| games/guess-the-number/web/useRowsFloor.ts            |      - |    66 |
 | games/mind-games/package.json                         |     30 |    31 |
 | games/mind-games/src/choices.ts                       |     57 |    61 |
 | games/mind-games/src/views.test.ts                    |     99 |   135 |
@@ -639,10 +646,10 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | games/mind-games/web/Standings.tsx                    |      - |    55 |
 | games/mind-games/web/Table.tsx                        |      - |    74 |
 | games/mind-games/web/WinnersPanel.tsx                 |    199 |   102 |
-| games/mind-games/web/bandLayout.ts                    |      - |   115 |
+| games/mind-games/web/bandLayout.ts                    |      - |   123 |
 | games/mind-games/web/cardText.css                     |      - |   258 |
 | games/mind-games/web/chipOrigins.test.ts              |      - |   109 |
-| games/mind-games/web/chipOrigins.ts                   |      - |    58 |
+| games/mind-games/web/chipOrigins.ts                   |      - |    89 |
 | games/mind-games/web/flightTimes.ts                   |      - |    61 |
 | games/mind-games/web/flights.css                      |    226 |   290 |
 | games/mind-games/web/flights.test.ts                  |    238 |   230 |
@@ -716,7 +723,7 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | games/seasonal-target/web/owner.test.tsx              |    111 |   113 |
 | games/seasonal-target/web/panels.test.tsx             |    278 |   261 |
 | games/seasonal-target/web/players.ts                  |     25 |    25 |
-| games/seasonal-target/web/room.css                    |      - |   230 |
+| games/seasonal-target/web/room.css                    |      - |   237 |
 | games/seasonal-target/web/room.test.tsx               |      - |   131 |
 | games/seasonal-target/web/slot.ts                     |      - |    62 |
 | games/seasonal-target/web/st.css                      |    191 |   206 |
@@ -774,7 +781,7 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | packages/ui/src/scene/useBox.ts                       |      - |    67 |
 | packages/ui/src/scene/useFlash.ts                     |      - |    47 |
 | packages/ui/src/scene/useSceneView.ts                 |      - |    45 |
-| packages/ui/src/screenScale.css                       |      - |    69 |
+| packages/ui/src/screenScale.css                       |      - |    76 |
 | packages/ui/src/screenScale.test.ts                   |      - |    44 |
 | packages/ui/src/screenScale.ts                        |      - |    88 |
 | packages/ui/src/tokens.css                            |     58 |    58 |
@@ -787,16 +794,32 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
   drawn over the placings; the host's name one letter a line in a narrow placings cell; no gap
   between the team result and the standings; and, before that, the admin app missing from the
   preview.
-- End checks: below, filled in as they ran.
+- CI on the draft PR: run 48188242430 (`b48fbce`) red, six journeys (axe on the result's
+  scrolling box; Target's ranking at 667 px; Mind Games' landings at 1440 x 900; the chat under
+  the waiting area; Bomb's picker name box; the phone result's fit); run 48193723532
+  (`c0b9e2c`) red, three (the phone result's fit; Safecracker's ranking floor on a phone, which
+  the first fix had taken from every game; the flights' card frame measured in mixed pixels by
+  the test). Both rounds fixed; the result of the last push is in the final report.
+- The sweep: run 48188249249 (`b48fbce`) red, nine tests, about 7,000 findings, nearly all one
+  cause (the tokens on `#root`); run 48193722107 (`c0b9e2c`) red, 540 findings: the kit
+  probe's text sizes and clipped fits under the zoom (kit findings), the chat strip at a 32 px
+  font (exempt below), "All guesses" inside the first part's box and "Log (0)" pulled into its line
+  (fixed in `3097784`), and Safecracker's ranking on a phone (fixed in `3097784`). The full run
+  on the final tip is in the final report.
+- Exempt, with its reason: the chat strip's input and Send over the page and the build badge at
+  1024 x 600 with a 32 px root font: the strip is 100 px below 760 px of height by the owner's
+  K155 addendum, and at a 32 px font its content needs more. Kit finding below.
+- Exempt as the kit probe's (kit findings below): "text size outside the tokens" at 1024 x 600,
+  and "clipped fitted root" at 1920 x 950.
 
 ## Owner's questions, each with a proposal
 
-1. **The desktop result's fit reads 0.6** (the kit's `useFitScale` on the result room, at every
-   desktop size), while the pictures show the room at its full size with nothing cut and no page
-   scroll. The likely cause is a measure taken inside the zoomed root, or in the right column's
-   own scroll box. Proposal: next round, check whether the room still needs the kit's fit at
-   all, since the zoom already fits the composition. If it does nothing, remove it. If it does,
-   report the measure under CSS zoom as a kit finding.
+1. **The result's fit at the floor when "Closest to winning" holds ten rows.** The cause of the
+   constant 0.6 was found: every child was a fixed part, the scrolling right column included.
+   Now only the first part and "Closest to winning" are, and the fit is 1 where they fit. With
+   ten rows at 1280 x 720 they do not, and the text stands at the kit's floors. Proposal: keep
+   it. The alternative, "Closest to winning" scrolling inside its box at a scale of 1, would
+   hide rows, which journey 28 forbids (O111).
 2. **A long name beside three Discord steps in the narrow placings cell (1280 x 720, docked):**
    the name stays whole now, the steps and "(you)" go under it, and the bust sits above the name.
    Proposal: keep it. The alternative, the steps always on a line of their own, costs a line on
@@ -815,16 +838,29 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 - **A shared strip-height setting for tall windows (K155):** the kit has `--sk-dock-low-height`
   for under 760 px of height only. A game that wants a lower strip on tall windows has no shared
   setting and would need a rule of its own, which K155 forbids.
-- **`useFitScale` under CSS zoom:** see question 1. Not yet confirmed as the kit's.
+- **The sweep probe under a page zoom:** (1) `probeText` resolves the text tokens in a box it
+  adds to `<body>`, outside the zoomed root, while the page's text reports its zoomed size, so
+  every text at 1024 x 600 (zoom 0.8) is "outside the tokens"; (2) the clipped-fit check compares
+  `getBoundingClientRect` (window px) with `clientHeight` (page px), so every fitted root at
+  1920 x 950 (zoom 1.32) is "clipped"; (3) the cut-text check took a screen-reader-only box under
+  1 window px for hidden content (worked round: `.smg-visually-hidden` is 1 window px). Proposal:
+  the probe measures in one unit (divide by `rect.width / offsetWidth`) and resolves the tokens
+  inside the root.
+- **The low strip at a large root font:** `--sk-dock-low-height` is a fixed height (100 px by
+  K155); at a 32 px root font the strip's input and Send reach out of it. Proposal: the kit's
+  strip takes `max(var(--sk-dock-low-height), its content's height)`.
+- **`useFitScale` under CSS zoom:** confirmed as no defect: its measures are in window px on both
+  sides. The desktop result's constant 0.6 was the game's own choice of fixed parts.
 - **The kit's preview and an admin app:** `startPreview` serves what the game's server serves.
   The game's preview script had to build the admin app itself. Others may want this in the kit's
   preview template.
 
 ## The how-to-check sheet (O215)
 
-`docs/HOW-TO-CHECK.md`: 19 entries in 9 sections, 24 commands. Entries written from what round 10 had to find
+`docs/HOW-TO-CHECK.md`: 20 entries in 9 sections, 24 commands. Entries written from what round 10 had to find
 out tonight: the preview's admin app and the host's admin rights in `smg_preview`
 (`promote-super` run against the preview's database), stopping the preview's child processes,
 creating matches through `dev/quicktest` (lobby, seed, bots, bot delay), ending a round and a
 match from the host menu, the screenshot steps with the orphan branch made by git plumbing, and
-sk-compare's command with `--capture`.
+sk-compare's command with `--capture`; after the sweep's findings, how to read many findings and
+how to reproduce one on the preview (the 32 px font set by script, the page zoom's two units).
