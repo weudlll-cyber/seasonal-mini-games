@@ -5,9 +5,10 @@
  *
  * Responsibility: the props the platform hands every panel (no cooldown, the list's names and
  *                 colours), an answered and a held guess, and a player view of the range 1–1,000
- *                 with two fallen numbers, two own guesses, one of another player and a hint.
- *                 Split out of ./panels.test with the input row's tests (./input.test, night 7).
- * Used by:        ./panels.test, ./input.test
+ *                 with two fallen numbers, two own guesses, one of another player, a hint and the
+ *                 server's ranking of the two players (O208). Split out of ./panels.test with the
+ *                 input row's tests (./input.test, night 7).
+ * Used by:        ./panels.test, ./input.test, ./studio.test
  * Spec:           docs/spec/09-testing-strategy.md §2
  */
 // The platform's per-player props: no cooldown running, and the names and colours of the list.
@@ -25,4 +26,25 @@ export const view = {
   // Another player's guess whose answer Frost still holds (`held`, T150).
   log: [{ receiveSeq: 2, receivedAt: 2_000, playerId: 'p2', value: 40, ...held, held: true }],
   hint: { kind: 'lastDigit' as const, digit: 7 },
+  // The server's ranking (O208): p2 first with a hidden best guess, the viewer p1 second with
+  // their answered 300.
+  ranking: {
+    rows: [
+      { playerId: 'p2', place: 1, tries: 1, solvedPlace: null, best: null },
+      {
+        playerId: 'p1',
+        place: 2,
+        tries: 2,
+        solvedPlace: null,
+        best: { receiveSeq: 1, value: 300, feedback: 'higher' as const, tier: 'cool' as const },
+      },
+    ],
+    own: {
+      playerId: 'p1',
+      place: 2,
+      tries: 2,
+      solvedPlace: null,
+      best: { receiveSeq: 1, value: 300, feedback: 'higher' as const, tier: 'cool' as const },
+    },
+  },
 };

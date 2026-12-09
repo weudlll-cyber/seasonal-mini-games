@@ -12,7 +12,8 @@
  *                 empty tile, its number at 4.5:1 or more against the fill, in both themes
  *                 (02d §11). The steps as text colours for the guess list's answers (the
  *                 closeness colours are 5:1 or more on the card and serve as text too); the
- *                 legend: "Cold", the steps of the round's mode, "Hot". Moved out of ./tiles.css
+ *                 legend: "Cold", the steps of the round's mode, "Hot"; the same swatches, a
+ *                 found target's too, in the ranking's rows (O208). Moved out of ./tiles.css
  *                 to keep each file under the size limit. Classes are prefixed `st-`.
  * Spec:           docs/spec/02d-game-seasonal-target.md §6, §11
  */
@@ -101,6 +102,11 @@
   color: var(--st-on-correct);
 }
 
+/* A found target's swatch in the ranking's row (./RankLine). */
+.st-swatch[data-step='correct'] {
+  background: var(--st-correct);
+}
+
 /* Closeness mode: a colour for each tier (T151). */
 .st-tile[data-step='k1'],
 .st-swatch[data-step='k1'] {
@@ -172,13 +178,13 @@
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: calc(0.25 * var(--u, 1rem));
   font-size: var(--sk-font-size-small);
   color: var(--sk-color-text-muted);
 }
 
 .st-heat .st-swatch {
-  width: 1.1rem;
-  height: 0.8rem;
+  width: calc(1.1 * var(--u, 1rem));
+  height: calc(0.8 * var(--u, 1rem));
   border-radius: 3px;
 }

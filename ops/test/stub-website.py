@@ -8,8 +8,11 @@
 #                 GET /api/games/mini-games/authorize — without X-Original-Method GET/HEAD/OPTIONS
 #                 403 (the website fails closed); carrying X-Smg-Proxy-Secret 500 (the secret
 #                 must never reach the website); with the website's session cookie of the member
-#                 (se.sid=u-1, or __Host-se.sid=u-1) 204 and the six identity headers, so a
-#                 proxy that dropped the browser's Cookie on this call signs nobody in; anyone else 204 with X-Acting-Guest: true alone (never 401).
+#                 (se.sid=u-1, or __Host-se.sid=u-1) 204 and the member's identity headers (all
+#                 of the website's ten but X-Acting-Guest, the player figure and the test-round
+#                 pair among them; kit v0.57.1, K154), so a proxy that dropped the browser's
+#                 Cookie on this call signs nobody in; anyone else 204 with X-Acting-Guest: true
+#                 alone (never 401).
 #                 GET /api/games/mini-games/account-changes — 200 and an empty page with the token
 #                 of /etc/seasonal/games-sync-token in X-Games-Sync-Token, else 401.
 #                 GET /embed/chat?room=mini-games — 200 (the chat room's page); GET /login 200;
@@ -36,6 +39,11 @@ MEMBER = {
     "X-Acting-User-Email-Verified": "true",
     "X-Acting-User-Can-Host": "true",
     "X-Acting-User-Steps": STEPS,
+    # The member's player figure code (O212 K2); the stand-in app only passes it back.
+    "X-Acting-User-Figure": "a1b2",
+    # The test-round pair (kit K139): the route must pass these, never a browser's (K154).
+    "X-Acting-User-Can-Test": "false",
+    "X-Game-Testers-Only": "false",
 }
 
 

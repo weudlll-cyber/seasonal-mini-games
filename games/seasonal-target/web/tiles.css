@@ -5,8 +5,8 @@
  *
  * Responsibility: the grid's own colours (empty tile, gap, ink, hatch, Spring's quarter) as
  *                 custom properties, light on :root and dark under [data-theme='dark'] (as
- *                 packages/ui/src/tokens.css); the heat steps are ./heat.css. One CSS grid of square tiles: in the round's
- *                 stage, the spectator's and the result's box as large as the box allows
+ *                 packages/ui/src/tokens.css); the heat steps are ./heat.css. One CSS grid of square tiles: on the
+ *                 target room's board (O208) and in the result's box as large as the box allows
  *                 (`.st-board` is a size container that takes the free height; the grid is the
  *                 smaller of its width and height), in the loupe at least 44 px a tile (the
  *                 loupe's box in ./loupe.css). Empty tiles outside the target area dimmed, Spring's
@@ -39,20 +39,15 @@
   --st-hatch: #b3bcd0;
 }
 
-/* The grid's box in the round's stage, the spectator's panel and the result: the free height of
-   a flex column of definite height; the grid is square inside it. */
+/* The grid's box on the room's wall (./room.css) and in the result: the free height of a flex
+   column of definite height; the grid is square inside it. */
 .st-board {
   position: relative;
   flex: 1 1 0;
-  min-height: 10rem;
+  min-height: calc(10 * var(--u, 1rem));
   container-type: size;
   display: grid;
   place-items: center;
-}
-
-/* The spectator's box: a larger floor, should it stand where no height is given. */
-.st-board--panel {
-  min-height: min(20rem, 50dvh);
 }
 
 .st-grid {
@@ -130,17 +125,21 @@
   translate: 0 12cqh;
 }
 
-/* "Hint" in the quarter's corner tile, hanging inward from the grid's corner onto its tint. */
+/* "Hint" in the quarter's corner tile, hanging inward from the grid's corner onto its tint over
+   the quarter's next tiles (clicks pass through to them), never under the 14 px text floor
+   (O205; it was 10 px on a small tile). */
 .st-hint-tag {
   position: absolute;
   z-index: 1;
   top: 1px;
   left: 1px;
-  padding: 0 0.15rem;
+  padding: 0 calc(0.15 * var(--u, 1rem));
   border-radius: 2px;
   background: var(--st-quarter);
   color: var(--st-on-quarter);
-  font-size: max(0.625rem, 30cqmin);
+  /* The picture's text (20 px at the reference, never under 14 px at the smallest scale, O211 H2);
+     0.875 rem outside the picture. */
+  font-size: max(var(--scene-text, 0.875rem), 30cqmin);
   font-weight: var(--sk-font-weight-strong);
   line-height: 1.2;
   white-space: nowrap;
@@ -201,7 +200,7 @@
   border-radius: 2px;
   background: var(--sk-color-card);
   color: var(--sk-color-text);
-  font-size: max(0.5rem, 26cqmin);
+  font-size: max(calc(0.5 * var(--u, 1rem)), 26cqmin);
   line-height: 1.1;
 }
 

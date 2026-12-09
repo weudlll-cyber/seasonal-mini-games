@@ -12,7 +12,8 @@
  *                 (./WaitingArea); and the viewer's own panel of a phased game, its pre-picks
  *                 (./GamePrefs). The players' list and the team picker stay in the waiting
  *                 area between rounds; a game that docks its chat has no teams (02e §12).
- * Depends on:     react, @smg/contracts, ./GamePrefs, ./JoinLeave, ./SeriesStatus, ./WaitingArea
+ * Depends on:     react, @smg/contracts, ./GamePrefs, ./JoinLeave, ./SeriesStatus, ./WaitingArea,
+ *                 ./nextRound.css
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02e-game-mind-games.md §7, §9, §11
  */
@@ -23,6 +24,7 @@ import { GamePrefs } from './GamePrefs.js';
 import { JoinLeave } from './JoinLeave.js';
 import { SeriesCountdown } from './SeriesStatus.js';
 import { stateText } from './WaitingArea.js';
+import './nextRound.css';
 
 export function NextRound(p: {
   readonly match: MatchDetailsView;

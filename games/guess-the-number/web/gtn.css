@@ -7,32 +7,22 @@
  *                 takes the round's season colour from `--season`, set by the platform's
  *                 round screen; the heading keeps its two numbers together; Spring Herald's
  *                 hint is a highlighted line (O35); the fallen numbers of a Leaf Fall round
- *                 as plain chips in three rows, the rest behind "+N more" (O58); the range
- *                 block stays compact, so the
- *                 platform's guess list under it keeps the room (O20, O46); on the result the
- *                 number large on a line of its own, the range under it (O110), at the result's
- *                 scale (`--fit`, O111, the kit's floors: 14 px text and 24 px for the number at the least); layouts work
- *                 down to 390 px wide.
+ *                 as plain chips in three rows, the rest behind "+N more" (O58); the studio's
+ *                 own look (the round's scene, O208) is ./studio.css; on the result the
+ *                 studio's LED panel with the number, the range under it (O110, O214 N5);
+ *                 layouts work down to 390 px wide.
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §2.3, §6
  */
-/* The range block and the hint at the top of the main area; the platform's list is below. */
-.gtn-player,
-.gtn-spectator {
-  display: grid;
-  gap: var(--sk-space-1);
-  container-type: inline-size;
-}
-
 .gtn-range {
   display: grid;
   gap: var(--sk-space-1);
 }
 
-/* Sized by the box the platform gives the range block (the round's right column on a
-   desktop, the width of a phone), so it stays large and short there (O35). */
+/* Sized by its container's width where it has one, so it stays large and short (O35); in the
+   studio its size is the studio's (./studio.css). */
 .gtn-range-title {
   margin: 0;
-  font-size: clamp(1.05rem, 6.2cqi, 1.9rem);
+  font-size: clamp(calc(1.05 * var(--u, 1rem)), 6.2cqi, calc(1.9 * var(--u, 1rem)));
   font-weight: var(--sk-font-weight-heading);
   line-height: 1.15;
 }
@@ -44,7 +34,7 @@
 }
 
 .gtn-range-bar {
-  height: 1.25rem;
+  height: calc(1.25 * var(--u, 1rem));
   border-radius: var(--sk-radius-pill);
   background: var(--season, var(--sk-color-accent));
   border: 1px solid var(--sk-color-border);
@@ -59,7 +49,7 @@
    a desktop (whole rows, the rest behind "+N more"); every one in the phone's sheet. */
 .gtn-fallen {
   display: grid;
-  gap: 0.25rem;
+  gap: calc(0.25 * var(--u, 1rem));
   justify-items: start;
 }
 
@@ -77,14 +67,14 @@
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: calc(0.25 * var(--u, 1rem));
   overflow: hidden;
-  max-height: calc(3 * 1.5rem + 2 * 0.25rem);
+  max-height: calc(3 * calc(1.5 * var(--u, 1rem)) + 2 * calc(0.25 * var(--u, 1rem)));
 }
 
 .gtn-fallen-list li {
-  padding: 0 0.45rem;
-  line-height: calc(1.5rem - 2px);
+  padding: 0 calc(0.45 * var(--u, 1rem));
+  line-height: calc(calc(1.5 * var(--u, 1rem)) - 2px);
   border-radius: var(--sk-radius-pill);
   border: 1px solid var(--sk-color-border-strong);
   background: var(--sk-color-card);
@@ -102,13 +92,13 @@
 /* The full list, from "+N more": at the right edge over the list's column. */
 .gtn-fallen-body {
   display: grid;
-  gap: 0.25rem;
+  gap: calc(0.25 * var(--u, 1rem));
   position: fixed;
   right: var(--sk-gutter);
   bottom: var(--sk-gutter);
   z-index: 30;
-  width: min(22rem, calc(100vw - 2 * var(--sk-gutter)));
-  max-height: 60dvh;
+  width: min(calc(22 * var(--u, 1rem)), calc(var(--screen-width, 100vw) - 2 * var(--sk-gutter)));
+  max-height: calc(0.6 * var(--screen-height, 100dvh));
   padding: var(--sk-space-2);
   border: 2px solid var(--season, var(--sk-color-border));
   border-radius: var(--sk-radius-card);
@@ -138,7 +128,7 @@
 }
 
 /* A phone: the panel is the info line's sheet, where every fallen number shows. */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .gtn-fallen-list {
     max-height: none;
   }
@@ -147,7 +137,7 @@
 /* Spring Herald's hint for the whole round: a highlighted line in the range block (O35). */
 .gtn-hint {
   margin: 0;
-  padding: 0.3rem 0.6rem;
+  padding: calc(0.3 * var(--u, 1rem)) calc(0.6 * var(--u, 1rem));
   border-radius: var(--sk-radius);
   border-left: 4px solid var(--season, var(--sk-color-accent));
   background: color-mix(in srgb, var(--season, var(--sk-color-accent)) 22%, var(--sk-color-card));
@@ -168,30 +158,37 @@
 }
 
 .gtn-guess input {
-  flex: 1 1 8rem;
+  flex: 1 1 calc(8 * var(--u, 1rem));
   min-width: 0;
-  min-height: 3.25rem;
+  min-height: max(var(--sk-hit-target), calc(3.25 * var(--u, 1rem)));
   font-size: var(--sk-font-size-lead);
 }
 
 /* The large Guess button */
 .gtn-go {
   flex: none;
-  min-height: 3.25rem;
-  padding: 0 1.75rem;
+  min-height: max(var(--sk-hit-target), calc(3.25 * var(--u, 1rem)));
+  padding: 0 calc(1.75 * var(--u, 1rem));
   font-size: var(--sk-font-size-lead);
 }
 
+/* The result's object (O214 N5): the studio's LED panel (./studio.css) filling its place beside the
+   podium, the number in the title size, the range under it. */
 .gtn-result {
   display: grid;
+  align-content: center;
   gap: var(--sk-space-1);
-  align-content: start;
+  padding: var(--sk-space-2) var(--sk-space-3);
+}
+
+.gtn-result .gtn-led-number {
+  font-size: var(--sk-font-size-title);
 }
 
 /* Every player's guesses in full, below the result's first part (T150). */
 .gtn-players {
   margin: 0;
-  padding-left: 1.25rem;
+  padding-left: calc(1.25 * var(--u, 1rem));
   display: grid;
   gap: var(--sk-space-1);
 }
@@ -199,24 +196,6 @@
 .gtn-message {
   margin: 0;
   color: var(--sk-color-danger);
-}
-
-.gtn-secret {
-  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
-  margin: 0;
-}
-
-/* The number large on a line of its own, the range under it (the result's reveal, O110). */
-.gtn-secret strong {
-  display: block;
-  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
-  line-height: 1.15;
-  font-variant-numeric: tabular-nums;
-}
-
-.gtn-result [data-testid='result-range'] {
-  margin: 0;
-  color: var(--sk-color-text-muted);
 }
 
 .gtn-you {

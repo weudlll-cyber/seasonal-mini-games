@@ -9,10 +9,10 @@
  *                 (the grid's content box drawn `px` wide) and the phone media query, since
  *                 jsdom has neither.
  * Depends on:     vitest, @testing-library/react, @smg-game/seasonal-target (types), ./TargetInput
- * Used by:        ./input.test, ./panels.test
+ * Used by:        ./input.test, ./panels.test, ./owner.test, ./room.test, ./line.test
  * Spec:           docs/spec/09-testing-strategy.md §2
  */
-import type { Feedback, PlayerView } from '@smg-game/seasonal-target';
+import type { Feedback, Heat, PlayerView } from '@smg-game/seasonal-target';
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';
 
@@ -36,11 +36,13 @@ export const own = (seq: number, x: number, y: number, feedback: Feedback | null
   ...seen,
 });
 
-// Another player's guess: `other('b', own(2, 9, 9, ne))`; `held` while Frost holds its
-// answer (T150).
-export const other = (playerId: string, guess: ReturnType<typeof own>, held = false) => ({
-  ...guess,
+// Another player's guess as a running round shows it: who, when and its heat, never its tile
+// (O213 M5); `held` while Frost holds its answer (T150).
+export const other = (playerId: string, seq: number, heat: Heat | null, held = false) => ({
+  receiveSeq: seq,
+  receivedAt: 0,
   playerId,
+  heat,
   held,
 });
 
@@ -54,6 +56,7 @@ export function playerView(over: Partial<PlayerView> = {}): PlayerView {
     fallen: [],
     guesses: [],
     log: [],
+    ranking: { rows: [], own: null },
     ...over,
   };
 }

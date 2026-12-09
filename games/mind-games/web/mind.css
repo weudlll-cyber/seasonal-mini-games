@@ -43,19 +43,23 @@
   gap: var(--sk-space-1);
 }
 
-/* The cards: frames behind three rows, the buttons, the flight band and the counts. Clipped at
-   its edges, so each button's reach down its card (below) ends with the cards. */
+/* The cards: frames behind three rows, the buttons, the flight band and the counts. */
 .mg-choices {
+  /* A card keeps its shape: its width is its own (at the fit's scale), never the table's. */
+  --mg-card-w: max(6.8rem, calc(var(--fit, 1) * 8.6rem));
+  /* The flights' row follows the fit, to the 52 px a coin and its label need (./flights.css). */
+  --mg-band-h: max(52px, calc(var(--fit, 1) * 60px));
   position: relative;
   display: grid;
-  overflow: clip;
+  width: fit-content;
+  max-width: 100%;
 }
 
 .mg-frames,
 .mg-buttons,
 .mg-counts {
   display: grid;
-  grid-template-columns: repeat(var(--mg-options), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--mg-options), minmax(0, var(--mg-card-w)));
   gap: var(--sk-space-1);
 }
 
@@ -65,24 +69,58 @@
   pointer-events: none;
 }
 
+/* A card is filled with its season's colour (All: the neutral surface); the text on it is the
+   season's `on-season` colour (O200). */
 .mg-frame {
-  background: var(--sk-color-surface);
+  background: var(--mg-card-light), var(--mg-color);
   border: 2px solid var(--mg-color);
-  border-radius: var(--sk-radius-card);
+  border-radius: 1.1rem;
+  box-shadow: var(--mg-card-shadow);
 }
 
 .mg-frame[data-choice='all'] {
+  background: var(--sk-color-surface);
   border-color: var(--sk-color-border-strong);
 }
 
-/* The own choice: a strong frame in its colour (All's in the text colour) on a tint. */
+/* The own choice: a thick light outline (All's in the text colour) and a slow glow, with the pill,
+   never colour alone. */
 .mg-frame[data-own='true'] {
-  background: color-mix(in srgb, var(--mg-color) 22%, var(--sk-color-surface));
+  border-color: #fff;
   border-width: 5px;
+  box-shadow:
+    0 0 0 2px var(--sk-color-on-season),
+    0 0 1.4rem 0.2rem var(--mg-glow);
 }
 
 .mg-frame[data-choice='all'][data-own='true'] {
   border-color: var(--sk-color-text);
+  box-shadow: 0 0 1.4rem 0.2rem var(--mg-glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mg-frame[data-own='true'] {
+    animation: mg-glow 2.6s ease-in-out infinite;
+  }
+
+  /* A count that changes pops once (it is a new element for each value, ./ChoiceButtons). */
+  .mg-count-n {
+    animation: mg-pop 0.45s var(--sk-ease-out, ease-out);
+  }
+}
+
+@keyframes mg-glow {
+  50% {
+    box-shadow:
+      0 0 0 2px var(--sk-color-on-season),
+      0 0 2.2rem 0.5rem var(--mg-glow);
+  }
+}
+
+@keyframes mg-pop {
+  40% {
+    transform: scale(1.3);
+  }
 }
 
 .mg-buttons,
@@ -104,9 +142,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.3rem;
-  padding: var(--sk-space-2) var(--sk-space-1) 0;
-  color: var(--sk-color-text);
+  gap: calc(var(--fit, 1) * 0.3rem);
+  padding: calc(var(--fit, 1) * var(--sk-space-2)) var(--sk-space-1) 0;
+  color: var(--sk-color-on-season);
   font: inherit;
   font-weight: var(--sk-font-weight-strong);
   background: none;
@@ -115,13 +153,11 @@
   cursor: pointer;
 }
 
-/* The whole card chooses: the button reaches down over its band and its count to the cards'
-   clipped foot, the same column as its frame, so a click anywhere in the frame is the button's
-   (same disabled rule, same own-choice rule); keyboard and screen readers keep the button. */
-.mg-choice::after {
-  content: '';
-  position: absolute;
-  inset: 0 0 -100vh;
+/* The whole card chooses: a click in the frame behind the band and the count (they let it through)
+   is the button's (./ChoiceButtons: the same rules); keyboard and screen readers keep the button. */
+.mg-frames[data-open='true'] .mg-frame {
+  pointer-events: auto;
+  cursor: pointer;
 }
 
 .mg-choice:disabled {
@@ -145,156 +181,44 @@
   gap: 2px;
 }
 
+/* The icon on a small round surface disc, so it shows on its own season's colour (O200). */
 .mg-icons {
-  --mg-glyph: 64px;
+  /* The icon follows the scene's fit, to a floor of 32 px. */
+  --mg-glyph: max(32px, calc(var(--fit, 1) * 56px));
+  padding: 6px;
+  background: var(--sk-color-surface);
+  border-radius: 50%;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 25%);
 }
 
 /* All's four icons in a square of the same size. */
 .mg-choice[data-choice='all'] .mg-icons {
-  width: 64px;
+  --mg-glyph: max(14px, calc(var(--fit, 1) * 25px));
+  width: calc(2 * var(--mg-glyph) + 14px);
 }
 
-.mg-choice[data-choice='all'] .mg-icons {
-  --mg-glyph: 31px;
-}
-
-.mg-yours {
-  padding: 0.1rem 0.6rem;
-  border-radius: var(--sk-radius-pill);
-  background: var(--sk-color-solid);
-  color: var(--sk-color-on-solid);
-  font-size: var(--sk-font-size-small);
-  white-space: nowrap;
-}
-
-.mg-count {
-  margin: 0;
+/* The name and what the card scores if it wins (the phone's card has no room for that), in one
+   line that wraps only where the card is too narrow for both. */
+.mg-nameline {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding-bottom: var(--sk-space-1);
-  text-align: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 0.4rem;
 }
 
-.mg-count-n {
-  font-size: var(--sk-font-size-title);
-  font-weight: var(--sk-font-weight-heading);
-  line-height: 1.1;
-}
-
-.mg-count-ago {
-  color: var(--sk-color-text-muted);
+.mg-worth {
   font-size: var(--sk-font-size-small);
-}
-
-.mg-counts--waiting {
-  min-height: 3.7rem;
-}
-
-/* The phone's line naming the choice; a desktop has the pill instead. */
-.mg-yourline {
-  display: none;
-  margin: 0;
-  font-weight: var(--sk-font-weight-strong);
-}
-
-.mg-hide {
-  align-self: flex-start;
-  min-height: var(--sk-hit-target);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sk-space-1);
-  cursor: pointer;
-}
-
-.mg-hide input {
-  width: 22px;
-  height: 22px;
-}
-
-.mg-head,
-.mg-line {
-  margin: 0;
-  font-weight: var(--sk-font-weight-strong);
-}
-
-.mg-line {
-  overflow: hidden;
+  font-weight: var(--sk-font-weight-body, 400);
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
-/* The dock's line in the info column: the refusal's place, kept even when empty, so the dock
-   takes its own room in the column and the list above it gives way. */
-.mg-input {
-  min-height: 1.5em;
-}
-
-.mg-refusal {
-  margin: 0;
-  color: var(--sk-color-danger);
-}
-
-/* The phone layout (the platform's: under 900 px or upright): the cards with icon, name and
-   count, the choice in a line of its own. */
-@media (max-width: 899px), (orientation: portrait) {
-  .mg-icons {
-    --mg-glyph: 32px;
-  }
-
-  .mg-choice[data-choice='all'] .mg-icons {
-    width: 32px;
-  }
-
-  .mg-choice[data-choice='all'] .mg-icons {
-    --mg-glyph: 15px;
-  }
-
-  .mg-choice {
-    gap: 2px;
-    padding-top: var(--sk-space-1);
-    font-size: var(--sk-font-size-small);
-  }
-
-  .mg-yours {
-    display: none;
-  }
-
-  /* Read out, not shown: the card has no room for it. */
-  .mg-count-ago {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .mg-counts--waiting {
-    min-height: 2.6rem;
-  }
-
-  .mg-yourline {
-    display: block;
-  }
-}
-
-/* The feed's note, and the next change in the phase strip's line (./PhaseStrip, the kit's
-   strip): small text, the change in strong. */
-.mg-note {
-  margin: 0;
-  font-size: var(--sk-font-size-small);
-}
-
-.mg-next {
-  font-weight: var(--sk-font-weight-strong);
-}
-
-/* A desktop at large text in a narrow window: a choice's name breaks rather than ending in an
-   ellipsis. */
-@container (max-width: 50rem) and (min-width: 801px) {
-  .mg-choice .mg-name {
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
+/* Which players the count is of is read out; the card shows the number and how old it is. */
+.mg-count-who {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

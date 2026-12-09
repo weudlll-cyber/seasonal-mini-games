@@ -46,11 +46,15 @@ Everything in this repository is English: code, comments, commit messages, docs,
 The kit's handbook, "How we check" (kit K82, K110; taken with the move to v0.36.0, T445). Where it
 and a line under Git differ for a task, the task block names which holds.
 
+**How to run each check:** [docs/HOW-TO-CHECK.md](docs/HOW-TO-CHECK.md) (owner decision
+2026-12-09). Read it before the first check of every task. Whenever you had to search, guess or
+retry to run a check, write the working way into HOW-TO-CHECK.md in the same commit as the work.
+A run that searches for something the sheet already answers shows a defect of the sheet: fix the
+sheet.
+
 - **"Done" for a piece means built, pushed and quick-checked.**
-- **A small task:** before each push, the fast tests of the changed files, quiet; where the change
-  touches what a browser spec checks, that one spec file in one browser. The full checks run on
-  GitHub through the draft PR; do not wait for CI between the pieces of a chain, look at the latest
-  run once at its end and before a merge, and fix a red run on the same branch.
+- **A small task:** check tiers 1 and 2 below. Do not wait for CI between the pieces of a chain,
+  look at the latest run once at its end and before a merge, and fix a red run on the same branch.
 - **A big move** (a kit adoption, a migration, many known changes):
   1. Build all changes first; between them only the typecheck, the lint of the touched files and
      the unit tests of the touched package. Then one round of the real checks, each once: the
@@ -79,6 +83,38 @@ and a line under Git differ for a task, the task block names which holds.
 - Until Mini Games' own way to the server, the browser suite without the sweep stays on pull
   requests (O160, amended by O170).
 
+### Check tiers
+
+The kit's handbook, "Check tiers" (kit K150; taken with the move to v0.56.0, O208). The one rule for
+what runs where; here the browser suite without the sweep stays on every pull request (O160, above).
+
+1. **Every change, locally:** lint and format check of the touched files; typecheck; the fast tests
+   of the touched packages with a quiet reporter (dot); a browser spec only when the change touches
+   what that spec checks (a UI text, test id, route, event wording), that one spec in one browser.
+   The dependency audit (`pnpm audit --audit-level high`, all dependencies, not `--prod`; K132, T457)
+   before a task's first push and after a red `security` job, fixed in the same push. **Never a full
+   local run** (`pnpm verify`, the whole browser suite, full coverage), unless a GitHub run is red
+   and its log cannot explain why.
+2. **On GitHub, per pull request** (`.github/workflows/ci.yml`): the full `verify`; the browser
+   suite in Chromium without the sweep (O160); the image's size budget only when a Dockerfile, a
+   compose file or the lockfile changed; the kit's `scan` on every change that is not docs only. A
+   **docs-only change** (Markdown at the root, `docs/**`, `reports/**`, `.github/**/*.md`; never
+   Markdown a test reads, here `docs/PRIVACY-DATA.md`) runs only the docs job with the format check
+   of the changed files, and `security` with gitleaks; the other jobs report as skipped, which
+   satisfies a required check. The kit's change detection (`changes.yml`) **fails closed**: no base,
+   a base it cannot fetch or a failed diff runs every job. CodeQL runs as today.
+3. **Nightly:** Firefox and WebKit (`browsers.yml`, O103), the sweep on master (`sweep.yml`, O170),
+   knip (`knip.yml`, report only, K151) and the tools that come later (mutation testing).
+4. **Before any production release:** everything, including the sweep, the before/after images for
+   the owner (`sk-compare`, K140) and ZAP (`scan.yml`).
+
+**Sabotage proofs** (break the behaviour once, see the test go red, restore) only for the tests that
+guard sign-in and sessions, 2FA and recovery, roles and rights, encryption, CSRF, Origin and proxy
+trust, deletion and personal data. Everywhere else a new test needs none.
+
+**Reports are short:** the commits, the CI run and its result, what was checked locally, the open
+questions; a task block that asks for more (a night sheet, lines per file) is followed.
+
 ### Where a check may look and write
 
 The kit's handbook, "Where a check may look and write" (kit K125; taken with the move to v0.40.0,
@@ -89,7 +125,7 @@ T450).
 | A change that matters only on a server (a database health check over TCP, say) is made with the game's way to the server and rehearsed there with a fresh install, not as a change of its own before it. | Where it matters is the only place it can be seen to work; a change made apart is checked by nothing and found wrong during the move to the server.  |
 | Browser tests, sweeps and measurements never write the owner's development database: they use their own database or schema, created fresh and thrown away.                                               | The owner looks at the game in that database; test accounts and matches left there cannot be told from the owner's own, and some tables only append. |
 | Browser journeys use fixed seeds and handle every outcome chance can give. A test that fails on a lucky outcome is a test defect, not a flaky run to repeat.                                             | A run repeated until it passes hides the defect and costs a run each time; the same seed shows the same screen to whoever reads the failure.         |
-| A website-mode part is looked at in the local preview before a merge (OPERATIONS.md "The local website-mode preview"); the real shared call only on the website.                                         | The back link, the step badges, the header and the call's slot appear in website mode only, and the preview's call is a stand-in.                    |
+| A website-mode part is looked at in the local preview before a merge (docs/HOW-TO-CHECK.md §2, "The local website-mode preview"); the real shared call only on the website.                              | The back link, the step badges, the header and the call's slot appear in website mode only, and the preview's call is a stand-in.                    |
 
 Here: the runs' databases are `smg_test`, `smg_e2e_website` and `smg_load`, dropped at each run's
 end (docs/spec/09-testing-strategy.md §1.1); a measurement by hand runs against such a stack, never
@@ -119,7 +155,7 @@ Spend fewer tokens without testing or checking less (the rules Seasonal Bingo Ro
 - Wait for CI with one blocking command, `gh run watch <id> --exit-status` with its output sent to a file in `logs/`, not by polling.
 - Read large files by searching first and reading only the lines needed.
 - Never re-run a check on an unchanged tree.
-- Before the first push of a task, and after every red `security` job, run `pnpm audit --audit-level high` locally (all dependencies, not `--prod`) and fix what it reports in the same push; it takes seconds and spares a CI run (DECISIONS T457).
+- The dependency audit before the first push: "Check tiers", tier 1.
 - A flaky test is fixed at its cause the first time it flakes, not re-run (the nightly Firefox/WebKit findings stay batched, Git, O103).
 
 ## Before reporting

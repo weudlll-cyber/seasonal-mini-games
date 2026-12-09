@@ -52,23 +52,18 @@ describe('answers', () => {
 });
 
 describe('rows', () => {
-  it('turns a player view into rows, own ones pending while held', () => {
+  it('turns a player view into rows, own ones pending while held, others as heat', () => {
     const seen = { tier: null, comment: null };
     const view = {
       guesses: [
         { receiveSeq: 1, receivedAt: 10, value: { x: 12, y: 34 }, feedback: ne, ...seen },
         { receiveSeq: 3, receivedAt: 30, value: { x: 1, y: 1 }, feedback: null, ...seen },
       ],
+      feedbackMode: 'direction',
+      // Others' guesses as heat only (O213 M5): one shown, one hidden by the visibility.
       log: [
-        {
-          receiveSeq: 2,
-          receivedAt: 20,
-          playerId: 'b',
-          value: null,
-          feedback: null,
-          held: false,
-          ...seen,
-        },
+        { receiveSeq: 2, receivedAt: 20, playerId: 'b', heat: null, held: false },
+        { receiveSeq: 4, receivedAt: 40, playerId: 'b', heat: 'warm', held: false },
       ],
     };
     const rows = stText.guesses(view);
@@ -85,6 +80,13 @@ describe('rows', () => {
     });
     expect(rows[1]).toMatchObject({ text: '(1, 1)', answer: null, tier: null, pending: true });
     expect(rows[2]).toMatchObject({ playerId: 'b', text: null, answer: null, pending: false });
+    expect(rows[3]).toMatchObject({
+      playerId: 'b',
+      text: null,
+      comment: null,
+      answer: { text: 'Warm', tone: 'far' },
+      tier: 'st-warm',
+    });
   });
 });
 

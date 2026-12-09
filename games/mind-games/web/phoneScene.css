@@ -1,0 +1,71 @@
+/*
+ * @file   games/mind-games/web/phoneScene.css
+ * @module games/mind-games/web
+ * @brief  The round's phone scene: portrait or under 900 px (./useScene).
+ *
+ * Responsibility: 02e §11, the phone scene (O202, O204). The action only: the countdown and the cards
+ *                 on a felt surface the width of the screen, the flights between the cards, the
+ *                 choice's line, "Hide my switches", and the feed's head and lines above the chat
+ *                 strip. No figures, no names, no standings (the Players panel and the result carry
+ *                 them), no oval and no overlay, no bordered box. It overrides ./table.css, which
+ *                 it follows.
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+.mg-stage[data-scene='phone'] .mg-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sk-space-1);
+  /* Clipped, so the kit's fit sees an overflow (a desktop-sized page at the 32 px root font); on a
+     phone the stage's height is the content's own and nothing is cut. */
+  overflow: clip;
+  padding: var(--sk-space-1) 0;
+}
+
+/* The table first (the player's choice is what the screen is for). */
+.mg-stage[data-scene='phone'] .mg-table {
+  order: -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-1);
+  width: auto;
+  min-height: 0;
+  padding: 0;
+}
+
+/* Edges and gaps in pixels, not in rem: at the 32 px root font a rem is too wide for four cards of
+   at least 44 px in 320 px. */
+.mg-stage[data-scene='phone'] :is(.mg-frames, .mg-buttons, .mg-counts) {
+  gap: 4px;
+}
+
+.mg-stage[data-scene='phone'] .smg-oval {
+  margin-inline: 4px;
+  padding: 4px;
+  border-radius: var(--sk-radius-card);
+}
+
+.mg-stage[data-scene='phone'] .smg-felt {
+  padding: var(--sk-space-1) 4px;
+  border-radius: calc(var(--sk-radius-card) - 4px);
+}
+
+.mg-stage[data-scene='phone'] .mg-choices {
+  width: 100%;
+}
+
+.mg-stage[data-scene='phone'] .mg-scene > .mg-hide {
+  position: static;
+  align-self: center;
+}
+
+.mg-stage[data-scene='phone'] .mg-scene > .mg-feedhead {
+  position: static;
+  max-width: none;
+  transform: none;
+}
+
+.mg-stage[data-scene='phone'] .mg-yourline {
+  color: var(--game-on-stage);
+  text-align: center;
+}

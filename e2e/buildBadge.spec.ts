@@ -20,8 +20,9 @@ import { PHONE, setTheme } from '@seasonal/kit/testing';
 import { direct, WIDE } from './guessGames.js';
 import { abortMatch, closeAll, fitsScreen, hostMenu, person, roundOpen } from './play.js';
 
-// The development build's label: dev, the branch (or "detached HEAD"), the commit, the day.
-const LABEL = /^Mini Games · dev · .+ · [0-9a-f]{7} · \d{4}-\d{2}-\d{2}$/;
+// The development build's label: dev, the branch (or "detached HEAD"), the commit (with "*" where
+// the working tree has uncommitted changes, a local run), the day.
+const LABEL = /^Mini Games · dev · .+ · [0-9a-f]{7}\*? · \d{4}-\d{2}-\d{2}$/;
 const COVERABLE =
   'button, a, input, select, textarea, [role="button"], [data-testid="round-view"], [role="dialog"], .round-chat, [data-testid="chat-dock"]';
 

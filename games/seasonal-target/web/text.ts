@@ -7,8 +7,10 @@
  *                 Leaf Fall's count as the special's row (the hint shows once, as the grid's
  *                 hint quarter), halving's area or (individual) its size; the banner when Leaf
  *                 Fall or halving strikes; the list's guess rows from the player or spectator
- *                 view, the tile as `text`, the answer as `answer` (T119) and its tier as `tier`
- *                 (the answer's colour, O51), pending while Frost holds an own answer; the
+ *                 view: the viewer's own with the tile as `text`, the answer as `answer` (T119)
+ *                 and its tier as `tier` (the answer's colour, O51), pending while Frost holds
+ *                 it; another player's with no tile, its heat as `answer` and `tier` where
+ *                 the visibility shows answers (O213 M5), pending while Frost holds it; the
  *                 closest miss besides the winner on the shared result (02d §9); the intro
  *                 line (02d §2) and the special's sentence for Spring and Autumn (T119); its
  *                 words for finding the target, "hit the target" (O136, O137).
@@ -32,7 +34,16 @@ import {
   type GuessRow,
 } from '@smg/game-sdk';
 
-import { answerOf, areaText, cellText, rowTier, sizeText, tiles } from './words.js';
+import {
+  answerOf,
+  areaText,
+  cellText,
+  heatTier,
+  heatWord,
+  rowTier,
+  sizeText,
+  tiles,
+} from './words.js';
 
 // The refusals; "outside the target area" is the input row's own, from the view (02d §4).
 export const CODES: Readonly<Record<string, string>> = {
@@ -80,34 +91,49 @@ function banner(event: unknown): string | null {
   return `Target area halved: ${areaText(e.area)}.`;
 }
 
+type Own = PlayerView['guesses'][number];
 type Seen = PlayerView['log'][number];
+
+// The list's row of one of the viewer's own guesses: the tile, the answer, its tier.
+const ownRow = (g: Own): GuessRow => ({
+  key: String(g.receiveSeq),
+  at: g.receivedAt,
+  playerId: null,
+  value: null,
+  feedback: null,
+  text: cellText(g.value),
+  answer: g.feedback === null ? null : answerOf(g.feedback),
+  comment: g.comment,
+  // The answer's own tier, not the comment's (null with comments off): the game's styles
+  // colour the answer by it like the tile (./st.css).
+  tier: g.feedback === null ? null : rowTier(g.feedback),
+  // Frost's held answer (T150).
+  pending: g.feedback === null,
+});
+
+// Another player's row: who and when, and the heat in words and colour where the visibility
+// shows answers; never the tile (O213 M5).
+const otherRow = (g: Seen, closeness: boolean): GuessRow => ({
+  key: String(g.receiveSeq),
+  at: g.receivedAt,
+  playerId: g.playerId,
+  value: null,
+  feedback: null,
+  text: null,
+  answer:
+    g.heat === null
+      ? null
+      : { text: heatWord(g.heat), tone: g.heat === 'correct' ? 'correct' : 'far' },
+  comment: null,
+  tier: g.heat === null ? null : heatTier(g.heat, closeness),
+  pending: g.held,
+});
 
 // The list's rows of a player view (own guesses and the others') or a spectator view.
 function guessRows(view: unknown): readonly GuessRow[] {
-  const v = view as Partial<PlayerView> & Pick<SpectatorView, 'log'>;
-  const row = (
-    g: Omit<Seen, 'playerId' | 'held'>,
-    playerId: string | null,
-    held: boolean,
-  ): GuessRow => ({
-    key: String(g.receiveSeq),
-    at: g.receivedAt,
-    playerId,
-    value: null,
-    feedback: null,
-    text: g.value === null ? null : cellText(g.value),
-    answer: g.feedback === null ? null : answerOf(g.feedback),
-    comment: g.comment,
-    // The answer's own tier, not the comment's (null with comments off): the game's styles
-    // colour the answer by it like the tile (./st.css).
-    tier: g.feedback === null ? null : rowTier(g.feedback),
-    // Frost's held answer, the viewer's own or another player's (T150).
-    pending: held,
-  });
-  return [
-    ...(v.guesses ?? []).map((g) => row(g, null, g.feedback === null)),
-    ...v.log.map((g) => row(g, g.playerId, g.held)),
-  ];
+  const v = view as Partial<PlayerView> & Pick<SpectatorView, 'log' | 'feedbackMode'>;
+  const closeness = v.feedbackMode === 'closeness';
+  return [...(v.guesses ?? []).map(ownRow), ...v.log.map((g) => otherRow(g, closeness))];
 }
 
 // The best guess of anyone but the winner: "Closest miss besides the winner: Anna, 3 tiles

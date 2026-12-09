@@ -1,0 +1,111 @@
+/*
+ * @file   packages/ui/src/scene/podium.css
+ * @module ui/scene
+ * @brief  The result's podium (./Podium): figures on steps of three heights, the first in the middle.
+ *
+ * Responsibility: DECISIONS O213 M4. The places stand side by side at the foot, the first's step the
+ *                 highest; a step is the room's solid panel (./room.css tokens) with the place in
+ *                 large type, so it reads on every room; the name is on a small plate of the same
+ *                 ground, whole, wrapping where it is long. Sizes follow the text size (rem).
+ * Spec:           docs/spec/02-game-guess-the-number.md §9
+ */
+.smg-podium {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: var(--sk-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.smg-podium-place {
+  width: 5.5rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.smg-podium-figure {
+  width: 2.75rem;
+}
+
+.smg-podium-place[data-step='1'] .smg-podium-figure {
+  width: 3.25rem;
+}
+
+.smg-podium-name {
+  max-width: 100%;
+  padding: 0 0.4rem;
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size: var(--sk-font-size-small);
+  font-weight: var(--sk-font-weight-strong);
+  color: var(--smg-scene-ink, var(--sk-color-text));
+  background: var(--smg-scene-panel, var(--sk-color-card));
+  border-radius: var(--sk-radius-card);
+}
+
+.smg-podium-step {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding-top: 0.2rem;
+  color: var(--smg-scene-ink, var(--sk-color-text));
+  background: var(--smg-scene-panel, var(--sk-color-card));
+  border-radius: 0.5rem 0.5rem 0 0;
+  box-shadow: inset 0 -0.25rem 0 rgb(0 0 0 / 12%);
+}
+
+.smg-podium-place[data-step='1'] .smg-podium-step {
+  height: 2.5rem;
+}
+
+.smg-podium-place[data-step='2'] .smg-podium-step {
+  height: 1.75rem;
+}
+
+.smg-podium-place[data-step='3'] .smg-podium-step {
+  height: 1.25rem;
+}
+
+.smg-podium-no {
+  font-size: var(--sk-font-size-lead);
+  font-weight: var(--sk-font-weight-strong);
+  line-height: 1.1;
+}
+
+/* A phone: the kit gives the reveal only the height above the first three placings (K138), so the
+   podium is lower there and leaves the game's reveal its room (round 9's pictures). */
+@media (max-width: 899px), (orientation: portrait) {
+  .smg-podium-place {
+    width: 4.5rem;
+    gap: 0.1rem;
+  }
+
+  .smg-podium-figure {
+    width: 2rem;
+  }
+
+  .smg-podium-place[data-step='1'] .smg-podium-figure {
+    width: 2.25rem;
+  }
+
+  .smg-podium-place[data-step='1'] .smg-podium-step {
+    height: 1.6rem;
+  }
+
+  .smg-podium-place[data-step='2'] .smg-podium-step {
+    height: 1.2rem;
+  }
+
+  .smg-podium-place[data-step='3'] .smg-podium-step {
+    height: 0.9rem;
+  }
+
+  .smg-podium-no {
+    font-size: var(--sk-font-size-body);
+  }
+}

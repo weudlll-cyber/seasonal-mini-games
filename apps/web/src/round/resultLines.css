@@ -1,0 +1,71 @@
+/*
+ * @file   apps/web/src/round/resultLines.css
+ * @module web/round
+ * @brief  "Round history" on a game's own result: a small button, its list over the page.
+ *
+ * Responsibility: the button at the right of the headline row; on a desktop it has the head row's
+ *                 right cell, over the next-round box's column, the headline the left column, so it
+ *                 lies over nothing (O186); a full target (44 px, journey 47) in the line's own
+ *                 height; its list a raised surface over the page. Taken out of ./resultOwn.css
+ *                 (its 300-line limit, O207). Colours only from the tokens.
+ * Spec:           docs/spec/02e-game-mind-games.md §9, §11
+ */
+.round-result-lines {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
+  .round-result--own .round-result-first > * > :first-child {
+    grid-column: 1;
+  }
+
+  .round-result--own .round-result-first > .round-result-lines {
+    position: relative;
+    grid-row: 1;
+    grid-column: 2;
+    justify-self: end;
+    align-self: start;
+  }
+
+  .round-result-lines > summary {
+    margin-block: 0;
+  }
+}
+
+.round-result-lines > summary {
+  min-height: var(--sk-hit-target);
+  /* Downwards only: above it is the screen's edge. */
+  margin-block: 0 -8px;
+  padding-inline: 0.85rem;
+  font-size: var(--sk-font-size-small);
+  list-style: none;
+}
+
+.round-result-lines > summary::-webkit-details-marker {
+  display: none;
+}
+
+.round-result-lines-body {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  width: min(24rem, calc(0.8 * var(--screen-width)));
+  max-height: 16rem;
+  overflow-y: auto;
+  padding: var(--sk-space-2);
+  border: 1px solid var(--sk-color-border);
+  border-radius: var(--sk-radius);
+  background: var(--sk-color-surface);
+  box-shadow: var(--sk-shadow-raised);
+}
+
+/* A phone: the button in the page's flow line. */
+@media (max-width: 899px), (orientation: portrait) {
+  .round-result-lines > summary {
+    margin-block: 0;
+  }
+}

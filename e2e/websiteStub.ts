@@ -96,15 +96,20 @@ export async function startStubSite(game: StandInGame): Promise<StubSite> {
   };
 }
 
-// The identity headers the proxy passes on (GAME-INTEGRATION.md §2).
+// The identity headers the proxy clears from the browser and passes from the authorize answer
+// (GAME-INTEGRATION.md §2, §4): all ten the kit's route lists since v0.57.1 (K154).
 const IDENTITY = [
   'X-Acting-User-Id',
   'X-Acting-User',
   'X-Acting-User-Roles',
   'X-Acting-User-Email-Verified',
   'X-Acting-User-Can-Host',
+  'X-Acting-User-Can-Test',
   'X-Acting-User-Steps',
+  // The member's player figure code (kit K153, O212 K2).
+  'X-Acting-User-Figure',
   'X-Acting-Guest',
+  'X-Game-Testers-Only',
 ];
 
 const nginxVar = (h: string): string => h.toLowerCase().replaceAll('-', '_');

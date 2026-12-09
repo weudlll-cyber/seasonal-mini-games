@@ -5,12 +5,16 @@
  *
  * Responsibility: read a media query once and follow its `change` events; without matchMedia
  *                 (a non-browser environment such as jsdom) the query counts as not matching.
- *                 The round view's layout is the kit's useDockView.
+ *                 The round view's layout is the kit's useDockView. `PHONE` is the kit's one
+ *                 switch (O214 N1): a phone under 900 px or in portrait.
  * Depends on:     react
- * Used by:        ./round/ResultParts
+ * Used by:        ./round/ResultParts, ./round/RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §12; Bingo 01 §13
  */
 import { useEffect, useState } from 'react';
+
+// The kit's desktop or phone switch, as the style sheets' `@media` (O214 N1, K155).
+export const PHONE = '(max-width: 899px), (orientation: portrait)';
 
 const matches = (query: string): boolean =>
   typeof window.matchMedia === 'function' && window.matchMedia(query).matches;

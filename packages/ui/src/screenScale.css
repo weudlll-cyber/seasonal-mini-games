@@ -1,0 +1,76 @@
+/*
+ * @file   packages/ui/src/screenScale.css
+ * @module ui
+ * @brief  The desktop page as one picture, zoomed as a whole (N1), the chat strip outside it (N3).
+ *
+ * Responsibility: on a desktop ./screenScale sets `data-screen-scale` and `--screen-zoom` on <html>;
+ *                 here the app's root (#root) takes that zoom, so every screen, its text
+ *                 included, is the reference composition (1280 × 720) scaled uniformly. A
+ *                 viewport unit is not zoomed: the page's height is written `--screen-height`
+ *                 (the window's, or the kit's visible height, in the picture's px) and its width
+ *                 `--screen-width`, which the pages use instead of `100dvh` and `100vw`. The
+ *                 kit's readable floors stay floors in px of the window (the kit's fit, @seasonal/kit/fit.css): a text never under
+ *                 14 px, a display under 24 px, a control under 44 px, where the picture's scale
+ *                 is under 1 (the smallest desktop windows); above them the picture scales
+ *                 freely. The kit's lead and title, which follow the window's width (`vw`), have
+ *                 their reference size, so they scale with the picture. The docked chat strip is
+ *                 outside the picture (N3): zoomed back to 1, at the kit's own height (its low
+ *                 strip of 100 px under 760 px of window height, the kit's choice
+ *                 `--sk-dock-low-height`; its own 190 px above, K155). A phone's zoom is 1 at a 16 px
+ *                 root font and takes a larger root font back out (the same phone picture, N1).
+ * Used by:        apps/web/src/main, apps/admin/src/main
+ * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02-game-guess-the-number.md
+ *                 §12.1
+ */
+html {
+  --screen-height: var(--sk-visible-height, 100dvh);
+  --screen-width: 100vw;
+}
+
+/* The page's sizes, on <html> so the whole page (and the sweep's probe, which reads the tokens on
+   <body>) has the same ones. */
+html[data-screen-scale] {
+  --screen-height: calc(var(--sk-visible-height, 100dvh) / var(--screen-zoom));
+  --screen-width: calc(100vw / var(--screen-zoom));
+  /* The kit's floors, in px of the window (a value in the picture is zoomed: divided back). */
+  --sk-floor-text: max(14px, 0.875rem, calc(14px / var(--screen-zoom)));
+  --sk-floor-badge: var(--sk-floor-text);
+  --sk-floor-row: max(22px, 1.375rem, calc(22px / var(--screen-zoom)));
+  --sk-floor-display: max(24px, 1.5rem, calc(24px / var(--screen-zoom)));
+  --sk-floor-target: max(44px, calc(44px / var(--screen-zoom)));
+  --sk-hit-target: var(--sk-floor-target);
+  /* The kit's four text sizes at the reference, never under the text floor. */
+  --sk-font-size-small: max(0.875rem, var(--sk-floor-text));
+  --sk-font-size-body: max(1rem, var(--sk-floor-text));
+  --sk-font-size-lead: max(1.25rem, var(--sk-floor-text));
+  --sk-font-size-title: max(2.625rem, var(--sk-floor-display));
+}
+
+html[data-screen-scale] #root {
+  zoom: var(--screen-zoom);
+  min-height: var(--screen-height);
+  font-size: var(--sk-font-size-body);
+}
+
+/* Text for screen readers only stays a box of one pixel of the window, as the pattern is. */
+html[data-screen-scale] #root .smg-visually-hidden {
+  width: calc(1px / var(--screen-zoom));
+  height: calc(1px / var(--screen-zoom));
+}
+
+/* The kit's choice for its low strip under 760 px of window height: its least, 100 px (K142, K155);
+   at 760 px and above the strip is the kit's own height. */
+:root {
+  --sk-dock-low-height: 100px;
+}
+
+/* The chat strip outside the picture: zoomed back to the window's px. */
+html[data-screen-scale] .sk-chat-dock[data-sk-view='desktop'] {
+  zoom: calc(1 / var(--screen-zoom));
+  /* The kit's own floors and sizes again: the strip is in the window's px. */
+  --sk-floor-text: max(14px, 0.875rem);
+  --sk-floor-target: 44px;
+  --sk-hit-target: 44px;
+  --sk-font-size-small: 0.875rem;
+  --sk-font-size-body: 1rem;
+}

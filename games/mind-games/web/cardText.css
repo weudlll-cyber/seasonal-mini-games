@@ -1,0 +1,258 @@
+/*
+ * @file   games/mind-games/web/cardText.css
+ * @module games/mind-games/web
+ * @brief  The words on and around a Mind Games choice card: the pill, the count, the lines.
+ *
+ * Responsibility: 02e §11 (O202). The own card's pill, the count and its age, the phone's line
+ *                 naming the choice, "Hide my switches", the head, the feed's note and the phone
+ *                 layout of the card (the platform's: under 900 px or upright), and the cards on the
+ *                 oval table, written in the scaled picture's unit and text (O211). It follows
+ *                 ./mind.css, whose card and icon rules it refines. Classes are prefixed `mg-`.
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+.mg-yours {
+  padding: 0.1rem 0.6rem;
+  border-radius: var(--sk-radius-pill);
+  background: var(--sk-color-solid);
+  color: var(--sk-color-on-solid);
+  font-size: var(--sk-font-size-small);
+  white-space: nowrap;
+}
+
+.mg-count {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: var(--sk-space-1);
+  text-align: center;
+}
+
+.mg-count-n {
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
+  font-weight: var(--sk-font-weight-heading);
+  line-height: 1.1;
+}
+
+.mg-count {
+  color: var(--sk-color-on-season);
+}
+
+.mg-count[data-choice='all'],
+.mg-choice[data-choice='all'] {
+  color: var(--sk-color-text);
+}
+
+.mg-count-ago {
+  font-size: var(--sk-font-size-small);
+  text-wrap: balance;
+}
+
+/* The phone's line naming the choice; a desktop has the pill instead. */
+.mg-yourline {
+  display: none;
+  margin: 0;
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.mg-hide {
+  align-self: flex-start;
+  min-height: var(--sk-hit-target);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sk-space-1);
+  cursor: pointer;
+}
+
+.mg-hide input {
+  width: 22px;
+  height: 22px;
+}
+
+.mg-head,
+.mg-line {
+  margin: 0;
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.mg-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The dock's line in the info column: the refusal's place, kept even when empty, so the dock
+   takes its own room in the column and the list above it gives way. */
+.mg-input {
+  min-height: 1.5em;
+}
+
+.mg-refusal {
+  margin: 0;
+  color: var(--sk-color-danger);
+}
+
+/* The phone scene (./useScene: under 900 px or upright): the cards share the felt's
+   width, with icon, name and count, the choice in a line of its own. */
+.mg-stage[data-scene='phone'] {
+  .mg-choices {
+    --mg-card-w: 1fr;
+  }
+
+  .mg-icons {
+    --mg-glyph: 32px;
+  }
+
+  .mg-choice[data-choice='all'] .mg-icons {
+    --mg-glyph: 15px;
+    width: 32px;
+  }
+
+  .mg-choice {
+    gap: 2px;
+    padding-top: var(--sk-space-1);
+    font-size: var(--sk-font-size-small);
+  }
+
+  .mg-yours,
+  .mg-worth {
+    display: none;
+  }
+
+  /* Read out, not shown: the card has no room for it. */
+  .mg-count-ago {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mg-counts--waiting {
+    min-height: 2.6rem;
+  }
+
+  .mg-yourline {
+    display: block;
+  }
+}
+
+/* The cards on the oval table (O210 F1, O211, O212 K1): written in the picture's unit and text, so
+   they keep the draft's proportions at every window. A card is small on the felt: 5.5 rem wide
+   (5.25 rem with All's fifth) and about 7.6 rem high at the reference (88 x 121 px on a felt about
+   502 x 243 px: under half its height and under 17 % of the table's width), with its icon, its name and "1
+   pt" on two short lines, the count large and "N s ago", all in the picture's 20 px text (O211 H2);
+   the cards never grow to fill the table. They sit in the felt's middle, the countdown at the felt's
+   top, open felt around them for the flights, which land on the card's icon (./flights.css), their
+   label above the card. The own card's pill hangs under the card on the felt, so it covers none of
+   the card's text, and the card is as tall with it as without. */
+.mg-stage[data-scene='oval'] {
+  .smg-felt {
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    justify-items: center;
+    gap: calc(0.25 * var(--u));
+    padding: 0 6%;
+  }
+
+  /* At the felt's top: the felt between it and the cards holds the labels of the coins landing. */
+  .mg-clock {
+    grid-row: 1;
+    align-self: start;
+    margin-top: calc(0.25 * var(--u));
+  }
+
+  .mg-choices {
+    --mg-card-w: calc(5.5 * var(--u));
+    /* The counts' row: the number's line, the age's and the padding under them. */
+    --mg-counts-h: calc(1.575 * var(--u) + 1.05 * var(--scene-text) + 0.15 * var(--u));
+    grid-row: 2;
+    line-height: 1.05;
+  }
+
+  .mg-choices[data-count='5'] {
+    --mg-card-w: calc(5.25 * var(--u));
+  }
+
+  /* The band is no row of the card here: a line over the cards' icons, so a coin's middle lands on
+     its card's icon (./flights: 39 px of the reference under the band's top) and its label stands on
+     the felt above the card. The flights are drawn in the table's sky. */
+  .mg-choices > .mg-band {
+    position: absolute;
+    top: calc(1.1 * var(--u) - 39 * var(--px));
+    left: 0;
+    right: 0;
+    height: 0;
+  }
+
+  .mg-frames,
+  .mg-buttons,
+  .mg-counts {
+    gap: calc(0.5 * var(--u));
+  }
+
+  .mg-frame {
+    border-width: calc(2 * var(--px));
+    border-radius: calc(1.1 * var(--u));
+  }
+
+  .mg-frame[data-own='true'] {
+    border-width: calc(5 * var(--px));
+  }
+
+  .mg-choice {
+    min-height: 0;
+    gap: 0;
+    padding: calc(0.15 * var(--u)) calc(0.125 * var(--u)) 0;
+    font-size: var(--scene-text);
+  }
+
+  /* The name and "1 pt" on two short lines. */
+  .mg-nameline {
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+  }
+
+  .mg-count {
+    padding-bottom: calc(0.15 * var(--u));
+  }
+
+  .mg-icons {
+    --mg-glyph: calc(1.6 * var(--u));
+    gap: calc(2 * var(--px));
+    padding: calc(0.15 * var(--u));
+  }
+
+  .mg-choice[data-choice='all'] .mg-icons {
+    --mg-glyph: calc(0.8 * var(--u));
+    width: calc(2 * var(--mg-glyph) + 0.875 * var(--u));
+  }
+
+  .mg-worth,
+  .mg-count-ago,
+  .mg-yours {
+    font-size: var(--scene-text);
+  }
+
+  .mg-count-n {
+    /* Text in the picture's unit. */
+    font-size: calc(1.5 * var(--u));
+    line-height: 1.05;
+  }
+
+  /* Under the whole card (its button, then the counts' row), on the felt. */
+  .mg-yours {
+    position: absolute;
+    top: calc(100% + var(--mg-counts-h));
+    left: 50%;
+    padding: calc(0.1 * var(--u)) calc(0.6 * var(--u));
+    translate: -50% calc(4 * var(--px));
+  }
+
+  /* The counts' row before the first count, as tall as with them. */
+  .mg-counts--waiting {
+    min-height: var(--mg-counts-h);
+  }
+}

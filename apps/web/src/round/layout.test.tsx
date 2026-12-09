@@ -2,66 +2,57 @@
 /**
  * @file   apps/web/src/round/layout.test.tsx
  * @module web/round
- * @brief  The round's two layouts (T141) and what a round view leaves out (O54).
+ * @brief  The round's two layouts (T141), a scene game's round (O208), and what a round view
+ *         leaves out (O54).
  *
  * Responsibility: the layout follows the viewport (a landscape screen of 900 px or more is a
- *                 desktop, anything else a phone) and changes with it; a desktop has the stage
- *                 with the round's guesses and the dock, and the info column with the special
- *                 line, the game's panel and "Your guesses" (shared mode only), in individual
- *                 mode the Others panel with each other player's guesses and "solved" (T260);
- *                 a phone has the game's info line, whose tap opens the game's panel as a sheet, the list and
- *                 the dock; no round view shows team points, team tiles, match standings or an
- *                 earlier round, which stay in the Players panel and the result (O54).
+ *                 desktop, anything else a phone) and changes with it; a board-layout game's
+ *                 desktop (Safecracker's screens in that layout, ./fakes boardFixture) has the info
+ *                 column with the special line, the game's panel, the round's guesses and the dock,
+ *                 in individual mode the Others panel with each other player's guesses and
+ *                 "solved" (T260); its phone has the game's info line, whose tap opens the game's
+ *                 panel as a sheet, the list and the dock. A scene game (Guess The Number) has
+ *                 neither column nor list: the head with the special (a desktop's) and "Log (N)",
+ *                 the scene in the stage with the match standings and the ranking, and the dock;
+ *                 on a phone no info line, the Log as a sheet. No round view shows team points,
+ *                 team tiles or an earlier round, which stay in the Players panel and the result
+ *                 (O54); the match standings only as a scene's first rows (O208).
  * Depends on:     vitest, @testing-library/react, @smg/contracts, @smg-game/registry/web, ./fakes,
  *                 ./RoundScreen
- * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/09-testing-strategy.md §2
+ * Spec:           docs/spec/02-game-guess-the-number.md §12, §12.1; docs/spec/09-testing-strategy.md §2
  */
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { RoundStateView } from '@smg/contracts';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ended, viewport } from './fakes.js';
+import { openBoard, openGtn, viewport } from './fakes.js';
 import { RoundScreen } from './RoundScreen.js';
+
+// Every guessing game is a scene now (O208): the board layout's column and info line are shown
+// with Safecracker's screens in that layout (./fakes boardFixture).
+vi.mock('@smg-game/registry/web', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@smg-game/registry/web')>();
+  const { boardFixture } = await import('./fakes.js');
+  return { ...real, GAME_SCREENS: { ...real.GAME_SCREENS, 'board-fixture': boardFixture(real) } };
+});
 
 afterEach(() => {
   cleanup();
   viewport(1024, 768);
 });
 
-// An open Guess The Number round for Anna, with one guess of hers.
-const open: RoundStateView = {
-  ...ended,
-  status: 'open',
-  role: 'player',
-  game: {
-    range: { low: 1, high: 100 },
-    removed: [],
-    newest: [],
-    hint: null,
-    guesses: [
-      {
-        receiveSeq: 1,
-        receivedAt: 1_000,
-        value: 40,
-        feedback: 'lower',
-        tier: 'warm',
-        comment: 'Close.',
-      },
-    ],
-    log: [],
-  },
-};
+const standings = [{ playerKey: 'w', name: 'Walter', rank: 1, points: 30, wins: 3 }];
 
-function show(state: RoundStateView = open): void {
+function show(state: RoundStateView = openBoard, gameId = 'board-fixture'): void {
   render(
     <RoundScreen
       live={{ state, feed: [], reload: () => Promise.resolve() }}
-      gameId="guess-the-number"
+      gameId={gameId}
       viewerKey="a"
       host={null}
       teamPoints={[{ team: 'autumn', points: 3 }]}
-      standings={[{ playerId: 'w', name: 'Walter', points: 30, wins: 3, place: 1 }] as never}
+      standings={standings}
       chat={null}
     />,
   );
@@ -98,24 +89,18 @@ describe('the layout choice', () => {
   });
 });
 
-describe('the desktop', () => {
-  it('has the guesses and the dock on the stage, the panel and "Your guesses" beside it', () => {
+describe('a board-layout game on a desktop', () => {
+  it('has the special line, the panel, the guesses and the dock in the column', () => {
     show();
-    expect(screen.getByTestId('guess-list')).toBeTruthy();
-    expect(screen.getByTestId('own-list').textContent).toContain('40');
+    expect(screen.getByTestId('guess-list').textContent).toContain('1234');
     expect(screen.getByTestId('special-line')).toBeTruthy();
-    expect(screen.getByTestId('range')).toBeTruthy();
-    expect(screen.getByTestId('guess-input')).toBeTruthy();
+    expect(screen.getByTestId('vault-door')).toBeTruthy();
+    expect(screen.getByTestId('guess-button')).toBeTruthy();
     expect(screen.queryByTestId('info-line')).toBeNull();
   });
 
-  it('leaves "Your guesses" out in individual mode: the stage holds the same rows', () => {
-    show({ ...open, secretMode: 'individual' });
-    expect(screen.queryByTestId('own-list')).toBeNull();
-  });
-
   it('lists the other players in individual mode under the panel, the phone in one line', () => {
-    show({ ...open, secretMode: 'individual' });
+    show({ ...openBoard, secretMode: 'individual' });
     const rows = [...screen.getByTestId('others-panel').querySelectorAll('li')];
     // Walter only (the viewer is Anna), with the server's count and its solved flag.
     expect(rows.map((r) => r.textContent)).toEqual(['Walter9 guessessolved']);
@@ -133,22 +118,53 @@ describe('the desktop', () => {
   });
 });
 
-describe('the phone', () => {
+describe('a board-layout game on a phone', () => {
   it('has the game’s info line, whose tap opens the game’s panel as a sheet', () => {
     viewport(390, 844);
     show();
     const line = screen.getByTestId('info-line');
-    expect(line.textContent).toContain('1–100');
-    expect(screen.queryByTestId('range')).toBeNull();
+    expect(line.querySelector('[data-testid="sc-line"]')).not.toBeNull();
+    expect(screen.queryByTestId('vault-door')).toBeNull();
     fireEvent.click(line);
-    expect(screen.getByTestId('game-sheet').textContent).toContain('between 1 and 100');
+    expect(
+      screen.getByTestId('game-sheet').querySelector('[data-testid="vault-door"]'),
+    ).not.toBeNull();
+    expect(screen.getByTestId('guess-button')).toBeTruthy();
+  });
+});
+
+describe('a scene game (O208)', () => {
+  it('on a desktop: the head, the scene with standings and ranking, the dock; no column, no list', () => {
+    show(openGtn, 'guess-the-number');
+    expect(screen.getByTestId('special-line')).toBeTruthy();
+    expect(screen.getByTestId('list-all').textContent).toBe('Log (1)');
+    expect(screen.getByTestId('scene-standings').textContent).toContain('Walter');
+    expect(screen.getByTestId('range')).toBeTruthy();
+    // Anna leads, so her row is the list's first and has no pinned copy (O209).
+    const own = screen.getByTestId('ranking-rows').querySelector('li[data-own="true"]');
+    expect(own?.textContent).toContain('Anna (you)');
+    expect(screen.queryByTestId('ranking-own')).toBeNull();
     expect(screen.getByTestId('guess-input')).toBeTruthy();
-    expect(screen.queryByTestId('own-list')).toBeNull();
+    for (const gone of ['guess-list', 'info-line', 'others-panel']) {
+      expect(screen.queryByTestId(gone), gone).toBeNull();
+    }
+  });
+
+  it('on a phone: no info line, no special line, the Log as a sheet', () => {
+    viewport(390, 844);
+    show({ ...openGtn, secretMode: 'individual' }, 'guess-the-number');
+    for (const gone of ['info-line', 'special-line', 'others-line', 'guess-list']) {
+      expect(screen.queryByTestId(gone), gone).toBeNull();
+    }
+    expect(screen.getByTestId('range')).toBeTruthy();
+    expect(screen.getByTestId('guess-input')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('list-all'));
+    expect(screen.getByTestId('all-list').textContent).toContain('40');
   });
 });
 
 describe('what the round view leaves out (O54)', () => {
-  it('shows no team points, team tiles, standings or earlier rounds outside Players', () => {
+  it('shows no team points, team tiles or earlier rounds outside Players', () => {
     for (const [width, height] of [
       [1280, 720],
       [390, 844],
@@ -157,7 +173,10 @@ describe('what the round view leaves out (O54)', () => {
       show();
       const round = screen.getByTestId('round-view');
       expect(round.querySelector('[data-testid="team-tiles"]')).toBeNull();
-      expect(round.textContent).not.toMatch(/Team Autumn|standings|points|Round \d/i);
+      // The scene's first rows, the match standings, are allowed (O208): all else is checked.
+      const rest = round.cloneNode(true) as HTMLElement;
+      for (const part of rest.querySelectorAll('.smg-scene-standings')) part.remove();
+      expect(rest.textContent).not.toMatch(/Team Autumn|standings|points|Round \d/i);
       // The Players panel keeps the teams and their points.
       fireEvent.click(screen.getByTestId('focus-players'));
       expect(screen.getByTestId('team-tiles').textContent).toContain('Team Autumn3');

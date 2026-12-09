@@ -1,0 +1,113 @@
+/*
+ * @file   packages/ui/src/scene/scene.css
+ * @module ui/scene
+ * @brief  The shared table scene's tokens and its table: room, felt, wooden rail, the figures' sizes.
+ *
+ * Responsibility: DECISIONS O203, O204. Tokens (`--smg-*`, defined for light and dark, never
+ *                 redefining the kit's `--sk-*`): the room (a colour clearly apart from the felt, with
+ *                 a soft light falling on the table; a game gives it to its stage through the
+ *                 platform's hooks), the casino table (green felt, wooden rail), the figures' discs,
+ *                 crown and sizes (the figure itself is the kit's, O212) (a game that draws the table as one scaled picture gives them in the
+ *                 picture's unit, O211), the veil under text overlays. Then the table itself
+ *                 (`.smg-oval`, `.smg-felt`). The figure and the cheering row are ./figure.css,
+ *                 the seats around the rail ./seats.css. A game maps its own hooks to these tokens
+ *                 (Mind Games: games/mind-games/web/look.css, its sizes .../table.css);
+ *                 no game's screen changes by this file being loaded, only parts that name these
+ *                 classes. Text on the felt is at least 4.5:1, text on the room is the room's
+ *                 `--smg-on-room` (4.5:1 on the veil too).
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+:root {
+  --smg-room:
+    radial-gradient(58% 62% at 50% 52%, rgb(255 246 222 / 85%) 0%, transparent 72%),
+    linear-gradient(180deg, #ece2d0 0%, #ddd0b8 100%);
+  --smg-room-shadow: inset 0 0 7rem rgb(90 60 20 / 18%);
+  --smg-on-room: #2a2118;
+  --smg-veil: rgb(246 239 226 / 74%);
+  /* The veil as it looks over the room, opaque: the ground of a sticky head or row and of a scroll
+     box's fade, which nothing may show through (O207). */
+  --smg-veil-solid: #f1e9da;
+  --smg-felt:
+    radial-gradient(ellipse at 50% 18%, rgb(255 255 255 / 16%) 0%, transparent 62%),
+    radial-gradient(ellipse at 50% 50%, #237752 0%, #1f6b4a 62%, #175238 100%);
+  --smg-on-felt: #fff;
+  --smg-rim: linear-gradient(180deg, #a06a33 0%, #8a5a2b 55%, #6e4521 100%);
+  --smg-rim-edge: #5c3a17;
+  --smg-table-shadow: 0 22px 30px -12px rgb(60 35 10 / 55%), 0 0 60px 6px rgb(255 238 190 / 45%);
+  /* A figure's disc (neutral, and its rim) and the viewer's crown (./figure.css). */
+  --smg-fig-neutral: #aeb7c6;
+  --smg-fig-rim: rgb(42 33 24 / 55%);
+  --smg-fig-crown: #f2b705;
+  /* A figure's width, the rail's thickness, the air beside a figure along the rim (the slanted names
+     of neighbours run side by side in it; the ring measures it, ./seats.css `.smg-probe-air`, to size
+     the figures) and a seated name's widest: a game that draws the table as one scaled picture gives
+     them in the picture's unit (Mind Games: games/mind-games/web/table.css, O211). */
+  --smg-fig-size: 2rem;
+  --smg-rail: 0.95rem;
+  --smg-seat-air: 0.5rem;
+  --smg-name-max: 4.8rem;
+  /* The table's width to its height (O210 F1, the owner's draft: about 640 x 320 at 1280 x 720). A
+     game that sizes its oval by it keeps the table's proportions at every window. */
+  --smg-table-ratio: 2;
+  /* How steeply a name leans. */
+  --smg-slant: 32deg;
+}
+
+/* A desktop (the reference composition, N1): a slimmer rail for the result's winners frame (games/mind-games/web/winners.css); the
+   round's table has its own in its picture. */
+@media (min-width: 900px) and (orientation: landscape) {
+  :root {
+    --smg-rail: 0.65rem;
+  }
+}
+
+:root[data-theme='dark'] {
+  --smg-room:
+    radial-gradient(58% 62% at 50% 52%, rgb(255 214 140 / 22%) 0%, transparent 72%),
+    linear-gradient(180deg, #16254a 0%, #0d1730 100%);
+  --smg-room-shadow: inset 0 0 8rem rgb(0 0 0 / 50%);
+  --smg-on-room: #eef2fb;
+  --smg-veil: rgb(10 18 40 / 62%);
+  --smg-veil-solid: #0e1832;
+  --smg-felt:
+    radial-gradient(ellipse at 50% 18%, rgb(255 255 255 / 10%) 0%, transparent 62%),
+    radial-gradient(ellipse at 50% 50%, #1b5a3e 0%, #164d36 62%, #103a28 100%);
+  --smg-on-felt: #f1f5f2;
+  --smg-rim: linear-gradient(180deg, #81532a 0%, #6b4421 55%, #55361a 100%);
+  --smg-rim-edge: #3f280f;
+  --smg-table-shadow: 0 22px 30px -12px rgb(0 0 0 / 80%), 0 0 70px 8px rgb(255 205 120 / 20%);
+  --smg-fig-rim: rgb(238 242 251 / 70%);
+}
+
+/* The table: a wooden rail round a green felt, both a racetrack oval. */
+.smg-oval {
+  position: relative;
+  flex: 1;
+  display: flex;
+  padding: var(--smg-rail);
+  background: var(--smg-rim);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 2px var(--smg-rim-edge),
+    var(--smg-table-shadow),
+    inset 0 2px 1px rgb(255 255 255 / 30%);
+}
+
+.smg-felt {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sk-space-1);
+  /* The content sits inside the oval's inscribed box: side padding, and room for its curve. */
+  padding: calc(var(--fit, 1) * 1.2rem) 12%;
+  color: var(--smg-on-felt);
+  background: var(--smg-felt);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 2px var(--smg-rim-edge),
+    inset 0 0 2.4rem rgb(0 0 0 / 45%),
+    inset 0 3px 0 rgb(255 255 255 / 10%);
+}

@@ -94,7 +94,7 @@ describe('Mind Games result (02e §9)', () => {
     // The winners in their own panel, the viewer's chip first (here not a winner).
     const winners = screen.getByTestId('winners');
     expect(within(winners).getByText('2 winners · +1 each, +2 for All')).toBeTruthy();
-    expect([...winners.querySelectorAll('.mg-chip')].map((c) => c.textContent)).toEqual([
+    expect([...winners.querySelectorAll('.smg-cheer-name')].map((c) => c.textContent)).toEqual([
       'Anna',
       'Bo',
     ]);

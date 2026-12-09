@@ -22,8 +22,8 @@
 #                 the sign-in mode, the authorize endpoint's answer, the feed's last success,
 #                 and whether the trusted ranges still match. The game's route file in the
 #                 website's proxy is the kit's (ops/lib/website-route.sh, T437): here its
-#                 settings (the game, its path, the app's address, the proxy secret, nginx or
-#                 Caddy with their check and reload), its install, and the end-of-install check
+#                 settings (the game, its path, the app's address, the proxy secret, the kit's ten identity
+#                 headers, nginx or Caddy with their check and reload), its install, and the end-of-install check
 #                 through the website: /games/mini-games/ answers, the sign-in route without a
 #                 session ends at the website's /login?next=…, and /embed/chat?room=mini-games
 #                 answers.
@@ -233,6 +233,10 @@ route_settings() {
   unset SK_ROUTE_TRUSTED
   if [[ $trusted =~ ^[0-9A-Fa-f.:/]+(,\ ?[0-9A-Fa-f.:/]+)*$ ]]; then SK_ROUTE_TRUSTED=$trusted; fi
   SK_ROUTE_GAME=mini-games SK_ROUTE_BASE=$BASE SK_ROUTE_SECRET_HEADER=X-Smg-Proxy-Secret
+  # The identity headers are the kit's default, every header identityFrom reads (kit v0.57.1,
+  # K154): Mini Games reads no header of its own, so it passes no list, and an own list left
+  # over from the environment is dropped (2026-12-08, the kit's route fix).
+  unset SK_ROUTE_IDENTITY_HEADERS
   SK_ROUTE_SECRET=$(env_value "$file" SMG_WEBSITE_PROXY_SECRET)
   SK_ROUTE_MODE=$(env_value "$file" SMG_WEBSITE_MODE)
   SK_ROUTE_FILE=$(env_value "$file" SMG_WEBSITE_ROUTE_FILE)

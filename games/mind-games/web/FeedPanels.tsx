@@ -10,12 +10,12 @@
  *                 the seconds to the result (02e §6.1, §6.2). A player's panel in the info column
  *                 is that head (the lines are the round's list below it, ./text); a phone's info
  *                 line is the feed's sentence, else its head, in one line. A spectator (a guest, a
- *                 match player outside the round, an admin) watches on the stage: the phase
- *                 strip, then the head and the cards with the feed's counts, without choosing
- *                 (02e §10). Everything here comes from the delayed view and the round's public
+ *                 match player outside the round, an admin) watches on the stage, the table
+ *                 scene (./Scene) with the head over its corner and the cards with the feed's
+ *                 counts, without choosing (02e §10). Everything here comes from the delayed view and the round's public
  *                 timing; nothing is counted on the client.
  * Depends on:     react, @smg/game-sdk (panel props), @smg-game/mind-games (views),
- *                 ./ChoiceButtons, ./PhaseStrip, ./phases, ./text
+ *                 ./Scene, ./phases, ./text
  * Used by:        ./index
  * Spec:           docs/spec/02e-game-mind-games.md §6.1, §6.2, §10, §11
  */
@@ -23,9 +23,8 @@ import type { SpectatorView } from '@smg-game/mind-games';
 import type { PhasedTiming, PlayerPanelProps, SpectatorPanelProps } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
-import { ChoiceButtons } from './ChoiceButtons.js';
-import { PhaseStrip } from './PhaseStrip.js';
 import { feedNote } from './phases.js';
+import { Scene } from './Scene.js';
 import { emptyText, headText } from './text.js';
 
 // The feed as yet empty: nobody's choice is one delay old.
@@ -69,19 +68,17 @@ export function MindLine(p: SpectatorPanelProps): ReactElement {
 export function MindSpectator(p: SpectatorPanelProps): ReactElement {
   const view = p.view as SpectatorView;
   return (
-    <div className="mg-stage" data-testid="mind-stage">
-      <PhaseStrip view={view} timing={p.timing} />
-      <div className="mg-main">
-        <FeedHead view={view} timing={p.timing} />
-        <ChoiceButtons
-          view={view}
-          own={null}
-          choose={null}
-          canAct={false}
-          names={p.names}
-          timing={p.timing}
-        />
-      </div>
-    </div>
+    <Scene
+      view={view}
+      timing={p.timing}
+      standings={p.standings}
+      viewerKey={null}
+      own={null}
+      names={p.names}
+      figures={p.figures}
+      choose={null}
+      canAct={false}
+      head={<FeedHead view={view} timing={p.timing} />}
+    />
   );
 }

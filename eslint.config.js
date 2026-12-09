@@ -138,6 +138,12 @@ export default defineConfig(
     },
   },
   {
+    // The command guard is the kit's own file, taken verbatim with each kit move (T506): its size and
+    // complexity are the kit's, so a move stays a plain copy.
+    files: ['.claude/hooks/command-guard.mjs'],
+    rules: { 'max-lines': 'off', complexity: 'off' },
+  },
+  {
     // Test files of every kind, the Playwright specs included, may run to 400 lines.
     files: ['**/*.test.ts', '**/*.test.tsx', 'e2e/**/*.spec.ts'],
     rules: { 'max-lines': ['error', { max: 400 }] },

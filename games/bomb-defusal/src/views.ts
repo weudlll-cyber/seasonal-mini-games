@@ -11,18 +11,22 @@
  *                 so it appears exactly where answers do. Only `result` takes the secrets: the
  *                 shared sequence or every player's (02c §9). `cutDistance` measures a sequence
  *                 for "Closest to winning" (O110). `reveal` words the secret for the chat's
- *                 round-end line (O32).
- * Depends on:     zod, @smg/game-sdk (GameViews), @smg/guess-engine (views),
+ *                 round-end line (O32). The round screen's ranking (O208) is the engine's
+ *                 board, ranked by the longest right start of a sequence.
+ * Depends on:     zod, @smg/game-sdk (GameViews), @smg/guess-engine (views, board),
  *                 ./state, ./wires
  * Used by:        ./module, ./index
  * Spec:           docs/spec/02c-game-bomb-defusal.md §6, §9, §10; docs/spec/05-security-threat-model.md §3
  */
 import type { GameViews } from '@smg/game-sdk';
 import {
+  boardOf,
+  boardSchema,
   guessSchemas,
   othersGuesses,
   ownGuesses,
   resultGuesses,
+  type BoardRank,
   type Secrets,
 } from '@smg/guess-engine';
 import { z } from 'zod';
@@ -33,19 +37,27 @@ import {
   sequenceSchema,
   sequenceText,
   wireSchema,
+  type Feedback,
   type Sequence,
 } from './wires.js';
 
 const guesses = guessSchemas(sequenceSchema, feedbackSchema);
 const wires = z.array(wireSchema);
 
-// The bomb as everyone sees it.
+// The bomb as everyone sees it, with the round screen's list (O208).
 const bomb = {
   wires,
   cuts: z.number().int(),
   penaltyS: z.number().int().nonnegative(),
   harmless: wires,
   hint: wireSchema.nullable(),
+  ranking: boardSchema(sequenceSchema, feedbackSchema),
+};
+
+// The list's order (02c §12): the longest right start; an explosion (k = 0) is the lowest.
+const RANK: BoardRank<Sequence, Feedback> = {
+  score: (g) => g.feedback.correct,
+  solved: (g) => g.feedback.defused,
 };
 
 export const viewSchemas = {
@@ -88,12 +100,14 @@ export const views: GameViews<BdState, Secrets<Sequence>> = {
     hint: state.mode === 'shared' ? state.hint : (state.players[playerId]?.hint ?? null),
     guesses: ownGuesses(state, playerId, ctx),
     log: othersGuesses(state, ctx, playerId),
+    ranking: boardOf(state, ctx, playerId, RANK),
   }),
   spectator: (state, ctx) => ({
     ...bombOf(state),
     // An individual hint is about a player's own bomb: spectators never see it (02c §10).
     hint: state.mode === 'shared' ? state.hint : null,
     log: othersGuesses(state, ctx, null),
+    ranking: boardOf(state, ctx, null, RANK),
   }),
   result: (state, secrets) => ({
     wires: state.wires,

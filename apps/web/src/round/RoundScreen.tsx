@@ -14,7 +14,8 @@
  *                 result screen takes over, outside focus mode (T128).
  * Depends on:     react, @smg/contracts, @smg-game/registry/web, ../live/*, ../season/*,
  *                 ./FocusShell, ./ResultScreen, ./RoundBody, ./RoundIntro, ./RoundSide,
- *                 ./SeasonPill, @seasonal/kit/react (useDockView), ./round.css, ./roundDock.css, ./roundSplit.css
+ *                 ./SeasonPill, @seasonal/kit/react (useDockView), ./round.css, ./roundDock.css, ./roundSplit.css,
+ *                 ./roundScene.css, ./composition.css
  * Used by:        ../match/MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §4, §7, §11, §12; docs/spec/03-seasonal-specials.md §2, §6
  */
@@ -39,6 +40,8 @@ import { roundMarks } from './playerMarks.js';
 import './round.css';
 import './roundDock.css';
 import './roundSplit.css';
+import './roundScene.css';
+import './composition.css';
 
 interface RoundScreenProps {
   readonly live: RoundLive;
@@ -97,7 +100,8 @@ export function RoundScreen(props: RoundScreenProps): ReactElement {
       style={screenStyle(state, props.viewerKey, season)}
       season={season}
       mode={mode}
-      layout={game?.layout ?? 'list'}
+      // A game this build does not know has no scene: the board arrangement (./RoundBody).
+      layout={game?.layout ?? 'board'}
       viewerKey={props.viewerKey}
       marks={roundMarks(state, game, props.viewerKey)}
       teamPoints={props.teamPoints}
@@ -119,6 +123,7 @@ export function RoundScreen(props: RoundScreenProps): ReactElement {
             phone={view === 'phone'}
             rule={rule}
             own={props.own}
+            standings={props.standings}
           />
         )
       }

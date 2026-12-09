@@ -7,10 +7,11 @@
  *                 swatch fills with the wire's name in text beside them (the swatches are
  *                 ./swatch.css); wire buttons, Undo, Clear and Cut at least 44 px
  *                 (`--sk-hit-target`); wires in one row on a desktop (eight too, T143),
- *                 two even rows of up to four on a phone; slots at least 44 px, the hint
- *                 locked in slot 1 (O60); the explosion's own styles are ./explosion.css, the
- *                 result's ./result.css. Every class starts with `bd-`. Layouts work down to
- *                 390 px.
+ *                 two even rows of up to four on a phone; slots at least 44 px on the card's
+ *                 ground, the hint locked in slot 1 (O60); on a phone the help line on the card's
+ *                 ground too, as the row lies across the bunker's wall there; the explosion's own
+ *                 styles are ./explosion.css, the result's ./result.css. Every class starts with
+ *                 `bd-`. Layouts work down to 390 px.
  * Spec:           docs/spec/02c-game-bomb-defusal.md §5.2, §11
  */
 .bd-bomb {
@@ -34,7 +35,7 @@
 /* Spring Herald's hint for the whole round: a highlighted line (O35). */
 .bd-hint {
   margin: 0;
-  padding: 0.3rem 0.6rem;
+  padding: calc(0.3 * var(--u, 1rem)) calc(0.6 * var(--u, 1rem));
   border-radius: var(--sk-radius);
   border-left: 4px solid var(--season, var(--sk-color-accent));
   background: color-mix(in srgb, var(--season, var(--sk-color-accent)) 22%, var(--sk-color-card));
@@ -48,7 +49,7 @@
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: calc(0.3 * var(--u, 1rem));
 }
 
 .bd-sequence {
@@ -65,8 +66,8 @@
 .bd-chip {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.05rem 0.45rem;
+  gap: calc(0.3 * var(--u, 1rem));
+  padding: calc(0.05 * var(--u, 1rem)) calc(0.45 * var(--u, 1rem));
   border-radius: var(--sk-radius-pill);
   border: 1px solid var(--sk-color-border-strong);
   background: var(--sk-color-card);
@@ -85,8 +86,6 @@
 
 /* The input row: slots, wire buttons, then the ring with Undo, Clear and Cut. */
 .bd-input {
-  /* The wire rows follow the dock's own width (a panel on demand narrows the stage). */
-  container-type: inline-size;
   display: grid;
   gap: var(--sk-space-1);
   grid-template-columns: minmax(0, 1fr);
@@ -100,24 +99,36 @@
   color: var(--sk-color-text-muted);
 }
 
+/* A phone: the input row lies across the bunker's dark wall (the platform's scene layout), so the
+   help line stands on the card's ground, its text 4.5:1 or more as on the page. */
+@media (max-width: 899px), (orientation: portrait) {
+  .bd-help {
+    padding-inline: calc(0.4 * var(--u, 1rem));
+    background: var(--sk-color-card);
+    border-radius: var(--sk-radius);
+  }
+}
+
 .bd-slots {
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.3rem;
+  gap: calc(0.3 * var(--u, 1rem));
 }
 
 /* One row at 100 % text (the basis is 0); with larger text a slot asks for the room its colour
    name needs, and the slots take a second row (journey 47). */
 .bd-slot {
-  flex: 1 1 calc((1rem - 16px) * 10);
+  flex: 1 1 calc((calc(1 * var(--u, 1rem)) - 16px) * 10);
   min-width: 0;
   min-height: var(--sk-hit-target);
   display: flex;
   border-radius: var(--sk-radius);
   border: 1px dashed var(--sk-color-border-strong);
+  /* The card's ground, so its number reads on the bunker's wall too (a phone). */
+  background: var(--sk-color-card);
   overflow: hidden;
 }
 
@@ -138,8 +149,8 @@
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  padding: 0 0.3rem;
+  gap: calc(0.25 * var(--u, 1rem));
+  padding: 0 calc(0.3 * var(--u, 1rem));
   border: none;
   background: none;
   color: inherit;
@@ -168,7 +179,7 @@
 .bd-wires {
   display: grid;
   grid-template-columns: repeat(var(--bd-cols, 6), minmax(var(--sk-hit-target), 1fr));
-  gap: 0.3rem;
+  gap: calc(0.3 * var(--u, 1rem));
 }
 
 .bd-wires[data-count='4'] {
@@ -184,34 +195,14 @@
   --bd-cols: 8;
 }
 
-/* A narrow dock (a desktop with a panel on demand open): eight wires in two rows of four. */
-@container (max-width: 760px) {
-  .bd-wires[data-count='8'] {
-    --bd-cols: 4;
-  }
-}
-
-/* A dock too narrow for one row of 44 px buttons (a narrow desktop window, large text). */
-@container (max-width: 22rem) {
-  .bd-wires,
-  .bd-wires[data-count='5'] {
-    --bd-cols: 3;
-  }
-  .bd-wires[data-count='4'],
-  .bd-wires[data-count='7'],
-  .bd-wires[data-count='8'] {
-    --bd-cols: 4;
-  }
-}
-
 .bd-wire {
   min-height: var(--sk-hit-target);
   min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
-  padding: 0 0.4rem;
+  gap: calc(0.3 * var(--u, 1rem));
+  padding: 0 calc(0.4 * var(--u, 1rem));
 }
 
 .bd-wire[data-harmless='true'] .bd-wire-name {
@@ -243,7 +234,7 @@
 
 /* A phone: two even rows of up to four wires (3 + 3 with six, 4 + 4 with eight, 3 + 2 with
    five, 4 + 3 with seven, one row with four). */
-@media (max-width: 899px) {
+@media (max-width: 899px), (orientation: portrait) {
   .bd-wires {
     --bd-cols: 3;
   }
@@ -260,9 +251,12 @@
   .bd-slot-number {
     font-size: var(--sk-font-size-small);
   }
+}
 
-  /* Six slots in 358 px: a filled slot shows its number and swatch, the name only to a screen
-     reader (its wire button shows the name with the slot's number, T193). */
+/* A phone: a slot is too narrow for its colour name (six slots in 358 px): the slot shows its number
+   and swatch, the name only to a screen reader (its wire button shows the name with the slot's
+   number, T193). */
+@media (max-width: 899px), (orientation: portrait) {
   .bd-slot .bd-chip-name {
     position: absolute;
     width: 1px;

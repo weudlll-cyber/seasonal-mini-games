@@ -8,19 +8,21 @@
  *                 locked in slot 1 (O60); tapping wires builds the rest, Undo takes the last one
  *                 back and Clear empties it, the hint staying; a shared summer round: a cut,
  *                 and if its first wire was right one with another first wire, so a wrong
- *                 first cut is made: the row says "Boom!", and the cooldown ring counts the
+ *                 first cut is made: the bunker's own ranking row says "BOOM" or the Log
+ *                 panel's newest row "Boom!" (the scene, O208), the explosion's flash covers the
+ *                 whole screen (02c §5.2), and the cooldown ring counts the
  *                 round's cooldown plus the explosion's 5 s (O40); an individual autumn round: a wire
  *                 is marked harmless (its button "red, harmless", from the round's state: a fall
  *                 before the page loaded has no live row). Each round view fits 1280 × 720 and
  *                 390 × 844. The
  *                 matches are aborted.
  * Depends on:     @playwright/test, ./guessGames, ./play
- * Spec:           docs/spec/09-testing-strategy.md §4 (journey 21); docs/spec/02c-game-bomb-defusal.md
+ * Spec:           docs/spec/09-testing-strategy.md §4 (journey 21); docs/spec/02c-game-bomb-defusal.md §11.1
  */
 import { expect, test, type Page } from '@playwright/test';
 
 import { direct, fitsBoth, fromLobby, WIDE } from './guessGames.js';
-import { abortMatch, closeAll, ownRows, person, roundOpen } from './play.js';
+import { abortMatch, closeAll, ownRankRow, person, roundOpen } from './play.js';
 
 const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
 
@@ -29,22 +31,54 @@ const tap = (page: Page, wire: string) => page.getByTestId(`wire-${wire}`).click
 // A shared summer round with eight wires and six cuts: no hint, and the bot is no quick winner.
 const SUMMER = { mode: 'shared', season: 'summer', settings: { 'bomb.wires': 8, 'bomb.cuts': 6 } };
 
+// The explosion is a flash of about 1 s over the whole screen (02c §5.2), not over the input row
+// it is drawn from: the page notes the box of the first one it shows, read after the cuts.
+async function watchExplosion(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const seen = new MutationObserver(() => {
+      const boom = document.querySelector('[data-testid="explosion"]');
+      if (boom === null) return;
+      const r = boom.getBoundingClientRect();
+      document.body.dataset['boomBox'] = [r.x, r.y, r.width, r.height].map(Math.round).join(' ');
+      seen.disconnect();
+    });
+    seen.observe(document.body, { childList: true, subtree: true });
+  });
+}
+
+async function explosionCoversScreen(page: Page): Promise<void> {
+  const size = page.viewportSize();
+  const box = `0 0 ${String(size?.width)} ${String(size?.height)}`;
+  await expect(page.locator('body'), 'the explosion over the screen').toHaveAttribute(
+    'data-boom-box',
+    box,
+  );
+}
+
 // Cuts six wires in palette order; if the first was right, cuts again with another first wire,
-// which then is wrong: the row says "Boom!".
+// which then is wrong. The bunker's own ranking row (O208) shows the best attempt: "BOOM" after a
+// first attempt with no right cut; after a second, the newest answer is the Log panel's row.
 async function wrongFirstCut(page: Page): Promise<void> {
-  const cut = async (order: readonly string[]) => {
+  await watchExplosion(page);
+  const own = ownRankRow(page);
+  const cut = async (order: readonly string[], tries: string) => {
     for (const w of order) await tap(page, w);
     // Enabled once the sequence is full and the cooldown is over.
     await expect(page.getByTestId('cut-button')).toBeEnabled({ timeout: 10_000 });
     await page.getByTestId('cut-button').click();
-    const answer = ownRows(page).first().locator('.round-answer');
-    await expect(answer).not.toHaveText('', { timeout: 10_000 });
-    return (await answer.textContent()) ?? '';
+    // The own row counts the cut and shows its answer ("3 of 6" or "BOOM").
+    await expect(own).toContainText(tries, { timeout: 10_000 });
+    return (await own.locator('.bd-rank-score').textContent({ timeout: 10_000 })) ?? '';
   };
   const order = WIRES.slice(0, 6);
-  if ((await cut(order)).includes('Boom!')) return;
-  await cut([order[1] ?? '', order[0] ?? '', ...order.slice(2)]);
-  await expect(ownRows(page).first().locator('.round-answer')).toContainText('Boom!');
+  if ((await cut(order, '1 try')).includes('BOOM')) return;
+  await cut([order[1] ?? '', order[0] ?? '', ...order.slice(2)], '2 tries');
+  // The scene has no guess list: the Log panel's newest own row, opened for the read and closed.
+  await page.getByTestId('list-all').click();
+  await expect(
+    page.locator('[data-testid="all-list"] li[data-own="true"]').first().locator('.round-answer'),
+  ).toContainText('Boom!');
+  await page.getByTestId('list-all').click();
 }
 
 test('journey 21: Seasonal Bomb Defusal, shared through the lobby and individual', async ({
@@ -77,6 +111,7 @@ test('journey 21: Seasonal Bomb Defusal, shared through the lobby and individual
 
     codes.push((await direct(p, { ...SUMMER, gameId: 'bomb-defusal' })).matchCode);
     await wrongFirstCut(p.page);
+    await explosionCoversScreen(p.page);
     // The round's cooldown of 3 s plus the explosion's 5 s.
     const left = Number(
       /\d+/.exec((await p.page.getByTestId('cooldown').textContent()) ?? '')?.[0],

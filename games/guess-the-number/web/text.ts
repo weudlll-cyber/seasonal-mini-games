@@ -15,7 +15,7 @@
  *                 number and its range (O36). Server codes never reach the screen
  *                 as codes; every number is written with thousands separators (formatNumber).
  * Depends on:     @smg/game-sdk (GameText, GuessRow, formatNumber), ../src (types, limit)
- * Used by:        ./PlayerPanel, ./SpectatorPanel, ./ResultPanel, ./index
+ * Used by:        ./PlayerPanel, ./Studio, ./InfoLine, ./index
  * Spec:           docs/spec/02-game-guess-the-number.md §6, §9, §12; docs/spec/03-seasonal-specials.md §2
  */
 import {

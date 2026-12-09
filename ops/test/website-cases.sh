@@ -155,9 +155,28 @@ website_cookie_checks() {
   check "... with the game's cookie, without the website's" "$ws" "$game"
 }
 
+# The website's ten identity headers, written out here and not taken from the kit's route, so a
+# header the route leaves out turns this red (kit v0.57.1, K154).
+ALL_IDENTITY='X-Acting-User-Id X-Acting-User X-Acting-User-Roles X-Acting-User-Email-Verified
+X-Acting-User-Can-Host X-Acting-User-Can-Test X-Acting-User-Steps X-Acting-User-Figure
+X-Acting-Guest X-Game-Testers-Only'
+
+# identity_checks <sign-in answer>: the app saw the authorize answer's value of each identity
+# header (./stub-website.py MEMBER), no forged one, and no X-Acting-Guest for a member.
+identity_checks() {
+  local seen want
+  seen=$(grep -i '^X-Seen-Identity:' <<<"$1")
+  for want in x-acting-user-id=u-1 x-acting-user=Walter x-acting-user-roles=member     x-acting-user-email-verified=true x-acting-user-can-host=true x-acting-user-can-test=false     x-acting-user-steps= x-acting-user-figure=a1b2 x-game-testers-only=false; do
+    check "... the app got the website's ${want%%=*}" "$seen" "$want"
+  done
+  [[ $seen != *f0rged* && $seen != *x-acting-guest* ]] || fail "a forged identity header reached the app: $seen"
+}
+
 website_checks() {
-  local s=$1 mode=$2 route=$3 secret page signin status direct forged
-  forged='-H X-Acting-User-Id:u-9 -H X-Acting-User:Mallory -H X-Acting-Guest:false -H X-Smg-Proxy-Secret:forged'
+  local s=$1 mode=$2 route=$3 secret page signin status direct forged h
+  # Each of the website's ten identity headers forged by the browser, and the proxy secret (K154).
+  forged='-H X-Smg-Proxy-Secret:forged'
+  for h in $ALL_IDENTITY; do forged+=" -H $h:f0rged"; done
   check "the app answers through the website" "$(on "$s" "curl -s -o /dev/null -w '%{http_code}' $H $URL/")" 200
   check "the route file is private" "$(on "$s" "stat -c %a $route")" 600
   # shellcheck disable=SC2016 # expanded in the server
@@ -166,13 +185,15 @@ website_checks() {
   check "... and did not print it" "$(on "$s" "grep -c '$secret' /root/install.log || true")" 0
   page='%2Fgames%2Fmini-games%2F%23%2Fmatch%2FABC123'
   # The stand-in website knows the member by its session cookie only.
-  signin=$(seen "$s" "-b 'se.sid=u-1; smg_game=keep' -H X-Smg-Proxy-Secret:forged '$URL/auth/website?next=$page'")
-  check "a website member is signed in with name, host right and steps" "$signin" 'smg_stub=u-1:Walter:true:steps'
+  # Every browser-sent identity header is replaced by the authorize answer's or cleared (K154).
+  signin=$(seen "$s" "-b 'se.sid=u-1; smg_game=keep' $forged '$URL/auth/website?next=$page'")
+  check "a website member is signed in with name, host right, steps and the website's figure" "$signin" 'smg_stub=u-1:Walter:true:steps:a1b2'
+  identity_checks "$signin"
   check "... and sent back to the page" "$signin" 'Location: /games/mini-games/#/match/ABC123'
   check "... while the app got the game's cookie, not the website's" "$signin" $'X-Seen-Cookie: smg_game=keep\n'
   website_cookie_checks "$s"
   check "without a session the sign-in route ends at the website's login" \
-    "$(on "$s" "curl -s -L -o /dev/null -w '%{url_effective}' $H '$URL/auth/website?next=$page'")" \
+    "$(on "$s" "curl -s -L -o /dev/null -w '%{url_effective}' $H $forged '$URL/auth/website?next=$page'")" \
     '/login?next=%2Fgames%2Fmini-games%2Fauth%2Fwebsite%3Fnext%3D%252Fgames%252Fmini-games%252F%2523%252Fmatch%252FABC123'
   check "forged identity headers and secrets reach the app on no other route" \
     "$(on "$s" "curl -s $H $forged $URL/api/v1/session")" '{"headers": {}}'

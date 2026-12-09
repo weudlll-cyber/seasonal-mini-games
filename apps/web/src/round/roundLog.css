@@ -3,9 +3,9 @@
  * @module web/round
  * @brief  The round's lists: the head, one-line guess rows, event rows, dots, answers, comments.
  *
- * Responsibility: a list fills the box it gets (the stage, the info column, the phone's main
- *                 row) and scrolls inside itself, newest at the top (O20), in larger text on a
- *                 large screen. Its head is one line: the count, the banner in its place,
+ * Responsibility: a list fills the box it gets (the info column, the phone's main row, the
+ *                 Log panel) and scrolls inside itself, newest at the top (O20). Its head is
+ *                 one line: the count, the banner in its place,
  *                 "Log (M)" at its end (T142, T150); in individual mode on a phone the
  *                 others' counts in a row of their own under it (T260). A guess row is one
  *                 line on both layouts: dot, name, the guess, the answer and on a desktop the
@@ -38,9 +38,12 @@
   font-size: var(--sk-font-size-small);
 }
 
+/* Padding given back by the margin: the clip (the ellipsis) spares a "7"'s ink left of it (O207). */
 .round-log-title {
   flex: 1;
   min-width: 0;
+  padding-inline: 0.125rem;
+  margin-inline: -0.125rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -48,10 +51,13 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* A full target in its own height, never pulled into the line: under a page zoom below 1 the
+   target is larger in the picture and a pull lay over the line beside it (sweep, 1024x600,
+   O214 N1); the head is as high as "Log (M)" at every size (night-7 review). */
 .round-log-all {
   flex: none;
   min-height: var(--sk-hit-target);
-  margin-block: min(0px, calc((2rem - var(--sk-hit-target)) / 2));
+  margin-block: 0;
   margin-left: auto;
   padding-inline: 0.7rem;
   font-size: inherit;
@@ -95,7 +101,7 @@
 
 .round-row {
   min-width: 0;
-  /* Close lines: 22 rows fit a list game's stage at 1280 × 720 (T142). */
+  /* Close lines: many rows fit the info column at 1280 × 720 (T142). */
   padding: 0.05rem 0.5rem;
   border-radius: var(--sk-radius);
   line-height: 1.25;
@@ -136,16 +142,14 @@ button.round-row-line {
   box-shadow: inset 4px 0 0 var(--own, var(--season));
 }
 
-/* The name in full where there is room, else after the comment it gives way with an ellipsis
-   down to a few letters (T150); at most half the line, so a long name never pushes the guess
-   and the answer to a second line (T202). The title holds the full name; not ../PlayerName:
-   on a phone the row is a button, and a name inside it cannot take focus of its own. */
+/* The name whole, at most half the line: a longer one wraps to a second line, never cut (T202,
+   O214 N4). The title holds the full name; not ../PlayerName: on a phone the row is a button. */
 .round-who {
   flex: 0 1 auto;
   min-width: 2.5rem;
   max-width: 50%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: break-word;
   font-weight: var(--sk-font-weight-strong);
 }
 
@@ -262,7 +266,10 @@ button.round-row-line {
   border: 2px solid var(--sk-color-text);
 }
 
-.round-answer[data-feedback='higher'] {
+/* Higher, and a game's own answers (T119) close and found, in the success colour; far in plain text. */
+.round-answer[data-feedback='higher'],
+.round-answer[data-feedback='close'],
+.round-answer[data-feedback='correct'] {
   color: var(--color-success-text);
 }
 
@@ -271,30 +278,13 @@ button.round-row-line {
   color: var(--sk-color-danger);
 }
 
-/* A game's own answers (T119): close and found in the success colour, far in plain text. */
-.round-answer[data-feedback='close'],
-.round-answer[data-feedback='correct'] {
-  color: var(--color-success-text);
-}
-
-/* A phone: closer parts; the head as high as "Log (M)" (night-7 review). */
-@media (max-width: 899px) {
-  .round-log-all {
-    margin-block: 0;
-  }
-
+/* A phone: closer parts. */
+@media (max-width: 899px), (orientation: portrait) {
   .round-row-line {
     gap: 0 0.35rem;
   }
 
   .round-who {
     min-width: 2rem;
-  }
-}
-
-/* A large screen (1920 × 1080): a larger list fills the wide stage, ~30 rows (O50, T153). */
-@media (min-width: 1600px) and (min-height: 950px) {
-  .round-stage--list .round-log {
-    font-size: var(--sk-font-size-lead);
   }
 }

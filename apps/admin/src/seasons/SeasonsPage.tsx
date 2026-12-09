@@ -105,10 +105,13 @@ function HalvingDays(): ReactElement {
   return (
     <section className="sk-panel smg-stack" data-testid="halving-days">
       <h2>Halving days</h2>
-      <ul>
+      {/* The kit's plain list: no markers, a divider between rows, the button at the row's end. */}
+      <ul className="sk-plain-list">
         {days.map((d) => (
           <li key={`${d.day}/${d.token}`}>
-            {d.day} · {d.token} <small className="smg-muted">({d.source})</small>{' '}
+            <span>
+              {d.day} · {d.token} <small className="smg-muted">({d.source})</small>
+            </span>
             <button
               type="button"
               className="sk-btn"

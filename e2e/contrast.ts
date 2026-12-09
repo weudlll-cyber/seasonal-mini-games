@@ -12,13 +12,21 @@
  *                 line of text is the median pixel of that line's box. The ratio is WCAG's
  *                 (relative luminance, 2.x). The screenshot is decoded on a canvas in the
  *                 page itself, so no image library is needed. Transitions are held still
- *                 while measuring.
+ *                 while measuring; the studio's one-shot motions are not waited for (O208).
  * Depends on:     @playwright/test, @seasonal/kit/testing
  * Used by:        ./inactivity.spec, ./range.spec, ./specials.spec
  * Spec:           docs/spec/02-game-guess-the-number.md §12; WCAG 2.2 SC 1.4.3
  */
 import { expect, type Page } from '@playwright/test';
-import { setTheme } from '@seasonal/kit/testing';
+import { setTheme, type IntendedMotion } from '@seasonal/kit/testing';
+
+// The studio's one-shot motions (O208): a changed ranking row flashes, a new answer pops in. With
+// bots guessing they follow each other without a quiet moment; the measure holds every animation
+// still anyway (CLEAR, the screenshot's `animations: 'disabled'`).
+const MEANT: readonly IntendedMotion[] = [
+  { selector: '.smg-scene-row', decision: 'O208' },
+  { selector: '.gtn-led-body', decision: 'O208' },
+];
 
 interface TextBox {
   readonly text: string;
@@ -171,8 +179,8 @@ export async function readable(
   for (const theme of themes) {
     // The kit's wait for motion: a special's banner fades in, and measured in its first frames
     // its text is still nearly transparent (1.29:1 once in a full run).
-    await setTheme(page, theme);
+    await setTheme(page, theme, MEANT);
     expect(await failures(page), `text below 4.5:1 on the ${where}, ${theme}`).toEqual([]);
   }
-  await setTheme(page, before === 'dark' ? 'dark' : 'light');
+  await setTheme(page, before === 'dark' ? 'dark' : 'light', MEANT);
 }

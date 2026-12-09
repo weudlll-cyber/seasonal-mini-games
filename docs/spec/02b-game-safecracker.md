@@ -119,6 +119,8 @@ Winning, placings, end conditions, points and the winning margin are [02](02-gam
 
 **Closest to winning** ([02](02-game-guess-the-number.md) §9, owner decision O110): each player's best code, by the most digits in their place, then the most right digits in a wrong place, equal ones by the earlier code; a row reads the code and its counts as the round's list words them ("1243 · 2 right · 2 wrong places"), an opened safe "cracked it". Every code stays behind "All guesses (N)". The result has no closest-miss line: the second row says it (owner decision O111).
 
+**The result room's object** (owner, 2026-12-08, O213 M4, O214 N5): beside the result's podium of the placed players ([02](02-game-guess-the-number.md) §9) the open safe: a round opening lit warm from inside with the code large on its back wall, the vault's door swung open at its right edge, and beside it "Code: 1123 (4 digits, 0–9)" on the room's panel (in individual mode the safe stays empty and the words say everyone had their own). No backdrop behind the podium.
+
 ## 9. What a spectator sees
 
 As [02](02-game-guess-the-number.md) §11, with the code taking the number's place: codes only under `numbers` or `full`, `{ exact, near }` and comments only under `full`; the fallen digits, the code's length and digits in use, and a shared Spring Herald hint always; an individual hint never; any secret never.
@@ -139,6 +141,14 @@ The rules of [02](02-game-guess-the-number.md) §12 apply: one screen without a 
   - under `numbers` the code without pegs or text; under `own` "Anna tried a code." Own rows on the season tint; under Frost "answer arriving… 2 s" (T150).
 - **Desktop (1280 × 720):** the list with the banner above it fills the main area above the input row in two columns, newest first down the left one and on in the right one (at least 36 rows at 1440 × 900, owner decisions 35, 50 and O109); where a row is short its comment gives way first, the code, the pegs and the counts never; the right column holds the code block (the line, the digit strip, the hint, the fallen digits) and "Your guesses"; the teams are a panel from the bar and the chat is docked under the round, full width ([02](02-game-guess-the-number.md) §12, O109; the design reference [docs/design/list-games-screens.html](../design/list-games-screens.html)).
 - **Phone (390 × 844):** the short top bar; the code block compact (the line and the digit strip in one row of chips at least 28 px wide, not interactive); the list of guesses only filling the remaining height, with "Log (N)" for the events too (owner decision 49, T150); Players in the bar; the input row pinned at the bottom, above the chat's one-line bar (O109, 02 §12) on two lines when it does not fit one (the boxes on the first, the ring and **Try code** on the second): six boxes need 6 × 44 px plus gaps, inside 358 px. A history row fits one line for the code and pegs, the text and comment on a second.
+
+### 10.1 Round screen: the vault (owner decision O208)
+
+The scene of [02](02-game-guess-the-number.md) §12.1, above the low 100 px chat strip whose freed height it takes (O210 F2, F3) (standings left, ranking right with the own row pinned unless it is the first row, O209; the whole safe in view down to 1024 × 600, with or without an open panel, E1, the input bar under them, the phone order there). On a desktop the vault is one composition designed at 1280 × 720 and scaled as a whole at every other size (O211 H5, 02 §12.1): no layout switch per size (a large text size is the same picture, O214 N1); scale 1.07 at 1366 × 768, 0.707 at 1024 × 600, its smallest text 14.1 px there:
+
+- **The object:** a safe door with hinges, a three-spoke handle, a blinking red lamp and a slow shimmer across the steel; above the handle one "?" wheel per digit of the code; the **dial**: the numbers 0–9 (the digits in use) sit on a fixed, upright outer ring, and only the inner dial turns, to the last digit the viewer typed or tried (owner decision O208); a fallen digit is struck on the ring, the hint's digit stands in its wheel.
+- **Ranking row:** place, the player's bust (02 §12, O212 K2), name, the best attempt as spaced digits with its pegs (filled green for a digit in place, hollow yellow for a right digit elsewhere; shape carries the meaning, the counts are in the row's accessible text), the tries; a legend for the pegs under the caption.
+- **The bar:** one field per digit as §10, **Try code** and the cooldown text.
 
 ## Decided while building (night 4, proposals)
 

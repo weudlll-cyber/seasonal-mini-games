@@ -6,6 +6,7 @@
  * Responsibility: the action schema refuses anything but two whole coordinates; `OUT_OF_MAP`
  *                 (map and halving window) before `CELL_REMOVED` before `ALREADY_GUESSED`, a
  *                 repeat allowed with the rule off; the answer to the guesser and the room line
+ *                 (the heat alone, O213 M5)
  *                 per visibility and mode; `Solved` on the cell; distance answers carry no
  *                 direction, closeness answers (the default, O53) only the tier, and every wrong
  *                 answer its tier (O45); the settings document with the grid size (default 20,
@@ -88,7 +89,7 @@ describe('validation', () => {
 });
 
 describe('answers', () => {
-  it('answers the guesser with distance and direction, and the room under full', () => {
+  it('answers the guesser with distance and direction, the room the heat alone (O213 M5)', () => {
     const t = shared({ feedback: 'direction' });
     const d = t.play('a', { x: 4, y: 14 });
     if (!d.ok) throw new Error('refused');
@@ -99,7 +100,7 @@ describe('answers', () => {
       type: 'FeedbackGiven',
       feedback: { kind: 'direction', distance: 9, direction: 'NE', tier: 'cold' },
     });
-    expect(room?.event).toMatchObject({ type: 'GuessFed', value: { x: 4, y: 14 } });
+    expect(room?.event).toEqual({ type: 'GuessFed', playerId: 'a', guesses: 1, heat: 'cold' });
     expect(d.signals).toEqual([]);
     const win = t.play('b', { x: 12, y: 10 });
     expect(win.ok && win.signals).toEqual([{ type: 'Solved', playerId: 'b' }]);

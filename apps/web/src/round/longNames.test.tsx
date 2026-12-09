@@ -61,11 +61,11 @@ function expectWhole(root: HTMLElement): HTMLElement[] {
 const state: RoundStateView = { ...ended, names: { w: LONG, a: 'Anna' } };
 
 describe('a 30-character name', () => {
-  it('is cut by the stylesheet at its end, never wrapped', () => {
+  it('wraps to a second line in the stylesheet, never cut with "…" (O214 N4)', () => {
     const rule = /\.player-name\s*\{([^}]*)\}/.exec(nameCss)?.[1] ?? '';
-    expect(rule).toMatch(/text-overflow:\s*ellipsis/);
-    expect(rule).toMatch(/white-space:\s*nowrap/);
-    expect(rule).toMatch(/overflow:\s*hidden/);
+    expect(rule).toMatch(/white-space:\s*normal/);
+    expect(rule).toMatch(/overflow-wrap:\s*break-word/);
+    expect(rule).not.toMatch(/text-overflow|overflow:\s*hidden/);
   });
 });
 
@@ -73,13 +73,18 @@ describe('the player lists (T210)', () => {
   it('give the name every width the team and status columns leave', () => {
     // The list holds the columns, the rows take them: the team and the status as wide as
     // their widest entry, the same on every row; the name all the rest.
-    for (const [css, list, cols] of [
-      [listCss.waiting, '.match-players', 'minmax(0, 1fr) max-content max-content'],
-      [listCss.players, '.round-player-list', 'auto minmax(0, 1fr) max-content max-content'],
-    ] as const) {
-      expect(ruleOf(css, list)).toContain(`grid-template-columns: ${cols}`);
-      expect(ruleOf(css, `${list} li`)).toMatch(/grid-template-columns:\s*subgrid/);
-    }
+    const list = '.round-player-list';
+    expect(ruleOf(listCss.players, list)).toContain(
+      'grid-template-columns: auto minmax(0, 1fr) max-content max-content',
+    );
+    expect(ruleOf(listCss.players, `${list} li`)).toMatch(/grid-template-columns:\s*subgrid/);
+  });
+
+  it('in the waiting area, under a figure, show the whole name, wrapping (O213 M3)', () => {
+    const rule = ruleOf(listCss.waiting, '.match-waiting .smg-member .player-name');
+    expect(rule).toMatch(/white-space:\s*normal/);
+    expect(rule).toMatch(/overflow-wrap:\s*anywhere/);
+    expect(rule).toMatch(/text-overflow:\s*clip/);
   });
 });
 
@@ -89,7 +94,10 @@ describe('a 30-character name, in its cells', () => {
     render(<ResultScreen state={state} game={null} viewerKey="w" standings={standings} />);
     for (const table of ['placings', 'match-standings']) {
       const [name] = expectWhole(screen.getByTestId(table));
-      const mark = name?.nextElementSibling;
+      // The name with its bust before it is one element (O212 K2); "(you)" follows that.
+      const named = name?.parentElement;
+      expect(named?.firstElementChild?.classList.contains('smg-bust')).toBe(true);
+      const mark = named?.nextElementSibling;
       expect(mark?.className).toBe('round-you-mark');
       expect(mark?.textContent).toBe(' (you)');
     }
@@ -107,7 +115,7 @@ describe('a 30-character name, in its cells', () => {
     expect(row?.parentElement?.dataset.teams).toBe('true');
   });
 
-  it('in the waiting area ("Next round"), its team and connection in columns of their own', () => {
+  it('in the waiting area ("Next round"), under its figure, then its team and connection', () => {
     const match = {
       code: 'ABC123',
       teamMatch: true,
@@ -125,7 +133,13 @@ describe('a 30-character name, in its cells', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Next round');
     const [name] = expectWhole(screen.getByTestId('match-players'));
     const parts = [...(name?.closest('li')?.children ?? [])].map((c) => c.className);
-    expect(parts).toEqual(['player-name', 'match-player-team', 'match-presence']);
+    // The figure over the name, so no bust; the team and the connection apart (O213 M3).
+    expect(parts).toEqual([
+      'smg-member-figure',
+      'player-name',
+      'match-player-team',
+      'match-presence',
+    ]);
     expect(screen.getByRole('img', { name: 'no team yet' }).className).toBe('match-player-team');
   });
 });

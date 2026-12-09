@@ -2,14 +2,13 @@
 /**
  * @file   apps/web/src/round/log.test.tsx
  * @module web/round
- * @brief  The round's lists (T142): main, "Your guesses", All; one-line rows and comments.
+ * @brief  The round's lists (T142): main and All; one-line rows and comments.
  *
  * Responsibility: the main list holds this round's guesses only, under a head with their
  *                 count and "Log (M)" counting guesses and events (T150); in individual mode
  *                 the others' guesses get no rows and, on a phone, a row of their own counts
  *                 them ("Others: Walter: 9 guesses", each name with its Discord steps; a
- *                 desktop's column has them, T260); "Your guesses" holds the viewer's own
- *                 only; the banner takes the head's place
+ *                 desktop's column has them, T260); the banner takes the head's place
  *                 on one line while its event stays in the All list; a desktop row carries its
  *                 comment on its line with the whole text as tooltip, a phone shows the newest
  *                 row's comment and a tap toggles a row's own; a guess's colour dots carry
@@ -150,15 +149,6 @@ describe('the individual-mode summary line', () => {
     const state = { ...open, roster, names: { me: 'Me', b1: 'bot-01', b2: 'bot-02' } };
     expect(othersLine(state, 'me')).toBe('Others: bot-01: 8 guesses · bot-02: 5');
     expect(othersLine({ ...state, roster: roster.slice(0, 1) }, 'me')).toBeNull();
-  });
-});
-
-describe('"Your guesses"', () => {
-  it('holds only the viewer’s guesses of this round, newest first', () => {
-    show({ kind: 'own' });
-    expect(values('own-list')).toEqual(['30', '10']);
-    expect(screen.getByTestId('list-title').textContent).toBe('Your guesses');
-    expect(screen.queryByTestId('list-all')).toBeNull();
   });
 });
 

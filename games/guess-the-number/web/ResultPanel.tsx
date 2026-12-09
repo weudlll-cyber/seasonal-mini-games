@@ -3,9 +3,10 @@
  * @module games/guess-the-number/web
  * @brief  The game's part of the result page: the secret or every player's, and the guesses.
  *
- * Responsibility: the reveal (`part`, T150): the secret in shared mode, large on a line of its
- *                 own (O110), and the round's range under it (revealed here when it was
- *                 hidden, T52); the history: each player's guesses
+ * Responsibility: the reveal (`part`, T150): the result's object beside the podium (O214 N5),
+ *                 the studio's LED panel (./studio.css `.gtn-led`) with the secret in shared mode
+ *                 in its large LED type, or that everyone had their own, and the round's range
+ *                 under it (revealed here when it was hidden, T52); the history: each player's guesses
  *                 with their answers, in individual mode with the player's own number, the
  *                 viewer's line first (02 §9), "did not guess" without one. The platform
  *                 shows placings, points, margin, teams and the fairness proof around it.
@@ -24,16 +25,22 @@ export function ResultPanel({ view, names, viewerKey, part }: ResultPanelProps):
   );
   if (part === 'reveal') {
     return (
-      <div className="gtn-result" data-testid="gtn-result">
-        {v.secret === null ? null : (
-          <p className="gtn-secret">
-            The number was <strong data-testid="secret">{formatNumber(v.secret)}</strong>
+      <section className="gtn-led gtn-result" aria-label="The number" data-testid="gtn-result">
+        <h2 className="gtn-led-title">The number</h2>
+        {v.secret === null ? (
+          <p className="gtn-led-line">Everyone had their own.</p>
+        ) : (
+          <p className="gtn-led-line gtn-secret">
+            <span className="smg-visually-hidden">The number was </span>
+            <strong className="gtn-led-number" data-testid="secret">
+              {formatNumber(v.secret)}
+            </strong>
           </p>
         )}
-        <p data-testid="result-range">
+        <p className="gtn-led-comment" data-testid="result-range">
           The range was {formatNumber(v.range.low)} to {formatNumber(v.range.high)}.
         </p>
-      </div>
+      </section>
     );
   }
   return (

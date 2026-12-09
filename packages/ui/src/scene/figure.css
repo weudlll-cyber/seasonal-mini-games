@@ -1,0 +1,107 @@
+/*
+ * @file   packages/ui/src/scene/figure.css
+ * @module ui/scene
+ * @brief  The scene's figure (the kit's player figure on its disc) and the row of cheering winners.
+ *
+ * Responsibility: DECISIONS O203, O204, O212 K2. A figure is a 3:4 box as wide as its holder: the
+ *                 kit's figure in it, full height, a flat disc at its feet in the accent colour
+ *                 (`--smg-fig`, neutral before there is one), and a gold crown over the viewer's
+ *                 head; the cheering row (`.smg-cheer`): the winners' figures, each jumping once,
+ *                 staggered. Tokens are ./scene.css's. Under reduced motion nothing moves.
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+.smg-fig {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+}
+
+/* The disc at the feet, behind the figure: the accent, a dark rim so it reads on the room. */
+.smg-fig::before {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -4%;
+  height: 16%;
+  background: var(--smg-fig, var(--smg-fig-neutral));
+  border: 1px solid var(--smg-fig-rim);
+  border-radius: 50%;
+  transition: background-color 0.4s;
+}
+
+.smg-fig-person {
+  position: relative;
+  display: block;
+  margin: 0 auto;
+}
+
+/* The viewer's crown, over the head. */
+.smg-fig-crown {
+  position: absolute;
+  left: 30%;
+  top: -16%;
+  width: 40%;
+  fill: var(--smg-fig-crown);
+  stroke: #6b4a00;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+/* The cheering winners: a row of figures; each jumps once, staggered. */
+.smg-cheer {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.smg-cheerer {
+  flex: none;
+  /* A game sets `--smg-cheer-size` on the row (Mind Games: larger with the window's height). */
+  --smg-fig-size: var(--smg-cheer-size, 2.6rem);
+  width: calc(var(--smg-fig-size) * 1.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: smg-jump 0.6s ease-out var(--smg-delay, 0ms) 1;
+}
+
+.smg-cheerer .smg-fig {
+  width: var(--smg-fig-size);
+}
+
+/* The name whole under the figure, wrapping (O214 N4). */
+.smg-cheer-name {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: break-word;
+  font-size: var(--sk-font-size-small);
+}
+
+.smg-cheerer[data-own='true'] .smg-cheer-name {
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.smg-cheer-more {
+  align-self: center;
+  font-size: var(--sk-font-size-small);
+  font-weight: var(--sk-font-weight-strong);
+}
+
+@keyframes smg-jump {
+  40% {
+    transform: translateY(-0.9rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smg-cheerer {
+    animation: none;
+  }
+
+  .smg-fig::before {
+    transition: none;
+  }
+}

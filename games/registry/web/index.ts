@@ -22,6 +22,7 @@ import {
   PlayerPanel,
   ResultPanel,
   SpectatorPanel,
+  Stage,
 } from '@smg-game/guess-the-number/web';
 import { bombDefusalWeb } from '@smg-game/bomb-defusal/web';
 import { mindGamesWeb } from '@smg-game/mind-games/web';
@@ -62,15 +63,25 @@ export interface GameWeb {
   readonly text: GameText;
   // The game's own setting definitions: one wording for every form that shows them.
   readonly settings: readonly SettingDef[];
+  // How the running round is laid out; every game names one.
   // 'board': the game's board takes the stage, the left column at full height on a desktop,
   // with its panel, the list and the action dock in the info column on the right (T123, O51,
-  // T141); by default the stage holds the round's guesses with the dock at its bottom.
+  // T141).
   // 'split': the game's input draws into the stage as with 'board', but on a desktop the stage
   // spans the round view's width: the stage's box has two children, the first (a strip) across
   // the whole width, the second on the left (3/5) beside the info column (2/5) under the strip;
   // on a phone the stage at its own height under the bar, then the info line, the list and the
   // dock (Seasonal Mind Games, owner decision O97, T351).
-  readonly layout?: 'board' | 'split';
+  // 'scene': the running round is the game's scene (O208, 02 §12.1): the stage holds the game's
+  // player panel (a spectator's panel for someone who watches), which draws the scene; it takes
+  // the whole width between a slim head (the special, the banner, "Log (N)") and the input row,
+  // a bar across the scene's foot; no info column and no list. On a phone the stage spans three
+  // rows round the input row: the scene's part marked `data-scene-row="top"` above it, the one
+  // marked "rest" below it (@smg/ui SceneFrame does both).
+  readonly layout: 'board' | 'split' | 'scene';
+  // 'board': the result's reveal is a board that gets the free height of the result's first
+  // part, as a 'board' game's does, whatever the round's layout (a scene game's grid, O208).
+  readonly resultLayout?: 'board';
   // True: a round can have 20 players or more, so the list and the Players panel give each
   // player their tag and marker (`marksOf`), the game gets them as `marks`, and a row and the
   // game's board highlight the same player (O62).
@@ -83,6 +94,14 @@ export interface GameWeb {
   // A phased game's panel in the waiting area for the viewer's own value (its pre-picks, 04
   // §4.8 rule 8); the platform shows it to the match's players and saves what it hands back.
   readonly Prefs?: ComponentType<PrefsPanelProps>;
+  // The class of the game's room (its scene's backdrop and solid panels, @smg/ui `.smg-room`), so
+  // "Before the round" stands in it (O213 M3) and the result is a room with the podium and the
+  // game's reveal as its object (O214 N5); without one the result is the kit's frame.
+  readonly room?: string;
+  // What stands behind the result's podium in the room (O213 M4): the game draws its own
+  // backdrop and places `podium` (the platform's, null where nobody placed) in it (Guess The
+  // Number's spotlights); without it the podium stands alone in the room.
+  readonly Stage?: ComponentType<ResultPanelProps & { readonly podium: ReactNode }>;
   // The game's own settings of the round just ended, from its result view, for the next round's
   // form (T338); without it the form keeps only the platform's.
   readonly kept?: (resultView: unknown) => Readonly<Record<string, SettingValue>>;
@@ -105,6 +124,11 @@ export const GAME_SCREENS: Readonly<Record<string, GameWeb>> = {
     Result: ResultPanel,
     text: gtnText,
     settings: gtnSettingDefs,
+    // The studio scene (O208, 02 §12.1), its room also round "Before the round" (O213 M3).
+    layout: 'scene',
+    room: 'gtn-studio',
+    // The spotlights on the winner behind the result's podium (O213 M4).
+    Stage,
   },
   safecracker: safecrackerWeb,
   'bomb-defusal': bombDefusalWeb,

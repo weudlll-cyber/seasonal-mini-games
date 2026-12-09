@@ -6,35 +6,43 @@
  * Responsibility: shown before the first round and between rounds (O23): whether the next
  *                 round is set up and who starts it (in a series: that it starts by itself, with
  *                 its round count and pause, ./SeriesStatus); a phased game's own panel for the
- *                 viewer's pre-picks (./GamePrefs); and every player with their name (one
- *                 line, cut with an ellipsis only where the row is too narrow,
- *                 ../round/PlayerName), their team under the heading "Team" as its icon alone
- *                 (its name the icon's accessible name and tooltip, "no team yet" a named dash,
- *                 ../season/TeamIcon, T212) and their connection (a dot and "online" or
- *                 "away"), the columns as wide as their widest entry (T210). A player picks a team once and keeps it for the match
- *                 (O26): until their first round the area says what teams are for and shows
- *                 the four team buttons, the chosen one pressed, in its season colour with its
- *                 icon in the text colour and a check (03 §5); afterwards no buttons, and
+ *                 viewer's pre-picks (./GamePrefs); and every player standing as their figure
+ *                 (O212 K2), in a team match grouped by team with a "No team yet" group, a player
+ *                 who picks walking over (@smg/ui FigureGroups, O213 M3), under it the name (the
+ *                 whole name, wrapping, ../round/PlayerName), the team as its icon (its name the
+ *                 icon's accessible name and tooltip, "no team yet" a named dash,
+ *                 ../season/TeamIcon, T212) and the connection (a dot and "online" or "away").
+ *                 Before the round the area is the game's room (its `room`, @smg/ui `.smg-room`,
+ *                 O213 M3), without boxes: what is read is plain text on its ground (O214 N6);
+ *                 beside a result it is a frameless column. A player picks a team once and keeps it for the match
+ *                 (O26): until their first round the area says in two short lines what teams
+ *                 are for and shows the four team buttons in one row, the chosen one pressed, in
+ *                 its season colour with its icon in the text colour and a check (03 §5);
+ *                 afterwards no buttons, and
  *                 beside a result the area holds only the status line and the players. Team
  *                 refusals in plain words. A match without teams (O34) shows no team text,
  *                 buttons or column: the rows hold the name and the connection only. The match
  *                 chat is not part of the area: the match page shows it docked under the waiting
  *                 page (O189), or as a panel of its own beside a result (./MatchPage, T116). The
  *                 area is two parts, what the player does (state, pre-picks, team) and who is
- *                 here, which the waiting page puts side by side (./waiting.css, O190).
- * Depends on:     react, @smg/contracts, ../live/socket, ../round/PlayerName, ../round/roundText,
- *                 ../season/*, ./SeriesStatus, ./GamePrefs
+ *                 here, which the waiting page puts side by side (./waiting.css, O190); who is
+ *                 here is the kit's ScrollBox, "More below" where its rows scroll (O209).
+ * Depends on:     react, @seasonal/kit/react, @smg-game/registry/web, @smg/contracts, @smg/ui,
+ *                 ../live/socket, ../round/PlayerName, ../round/roundText, ../season/*,
+ *                 ./SeriesStatus, ./GamePrefs
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon, useScrollTabStop } from '@seasonal/kit/react';
+import { ScrollBox, SeasonIcon, useScrollTabStop } from '@seasonal/kit/react';
+import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { MatchDetailsView, TeamName } from '@smg/contracts';
+import { FigureGroups, type FigureGroup, type GroupMember } from '@smg/ui';
 import { useState, type CSSProperties, type ReactElement } from 'react';
 
 import { intent } from '../live/socket.js';
 import { PlayerName } from '../round/PlayerName.js';
 import { codeText } from '../round/roundText.js';
-import { SEASONS, seasonColor, teamName } from '../season/season.js';
+import { SEASON_NAMES, SEASONS, seasonColor, teamName } from '../season/season.js';
 import { TeamIcon } from '../season/TeamIcon.js';
 import { GamePrefs } from './GamePrefs.js';
 import { SeriesStatus } from './SeriesStatus.js';
@@ -68,7 +76,7 @@ function Teams({ match, viewerKey, reload }: Props): ReactElement {
             style={{ '--season': seasonColor(t) } as CSSProperties}
             onClick={() => void choose(t)}
           >
-            <SeasonIcon season={t} size="1rem" mono={mine === t} /> {teamName(t)}
+            <SeasonIcon season={t} size="1rem" mono={mine === t} /> {SEASON_NAMES[t]}
             {mine === t ? (
               <span className="match-team-check" aria-hidden="true">
                 ✓
@@ -86,38 +94,62 @@ function Teams({ match, viewerKey, reload }: Props): ReactElement {
   );
 }
 
-// One row per player: the name, the team, and the connection apart from it (not by colour
-// alone: a filled or a hollow dot, and the word).
-function Players({ match }: { readonly match: MatchDetailsView }): ReactElement {
-  const connected = new Set(match.connected);
+type Player = MatchDetailsView['players'][number];
+
+// Under a player's figure: the name, the team as its icon, and the connection apart from it (not
+// by colour alone: a filled or a hollow dot, and the word). The figure above is the player's, so
+// the name has no bust of its own here.
+function MemberLabel(p: {
+  readonly player: Player;
+  readonly teams: boolean;
+  readonly online: boolean;
+}): ReactElement {
   return (
-    <ul className="match-players" data-testid="match-players" data-teams={match.teamMatch}>
-      {/* The team column's heading; a screen reader hears each icon's name instead. */}
-      {match.teamMatch ? (
-        <li className="match-players-head" aria-hidden="true">
-          <span /> <span>Team</span> <span />
-        </li>
+    <>
+      <PlayerName name={p.player.name} steps={p.player.steps} />{' '}
+      {p.teams ? (
+        <>
+          <TeamIcon team={p.player.team} className="match-player-team" />{' '}
+        </>
       ) : null}
-      {match.players.map((p) => {
-        const online = connected.has(p.playerKey);
-        return (
-          // The spaces between the parts keep them apart for screen readers; the grid
-          // does not render them.
-          <li key={p.playerKey}>
-            <PlayerName name={p.name} steps={p.steps} />{' '}
-            {match.teamMatch ? (
-              <>
-                <TeamIcon team={p.team} className="match-player-team" />{' '}
-              </>
-            ) : null}
-            <span className="match-presence" data-online={online}>
-              <span className="match-dot" aria-hidden="true" /> {online ? 'online' : 'away'}
-            </span>
-          </li>
-        );
-      })}
-    </ul>
+      <span className="match-presence" data-online={p.online}>
+        <span className="match-dot" aria-hidden="true" /> {p.online ? 'online' : 'away'}
+      </span>
+    </>
   );
+}
+
+// The players standing as figures, in a team match grouped by team (the four, then "No team yet"),
+// a player who picks walking over to their team (@smg/ui FigureGroups, O213 M3); without teams
+// one group (O34).
+function Players({ match, viewerKey }: Props): ReactElement {
+  const connected = new Set(match.connected);
+  const member = (p: Player, color: string | null): GroupMember => ({
+    key: p.playerKey,
+    figure: p.figure,
+    own: p.playerKey === viewerKey,
+    color,
+    label: <MemberLabel player={p} teams={match.teamMatch} online={connected.has(p.playerKey)} />,
+  });
+  const groups: FigureGroup[] = match.teamMatch
+    ? [
+        ...SEASONS.map((t) => ({
+          key: t,
+          title: (
+            <>
+              <SeasonIcon season={t} size="1.1rem" /> {teamName(t)}
+            </>
+          ),
+          members: match.players.filter((p) => p.team === t).map((p) => member(p, seasonColor(t))),
+        })),
+        {
+          key: 'none',
+          title: 'No team yet',
+          members: match.players.filter((p) => p.team === null).map((p) => member(p, null)),
+        },
+      ]
+    : [{ key: 'all', title: 'Players', members: match.players.map((p) => member(p, null)) }];
+  return <FigureGroups groups={groups} testId="match-players" />;
 }
 
 // Whether the next round is set up, and who acts now (also ./NextRound's line).
@@ -138,6 +170,14 @@ export function stateText(match: MatchDetailsView): string {
     : 'Waiting for the host to start the next round.';
 }
 
+// Before the round the area is the game's room (O213 M3); beside a result a frameless column.
+const roomOf = (match: MatchDetailsView, after: boolean): string =>
+  after ? '' : ` smg-room ${GAME_SCREENS[match.gameId]?.room ?? ''}`;
+
+// What teams are for: to a player who picks now, and before the round to a watcher too.
+const tellsTeams = (match: MatchDetailsView, after: boolean, choosing: boolean): boolean =>
+  choosing || (match.teamMatch && !match.youPlayer && !after);
+
 export function WaitingArea(p: Props): ReactElement {
   const { match } = p;
   // Where a part scrolls inside its column (./waiting.css), it is a Tab stop.
@@ -145,9 +185,10 @@ export function WaitingArea(p: Props): ReactElement {
   const playersScrolls = useScrollTabStop();
   // The team is chosen once, before the player's first round (O26), in a team match (O34).
   const choosing = match.teamMatch && match.youPlayer && !match.teamLocked;
+  const room = roomOf(match, p.after);
   return (
     <section
-      className="sk-panel smg-stack match-waiting"
+      className={`sk-panel sk-panel--bare smg-stack match-waiting${room}`}
       aria-labelledby="waiting-title"
       data-testid="waiting-area"
     >
@@ -158,19 +199,21 @@ export function WaitingArea(p: Props): ReactElement {
         <p data-testid="waiting-state">{stateText(match)}</p>
         <SeriesStatus match={match} />
         <GamePrefs match={match} />
-        {choosing || (match.teamMatch && !match.youPlayer && !p.after) ? (
-          <p className="smg-muted">
-            Pick a season team for this match: in shared rounds the winner’s team gets a point. You
-            keep it for the whole match; without a choice you join the smallest team when your first
-            round starts.
+        {/* One or two short lines (O213 M3). */}
+        {tellsTeams(match, p.after, choosing) ? (
+          <p className="match-team-why">
+            Pick a season team: in shared rounds the winner’s team gets a point. You keep it all
+            match; without a pick you join the smallest team.
           </p>
         ) : null}
         {choosing ? <Teams {...p} /> : null}
       </div>
-      <div ref={playersScrolls} className="match-waiting-players">
-        <h3>Players</h3>
-        <Players match={match} />
-      </div>
+      {/* The kit's scroll box: "More below" while figures lie under its edge (O209). */}
+      <ScrollBox boxRef={playersScrolls} className="match-waiting-players">
+        {/* Over the team groups; a match without teams has one group, its title "Players". */}
+        {match.teamMatch ? <h3 className="match-players-title">Players</h3> : null}
+        <Players {...p} />
+      </ScrollBox>
     </section>
   );
 }

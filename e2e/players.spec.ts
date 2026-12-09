@@ -9,7 +9,8 @@
  *                 round follows it with the players' teams and no team buttons (O23). Journey 6
  *                 — a reload during a Frost round keeps the cooldown, shows the guess once and
  *                 the held answer arrives after the reload. Journey 7 — a guest watching a round
- *                 under `own` sees that players guessed and never a number or an answer.
+ *                 under `own` sees in the studio's "Just in" that players guessed and never a
+ *                 number or an answer (O208).
  * Depends on:     @playwright/test, ./play
  * Spec:           docs/spec/09-testing-strategy.md §4 (journeys 5, 6, 7); docs/spec/02-game-guess-the-number.md §6.2, §11;
  *                 docs/spec/03-seasonal-specials.md §2.4, §5
@@ -18,9 +19,11 @@ import { expect, test } from '@playwright/test';
 
 import {
   abortMatch,
+  ANSWER,
   attempt,
   call,
   closeAll,
+  COMMENT,
   hostRound,
   openMatch,
   ownRows,
@@ -100,7 +103,7 @@ test('journey 6: a reload mid-round keeps the cooldown and delivers the held ans
     await p.page.reload();
     await expect(p.page.getByTestId('cooldown')).toHaveAttribute('data-ready', 'false');
     await expect(ownRows(p.page)).toHaveCount(1);
-    await expect(ownRows(p.page).locator('.round-answer')).toBeVisible({ timeout: 10_000 });
+    await expect(ownRows(p.page).locator(ANSWER)).toBeVisible({ timeout: 10_000 });
     await expect(ownRows(p.page)).toHaveCount(1);
   } finally {
     await abortMatch(p, started.matchCode);
@@ -120,14 +123,18 @@ test('journey 7: a guest sees guesses happen but no number under own', async ({ 
   });
   try {
     await visit(guest, started.matchCode);
-    const panel = guest.page.getByTestId('gtn-spectator');
-    await expect(panel).toBeVisible({ timeout: 10_000 });
-    const list = guest.page.getByTestId('guess-list');
-    await expect(list).toContainText('bot-01guessed', { timeout: 15_000 });
-    const seen = `${(await panel.textContent()) ?? ''} ${(await list.textContent()) ?? ''}`;
-    expect(seen).not.toMatch(/higher|lower|correct|guessed ?\d/);
-    // No answer, so no closeness comment either (O21).
-    await expect(list.locator('.round-answer, .round-comment')).toHaveCount(0);
+    // The studio (O208): "Just in" names who guessed, never the number.
+    const scene = guest.page.getByTestId('scene');
+    await expect(scene).toBeVisible({ timeout: 10_000 });
+    const list = guest.page.getByTestId('just-in');
+    await expect(list).toContainText('bot-01a guess', { timeout: 15_000 });
+    await expect(guest.page.getByTestId('led-number')).toHaveText('?');
+    expect((await scene.textContent()) ?? '').not.toMatch(/higher|lower|correct/);
+    for (const value of await list.locator('.gtn-value').allTextContents()) {
+      expect(value).toBe('a guess');
+    }
+    // No answer, so no closeness comment and no best guess in the ranking either (O21).
+    await expect(scene.locator(`${ANSWER}, ${COMMENT}, .gtn-rank-best, .gtn-heat`)).toHaveCount(0);
   } finally {
     await abortMatch(p, started.matchCode);
     await closeAll([p, guest]);

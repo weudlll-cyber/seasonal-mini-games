@@ -15,8 +15,10 @@
  *                 A game whose guesses are not numbers gives them and their answers in words
  *                 (`text`, `answer`) or as colour dots (`swatches`, T143), and words its own special
  *                 (`specialRule`, T119). A phased game's panels also get the round's timing and
- *                 the viewer's own part of the match (T327). The
- *                 panels learn the cooldown's seconds left and the players' names and colours,
+ *                 the viewer's own part of the match (T327); every panel the open round's end
+ *                 by its time limit (`endsAt`) and the server's time. The
+ *                 panels learn the cooldown's seconds left and the players' names, colours and
+ *                 figure codes (the kit's player figure, O212),
  *                 and `buttonText` words every send button during the cooldown (T125).
  * Depends on:     ./module
  * Used by:        ./index, games/<game>/web, games/registry/web, apps/web
@@ -63,7 +65,25 @@ export interface OwnMatchPart {
   readonly refusedPrePick: string | null;
 }
 
+// One line of the match's player standings as the server ranks them (02 §9): a game that draws
+// them beside its round (Mind Games' table look, O200) shows them as given and ranks nothing.
+export interface StandingRow {
+  readonly playerKey: string;
+  readonly name: string;
+  readonly rank: number;
+  readonly points: number;
+  // The player's figure code (the kit's player figure, K153, O212 K2), as the server sends it.
+  readonly figure?: string | undefined;
+}
+
+// Every player's figure code by key (the round's `figures` and the match's players, O212 K2): a
+// game draws its players with the kit's player figure from it (a bust before a name in a list,
+// the full figure in a scene).
+export type Figures = Readonly<Record<string, string>>;
+
 export interface PlayerPanelProps {
+  // The match's standings before this round, for a game that shows them beside the round.
+  readonly standings?: readonly StandingRow[] | undefined;
   // The game's player view from the server; the panel only renders it.
   readonly view: unknown;
   readonly act: (action: unknown) => Promise<ActReply>;
@@ -84,6 +104,7 @@ export interface PlayerPanelProps {
   // a game that draws players elsewhere too (Seasonal Target's dots, T125).
   readonly names: Readonly<Record<string, string>>;
   readonly colors: Readonly<Record<string, string>>;
+  readonly figures?: Figures | undefined;
   // A game with player tags (O62): every player's tag and marker, as the list shows them, and
   // the viewer's own key; absent for the other games.
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
@@ -91,14 +112,23 @@ export interface PlayerPanelProps {
   // A phased round's timing and the viewer's own part of its match (DECISIONS T327).
   readonly timing?: PhasedTiming | undefined;
   readonly own?: OwnMatchPart | undefined;
+  // When the open round ends by its time limit (server time), else null: for a game that
+  // draws the round's clock in its scene (Bomb Defusal's timer).
+  readonly endsAt?: number | null | undefined;
 }
 
 export interface SpectatorPanelProps {
+  readonly standings?: readonly StandingRow[] | undefined;
   readonly view: unknown;
   // A phased round's timing (DECISIONS T327).
   readonly timing?: PhasedTiming | undefined;
+  // When the open round ends by its time limit, else null, and the server's time (06 §4.1),
+  // as the player's panel has them.
+  readonly endsAt?: number | null | undefined;
+  readonly now?: () => number;
   readonly names: Readonly<Record<string, string>>;
   readonly colors: Readonly<Record<string, string>>;
+  readonly figures?: Figures | undefined;
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
   readonly viewerKey?: string | null | undefined;
   readonly season: Season;
@@ -112,6 +142,7 @@ export interface ResultPanelProps {
   readonly view: unknown;
   readonly names: Readonly<Record<string, string>>;
   readonly colors: Readonly<Record<string, string>>;
+  readonly figures?: Figures | undefined;
   readonly viewerKey: string | null;
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
   readonly part: 'reveal' | 'history';

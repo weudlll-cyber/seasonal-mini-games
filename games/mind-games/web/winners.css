@@ -3,70 +3,61 @@
  * @module games/mind-games/web
  * @brief  Styles of the result's winners panel (./WinnersPanel).
  *
- * Responsibility: the owner's reference of 2026-11-15 (MG-N8): the panel in the win green (a
- *                 14 % fill, a 2 px frame, radius 18 px, padding 12 × 16 px), its title 16 px in
- *                 green (the theme's success text colour on the light page, T360), the chips green
- *                 with dark text, 14 px bold, at most 220 px with an ellipsis, "+N more" an outline
- *                 chip and its list over the page; without a winner a neutral panel. On a phone the
- *                 chips at most 150 px and "+N more" a 44 px target. The green and the dark text
- *                 come from ./result.css (`--mg-win`, `--mg-win-ink`, `--mg-win-title`).
+ * Responsibility: the winners' table (O204): the scene's green felt in a wooden rail, the winners cheering
+ *                 on it as figures larger than the seated ones (growing with the window's height), each
+ *                 with its name under it, and "+N more" (a button) whose list opens over the page. On a
+ *                 phone the figures are smaller. The green and the dark text come from ./result.css
+ *                 (`--mg-win`, `--mg-win-ink`); the scene's tokens from @smg/ui scene.css.
  * Spec:           docs/spec/02e-game-mind-games.md §9
  */
-/* The winners panel. */
+/* The winners' table: a green felt in a wooden rail (the scene's tokens), the cheering figures on it. */
 .mg-winners {
   position: relative;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: calc(var(--fit, 1) * 8px);
-  padding: calc(var(--fit, 1) * 12px) 16px;
-  border: 2px solid var(--mg-win);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--mg-win) 14%, transparent);
+  padding: calc(var(--fit, 1) * 10px) 16px;
+  border: var(--smg-rail) solid transparent;
+  border-radius: 2.4rem;
+  color: var(--smg-on-felt);
+  background:
+    var(--smg-felt) padding-box,
+    var(--smg-rim) border-box;
+  box-shadow:
+    0 0 0 2px var(--smg-rim-edge),
+    var(--smg-table-shadow),
+    inset 0 0 2rem rgb(0 0 0 / 40%);
 }
 
 .mg-winners > strong {
-  color: var(--mg-win-title);
   font-size: var(--sk-font-size-body);
+  text-align: center;
 }
 
-.mg-winners[data-none='true'] {
-  border-color: var(--sk-color-border);
-  background: var(--sk-color-surface);
-}
-
-.mg-winners[data-none='true'] > strong {
-  color: var(--sk-color-text);
-}
-
-.mg-chips {
-  display: flex;
-  flex-wrap: wrap;
-  /* A taller "+N more" (a phone's 44 px target) does not stretch the chips of its row. */
+/* The winners cheer larger than the seated ones (3.6 rem in the reference picture, scaled with it, N1),
+   and the row fills the panel's width. */
+.mg-winners .smg-cheer {
+  --smg-cheer-size: 3.6rem;
+  width: 100%;
+  flex: 1 1 auto;
   align-items: center;
-  gap: 6px;
+  gap: 0.6rem;
 }
 
-.mg-chip {
-  max-width: 220px;
-  padding: 4px 12px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--mg-win);
-  color: var(--mg-win-ink);
-  font-size: var(--sk-font-size-small);
-  font-weight: var(--sk-font-weight-strong);
-  white-space: nowrap;
-  text-overflow: ellipsis;
+.mg-winners .smg-cheer-name,
+.mg-winners .smg-cheer-more {
+  color: var(--smg-on-felt);
 }
 
-.mg-chip-more {
-  min-height: 30px;
+/* "+N more": a button the size of a touch target, beside the figures. */
+.mg-winners .smg-cheer-more {
+  min-height: var(--sk-hit-target);
   padding: 0 12px;
-  border: 1px solid var(--mg-win-title);
+  border: 1px solid var(--smg-on-felt);
   border-radius: 999px;
   background: transparent;
-  color: var(--mg-win-title);
   font: inherit;
   font-size: var(--sk-font-size-small);
   font-weight: var(--sk-font-weight-strong);
@@ -95,6 +86,23 @@
   display: none;
 }
 
+/* A desktop (the reference composition, N1): the headline and the figures share one line, so the
+   standings under the cards keep their rows whole (O202, O207); the names stay under the figures.
+   The figures' size: ./resultScene.css. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .mg-winners {
+    flex-flow: row wrap;
+    align-items: center;
+    column-gap: 12px;
+    padding-block: 6px;
+  }
+
+  .mg-winners .smg-cheer {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
 /* A phone (the platform's rule). */
 @media (max-width: 899px), (orientation: portrait) {
   .mg-winners {
@@ -102,22 +110,8 @@
     padding: 10px 12px;
   }
 
-  .mg-winners > strong {
-    font-size: var(--sk-font-size-body);
-  }
-
-  .mg-chips {
-    gap: 5px;
-  }
-
-  .mg-chip {
-    max-width: 150px;
-    padding: 3px 10px;
-    font-size: var(--sk-font-size-small);
-  }
-
-  .mg-chip-more {
-    min-height: var(--sk-hit-target);
-    font-size: var(--sk-font-size-small);
+  .mg-winners .smg-cheer {
+    --smg-cheer-size: 2.6rem;
+    gap: 0.2rem;
   }
 }

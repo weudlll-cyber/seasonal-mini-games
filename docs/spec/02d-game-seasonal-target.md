@@ -68,14 +68,14 @@ Feedback travels as in [02](02-game-guess-the-number.md) §6.1 (to the guesser, 
 
 ## 6. What others learn, and the guessed tiles
 
-Visibility (`round.feedbackVisibility`, owner decision 8) works as [02](02-game-guess-the-number.md) §6.2 through the engine's room line (04 §4.7). Each guess also marks its **tile**:
+**During the round a player never sees where another player guessed** (owner decision O213 M5, 2026-12-08): the board shows only the viewer's own guesses with their heat; of another player's guess the views, the room's line and the ranking carry who and when and, where the visibility shows answers, its **heat** (the answer's tier, `heatOf`: "Warm", "Found"), never its tile, its distance, its direction or its comment. The server filters this in the game's player and spectator views and in the engine's room line (`GuessRules.heat`, 04 §4.7); no client receives another player's tile before the round has ended. After the end the result shows every guess, the target and the winning hit (§9). Visibility (`round.feedbackVisibility`, owner decision 8) still decides whether the heat is shown:
 
-| Mode / visibility | Others see in the list | Others' guessed tiles on the viewer's grid |
+| Mode / visibility | Others see in the list and the ranking | Others' guessed tiles on the viewer's grid |
 |---|---|---|
 | Shared, `own` | "Anna guessed" | none |
-| Shared, `numbers` | "Anna (12, 7)" | the tile with Anna's corner mark, no fill |
-| Shared, `full` | "Anna (12, 7) — 9 away, NE ↗" or "— Warm", and the comment | the tile filled by its answer, with Anna's corner mark |
-| Individual | "Anna guessed" | none (her tiles mean nothing on the viewer's grid) |
+| Shared, `numbers` | "Anna guessed" (no tile since O213 M5) | none |
+| Shared, `full` | "Anna — Warm", coloured by the heat; the ranking's hottest heat | none |
+| Individual | "Anna guessed" | none |
 
 - **Fill:**
   - in `distance` and `direction` mode a 5-step scale from the server's tier (O45): 1 cold (way off, cold), 2 cool, 3 warm, 4 hot, 5 burning (burning, just missed); in `closeness` mode, where the tier is the whole answer, a colour of its own for each of the seven tiers (DECISIONS T151); `correct` its own dark fill with a target glyph ◎;
@@ -83,8 +83,8 @@ Visibility (`round.feedbackVisibility`, owner decision 8) works as [02](02-game-
   - in the guess list a miss's answer is written in its tile's step colour (a text shade of the fill, 4.5:1 or more on the list's rows in both themes), never the platform's green; a found target keeps the platform's colour (O51);
   - the colours are custom properties with a light and a dark value; every fill is at 3:1 or more against the empty tile and the number on it at 4.5:1 or more against the fill, in both themes.
 - **Own tiles:** a frame inside the tile, a 2 px ring in the ink colour around the viewer's own colour (the colour of their list rows), seen on every fill at 30 × 30 px in both themes (DECISIONS T151); always all shown. Under Frost an own tile shows the frame with "…" and no fill until its answer arrives.
-- **Others' tiles:** a small corner dot in the one colour the platform's list gives that player (`colors` of the panel props), ringed 2 px in the empty tile's colour so it shows on every fill; the number moves down clear of it (O51); others' guesses are those the engine's view carries (the newest 60, 04 §4.7); others see them when the view's `releasedBefore` lets them (04 §4.1).
-- **Several guesses on one tile:** the tile shows the closest answer (found, then the nearer tier, then the smaller distance), and its tooltip and label list every guess on it: "column 5, row 5: You — 9 tiles away, to the north-east; Anna — 4 tiles away, to the south". The guess list lists every guess too. Colour is never alone: every tile names its coordinates and its guesses in words.
+- **Others' tiles (the result only, O213 M5):** a small corner dot in the one colour the platform's list gives that player (`colors` of the panel props), ringed 2 px in the empty tile's colour so it shows on every fill; the number moves down clear of it (O51).
+- **Several guesses on one tile** (the viewer's own during the round, everyone's on the result): the tile shows the closest answer (found, then the nearer tier, then the smaller distance), and its tooltip and label list every guess on it: "column 5, row 5: You — 9 tiles away, to the north-east; Anna — 4 tiles away, to the south". The guess list lists every guess too. Colour is never alone: every tile names its coordinates and its guesses in words.
 
 ## 7. Closeness tiers and comments (owner, decision 21; table *proposal*)
 
@@ -123,7 +123,7 @@ At `opensAt` the hint names two grid quarters, one of which holds the secret.
 - **Quarters:** the west half is columns 1 … ⌈W/2⌉, the north half rows 1 … ⌈H/2⌉ (as 03 §2.1's lower half). The second quarter, the decoy, is drawn uniformly from the other three with the round's randomness under `spring/<shared|playerId>`, so the fairness proof recomputes it (§10). The two always travel in the fixed order north-west, north-east, south-west, south-east, never "target first", so nothing a client receives tells the target's quarter from the decoy (05 §3).
 - **Words:** "Free hint: the target is in one of the two green quarters, north-west (columns 1–10, rows 1–10) or south-east (columns 11–20, rows 11–20)."; the phone's info line "Hint: NW or SE" in the season colour. Shared: one hint for everyone and spectators; individual: each player their own pair, spectators "Spring Herald: everyone got a free hint." (03 §2.1).
 - **Tint:** both quarters' empty tiles are tinted a clear green, the same in both themes (ink 8.5:1 on it), each with a small "Hint" tag on its tile nearest the grid's corner that is inside the target area, so a halving that dims the corner moves the tag (DECISIONS T144; left out while that tile is guessed or fallen); filled tiles keep their fill, and the tint never looks like the hatch of fallen tiles or the faded area outside a halving (O51).
-- The hint line stays in the game's panel all round; the list does not repeat it. `spring.hintType` does not apply. Intro and info sentence (`GameText.specialRule`): "Everyone learns two quarters of the grid; one of them hides the target."
+- The hint line stays in the game's panel all round; the list does not repeat it. In a window under 400 px high (a phone with its keyboard open, 375 × 367) the line is a one-line **Hint** button on the plaque that opens the same words as a sheet at the bottom, closed by Close, the button or Escape, as "Fallen (N)" on a phone (owner decision O210 F4), so the board keeps its room. `spring.hintType` does not apply. Intro and info sentence (`GameText.specialRule`): "Everyone learns two quarters of the grid; one of them hides the target."
 
 ### 8.2 Summer — Heatwave; Winter — Frost
 
@@ -135,16 +135,10 @@ Every `autumn.intervalS`, `autumn.count` tiles fall (default 10), drawn uniforml
 
 1. `c` lies in the current window (shared mode; the whole grid without halving), or in individual mode in at least one player's current window;
 2. `c` has not fallen, is no player's secret, and no player has guessed it in this round (any visibility, as DECISIONS T111);
-3. only with a shared secret and visibility `full`: for every answer delivered before the Frost cut `releasedBefore` to a guess `g`, `c` gets the same answer from `g` as the secret did:
-   - in `direction` mode the same rounded distance, the same direction by the §5 rule and the same tier;
-   - in `distance` mode the same rounded distance and tier, whatever the direction (owner decision 43);
-   - in `closeness` mode the same tier by the §7 table with `c` in place of `s`.
-
-   The tier counts in every mode because it is shown as the tile's colour and one rounded distance can span two tiers. With `own`, `numbers` or in individual mode no answer is public and rule 3 does not apply.
+3. *(removed by O213 M5)* Up to 2026-12-08 a shared secret with visibility `full` kept only tiles that gave every delivered public answer the same answer as the secret. Since another player's answer is no longer public (§6: its heat alone, without the tile), no answer is public in any visibility and no answer narrows the candidates; the fallen tiles therefore tell nothing about others' answers.
 
 - Falls stop when fewer than `autumn.minCellsLeft` candidates (default 10) would remain; the last fall removes only as many as that allows.
 - Fallen tiles are hatched on every grid (a pattern, not colour alone), listed in the Fallen tiles panel and named in the special's list row ("Leaf Fall: 10 tiles fell.", from the second fall on "Leaf Fall: 10 tiles fell (fall 2).", so the rows differ, DECISIONS T140); a fallen tile is refused at no cost (§4, check 5).
-- With `full`, falls lie where the target can still be: accepted by owner decision 37 ([03](03-seasonal-specials.md) §2.3).
 - Intro and info sentence: "Every so often, some tiles without a target fall off the grid."
 
 ### 8.4 Halving *(proposal)*
@@ -164,12 +158,13 @@ Winning, placings, margin and points are [02](02-game-guess-the-number.md) §8�
 
 - The **closest miss** (shared, with a winner and no second hit in the margin window, owner decision 22) is the wrong guess of another player with the smallest `n`, the earlier on a tie: "Closest miss besides the winner: Anna, right next to the target (13, 11)." when it touches, else "Closest miss besides the winner: Anna, 3 tiles away (9, 10)."
 - A time-up result without a winner shows the round's closest guess instead, "Closest guess: …" (DECISIONS T145).
+- **In the room** (owner, 2026-12-08, O213 M4, O214 N5): the result room's object is the board with the target and every guess (the winning hit on the target), in the board's room ([02](02-game-guess-the-number.md) §9), large at the left with the podium and the placings beside it (§11); the game draws no backdrop of its own behind the podium.
 
 The **result grid** is the same tile grid, square and as tall as the result screen's box leaves free (the round's board box and measuring, O51): the secret tile ringed in the season colour, its coordinates in text ("Target: column 12, row 10"), and every guess of the round on its tile (filled, framed or marked as in §6; nothing is secret any more), the legend and the fallen tiles hatched. Individual mode: the viewer's grid shows their own target and their own guesses (another player's answers are about their own target); every player's target and guesses are listed in text, as 02 §9.
 
 ## 10. What a spectator sees
 
-As [02](02-game-guess-the-number.md) §11, with the grid: others' tiles at shared `numbers` (corner marks) and `full` (filled by their answers), none under `own` or in individual mode; fallen tiles hatched; the shared quarter tinted and the shared window (tiles outside dimmed); individual: only the count or size lines; never a secret tile, an individual quarter or an individual window. The spectator's grid fills the stage like the player's input.
+As [02](02-game-guess-the-number.md) §11, with the grid: no player's tile during the round (O213 M5), the list and the ranking giving their heat under shared `full`; fallen tiles hatched; the shared quarter tinted and the shared window (tiles outside dimmed); individual: only the count or size lines; never a secret tile, an individual quarter or an individual window. The spectator's grid fills the stage like the player's input.
 
 ## 11. Player screen
 
@@ -193,10 +188,14 @@ Layout, top bar, banner, list, intro and accessibility follow [02](02-game-guess
 - **Players by tag (owner decision 62):** a round can have 20 or more players, so a player is named by their tag, not by colour alone:
   - each guessed tile of 20 px or more shows its guesser's tag in its corner ("you" for the viewer, else the number as public views show it, p1, p2 …, a Quick Test bot b7), and the same tag starts that player's list rows;
   - a colour and a marker shape support it, eight colours that share no hue with the heat scale times three shapes (filled dot, ring, square), 24 combinations handed out in join order, also beside the name in the list and the Players panel;
-  - hovering or focusing a list row highlights that player's tiles and fades the other guessed tiles; hovering or focusing a tile highlights that player's rows; on a phone a tap on a row highlights for 3 s;
+  - on the result's grid (others' tiles show only there, O213 M5) hovering or focusing a list row highlights that player's tiles and fades the other guessed tiles; hovering or focusing a tile highlights that player's rows; on a phone a tap on a row highlights for 3 s;
   - below 20 px (a phone's 20 × 20 and 30 × 30 grids) the tag is not drawn on the tile; the highlight and the loupe, which shows the tags at its large tile size, carry it (DECISIONS T196).
-- **Result:** the grid as large as the first part allows: on a desktop its column beside a 22rem placings column (427 px at 1280 × 720); on a phone a square as wide as the card, the placings below it one line a row ("–" for took part, "Pts" for Points), "dev-host (you)" whole (DECISIONS T195, T211). The result's grid carries the players' tags and the row↔tile highlight of the round, with its placings rows (T211). The viewer's own list rows show the "you" tag once (T204).
+- **Result:** the result room (O214 N5): the board is the room's object, with the target and every guess. On a desktop it stands at the left over the stage's and the placings' rows (448 px high in the 1280 × 720 picture), the podium and the placings in a 23rem column at its right; on a phone the board takes the height the head, the podium and the placings leave on the screen (O214 N7, replacing the square as wide as the card of T195), the placings below it one line a row ("–" for took part, "Pts" for Points), "dev-host (you)" whole (DECISIONS T211). The result's grid carries the players' tags and the row↔tile highlight of the round, with its placings rows (T211). The viewer's own list rows show the "you" tag once (T204).
 - Never colour alone: own tiles by frame, others' by their tag and name, fallen tiles by hatch, answers always in words on the tile's label and in the list. A tile's accessible name starts with what it shows, the number and then its corner tag, then its position and its guesses ("9, b1, column 4, row 4: Anna — 9 tiles away"; WCAG 2.5.3, owner decisions O135, O140). In dark the corner tag's text is the theme's text colour on its marker's card, at 4.5:1 or more (O140).
+
+### 11.1 Round screen: the target room (owner decision O208)
+
+The scene of [02](02-game-guess-the-number.md) §12.1 (standings left, each line and ranking row with the player's bust, O212 K2, ranking right with the own row pinned unless it is the first row, O209, the board whole in view down to 1024 × 600 with or without an open panel, E1, the guess control as a bar under them, the phone order there). On a desktop the room is one composition designed at 1280 × 720 and scaled as a whole at every other size (O211 H5, 02 §12.1), its reference the room's own size there, 1216 × 530 px (76 × 33.125 rem, the chat being a button), so the board's tiles are 22 px and draw their tags (scale 0.675 at 1024 × 600, 1.526 at 1920 × 1000; its smallest text 14.0 px at 1024 × 600, the "Hint" tags at the picture's 20 px text; a tile's player tag follows the tile, T196): the grid of §11 framed as a board on the wall of a room of its own, as large as the centre allows; the viewer's own guess flies to its tile as a dart (no other tile is on the board, O213 M5). A ranking row: place, name, the hottest guess's heat as a swatch and in words (never its tile), the tries. The chat stays a button (§11, O109). On a short phone (under 700 px high: 375 × 667, the keyboard open) "Log (N)" is a button at the input bar's end, which has the room beside the selected tile and Guess, instead of a row of its own over the room; a special's banner keeps that row while it shows (O209, E3). The rest of §11 (selection, loupe, tags, coordinates) holds.
 
 ## Decided while building (proposals)
 

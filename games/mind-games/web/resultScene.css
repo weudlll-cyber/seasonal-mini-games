@@ -1,0 +1,113 @@
+/*
+ * @file   games/mind-games/web/resultScene.css
+ * @module games/mind-games/web
+ * @brief  The result screen in the table scene's style: the room, the cards, the standings as text.
+ *
+ * Responsibility: 02e §11.4 (O204). The platform's result grid (`.round-result--own`, ../../../apps/web/
+ *                 src/round/resultOwn.css) that holds a Mind Games result gets the scene's room as its
+ *                 backdrop; the winners are the felt table with cheering figures (./winners.css); the
+ *                 cards are lit surfaces in their season's colour without a frame (the winner lifted
+ *                 with a green ring and a glow, its mark a pill); the standings are text on a veil,
+ *                 the platform's rows (the first three always in sight, K138, the head stuck while
+ *                 the box scrolls where more do not fit, with the kit's thin scrollbar that shows
+ *                 on hover, focus or scrolling, K141). The next-round box stays as it is. Scoped
+ *                 by `:has(.mg-result)`, so no other game's result changes.
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+.round-result--own:has(.mg-result) {
+  padding: var(--sk-space-2);
+  color: var(--smg-on-room);
+  background: var(--smg-room);
+  box-shadow: var(--smg-room-shadow);
+  border-radius: var(--sk-radius-card);
+}
+
+.round-result--own:has(.mg-result) .mg-result-head p {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* A desktop: "Round history" has a grid cell of its own beside the headline (resultLines.css), so the
+   headline needs no room kept for it and stays on one line at 1024 x 600 (O207). */
+@media (min-width: 900px) and (orientation: landscape) {
+  .round-result--own .mg-result-head {
+    padding-right: 0;
+  }
+}
+
+/* The cards: lit surfaces on the room, no frame. */
+.round-result--own .mg-option {
+  border: 0;
+  color: var(--smg-on-room);
+  background: var(--smg-veil);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mg-color, transparent) 40%, transparent);
+}
+
+.round-result--own .mg-option .mg-option-why {
+  color: inherit;
+  opacity: 0.85;
+}
+
+.round-result--own .mg-option[data-wins='true'] {
+  border: 0;
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--mg-glow) 42%, var(--smg-veil)),
+    var(--smg-veil) 75%
+  );
+  box-shadow:
+    0 0 0 3px var(--mg-win),
+    0 0 26px var(--mg-glow);
+}
+
+/* The standings: text on a veil over the room, rows whole, the head always in sight. */
+.round-result--own > .round-standings {
+  /* The kit's fade and the viewer's stuck row end in the veil as it looks, opaque (O207). */
+  --sk-scroll-fade: var(--smg-veil-solid);
+  border: 0;
+  color: var(--smg-on-room);
+  background: var(--smg-veil);
+}
+
+/* The head stays in view while the rows scroll under it (the platform's), on the veil made opaque, so
+   no row shows through it (O207). */
+.round-result--own > .round-standings .round-standings-head {
+  background: var(--smg-veil-solid);
+}
+
+.round-result--own > .round-standings .round-standing {
+  border-top: 0;
+  padding-block: 5px;
+}
+
+.round-result--own > .round-standings .round-standing-place,
+.round-result--own > .round-standings .round-standing-round {
+  color: inherit;
+  opacity: 0.8;
+}
+
+/* A desktop (the reference composition, N1): a slimmer winners' table with smaller figures and slimmer gaps
+   between the rows, so the standings keep their first three rows whole (K138) and the grid fits the
+   page's room (O207); nothing is left out. */
+@media (min-width: 900px) and (orientation: landscape) {
+  .round-result--own:has(.mg-result) {
+    row-gap: calc(var(--fit, 1) * 10px);
+  }
+
+  .round-result--own .mg-winners {
+    padding-block: 4px;
+    gap: 4px;
+  }
+
+  .round-result--own .mg-winners .smg-cheer {
+    --smg-cheer-size: 2.4rem;
+  }
+}
+
+/* A phone has no fixed height: the page's order and scroll stay as they are. */
+@media (max-width: 899px), (orientation: portrait) {
+  .round-result--own:has(.mg-result) {
+    padding: 0;
+    border-radius: 0;
+  }
+}

@@ -134,8 +134,9 @@
   margin: 0 0 0.5rem;
 }
 
-/* The low strip of a desktop window under 760 px high leaves the chat 90 px (the kit's 100 px
-   strip, K126): the messages beside the field, so both have the whole height. */
+/* The kit's low strip (100 px, K126) under its own switch point of 760 px window height (K155: the
+   kit's value, kept) leaves the chat 90 px: the messages beside the field, so both have the whole
+   height. */
 @media (max-height: 759px) {
   .sk-chat-dock[data-sk-view='desktop'] .chat-panel:has(> .chat-list) {
     flex-direction: row;

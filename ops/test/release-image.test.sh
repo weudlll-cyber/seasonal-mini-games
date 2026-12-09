@@ -10,8 +10,11 @@
 #                 of the commit that is there already is used untouched; a ref without a release,
 #                 a refused signature and a failed pull stop; docker is never asked to build. The
 #                 route settings give the kit's route file the trusted proxies only where they
-#                 are addresses. Seconds; no root, no Docker, no network.
-# Depends on:     bash, git, ../lib/common.sh, ../lib/release.sh, ../lib/website.sh
+#                 are addresses, and the kit's default identity headers, all ten the website sends;
+#                 a game's own list that leaves one out is refused by name (kit v0.57.1, K154).
+#                 Seconds; no root, no Docker, no network.
+# Depends on:     bash, git, ../lib/common.sh, ../lib/release.sh, ../lib/website.sh, the kit's
+#                 ops/lib/website-route.sh (node_modules)
 # Used by:        the operator or a night run, by hand: bash ops/test/release-image.test.sh
 # Spec:           docs/spec/10-repository-structure.md §6; DECISIONS T454
 set -euo pipefail
@@ -132,5 +135,41 @@ trusted() {
 [[ $(trusted uniquelocal) == unset ]] || fail "a word that is no address was passed on"
 [[ $(trusted '') == unset ]] || fail "an empty value was passed on"
 ok 'the route file gets the trusted proxies where they are addresses'
+
+# The route clears from the browser and passes from the authorize answer every identity header the
+# website sends (kit v0.57.1, K154): Mini Games passes no list of its own, so the kit's route
+# uses its default. The ten are written out here on purpose, not taken from the kit, so a header
+# the route leaves out turns this red.
+ALL_IDENTITY='X-Acting-User-Id X-Acting-User X-Acting-User-Roles X-Acting-User-Email-Verified
+X-Acting-User-Can-Host X-Acting-User-Can-Test X-Acting-User-Steps X-Acting-User-Figure
+X-Acting-Guest X-Game-Testers-Only'
+KIT_ROUTE=$HERE/../../node_modules/@seasonal/kit/ops/lib/website-route.sh
+[[ -f $KIT_ROUTE ]] || fail "the kit's route file step is not installed (pnpm install)"
+headers=$(
+  # shellcheck source=/dev/null
+  source "$KIT_ROUTE"
+  # shellcheck disable=SC2034 # read by route_settings
+  SMG_ETC=$WORK/etc
+  SK_ROUTE_IDENTITY_HEADERS='X-Acting-User-Id X-Acting-User'
+  route_settings prod
+  [[ -z ${SK_ROUTE_IDENTITY_HEADERS+set} ]] || fail "route_settings passes a list of its own"
+  [[ -z $(sk_route_missing) ]] || fail "the kit's default list leaves out $(sk_route_missing)"
+  sk_route_headers
+)
+for h in $ALL_IDENTITY; do
+  [[ " $headers " == *" $h "* ]] || fail "the route file's headers lack $h"
+done
+ok "the route file's identity headers are all ten the website sends"
+# A list of a game's own that leaves the three late headers out is refused by name (sabotage).
+missing=$(
+  # shellcheck source=/dev/null
+  source "$KIT_ROUTE"
+  SK_ROUTE_IDENTITY_HEADERS='X-Acting-User-Id X-Acting-User X-Acting-User-Roles X-Acting-User-Email-Verified
+X-Acting-User-Can-Host X-Acting-User-Steps X-Acting-Guest'
+  sk_route_missing | tr '\n' ' '
+)
+[[ $missing == 'X-Acting-User-Can-Test X-Acting-User-Figure X-Game-Testers-Only ' ]] ||
+  fail "a short list was not refused by name: '$missing'"
+ok "a list that leaves a header out is refused, naming it"
 
 printf 'release-image test passed\n'

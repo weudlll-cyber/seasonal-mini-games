@@ -4,8 +4,9 @@
  * @module games/seasonal-target/web
  * @brief  Players on the grid by tag (O62): the corner tag, its 20 px threshold, the highlight.
  *
- * Responsibility: with 22 players every guessed tile shows its first guesser's tag and one of
- *                 24 distinct colour-shape markers; tiles under 20 px leave the tag out, the
+ * Responsibility: on the result's grid (the only one with others' tiles, O213 M5) with 22
+ *                 players every guessed tile shows its first guesser's tag and one of 24
+ *                 distinct colour-shape markers; tiles under 20 px leave the tag out, the
  *                 loupe still shows it; a highlighted player's tiles stay bright and the other
  *                 guessed tiles fade, empty tiles untouched; hovering a tile highlights its
  *                 first guesser, leaving clears it; the result's grid the same (T211).
@@ -18,9 +19,8 @@ import { setHighlight, useHighlight } from '@smg/ui';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { other, own, playerView, plainScreen, props, screenOf } from './fixtures.js';
+import { plainScreen, screenOf } from './fixtures.js';
 import { ResultPanel } from './ResultPanel.js';
-import { TargetInput } from './TargetInput.js';
 
 // jsdom draws the 400 tiles of a 20 × 20 grid with 22 players' tags: up to 2 s a test alone on
 // the development laptop (DECISIONS T206).
@@ -40,19 +40,37 @@ const keys = [
   'p1',
   ...Array.from({ length: 21 }, (_, i) => `bot-${String(i + 1).padStart(2, '0')}`),
 ];
-const log = keys
-  .slice(1)
-  .map((k, i) => other(k, own(i + 2, 1 + (i % 20), 2 + Math.floor(i / 20), close)));
+// Every player's guess, each on a tile of its own: the viewer p1's at (20, 20).
+const guesses = Object.fromEntries(
+  keys.map((k, i) => [
+    k,
+    [
+      {
+        value:
+          i === 0 ? { x: 20, y: 20 } : { x: 1 + ((i - 1) % 20), y: 2 + Math.floor((i - 1) / 20) },
+        feedback: close,
+      },
+    ],
+  ]),
+);
 
+// Others' tiles are on the grid only once the round has ended (O213 M5): the result's grid.
 function renderBusy(): void {
-  const p = props(playerView({ feedbackMode: 'closeness', guesses: [own(1, 20, 20, close)], log }));
   render(
-    <TargetInput
-      {...p}
+    <ResultPanel
+      view={{
+        map: { width: 20, height: 20 },
+        target: { x: 9, y: 9 },
+        targets: null,
+        guesses,
+        fallen: [],
+        closestMiss: null,
+      }}
       names={Object.fromEntries(keys.map((k) => [k, k]))}
       colors={Object.fromEntries(keys.map((k) => [k, 'var(--sk-color-spring)']))}
       marks={marksOf(keys, 'p1')}
       viewerKey="p1"
+      part="reveal"
     />,
   );
 }

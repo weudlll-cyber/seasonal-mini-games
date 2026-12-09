@@ -11,26 +11,15 @@
  *                 most with a fifth's overlap, the rest as the card's "+N" in its last slot; the
  *                 times, and a standing coin fading at once where a newer one lands. The band
  *                 that draws them: ./FlightBand.test; the motion: journey 44.
- * Depends on:     vitest, ./fixtures, ./flights
+ * Depends on:     vitest, ./fixtures, ./flights, ./flightTimes
  * Spec:           docs/spec/02e-game-mind-games.md §11.1; docs/spec/09-testing-strategy.md §4.2
  */
 import { describe, expect, it } from 'vitest';
 
+import { NO_ORIGINS } from './chipOrigins.js';
 import { spectatorView } from './fixtures.js';
-import {
-  FLIGHT_MS,
-  ICON_PX,
-  landed,
-  FADE_MS,
-  placeWave,
-  spread,
-  STAND_MS,
-  timesFor,
-  waveOf,
-  type Flight,
-  type Layout,
-  type Timed,
-} from './flights.js';
+import { ICON_PX, placeWave, spread, waveOf, type Flight, type Layout } from './flights.js';
+import { FADE_MS, FLIGHT_MS, landed, STAND_MS, timesFor, type Timed } from './flightTimes.js';
 
 type Moves = Parameters<typeof spectatorView>[0];
 type Cfg = Parameters<typeof spectatorView>[2];
@@ -88,11 +77,14 @@ const flight = (from: Flight['from'], to: Flight['to'], count = 1, player?: stri
   from,
   to,
   player: player ?? null,
+  players: player === undefined ? [] : [player],
   count,
 });
 // Names 60 px wide, "×N" 30 px.
 const layout = (room: number, card = 'all' as const): Layout => ({
   width: 990,
+  bandTop: 0,
+  origins: NO_ORIGINS,
   cards: {
     spring: { middle: 95, room: 184 },
     summer: { middle: 295, room: 184 },

@@ -26,6 +26,8 @@ interface AccountExportAccount {
   readonly lastLoginAt: string | null;
   // Website mode: the Discord steps the website sent.
   readonly steps: readonly unknown[];
+  // Website mode: the code of the player figure the website sent (kit K153), or null.
+  readonly figure: string | null;
   readonly roles: readonly string[];
 }
 

@@ -1,0 +1,32 @@
+/*
+ * @file   games/mind-games/web/look.css
+ * @module games/mind-games/web
+ * @brief  Mind Games' look of the table scene: the shared casino table in a warm (light) or deep blue
+ *         (dark) room, and the cards' light and glow.
+ *
+ * Responsibility: 02e §11 (O203), the look. The owner compared three directions (DECISIONS O202) and
+ *                 then chose the casino table: green felt and a wooden rail (@smg/ui scene.css, the
+ *                 shared `--smg-*` tokens), in a room that is clearly not the felt's green: a soft warm
+ *                 neutral in light, deep blue in dark, with a soft light falling on the table. This
+ *                 file maps the platform's scene hooks to those tokens (`--game-stage-bg`,
+ *                 `--game-stage-shadow`, `--game-veil` and `--game-on-stage` for the text overlays on
+ *                 the room, `--game-column-width`: the feed column's width in the picture, in rem of
+ *                 the reference, ../../../apps/web/src/round/roundSplit.css, O211) and defines the
+ *                 cards' own tokens. The other styles tried (the glass table, the flat one) are on the
+ *                 branch experiment/mind-games-table-styles. All art is CSS and SVG, nothing copied; no
+ *                 image, no canvas, no WebGL. The seasons' colours are the cards' and the figures' caps
+ *                 (the kit's `--sk-color-<season>`).
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+:root {
+  --game-stage-bg: var(--smg-room);
+  --game-stage-shadow: var(--smg-room-shadow);
+  --game-veil: var(--smg-veil);
+  --game-on-stage: var(--smg-on-room);
+  /* The feed's column at the picture's right edge, the table between it and the standings
+     (./table.css; O211, narrower for the table's room, O212 K1). */
+  --game-column-width: 11.5;
+  --mg-card-light: linear-gradient(165deg, rgb(255 255 255 / 24%) 0%, transparent 50%);
+  --mg-card-shadow: 0 0 10px rgb(0 0 0 / 20%), 0 8px 12px rgb(0 0 0 / 40%);
+  --mg-glow: #fff;
+}

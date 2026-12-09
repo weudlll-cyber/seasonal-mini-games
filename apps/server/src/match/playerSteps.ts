@@ -8,7 +8,7 @@
  *                 optional `steps` field of a view row, left out when there are none, so a
  *                 standalone install sends no steps at all.
  * Depends on:     @smg/contracts (types), ../db/pool
- * Used by:        ../http/routes/matches, ../http/routes/rounds, ../league/boards, ../league/profiles
+ * Used by:        ../http/routes/matchDetails, ../http/routes/rounds, ../league/boards, ../league/profiles
  * Spec:           docs/spec/07-integration.md §7; docs/spec/06-data-model-api-realtime.md §3.1
  */
 import type { PlayerStepView } from '@smg/contracts';

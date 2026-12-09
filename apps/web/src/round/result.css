@@ -11,9 +11,9 @@
  *                 its middle card (T150) and the team result and standings after it. Here:
  *                 with "All placings" open the first part grows and the page scrolls; the
  *                 placings (and the match summary's standings) as a table with fixed number
- *                 columns that fits a 390 px phone without scrolling; a player's name on one
- *                 line, shrinking with an ellipsis at its end until focus or a tap shows it
- *                 whole (./PlayerName, ./playerName.css), "(you)" never cut; the viewer's own
+ *                 columns that fits a 390 px phone without scrolling; a player's name whole,
+ *                 wrapping where it has no room, never with an ellipsis, its steps and "(you)"
+ *                 going under it (./PlayerName, ./playerName.css, O214 N4); the viewer's own
  *                 line highlighted; the team result list. Colours only from the tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12
  */
@@ -31,7 +31,7 @@
    (`--sk-result-box`, measured by the kit since v0.52.1; `--sk-result-top` is its fallback). */
 .sk-result-first:has([data-testid='all-placings'][aria-expanded='true']) {
   height: auto;
-  min-height: var(--sk-result-box, calc(100dvh - var(--sk-result-top)));
+  min-height: var(--sk-result-box, calc(var(--screen-height) - var(--sk-result-top)));
 }
 
 .round-placings {
@@ -59,7 +59,7 @@
 /* A desktop: the kit's placings column is 20 to 28 rem wide, so the number columns stay narrow
    (a 6.5 rem place column and two 5.25 rem ones left a name 48 px, T424): "–" and the two
    numbers need little, and a short name with its icon and "(you)" keeps its room. */
-@media (min-width: 900px) {
+@media (min-width: 900px) and (orientation: landscape) {
   :is(.round-result, .sk-result) .round-col-place {
     width: 3.5rem;
   }
@@ -89,25 +89,39 @@
   table-layout: fixed;
 }
 
+/* In the table's own text size (em): under the page zoom the text keeps its floor in the window's
+   pixels, so a column in rem was narrower than "Guesses" and it ran into "Points" (1024 x 600,
+   O214 N1); at the normal size the widths are the same. */
 .round-col-place {
-  width: 5.5rem;
+  width: 5.5em;
 }
 
 .round-col-num {
-  width: 5rem;
+  width: 5em;
 }
 
-/* The player cell: icon, name and "(you)" on one line; only the name shrinks, "(you)" never. */
+/* The player cell: icon, name, Discord steps and "(you)" on one line where they fit; where they
+   do not, the steps and "(you)" go to the next line and the name keeps its longest word whole,
+   a longer one wrapping, never one letter a line (O214 N4). */
 .round-player {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--sk-space-1);
   min-width: 0;
   white-space: nowrap;
 }
 
-.round-player .player-name {
-  min-width: 0;
+/* The name block starts on the icon's line (its narrowest), grows to its whole width where the
+   cell has it, and wraps its steps under the name where it does not. */
+.round-player .player-named {
+  flex: 1 1 min-content;
+  flex-wrap: wrap;
+  max-width: max-content;
+}
+
+.round-player .player-named > .player-name {
+  min-width: auto;
   max-width: none;
 }
 
@@ -134,7 +148,7 @@
 /* A shared round's place is a number or "–" (took part, its words for a screen reader):
    a narrow column, so the name has the room (T211). */
 .round-table[data-mode='shared'] .round-col-place {
-  width: 3rem;
+  width: 3em;
 }
 
 /* A word a phone shows short ("Pts" for "Points"); the long one stays for a screen reader. */
@@ -144,7 +158,7 @@
 
 /* A phone fits all four columns on one line a row with the small text size: "Guesses" and
    "Pts" with room between them, the name the rest (T211). */
-@media (max-width: 480px) {
+@media (max-width: 899px), (orientation: portrait) {
   .round-table {
     font-size: var(--sk-font-size-small);
   }
@@ -172,11 +186,6 @@
 
   .round-table[data-testid='match-standings'] :is(th, td) {
     padding-inline: 2px;
-  }
-
-  /* "(you)" goes under a name that has no room beside it. */
-  .round-table[data-testid='match-standings'] .round-player {
-    flex-wrap: wrap;
   }
 
   /* The last column ("Pts", "Wins") needs less than "Guesses". */

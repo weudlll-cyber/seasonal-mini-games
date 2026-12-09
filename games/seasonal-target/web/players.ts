@@ -7,7 +7,7 @@
  *                 for the viewer, O62); without them (a test, an older platform) the same
  *                 marks are made from the list's players, whose order is the roster's.
  * Depends on:     @smg/game-sdk (marksOf, props)
- * Used by:        ./TargetInput, ./SpectatorPanel, ./ResultPanel
+ * Used by:        ./TargetInput, ./PlayerPanel, ./SpectatorPanel, ./Room, ./ResultPanel
  * Spec:           docs/spec/02d-game-seasonal-target.md §11
  */
 import { marksOf, type PlayerMark } from '@smg/game-sdk';

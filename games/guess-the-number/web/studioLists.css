@@ -1,0 +1,133 @@
+/*
+ * @file   games/guess-the-number/web/studioLists.css
+ * @module games/guess-the-number/web
+ * @brief  The studio's rows (./Studio): "Just in" on the veil and the ranking's rows (./RankLine).
+ *
+ * Responsibility: 02 §12.1 (O208). "Just in" (./JustIn): the newest four guesses on the studio's
+ *                 dark veil, the viewer's own outlined; a ranking row's parts after the frame's
+ *                 place: the name, the best guess with its answer, the tries, a solve and the
+ *                 comment on a second line. Answers in their colours with their arrows and words
+ *                 (green "higher", orange "lower"), the veil's and the panel's own shades from the
+ *                 studio's tokens (./studio.css), 4.5:1 or more in light and dark. Sizes follow
+ *                 the object's fit, never under the kit's floors.
+ * Spec:           docs/spec/02-game-guess-the-number.md §12.1
+ */
+/* "Just in": the newest four on the veil; the section yields its height to the stage (./studio.css). */
+.gtn-justin {
+  display: flex;
+  flex-direction: column;
+  gap: calc(0.2 * var(--u, 1rem));
+  padding: calc(var(--fit, 1) * calc(0.4 * var(--u, 1rem))) calc(0.75 * var(--u, 1rem));
+  color: var(--gtn-on-veil);
+  background: var(--gtn-veil);
+  border-radius: var(--sk-radius-card);
+}
+
+/* The rows' box (the kit's ScrollBox): where the stage is short it gives its rows first, down to
+   the section's floor of two whole rows (./studio.css; O209, E1); "More below" fades into the veil. */
+.gtn-justin-box {
+  --sk-scroll-fade: var(--gtn-veil);
+
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  line-height: 1.35;
+}
+
+.gtn-justin-title {
+  margin: 0;
+  color: var(--gtn-on-veil-dim);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.gtn-justin-empty {
+  margin: 0;
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+}
+
+.gtn-justin-rows {
+  display: grid;
+  gap: calc(0.1 * var(--u, 1rem));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gtn-justin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 calc(0.5 * var(--u, 1rem));
+  padding: 0 calc(0.3 * var(--u, 1rem));
+  border-radius: var(--sk-radius);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+}
+
+.gtn-justin-row[data-own='true'] {
+  outline: 1px solid var(--gtn-on-veil-dim);
+}
+
+.gtn-justin-who {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gtn-justin .gtn-answer[data-feedback='higher'],
+.gtn-justin .gtn-answer[data-feedback='correct'] {
+  color: var(--gtn-on-veil-up);
+}
+
+.gtn-justin .gtn-answer[data-feedback='lower'] {
+  color: var(--gtn-on-veil-down);
+}
+
+.gtn-value,
+.gtn-answer {
+  font-weight: var(--sk-font-weight-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.gtn-arriving {
+  font-style: italic;
+}
+
+/* A ranking row's parts (after the frame's place). */
+.gtn-rank-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.gtn-rank-best {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.35 * var(--u, 1rem));
+}
+
+.smg-scene-row .gtn-answer[data-feedback='higher'],
+.smg-scene-row .gtn-answer[data-feedback='correct'] {
+  color: var(--gtn-up);
+}
+
+.smg-scene-row .gtn-answer[data-feedback='lower'] {
+  color: var(--gtn-down);
+}
+
+/* The comment on the row's second line, after the guess, the tries and a solve. */
+.gtn-rank-comment {
+  order: 1;
+  flex: 1 1 100%;
+  min-width: 0;
+  font-style: italic;
+}
+
+.gtn-rank-tries {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.gtn-rank-solved {
+  font-weight: var(--sk-font-weight-strong);
+}

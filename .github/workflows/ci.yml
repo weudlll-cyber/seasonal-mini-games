@@ -17,7 +17,14 @@
 #                 other branch runs nothing: its pull request's run is its only run (DECISIONS
 #                 O156). Any other red job blocks merge. Every job sets `timeout-minutes`, several
 #                 times its longest green run and never under 20 (PROD-READINESS, 2026-12-02).
+#                 The check tiers (kit HANDBOOK "Check tiers", K150, CLAUDE.md): the kit's
+#                 change detection runs first (job `changes`, fails closed); a docs-only change
+#                 runs only `docs` (with the changed files' format check) and `security` (gitleaks
+#                 among it); the size-budget job `image` runs only when a Dockerfile, a compose
+#                 file or the lockfile changed. The kit's `scan` stays on every change that is not
+#                 docs only: the repository has no nightly CI to build and scan the image instead.
 # Depends on:     .github/actions/setup, Dockerfile, osv-scanner.toml, e2e/, the kit's scan.yml
+#                 and changes.yml
 # Spec:           Bingo 08 §3–§4, Bingo 03 §18
 name: CI
 
@@ -44,7 +51,18 @@ env:
   LYCHEE_IMAGE: lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
 
 jobs:
+  changes:
+    # What the change touches (K150): `docs_only`, `image`, `files`. Markdown a test reads is code
+    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The tag v0.57.1, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@9d028fadcadce3d6eaf43ac8b58a44465609cce3 # v0.57.1
+    permissions:
+      contents: read
+    with:
+      not-docs: '^docs/PRIVACY-DATA\.md$'
+
   verify:
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     # Three times the longest green run seen (9.6 minutes, 2026-12-02): a hung step must not hold a runner for hours.
     timeout-minutes: 30
@@ -61,6 +79,8 @@ jobs:
     # against a file server on the runner (a wrong checksum, a changed archive, a missing tag,
     # plain http, a malformed pin) and the release step with the kit's functions and docker as
     # stand-ins. Seconds; nothing leaves the runner.
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     # The floor of 20 minutes; the checks take seconds.
     timeout-minutes: 20
@@ -116,11 +136,23 @@ jobs:
           fi
 
   docs:
+    # Every change; on a docs-only change it is, with `security`, the whole run (K150).
+    needs: changes
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     # The floor of 20 minutes; the longest green run seen took 0.3 minutes.
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # On a docs-only change `verify` (and its format check) is skipped: the changed files'
+      # format is checked here instead.
+      - if: needs.changes.outputs.docs_only == 'true'
+        uses: ./.github/actions/setup
+      - name: Format check (docs-only change)
+        if: needs.changes.outputs.docs_only == 'true'
+        env:
+          FILES: ${{ needs.changes.outputs.files }}
+        run: printf '%s\n' "$FILES" | xargs --no-run-if-empty pnpm exec prettier --check --ignore-unknown
       # Links between the repository's own files (no network: external sites come and go).
       - name: Markdown link check
         run: |
@@ -132,6 +164,8 @@ jobs:
     # master (MERGE-AUDIT-1: master went red four times on tests no branch had run).
     # Chromium only, everywhere (the merge gate and master, O103); Firefox and WebKit run
     # every night in ./browsers.yml.
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     # The job runs Chromium only since O103 (2 minutes in the last green run; 45.3 minutes was the
     # old all-browsers job): 30 leaves room for growth and still stops a hung step.
@@ -159,6 +193,8 @@ jobs:
     # stack; the five lists together are the config's TIMING list (e2e/ciJourneys.check.ts). The
     # two big groups are split in halves of about the same minutes (the sheet of 2026-12-02,
     # part 3: timing 11.8 minutes of tests, Mind Games 11.9; here about 6 each).
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     # About four times the longest group expected (about 7 minutes with the setup).
     timeout-minutes: 30
@@ -205,8 +241,10 @@ jobs:
     # The kit's scan (K108), reporting into its job summary and artifact: Trivy over the image
     # and the lockfile, a ZAP baseline against the started app. Blocking (K113, since v0.47.0): a
     # high or critical finding, or a scan that could not run, fails the job; ZAP's lower alerts are
-    # warnings. The tag v0.52.1, by its commit.
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@5b5bda1fb5ad3722d3a4eb220353612b1509f77f # v0.52.1
+    # warnings. The tag v0.57.1, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@9d028fadcadce3d6eaf43ac8b58a44465609cce3 # v0.57.1
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     permissions:
       contents: read
     with:
@@ -224,6 +262,9 @@ jobs:
           -e SMG_ROUND_KEY="$(openssl rand -hex 32)" -e SMG_RECOVERY_KEY="$(openssl rand -hex 32)" smg:scan
 
   image:
+    # The size budget only when the image's files changed (K150); the release builds it anyway.
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.image != 'false' }}
     runs-on: ubuntu-latest
     # The floor of 20 minutes; the longest green run seen took 1.0 minute.
     timeout-minutes: 20

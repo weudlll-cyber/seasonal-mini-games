@@ -1,12 +1,12 @@
 /**
  * @file   games/mind-games/web/MindInput.tsx
  * @module games/mind-games/web
- * @brief  A player's stage: the phase strip, the choice cards and Hide my switches.
+ * @brief  A player's stage: the table scene (./Scene) and Hide my switches.
  *
- * Responsibility: drawn into the round's stage (the split layout, T351): its first part the
- *                 phase strip with the round's timing, its second the choice cards, on a phone
- *                 the line "Your choice: Autumn", and, in a `perPlayer` round only, the box
- *                 "Hide my switches" (02e §6.3, §11, O97). A click sends the choice at once with the
+ * Responsibility: drawn into the round's stage (the split layout, T351): the scene (the phase
+ *                 strip with the round's timing, the standings, the table with the choice cards),
+ *                 on a phone the line "Your choice: Autumn", and, in a `perPlayer` round only, the
+ *                 small control "Hide my switches" on the scene (02e §6.3, §11, O97, O202). A click sends the choice at once with the
  *                 box as it stands (02e §5.1, no separate Send); the viewer's own choice comes back
  *                 live in their own view. The buttons are off where the page already knows the
  *                 answer (02e §5.2): after the play's end (the platform's `canAct`), and after the
@@ -19,19 +19,17 @@
  *                 round's rules after a reconnect. A refusal is said under the row in the game's
  *                 words (02e §5.2); the server decides every case.
  * Depends on:     react, react-dom (portal), @smg/game-sdk (panel props),
- *                 @smg-game/mind-games (views, names), ./ChoiceButtons, ./PhaseStrip, ./phases,
- *                 ./text, ./useSavedPrefs
+ *                 @smg-game/mind-games (views, names), ./Scene, ./phases, ./text, ./useSavedPrefs
  * Used by:        ./index
  * Spec:           docs/spec/02e-game-mind-games.md §5, §6.3, §7, §11
  */
 import { CHOICE_NAMES, type Choice, type PlayerView } from '@smg-game/mind-games';
-import type { OwnMatchPart, PlayerPanelProps } from '@smg/game-sdk';
+import type { OwnMatchPart, PhasedTiming, PlayerPanelProps } from '@smg/game-sdk';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
-import { ChoiceButtons } from './ChoiceButtons.js';
-import { PhaseStrip } from './PhaseStrip.js';
 import { sinceOpening } from './phases.js';
+import { Scene } from './Scene.js';
 import { mindText } from './text.js';
 import { asPrefs, useSavedPrefs } from './useSavedPrefs.js';
 
@@ -85,15 +83,18 @@ function useHide(p: MindInputProps, view: PlayerView) {
   return { hide, set };
 }
 
+// Whether joining has closed for a viewer not yet in the round (02e §5.2 check 4).
+const isShut = (timing: PhasedTiming | undefined, view: PlayerView): boolean =>
+  timing !== undefined &&
+  view.own.choice === null &&
+  sinceOpening(timing) >= timing.plan.entryEndMs;
+
 export function MindInput(p: MindInputProps): ReactElement {
   const view = p.view as PlayerView;
   const { hide, set } = useHide(p, view);
   const [message, setMessage] = useState<string | null>(null);
   // After the join time a player not yet in the round can no longer enter (02e §5.2 check 4).
-  const shut =
-    p.timing !== undefined &&
-    view.own.choice === null &&
-    sinceOpening(p.timing) >= p.timing.plan.entryEndMs;
+  const shut = isShut(p.timing, view);
   const choose = (choice: Choice): void => {
     void p.act({ value: { choice, hide } }).then((reply) => {
       setMessage(reply.ok ? null : (mindText.code(reply.code ?? '') ?? null));
@@ -103,22 +104,24 @@ export function MindInput(p: MindInputProps): ReactElement {
   const said = message ?? notice;
   const mine = view.own.choice;
   const stage = (
-    <div className="mg-stage" data-testid="mind-stage">
-      <PhaseStrip view={view} timing={p.timing} />
-      <div className="mg-main">
-        <ChoiceButtons
-          view={view}
-          own={mine}
-          choose={choose}
-          canAct={p.canAct && !shut}
-          names={p.names}
-          timing={p.timing}
-        />
-        {/* The phone's words for the pressed card (a desktop has its pill, ./mind.css). */}
-        {mine === null ? null : <p className="mg-yourline">Your choice: {CHOICE_NAMES[mine]}</p>}
-        {view.rules.switchVisibility === 'perPlayer' ? <HideBox hide={hide} set={set} /> : null}
-      </div>
-    </div>
+    <Scene
+      view={view}
+      timing={p.timing}
+      standings={p.standings}
+      viewerKey={p.viewerKey ?? null}
+      own={mine}
+      names={p.names}
+      figures={p.figures}
+      choose={choose}
+      canAct={p.canAct && !shut}
+      below={
+        <>
+          {/* The phone's words for the pressed card (a desktop has its pill, ./mind.css). */}
+          {mine === null ? null : <p className="mg-yourline">Your choice: {CHOICE_NAMES[mine]}</p>}
+          {view.rules.switchVisibility === 'perPlayer' ? <HideBox hide={hide} set={set} /> : null}
+        </>
+      }
+    />
   );
   return (
     <div className="mg-input">

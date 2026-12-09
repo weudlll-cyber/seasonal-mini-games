@@ -1,0 +1,47 @@
+/*
+ * @file   packages/ui/src/frameless.css
+ * @module ui
+ * @brief  Every panel of the client and the admin in the frameless look, no white cards; thin
+ *         hover scrollbars.
+ *
+ * Responsibility: the owner's decisions of 2026-12-08 (O213 M2, O214 N8): every screen of Mini
+ *                 Games, the admin pages included, uses the frameless look of the round scenes. One
+ *                 rule instead of a class on each kit panel (`.sk-panel`): the panel is the kit's
+ *                 `.sk-panel--bare` (K149), a layout box with no border, no surface and no shadow,
+ *                 its padding above and below kept to hold the rows apart. Loaded after the kit's
+ *                 components (each app's main), so it wins at the same specificity. A panel that
+ *                 stands in a game's room (`.smg-room`) keeps the room's ground, and a modal dialog
+ *                 (`aria-modal`) its surface over the scrim. Captions and plain lists are the kit's
+ *                 (`@seasonal/kit/plain.css`, loaded beside it). Every scrollbar is thin and shows
+ *                 on hover or focus only (K141).
+ * Used by:        apps/web/src/main, apps/admin/src/main
+ * Spec:           docs/spec/02-game-guess-the-number.md §12
+ */
+.sk-panel:not(.smg-room, [aria-modal='true']) {
+  padding-inline: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+/* Every scrollbar as the kit's boxes have it (K141, O213 M2): thin, unseen until the pointer is
+   over its box or the box has focus, then the muted thumb on the second surface; only where a fine
+   pointer can hover, and the system's own in forced colours. Specificity 0 (`:where`), so a box's
+   own rule still wins. */
+@media (hover: hover) and (pointer: fine) {
+  :where(*) {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  :where(:hover, :focus-within) {
+    scrollbar-color: var(--sk-color-text-muted) var(--sk-color-surface-2);
+  }
+}
+
+@media (forced-colors: active) {
+  :where(*) {
+    scrollbar-color: auto;
+  }
+}

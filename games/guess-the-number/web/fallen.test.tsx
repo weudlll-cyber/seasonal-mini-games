@@ -34,6 +34,7 @@ const view = {
   guesses: [],
   log: [],
   hint: null,
+  ranking: { rows: [], own: null },
 };
 
 // The platform's per-player props: no cooldown running, no names or colours needed here.

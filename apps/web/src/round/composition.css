@@ -1,0 +1,68 @@
+/*
+ * @file   apps/web/src/round/composition.css
+ * @module web/round
+ * @brief  A desktop round scene as one picture (O211), inside the page's one scale (N1).
+ *
+ * Responsibility: the picture a game marks with `data-composition` (its size at the reference window
+ *                 1280 × 720 in rem: `--composition-width`, `--composition-height`) at the scale
+ *                 ./useComposition sets on it (`--fit`, 1 unless an open panel narrows its frame;
+ *                 the page itself is scaled to the window by @smg/ui screenScale): its size, and
+ *                 its units `--u` (one rem of the picture) and `--px` (one px of it), in which the
+ *                 game writes every size of the picture (a part shared with the phone writes
+ *                 `var(--px, 1px)`: a plain px outside the picture). Text is written in `--u` too
+ *                 (N1: text scales with the picture; M1's cap is gone). `--scene-text` is the
+ *                 picture's text: 1.25 rem at the reference, so it is at least 14 px at the
+ *                 smallest desktop window of the sweep (1024 × 600, a scale of 0.8, N4), with the
+ *                 kit's text floor below that. Inside the picture the kit's spacing and type
+ *                 tokens are the picture's too (the kit's parts in it, a list or a caption, and a
+ *                 game's sizes written in them scale with it; the kit's `--sk-fit-font-size-*` are
+ *                 the same, since the picture is already scaled). The frame round the picture
+ *                 centres it; what is left is empty ground; past the scale floor (0.6) the frame
+ *                 scrolls. A split game's open panel lies over the scene's right edge and the
+ *                 picture keeps its scale (./roundSplit.css); a scene game's panel is a column
+ *                 beside it (O48, ./roundScene.css), so its picture scales to the narrower frame.
+ *                 The phone keeps its own layout: none of this applies there.
+ * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02e-game-mind-games.md §11;
+ *                 docs/spec/02-game-guess-the-number.md §12.1
+ */
+.round-live[data-view='desktop'] [data-composition] {
+  --u: calc(var(--fit, 1) * 1rem);
+  --px: calc(var(--u) / 16);
+  --scene-text: max(var(--sk-floor-text), calc(1.25 * var(--u)));
+  /* The kit's tokens in the picture's unit: its spacing, and its type at 20, 22, 26 and 36 px of the
+     reference in the picture's unit (none under the kit's floor). */
+  --sk-space-1: calc(0.5 * var(--u));
+  --sk-space-2: var(--u);
+  --sk-space-3: calc(1.5 * var(--u));
+  --sk-space-4: calc(2.5 * var(--u));
+  --sk-font-size-small: var(--scene-text);
+  --sk-font-size-body: max(var(--sk-floor-text), calc(1.375 * var(--u)));
+  --sk-font-size-lead: max(var(--sk-floor-text), calc(1.625 * var(--u)));
+  --sk-font-size-title: max(var(--sk-floor-text), calc(2.25 * var(--u)));
+  --sk-fit-font-size-small: var(--sk-font-size-small);
+  --sk-fit-font-size-body: var(--sk-font-size-body);
+  --sk-fit-font-size-lead: var(--sk-font-size-lead);
+  --sk-fit-font-size-title: var(--sk-font-size-title);
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--composition-width) * var(--u));
+  height: calc(var(--composition-height) * var(--u));
+  font-size: var(--scene-text);
+}
+
+/* The picture's parts: the scale is already in `--u`, the text and the kit's tokens, so a part's
+   `var(--fit, 1)` (a game's way to follow a fitted root, kept for the phone) is 1 here, and nothing
+   is scaled twice. */
+.round-live[data-view='desktop'] [data-composition] > * {
+  --fit: 1;
+}
+
+/* The frame: the picture in its middle, empty ground round it, scrolling only past the floor. */
+.round-live[data-view='desktop'] :has(> [data-composition]) {
+  display: grid;
+  place-items: safe center;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}

@@ -10,21 +10,27 @@
  *                 Frost's cut, are the guess engine's (04 §4.7; T73, T74). Only `result` takes
  *                 the secrets. `codeDistance` measures a code for "Closest to winning" (the
  *                 most right places, then the most wrong places, O110). `reveal` words the code
- *                 for the chat's round-end line.
- * Depends on:     zod, @smg/game-sdk (GameViews), @smg/guess-engine (views), ./rules, ./state
+ *                 for the chat's round-end line. The round screen's ranking (O208) is the
+ *                 engine's board, ranked by digits in place, then right digits elsewhere.
+ * Depends on:     zod, @smg/game-sdk (GameViews), @smg/guess-engine (views, board), ./feedback,
+ *                 ./rules, ./state
  * Used by:        ./module, ./index, ./devBot
  * Spec:           docs/spec/02b-game-safecracker.md §5.2, §8, §9; docs/spec/05-security-threat-model.md §3.1
  */
 import type { GameViews } from '@smg/game-sdk';
 import {
+  boardOf,
+  boardSchema,
   guessSchemas,
   othersGuesses,
   ownGuesses,
   resultGuesses,
+  type BoardRank,
   type Secrets,
 } from '@smg/guess-engine';
 import { z } from 'zod';
 
+import type { Feedback } from './feedback.js';
 import { CODE_PATTERN } from './rules.js';
 import type { ScState } from './state.js';
 
@@ -33,8 +39,16 @@ const code = z.string().regex(CODE_PATTERN);
 const feedback = z.object({ exact: count, near: count, solved: z.boolean() }).strict();
 const hint = z.object({ position: count, digit: count }).strict().nullable();
 const guesses = guessSchemas(code, feedback);
+const ranking = boardSchema(code, feedback);
 // What every view says about the code without revealing it (02b §9).
-const board = { length: count, digits: count, fallen: z.array(count), hint };
+const board = { length: count, digits: count, fallen: z.array(count), hint, ranking };
+
+// The round screen's list (O208, 02b §12): digits in their place first, then right digits in a
+// wrong place (a code has at most 6 digits, `code.length`, so 100 keeps the two apart).
+const RANK: BoardRank<string, Feedback> = {
+  score: (g) => g.feedback.exact * 100 + g.feedback.near,
+  solved: (g) => g.feedback.solved,
+};
 
 export const viewSchemas = {
   player: z
@@ -73,12 +87,14 @@ export const views: GameViews<ScState, Secrets<string>> = {
     hint: state.mode === 'shared' ? state.hint : (state.players[playerId]?.hint ?? null),
     guesses: ownGuesses(state, playerId, ctx),
     log: othersGuesses(state, ctx, playerId),
+    ranking: boardOf(state, ctx, playerId, RANK),
   }),
   spectator: (state, ctx) => ({
     ...board0(state),
     // An individual hint is about a player's own code: spectators never see it (02b §9).
     hint: state.mode === 'shared' ? state.hint : null,
     log: othersGuesses(state, ctx, null),
+    ranking: boardOf(state, ctx, null, RANK),
   }),
   result: (state, secrets) => ({
     length: state.length,

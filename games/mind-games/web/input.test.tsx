@@ -35,10 +35,10 @@ describe('Mind Games input (02e §5, §11)', () => {
     render(<MindInput {...inputProps(view)} />);
     const radios = screen.getAllByRole('radio');
     expect(radios.map((r) => r.textContent)).toEqual([
-      'Spring',
-      'Summer',
-      'Autumn',
-      'Winter✓ Your choice',
+      'Spring1 pt',
+      'Summer1 pt',
+      'Autumn1 pt',
+      'Winter1 pt✓ Your choice',
     ]);
     expect(screen.getByRole('radio', { name: /Winter/ }).getAttribute('aria-checked')).toBe('true');
     expect(radios[0]?.getAttribute('title')).toBe('Choose Spring. You can switch until 1:30.');
@@ -94,6 +94,9 @@ describe('Mind Games input replies and keys (02e §5.2, §11)', () => {
       />,
     );
     expect(screen.getAllByRole('radio')).toHaveLength(5);
+    // The view says what each card scores if it wins; All is worth two.
+    expect(screen.getByTestId('worth-all').textContent).toBe('2 pts');
+    expect(screen.getByTestId('worth-winter').textContent).toBe('1 pt');
     expect(screen.queryByLabelText('Hide my switches')).toBeNull();
   });
 
@@ -103,7 +106,7 @@ describe('Mind Games input replies and keys (02e §5.2, §11)', () => {
     expect(screen.getAllByRole('radio').filter((r) => r.tabIndex === 0)).toEqual([winter]);
     winter.focus();
     fireEvent.keyDown(winter, { key: 'ArrowRight' });
-    expect(document.activeElement?.textContent).toBe('Spring');
+    expect(document.activeElement?.textContent).toBe('Spring1 pt');
     fireEvent.keyDown(document.activeElement ?? winter, { key: 'ArrowLeft' });
     expect(document.activeElement).toBe(winter);
   });

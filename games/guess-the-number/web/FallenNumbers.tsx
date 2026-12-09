@@ -7,12 +7,12 @@
  *                 the fallen numbers as plain chips, ascending as the view holds them, right in
  *                 the panel without opening anything. On a desktop the list keeps three rows;
  *                 as many numbers as fit there show, then "+N more" opens every one as a sheet
- *                 (closed by Close, the button again or Escape). In the phone's sheet the list
- *                 has no row limit, so all show. With the range hidden it is, with the list's
- *                 rows, where the fallen numbers are named (T54).
+ *                 (closed by Close, the button again or Escape), at every size in the studio
+ *                 (O208). With the range hidden it is, with the guess rows, where the fallen
+ *                 numbers are named (T54).
  * Depends on:     react, @smg/game-sdk (formatNumber, Season), @seasonal/kit/react
  *                 (useDisclosure), @smg/ui (useFit)
- * Used by:        ./PlayerPanel, ./SpectatorPanel
+ * Used by:        ./Studio
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §2.3
  */
 import { useDisclosure } from '@seasonal/kit/react';

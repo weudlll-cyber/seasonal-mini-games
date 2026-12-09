@@ -1,0 +1,270 @@
+/*
+ * @file   games/safecracker/web/vault.css
+ * @module games/safecracker/web
+ * @brief  Seasonal Safecracker's vault (./Vault): the room, the facts, the safe door with its hinges,
+ *         lamp, shimmer and handle, the door's layout and the motion.
+ *
+ * Responsibility: 02b §10.1 (O208). The room is a dark steel blue in both themes; what carries text
+ *                 stands on a solid ground of its own (the facts on a dark veil, the
+ *                 wheels and the dial's ring on near black, the side panels the frame's), so every
+ *                 text keeps 4.5:1 or more whatever the shimmer does. The frame's tokens (@smg/ui
+ *                 sceneFrame.css) are set for light and dark. The door: the dial on the left, the
+ *                 wheels above the handle on the right, so the door stays short in a low window;
+ *                 in a low, narrow scene the facts close up (O209).
+ *                 Sizes follow the object's fit (`--sk-fit-font-size-*`, `--fit`), never under the
+ *                 kit's floors. The lamp blinks, the shimmer crosses the steel, the dial turns and
+ *                 the door's edge glows once on a new own answer only under
+ *                 `prefers-reduced-motion: no-preference`: a still frame otherwise. The dial, the
+ *                 wheels and the ranking's rows are ./vaultParts.css.
+ * Spec:           docs/spec/02b-game-safecracker.md §10.1; docs/spec/02-game-guess-the-number.md §12.1
+ */
+/* On the scene's root and the lobby's room (O213 M3): these win over the defaults in any order. */
+:is(.smg-scene, .smg-room).sc-vault-room {
+  --smg-scene-bg:
+    radial-gradient(60% 50% at 50% 5%, rgb(140 180 220 / 28%) 0%, transparent 70%),
+    linear-gradient(165deg, #203040 0%, #142029 55%, #0b1218 100%);
+  --smg-scene-panel: #eef3f7;
+  --smg-scene-ink: #12202b;
+  --smg-scene-muted: #3f5161;
+  --sc-veil: #0e171f;
+  --sc-on-veil: #eef4f9;
+  /* Text on the vault's ground without a box (O214 N6), both themes: its bg is dark in both. */
+  --smg-scene-on-bg: var(--sc-on-veil);
+  --sc-steel-edge: #2e3943;
+  /* The pegs on the panel's ground and on the gold own row: 3:1 or more (non-text). */
+  --sc-peg-hit: #17692f;
+  --sc-peg-near: #8a6100;
+}
+
+:root[data-theme='dark'] :is(.smg-scene, .smg-room).sc-vault-room {
+  --smg-scene-panel: #16212b;
+  --smg-scene-ink: #e8f0f6;
+  --smg-scene-muted: #b4c3d0;
+  --sc-peg-hit: #5fd88a;
+  --sc-peg-near: #f5c542;
+}
+
+/* The centre: the facts over the door. It never shrinks below its parts, and centres them only
+   where they leave room, so the object's fit measures what they need from its top. */
+.sc-vault {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: calc(var(--fit, 1) * var(--sk-space-2));
+  /* Room for the hinges outside the door's left edge. */
+  padding-inline: calc(0.5 * var(--u, 1rem));
+}
+
+/* The code's line and Spring Herald's hint, on the veil. */
+.sc-facts {
+  display: grid;
+  gap: calc(0.3 * var(--u, 1rem));
+  width: min(100%, calc(34 * var(--u, 1rem)));
+  padding: calc(var(--fit, 1) * calc(0.5 * var(--u, 1rem))) calc(0.75 * var(--u, 1rem));
+  color: var(--sc-on-veil);
+  text-align: center;
+  background: var(--sc-veil);
+  border-radius: var(--sk-radius-card);
+}
+
+.sc-facts .sc-line {
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+}
+
+/* The hint keeps its own light ground (./sc.css): the page's text on it. */
+.sc-facts .sc-hint {
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+}
+
+/* The door: brushed steel, the dial on the left, the wheels above the handle on the right. */
+.sc-door {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, auto);
+  grid-template-areas:
+    'dial wheels'
+    'dial handle';
+  align-items: center;
+  justify-items: center;
+  gap: calc(var(--fit, 1) * calc(0.75 * var(--u, 1rem)))
+    calc(var(--fit, 1) * calc(1.5 * var(--u, 1rem)));
+  max-width: 100%;
+  padding: calc(var(--fit, 1) * calc(1 * var(--u, 1rem)))
+    calc(var(--fit, 1) * calc(1.75 * var(--u, 1rem)));
+  background: linear-gradient(145deg, #b3bec8 0%, #75838f 55%, #5a6773 100%);
+  border: calc(0.35 * var(--u, 1rem)) solid var(--sc-steel-edge);
+  border-radius: calc(1 * var(--u, 1rem));
+  box-shadow:
+    0 calc(0.6 * var(--u, 1rem)) calc(1.6 * var(--u, 1rem)) rgb(0 0 0 / 45%),
+    inset 0 0 0 calc(0.25 * var(--u, 1rem)) rgb(255 255 255 / 12%);
+}
+
+/* The door's parts above its steel and the shimmer. */
+.sc-door > .sc-dial,
+.sc-door > .sc-wheels,
+.sc-door > .sc-handle {
+  position: relative;
+  z-index: 1;
+}
+
+.sc-hinge {
+  position: absolute;
+  left: calc(-0.75 * var(--u, 1rem));
+  width: calc(0.7 * var(--u, 1rem));
+  height: 18%;
+  background: linear-gradient(90deg, #4f5c68, #c4ced7 50%, #4f5c68);
+  border-radius: calc(0.25 * var(--u, 1rem));
+}
+
+.sc-hinge--top {
+  top: 14%;
+}
+
+.sc-hinge--bottom {
+  bottom: 14%;
+}
+
+.sc-lamp {
+  position: absolute;
+  top: calc(0.5 * var(--u, 1rem));
+  right: calc(0.5 * var(--u, 1rem));
+  z-index: 1;
+  width: calc(0.8 * var(--u, 1rem));
+  height: calc(0.8 * var(--u, 1rem));
+  background: radial-gradient(circle at 35% 35%, #ff8a80, #e0241b 60%, #8f120c);
+  border-radius: 50%;
+  box-shadow: 0 0 calc(0.5 * var(--u, 1rem)) #ff3b30;
+}
+
+/* A band of light across the steel, behind the door's parts. */
+.sc-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 22%) 50%, transparent 65%);
+  background-position: 100% 0;
+  background-size: 250% 100%;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* A new own answer: the door's edge glows once (nothing under reduced motion). */
+.sc-door-react {
+  position: absolute;
+  inset: calc(-0.35 * var(--u, 1rem));
+  border-radius: inherit;
+  opacity: 0;
+  box-shadow:
+    0 0 0 calc(0.2 * var(--u, 1rem)) #f2b705,
+    0 0 calc(1.2 * var(--u, 1rem)) #f2b705;
+  pointer-events: none;
+}
+
+/* The handle: three spokes with a knob each round a hub. */
+.sc-handle {
+  grid-area: handle;
+  width: max(calc(3.25 * var(--u, 1rem)), calc(var(--fit, 1) * calc(5.5 * var(--u, 1rem))));
+  aspect-ratio: 1;
+}
+
+.sc-spoke {
+  position: absolute;
+  bottom: 50%;
+  left: 44%;
+  width: 12%;
+  height: 48%;
+  background: linear-gradient(90deg, #3e4a55, #d3dbe2 50%, #3e4a55);
+  border-radius: 999px;
+  transform-origin: 50% 100%;
+}
+
+.sc-spoke::after {
+  position: absolute;
+  top: calc(-0.2 * var(--u, 1rem));
+  left: 50%;
+  width: 180%;
+  aspect-ratio: 1;
+  content: '';
+  background: radial-gradient(circle at 35% 35%, #eef2f5, #6c7884);
+  border-radius: 50%;
+  transform: translateX(-50%);
+}
+
+.sc-spoke:nth-child(2) {
+  transform: rotate(120deg);
+}
+
+.sc-spoke:nth-child(3) {
+  transform: rotate(240deg);
+}
+
+.sc-hub {
+  position: absolute;
+  inset: 32%;
+  background: radial-gradient(circle at 35% 30%, #e3e9ee, #7d8a96 60%, #4a5662);
+  border: 2px solid var(--sc-steel-edge);
+  border-radius: 50%;
+}
+
+/* A phone: the object small, the door's parts smaller. */
+@media (max-width: 899px), (orientation: portrait) {
+  .sc-vault {
+    gap: var(--sk-space-1);
+  }
+
+  .sc-door {
+    gap: calc(0.4 * var(--u, 1rem)) calc(0.9 * var(--u, 1rem));
+    padding: calc(0.5 * var(--u, 1rem)) calc(1.1 * var(--u, 1rem));
+  }
+
+  .sc-dial {
+    width: calc(6.5 * var(--u, 1rem));
+  }
+
+  .sc-handle {
+    width: calc(3.25 * var(--u, 1rem));
+  }
+}
+
+/* Motion: the lamp blinks, the shimmer crosses, the glow fades. */
+@media (prefers-reduced-motion: no-preference) {
+  .sc-lamp {
+    animation: sc-blink 1.6s ease-in-out infinite;
+  }
+
+  .sc-shimmer {
+    animation: sc-shimmer 7s linear infinite;
+  }
+
+  .sc-door-react {
+    animation: sc-glow 1.2s ease-out;
+  }
+}
+
+@keyframes sc-blink {
+  50% {
+    opacity: 0.3;
+    box-shadow: none;
+  }
+}
+
+@keyframes sc-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -150% 0;
+  }
+}
+
+@keyframes sc-glow {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}

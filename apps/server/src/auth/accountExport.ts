@@ -40,12 +40,13 @@ interface AccountRow {
   updated_at: Date;
   last_login_at: Date | null;
   steps: unknown;
+  figure: string | null;
 }
 
 async function accountOf(pool: DbPool, id: string): Promise<Part<'account'> | null> {
   const found = await pool.query<AccountRow>(
     `SELECT id, email, email_verified_at, display_name, status, created_at, updated_at,
-            last_login_at, steps
+            last_login_at, steps, figure
        FROM smg.accounts WHERE id = $1`,
     [id],
   );
@@ -65,6 +66,7 @@ async function accountOf(pool: DbPool, id: string): Promise<Part<'account'> | nu
     updatedAt: a.updated_at.toISOString(),
     lastLoginAt: iso(a.last_login_at),
     steps: Array.isArray(a.steps) ? (a.steps as unknown[]) : [],
+    figure: a.figure,
     roles: roles.rows.map((r) => r.role_id),
   };
 }

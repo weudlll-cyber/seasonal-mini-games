@@ -120,6 +120,8 @@ const envSchema = z.object({
   SMG_WEBSITE_HEADER_EMAIL_VERIFIED: headerName('X-Acting-User-Email-Verified'),
   SMG_WEBSITE_HEADER_CAN_HOST: headerName('X-Acting-User-Can-Host'),
   SMG_WEBSITE_HEADER_STEPS: headerName('X-Acting-User-Steps'),
+  // The member's player figure code (kit K153, O212 K2); the kit keeps it only when it parses.
+  SMG_WEBSITE_HEADER_FIGURE: headerName('X-Acting-User-Figure'),
   SMG_WEBSITE_HEADER_GUEST: headerName('X-Acting-Guest'),
   // The secret the game's proxy route sends in X-Smg-Proxy-Secret with the identity headers
   // (website mode needs it; the installer generates it). No other process knows it.

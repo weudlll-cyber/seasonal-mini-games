@@ -18,8 +18,10 @@ import { expect, test, type Page } from '@playwright/test';
 import { readable } from './contrast.js';
 import {
   abortMatch,
+  ANSWER,
   call,
   closeAll,
+  COMMENT,
   NUMBER,
   ownRows,
   person,
@@ -90,8 +92,8 @@ test('journey 3: each season special shows itself', async ({ browser }) => {
     // Frost's line in the winter colour on the light page (night run 2, N2).
     await readable(p.page, 'Frost round', ['light']);
     // The answer and its comment arrive together after the delay (O21).
-    await expect(ownRows(p.page).locator('.round-answer')).toBeVisible({ timeout: 10_000 });
-    await expect(ownRows(p.page).locator('.round-comment')).not.toBeEmpty();
+    await expect(ownRows(p.page).locator(ANSWER)).toBeVisible({ timeout: 10_000 });
+    await expect(ownRows(p.page).locator(COMMENT)).not.toBeEmpty();
   } finally {
     for (const code of codes) await abortMatch(p, code);
     await closeAll([p]);

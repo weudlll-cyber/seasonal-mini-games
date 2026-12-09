@@ -24,7 +24,7 @@ import { describe, expect, it } from 'vitest';
 
 import { defaultConfig, input, Table } from './fakes.js';
 import { guessTheNumber } from './module.js';
-import { LOG_LIMIT } from './views.js';
+import { LOG_LIMIT, type PlayerView } from './views.js';
 
 const all = { releasedBefore: Infinity };
 // Any line of the catalogue (which one depends on the DRBG).
@@ -50,7 +50,7 @@ function played(
 describe('player view', () => {
   it('shows own guesses with comments, nothing narrowed, and holds back what Frost holds', () => {
     const t = played('full');
-    const open = views.player(t.state, 'a', all);
+    const open = views.player(t.state, 'a', all) as PlayerView;
     expect(open).toEqual({
       range: { low: 1, high: 1_000 },
       removed: [],
@@ -80,7 +80,14 @@ describe('player view', () => {
         },
       ],
       hint: null,
+      ranking: expect.anything() as unknown,
     });
+    // The ranking (O208): b's warm guess above a's cool one, a's own row named apart.
+    expect(open.ranking.rows.slice(0, 2)).toMatchObject([
+      { playerId: 'b', place: 1, best: { value: 500, tier: 'warm' } },
+      { playerId: 'a', place: 2, best: { value: 300, tier: 'cool' } },
+    ]);
+    expect(open.ranking.own).toMatchObject({ playerId: 'a', place: 2, tries: 1 });
     const frosted = views.player(t.state, 'a', { releasedBefore: 1_000 });
     expect(frosted).toMatchObject({
       guesses: [{ feedback: null, tier: null, comment: null }],

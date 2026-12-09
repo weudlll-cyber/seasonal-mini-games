@@ -93,8 +93,8 @@ describe('a game that draws its own result', () => {
   });
 });
 
-// 160 players, the viewer far down: a desktop's panel scrolls to their row; a phone's starts
-// with their own line and does not scroll.
+// 160 players, the viewer far down: a desktop's panel opens at its top with their row stuck to its
+// foot; a phone's starts with their own line and does not scroll.
 describe('the standings of 160 players (MG-N8)', () => {
   const many: MatchStandingView[] = Array.from({ length: 160 }, (_, i) => ({
     playerKey: `p${String(i + 1)}`,
@@ -112,31 +112,26 @@ describe('the standings of 160 players (MG-N8)', () => {
       configurable: true,
       value: client,
     });
-    Object.defineProperty(HTMLElement.prototype, 'offsetTop', {
-      configurable: true,
-      get(this: HTMLElement) {
-        return this.dataset['own'] === 'true' ? 2400 : 0;
-      },
-    });
   };
   afterEach(() => {
     const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
     delete proto['scrollHeight'];
     delete proto['clientHeight'];
-    delete proto['offsetTop'];
   });
   const show = () =>
     render(
       <ResultScreen state={state} game={game} viewerKey="p100" standings={many} roundNo={1} />,
     );
 
-  it('lists all 160 and scrolls a desktop panel to the viewer, in the middle', () => {
+  it("lists all 160 in the kit's scroll box, opening at the first three (K138, O207)", () => {
     at(6000, 300);
     show();
     const panel = screen.getByTestId('round-standings');
     expect(panel.querySelectorAll('.round-standing')).toHaveLength(160);
     expect(panel.querySelector('.round-standing[data-own="true"]')?.textContent).toContain('You');
-    expect(panel.scrollTop).toBe(2400 - 150);
+    // The viewer's row sticks to the panel's foot (resultOwn.css); the panel does not scroll to it.
+    expect(panel.classList.contains('sk-scroll-box')).toBe(true);
+    expect(panel.scrollTop).toBe(0);
   });
 
   it("starts a phone's panel with the viewer's own line and leaves a panel that fits alone", () => {

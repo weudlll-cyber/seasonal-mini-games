@@ -52,6 +52,7 @@ The database stores no real name, no postal address, no date of birth and no pay
 | Website name, roles and whether the member may host           | following the website                  | `external_identities.last_claims` | staff who may see accounts | until the website reports the account deleted | the website's deletion | no                |
 | Whether the website confirmed the e-mail address (no address) | the same rights as there               | `accounts.email_verified_at`      | staff who may see accounts | as long as the account                        | the website's deletion | no                |
 | Discord steps (at most three)                                 | badges beside the name                 | `accounts.steps`                  | everyone who sees the name | as long as the account                        | the website's deletion | no                |
+| The player figure's code (no picture, no gender)              | the figure drawn beside the name       | `accounts.figure`                 | everyone who sees the name | as long as the account                        | the website's deletion | no                |
 
 The website's session cookie never reaches the game: the route file takes it out in the website's proxy. In website mode the chat is by default the website's own room; the game stores no chat message there.
 

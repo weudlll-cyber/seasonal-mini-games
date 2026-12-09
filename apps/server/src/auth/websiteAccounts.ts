@@ -10,14 +10,18 @@
  *                 following the website's (a numeric suffix when another account has it), the
  *                 mapped roles recomputed (`idp_mapping`; game_admin and organizer at most, never
  *                 super_admin or security_admin; no "tester": the kit adds it only on request), the e-mail verification mirrored, the Discord
- *                 steps stored, the last sign-in. A suspended or deleted game account is
- *                 refused. Never links by e-mail. Adapted from Bingo's websiteAccounts.ts.
- * Depends on:     pg (types), @seasonal/kit/server (mappedRoles, WebsiteIdentity), ../db/pool,
+ *                 steps and the player figure (kit K153, O212 K2: the website's code, else the
+ *                 random figure of the website user id) stored, the last sign-in. A suspended or
+ *                 deleted game account is refused. Never links by e-mail. Adapted from Bingo's
+ *                 websiteAccounts.ts.
+ * Depends on:     pg (types), @seasonal/kit (figureCode, randomFigure),
+ *                 @seasonal/kit/server (mappedRoles, WebsiteIdentity), ../db/pool,
  *                 ./accounts, ../integration/handoff
  * Used by:        ../http/routes/websiteSignIn, ../integration/accountChanges (websiteProvider)
  * Spec:           docs/spec/07-integration.md §7; docs/spec/06-data-model-api-realtime.md §1;
  *                 Bingo 07 §2.1, §2.3
  */
+import { figureCode, randomFigure } from '@seasonal/kit';
 import { mappedRoles, type WebsiteIdentity } from '@seasonal/kit/server';
 import type pg from 'pg';
 
@@ -81,7 +85,10 @@ async function rename(c: pg.PoolClient, id: string, wanted: string): Promise<voi
   throw new Error('no free display name');
 }
 
-// What the website says now: name (when it changed), mapped roles, e-mail verification, steps.
+// What the website says now: name (when it changed), mapped roles, e-mail verification, steps,
+// the player figure (X-Acting-User-Figure, read by the kit's identityFrom, which keeps a code only
+// when it parses); a missing or refused code stores the kit's random figure of the website user
+// id, `subject`, as the website draws it, so the member's figure never changes (O212 K2).
 // `mappedRoles` is called without `{ tester: true }` (the kit's default since v0.52.1): this game
 // has no `tester` role, so it only yields game_admin and organizer (T499).
 async function follow(c: pg.PoolClient, id: string, who: WebsiteIdentity, before: Linked | null) {
@@ -91,9 +98,14 @@ async function follow(c: pg.PoolClient, id: string, who: WebsiteIdentity, before
   await applyRoles(c, id, mappedRoles(who));
   await c.query(
     `UPDATE smg.accounts SET last_login_at = now(), updated_at = now(), steps = $3::jsonb,
-       email_verified_at = CASE WHEN $2 THEN COALESCE(email_verified_at, now()) END
+       email_verified_at = CASE WHEN $2 THEN COALESCE(email_verified_at, now()) END, figure = $4
      WHERE id = $1`,
-    [id, who.emailVerified, JSON.stringify(who.steps)],
+    [
+      id,
+      who.emailVerified,
+      JSON.stringify(who.steps),
+      who.figure ?? figureCode(randomFigure(who.subject)),
+    ],
   );
   await c.query(
     'UPDATE smg.external_identities SET last_claims = $2::jsonb WHERE account_id = $1',

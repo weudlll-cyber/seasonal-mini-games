@@ -62,7 +62,7 @@ describe('the development bot', () => {
 
 describe('the development bot with nothing left to try', () => {
   it('has nothing to do once solved or with every digit fallen', () => {
-    const base = { length: 3, digits: 4, hint: null, log: [] };
+    const base = { length: 3, digits: 4, hint: null, log: [], ranking: { rows: [], own: null } };
     const solved = { exact: 3, near: 0, solved: true };
     const done = {
       receiveSeq: 1,

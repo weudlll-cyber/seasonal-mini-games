@@ -1,0 +1,228 @@
+/*
+ * @file   games/bomb-defusal/web/bombArt.css
+ * @module games/bomb-defusal/web
+ * @brief  The bunker's drawn bomb (./BombArt): beacon, the drawing's box, digits, tags, stripe.
+ *
+ * Responsibility: 02c §11.1 (O208, O209). The drawing keeps its proportions inside its box
+ *                 (container units), as large as the box allows, never scrolling: the box's floor
+ *                 follows the object's fit (`--fit`), the tags' heights and the timer's digits. A
+ *                 wire's tag stands outside its cable's outermost point, its name on the panel's
+ *                 ground and a cut's badge on deep green (white on it 6.9:1): 4.5:1 or more. The
+ *                 digits are sized from their box and, like the tags, keep the kit's 14 px floor.
+ *                 On a phone the drawing is a little lower and the names are for screen readers and
+ *                 tooltips only (T193). The SVG's parts are ./bombSvg.css, the motion
+ *                 ./bombMotion.css; the tokens are ./bunker.css's.
+ * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
+ */
+/* The drawn bomb: the drawing with its tags, the warning stripe under it. */
+.bd-art {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--fit, 1) * calc(0.3 * var(--u, 1rem)));
+  /* The beacon's light stays on the wall, under the bomb's parts. */
+  overflow: hidden;
+}
+
+.bd-art > :not(.bd-beacon) {
+  position: relative;
+  z-index: 1;
+}
+
+.bd-beacon {
+  position: absolute;
+  top: 0;
+  left: calc(0.25 * var(--u, 1rem));
+  width: calc(var(--fit, 1) * calc(1.6 * var(--u, 1rem)));
+  height: calc(var(--fit, 1) * calc(1.6 * var(--u, 1rem)));
+  background: radial-gradient(circle at 40% 35%, #ff8a7a 0%, #d01c10 55%, #7a0d06 100%);
+  border: 2px solid #1b1c1e;
+  border-radius: 50%;
+}
+
+/* The beacon's light: a turning cone round the dome, drawn by the dome itself, so the drawing's
+   clip holds it and, as decoration without a box of its own, it reaches no window edge. */
+.bd-beacon::before {
+  content: '';
+  position: absolute;
+  inset: -120%;
+  background: conic-gradient(from 0deg, rgb(255 60 40 / 45%) 0deg 40deg, transparent 40deg 360deg);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* The room the object leaves for the drawing, down to its floor: the fitted size (`--bd-room`, less
+   in a low window and on a phone), never less than a side's tags need (each side's are spread
+   over 0.59 of the drawing's height, 1.6rem a tag: ./bombGeometry) nor than a drawing 9.6rem
+   wide, whose timer digits keep 14 px inside their box (5.5rem high). Its sides keep the room a
+   tag needs beyond the drawing's own margin (4rem; none on a phone, where a tag is its badge). */
+.bd-art-room {
+  --bd-room: calc(9 * var(--u, 1rem));
+
+  flex: 1 1 auto;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: max(
+    calc(var(--fit, 1) * var(--bd-room)),
+    calc(var(--bd-rows, 4) * calc(1.6 * var(--u, 1rem))),
+    calc(5.5 * var(--u, 1rem))
+  );
+  padding-inline: calc(4 * var(--u, 1rem));
+  container-type: size;
+}
+
+/* The drawing, as large as both sides of the room allow (the viewBox's 400 × 230). */
+.bd-art-draw {
+  position: relative;
+  flex: none;
+  width: min(100cqw, 100cqh * 400 / 230);
+  aspect-ratio: 400 / 230;
+  container-type: inline-size;
+}
+
+/* The tags over the drawing, each placed by ./BombArt at its cable's outermost point. */
+.bd-art-wires {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bd-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The display's digits, red and digital, over the drawn display: sized from it (9.3 % of the
+   drawing's width: five monospace digits fill 0.9 of the box's width, a line 0.93 of its height),
+   so they stay inside it at every scale; the room's floor keeps them at 14 px at the least (the
+   sweep's declared size, O209). */
+.bd-art-timer {
+  position: absolute;
+  translate: -50% -50%;
+  color: #ff4a3d;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: max(var(--sk-font-size-small), 9.3cqw);
+  font-weight: var(--sk-font-weight-heading);
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 0 0.3em rgb(255 60 40 / 70%);
+}
+
+/* A wire's tag, one line right outside its cable's outermost point, clear of the cable's stroke
+   and its sway (1.6 % of the drawing and 2 px): a short bar of its colour and the name on the
+   panel's ground, a cut's badge next to the cable (on the left side the parts run right to left). */
+.bd-art-wire {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.3 * var(--u, 1rem));
+  padding: 0 calc(0.35 * var(--u, 1rem));
+  translate: calc(1.6cqw + 2px) -50%;
+  color: var(--smg-scene-ink);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  line-height: 1.2;
+  white-space: nowrap;
+  background: var(--smg-scene-panel);
+  border-radius: var(--sk-radius);
+}
+
+.bd-art-wire[data-side='left'] {
+  flex-direction: row-reverse;
+  translate: calc(-100% - 1.6cqw - 2px) -50%;
+}
+
+/* A cut's order number at the tag's cable end, on deep green (white on it is 6.9:1). */
+.bd-art-badge {
+  min-width: 1.4em;
+  margin-inline: calc(-0.35 * var(--u, 1rem)) 0;
+  padding: 0 calc(0.25 * var(--u, 1rem));
+  color: #fff;
+  font-weight: var(--sk-font-weight-heading);
+  text-align: center;
+  background: var(--bd-badge);
+  border: 1px solid #fff;
+  border-radius: var(--sk-radius-pill);
+}
+
+.bd-art-wire[data-side='left'] .bd-art-badge {
+  margin-inline: 0 calc(-0.35 * var(--u, 1rem));
+}
+
+.bd-art-swatch {
+  width: 0.9em;
+  height: 0.35em;
+  background: var(--bd-wire);
+  border-radius: 0.2em;
+  box-shadow: 0 0 0 1px #7a808c;
+}
+
+.bd-art-wire[data-harmless='true'] .bd-art-name {
+  text-decoration: line-through;
+}
+
+/* The warning stripe under the bomb, yellow and black. */
+.bd-stripe {
+  flex: none;
+  align-self: stretch;
+  height: calc(var(--fit, 1) * calc(0.6 * var(--u, 1rem)));
+  background: repeating-linear-gradient(
+    -45deg,
+    #f2c200 0 calc(0.6 * var(--u, 1rem)),
+    #111 calc(0.6 * var(--u, 1rem)) calc(1.2 * var(--u, 1rem))
+  );
+  border-radius: calc(0.2 * var(--u, 1rem));
+}
+
+/* A phone: the same drawing, a little lower, so the object keeps its height above the input row
+   and the ranking's floor (390 × 844); a wire's name for screen readers and as a tooltip only, as
+   the slots there (T193): the wire buttons right under it name every wire. A tag is its cut's
+   badge alone, so the room needs no sides. */
+@media (max-width: 899px), (orientation: portrait) {
+  /* The stripe right under the drawing, whose cables leave a margin at its foot. */
+  .bd-art {
+    gap: 0;
+  }
+
+  .bd-art-room {
+    --bd-room: calc(8 * var(--u, 1rem));
+
+    padding-inline: 0;
+  }
+
+  .bd-beacon {
+    width: calc(1 * var(--u, 1rem));
+    height: calc(1 * var(--u, 1rem));
+  }
+
+  .bd-art-wire {
+    padding: 0;
+    background: none;
+  }
+
+  .bd-art-wire[data-side] .bd-art-badge {
+    margin-inline: 0;
+  }
+
+  .bd-art-swatch {
+    display: none;
+  }
+
+  /* The name's own box is the 1 px one, so nothing reads it as cut text. */
+  .bd-art-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

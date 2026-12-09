@@ -9,10 +9,13 @@
  *                 match the players join and watch (the host plays too, O16; `playerRow` is a
  *                 player's row in the waiting area); the host menu's
  *                 form creates a round; `fitsScreen` checks the round view has no page
- *                 scrollbar; `ownRows` are the viewer's own rows of the round's guess list (O20),
- *                 `listRoom` the rows that list has room for (T142);
- *                 `search` plays a player's round from the screen only — the middle of what the
- *                 range and the player's own answers leave, until the round ends or the player
+ *                 scrollbar; `ownRows` are the viewer's own rows of the round's guess list (O20)
+ *                 or of Guess The Number's "Just in" (O208), `ownRankRow` the viewer's row in a
+ *                 scene's ranking at its place (O209), `ANSWER` and `COMMENT` a
+ *                 row's parts in either; `search` plays a player's round from the screen only — the middle of what the
+ *                 range and the player's own answers (in a scene game the Log panel's list,
+ *                 opened for it) leave, until
+ *                 the round ends or the player
  *                 solved — exactly as a person reading the screen would.
  *                 Matches are aborted at the end, never deleted (CLAUDE.md).
  * Depends on:     @playwright/test, ./testStack, @seasonal/kit/testing
@@ -164,26 +167,39 @@ export async function roundOpen(page: Page): Promise<void> {
   });
 }
 
-// The viewer's own rows of the round's one guess list, newest first (O20).
+// The viewer's own rows of the round's one guess list, or of a scene game's "Just in" (Guess The
+// Number's studio, O208: its newest four guesses), newest first (O20).
 export function ownRows(page: Page): Locator {
-  return page.locator('[data-testid="guess-list"] li[data-own="true"]');
+  return page.locator(
+    ':is([data-testid="guess-list"], [data-testid="just-in"]) li[data-own="true"]',
+  );
 }
 
-// How many one-line guess rows the round's list has room for (T142): the list's box over one
-// row's pitch (its line, its padding and the gap, or in two columns its margin), times its
-// columns (a desktop's two, O109), so it holds with one guess as with twenty.
-export async function listRoom(page: Page): Promise<number> {
-  return page.getByTestId('guess-list').evaluate((ol) => {
-    const list = getComputedStyle(ol);
-    const columns = Number.parseInt(list.columnCount, 10) || 1;
-    const line = ol.querySelector('.round-row-line');
-    const row = line?.closest('li');
-    const style = row == null ? null : getComputedStyle(row);
-    const gap = (parseFloat(list.rowGap) || 0) + (parseFloat(style?.marginBottom ?? '') || 0);
-    const pad = style === null ? 0 : parseFloat(style.paddingTop) * 2;
-    const pitch = (line?.getBoundingClientRect().height ?? 20) + pad + gap;
-    return Math.floor((ol.clientHeight + gap) / pitch) * columns;
-  });
+// The viewer's own row of a scene's ranking at its place in the list: always there for a player,
+// unlike its pinned copy, which is left out when the own row is the first (O209).
+export function ownRankRow(page: Page): Locator {
+  return page.getByTestId('ranking-rows').locator('li[data-own="true"]');
+}
+
+// A row's parts in either list: the platform's guess rows or the studio's "Just in" rows.
+export const ANSWER = ':is(.round-answer, .gtn-answer)';
+export const COMMENT = ':is(.round-comment, .gtn-comment)';
+
+// The viewer's whole history in the platform's rows: the guess list, or in a scene game the open
+// Log panel's list ("Guesses and events", ./logOpen).
+const allOwn = (page: Page): Locator =>
+  page.locator(':is([data-testid="guess-list"], [data-testid="all-list"]) li[data-own="true"]');
+
+// A scene game shows only the newest four guesses (O208): the player opens the Log panel, as a
+// person would, and leaves it open (beside the scene on a desktop, over the ranking on a phone,
+// the input free either way). A list game's guess list holds every own row already.
+async function logOpen(page: Page): Promise<void> {
+  if ((await page.getByTestId('guess-list').count()) > 0) return;
+  if ((await page.getByTestId('all-list').count()) > 0) return;
+  await page
+    .getByTestId('list-all')
+    .click({ timeout: 3_000 })
+    .catch(() => undefined);
 }
 
 // A number as the screen writes it, thousands separators included ("1,000,000", T114).
@@ -193,17 +209,16 @@ export const shownNumber = (text: string): number => Number(text.replaceAll(',',
 // What the player knows, worked out as a person does (the server sends no narrowed range,
 // O17): the range on screen, or the input's span while it is hidden, cut by their own answers.
 async function stillPossible(page: Page): Promise<{ low: number; high: number }> {
-  // A desktop's range block, or a phone's info line ("1–1,000", T141).
+  // The studio's range block ("between 1 and 1,000"), at every size (O208).
   const text =
     (await page
       .getByTestId('range')
-      .or(page.getByTestId('info-line'))
       .textContent({ timeout: 3_000 })
       .catch(() => '')) ?? '';
   const shown = new RegExp(`(?:between )?(${NUMBER})(?: and |–)(${NUMBER})`).exec(text);
   let low = shown === null ? -1_000_000_000 : shownNumber(shown[1] ?? '');
   let high = shown === null ? 1_000_000_000 : shownNumber(shown[2] ?? '');
-  const answers = await ownRows(page)
+  const answers = await allOwn(page)
     .evaluateAll((items) =>
       items.map(
         (li) =>
@@ -229,9 +244,10 @@ export async function search(p: Person, deadline = 120_000): Promise<number> {
   let guesses = 0;
   while (Date.now() < end) {
     if (await page.getByTestId('result').isVisible()) return guesses;
+    await logOpen(page);
     // Every read is bounded: the round can end between two reads and take the list away.
     // The bounds leave room for a slow browser on a busy machine.
-    const solved = await ownRows(page)
+    const solved = await allOwn(page)
       .locator('[data-feedback="correct"]')
       .count()
       .catch(() => 0);

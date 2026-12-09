@@ -15,11 +15,12 @@
  *                 than a fifth and never below 82 % of their size; those that would not fit join
  *                 the card's "+N" in its last slot. A name whose label would not lie wholly
  *                 inside the card, clear of its neighbours' labels, is dropped for the whole
- *                 flight. The times: the flight, its standing at the landing, its fade, shortened
- *                 for a wave too close to the result screen to fly and stand in full; a coin
- *                 still standing where a newer wave lands fades at once.
- * Depends on:     @smg-game/mind-games (options, views)
- * Used by:        ./FlightBand, ./flights.test, ./FlightBand.test
+ *                 flight. A flight starts at its visible mover's name chip on the table's rim (the
+ *                 "+N more" chip for a folded one), else between the cards. Inside a scaled
+ *                 picture coins, gaps and landings keep their size to the cards (O211). The times:
+ *                 ./flightTimes.
+ * Depends on:     @smg-game/mind-games (options, views), ./chipOrigins
+ * Used by:        ./FlightBand, ./bandLayout, ./flights.test, ./chipOrigins.test
  * Spec:           docs/spec/02e-game-mind-games.md §11.1
  */
 import {
@@ -29,6 +30,8 @@ import {
   type SpectatorView,
 } from '@smg-game/mind-games';
 
+import { originOf, type Origins } from './chipOrigins.js';
+
 export interface Flight {
   // Its from → to, unique in its wave.
   readonly key: string;
@@ -37,6 +40,9 @@ export interface Flight {
   readonly to: Choice;
   // The player's key whose name it shows; null on a group, a hidden switch and a phone.
   readonly player: string | null;
+  // The keys of the players whose visible moves it holds, for where it starts (./chipOrigins);
+  // empty for hidden switches only. Kept on the phone, where no name is shown.
+  readonly players: readonly string[];
   readonly count: number;
 }
 
@@ -91,23 +97,27 @@ export function waveOf(prev: SpectatorView | null, next: SpectatorView, phone: b
     from: first?.from ?? null,
     to: first?.to ?? 'all',
     player: others.length > 0 || phone ? null : (first?.player ?? null),
+    players: [first, ...others]
+      .map((m) => m?.player ?? null)
+      .filter((k): k is string => k !== null),
     count: 1 + others.length,
   }));
 }
 
 // A coin's size in px: a season's icon, All's square of four.
 export const ICON_PX = 26;
+// A coin's top in px below its band's top (./flights.css).
+export const COIN_TOP = 26;
 const ALL_PX = 36;
 const sizeOf = (c: Choice): number => (c === 'all' ? ALL_PX : ICON_PX);
 // Two landed coins overlap by at most a fifth (their centres 82 % of a coin apart, so the
-// browser's pixel rounding never makes it more); a coin never shrinks below 82 %.
+// browser's pixel rounding never makes it more); a coin never shrinks below 82 %. Labels side by
+// side keep LABEL_GAP px between them.
 const CLOSEST = 0.82;
 const SMALLEST = 0.82;
-// The room between two labels side by side.
 const LABEL_GAP = 4;
 
-// A card as measured: its middle in px from the band's left and its inner width, inside its
-// frame's border.
+// A card as measured: its middle in px from the band's left and its inner width, inside its frame.
 interface Card {
   readonly middle: number;
   readonly room: number;
@@ -115,9 +125,19 @@ interface Card {
 
 export interface Layout {
   readonly width: number;
+  // The band's top in px from the top of the box the flights are drawn in, and the name chips'
+  // middles in px from that box's corner.
+  readonly bandTop: number;
+  readonly origins: Origins;
   readonly cards: Readonly<Partial<Record<Choice, Card>>>;
   // The width in px of a flight's label above its coin: its name or its "×N"; 0 without.
   readonly labelPx: (f: Flight) => number;
+  // On the oval table (O210 F1): the middles of the open felt above and below the cards, in px from
+  // the host's top, the rows a flight travels along so it crosses no other card.
+  readonly rows?: { readonly above: number; readonly below: number };
+  // Px on the page per px of the reference: the scale of the picture the table is drawn in (O211),
+  // so the coins and their gaps keep their size to the cards; 1 outside one (the phone).
+  readonly unit?: number;
 }
 
 export interface Placed {
@@ -125,8 +145,13 @@ export interface Placed {
   readonly flight: Flight;
   // Centres in px from the band's left; the coin's scale at its landing.
   readonly from: number;
+  // Where it starts above (negative) or below its landing row; 0 between the cards.
+  readonly fromY: number;
   readonly to: number;
   readonly scale: number;
+  // On the oval table, the open felt's row it travels along, above (negative) or below its landing
+  // row: from its start straight to that row, along it, and straight into its card; null: one line.
+  readonly viaY: number | null;
 }
 
 // A card's "+N" in its last slot: the players whose flights it had no room for.
@@ -141,31 +166,42 @@ export interface More {
 const fitOf = (card: Card, size: number): number =>
   Math.max(1, Math.floor(1 + (card.room / (size * SMALLEST) - 1) / CLOSEST));
 
+// The room slots keep: `apart` px between middles where the card has it, `gap` px between labels.
+interface Room {
+  readonly apart: number;
+  readonly gap: number;
+}
+
 // `k` slots of `size` around a card's middle, evenly and symmetrically, wholly inside it:
-// `apart` from each other where the card has the room (a slot and 4 px at least), closer down
+// `apart` from each other where the card has the room (a slot and `gap` px at least), closer down
 // to a fifth's overlap, smaller only where even that does not fit. A lone one sits on the middle.
 export function spread(
   card: Card,
   k: number,
   size: number,
-  apart = 0,
+  room: Room = { apart: 0, gap: LABEL_GAP },
 ): { readonly xs: number[]; readonly scale: number } {
   const scale = k < 2 ? 1 : Math.min(1, card.room / (size * (1 + CLOSEST * (k - 1))));
   const s = size * scale;
-  const step = k < 2 ? 0 : Math.min(Math.max(s + 4, apart), (card.room - s) / (k - 1));
+  const step = k < 2 ? 0 : Math.min(Math.max(s + room.gap, room.apart), (card.room - s) / (k - 1));
   const xs = Array.from({ length: k }, (_, j) => card.middle + (j - (k - 1) / 2) * step);
   return { xs, scale };
 }
 
 // Whether slot `i`'s label, `widths[i]` px wide, lies wholly inside the card and clear of the
-// labels of the slots beside it.
-function clear(card: Card, xs: readonly number[], i: number, widths: readonly number[]): boolean {
+// labels of the slots beside it, `gap` px at least.
+function clear(
+  card: Card,
+  xs: readonly number[],
+  i: number,
+  labels: { widths: number[]; gap: number },
+) {
   const x = xs[i] ?? card.middle;
-  const w = widths[i] ?? 0;
+  const w = labels.widths[i] ?? 0;
   if (Math.abs(x - card.middle) + w / 2 > card.room / 2) return false;
   return [i - 1, i + 1].every((j) => {
     const y = xs[j];
-    return y === undefined || Math.abs(x - y) >= (w + (widths[j] ?? 0)) / 2 + LABEL_GAP;
+    return y === undefined || Math.abs(x - y) >= (w + (labels.widths[j] ?? 0)) / 2 + labels.gap;
   });
 }
 
@@ -178,31 +214,46 @@ function placeCard(
   layout: Layout,
 ): { readonly placed: Placed[]; readonly more: More | null } {
   const card = layout.cards[to] ?? { middle: 0, room: 0 };
-  const unit = Math.max(sizeOf(to), ...group.filter((f) => f.count > 1).map(layout.labelPx));
-  const fit = fitOf(card, unit);
+  // The picture's px (O211): coins and gaps at its scale.
+  const u = layout.unit ?? 1;
+  const gap = LABEL_GAP * u;
+  const slot = Math.max(sizeOf(to) * u, ...group.filter((f) => f.count > 1).map(layout.labelPx));
+  const fit = fitOf(card, slot);
   const kept = group.length <= fit ? group : group.slice(0, fit - 1);
   const labels = kept.map(layout.labelPx);
   const labelled = labels.filter((w) => w > 0);
-  const apart = labelled.length < 2 ? 0 : Math.max(...labelled) + LABEL_GAP;
+  const apart = labelled.length < 2 ? 0 : Math.max(...labelled) + gap;
   const slots = kept.length < group.length ? kept.length + 1 : kept.length;
-  const { xs, scale } = spread(card, slots, unit, apart);
+  const { xs, scale } = spread(card, slots, slot, { apart, gap });
   const widths = labels.map((w) => w * scale);
   const placed = kept.map((flight, i): Placed => {
-    const roomless = flight.player !== null && !clear(card, xs, i, widths);
-    const from = flight.from === null ? layout.width + ICON_PX : layout.cards[flight.from]?.middle;
+    const roomless = flight.player !== null && !clear(card, xs, i, { widths, gap });
+    // From the mover's chip where it has one, else from its old card, a first choice from just
+    // past the band's right edge.
+    const origin = originOf(flight.players, layout.origins);
+    const between =
+      flight.from === null ? layout.width + ICON_PX * u : layout.cards[flight.from]?.middle;
+    const landing = layout.bandTop + (COIN_TOP + ICON_PX / 2) * u;
+    const fromY = origin === null ? 0 : origin.y - landing;
     return {
       flight: roomless ? { ...flight, player: null } : flight,
-      from: from ?? 0,
+      from: origin?.x ?? between ?? 0,
+      fromY,
       to: xs[i] ?? card.middle,
       scale,
+      // A start below the landing row takes the row below the cards; every other the row above.
+      viaY:
+        layout.rows === undefined
+          ? null
+          : (fromY > 0 ? layout.rows.below : layout.rows.above) - landing,
     };
   });
   const n = group.slice(kept.length).reduce((sum, f) => sum + f.count, 0);
   return { placed, more: n > 0 ? { to, at: xs[kept.length] ?? card.middle, scale, n } : null };
 }
 
-// A wave placed: each flight from its card's middle (a first choice from just past the band's
-// right edge) to its landing, card by card.
+// A wave placed: each flight from its mover's chip, else from its card's middle (a first choice
+// from just past the band's right edge), to its landing, card by card.
 export function placeWave(
   flights: readonly Flight[],
   layout: Layout,
@@ -214,51 +265,4 @@ export function placeWave(
     placed: cards.flatMap((c) => c.placed),
     more: cards.flatMap((c) => (c.more === null ? [] : [c.more])),
   };
-}
-
-// A flight's times in ms (02e §11.1 point 7): it flies, stands still at its landing, then
-// shrinks and fades into its card; a coin still standing where a newer one lands fades at
-// once, in GONE_MS. Near the result screen a wave is shortened (`timesFor`).
-export const FLIGHT_MS = 1_600;
-export const STAND_MS = 500;
-export const FADE_MS = 300;
-export const GONE_MS = 150;
-const SHORTEST_MS = 400;
-
-// A wave's flight and stand when it starts `left` ms before the round's result screen (its
-// time-up: the plan's end and the host's hold, T384): the normal ones while both fit, as they do
-// with the default hold of 5 s; else it flies in what is left less FADE_MS, at least SHORTEST_MS and
-// never longer than FLIGHT_MS, and stands for the rest; with less than SHORTEST_MS left the
-// coin appears at its landing at once and stands STAND_MS, until the result replaces it
-// (owner, 2026-11-17, T380).
-export function timesFor(left: number): { readonly fly: number; readonly stand: number } {
-  if (left >= FLIGHT_MS + STAND_MS) return { fly: FLIGHT_MS, stand: STAND_MS };
-  if (left < SHORTEST_MS) return { fly: 0, stand: STAND_MS };
-  const fly = Math.min(FLIGHT_MS, Math.max(SHORTEST_MS, left - FADE_MS));
-  return { fly, stand: left - fly };
-}
-
-// A wave on the page: when it started (ms), its times, the cards it lands in, those it has
-// left at once.
-export interface Timed {
-  readonly id: number;
-  readonly start: number;
-  readonly fly: number;
-  readonly stand: number;
-  readonly cards: readonly Choice[];
-  readonly gone: readonly Choice[];
-}
-
-// The waves once wave `id` lands: every earlier one standing then in one of its cards fades
-// there at once; one still flying or already fading goes on as it is.
-export function landed<W extends Timed>(waves: readonly W[], id: number): W[] {
-  const lands = waves.find((w) => w.id === id);
-  if (lands === undefined) return [...waves];
-  const at = lands.start + lands.fly;
-  return waves.map((w) => {
-    const age = at - w.start;
-    if (w.start >= lands.start || age < w.fly || age >= w.fly + w.stand) return w;
-    const gone = lands.cards.filter((c) => w.cards.includes(c) && !w.gone.includes(c));
-    return gone.length === 0 ? w : { ...w, gone: [...w.gone, ...gone] };
-  });
 }

@@ -7,7 +7,8 @@
  *                 the neutral colour with the four icons): on top the button with the season's
  *                 original icon and its name, a radio group (the arrow keys move between them,
  *                 Enter or Space chooses, 02e §11), whose click area is the whole card, its band
- *                 and its count included (./mind.css); at the foot the count as the feed shows it,
+ *                 and its count included (./mind.css), and under the name what the card scores if
+ *                 it wins ("1 pt", "2 pts": the view's `rules.worth`, nothing computed here); at the foot the count as the feed shows it,
  *                 in large type, with "players, 10 s ago" under it; the count is the view's,
  *                 never a live one, and the client counts nothing; while the feed is still
  *                 empty there is no count at all (09 §4 journey 38). The viewer's current choice
@@ -94,9 +95,13 @@ function Counts(p: { readonly view: SpectatorView; readonly options: readonly Ch
     <div className="mg-counts">
       {options.map((c) => (
         <p key={c} className="mg-count" data-choice={c} data-testid={`count-${c}`}>
-          <strong className="mg-count-n">{view.counts[c]}</strong>{' '}
+          {/* Keyed by its value: a new count is a new element, which pops once (./mind.css). */}
+          <strong key={view.counts[c]} className="mg-count-n">
+            {view.counts[c]}
+          </strong>{' '}
           <span className="mg-count-ago">
-            {view.counts[c] === 1 ? 'player' : 'players'}, {ago}
+            <span className="mg-count-who">{view.counts[c] === 1 ? 'player' : 'players'}, </span>
+            {ago}
           </span>
         </p>
       ))}
@@ -106,11 +111,27 @@ function Counts(p: { readonly view: SpectatorView; readonly options: readonly Ch
 
 // The cards' frames behind the buttons, the band and the counts: one per option, the own
 // choice's strong.
-function Frames(p: { readonly options: readonly Choice[]; readonly own: Choice | null }) {
+// A click anywhere in a card's frame chooses it, as its button does (the band and the counts let
+// the click through to the frame); keyboard and screen readers keep the button.
+function Frames(p: {
+  readonly options: readonly Choice[];
+  readonly own: Choice | null;
+  readonly pick: (c: Choice) => void;
+  readonly open: boolean;
+}) {
   return (
-    <div className="mg-frames" aria-hidden="true">
+    <div className="mg-frames" aria-hidden="true" data-open={p.open}>
       {p.options.map((c) => (
-        <span key={c} className="mg-frame" data-choice={c} data-own={p.own === c} style={tint(c)} />
+        <span
+          key={c}
+          className="mg-frame"
+          data-choice={c}
+          data-own={p.own === c}
+          style={tint(c)}
+          onClick={() => {
+            p.pick(c);
+          }}
+        />
       ))}
     </div>
   );
@@ -120,9 +141,16 @@ export function ChoiceButtons(p: ChoiceButtonsProps): ReactElement {
   const { view, own } = p;
   const options = optionsOf(view.rules.allOption);
   const roving = useRoving(options.length, Math.max(0, own === null ? 0 : options.indexOf(own)));
+  const pick = (c: Choice): void => {
+    if (p.choose !== null && p.canAct && own !== c) p.choose(c);
+  };
   return (
-    <div className="mg-choices" style={{ ['--mg-options' as string]: String(options.length) }}>
-      <Frames options={options} own={own} />
+    <div
+      className="mg-choices"
+      data-count={options.length}
+      style={{ ['--mg-options' as string]: String(options.length) }}
+    >
+      <Frames options={options} own={own} pick={pick} open={p.choose !== null && p.canAct} />
       <div
         className="mg-buttons"
         role="radiogroup"
@@ -148,11 +176,16 @@ export function ChoiceButtons(p: ChoiceButtonsProps): ReactElement {
               roving.setFocus(i);
             }}
             onClick={() => {
-              if (own !== c) p.choose?.(c);
+              pick(c);
             }}
           >
             <Icons choice={c} />
-            <span className="mg-name">{CHOICE_NAMES[c]}</span>
+            <span className="mg-nameline">
+              <span className="mg-name">{CHOICE_NAMES[c]}</span>
+              <span className="mg-worth" data-testid={`worth-${c}`}>
+                {view.rules.worth[c] === 1 ? '1 pt' : `${String(view.rules.worth[c])} pts`}
+              </span>
+            </span>
             {own === c ? <span className="mg-yours">✓ Your choice</span> : null}
           </button>
         ))}

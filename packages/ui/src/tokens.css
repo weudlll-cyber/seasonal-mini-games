@@ -33,7 +33,7 @@
   /* Success as a text colour (answers "higher"): the token is 4.1:1 on the green glow and
      below 4.5:1 in an open menu's shadow; this step keeps 5.3:1 on every light background */
   --color-success-text: #17683b;
-  /* The viewer's own rows (the round's lists, "Your guesses", the Players panel): their own
+  /* The viewer's own rows (the round's lists, the Players panel): their own
      colour mixed into this base at this strength; light keeps the tint over the card (T75) */
   --own-tint: 22%;
   --color-own-base: var(--sk-color-card);

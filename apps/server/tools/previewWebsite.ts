@@ -5,7 +5,8 @@
  *         preview of the website (`pnpm preview:website`, kit K124).
  *
  * Responsibility: recreate the preview's own database (smg_preview, never the dev database `smg`),
- *                 build the player client as production does, start a server in website mode on
+ *                 build the player client and the admin app as production does (the admin app
+ *                 under /admin/, SMG_ADMIN_DIR), start a server in website mode on
  *                 127.0.0.1:3965 (refused where the port is taken) under /games/mini-games/ with a proxy secret made for this run
  *                 (never printed or written), and the kit's preview (`startPreview` of the testing entry,
  *                 K134) before it on 4410: it signs in three test members, a host, a player and a tester (each
@@ -14,7 +15,8 @@
  *                 or the server ending, stops both and drops the database; a run cut short leaves
  *                 it, and the next run replaces it.
  * Depends on:     node:child_process, node:crypto, node:fs, node:net, node:os, node:path,
- *                 node:url, ./database, @seasonal/kit/testing (startPreview), apps/web (vite build),
+ *                 node:url, ./database, @seasonal/kit/testing (startPreview), apps/web and apps/admin
+ *                 (vite build),
  *                 docker
  * Used by:        apps/server/package.json script "preview:website", the root script of the name
  * Spec:           docs/spec/09-testing-strategy.md §1.1; docs/spec/07-integration.md §7;
@@ -40,6 +42,7 @@ import {
 
 const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url));
 const WEB_DIR = fileURLToPath(new URL('../../web', import.meta.url));
+const ADMIN_DIR = fileURLToPath(new URL('../../admin', import.meta.url));
 const SERVER_PORT = 3965;
 // Not the kit's default 4400, which another game's preview on this computer may hold.
 const SITE = 'http://127.0.0.1:4410';
@@ -67,12 +70,13 @@ async function portFree(port: number): Promise<void> {
   });
 }
 
-function buildClient(outDir: string): void {
-  const vite = path.join(WEB_DIR, 'node_modules/vite/bin/vite.js');
+// One of the two clients (the player client, the admin app), built as the image builds it.
+function buildClient(appDir: string, outDir: string): void {
+  const vite = path.join(appDir, 'node_modules/vite/bin/vite.js');
   const args = [vite, 'build', '--outDir', outDir, '--emptyOutDir', '--logLevel', 'error'];
   const env = { ...process.env, NODE_ENV: 'production' };
-  const built = spawnSync(process.execPath, args, { cwd: WEB_DIR, env, stdio: 'inherit' });
-  if (built.status !== 0) throw new Error('the player client did not build');
+  const built = spawnSync(process.execPath, args, { cwd: appDir, env, stdio: 'inherit' });
+  if (built.status !== 0) throw new Error(`the client in ${appDir} did not build`);
 }
 
 // The server's settings in website mode (the kit's ADOPTION "The local preview").
@@ -84,6 +88,7 @@ function websiteEnv(databaseUrl: string, dir: string, secret: string): NodeJS.Pr
     SMG_LOG_LEVEL: 'warn',
     SMG_DATA_DIR: path.join(dir, 'data'),
     SMG_WEB_DIR: path.join(dir, 'web'),
+    SMG_ADMIN_DIR: path.join(dir, 'admin'),
     SMG_AUTH_MODE: 'website',
     SMG_BASE_PATH: '/games/mini-games/',
     SMG_PUBLIC_URL: `${SITE}/games/mini-games/`,
@@ -141,7 +146,8 @@ const dir = mkdtempSync(path.join(tmpdir(), 'smg-preview-'));
 let server: ChildProcess | null = null;
 let preview: Preview | null = null;
 try {
-  buildClient(path.join(dir, 'web'));
+  buildClient(WEB_DIR, path.join(dir, 'web'));
+  buildClient(ADMIN_DIR, path.join(dir, 'admin'));
   const secret = randomBytes(32).toString('hex');
   // The preview first: a page asked before the game answers gets the kit's wait page, and the
   // game's first read of the account feed finds the stand-in already there (no refused try).

@@ -64,6 +64,13 @@ export function nextChange(t: PhasedTiming): string {
   }
 }
 
+// The table's countdown, the same time as the round bar's: to the plan's end while choices are
+// open, to the result from the reveal on (O185, T386, O200).
+export function tableClock(t: PhasedTiming): string {
+  const at = sinceOpening(t);
+  return left(at < t.plan.actionsEndMs ? t.plan.endMs : resultMs(t), at);
+}
+
 // What the feed says beside its head, or null (02e §6.1, §6.2).
 export function feedNote(t: PhasedTiming, entrants: number, empty: boolean): string | null {
   const at = sinceOpening(t);

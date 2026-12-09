@@ -1,0 +1,188 @@
+/*
+ * @file   packages/ui/src/scene/seats.css
+ * @module ui/scene
+ * @brief  The players seated behind the table's rail: the ring, a seat, its slanted name, "+N more".
+ *
+ * Responsibility: DECISIONS O203, O204. The ring is the table's box grown by the distance to a
+ *                 figure's middle (`--smg-seat-out`: half a figure's height and a little more), so a
+ *                 seat is a point on a racetrack just outside the rail and no figure sits on the rail
+ *                 or the felt; the figure is centred on it. The name leans away from the table above
+ *                 the figure (below it on the lower side). Seats glide between places once the ring has
+ *                 been measured (`data-settled`); a newcomer fades in and a leaver out. Tokens are
+ *                 ./scene.css's; in a game's scaled picture (O211) every size and the names' text
+ *                 are the picture's (`--u`, `--scene-text`), so the seats keep their proportions at
+ *                 every window. Under reduced motion nothing moves.
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+.smg-ring,
+.smg-seats {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.smg-ring {
+  /* Half a figure's height (the kit's figure is 3:4, ./figure.css) and a little more. */
+  --smg-seat-out: calc(var(--smg-fig-size) * 2 / 3 + 0.3 * var(--u, 1rem));
+  inset: calc(-1 * var(--smg-seat-out));
+}
+
+.smg-probe,
+.smg-probe-air {
+  position: absolute;
+  width: var(--smg-fig-size);
+  height: 0;
+  visibility: hidden;
+}
+
+.smg-probe-air {
+  width: var(--smg-seat-air);
+}
+
+.smg-seat {
+  position: absolute;
+  width: 0;
+  height: 0;
+  /* A figure's width here: the full size, less where many seats share the rim (`--smg-seat-k`, set by the ring). */
+  --smg-seat-size: calc(var(--smg-fig-size) * var(--smg-seat-k, 1));
+  --smg-fig-h: calc(var(--smg-seat-size) * 4 / 3);
+  transition: opacity 0.5s;
+}
+
+.smg-ring[data-settled='true'] .smg-seat {
+  transition:
+    left 0.55s ease-in-out,
+    top 0.55s ease-in-out,
+    opacity 0.5s;
+}
+
+.smg-seat-fig {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--smg-seat-size);
+  transform: translate(-50%, -50%);
+  transition: transform 0.5s;
+}
+
+.smg-seat[data-phase='enter'] {
+  opacity: 0;
+}
+
+.smg-seat[data-phase='enter'] .smg-seat-fig {
+  transform: translate(-50%, -50%) scale(0.5);
+}
+
+.smg-seat[data-phase='leave'] {
+  animation: smg-leave 0.5s ease-in forwards;
+}
+
+@keyframes smg-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The name, slanted (`--smg-slant`, 35°) and leaning away from the table: up and out on its upper half, down and out
+   on its lower, to the left on the left half and to the right on the right. */
+.smg-seat-name {
+  position: absolute;
+  max-width: var(--smg-name-max);
+  /* Whole, a longer name on a second line (O214 N4). */
+  white-space: normal;
+  overflow-wrap: break-word;
+  color: var(--smg-on-room);
+  font-size: var(--scene-text, var(--sk-font-size-small));
+  line-height: 1.25;
+  text-shadow:
+    0 0 3px var(--smg-veil),
+    0 0 6px var(--smg-veil);
+}
+
+.smg-seat[data-own='true'] .smg-seat-name {
+  font-weight: var(--sk-font-weight-strong);
+}
+
+.smg-seat[data-v='top'] .smg-seat-name {
+  bottom: calc(var(--smg-fig-h) * 0.42);
+}
+
+.smg-seat[data-v='bottom'] .smg-seat-name {
+  top: calc(var(--smg-fig-h) * 0.42);
+}
+
+.smg-seat[data-h='right'] .smg-seat-name {
+  left: calc(var(--smg-seat-size) * 0.1);
+  transform-origin: 0 100%;
+}
+
+.smg-seat[data-h='left'] .smg-seat-name {
+  right: calc(var(--smg-seat-size) * 0.1);
+  text-align: right;
+  transform-origin: 100% 100%;
+}
+
+.smg-seat[data-v='top'][data-h='right'] .smg-seat-name {
+  transform: rotate(calc(-1 * var(--smg-slant)));
+}
+
+.smg-seat[data-v='top'][data-h='left'] .smg-seat-name {
+  transform: rotate(var(--smg-slant));
+}
+
+.smg-seat[data-v='bottom'][data-h='right'] .smg-seat-name {
+  transform: rotate(var(--smg-slant));
+  transform-origin: 0 0;
+}
+
+.smg-seat[data-v='bottom'][data-h='left'] .smg-seat-name {
+  transform: rotate(calc(-1 * var(--smg-slant)));
+  transform-origin: 100% 0;
+}
+
+/* On the table's round ends (`data-end`, the seats stacked upward) a name stands level beside its figure,
+   on the outer side, so it never crosses the neighbour above (O207). */
+.smg-ring .smg-seat[data-end='true'][data-v][data-h] .smg-seat-name {
+  top: 0;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.smg-ring .smg-seat[data-end='true'][data-h='right'] .smg-seat-name {
+  left: calc(var(--smg-seat-size) * 0.6);
+}
+
+.smg-ring .smg-seat[data-end='true'][data-h='left'] .smg-seat-name {
+  right: calc(var(--smg-seat-size) * 0.6);
+}
+
+/* "+N more" (from the 31st player on): a control, so its height never goes under the touch target. */
+.smg-more {
+  position: absolute;
+  min-height: var(--sk-hit-target);
+  padding: 0 calc(0.75 * var(--u, 1rem));
+  transform: translate(-50%, -50%);
+  color: var(--smg-on-room);
+  font: inherit;
+  font-size: var(--scene-text, var(--sk-font-size-small));
+  font-weight: var(--sk-font-weight-strong);
+  background: var(--smg-veil);
+  border: 0;
+  border-radius: var(--sk-radius-pill);
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .smg-seat,
+  .smg-seat-fig,
+  .smg-ring[data-settled='true'] .smg-seat {
+    transition: none;
+    animation: none;
+  }
+
+  .smg-seat[data-phase='leave'] {
+    opacity: 0;
+    animation: none;
+  }
+}

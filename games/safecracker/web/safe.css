@@ -1,0 +1,77 @@
+/*
+ * @file   games/safecracker/web/safe.css
+ * @module games/safecracker/web
+ * @brief  The result's object (./ResultPanel): the safe with its door open and the code inside.
+ *
+ * Responsibility: DECISIONS O214 N5. The safe is a round opening lit warm from inside, the code in
+ *                 large type in its middle; the door, in the vault door's steel (./vault.css),
+ *                 stands swung open at its right edge, seen edge-on as a narrow ellipse. The code's
+ *                 words under it say the same for every reader. No motion.
+ * Spec:           docs/spec/02b-game-safecracker.md §9
+ */
+/* The safe, and the code's words beside it (under it where the width has no room). */
+.sc-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sk-space-2);
+}
+
+.sc-result-safe {
+  position: relative;
+  width: 9.5rem;
+  aspect-ratio: 1;
+  /* Room at the right for the door swung open. */
+  margin-right: 2.25rem;
+}
+
+.sc-result-opening,
+.sc-result-door {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.sc-result-opening {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, #ffe7a3 0%, #c99a3a 58%, #3a2a10 100%);
+  box-shadow:
+    inset 0 0 2rem rgb(0 0 0 / 55%),
+    0 0 0 0.6rem #4a5560;
+}
+
+/* The code on the lit back wall: dark ink on the warm light. */
+.sc-result-code {
+  color: #241703;
+  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  font-size: var(--sk-font-size-title);
+  font-weight: var(--sk-font-weight-heading);
+  letter-spacing: 0.08em;
+}
+
+/* The door swung out at the opening's right edge, seen edge-on. */
+.sc-result-door {
+  left: calc(100% + 0.5rem);
+  width: 1.75rem;
+  background: linear-gradient(145deg, #b3bec8 0%, #75838f 55%, #5a6773 100%);
+  box-shadow:
+    inset 0 0 0 0.4rem #4a5560,
+    0 0.4rem 0.8rem rgb(0 0 0 / 45%);
+}
+
+/* The code's words beside the safe in the body's size: the safe shows the code large. */
+.sc-result .sc-secret strong {
+  display: inline;
+  font-size: var(--sk-font-size-lead);
+}
+
+.sc-result .sc-secret {
+  font-size: var(--sk-font-size-body);
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  color: var(--smg-scene-ink, var(--sk-color-text));
+  background: var(--smg-scene-panel, var(--sk-color-card));
+  border-radius: var(--sk-radius);
+}

@@ -7,14 +7,23 @@
  *                 target area (`OUT_OF_MAP`), not fallen (`CELL_REMOVED`); none depends on the
  *                 secret. The engine adds the repeat check (6, `ALREADY_GUESSED`) and decides
  *                 an accepted guess: the answer (./geometry), its tier for the comment, the
- *                 room's line and `Solved` (04 §4.7).
+ *                 room's line and `Solved` (04 §4.7). The room's line carries the answer's heat
+ *                 alone, never the tile (`heat`, O213 M5).
  * Depends on:     @smg/guess-engine (GuessRules, GuessAction), ./geometry, ./secrets, ./state
  * Used by:        ./module, ./index
  * Spec:           docs/spec/02d-game-seasonal-target.md §4, §5, §7
  */
 import type { GuessAction as EngineAction, GuessRules } from '@smg/guess-engine';
 
-import { answerOf, answerTier, inArea, sameCell, type Cell, type Feedback } from './geometry.js';
+import {
+  answerOf,
+  answerTier,
+  heatOf,
+  inArea,
+  sameCell,
+  type Cell,
+  type Feedback,
+} from './geometry.js';
 import type { Target } from './secrets.js';
 import type { StState } from './state.js';
 
@@ -39,4 +48,6 @@ export const stRules: GuessRules<StState, Cell, Feedback, Target> = {
   solved: (feedback) => feedback.kind === 'correct',
   // The comment's tier is the answer's (T152), so the words and the tile's colour agree.
   tier: (_state, value, target) => answerTier(value, target, target.rule),
+  // Another player's guess shows only its heat during the round, never its tile (O213 M5).
+  heat: heatOf,
 };

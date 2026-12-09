@@ -14,8 +14,9 @@
  *                 their card's frame; the coin standing still after its flight; a standing coin
  *                 fading at once beside a newer one; nothing left after a wave's life. Round
  *                 one: 40 bots, switches `visible`, All on. Round two: 12 bots, switches
- *                 `hidden`: a switch flies without a name, a first choice with one (on the
- *                 desktop windows).
+ *                 `hidden`: a switch flies without a name, a first choice with one where it
+ *                 fits its card (on the desktop windows; since the narrow cards of O210 F1
+ *                 only a lone flight's fits, and whether one is lone is chance).
  * Depends on:     @playwright/test, ./flightProbe, ./mindGames, ./play, @seasonal/kit/testing
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 44); docs/spec/02e-game-mind-games.md §11.1
  */
@@ -106,8 +107,11 @@ test('journey 44: every Mind Games flight lands centred, named where it fits, an
     12,
   );
   judge(hidden, 'switches hidden, 12 bots');
+  // A first choice carries its name on the desktop: shown, or dropped only where the card had
+  // no room for it (the `names` check fails a lone flight whose name fits and flies without it).
+  // Whether a card gets a lone flight is chance; the cards are narrow since O210 F1.
   expect(
-    hidden.some((r) => r.named > 0),
-    'first choices fly with names',
+    hidden.slice(0, 2).every((r) => r.named + r.dropped > 0),
+    'first choices fly with names where they fit',
   ).toBe(true);
 });

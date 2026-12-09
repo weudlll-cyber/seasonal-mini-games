@@ -3,10 +3,10 @@
  * @module games/seasonal-target/web
  * @brief  The input of Seasonal Target: the tile grid with its selection, the loupe, and Guess.
  *
- * Responsibility: the whole grid (./TileGrid) drawn through a portal into the round's stage
- *                 (`stage`, the left column at full height, O51; inline before the controls
- *                 without one), as large as the stage allows, with every guess the view
- *                 carries, the fallen tiles, Spring's quarter and the target area; a local
+ * Responsibility: the whole grid (./TileGrid) drawn through a portal into the board slot on
+ *                 the target room's wall (./slot, ./Room, O208; in a box of its own before the
+ *                 controls without a room), as large as the board allows, with every guess the
+ *                 view carries, the fallen tiles, Spring's quarter and the target area; a local
  *                 selection, set by a click or tap, moved by the keyboard arrows with the grid
  *                 focused (Enter guesses) and by the Column and Row fields and the arrow
  *                 buttons behind "Type coordinates" (./Steer). A fallen tile or one outside the
@@ -16,20 +16,21 @@
  *                 edge; Guess is disabled while the selected tile cannot be guessed, e.g. once
  *                 it fell (T151). On a phone whose tiles are under 44 px the first tap opens the loupe
  *                 (./Loupe) and the fields and arrows live only there; with larger tiles a tap
- *                 selects directly. The controls stay in the input row of the right column, top
- *                 to bottom: "Selected: column 12, row 7", read out live; the platform's
+ *                 selects directly. The controls are the bar across the scene's foot (02 §12.1),
+ *                 in order: "Selected: column 12, row 7", read out live; the platform's
  *                 cooldown ring and a large Guess, which reads "Wait 6 s" during the cooldown
  *                 (`buttonText`, T125), waits while a guess is on its way (T76) and closes the
- *                 loupe; a refusal; the coordinate toggle. Once the player hit their target
- *                 (`done`), the grid alone, read-only, for the rest of the round (T78, O136).
- *                 Nothing is sent before Guess
+ *                 loupe; a refusal; the coordinate toggle. Once the player hit their target the
+ *                 platform shows its notice instead of the input, and the room draws the grid
+ *                 read-only (./slot, T78, O136). Nothing is sent before Guess
  *                 (05 §3.1). A tile already tried is refused at once with its sentence, Guess
  *                 staying enabled (02d §4, T113).
  * Depends on:     react, react-dom (createPortal), @smg/game-sdk (props, buttonText),
  *                 @smg-game/seasonal-target (types, helpers), ./heat, ./Loupe, ./measure,
- *                 ./Steer, ./text, ./TileGrid, ./words
+ *                 ./readCursor, ./slot, ./Steer, ./text, ./TileGrid, ./words, ./players
  * Used by:        ./index
- * Spec:           docs/spec/02d-game-seasonal-target.md §4, §11; docs/spec/05-security-threat-model.md §3.1
+ * Spec:           docs/spec/02d-game-seasonal-target.md §4, §11, §11.1; docs/spec/02-game-guess-the-number.md §12.1;
+ *                 docs/spec/05-security-threat-model.md §3.1
  */
 import { inArea, sameCell, type Area, type Cell, type PlayerView } from '@smg-game/seasonal-target';
 import { buttonText, type PlayerPanelProps } from '@smg/game-sdk';
@@ -40,19 +41,15 @@ import { shotsOf, tilesOf } from './heat.js';
 import { Loupe, useLoupe } from './Loupe.js';
 import { readable, TOUCH_PX, useCompact, useTileSize } from './measure.js';
 import { STEPS, type Step } from './readCursor.js';
+import { useClaim, useSlot } from './slot.js';
 import { TypedSteer } from './Steer.js';
 import { CODES } from './text.js';
 import { TileGrid } from './TileGrid.js';
 import { cellWords } from './words.js';
 import { marksFor } from './players.js';
 
-// The platform's cooldown ring for the row, the round's stage the board is drawn into (O51),
-// and `done` once the player hit their target: the board alone, read-only (O136).
-type StInputProps = PlayerPanelProps & {
-  readonly ring?: ReactNode;
-  readonly stage?: HTMLElement | null;
-  readonly done?: boolean;
-};
+// The platform's cooldown ring for the bar.
+type StInputProps = PlayerPanelProps & { readonly ring?: ReactNode };
 
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 const within = (a: Area, c: Cell): Cell => ({
@@ -173,13 +170,12 @@ function useAim(view: PlayerView, props: StInputProps) {
   return { t, size, compact, loupe, guess, onKeyDown, onTile, pick };
 }
 
-// The grid with the loupe over it: drawn into the round's stage, or here without one.
-function Board(p: {
-  readonly stage: HTMLElement | null | undefined;
-  readonly children: ReactNode;
-}): ReactElement {
-  const board = <div className="st-board">{p.children}</div>;
-  return p.stage == null ? board : createPortal(board, p.stage);
+// The grid with the loupe over it: drawn into the room's board slot (./slot), or here in a box
+// of its own without a room (a test).
+function Board(p: { readonly children: ReactNode }): ReactElement {
+  useClaim();
+  const { el } = useSlot();
+  return el === null ? <div className="st-board">{p.children}</div> : createPortal(p.children, el);
 }
 
 // What the grid and the loupe draw: the map, the area, the hint, the fallen and guessed tiles.
@@ -188,7 +184,7 @@ const gridOf = (view: PlayerView, props: StInputProps) => ({
   area: view.area,
   quarters: view.hint,
   fallen: view.fallen,
-  tiles: tilesOf(shotsOf(view.guesses, view.log), props),
+  tiles: tilesOf(shotsOf(view.guesses), props),
   marks: marksFor(props),
 });
 
@@ -197,17 +193,9 @@ export function TargetInput(props: StInputProps): ReactElement {
   const { t, size, compact, loupe, guess, onKeyDown, onTile, pick } = useAim(view, props);
   const grid = gridOf(view, props);
   const shown = { numbers: readable(size.px), tags: readable(size.px), gridRef: size.ref };
-  // The player hit their target: the board stays in view for the rest of the round (T78).
-  if (props.done === true) {
-    return (
-      <Board stage={props.stage}>
-        <TileGrid {...grid} {...shown} variant="board" label="The grid with your guesses." />
-      </Board>
-    );
-  }
   return (
     <>
-      <Board stage={props.stage}>
+      <Board>
         <TileGrid
           {...grid}
           {...shown}

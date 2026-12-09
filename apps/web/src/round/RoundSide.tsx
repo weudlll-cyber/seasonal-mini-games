@@ -9,8 +9,8 @@
  *                 per season team with its match points and its players in this round, shown
  *                 only when teams play (03 §5), each named "Team Spring" (O52). The focus
  *                 mode's Players panel (O46) holds the tiles and the round's players with
- *                 colour, name (cut with an ellipsis only where too narrow, ./PlayerName,
- *                 with another player's Discord steps, 07 §7),
+ *                 colour, bust (the player's figure, O212 K2), name (cut with an ellipsis only
+ *                 where too narrow, ./PlayerName, with another player's Discord steps, 07 §7),
  *                 team under the heading "Team" as its icon alone (its name the accessible name
  *                 and tooltip, ../season/TeamIcon, T212) and number of guesses; in a game with player
  *                 tags the player's marker and tag in place of the dot (O62). In individual
@@ -35,7 +35,7 @@ import type { CSSProperties, ReactElement } from 'react';
 
 import { SEASONS, seasonColor, teamName } from '../season/season.js';
 import { TeamIcon } from '../season/TeamIcon.js';
-import { PlayerName } from './PlayerName.js';
+import { figureOf, PlayerName } from './PlayerName.js';
 import { useFit } from './useFit.js';
 import './players.css';
 
@@ -102,11 +102,12 @@ export function PlayersPanelBody(p: {
             <Marker state={state} playerKey={r.playerKey} mark={p.marks?.[r.playerKey]} />
             {/* The viewer's own row says "You", without steps; others show theirs (07 §7). */}
             {r.playerKey === p.viewerKey ? (
-              <PlayerName name="You" />
+              <PlayerName name="You" figure={figureOf(state.figures, r.playerKey)} />
             ) : (
               <PlayerName
                 name={state.names[r.playerKey] ?? r.playerKey}
                 steps={state.steps?.[r.playerKey]}
+                figure={figureOf(state.figures, r.playerKey)}
               />
             )}
             {state.teamsOn ? (

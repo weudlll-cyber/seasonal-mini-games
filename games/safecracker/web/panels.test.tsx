@@ -2,10 +2,11 @@
 /**
  * @file   games/safecracker/web/panels.test.tsx
  * @module games/safecracker/web
- * @brief  The code block, the result panel and every sentence of the game's text.
+ * @brief  The vault's facts, the info line, the result panel and every sentence of the game's text.
  *
- * Responsibility: the code line, the digit strip with a fallen digit labelled and struck, the
- *                 free hint; the result with the code or every player's; the guess rows (code
+ * Responsibility: the code line, the dial's ring with a fallen digit labelled, the free hint, the
+ *                 pegs' legend; the phone's info line with its crossed chip; the result with the
+ *                 code or every player's; the guess rows (code
  *                 as text, answer words with pegs and plurals, "tried a code", own rows pending under
  *                 Frost); refusal words; event lines and the Leaf Fall banner; the intro line;
  *                 the special's sentence; the `GameWeb` line.
@@ -27,7 +28,13 @@ afterEach(() => {
 const f = (exact: number, near: number, solved = false) => ({ exact, near, solved });
 const answered = { feedback: f(1, 3), tier: 'hot' as const, comment: 'Click… click… so close.' };
 const held = { feedback: null, tier: null, comment: null };
-const board = { length: 4, digits: 10, fallen: [7], hint: { position: 1, digit: 4 } };
+const board = {
+  length: 4,
+  digits: 10,
+  fallen: [7],
+  hint: { position: 1, digit: 4 },
+  ranking: { rows: [], own: null },
+};
 const view = {
   ...board,
   guesses: [
@@ -47,24 +54,19 @@ const props = {
   colors,
 };
 
-describe('the code block', () => {
-  it('shows the line, the strip with the fallen digit and the free hint', () => {
+describe('the vault’s facts', () => {
+  it('shows the line, the ring with the fallen digit, the free hint and the legend', () => {
     render(<PlayerPanel view={view} {...props} now={() => 0} season="spring" specialOn />);
     expect(screen.getByTestId('code-line').textContent).toBe('4-digit code, digits 0–9');
-    const chips = screen.getByTestId('digit-strip').querySelectorAll('li');
-    expect(chips).toHaveLength(10);
-    expect(chips[7]?.getAttribute('aria-label')).toBe('7, fallen');
-    expect(chips[7]?.dataset.fallen).toBe('true');
-    // Crossed from corner to corner (T153), no small badge that reads as "±".
-    expect(chips[7]?.querySelector('svg.sc-cross path')?.getAttribute('d')).toBe(
-      'M1 1 9 9M9 1 1 9',
-    );
-    expect(chips[7]?.textContent).toBe('7');
-    expect(chips[3]?.getAttribute('aria-label')).toBe('3');
+    const ring = screen.getByTestId('dial-ring').querySelectorAll('li');
+    expect(ring).toHaveLength(10);
+    expect(ring[7]?.getAttribute('aria-label')).toBe('7, fallen');
+    expect(ring[7]?.dataset.fallen).toBe('true');
+    expect(ring[3]?.getAttribute('aria-label')).toBe('3');
     expect(screen.getByTestId('hint').textContent).toBe('Free hint: the 2nd digit is 4.');
-    // The answers' words explained once (T143).
-    expect(screen.getByTestId('sc-legend').textContent).toBe(
-      'right = right digit, right place · wrong place = right digit in the wrong place',
+    // The pegs and the answers' words explained once (02b §10.1, T143).
+    expect(screen.getByTestId('peg-legend').textContent).toBe(
+      ' right = right digit, right place  wrong place = right digit in the wrong place',
     );
   });
 
@@ -96,7 +98,9 @@ describe('the result panel', () => {
     };
     const props = { view: result, names, colors, viewerKey: 'p2' };
     render(<ResultPanel {...props} part="reveal" />);
-    expect(screen.getByTestId('sc-result').textContent).toBe('Code: 0427 (4 digits, 0–9)');
+    const reveal = screen.getByTestId('sc-result');
+    expect(reveal.querySelector('.sc-secret')?.textContent).toBe('Code: 0427 (4 digits, 0–9)');
+    expect(reveal.querySelector('.sc-result-code')?.textContent).toBe('0427');
     cleanup();
     render(<ResultPanel {...props} part="history" />);
     const rows = screen.getAllByRole('listitem').map((li) => li.textContent);
@@ -184,7 +188,7 @@ describe('the sentences', () => {
     );
     expect(text.banner?.({ type: 'GuessFed' })).toBeNull();
     const hint = { position: 0, digit: 5 };
-    // The hint shows once, in the code block (O47).
+    // The hint shows once, in the vault (O47).
     expect(text.event({ type: 'HintGiven', playerId: null, hint }, names)).toBeNull();
     expect(text.event({ type: 'HintGiven', playerId: null, hint: null }, names)).toBeNull();
     expect(text.event({ type: 'HintGiven', playerId: 'p1', hint }, names)).toBeNull();
@@ -205,19 +209,29 @@ describe('the sentences', () => {
       'Player',
       'Result',
       'Spectator',
+      'layout',
+      'room',
       'settings',
       'text',
     ]);
     expect(safecrackerWeb.settings.map((d) => d.key)).toContain('code.length');
+    // The vault is the round's scene (O208).
+    expect(safecrackerWeb.layout).toBe('scene');
   });
 });
 
 describe("the phone's info line", () => {
-  it('is the compact digit strip with the fallen digit struck, then the hint (T141)', () => {
+  it('is the compact digit strip with the fallen digit crossed, then the hint (T141)', () => {
     render(<InfoLine view={view} names={names} colors={colors} season="autumn" specialOn />);
     const line = screen.getByTestId('sc-line');
-    expect(line.querySelector('[data-compact="true"]')).not.toBeNull();
-    expect(screen.getByLabelText('7, fallen')).toBeTruthy();
+    const chips = screen.getByTestId('digit-strip').querySelectorAll('li');
+    expect(chips).toHaveLength(10);
+    expect(chips[7]?.getAttribute('aria-label')).toBe('7, fallen');
+    // Crossed from corner to corner (T153), no small badge that reads as "±".
+    expect(chips[7]?.querySelector('svg.sc-cross path')?.getAttribute('d')).toBe(
+      'M1 1 9 9M9 1 1 9',
+    );
+    expect(chips[7]?.textContent).toBe('7');
     expect(line.textContent).toContain('Hint: 2nd is 4');
   });
 });

@@ -17,14 +17,17 @@
  *                 number of rounds is the setting's default. A change is saved 2.1 s after the
  *                 last one (./useSavedPrefs); a refusal is said in words. The value is the player's own:
  *                 the platform shows this panel to them alone.
- * Depends on:     react, @smg/game-sdk (PrefsPanelProps), @smg-game/mind-games (names,
+ * Depends on:     react, @seasonal/kit (useScrollHint, scroll-box.css: the list's "More below"
+ *                 fade), @smg/game-sdk (PrefsPanelProps), @smg-game/mind-games (names,
  *                 settings), ./useSavedPrefs
  * Used by:        ./index
  * Spec:           docs/spec/02e-game-mind-games.md §7, §11
  */
+import { useScrollHint } from '@seasonal/kit/react';
 import { CHOICE_NAMES, DEFAULT_CONFIG, type Choice } from '@smg-game/mind-games';
 import type { PrefsPanelProps } from '@smg/game-sdk';
-import type { ReactElement } from 'react';
+import { useRef, type ReactElement } from 'react';
+import '@seasonal/kit/scroll-box.css';
 
 import { useSavedPrefs } from './useSavedPrefs.js';
 
@@ -83,6 +86,8 @@ function RoundPick(p: {
 
 export function PrefsPanel(p: PrefsPanelProps): ReactElement | null {
   const { draft, note, change } = useSavedPrefs(p.prefs, p.save);
+  const rounds = useRef<HTMLDivElement>(null);
+  useScrollHint(rounds);
   // Only the rounds still to play (O97): one select each.
   const left = (p.rounds ?? DEFAULT_CONFIG.rounds) - p.played;
   const pick = (round: number, value: string): void => {
@@ -113,8 +118,9 @@ export function PrefsPanel(p: PrefsPanelProps): ReactElement | null {
           />
         )}
       </div>
-      {/* One row per round still to play; only this list scrolls when it does not fit. */}
-      <div className="mg-prefs-rounds">
+      {/* One row per round still to play; only this list scrolls when it does not fit, the kit's
+          "More below" fade at its foot while rows are hidden (O207). */}
+      <div ref={rounds} className="mg-prefs-rounds sk-scroll-box">
         {Array.from({ length: left }, (_, i) => p.played + i + 1).map((round) => (
           <RoundPick
             key={round}

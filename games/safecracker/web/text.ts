@@ -3,9 +3,9 @@
  * @module games/safecracker/web
  * @brief  Every sentence Seasonal Safecracker puts on a screen, in plain English.
  *
- * Responsibility: the code block's line ("4-digit code, digits 0–9"), Spring Herald's hint
+ * Responsibility: the code's line ("4-digit code, digits 0–9"), Spring Herald's hint
  *                 ("Free hint: the 2nd digit is 7."), the game's refusals (02b §4), one line per
- *                 room event (Leaf Fall's fallen digits; the hint shows once, in the code block) and
+ *                 room event (Leaf Fall's fallen digits; the hint shows once, in the vault) and
  *                 Leaf Fall's banner (O35); the list's guess rows from a player or spectator
  *                 view: the code as text, the answer in words with its pegs (one filled per
  *                 right place, one ring per right digit in a wrong place, T119) and without its
@@ -15,8 +15,8 @@
  *                 "cracked it", O110); the intro's secret line (O36) and the special's sentence.
  * Depends on:     @smg/game-sdk (GameText, GuessRow, GuessAnswer, FeedLine),
  *                 @smg-game/safecracker (types)
- * Used by:        ./Board, ./CodeInput, ./ResultPanel, ./index
- * Spec:           docs/spec/02b-game-safecracker.md §2, §4, §5.2, §7, §8, §10
+ * Used by:        ./Board, ./CodeInput, ./RankLine, ./ResultPanel, ./Vault, ./index
+ * Spec:           docs/spec/02b-game-safecracker.md §2, §4, §5.2, §7, §8, §10, §10.1
  */
 import type {
   Feedback,
@@ -46,7 +46,7 @@ export const codeLine = (length: number, digits: number): string =>
 export const shortHint = (hint: Hint): string =>
   `Hint: ${ORDINALS[hint.position] ?? ''} is ${String(hint.digit)}`;
 
-// The code block's highlighted line for the whole round (O35).
+// The vault's highlighted hint line for the whole round (O35).
 export const freeHint = (hint: Hint): string =>
   `Free hint: the ${ORDINALS[hint.position] ?? ''} digit is ${String(hint.digit)}.`;
 
@@ -63,7 +63,7 @@ const CODES: Readonly<Record<string, string>> = {
 
 // "2 right · 1 wrong place": the rows and "Closest to winning" (02b §5.2, §8), each
 // zero part left out, "no digit right" when both are zero (T143); "right" is a right digit in
-// its right place, "wrong place" a right digit in a wrong place (the panel's legend says so).
+// its right place, "wrong place" a right digit in a wrong place (the vault's legend says so).
 export function counts(f: { readonly exact: number; readonly near: number }): string {
   const parts = [
     f.exact === 0 ? null : `${String(f.exact)} right`,
@@ -97,7 +97,7 @@ function eventText(e: ScEvent): FeedLine | null {
   switch (e.type) {
     case 'DigitsFallen':
       return { text: fallLine(e.digits), playerId: null, special: true };
-    // The hint shows once, in the code block; the platform's row says that it came (O47).
+    // The hint shows once, in the vault; the platform's row says that it came (O47).
     case 'HintGiven':
       return null;
     // Guesses are rows of their own, from the view, so they survive a reload.

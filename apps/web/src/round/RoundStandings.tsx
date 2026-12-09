@@ -5,23 +5,28 @@
  *
  * Responsibility: the owner's reference of 2026-11-15 (MG-N8, O99): "Standings after round 3"
  *                 with the number of players beside it, then every player in the server's rank
- *                 and order (02 §9; the client ranks nothing), each row the place, the name (cut
+ *                 and order (02 §9; the client ranks nothing), each row the place, the
+ *                 player's bust (O212 K2), the name (cut
  *                 with an ellipsis, whole in its tooltip), this round's points ("+1", "0", "—"
  *                 for a player not in it) and the total; the viewer's row in amber, nothing in a
  *                 winner's colour. On a desktop the rows run in two columns in a panel that
- *                 scrolls inside itself when they do not fit, opening with the viewer's row in
- *                 view (./resultOwn.css). On a phone the panel is part of the page, without a
+ *                 scrolls inside itself when they do not fit (the kit's scroll box and its "More
+ *                 below" fade), opening at its top with the first three whole (K138) and the
+ *                 viewer's row stuck to its foot while it lies below (./resultOwn.css, O207). On a phone the panel is part of the page, without a
  *                 height or a scroll of its own, and starts with the viewer's own line ("You ·
  *                 place 37", T361) above every row. The full table with wins stays on the match
  *                 summary (./MatchStandings).
- * Depends on:     react, @smg/contracts (MatchStandingView, PlayerResultView),
+ * Depends on:     react, @seasonal/kit (useScrollHint, scroll-box.css),
+ *                 @smg/contracts (MatchStandingView, PlayerResultView),
  *                 @smg/game-sdk (formatNumber), ./PlayerName
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02e-game-mind-games.md §9; docs/spec/02-game-guess-the-number.md §9
  */
 import type { MatchStandingView, PlayerResultView } from '@smg/contracts';
+import { useScrollHint } from '@seasonal/kit/react';
 import { formatNumber } from '@smg/game-sdk';
-import { useLayoutEffect, useRef, type ReactElement } from 'react';
+import { useRef, type ReactElement } from 'react';
+import '@seasonal/kit/scroll-box.css';
 
 import { PlayerName } from './PlayerName.js';
 
@@ -38,29 +43,17 @@ function Row(p: {
     <li className="round-standing" data-own={p.you}>
       <span className="round-standing-place">{formatNumber(p.s.rank)}</span>
       <span className="round-standing-name" title={p.s.name}>
-        {p.you ? 'You' : <PlayerName name={p.s.name} steps={p.s.steps} />}
+        {/* The viewer's own row says "You" without steps; every row has its bust (O212 K2). */}
+        <PlayerName
+          name={p.you ? 'You' : p.s.name}
+          steps={p.you ? undefined : p.s.steps}
+          figure={{ code: p.s.figure, seed: p.s.playerKey }}
+        />
       </span>
       <span className="round-standing-round">{roundText(p.points)}</span>
       <span className="round-standing-total">{formatNumber(p.s.points)}</span>
     </li>
   );
-}
-
-// The viewer's row in view once, when the standings first show (a desktop's panel scrolls).
-function useOwnInView(shown: boolean) {
-  const box = useRef<HTMLElement>(null);
-  const done = useRef(false);
-  useLayoutEffect(() => {
-    const el = box.current;
-    const own = el?.querySelector<HTMLElement>('.round-standing[data-own="true"]');
-    if (!shown || done.current || el == null || own == null) return;
-    done.current = true;
-    if (el.scrollHeight <= el.clientHeight) return;
-    // The panel scrolls, never the page: its own scrollTop, the row in the middle (the panel
-    // is the row's offset parent, ./resultOwn.css).
-    el.scrollTop = own.offsetTop - el.clientHeight / 2;
-  }, [shown]);
-  return box;
 }
 
 export function RoundStandings(p: {
@@ -70,7 +63,10 @@ export function RoundStandings(p: {
   // The round just ended, by its number in the match; null outside a series.
   readonly round: number | null;
 }): ReactElement | null {
-  const box = useOwnInView(p.standings.length > 0);
+  // A desktop's panel opens at its top (the first three whole, K138), the viewer's row stuck to its
+  // foot while it lies below (./resultOwn.css), and the kit's "More below" fade while rows are hidden.
+  const box = useRef<HTMLElement>(null);
+  useScrollHint(box);
   if (p.standings.length === 0) return null;
   const round = new Map(p.results.map((r) => [r.playerId, r.points]));
   const own = p.standings.find((s) => s.playerKey === p.viewerKey);
@@ -79,7 +75,7 @@ export function RoundStandings(p: {
   return (
     <section
       ref={box}
-      className="round-standings"
+      className="round-standings sk-scroll-box"
       aria-labelledby="round-standings-title"
       data-testid="round-standings"
     >

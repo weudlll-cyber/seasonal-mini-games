@@ -4,7 +4,8 @@
  * @brief  The round's info parts: the game's panel, the desktop's special line, the phone's line.
  *
  * Responsibility: the game's panel (`GamePart`: a roster player's range, digits, wires or
- *                 legend with the hint and what has fallen,  *                 spectator's); on a desktop
+ *                 legend with the hint and what has fallen, or a
+ *                 spectator's; both get the open round's end and the server's time); on a desktop
  *                 the special line at the top of the info column, the special's name and its
  *                 one plain sentence, whole and wrapping (T141, T150); the special's
  *                 description lives there only; on
@@ -19,7 +20,7 @@
  */
 import type { GameWeb } from '@smg-game/registry/web';
 import type { RoundStateView } from '@smg/contracts';
-import type { PhasedTiming } from '@smg/game-sdk';
+import type { PhasedTiming, StandingRow } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
 import { serverNow } from '../live/socket.js';
@@ -41,20 +42,28 @@ export const timingOf = (state: RoundStateView): PhasedTiming | undefined =>
 export function GamePart(p: {
   readonly state: RoundStateView;
   readonly game: GameWeb | null;
+  // The match's standings, for a game that draws them beside its round (O200).
+  readonly standings?: readonly StandingRow[] | undefined;
 }): ReactElement {
   const { state, game } = p;
   if (game === null || state.game === null) {
     return <p className="smg-muted">The round starts soon.</p>;
   }
   const shared = {
+    standings: p.standings,
     view: state.game,
     names: state.names,
     colors: colorsOf(state),
+    // Each round player's figure code for the game's seats and lists (O212 K2).
+    figures: state.figures,
     marks: roundMarks(state, game, state.you ?? null),
     viewerKey: state.you ?? null,
     season: state.season,
     specialOn: state.specialOn,
     timing: timingOf(state),
+    // The open round's end by its time limit, for a game that draws the clock (Bomb Defusal).
+    endsAt: state.status === 'open' ? state.endsAt : null,
+    now: serverNow,
   };
   if (state.role !== 'player') return <game.Spectator {...shared} />;
   return (
@@ -63,7 +72,6 @@ export function GamePart(p: {
       act={() => Promise.resolve({ ok: false })}
       canAct={false}
       frostDelayMs={state.frostDelayMs}
-      now={serverNow}
       waitS={null}
     />
   );

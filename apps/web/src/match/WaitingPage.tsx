@@ -9,7 +9,8 @@
  *                 the chat as the strip under it, as under the lobby and, for a game that docks its
  *                 chat (O97), the round and the result (./DockedMatch, `phase` 'waiting', O189).
  *                 `Side` is also the column beside the last result, with a game's own chat panel
- *                 (../round/RoundChat, T116; used by ./MatchPage).
+ *                 (../round/RoundChat, T116; used by ./MatchPage), or, docked, the right column
+ *                 inside a result room (../round/RoomResult, O214 N5).
  * Depends on:     react, @smg/contracts, ../lobby/games, ../round/RoundChat, ./DockedMatch,
  *                 ./JoinLeave, ./WaitingArea
  * Used by:        ./MatchPage

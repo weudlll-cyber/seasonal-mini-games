@@ -89,6 +89,8 @@ export interface MatchDetailsView extends MatchSummaryView {
     readonly team: TeamName | null;
     // The member's Discord steps (website mode, O66); absent without any.
     readonly steps?: readonly PlayerStepView[];
+    // The player's figure code (kit K153, O212 K2): the member's chosen one, else their random one.
+    readonly figure?: string;
   }[];
   readonly connected: readonly string[];
   readonly round: { readonly id: string; readonly status: string } | null;
@@ -196,6 +198,9 @@ export interface RoundStateView {
   // Discord steps by player key, for the players that have any (website mode, O66); the
   // roster's and the results' names show them. Absent when no player has steps.
   readonly steps?: Readonly<Record<string, readonly PlayerStepView[]>>;
+  // Every rostered player's figure code by player key (kit K153, O212 K2): the member's chosen
+  // one, else their random one, a bot's from its own key; the client draws the figures from it.
+  readonly figures?: Readonly<Record<string, string>>;
   // The viewer's number in the match, or null for a spectator who never joined (T104).
   readonly you?: string | null;
   // The viewer's own inactivity deadlines (O71), in the player view only: no viewer learns

@@ -6,13 +6,16 @@
  *
  * Responsibility: the page is the kit's `DockedScreen` in `.page-docked` (../shell/pageFits.css), so
  *                 the chat is the strip under it, as under the round, the result and the lobby, and
- *                 no column of its own. In a wide landscape window (the container `fits`) the
+ *                 no column of its own. On a desktop (the one layout switch, N1) the
  *                 waiting area takes the whole width in two columns, what the player does (state,
  *                 pre-picks, team) at the left and who is here at the right, each scrolling inside
  *                 itself and only where its rows do not fit. The rows are compact, in the kit's
  *                 dense-list tokens (gaps 0.25 rem, rows at least `--sk-floor-row`; the selects
  *                 and buttons keep their 44 px target). Elsewhere the parts stand in one column
- *                 and the area above the chat scrolls. Colours only from the tokens.
+ *                 and the area above the chat scrolls. Before the round the area is the game's
+ *                 room (O213 M3) without boxes (O214 N6): its title, the player's part and
+ *                 "Players" plain text on the room's ground, the figures the wide column.
+ *                 Colours only from the tokens.
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2; DECISIONS O189, O190
  */
@@ -38,15 +41,31 @@
   margin: 0;
 }
 
-.match-lobby .match-players {
-  gap: 0.25rem;
+/* In the game's room (O214 N6): no boxes; the title, the explanation and "Players" are plain text
+   on the room's ground in the room's ink for it (`--smg-scene-on-bg`, @smg/ui room.css, 4.5:1 or
+   more), the teams groups of figures on the floor (@smg/ui FigureGroups). */
+.match-waiting.smg-room {
+  padding: var(--sk-space-2);
+  box-shadow: var(--smg-room-shadow, none);
 }
 
-.match-lobby .match-players li {
-  min-height: var(--sk-floor-row);
+.match-waiting.smg-room .match-players-title {
+  font-size: var(--sk-font-size-body);
 }
 
-@container fits (min-width: 56rem) {
+/* A box of its own in one column too (never `contents`): the player's part keeps its rows. */
+.match-waiting.smg-room .match-waiting-main {
+  display: grid;
+  align-content: start;
+  gap: var(--sk-space-1);
+}
+
+/* The players' box ends in the room's panel colour where "More below" shows. */
+.match-waiting.smg-room .match-waiting-players {
+  --sk-scroll-fade: var(--smg-scene-panel);
+}
+
+@media (min-width: 900px) and (orientation: landscape) {
   .match-lobby {
     height: 100%;
     display: grid;
@@ -72,6 +91,11 @@
     align-content: start;
   }
 
+  /* In the room the figures take the wide column, what the player does the narrow one (O213 M3). */
+  .match-lobby .match-waiting.smg-room {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+  }
+
   .match-lobby .match-waiting > h2 {
     grid-column: 1 / -1;
   }
@@ -86,5 +110,12 @@
        shrinks to one row. */
     grid-auto-rows: max-content;
     overflow-y: auto;
+  }
+
+  /* The players' box is the kit's ScrollBox (./WaitingArea): its fade ends in the panel's colour
+     and takes the rows' gap back. */
+  .match-lobby .match-waiting-players {
+    --sk-scroll-fade: var(--sk-color-surface);
+    --sk-scroll-gap: var(--sk-space-1);
   }
 }

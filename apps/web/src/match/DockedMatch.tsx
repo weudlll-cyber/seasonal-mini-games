@@ -19,8 +19,8 @@
  *                 the result (07 §2); what is above it keeps its state when the chat arrives. The bar's form is the game's (`meta.chatBar`): in the form
  *                 'field' the room's own field with Send (../chat/ChatRoom `Writer`, offered
  *                 through `ChatComposerSlot`, T363) sits under the bar. On a phone the content
- *                 scrolls alone above the chat bar (a list game's running round fills it
- *                 instead, its guesses scrolling inside, O109; ./docked.css). Without a chat
+ *                 scrolls alone above the chat bar (a scene game's running round fills it
+ *                 instead, its ranking scrolling inside, O208; ./docked.css). Without a chat
  *                 (the provider `none`) there is no dock: the kit's `withoutChat`. In website mode
  *                 the dock's call place holds the website's one shared call while it is live (the
  *                 kit's `onSharedCall`, K77; its id to ./ResultBar through ./sharedCall);

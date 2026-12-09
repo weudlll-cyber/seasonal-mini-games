@@ -3,8 +3,9 @@
  * @module web/match
  * @brief  The slim game bar over a round's result and the match summary (T145).
  *
- * Responsibility: one row like the round's bar (../round/FocusBar: at most 44 px on a desktop,
- *                 52 px on a phone; its rules are this file's, ./match.css), in place of the app header, which the result and the
+ * Responsibility: one row like the round's bar (../round/FocusBar: at most 44 px on a desktop; on
+ *                 a phone the buttons take a second row where they do not fit beside the game and
+ *                 the code, O211; its rules are this file's, ./match.css), in place of the app header, which the result and the
  *                 summary hide as a running round does (`focus-mode`, ../round/focus.css): the
  *                 match's title, cut with an ellipsis, its game, the match code, the host's menu
  *                 where the viewer hosts, and "Play", the way back to the lobby, which the
@@ -12,7 +13,7 @@
  *                 call is live (the kit's BackToCall, ./sharedCall). A phone leaves the title out and shows the code without
  *                 its label, so the game's name and the code are never cut (T150); a game's
  *                 name too long for one line there breaks between its words onto a second
- *                 line inside its chip, the bar staying one row (./match.css, T372). In website mode the
+ *                 line inside its chip (./match.css, T372). In website mode the
  *                 bar starts with the way back to the website, the kit's BackLink as the round's
  *                 bar and the app header have it (O173); `inBar` gives it its place and, on a
  *                 phone, the arrow alone (the kit's `sk-back-link-bar`, since v0.48.0, T477).

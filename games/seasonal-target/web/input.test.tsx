@@ -4,8 +4,8 @@
  * @module games/seasonal-target/web
  * @brief  The input's behaviour: selecting on the tile grid, the loupe, Guess and its refusals.
  *
- * Responsibility: the grid is drawn into the round's stage, the controls stay in the row,
- *                 the fields behind "Type coordinates", closed at first (O51); the selection
+ * Responsibility: the grid is drawn on the target room's board, the controls stay in the bar
+ *                 (O208), the fields behind "Type coordinates", closed at first (O51); the selection
  *                 starts in the middle of the target area, moves with the keyboard arrows on the
  *                 focused grid, the arrow buttons and the Column and Row fields, follows a click
  *                 on a tile, and stays inside the area; a fallen tile or one outside the area is
@@ -19,8 +19,8 @@
  *                 opens the loupe around it (clamped at the edges), a tap in it selects, Close
  *                 and Guess close it, and the fields live only there; with large tiles a tap
  *                 selects directly.
- * Depends on:     vitest, @testing-library/react, ./fixtures, ./TargetInput
- * Spec:           docs/spec/02d-game-seasonal-target.md §4, §11
+ * Depends on:     vitest, @testing-library/react, ./fixtures, ./PlayerPanel, ./TargetInput
+ * Spec:           docs/spec/02d-game-seasonal-target.md §4, §11, §11.1
  */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -35,6 +35,7 @@ import {
   renderInput,
   screenOf,
 } from './fixtures.js';
+import { PlayerPanel } from './PlayerPanel.js';
 import { TargetInput } from './TargetInput.js';
 
 // jsdom draws the 400 tiles of a 20 × 20 grid on every selection and answer: up to 3.4 s a test
@@ -57,14 +58,25 @@ const tile = (x: number, y: number, id = 'tile') =>
     .find((t) => t.dataset['x'] === String(x) && t.dataset['y'] === String(y));
 
 describe('layout', () => {
-  it('draws the grid into the stage and keeps the controls in the row', () => {
-    const stage = document.createElement('div');
-    document.body.append(stage);
-    const { container } = render(<TargetInput {...props(playerView())} stage={stage} />);
-    expect(stage.querySelector('[data-testid="tile-grid"]')).not.toBeNull();
-    expect(container.querySelector('[data-testid="tile-grid"]')).toBeNull();
-    expect(container.querySelector('[data-testid="guess-button"]')).not.toBeNull();
-    stage.remove();
+  it("draws the grid on the room's board and keeps the controls in the bar (O208)", () => {
+    const p = props(playerView());
+    render(
+      <>
+        <PlayerPanel {...p} />
+        <div data-testid="bar">
+          <TargetInput {...p} />
+        </div>
+      </>,
+    );
+    // One grid, the input's (it can act), on the room's wall; the room draws none of its own.
+    expect(screen.getAllByTestId('tile-grid')).toHaveLength(1);
+    const grid = screen.getByTestId('tile-grid');
+    expect(screen.getByTestId('st-player').contains(grid)).toBe(true);
+    expect(grid.getAttribute('aria-readonly')).toBeNull();
+    const bar = screen.getByTestId('bar');
+    expect(bar.contains(grid)).toBe(false);
+    expect(within(bar).getByTestId('guess-button')).toBeTruthy();
+    expect(within(bar).getByTestId('selected')).toBeTruthy();
   });
 
   it('keeps the fields and arrows behind "Type coordinates", closed at first', () => {

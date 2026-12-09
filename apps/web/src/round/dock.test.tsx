@@ -72,10 +72,17 @@ describe('the input row of a guess round', () => {
 describe('the input row of a phased round (04 §4.8)', () => {
   const plan = { entryEndMs: 60_000, actionsEndMs: 90_000, endMs: 120_000, viewDelayMs: 30_000 };
   const view = {
-    rules: { allOption: false, switchVisibility: 'perPlayer', winnerPlace: 1, plan },
+    rules: {
+      allOption: false,
+      switchVisibility: 'perPlayer',
+      winnerPlace: 1,
+      worth: { spring: 1, summer: 1, autumn: 1, winter: 1, all: 2 },
+      plan,
+    },
     counts: { spring: 0, summer: 0, autumn: 0, winter: 0, all: 0 },
     entrants: 0,
     lines: [],
+    seats: [],
     own: { choice: null, hide: false },
   };
   // The round's clock is the page's server time: the opening lies `since` before it.

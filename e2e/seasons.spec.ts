@@ -8,8 +8,8 @@
  *                 and its sentence, the secret line and the cooldown (O36), one screen at
  *                 1280 × 720 and at 390 × 844; once open, the top bar's pill names the special,
  *                 the desktop's special line says what it does and on a phone the pill's note
- *                 (T141); the special's banner appears in the list's head in the season colour
- *                 (O35, T142); Spring Herald's hint stays as a
+ *                 (T141); the special's banner appears in the scene's head in the season colour
+ *                 (O35, T142, O208); Spring Herald's hint stays as a
  *                 highlighted line, Frost holds the player's answer with "answer arriving…";
  *                 the round view fits both sizes. Journey 17 — a Quick Test without teams
  *                 (O34): the waiting area has no team text, buttons or column, the round no
@@ -26,6 +26,7 @@ import {
   closeAll,
   fitsScreen,
   hostMenu,
+  ownRows,
   person,
   playerRow,
   roundOpen,
@@ -116,8 +117,7 @@ async function provoke(page: Page, s: Season): Promise<void> {
   await expect(page.getByTestId('guess-button')).toBeEnabled({ timeout: 10_000 });
   await page.getByTestId('guess-input').fill('500000');
   await page.getByTestId('guess-button').click();
-  const own = page.locator('[data-testid="guess-list"] li[data-own="true"]');
-  await expect(own.first()).toContainText('answer arriving…');
+  await expect(ownRows(page).first()).toContainText('answer arriving…');
 }
 
 for (const s of SEASONS) {

@@ -10,7 +10,7 @@
  *                 coin fading at once where the next step's coin lands beside it, nothing left
  *                 after a wave's life, nothing with reduced motion.
  *                 jsdom lays nothing out: the cards are given boxes. The rules: ./flights.test.
- * Depends on:     vitest, @testing-library/react, ./ChoiceButtons, ./fixtures, ./flights
+ * Depends on:     vitest, @testing-library/react, ./ChoiceButtons, ./fixtures, ./flightTimes
  * Spec:           docs/spec/02e-game-mind-games.md §11.1; docs/spec/09-testing-strategy.md §4.2
  */
 import { act, cleanup, render, screen } from '@testing-library/react';
@@ -18,7 +18,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ChoiceButtons } from './ChoiceButtons.js';
 import { names, spectatorView } from './fixtures.js';
-import { FLIGHT_MS } from './flights.js';
+import { FLIGHT_MS } from './flightTimes.js';
 
 type Moves = Parameters<typeof spectatorView>[0];
 type Cfg = Parameters<typeof spectatorView>[2];
@@ -44,10 +44,11 @@ const drawn = () =>
 // The CSS times of the band's first flight and of the band.
 const cssTimes = () => {
   const f = screen.getByTestId('flight-band').querySelector<HTMLElement>('.mg-flight')?.style;
-  const band = screen.getByTestId('flight-band').style;
-  return [f?.getPropertyValue('--mg-fly'), f?.getPropertyValue('--mg-fade-at')].concat(
-    band.getPropertyValue('--mg-fade'),
-  );
+  return [
+    f?.getPropertyValue('--mg-fly'),
+    f?.getPropertyValue('--mg-fade-at'),
+    f?.getPropertyValue('--mg-fade'),
+  ];
 };
 
 // The stage's choice row, fed the round's views at the cuts given, one by one; `left`: the

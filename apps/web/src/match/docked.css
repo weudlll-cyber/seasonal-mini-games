@@ -11,17 +11,19 @@
  *                 grid shares it out, ../round/resultOwn.css); the platform's longer result with
  *                 the waiting area beside it (a list game's, O109) scrolls with it as one area
  *                 inside that height instead (O110), the waiting area's headings smaller and
- *                 its players as compact rows. A phone (the round view's rule):
+ *                 its players as compact rows in a box of their own that scrolls with the kit's
+ *                 "More below" (O209). A phone (the round view's rule):
  *                 the screen is two parts, the content, the only part that scrolls (the round view
  *                 or the result at their own height, nothing scrolling inside them), and the chat
- *                 bar under it, in the layout; no fixed or sticky part. A list game's running
- *                 round (O109) is the exception: it fills the content's height as without the
- *                 dock, its guesses scrolling inside and its input dock right above the chat
- *                 bar; its list's panel keeps its head whole in the short height the kit's bar and
- *                 the on-screen keyboard leave (T424). In the bar's form 'field' the sheet holds
+ *                 bar under it, in the layout; no fixed or sticky part. A scene game's running
+ *                 round (O208) is the exception: it fills the content's height as without the
+ *                 dock, its ranking scrolling inside and its input dock right above the chat
+ *                 bar. In the bar's form 'field' the sheet holds
  *                 the messages only (the bar has the field); in the form 'line' the bar is the
- *                 line alone (O109), the kit's own 54 px. The next round's row, Start now and
- *                 bar under a game's own result (./NextRound). Colours only from the tokens.
+ *                 line alone (O109), the kit's own 54 px. The strip has one low height on every
+ *                 desktop, outside the scaled picture (@smg/ui screenScale.css, N3). The next
+ *                 round's box under a game's own result is ./nextRound.css.
+ *                 Colours only from the tokens.
  * Spec:           docs/spec/02e-game-mind-games.md §11; docs/spec/02-game-guess-the-number.md §12
  */
 .match-docked {
@@ -77,13 +79,35 @@
     flex: 1 1 0;
     min-height: 0;
     overflow-y: auto;
+    /* The row is at least the height above the chat, and the result's own where it is longer. */
+    grid-template-rows: minmax(100%, max-content);
   }
 
-  /* The column beside it scrolls with the result, never on its own (O110): no cap of its own
-     height (./match.css caps it to the screen for the chat beside a result). */
+  /* The column beside it fills the row and never sets its height (size containment): the
+     players' list scrolls in its own box with the kit's "More below" (O209, amending O110's
+     column that scrolled with the result), so no row is cut at the area's edge unmarked. */
   .match-docked .match-after:not(.match-after--docked) > .match-side {
     max-height: none;
-    overflow: visible;
+    align-self: stretch;
+    contain: size;
+  }
+
+  .match-docked .match-after:not(.match-after--docked) .match-waiting {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .match-docked .match-after:not(.match-after--docked) .match-waiting-players {
+    min-height: 0;
+    display: grid;
+    align-content: start;
+    grid-auto-rows: max-content;
+    gap: var(--sk-space-1);
+    overflow-y: auto;
+    /* The sign's fade ends in the panel's colour and takes the rows' gap back. */
+    --sk-scroll-fade: var(--sk-color-surface);
+    --sk-scroll-gap: var(--sk-space-1);
   }
 }
 
@@ -97,10 +121,6 @@
   font-size: var(--sk-font-size-body);
 }
 
-.match-docked .match-after:not(.match-after--docked) .match-players {
-  row-gap: 0.25rem;
-}
-
 /* Compact: no empty space between "Next round", its line and "Players" (O111). */
 .match-docked .match-after:not(.match-after--docked) .match-side,
 .match-docked .match-after:not(.match-after--docked) .match-waiting {
@@ -111,21 +131,12 @@
   margin: 0;
 }
 
-/* A desktop: the reference's page padding (the shell's focus mode has 8 px), but only 8 px under
-   the strip, as on the waiting page and the lobby, so the strip sits at the window's bottom edge
-   above the build badge (O192). */
+/* A desktop: the reference's page padding, 12 px above and 28 px at the sides (the shell's focus mode
+   has 8 px), and only 8 px under the strip, as on the waiting page and the lobby, so the strip sits
+   at the window's bottom edge above the build badge (O192). */
 @media (min-width: 900px) and (orientation: landscape) {
   #root .shell-main.shell-main:has(.match-docked) {
-    padding: 20px 28px 8px;
-  }
-}
-
-/* A desktop window under 760 px high: 12 px above and below, so three standings rows show
-   (T367, past the owner's list of what may shrink; needs the owner's word). The kit's strip
-   is 100 px there (K126). */
-@media (min-width: 900px) and (orientation: landscape) and (max-height: 759px) {
-  #root .shell-main.shell-main:has(.match-docked) {
-    padding-block: 12px 8px;
+    padding: 12px 28px 8px;
   }
 }
 
@@ -160,126 +171,18 @@
     overflow: visible;
   }
 
-  /* A list game's running round (O109): its own screen above the chat bar, as without the
-     dock: the guesses scroll inside their box and the input dock stays right above the bar,
-     so nothing hides behind it. */
-  .match-docked .sk-docked-main:has(.round-live[data-layout='list']) {
+  /* A scene game's running round (O208): its own screen above the chat bar, as without the
+     dock: the scene's ranking scrolls inside its box and the input dock stays in view, so
+     nothing hides behind the bar. */
+  .match-docked .sk-docked-main:has(.round-live[data-layout='scene']) {
     overflow: hidden;
     padding: 8px 10px;
   }
 
-  .match-docked .match-live:has(> .round-live[data-layout='list']) {
+  .match-docked .match-live:has(> .round-live[data-layout='scene']) {
     flex: 1;
     min-height: 0;
-    /* A size container again, as without the dock: the list's panel reads the height the dock
-       and the keyboard leave it (./round.css, T424). */
+    /* A size container again, as without the dock. */
     container-type: size;
-  }
-
-  /* Under 21 rem (336 px) of round view, the on-screen keyboard open on a 375 × 667 phone with
-     the kit's 54 px bar: the list's panel gives its padding so its head, a hit target high, is
-     whole in its row. */
-  @container (max-height: 21rem) {
-    .match-docked .round-live[data-layout='list'] .round-main {
-      padding-block: 0;
-    }
-  }
-
-  .match-docked .round-live[data-layout='list'] .round-main {
-    overflow: hidden;
-  }
-
-  .match-docked .round-live[data-layout='list'] .round-log ol {
-    overflow-y: auto;
-  }
-}
-
-/* A short phone (640 px and less) with the chat sheet open, which takes its own room there
-   (the kit): a list game's running round keeps the height its parts need and the content
-   scrolls above the sheet. */
-@media (max-height: 640px) {
-  .match-docked:has(.sk-chat-bar[aria-expanded='true'])
-    .sk-docked-main:has(.round-live[data-layout='list']) {
-    overflow-y: auto;
-  }
-
-  .match-docked:has(.sk-chat-bar[aria-expanded='true'])
-    .match-live:has(> .round-live[data-layout='list']) {
-    flex: 1 0 auto;
-    min-height: 24rem;
-  }
-}
-
-/* The next round's box under a game's own result (./NextRound, the reference of MG-N8): a
-   column, one row with "Round 3 in 0:11" and the host's Start now, the 6 px bar, then the
-   game's panel (the pre-picks) filling the rest. */
-.next-round {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--fit, 1) * 12px);
-  padding: calc(var(--fit, 1) * 16px) 18px;
-  overflow: hidden;
-}
-
-.next-round > :last-child {
-  flex: 1;
-  min-height: 0;
-}
-
-.next-round-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sk-space-1) var(--sk-space-2);
-}
-
-.next-round-when {
-  margin: 0;
-  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
-  font-weight: var(--sk-font-weight-strong);
-}
-
-/* The accent blue of the round's winter and the focus ring, with dark text (8.4:1). */
-.next-round-start {
-  /* A full target that takes the screen's scale only in the room it asks for (journey 47), and
-     never more than the box's own gap above and below (6 px at the full scale): it reached 9 px
-     into the 7 px gap at the scale floor and lay over the countdown bar (O191). */
-  min-height: var(--sk-hit-target);
-  margin-block: max(
-    calc(var(--fit, 1) * -6px),
-    min(0px, calc((var(--fit, 1) - 1) * var(--sk-hit-target) / 2))
-  );
-  border-color: transparent;
-  border-radius: 999px;
-  background: var(--sk-color-accent);
-  color: #0a1233;
-  font-weight: var(--sk-font-weight-strong);
-}
-
-.next-round-start:hover:not(:disabled) {
-  background: var(--sk-color-accent);
-  filter: brightness(1.08);
-}
-
-/* The track: the text colour at 10 % (white in dark, ink in light); the fill the accent. */
-.next-round-bar {
-  display: block;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--sk-color-text) 10%, transparent);
-}
-
-.next-round-fill {
-  display: block;
-  height: 100%;
-  background: var(--sk-color-accent);
-  transition: width 1s linear;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .next-round-fill {
-    transition: none;
   }
 }

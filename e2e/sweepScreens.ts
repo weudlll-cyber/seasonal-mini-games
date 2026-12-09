@@ -10,20 +10,17 @@
  *                 size (the sweep resizes before `open`), its fonts and themes sharing that
  *                 load; a game's matches are ./sweepMatches'. What a screen leaves out of the
  *                 findings, or declares as an intended overlap or motion, is named with the
- *                 owner's decision.
- * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepMatches
+ *                 owner's decision; the floors too (a scene's, ./sweepLooks; the result's
+ *                 placings, K138).
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepLooks, ./sweepMatches
  * Used by:        ./sweep.spec, ./sweepAdmin, ./compare.spec, ./fit.spec
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47)
  */
 import { expect, type Page } from '@playwright/test';
-import type {
-  IntendedMotion,
-  IntendedOverlap,
-  SweepScreen,
-  VisibleFloor,
-} from '@seasonal/kit/testing';
+import type { IntendedMotion, SweepScreen, VisibleFloor } from '@seasonal/kit/testing';
 
 import { FROM_THE_PAGE, hostMenu, roundOpen, type Person } from './play.js';
+import { floorsOf, objectFloors, ROWS, SHEET, stageOverlapsOf } from './sweepLooks.js';
 import { matchesOf, type Matches } from './sweepMatches.js';
 
 // What each page last loaded: its address and the window it loaded in.
@@ -116,47 +113,15 @@ const opening =
 // T150, at 100 % text: a desktop row's comment gives way first, with an ellipsis, its whole
 // text in its tooltip; never the guess or the answer.
 const COMMENT = 'cut text: [guess-list] span.round-comment';
-// O109: a list game's desktop guesses stand in two columns; the rows past them are not shown
-// ("Log (N)" has them all), which a round with many players has. Only where nothing of the row
-// can be seen: a name cut in a visible row is reported.
-const PAST_COLUMNS: NonNullable<SweepScreen['allow']> = [
-  'outside the window: [guess-list] li.round-row',
-  'cut text: [guess-list] span.round-who',
-  'cut text: [guess-list] span.round-value',
-  'cut text: [guess-list] span.round-answer',
-  'cut text: [guess-list] span.round-arriving',
-].map((finding) => ({ finding, onlyNotVisible: true }));
 // O58: Guess The Number's fallen numbers keep three rows on a desktop; those past them are not
 // shown there ("+N more" has every one).
 const PAST_ROWS = { finding: 'cut text: [fallen-list] li', onlyNotVisible: true as const };
-const ROUND = [COMMENT, PAST_ROWS, ...PAST_COLUMNS];
+const ROUND = [COMMENT, PAST_ROWS];
 // O99 (the owner's reference): in a series' pause the bar under "Round 3 in 0:11" runs down to
 // the next round, a step a second, so it is meant to keep moving.
 const COUNTDOWN: IntendedMotion = { selector: '.next-round-fill', decision: 'O99' };
-// O97 (T351): Seasonal Mind Games' desktop stage spans the whole view as a grid, and the info
-// column stands in its free cell.
-const ON_SPLIT_STAGE: IntendedOverlap = {
-  control: '.round-column',
-  over: '.round-stage',
-  decision: 'O97',
-};
-const stageOverlaps = (game: string): readonly IntendedOverlap[] =>
-  game === 'mind-games' ? [ON_SPLIT_STAGE] : [];
-// O48: on a phone a panel is a sheet from under the bar to above the input, over the round.
-const DRAWER = '[data-testid="players-drawer"]';
-const SHEET: readonly IntendedOverlap[] = [
-  { control: '.round-live > *', over: DRAWER, decision: 'O48' },
-  { control: DRAWER, over: '.round-live > *', decision: 'O48' },
-];
-
-// The guess rows a list game's running round shows whole at 1280 × 720 at least, under the
-// docked chat: the owner's decisions, declared to the sweep (K116).
-const ROWS: Readonly<Record<string, { readonly least: number; readonly decision: string }>> = {
-  'guess-the-number': { least: 26, decision: 'O50, O109' },
-  safecracker: { least: 20, decision: 'O109' },
-  'bomb-defusal': { least: 16, decision: 'O109' },
-};
-const GUESS_ROWS = '[data-testid="guess-list"] li.round-row';
+// The stage's intended overlaps (./sweepLooks): a scene game is one with a floor of ranking rows.
+const stageOverlaps = (game: string) => stageOverlapsOf(game, game in ROWS);
 
 // O179, K138 (as amended by kit v0.50.1): every result keeps its first three placings wholly in
 // view at every size and font. No size list: the sweep measures where head, the reveal's 4 rem and
@@ -168,25 +133,21 @@ const PLACINGS_FLOOR: VisibleFloor = {
   decision: 'O179, K138',
 };
 
-// A list game's running round with its floor, opened once its rows are there.
+// The running round with its floor, opened once its rows are there.
 function listRound(game: string, matches: Matches): SweepScreen {
   const floor = ROWS[game];
   return {
     name: 'round',
     allow: ROUND,
     intendedOverlaps: stageOverlaps(game),
-    ...(floor === undefined
-      ? {}
-      : {
-          floors: [
-            // The newest rows, the list's first (K116).
-            { selector: GUESS_ROWS, ...floor, first: true, sizes: [{ width: 1280, height: 720 }] },
-          ],
-        }),
+    // The newest rows, the list's first, or the ranking's best (K116).
+    ...(floor === undefined ? {} : { floors: floorsOf(game, floor) }),
     open: async (page) => {
       await showRound(page, matches);
       if (floor === undefined) return;
-      await expect.poll(() => page.locator(GUESS_ROWS).count()).toBeGreaterThanOrEqual(floor.least);
+      await expect
+        .poll(() => page.locator(floor.selector).count())
+        .toBeGreaterThanOrEqual(floor.least);
     },
   };
 }
@@ -208,17 +169,18 @@ async function showRound(page: Page, matches: Matches): Promise<boolean> {
   return anew;
 }
 
-// The running round with a folded part unfolded.
+// The running round with a folded part unfolded: a sheet (the Players panel) has its overlaps,
+// and beside it a scene's object stays whole on a desktop too (O209).
 function unfolded(
-  name: string,
-  button: string,
+  game: string,
   matches: Matches,
-  intendedOverlaps: readonly IntendedOverlap[],
+  { name, button, sheet }: { readonly name: string; readonly button: string; sheet: boolean },
 ): SweepScreen {
   return {
     name: `round, ${name}`,
     allow: ROUND,
-    intendedOverlaps,
+    intendedOverlaps: [...stageOverlaps(game), ...(sheet ? SHEET : [])],
+    ...(sheet && game in ROWS ? { floors: objectFloors(game) } : {}),
     open: async (page) => {
       if (await showRound(page, matches)) await unfold(page, button);
     },
@@ -274,8 +236,8 @@ export function gameScreens(p: Person, game: string, codes: string[]): readonly 
       open: opening((page) => match(page, matches.card(), 'start-card')),
     },
     listRound(game, matches),
-    unfolded('players', 'focus-players', matches, [...stageOverlaps(game), ...SHEET]),
-    unfolded('chat', 'chat-bar', matches, stageOverlaps(game)),
+    unfolded(game, matches, { name: 'players', button: 'focus-players', sheet: true }),
+    unfolded(game, matches, { name: 'chat', button: 'chat-bar', sheet: false }),
     {
       name: 'result',
       intendedMotion: game === 'mind-games' ? [COUNTDOWN] : [],

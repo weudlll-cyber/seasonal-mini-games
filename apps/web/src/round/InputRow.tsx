@@ -27,7 +27,7 @@
  */
 import type { GameWeb } from '@smg-game/registry/web';
 import type { RosterRowView, RoundStateView } from '@smg/contracts';
-import type { ActReply, OwnMatchPart } from '@smg/game-sdk';
+import type { ActReply, OwnMatchPart, StandingRow } from '@smg/game-sdk';
 import { useState, type ReactElement } from 'react';
 
 import { intent, serverNow } from '../live/socket.js';
@@ -44,10 +44,12 @@ interface PlayProps {
   readonly viewerKey: string | null;
   readonly now: number;
   readonly reload: () => Promise<void>;
-  // A board game's stage, the box its input draws the board into; null for a list game.
+  // A board or split game's stage, the box its input draws into; null for a scene game.
   readonly stage: HTMLElement | null;
   // A phased game's: the viewer's own part of the match (T327).
   readonly own?: OwnMatchPart | undefined;
+  // The match's standings, for a game that draws them beside its round (O200).
+  readonly standings?: readonly StandingRow[] | undefined;
 }
 
 // Whole seconds left of the viewer's cooldown in an open round, else null (T125).
@@ -118,6 +120,7 @@ export function InputRow({
   reload,
   stage,
   own,
+  standings,
 }: PlayProps): ReactElement | null {
   const { act, refusal } = useAct(state, game, reload);
   const me = state.roster.find((r) => r.playerKey === viewerKey) ?? null;
@@ -133,11 +136,14 @@ export function InputRow({
     waitS: me === null || state.plan !== undefined ? null : waitOf(state, me.cooldownEndsAt, now),
     names: state.names,
     colors: colorsOf(state),
+    // Each round player's figure code for the game's seats and lists (O212 K2).
+    figures: state.figures,
     marks: roundMarks(state, game, viewerKey),
     viewerKey,
     stage,
     timing: timingOf(state),
     own,
+    standings,
   };
   const notice = me === null ? null : noticeOf(me, game.text.found);
   if (notice !== null) {

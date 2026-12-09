@@ -16,7 +16,7 @@
  *                 game's terms (T119). Server codes never reach the screen as codes.
  * Depends on:     @smg/game-sdk (GameText, GuessRow), @smg-game/bomb-defusal (types, wording)
  * Used by:        ./WireInput, ./WireChip, ./ResultPanel, ./Explosion, ./panels, ./useSequence,
- *                 ./index
+ *                 ./BombFacts, ./BombArt, ./BombSvg, ./RankLine, ./index
  * Spec:           docs/spec/02c-game-bomb-defusal.md §4–§11; docs/spec/04-software-architecture.md §4.6
  */
 import {

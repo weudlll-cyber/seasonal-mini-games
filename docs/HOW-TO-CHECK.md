@@ -1,0 +1,361 @@
+# How to check
+
+Read this before a task's first check (CLAUDE.md, "How we check"). This sheet does not say when a
+check is needed: CLAUDE.md's check tiers decide that. It says how to run each check. One command
+per line: the command guard (`.claude/hooks/command-guard.mjs`) refuses `&&`, `;`, `|` and more
+than one command line. Long output goes to the git-ignored `logs/` folder, and you read only the
+failing part. A run that had to search, guess or retry writes the working way in here, in the same
+commit as its work.
+
+Marks: **verified** (ran as written, with the date), **not yet verified** (put together from the
+files named, never run in this form).
+
+Ports and databases in use (docs/spec/10-repository-structure.md §4; 09 §1.1):
+
+| What                       | Ports                                                | Database                                                |
+| -------------------------- | ---------------------------------------------------- | ------------------------------------------------------- |
+| `pnpm dev` (the owner's)   | server 3910, client 5410, admin 5411                 | `smg` (development PostgreSQL on 5510): never for tests |
+| Browser tests (Playwright) | server 3740, client 5740, admin 5741, host page 5420 | `smg_test`, fresh, dropped at the run's end             |
+| Website journey (36)       | its own                                              | `smg_e2e_website`, dropped at the end                   |
+| Website-mode preview       | server 3965, preview site 4410                       | `smg_preview`, recreated at each start                  |
+| Server integration tests   | none                                                 | one Testcontainers PostgreSQL per test file             |
+
+## 1. Every change, locally (tier 1)
+
+### Fast unit tests of one package or game
+
+```
+pnpm exec vitest run --reporter=dot --project @smg-game/seasonal-target
+```
+
+- When: after a change in that package. Project names are the package names: `@smg/web`,
+  `@smg/ui`, `@smg/admin`, `@smg/game-sdk`, `@smg/guess-engine`, `@smg/domain`,
+  `@smg/application`, `@smg/contracts`, `@smg-game/<game>`, `@smg/server`. For one file, name it
+  instead: `pnpm exec vitest run --reporter=dot apps/web/src/round/closest.test.tsx`.
+- Touches: nothing outside the process (no database, no port), except `@smg/server`'s
+  `test/*.integration.test.ts` (section 6).
+- Time: 10–60 s for a game (Seasonal Target: 116 tests, 27 s).
+- Output: dots; a failure prints its test name, expected and received. Never read a passing run.
+- Verified 2026-12-09.
+
+### Typecheck
+
+```
+pnpm --filter @smg/web typecheck
+```
+
+- When: after any TypeScript change; the filter is the touched package (`@smg/server` includes
+  `tools/`). The e2e folder: `pnpm exec tsc --noEmit -p e2e/tsconfig.json`.
+- Touches: nothing. Time: 10–60 s. Output: `file(line,col): error TS…`; no output means green.
+- Verified 2026-12-09 (`@smg/server`, e2e).
+
+### Lint and format of the touched files
+
+```
+pnpm exec eslint apps/web/src/round/ResultStage.tsx
+```
+
+```
+pnpm exec prettier --check apps/web/src/round/roomResult.css
+```
+
+- When: after every change; several files in one command are fine. The pre-commit hook
+  (lefthook) formats the staged files and runs gitleaks anyway.
+- Touches: nothing. Time: seconds. A lint failure names the rule; `max-lines-per-function` is
+  60, `max-lines` 300, `complexity` 12.
+- Verified 2026-12-09.
+
+### The dependency audit
+
+```
+pnpm audit --audit-level high
+```
+
+- When: before a task's first push and after a red `security` job (tier 1). Green means no
+  high or critical finding; low and moderate ones are printed and allowed.
+- Verified 2026-12-09.
+
+### One browser spec in one browser
+
+```
+pnpm e2e --reporter=dot --project=chromium results.spec.ts
+```
+
+- When: only when the change touches what that spec checks (a UI text, a test id, a route, an
+  event's wording). Never the whole suite locally.
+- Touches: starts its own stack (server 3740 on `smg_test`, client 5740, admin 5741); a port
+  already taken stops the run; `pnpm dev` is never reused. Drops `smg_test` at the end.
+- Time: one to three minutes, mostly the stack's start.
+- Output: dots; a failure prints the step and writes `test-results/<test>/` (trace, screenshot).
+  Open the trace with `pnpm exec playwright show-trace test-results/<folder>/trace.zip`.
+- Not yet verified in this form (e2e/playwright.config.ts).
+
+### One journey to reproduce a CI failure
+
+```
+pnpm e2e --reporter=line --project=chromium results.spec.ts -g "closest to winning"
+```
+
+- When: a red CI journey whose log does not explain it. `-g` takes part of the test's title, as
+  CI's log prints it. Run it once; a test that fails on a lucky outcome is a test defect.
+- Same stack, time and output as above. Not yet verified in this form.
+
+## 2. The local website-mode preview
+
+### Start
+
+```
+pnpm preview:website > logs/preview.log 2>&1
+```
+
+- Run it in the background (it runs until stopped). It recreates `smg_preview`, builds the
+  player client **and the admin app** as the image does, starts the server on 127.0.0.1:3965
+  and the kit's stand-in website on 127.0.0.1:4410. The build takes about a minute; the page
+  answers when `http://127.0.0.1:4410/games/mini-games/api/v1/session` does.
+- Wait for it with one blocking command, for example a small script that polls that address
+  for up to three minutes (rounds have kept one as `logs/waitReady.mjs`).
+- It serves a **build**: after a code change, stop it and start it again. The build badge shows
+  `Mini Games · <commit> · <date>`, with `*` after the commit when the tree had uncommitted
+  changes at the build. Restart from a clean tree when the badge must show the tip.
+- Verified 2026-12-09.
+
+### Sign in
+
+Open the address and the members, as `logs/preview.log` prints them:
+
+- `http://127.0.0.1:4410/preview/` (the stand-in website, a switch above the game);
+- host ("Preview_Host", may host): `http://127.0.0.1:4410/login?next=%2Fgames%2Fmini-games%2Fauth%2Fwebsite&as=1001`;
+- player ("Preview_Player"): the same with `as=1002`;
+- tester: `as=1003`. A second member at the same time needs a second or private window.
+
+Verified 2026-12-09.
+
+### The host's admin rights (the preview's throwaway database only)
+
+The preview's members are not admins. To open the admin app, make the host super admin in
+`smg_preview` with the operator command `promote-super`, run against that database. A script is
+needed, because the command reads the environment and dev.env's database is the owner's `smg`.
+The script reads `DATABASE_URL` from `apps/server/dev.env` **without printing it**, sets its
+path to `/smg_preview`, adds the website settings (`SMG_AUTH_MODE=website`, the base path, the
+public URL `http://127.0.0.1:4410/games/mini-games/`, the trusted proxy 127.0.0.1, the local
+website URL, and a fresh random `SMG_WEBSITE_SYNC_TOKEN` and `SMG_WEBSITE_PROXY_SECRET`), and runs
+from `apps/server`:
+
+```
+node --env-file=dev.env --import=tsx src/cli.ts promote-super --name Preview_Host
+```
+
+- It answers "Preview_Host (website user id 1001) is now super admin". Sign in again (the
+  host's address) and open `http://127.0.0.1:4410/games/mini-games/admin/#/live`.
+- After every preview restart (the database is new), again. Rounds kept the script as
+  `logs/r10-promote.mjs`.
+- Verified 2026-12-09.
+
+### Stop
+
+Stop the background task. The kit's preview and the server are child processes that can
+outlive it. Find what still holds 3965 and 4410 (`Get-NetTCPConnection -State Listen
+-LocalPort 3965,4410`, then each `OwningProcess`'s command line through `Get-CimInstance
+Win32_Process`, in a script file because a pipe is refused). Stop only the two whose command
+lines are `tools/previewWebsite.ts` and `src/main.ts`:
+
+```
+Stop-Process -Id <id1>,<id2> -Confirm:$false
+```
+
+A preview stopped with Ctrl+C drops `smg_preview` itself. One killed this way leaves it, and
+the next start recreates it. Verified 2026-12-09.
+
+## 3. Matches and the admin app on the preview
+
+### Create a match (Quick Test)
+
+`POST /games/mini-games/api/v1/dev/quicktest`, signed in (the host), with the session's CSRF
+token. From a page of the preview, in the browser (Playwright `page.evaluate`):
+
+```
+const s = await (await fetch('/games/mini-games/api/v1/session')).json();
+```
+
+```
+await fetch('/games/mini-games/api/v1/dev/quicktest', { method: 'POST', headers: { 'content-type': 'application/json', 'x-csrf-token': s.csrfToken }, body: JSON.stringify({ gameId: 'guess-the-number', bots: 30, seedText: 'look', lobby: true }) });
+```
+
+- `gameId`: `mind-games`, `guess-the-number`, `safecracker`, `bomb-defusal`, `seasonal-target`.
+  `lobby: true` leaves the match open in "Before the round"; `lobby: false` starts a round.
+  `botDelayS` slows the bots (seconds between tries). The answer's `matchCode` opens
+  `http://127.0.0.1:4410/games/mini-games/#/match/<code>`.
+- To end a round: the host menu (`host-menu`), then `end-round` in `host-console`. To end the
+  match: `end-match`, then `end-match-yes`; the match summary shows.
+- A started round runs until its end, also when nobody looks at it. Past
+  `match.maxConcurrentRounds` running rounds the answer is 422 `SERVER_BUSY`: restart the preview
+  (section 2; its database is replaced), or end the rounds first. About 45 pictures with rounds
+  fit in one preview run.
+- Touches: `smg_preview` only. Verified 2026-12-09.
+
+### The admin app
+
+`pnpm dev` serves it on 5411 (the owner's, not for checks). The preview serves it under
+`/games/mini-games/admin/`, after the host's admin rights (above). The browser tests have their
+own on 5741 (`e2e/admin.spec.ts`). Verified 2026-12-09 (preview).
+
+## 4. On GitHub (tier 2 and the end checks)
+
+### The draft PR's CI, waited for once
+
+```
+gh run list --branch feat/game-scenes --limit 3
+```
+
+```
+gh run watch <run id> --exit-status --interval 60 > logs/ci.log 2>&1
+```
+
+- Run the watch in the background; you are told when it ends. The run is the pull request's
+  (`CI`, `.github/workflows/ci.yml`). Exit code 0 means green.
+- A red run: read only the failing part.
+
+```
+gh run view <run id> --log-failed > logs/ci-failed.log 2>&1
+```
+
+Then search `logs/ci-failed.log` for `Error`, `✘` or `failed`. Verified (rounds 9 and 10).
+
+### The full sweep and a narrowed re-check
+
+```
+gh workflow run sweep.yml --ref feat/game-scenes
+```
+
+```
+gh workflow run sweep.yml --ref feat/game-scenes -f checks=probe,floors
+```
+
+- The first is the full run (once, at the end of a big move). The second re-checks only what a
+  fix can change: `checks` is a comma list of `probe`, `floors`, `axe`, `contrast`.
+- Find the run with `gh run list --workflow sweep.yml --limit 3` and wait for it with
+  `gh run watch` (as above). It takes 30–50 minutes.
+- Findings: a red run's failing log lists each finding with its screen, size and check
+  (`gh run view <id> --log-failed > logs/sweep.log 2>&1`, then search for the screen's name).
+  The HTML report is the artifact `sweep-report`:
+  `gh run download <id> -n sweep-report -D logs/sweep-<id>`.
+- Never in full on the owner's machine. Verified (rounds 9 and 10).
+- Reading many findings: each finding line has the form
+  `<screen> <W>x<H> <font>px <theme>: <kind>: <what>`. Count by kind and size first; a kind with
+  hundreds of lines is usually one cause. Search `logs/sweep.log` for one kind at a time (for
+  example `: overlapping control:`), never read the whole log. Verified 2026-12-09.
+
+### One sweep finding by hand on the preview
+
+Reproduce a finding at its size against the running preview (section 2) with a throwaway
+Playwright script under `logs/`: open the screen at the finding's window size, measure the
+element's `getBoundingClientRect()` and its parents', and print them.
+
+- The 32 px font is set the way the sweep sets it, by script:
+  `document.documentElement.style.fontSize = '32px'` in `page.evaluate`. `page.addStyleTag` is
+  refused by the page's Content Security Policy (`style-src 'self'`).
+- The preview is website mode: its chat is the website's stand-in, with no `chat-input`. A finding
+  in the game's own chat panel can only be reproduced by the sweep (standalone mode).
+- Under the page zoom (`--screen-zoom`, `@smg/ui` screenScale) a rect is in the window's pixels and
+  `clientWidth`, `offsetHeight` and CSS values are in the page's own. Divide or multiply by
+  `rect.width / el.offsetWidth` before comparing them.
+- Touches: the preview's database only (`smg_preview`). Time: 10–30 s a run. Verified 2026-12-09.
+
+### Firefox and WebKit
+
+`gh workflow run browsers.yml --ref <branch>`: nightly on master. Nobody waits for it, and its
+failures go to OPEN's "Firefox/WebKit findings". Not yet verified by hand.
+
+## 5. The before/after images (sk-compare, K140)
+
+```
+pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium compare.spec.ts" --capture e2e/compare.spec.ts,e2e/sweepScreens.ts,e2e/sweepLooks.ts,e2e/playwright.config.ts
+```
+
+- When: once at the end of a big move and before a release (tier 4). It clones `origin/master`
+  as the base, captures every sweep screen there and in the working tree (1920 × 950 and
+  390 × 844, light), and writes the comparison to
+  `C:\Users\weudl\SeasonalCompare\mini-games\<kit version>\index.md`, with the images.
+- Touches: the browser tests' stack and `smg_test` (twice), a temporary clone. It takes
+  30–60 minutes. Do not change the tree while it runs: its "new" capture reads the working tree.
+- Its summary line says how many screens changed, stayed the same, or could not be compared.
+- Keep the images until the merge; after it, run:
+
+```
+pnpm exec sk-compare --clean mini-games
+```
+
+- `--capture` copies the named files into master's clone: every file the capture imports that
+  differs from master must be in the list (without `e2e/sweepLooks.ts` the old capture stops at
+  "does not provide an export named 'ROWS'" and finds no tests).
+- Verified 2026-12-09: 7 minutes a capture, about 20 minutes in all; summary "Changed screens: 74
+  (not comparable: 14, unchanged: 0)".
+
+## 6. Server integration tests and the website integration
+
+```
+pnpm exec vitest run --reporter=dot --project @smg/server test/websiteSignIn.integration.test.ts
+```
+
+- `apps/server/test/*.integration.test.ts`: each file starts its own PostgreSQL 17 in Docker
+  (Testcontainers, `apps/server/test/harness.ts`) and removes it at its end. Docker Desktop must
+  be running. The website integration: `websiteSignIn`, `websiteSessions`, `websiteFeed`,
+  `websiteHealth`, `websiteIdle`, `websiteSecurity`, `handoff` and `superPromotion`. Run only
+  the files the change touches; CI runs them all in `verify`.
+- Time: 20–60 s a file (the container's start). Not yet verified in this form.
+
+## 7. Ops and the installer
+
+```
+bash ops/test/kitops.test.sh
+```
+
+```
+bash ops/test/release-image.test.sh
+```
+
+- Seconds each, nothing leaves the machine; CI runs both (job `ops`).
+- The installer from a fresh Ubuntu, in privileged containers (Docker), by hand only:
+
+```
+bash ops/test/installer-test.sh website > logs/installer.log 2>&1
+```
+
+- The case is `standalone` (20–40 minutes), `nginx` or `caddy` (about 5 each), `website` (both)
+  or `all`. A second argument names the git ref (the default is the current branch). Every
+  container and work image is removed at its end. Read `logs/installer.log` from its first
+  `FAIL` or `error`. A change that matters only on a server is rehearsed there with a fresh
+  install (CLAUDE.md, "Where a check may look and write").
+- The development drill: `bash ops/dev-drill.sh`, with the dev stack up (the owner's, by hand).
+- Not yet verified in this round.
+
+## 8. Screenshots for the owner
+
+- Take them from the running preview (section 2), signed in as the host, light mode, with
+  Playwright: `chromium.launch()`, a context with the viewport (phones:
+  `devices['iPhone 13']` with the viewport set), the screen opened as above, then
+  `page.screenshot({ path: 'reports/<name>/<nn>-<screen>-<W>x<H>.png' })`. Rounds keep the
+  script in `logs/` (round 10: `logs/shots10.mjs`). `reports/` images are git-ignored.
+- Look at every shot yourself, and fix what is wrong before the branch is pushed.
+- Write `reports/<name>/INDEX.md` (one line per shot: file, screen, size, what to look at) and
+  `play-through.txt` (the match codes and steps).
+- Push them to an orphan branch of their own, `shots/<night>`, without checking it out. A
+  worktree is refused, and a checkout would change the working tree. Use git plumbing:
+  `git hash-object -w <file>` for each file, `git mktree` with the lines
+  `100644 blob <id>\t<name>`, then `git commit-tree <tree> -m "<message>"` (in a node script
+  with `execFileSync`; rounds keep it as `logs/shotsCommit.mjs`). Then push the commit:
+
+```
+git push origin <commit id>:refs/heads/shots/<night>
+```
+
+- The owner deletes the branch after the review (DECISIONS T146). Verified (rounds 9 and 10).
+
+## 9. Where things are written down
+
+- Rules: `CLAUDE.md`. Decisions: `docs/DECISIONS.md`. Open items: `docs/OPEN.md`, backlog
+  `docs/BACKLOG.md`. Behaviour: `docs/spec/` (09 testing, 10 repository and ports). Operating a
+  server: `docs/operator-guide.md`, `docs/GO-LIVE.md`, `docs/PROD-READINESS.md`. Each night's
+  report: `docs/NIGHT-<date>-<name>.md`.
+- The kit's handbook and its operations guide (the website-mode preview) are in the kit's
+  repository, not here: read-only, never changed from this repository.

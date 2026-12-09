@@ -1,18 +1,103 @@
 /*
  * @file   games/bomb-defusal/web/result.css
  * @module games/bomb-defusal/web
- * @brief  Styles of Seasonal Bomb Defusal's result panel: the secret, every player's cuts.
+ * @brief  Styles of Seasonal Bomb Defusal's result panel: the bomb, the secret, every player's cuts.
  *
- * Responsibility: the revealed sequence as compact chips that wrap as wholes, never sideways
+ * Responsibility: the result room's bomb, defused or in smoke (O214 N5); the revealed sequence as compact chips that wrap as wholes, never sideways
  *                 or cut, at the result's scale (`--fit`, O111), and the players' sequences in
  *                 colour dots (T150), from the design
  *                 tokens only, light and dark. Every class starts with `bd-`.
  * Spec:           docs/spec/02c-game-bomb-defusal.md §9
  */
+/* The bomb, and the sequence's words beside it on the room's panel (under it where the width has
+   no room). */
 .bd-result {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
   gap: var(--sk-space-2);
-  align-content: start;
+  /* Never wider than the stage: the bomb's 21rem gives way on a small phone (sweep, 320x568). */
+  min-width: 0;
+  max-width: 100%;
+}
+
+.bd-result > :not(.bd-result-bomb) {
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  color: var(--smg-scene-ink, var(--sk-color-text));
+  background: var(--smg-scene-panel, var(--sk-color-card));
+  border-radius: var(--sk-radius);
+}
+
+/* The result room's object (O214 N5): the round's bomb, still, in a box of the reference picture's
+   size (the drawing fits it, ./bombArt.css); exploded, grey smoke rises over it and the timer
+   reads 0:00 in red, defused, the timer is dark. */
+.bd-result-bomb {
+  position: relative;
+  display: flex;
+  width: 21rem;
+  max-width: 100%;
+  height: 10rem;
+}
+
+.bd-result-bomb .bd-art-room {
+  --bd-room: 8.5rem;
+}
+
+.bd-art[data-end='defused'] .bd-art-timer {
+  color: #4a4d52;
+  text-shadow: none;
+}
+
+.bd-art[data-end] .bd-colon {
+  animation: none;
+}
+
+.bd-result-smoke {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 70%;
+  pointer-events: none;
+}
+
+.bd-result-smoke > span {
+  position: absolute;
+  bottom: 0;
+  width: 45%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(150 150 150 / 80%) 0%, rgb(110 110 110 / 0%) 70%);
+}
+
+.bd-result-smoke > span:nth-child(1) {
+  left: 0;
+}
+
+.bd-result-smoke > span:nth-child(2) {
+  left: 27%;
+  bottom: 18%;
+}
+
+.bd-result-smoke > span:nth-child(3) {
+  right: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bd-result-smoke > span {
+    animation: bd-smoke 4s ease-in-out infinite alternate;
+  }
+
+  .bd-result-smoke > span:nth-child(2) {
+    animation-delay: -1.5s;
+  }
+}
+
+@keyframes bd-smoke {
+  to {
+    transform: translateY(-0.6rem) scale(1.08);
+  }
 }
 
 .bd-secret {
@@ -27,7 +112,7 @@
 
 /* The secret on a desktop in the body's size. The chips wrap as wholes, each number beside its
    chip, so the sequence never scrolls sideways or cuts a colour at any width. */
-@media (min-width: 900px) {
+@media (min-width: 900px) and (orientation: landscape) {
   .bd-secret {
     font-size: inherit;
   }

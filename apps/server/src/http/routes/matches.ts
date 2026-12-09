@@ -9,45 +9,27 @@
  *                 validated with zod. The host joins their own match as a player when opening
  *                 it, and plays along (O16); a game without season teams gets a match without
  *                 them (04 §4.8 rule 3), a series' host routes (./series) and a player's own
- *                 pre-picks (./prefs, `myPrefs` in the details). A summary tells the viewer whether they host or
- *                 play and whether their team is fixed (O26), names the players, gives the
- *                 team standings, gives the host the next round's defaults (the host-chosen
- *                 keys of the game's document), and once the match ended its summary (O27);
- *                 players by their number in the match, never by account id, with `you` the
- *                 viewer's own (T104). The host switches "Show on the website" while the
+ *                 pre-picks (./prefs, `myPrefs` in the details). A match's details for its
+ *                 viewer are ./matchDetails'. The host switches "Show on the website" while the
  *                 match is open (`PUT …/website`, O125, ../../match/website).
- * Depends on:     fastify, zod, @smg/application, @smg/contracts (shapes), ../../match/*,
- *                 ../../league/boards (match standings), ../../round/guessLimits, ./adminGuard
+ * Depends on:     fastify, zod, @smg/application, ../../match/*, ./matchDetails,
+ *                 ../../round/guessLimits, ./adminGuard
  * Used by:        ../app
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1; docs/spec/02-game-guess-the-number.md §2
  */
 import type { SettingsService } from '@smg/application';
-import type { MatchDetailsView, MatchSummaryView } from '@smg/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 
-import {
-  activePlayers,
-  currentRoundId,
-  displayNames,
-  findMatch,
-  listMatches,
-  myMatches,
-  teamStandings,
-  type MatchRow,
-} from '../../match/matches.js';
-import { matchStandings } from '../../league/boards.js';
+import { findMatch, listMatches, myMatches } from '../../match/matches.js';
 import type { Play } from '../../match/play.js';
 import type { SeriesRunner } from '../../match/series.js';
+import { matchDetails, summaryOf } from './matchDetails.js';
 import { registerPrefsRoutes } from './prefs.js';
 import { registerSeriesRoutes } from './series.js';
 import { tooFast } from './rounds.js';
 import type { GuessLimits } from '../../round/guessLimits.js';
 import { PlayError } from '../../match/playError.js';
-import { playerSteps, withSteps } from '../../match/playerSteps.js';
-import { forViewer } from '../../match/publicIds.js';
-import { matchEnd } from '../../match/summary.js';
-import { teamLocked } from '../../match/teams.js';
 import { setShowOnWebsite } from '../../match/website.js';
 import { permitted } from './adminGuard.js';
 
@@ -81,40 +63,10 @@ interface MatchRouteDeps {
   readonly limits: GuessLimits;
 }
 
-function summaryOf(m: MatchRow): MatchSummaryView {
-  return {
-    code: m.code,
-    gameId: m.gameId,
-    title: m.title,
-    status: m.status,
-    visibility: m.visibility,
-    maxPlayers: m.maxPlayers,
-    countsForLeaderboard: m.countsForLeaderboard,
-    teamMatch: m.teamMatch,
-    createdAt: m.createdAt,
-    showOnWebsite: m.showOnWebsite,
-    quickTest: m.quickTest,
-  };
-}
-
 async function matchOr404(deps: MatchRouteDeps, code: string, reply: FastifyReply) {
   const match = await findMatch(deps.pool, code);
   if (match === null) await reply.status(404).send({ code: 'MATCH_NOT_FOUND' });
   return match;
-}
-
-// A phased game's parts of the details: a series' rounds, those played and the end of a pause
-// (04 §4.8 rule 7), and the viewer's own pre-picks when they play in it, nobody else's (rule 8).
-async function phasedParts(
-  deps: MatchRouteDeps,
-  match: MatchRow,
-  who: { readonly viewer: string | null; readonly youPlayer: boolean },
-) {
-  const { viewer, youPlayer } = who;
-  return {
-    series: await deps.series.state(match),
-    myPrefs: youPlayer && viewer !== null ? await deps.play.prefs.own(match, viewer) : null,
-  };
 }
 
 export function registerMatchRoutes(app: FastifyInstance, deps: MatchRouteDeps): void {
@@ -162,51 +114,6 @@ export function registerMatchRoutes(app: FastifyInstance, deps: MatchRouteDeps):
 
   registerPlayerRoutes(app, deps);
   registerHostRoutes(app, deps);
-}
-
-async function matchDetails(
-  deps: MatchRouteDeps,
-  match: MatchRow,
-  request: FastifyRequest,
-): Promise<MatchDetailsView> {
-  const viewer = request.session?.accountId ?? null;
-  const players = await activePlayers(deps.pool, match.id);
-  const names = await displayNames(deps.pool, [
-    ...players.map((p) => p.playerKey),
-    match.hostId ?? '',
-  ]);
-  // A website member's Discord steps beside the name (O66).
-  const steps = await playerSteps(
-    deps.pool,
-    players.map((p) => p.playerKey),
-  );
-  // The latest round, running or ended, so the page can show its result too.
-  const roundId = await currentRoundId(deps.pool, match.id);
-  const round = roundId === null ? null : await deps.play.rounds.get(roundId);
-  const youHost = viewer !== null && viewer === match.hostId;
-  const youPlayer = players.some((p) => p.playerKey === viewer);
-  const details = {
-    ...summaryOf(match),
-    youHost,
-    youPlayer,
-    teamLocked: viewer !== null && youPlayer && (await teamLocked(deps.pool, match.id, viewer)),
-    host: match.hostId === null ? null : (names[match.hostId] ?? null),
-    players: players.map((p) => ({
-      playerKey: p.playerKey,
-      name: names[p.playerKey] ?? p.playerKey,
-      team: p.team,
-      ...withSteps(steps[p.playerKey]),
-    })),
-    connected: [...deps.play.presence.connected(match.id)],
-    round: round === null ? null : { id: round.id, status: round.status() },
-    teamStandings: await teamStandings(deps.pool, match.id),
-    standings: await matchStandings(deps.pool, match.id),
-    nextRoundDefaults: youHost ? await deps.settings.view(`game.${match.gameId}`, []) : null,
-    ended: await matchEnd(deps.pool, match),
-    ...(await phasedParts(deps, match, { viewer, youPlayer })),
-  };
-  // Players by their number in the match; `you` is the viewer's own (T104).
-  return forViewer(details, await deps.play.numbers.ready(match.id), viewer);
 }
 
 function registerPlayerRoutes(app: FastifyInstance, deps: MatchRouteDeps): void {

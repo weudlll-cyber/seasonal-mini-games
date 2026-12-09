@@ -1,0 +1,70 @@
+/*
+ * @file   games/guess-the-number/web/studioFit.css
+ * @module games/guess-the-number/web
+ * @brief  The studio's object in the desktop picture (./Studio): the LED panel compact, so the object
+ *         never scrolls in its box (O209, E1, O211).
+ *
+ * Responsibility: 02 §12.1 (O208, O209, O211, N1). The desktop picture (`data-composition`, designed at
+ *                 1280 × 720, the page scaled as a whole): the ranking 28.5 rem wide; the LED panel
+ *                 puts the number, its answer and the heat bar on one line, the comment under
+ *                 them. Nothing is hidden or cut, the text keeps the kit's floors. A phone has
+ *                 thin padding, and the heat bar beside the LED panel's title.
+ * Spec:           docs/spec/02-game-guess-the-number.md §12.1
+ */
+/* The ranking 28.5 rem wide in the picture (the frame's 26): the bust before each name (O212 K2)
+   takes the width a row had, so with a little more room than before the busts its guess and comment
+   keep their two lines and the first four rows stay in sight at the reference on CI's wider font
+   (sweep 48056990787, re-check 48065551769). */
+.smg-scene.gtn-studio[data-composition] {
+  --smg-scene-ranking-width: calc(28.5 * var(--u));
+}
+
+/* The compact LED panel of the picture. */
+.smg-scene[data-composition] {
+  .gtn-stage {
+    gap: var(--sk-space-1);
+  }
+
+  .gtn-led-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    column-gap: calc(0.75 * var(--u));
+  }
+
+  .gtn-led-who,
+  .gtn-led-comment {
+    flex: 1 0 100%;
+  }
+}
+
+/* A phone (390 × 844): the same thin padding, and the heat bar beside the LED panel's title, so
+   "Just in" keeps its two rows there too. */
+@media (max-width: 899px), (orientation: portrait) {
+  .gtn-facts,
+  .gtn-led,
+  .gtn-justin {
+    padding-block: 0.2rem;
+  }
+
+  .gtn-led:has(.gtn-led-heat) {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    align-items: center;
+    justify-content: center;
+    column-gap: 0.75rem;
+  }
+
+  .gtn-led:has(.gtn-led-heat) > .gtn-led-body {
+    display: contents;
+  }
+
+  .gtn-led-body > .gtn-led-heat {
+    grid-area: 1 / 2;
+  }
+
+  .gtn-led-body > :not(.gtn-led-heat) {
+    grid-column: 1 / -1;
+  }
+}

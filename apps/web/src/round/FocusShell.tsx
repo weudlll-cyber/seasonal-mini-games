@@ -17,7 +17,8 @@
  *                 Full screen applies to this container, so the bar and the panels stay
  *                 inside it (the kit's useFullscreen). The content gets the panels too,
  *                 for the whole list and the phone's game panel. The container carries the
- *                 layout, desktop or phone (`data-view`, T141).
+ *                 layout, desktop or phone (`data-view`, T141), and the game's layout
+ *                 (`data-layout`).
  * Depends on:     react, @smg/contracts, ../chat/chatArrivals, ./FocusBar, ./FocusPanel,
  *                 ./RoundSide, ./panels, @seasonal/kit/react (useFullscreen, usePanels, DockView),
  *                 ./focus.css

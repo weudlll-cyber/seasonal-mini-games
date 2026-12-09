@@ -98,7 +98,7 @@ export function AbusePage({ canSuspend }: { readonly canSuspend: boolean }): Rea
                   </td>
                   <td>{r.score}</td>
                   <td>
-                    <ul>
+                    <ul className="sk-plain-list sk-plain-list--dense">
                       {r.recent.map((s) => (
                         <li key={`${s.kind}${s.at}`}>
                           {KINDS[s.kind] ?? s.kind} · {new Date(s.at).toLocaleString()}{' '}

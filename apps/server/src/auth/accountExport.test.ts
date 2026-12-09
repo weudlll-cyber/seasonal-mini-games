@@ -37,6 +37,7 @@ function fakePool(found: boolean) {
               updated_at: CREATED,
               last_login_at: null,
               steps: [],
+              figure: null,
             },
           ],
         });
@@ -84,6 +85,7 @@ describe('accountExport', () => {
       updatedAt: '2026-11-01T10:00:00.000Z',
       lastLoginAt: null,
       steps: [],
+      figure: null,
       roles: ['player'],
     });
   });

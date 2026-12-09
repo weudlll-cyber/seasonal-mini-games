@@ -45,10 +45,17 @@
    scrolling (O190). The row gap is the kit's dense-list gap (0.25 rem) at the full scale and
    grows as the screen scales down, by what the selects' margins below take back of it. */
 .mg-prefs-rounds {
+  /* The kit's scroll box (./PrefsPanel, O207): its fade ends in the box's surface, and its sign
+     takes back the rows' gap. */
+  --sk-scroll-fade: var(--sk-color-surface);
+  --sk-scroll-gap: calc(0.25rem + (1 - var(--fit, 1)) * 1.25rem);
   min-height: 0;
+  /* Room for the selects' margins at a small scale (up to 4 px out of their row, below): without
+     it the last select reached past the box and "More below" covered a list shown whole. */
+  padding-block: 4px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
-  gap: calc(0.25rem + (1 - var(--fit, 1)) * 1.25rem) 1.5rem;
+  gap: var(--sk-scroll-gap) 1.5rem;
   align-content: start;
   overflow-y: auto;
 }

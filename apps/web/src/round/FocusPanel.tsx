@@ -65,7 +65,10 @@ export function FocusPanel(p: FocusPanelProps): ReactElement | null {
           Close
         </button>
       </header>
-      <div className="focus-panel-body">{p.children}</div>
+      {/* It scrolls where its rows are longer: a keyboard reaches it (axe scrollable-region-focusable). */}
+      <div className="focus-panel-body" role="region" aria-labelledby={`${id}-title`} tabIndex={0}>
+        {p.children}
+      </div>
     </section>
   );
 }

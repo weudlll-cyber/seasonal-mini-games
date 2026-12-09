@@ -6,7 +6,7 @@
  *
  * Responsibility: the line says the target area once a halving shrank it, else Spring's
  *                 quarter ("Hint: south-east quarter"), else the heat legend.
- * Depends on:     vitest, @testing-library/react, ./fixtures, ./PlayerPanel
+ * Depends on:     vitest, @testing-library/react, ./fixtures, ./GridLines
  * Spec:           docs/spec/02d-game-seasonal-target.md §8, §11; docs/spec/09-testing-strategy.md §2
  */
 import type { Quarter } from '@smg-game/seasonal-target';
@@ -14,7 +14,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { playerView, roster } from './fixtures.js';
-import { InfoLine } from './PlayerPanel.js';
+import { InfoLine } from './GridLines.js';
 
 afterEach(() => {
   cleanup();

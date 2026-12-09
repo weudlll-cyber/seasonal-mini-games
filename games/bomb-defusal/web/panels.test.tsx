@@ -2,10 +2,10 @@
 /**
  * @file   games/bomb-defusal/web/panels.test.tsx
  * @module games/bomb-defusal/web
- * @brief  The bomb block, the result panel, and every sentence of the game's text.
+ * @brief  The bomb's facts, the result panel, and every sentence of the game's text.
  *
- * Responsibility: the bomb block names wires, cuts, the penalty, the hint and the harmless
- *                 wires (struck, by name); a spectator also sees the wires; the result shows
+ * Responsibility: the bomb's facts in the bunker name wires, cuts, the penalty, the hint and the
+ *                 harmless wires (struck, by name); a spectator also sees the wires; the result shows
  *                 the secret as numbered chips or each player's own; the views become the
  *                 list's rows with the sequence in words and the answer with its tone ("Boom! +5 s", O137
  *                 with its icon, "First 2 cuts right", "Defused!") and its colour dots (T143), own rows
@@ -48,9 +48,11 @@ const view = {
     { ...own(2, 2), playerId: 'p2', held: false },
     { ...own(4, null), playerId: 'p3', value: null, held: false },
   ],
+  // The round screen's ranking (O208): the bunker draws it; this file checks the bomb's facts.
+  ranking: { rows: [], own: null },
 };
 
-describe('the bomb block', () => {
+describe("the bomb's facts", () => {
   it('names the bomb, the penalty, the hint and the harmless wires', () => {
     const props = {
       view,
@@ -216,10 +218,14 @@ describe('the game text: results, intro and entry', () => {
       'Player',
       'Result',
       'Spectator',
+      'layout',
+      'room',
       'settings',
       'text',
     ]);
     expect(bombDefusalWeb.settings.map((d) => d.key)).toContain('bomb.explosionPenaltyS');
+    // The bunker is the round's scene (O208).
+    expect(bombDefusalWeb.layout).toBe('scene');
   });
 });
 

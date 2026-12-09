@@ -2,6 +2,7 @@
  * @file   games/bomb-defusal/web/WireInput.tsx
  * @module games/bomb-defusal/web
  * @brief  The input row: sequence slots, wire buttons, and the ring with Undo, Clear and Cut.
+ *         In the bunker scene it is the bar across the scene's foot (02c §11.1, O208).
  *
  * Responsibility: one help line above the picker, always in view ("Tap colours in cutting
  *                 order: they fill 1 → 6. …"); `cuts` numbered slots, a filled one with
@@ -12,14 +13,15 @@
  *                 struck name and the label "red, harmless" once Leaf Fall marked it; a
  *                 slot holding a wire marked harmless afterwards stays, marked, with "take it
  *                 out"; the platform's cooldown ring at the start of the row with Undo, Clear
- *                 and Cut, Cut enabled only with every slot filled, the cooldown over and no cut
- *                 on its way, reading "Wait 6 s" during the cooldown (T125); the game's
+ *                 and Cut ("Cut ✂", the scissors hidden from screen readers), Cut enabled only
+ *                 with every slot filled, the cooldown over and no cut on its way, reading
+ *                 "Wait 6 s" during the cooldown (T125); the game's
  *                 refusals in words; the explosion when a wrong first cut's answer arrives
  *                 (02c §5.2, §11). Building is local (./useSequence).
  * Depends on:     react, @smg/game-sdk (props, buttonText), @smg-game/bomb-defusal (types),
  *                 ./Explosion, ./text, ./useSequence, ./WireChip
  * Used by:        ./index
- * Spec:           docs/spec/02c-game-bomb-defusal.md §5.2, §11
+ * Spec:           docs/spec/02c-game-bomb-defusal.md §5.2, §11, §11.1
  */
 import type { PlayerView, Wire } from '@smg-game/bomb-defusal';
 import { buttonText, type PlayerPanelProps } from '@smg/game-sdk';
@@ -172,6 +174,8 @@ export function WireInput(props: PlayerPanelProps & { readonly ring?: ReactNode 
           data-testid="cut-button"
         >
           {buttonText('Cut', props.waitS)}
+          {/* The scissors for the eye (02c §11.1); "Wait 6 s" stands alone. */}
+          {props.waitS === null ? <span aria-hidden="true"> ✂</span> : null}
         </button>
       </div>
       {stale === undefined ? null : <p className="bd-message">{takeOutText(stale)}</p>}

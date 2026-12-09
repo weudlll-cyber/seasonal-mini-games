@@ -12,8 +12,8 @@
  * Depends on:     @smg-game/mind-games (settings), ./FeedPanels, ./formFields, ./MindInput,
  *                 ./PrefsPanel,
  *                 ./ResultPanel,
- *                 ./text, ./mind.css, ./prefs.css, ./result.css, ./winners.css,
- *                 ./flights.css
+ *                 ./text, ./look.css, ./mind.css, ./cardText.css, ./prefs.css, ./result.css, ./winners.css, ./resultScene.css,
+ *                 ./flights.css, ./table.css, ./phoneScene.css
  * Used by:        games/registry/web
  * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02e-game-mind-games.md §11
  */
@@ -25,11 +25,16 @@ import { MindInput } from './MindInput.js';
 import { PrefsPanel } from './PrefsPanel.js';
 import { ResultPanel } from './ResultPanel.js';
 import { mindText } from './text.js';
+import './look.css';
 import './mind.css';
+import './cardText.css';
 import './prefs.css';
 import './result.css';
 import './winners.css';
+import './resultScene.css';
 import './flights.css';
+import './table.css';
+import './phoneScene.css';
 
 export const mindGamesWeb = {
   Player: MindPlayer,
@@ -52,4 +57,6 @@ export const mindGamesWeb = {
   // across the width and its cards on the left, with the feed's head, the lines and the dock
   // in the info column on the right (O97, T351).
   layout: 'split' as const,
+  // The casino room (@smg/ui room.css), also round "Before the round" (O213 M3).
+  room: 'smg-room--casino',
 };

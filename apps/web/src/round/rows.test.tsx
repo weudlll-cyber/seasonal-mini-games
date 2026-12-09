@@ -4,8 +4,7 @@
  * @module web/round
  * @brief  What a player needs is never cut or doubled (T150): rows, the ring, names.
  *
- * Responsibility: "Your guesses" shows the guess and the answer only; in individual mode no
- *                 row says "You" or carries the own colour, and the others' counts stay in
+ * Responsibility: in individual mode no row says "You" or carries the own colour, and the others' counts stay in
  *                 their own row while a banner shows (a phone's row, T260); every held Frost answer, the viewer's
  *                 and another player's, has the same "answer arriving…" marker; the list's
  *                 styles give way in the order comment, name, never the guess or the answer
@@ -57,17 +56,6 @@ function show(p: Partial<LogProps> = {}) {
     />,
   );
 }
-
-describe('"Your guesses"', () => {
-  it('shows the guess and the answer only: no comment, no name', () => {
-    show({ kind: 'own' });
-    const line = screen.getByTestId('own-list').querySelector('.round-row-line');
-    expect(line?.querySelector('.round-value')?.textContent).toBe('10');
-    expect(line?.querySelector('.round-answer')?.textContent).toBe('higher ↑');
-    expect(line?.querySelector('.round-comment')).toBeNull();
-    expect(line?.querySelector('.round-who')).toBeNull();
-  });
-});
 
 describe('individual mode', () => {
   const individual = { ...open, secretMode: 'individual' } as const;
@@ -150,6 +138,8 @@ describe('names in a table', () => {
     render(<MatchStandings standings={standings as never} viewerKey="a" />);
     const mark = screen.getByText('(you)', { exact: false });
     expect(mark.className).toBe('round-you-mark');
-    expect(mark.previousElementSibling?.className).toBe('player-name');
+    // Before it the name with its bust, one element (O212 K2).
+    expect(mark.previousElementSibling?.className).toBe('player-named');
+    expect(mark.previousElementSibling?.querySelector('.player-name')).not.toBeNull();
   });
 });

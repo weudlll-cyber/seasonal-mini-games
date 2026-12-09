@@ -59,6 +59,7 @@ describe('the first part', () => {
     render(<ResultScreen state={five} game={null} viewerKey="v" standings={[]} />);
     const first = screen.getByTestId('result-first');
     expect(first.contains(screen.getByTestId('placings'))).toBe(true);
+    // The top three; the head names the viewer's own place.
     expect(rows()).toEqual(['1 Cleo49', '2 Ben68', '3 Dan97']);
     const all = screen.getByTestId('all-placings');
     expect(all.textContent).toBe('All placings (5)');

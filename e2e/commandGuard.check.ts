@@ -8,7 +8,8 @@
  *                 `| ; &&` inside quotes, a redirection to a log file or a single heredoc; every
  *                 rule of the guard blocks (a separator, more than one line, git worktree, a
  *                 forced push, history rewriting, an agent with worktree isolation, an
- *                 unbalanced quote) with exit code 2 and one line saying what to do instead.
+ *                 unbalanced quote, a chain or worktree inside `$(...)` or backticks) with exit
+ *                 code 2 and one line saying what to do instead.
  * Depends on:     vitest, node:child_process, ../.claude/hooks/command-guard.mjs (run as a process)
  * Spec:           CLAUDE.md "Git"; docs/DECISIONS.md O180
  */
@@ -57,6 +58,9 @@ const ALLOWED: readonly (readonly [string, string])[] = [
   ['a push with a colon refspec', 'git push origin main:refs/heads/x'],
   ['git -C with a plain subcommand', 'git -C ../other status'],
   ['a word that only contains -f', 'git push origin feat-f'],
+  ['a plain substitution', 'echo "$(git rev-parse HEAD)"'],
+  ['a substitution with a ) in a quote', `echo "$(echo 'a)b')"`],
+  ['backticks around one command', 'echo `date`'],
 ];
 
 const BLOCKED: readonly (readonly [string, string])[] = [
@@ -82,6 +86,12 @@ const BLOCKED: readonly (readonly [string, string])[] = [
   ['git replace', 'git replace a b'],
   ['a force push inside bash -c', 'bash -c "git push -f"'],
   ['a separator inside bash -c', "bash -c 'a; b'"],
+  ['a chain inside "$(...)"', 'echo "$(a; b)"'],
+  ['a chain inside an unquoted $(...)', 'echo $(a && b)'],
+  ['git worktree inside "$(...)"', 'echo "$(git worktree list)"'],
+  ['a force push inside backticks', 'echo `git push -f`'],
+  ['a chain inside backticks in double quotes', 'echo "`a | b`"'],
+  ['an unclosed $(', 'echo "$(git status"'],
 ];
 
 describe('the command guard', () => {
