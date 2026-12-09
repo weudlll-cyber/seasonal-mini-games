@@ -269,6 +269,10 @@ element's `getBoundingClientRect()` and its parents', and print them.
   `sheet.insertRule('<rule> !important', sheet.cssRules.length)`; the CSP allows it where
   `addStyleTag` is refused. Measure a panel by `scrollHeight` against `clientHeight` (page px,
   both): a panel that shows its content whole has them equal. Verified 2026-12-09 (round 11).
+- A grid row taller than its item (a stretched panel with empty space): hide a neighbour by a runtime
+  rule (`display: none`) and read the row's size again; a spanning item's least height is shared equally
+  over the auto rows it covers. Round 13 kept the script as `logs/r13-head.mjs` (rows, children, text
+  sizes, `RULES` the runtime rules). Verified 2026-12-09.
 - Seat names: a probe over `.smg-seat-name` (the rotated boxes' corners from `offsetWidth`,
   `offsetHeight`, the box's centre and the lean, then a separating-axis test between every two)
   finds names that overlap, leave the picture's frame (`.mg-scene`) or break inside a word
