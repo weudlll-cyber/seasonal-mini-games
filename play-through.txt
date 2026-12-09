@@ -1,0 +1,2 @@
+Local preview (pnpm preview:website), signed in as the host (as=1001), build dc2cabc (the build badge; the app code of the tip 9268a18 is the same, only specs changed after it).
+Each picture: a Quick Test match (seed "look", 29 bots and the host = 30 players; the Mind round with a bot delay of 60 s), the round ended from the host menu where needed, the screen opened at the named window size (logs/r14-look.mjs).
