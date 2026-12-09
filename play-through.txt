@@ -1,0 +1,2 @@
+Local preview (pnpm preview:website), signed in as the host (as=1001), build 764931a.
+Each picture: a Quick Test match (seed "look"; the Mind round with 29 bots and the host, the others with 30 bots), the round ended from the host menu where needed, the result opened at the named window size.
