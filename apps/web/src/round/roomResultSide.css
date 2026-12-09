@@ -13,8 +13,8 @@
  *                 (heading, line, group title and one figure row: about 12.5 rem and 6 rem of the
  *                 fit, measured on the preview in round 12); the lower panel's least height is likewise written from the fit,
  *                 about 11 rem and 5 rem of it (the placings beside it set the row's least too, ./roomResult.css).
- *                 The viewer's own row in a ranking (the placings, the match standings) is pinned
- *                 above the "More below" fade where it lies below the box's visible part (O218 4).
+ *                 The viewer's own row in a ranking (the placings, the match standings) stands pinned
+ *                 at the top of the scrolling box, so the "More below" fade never covers it (O218 4).
  * Used by:        ./RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -68,20 +68,24 @@
     min-height: calc(11rem + 5rem * var(--fit, 1));
   }
 
-  /* The viewer's own row is pinned whole at the foot of a scrolling ranking, above the kit's "More
-     below" fade, as in the round rankings (O218 4; ./resultOwn.css): the table's wrapper does not clip
-     (it would be the sticky row's scroll box), and the row has an opaque ground. */
+  /* The viewer's own row is pinned at the top of a scrolling ranking, so the kit's "More below" fade at
+     the foot never covers it (O218 4): a copy stands first in the list (./MatchStandings, ./ResultParts
+     Placings, unless the row is the first one) and sticks to the box's top, on an opaque ground. The
+     table's wrapper does not clip (it would be the sticky row's scroll box). */
   .round-result--room[data-next] :is(.room-result-placings, .room-result-more) .round-table-wrap {
     overflow: visible;
   }
 
-  .round-result--room[data-next] :is(.room-result-placings, .room-result-more) tr.round-you {
+  .round-result--room[data-next] :is(.room-result-placings, .room-result-more) tr.round-pinned {
     position: sticky;
-    bottom: var(--sk-scroll-fade-height);
+    top: 0;
     z-index: 1;
   }
 
-  .round-result--room[data-next] :is(.room-result-placings, .room-result-more) tr.round-you > td {
+  .round-result--room[data-next]
+    :is(.room-result-placings, .room-result-more)
+    tr.round-pinned
+    > td {
     background:
       linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg)), var(--smg-scene-panel);
   }

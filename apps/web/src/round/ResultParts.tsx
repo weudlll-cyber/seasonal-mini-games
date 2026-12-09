@@ -87,6 +87,12 @@ const byWin = (results: readonly Result[], names: Readonly<Record<string, string
 const points = (n: number, what: string): string =>
   `${formatNumber(n)} ${what}${n === 1 ? '' : 's'}`;
 
+// The row's class, and for the pinned copy of the viewer's row a hidden-from-readers mark (O218 4).
+export const rowAttrs = (you: boolean, pinned: boolean, testid: string) => ({
+  className: you ? `round-you${pinned ? ' round-pinned' : ''}` : undefined,
+  ...(pinned ? { 'aria-hidden': true, 'data-testid': testid } : {}),
+});
+
 // One placing: the place, the team's icon, the name (cut at its end), "(you)" apart from it.
 // When teams play the icon has a slot of its own, so the names line up also beside a player
 // without a team (T202).
@@ -96,6 +102,8 @@ function PlacingRow(p: {
   readonly you: boolean;
   readonly marks: Readonly<Record<string, PlayerMark>> | undefined;
   readonly phone: boolean;
+  // The pinned copy of the viewer's own row at the top of the list (O218 4); a screen reader has the row.
+  readonly pinned?: boolean;
 }): ReactElement {
   const { r } = p;
   // A game with player tags: the row takes part in the grid's highlight (T211). It shows no
@@ -103,7 +111,7 @@ function PlacingRow(p: {
   const row = useHighlightRow(p.marks?.[r.playerId] === undefined ? null : r.playerId, p.phone);
   const phased = p.state.plan !== undefined;
   return (
-    <tr className={p.you ? 'round-you' : undefined} {...row}>
+    <tr {...rowAttrs(p.you, p.pinned === true, 'placing-own')} {...row}>
       {phased ? null : (
         <td>
           <PlaceCell state={p.state} r={r} />
@@ -163,10 +171,15 @@ interface PlacingsProps {
   readonly foot?: ReactNode;
   // The room result's heading: "All placings" shares its line (round 11), instead of a line under the rows.
   readonly title?: ReactNode;
+  // The docked room's scrolling panel: with every placing shown the viewer's own row stands once more
+  // at the top of the list, pinned, unless it is the first row (O218 4).
+  readonly pinOwn?: boolean;
 }
 
-// The table: the rows shown.
-function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] }): ReactElement {
+// The table: the rows shown, and the viewer's own row again at the top where it is pinned.
+function PlacingsTable(
+  p: PlacingsProps & { readonly shown: readonly Result[]; readonly pinned: Result | null },
+): ReactElement {
   // A phone, where the table's long words give way to short ones (./result.css).
   const phone = useMediaQuery(PHONE);
   return (
@@ -180,6 +193,9 @@ function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] })
         <caption className="smg-visually-hidden">Placings</caption>
         <PlacingsHead phased={p.state.plan !== undefined} />
         <tbody>
+          {p.pinned === null ? null : (
+            <PlacingRow state={p.state} r={p.pinned} you marks={p.marks} phone={phone} pinned />
+          )}
           {p.shown.map((r) => (
             <PlacingRow
               key={r.playerId}
@@ -201,6 +217,8 @@ export function Placings(p: PlacingsProps): ReactElement {
   const results = p.state.results ?? [];
   const rows = p.state.plan !== undefined ? byWin(results, p.state.names) : byPlace(results);
   const shown = all ? rows : rows.slice(0, TOP);
+  const own = rows.find((r) => r.playerId === p.viewerKey);
+  const pinned = p.pinOwn === true && all && own !== undefined && rows[0] !== own ? own : null;
   const button =
     rows.length <= TOP ? null : (
       <button
@@ -224,7 +242,7 @@ export function Placings(p: PlacingsProps): ReactElement {
           {button}
         </div>
       ) : null}
-      <PlacingsTable {...p} shown={shown} />
+      <PlacingsTable {...p} shown={shown} pinned={pinned} />
       <div className="round-placings-foot">
         {titled ? null : button}
         {p.foot}

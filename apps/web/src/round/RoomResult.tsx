@@ -84,6 +84,7 @@ function FirstPart(p: RoomProps): ReactElement {
           viewerKey={viewerKey}
           marks={roundMarks(state, game, viewerKey)}
           title={<h2 id="placings-title">Placings</h2>}
+          pinOwn={p.next !== undefined}
           foot={<TeamLine state={state} />}
         />
       </RoomPanel>
@@ -129,7 +130,11 @@ export function RoomResult(p: RoomProps): ReactElement {
         {/* Docked it scrolls inside its box, "More below" and a keyboard stop while it does. */}
         <RoomPanel className="room-result-more" label="Team result and match standings">
           <Teams state={state} />
-          <MatchStandings standings={p.standings} viewerKey={viewerKey} />
+          <MatchStandings
+            standings={p.standings}
+            viewerKey={viewerKey}
+            pinOwn={p.next !== undefined}
+          />
         </RoomPanel>
       </div>
     </section>
