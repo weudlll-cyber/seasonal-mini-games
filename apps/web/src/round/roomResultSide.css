@@ -1,0 +1,39 @@
+/*
+ * @file   apps/web/src/round/roomResultSide.css
+ * @module web/round
+ * @brief  The docked result room's right column: "Next round" over the team result and the standings.
+ *
+ * Responsibility: DECISIONS O216 P1 (K127). On a desktop with the chat docked the waiting area and the
+ *                 team result stand in two panels at the right. Their own parts keep their
+ *                 spacing in a lobby, so inside the room they are made close (the kit's `--fit` scales
+ *                 the gaps): "Next round" shows its heading, its line and one row of figures under
+ *                 "Players" whole, the team result and the match standings' heading and first row the
+ *                 same; a longer list scrolls inside its box with the kit's "More below". The least
+ *                 height of "Next round" is written in the room's own units from the fit
+ *                 (heading, line, group title and one figure row: about 13.5 rem and 4.5 rem of the
+ *                 fit, measured on the preview in round 12); the lower panel's least height is the
+ *                 placings' (./roomResult.css), which is taller than what it must show.
+ * Used by:        ./RoomResult
+ * Spec:           docs/spec/02-game-guess-the-number.md §9
+ */
+@media (min-width: 900px) and (orientation: landscape) {
+  /* Headings and lines of the waiting area and the team result stand close, never with the
+     browser's own margins. */
+  .round-result--room[data-next] .room-result-next :is(h2, h3, h4, p),
+  .round-result--room[data-next] .room-result-more :is(h2, section) {
+    margin-block: 0;
+  }
+
+  .round-result--room[data-next] .room-result-next .match-waiting {
+    gap: calc(var(--fit, 1) * 6px);
+  }
+
+  .round-result--room[data-next] .room-result-more > * + * {
+    margin-top: calc(var(--fit, 1) * 6px);
+  }
+
+  /* The panel's content is size-contained (./roomResult.css), so its least height is named. */
+  .round-result--room[data-next] > .room-result-next {
+    min-height: calc(13.5rem + 4.5rem * var(--fit, 1));
+  }
+}

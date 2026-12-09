@@ -87,10 +87,11 @@
   --smg-slant: 30deg;
 }
 
-/* The seats' names on a tight line in the picture (the same reason); the ring seats as many as that
-   line leaves room for. */
+/* The seats' names on a tight line in the picture (the same reason): 1.05 lines, the least the names
+   keep apart, so the rim holds all 30 players (29 others and the viewer) at every desktop size, one
+   composition (O216 P2); the ring seats as many as that line leaves room for, "+N more" the rest. */
 .mg-composition {
-  --smg-name-line: 1.15;
+  --smg-name-line: 1.05;
 }
 
 .mg-composition > .mg-table {

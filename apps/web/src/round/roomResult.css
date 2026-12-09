@@ -17,7 +17,8 @@
  *                 The text follows the screen's scale (O111, the kit's fitted sizes, their floors
  *                 kept): the first part is the fixed part (on a phone "Closest to winning" too); the
  *                 lists scroll in their boxes with "More below" (./RoomPanel), and the docked grid's
- *                 lists' row is never lower than the placings (round 11, K127).
+ *                 lists' row is never lower than the placings (round 11, K127). The right column
+ *                 is ./roomResultSide.css.
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/02d-game-seasonal-target.md §11
  */
 .round-result--room {
@@ -221,7 +222,7 @@
     /* The lists' row is never lower than the placings (the top three and their team line, whole,
        round 11, K127): the lists beside them scroll in what the row has (size containment below),
        and the grid itself scrolls, with the kit's "More below", where even the placings do not fit. */
-    grid-template-rows: auto auto minmax(auto, 1fr);
+    grid-template-rows: auto auto minmax(min-content, 1fr);
   }
 
   .round-result--room[data-next] > .room-result-next {

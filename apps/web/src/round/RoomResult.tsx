@@ -23,7 +23,7 @@
  * Depends on:     react, @seasonal/kit/react (useFitScale), @smg-game/registry/web (types),
  *                 ../useMediaQuery,
  *                 ./ResultPieces, ./ResultParts, ./ResultStage, ./RoomPanel, ./MatchStandings,
- *                 ./playerMarks, ./roomResult.css, ./roomResultPhone.css
+ *                 ./playerMarks, ./roomResult.css, ./roomResultPhone.css, ./roomResultSide.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -48,6 +48,7 @@ import { ResultStage } from './ResultStage.js';
 import { RoomPanel } from './RoomPanel.js';
 import './roomResult.css';
 import './roomResultPhone.css';
+import './roomResultSide.css';
 
 type RoomProps = ResultProps & { readonly game: GameWeb };
 
@@ -97,7 +98,8 @@ export function RoomResult(p: RoomProps): ReactElement {
   const phone = useMediaQuery(PHONE);
   const fit = useFitScale<HTMLElement>(
     'mini-games',
-    `${state.roundId}|room|${String(state.closest?.length)}`,
+    // The scale is found again when the chat docks (the waiting area arrives): a different grid.
+    `${state.roundId}|room|${String(state.closest?.length)}|${String(p.next !== undefined)}`,
     board || !phone,
     AFTER_FONTS,
   );

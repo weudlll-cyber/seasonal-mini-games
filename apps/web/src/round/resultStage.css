@@ -6,7 +6,8 @@
  * Responsibility: DECISIONS O214 N5. One row across the room: the podium (with the game's backdrop)
  *                 and the game's object, both at the foot, centred, on the room's ground; where the
  *                 width does not hold both (a phone), the object goes under the podium. The game's
- *                 own rules for its object are unchanged. A board game's stage is placed by
+ *                 own rules for its object are unchanged, and on a desktop the object follows the
+ *                 screen's scale (`zoom: var(--fit)`, O216 P1). A board game's stage is placed by
  *                 ./roomResult.css. Named `result-stage`: the live round's box is `.round-stage`
  *                 (./round.css), and a shared name gave every round this padding (sweep, round 9).
  * Spec:          docs/spec/02-game-guess-the-number.md §9
@@ -35,6 +36,15 @@
   min-width: 0;
   display: flex;
   justify-content: center;
+}
+
+/* The game's object takes the screen's scale (O216 P1): it shrinks with the kit's fit to the same
+   floor (0.6) in every game, and grows with it where there is room (K158). One rule here, none per
+   game (K155). */
+@media (min-width: 900px) and (orientation: landscape) {
+  .result-stage-reveal {
+    zoom: var(--fit, 1);
+  }
 }
 
 .result-stage-reveal {
