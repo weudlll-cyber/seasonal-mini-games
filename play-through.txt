@@ -1,0 +1,5 @@
+Round 12 pictures, from the local website-mode preview (pnpm preview:website), build b410fd2.
+Results: logs/r12-probe.mjs plays a Quick Test per game (seed "look", 30 bots), ends the round, and
+takes the host's view at each size. Mind rounds: logs/r11-seats.mjs with 29 bots plus the host
+(30 players), the round in its Play phase. Light mode, no accounts or matches kept: the matches are
+aborted, never deleted.
