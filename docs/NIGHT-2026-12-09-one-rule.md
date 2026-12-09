@@ -169,7 +169,7 @@ its button (`RoundChat.tsx:32`) and `useSceneView`'s desktop test (the kit's swi
 | apps/web/src/round/focus.css:34             | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/round/focus.css:124            | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/round/result.css:62            | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
-| apps/web/src/round/result.css:158           | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
+| apps/web/src/round/result.css:161           | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/round/resultBoard.css:15       | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
 | apps/web/src/round/resultClosest.css:70     | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/round/resultClosest.css:79     | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
@@ -178,8 +178,8 @@ its button (`RoundChat.tsx:32`) and `useSceneView`'s desktop test (the kit's swi
 | apps/web/src/round/resultOwn.css:198        | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
 | apps/web/src/round/resultOwnPhone.css:14    | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/round/resultStage.css:26       | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
-| apps/web/src/round/roomResult.css:132       | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
-| apps/web/src/round/roomResult.css:256       | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
+| apps/web/src/round/roomResult.css:139       | `(min-width: 900px) and (orientation: landscape)` | kit: desktop or phone |
+| apps/web/src/round/roomResult.css:263       | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/round/roundChat.css:43         | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/round/roundDock.css:120        | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
 | apps/web/src/round/roundLog.css:282         | `(max-width: 899px), (orientation: portrait)`     | kit: desktop or phone |
@@ -232,7 +232,7 @@ its button (`RoundChat.tsx:32`) and `useSceneView`'s desktop test (the kit's swi
 | packages/ui/src/scene/sceneFrame.css:225    | `(prefers-reduced-motion: no-preference)`         | preference            |
 | packages/ui/src/scene/seats.css:176         | `(prefers-reduced-motion: reduce)`                | preference            |
 
-### K155 findings: fixed px or rem sizes in the games', rooms' and results' style sheets (142)
+### K155 findings: fixed px or rem sizes in the games', rooms' and results' style sheets (139)
 
 Borders and hairlines of 0 to 2 px are left out. Each is a size inside the 1280 x 720 composition, scaled with it by the screen zoom; none switches by window.
 
@@ -267,17 +267,14 @@ apps/web/src/round/focus.css:124:@media (max-width: 899px), (orientation: portra
 apps/web/src/round/result.css:62:@media (min-width: 900px) and (orientation: landscape) {
 apps/web/src/round/result.css:64: width: 3.5rem;
 apps/web/src/round/result.css:68: width: 4.5rem;
-apps/web/src/round/result.css:93: width: 5.5rem;
-apps/web/src/round/result.css:97: width: 5rem;
-apps/web/src/round/result.css:133: width: 1rem;
-apps/web/src/round/result.css:148: width: 3rem;
-apps/web/src/round/result.css:158:@media (max-width: 899px), (orientation: portrait) {
-apps/web/src/round/result.css:164: width: 3.25rem;
-apps/web/src/round/result.css:168: width: 2rem;
-apps/web/src/round/result.css:172: width: 4.25rem;
-apps/web/src/round/result.css:177: width: 2.25rem;
-apps/web/src/round/result.css:181: width: 3rem;
-apps/web/src/round/result.css:190: width: 3.25rem;
+apps/web/src/round/result.css:136: width: 1rem;
+apps/web/src/round/result.css:161:@media (max-width: 899px), (orientation: portrait) {
+apps/web/src/round/result.css:167: width: 3.25rem;
+apps/web/src/round/result.css:171: width: 2rem;
+apps/web/src/round/result.css:175: width: 4.25rem;
+apps/web/src/round/result.css:180: width: 2.25rem;
+apps/web/src/round/result.css:184: width: 3rem;
+apps/web/src/round/result.css:193: width: 3.25rem;
 apps/web/src/round/resultBoard.css:15:@media (min-width: 900px) and (orientation: landscape) {
 apps/web/src/round/resultBoard.css:26: width: 4.75rem;
 apps/web/src/round/resultBoard.css:31: width: 4rem;
@@ -294,9 +291,9 @@ apps/web/src/round/resultOwnPhone.css:14:@media (max-width: 899px), (orientation
 apps/web/src/round/resultOwnPhone.css:58: width: 30px;
 apps/web/src/round/resultOwnPhone.css:62: width: 26px;
 apps/web/src/round/resultStage.css:26:@media (max-width: 899px), (orientation: portrait) {
-apps/web/src/round/roomResult.css:132:@media (min-width: 900px) and (orientation: landscape) {
-apps/web/src/round/roomResult.css:230: height: 28rem;
-apps/web/src/round/roomResult.css:256:@media (max-width: 899px), (orientation: portrait) {
+apps/web/src/round/roomResult.css:139:@media (min-width: 900px) and (orientation: landscape) {
+apps/web/src/round/roomResult.css:237: height: 28rem;
+apps/web/src/round/roomResult.css:263:@media (max-width: 899px), (orientation: portrait) {
 apps/web/src/round/roundChat.css:43:@media (max-width: 899px), (orientation: portrait) {
 apps/web/src/round/roundDock.css:120:@media (max-width: 899px), (orientation: portrait) {
 apps/web/src/round/roundLog.css:37: min-height: 2rem;
@@ -498,14 +495,14 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | apps/web/src/round/placings.test.tsx                  |    120 |   121 |
 | apps/web/src/round/playerName.css                     |     46 |    37 |
 | apps/web/src/round/players.css                        |    151 |   141 |
-| apps/web/src/round/result.css                         |    221 |   227 |
+| apps/web/src/round/result.css                         |    221 |   230 |
 | apps/web/src/round/resultBoard.css                    |     41 |    39 |
 | apps/web/src/round/resultClosest.css                  |     90 |    89 |
 | apps/web/src/round/resultLines.css                    |      - |    71 |
 | apps/web/src/round/resultOwn.css                      |    293 |   216 |
 | apps/web/src/round/resultOwnPhone.css                 |      - |    76 |
 | apps/web/src/round/resultStage.css                    |      - |    47 |
-| apps/web/src/round/roomResult.css                     |      - |   284 |
+| apps/web/src/round/roomResult.css                     |      - |   291 |
 | apps/web/src/round/round.css                          |    209 |   188 |
 | apps/web/src/round/round.test.tsx                     |    230 |   236 |
 | apps/web/src/round/roundChat.css                      |     83 |    83 |
@@ -529,13 +526,13 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
 | apps/web/vite.config.ts                               |    128 |   104 |
 | docs/BACKLOG.md                                       |    301 |   319 |
 | docs/DECISIONS.md                                     |    729 |   749 |
-| docs/HOW-TO-CHECK.md                                  |      - |   334 |
+| docs/HOW-TO-CHECK.md                                  |      - |   354 |
 | docs/NIGHT-2026-12-06-mind-games-table.md             |      - |   117 |
 | docs/NIGHT-2026-12-07-mind-games-scene.md             |      - |   382 |
 | docs/NIGHT-2026-12-07b-scenes.md                      |      - |  2165 |
 | docs/NIGHT-2026-12-08-every-screen.md                 |      - |   535 |
-| docs/NIGHT-2026-12-09-one-rule.md                     |      - |   830 |
-| docs/OPEN.md                                          |     46 |    56 |
+| docs/NIGHT-2026-12-09-one-rule.md                     |      - |   878 |
+| docs/OPEN.md                                          |     46 |    57 |
 | docs/PRIVACY-DATA.md                                  |     65 |    66 |
 | docs/spec/02-game-guess-the-number.md                 |    307 |   337 |
 | docs/spec/02b-game-safecracker.md                     |    151 |   161 |
@@ -810,6 +807,19 @@ packages/ui/src/useFit.ts:21: const limit = list.clientHeight;
   kit probe's text sizes at 1024 x 600 and clipped fits at 1920 x 950, the chat strip at a 32 px
   font) and on one more: Seasonal Target's ranking at 390 x 844 shows 0 of the frame's 3 rows
   (O208). That one is question 5.
+- The pictures then showed "Guesses" running into "Points" in a narrow placings table at
+  1024 x 600; fixed in `2dfb24b` and `c33e60a` (the columns in em, the room's tables laid out
+  by their content). Each fix re-checked once with the probe and the floors (runs 48202926079 and
+  48205923297): the same groups as the full run, nothing new. CI on the last code push `c33e60a`:
+  run 48205922476, green (48202922611 on `2dfb24b` and 48199891999 on `139306f` green too).
+- sk-compare once, on `c33e60a`: "Changed screens: 74 (not comparable: 14, unchanged: 0)", images
+  kept in `C:UsersweudlSeasonalComparemini-games�.57.1index.md` (the first try stopped
+  at its old capture; the capture list needs `e2e/sweepLooks.ts`, now in HOW-TO-CHECK).
+- Pictures: `shots/2026-12-08-e` (62 pictures, `INDEX.md`, `play-through.txt`), all from the
+  preview at `c33e60a`, badge without "*"; taken in two batches with a preview restart between,
+  as the preview refuses a new round past `match.maxConcurrentRounds` (SERVER_BUSY).
+- Full sweep runs: one (48199891617, on `139306f`, the code then final); two narrowed re-checks
+  after the two table fixes, as the rules ask for a spacing fix.
 - Exempt, with its reason: the chat strip's input and Send over the page and the build badge at
   1024 x 600 with a 32 px root font: the strip is 100 px below 760 px of height by the owner's
   K155 addendum, and at a 32 px font its content needs more. Kit finding below.

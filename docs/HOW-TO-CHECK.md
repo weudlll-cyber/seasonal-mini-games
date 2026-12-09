@@ -187,6 +187,10 @@ await fetch('/games/mini-games/api/v1/dev/quicktest', { method: 'POST', headers:
   `http://127.0.0.1:4410/games/mini-games/#/match/<code>`.
 - To end a round: the host menu (`host-menu`), then `end-round` in `host-console`. To end the
   match: `end-match`, then `end-match-yes`; the match summary shows.
+- A started round runs until its end, also when nobody looks at it. Past
+  `match.maxConcurrentRounds` running rounds the answer is 422 `SERVER_BUSY`: restart the preview
+  (section 2; its database is replaced), or end the rounds first. About 45 pictures with rounds
+  fit in one preview run.
 - Touches: `smg_preview` only. Verified 2026-12-09.
 
 ### The admin app
@@ -265,7 +269,7 @@ failures go to OPEN's "Firefox/WebKit findings". Not yet verified by hand.
 ## 5. The before/after images (sk-compare, K140)
 
 ```
-pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium compare.spec.ts" --capture e2e/compare.spec.ts,e2e/sweepScreens.ts,e2e/playwright.config.ts
+pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium compare.spec.ts" --capture e2e/compare.spec.ts,e2e/sweepScreens.ts,e2e/sweepLooks.ts,e2e/playwright.config.ts
 ```
 
 - When: once at the end of a big move and before a release (tier 4). It clones `origin/master`
@@ -281,8 +285,11 @@ pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/p
 pnpm exec sk-compare --clean mini-games
 ```
 
-- Not yet verified in this exact form (`e2e/compare.spec.ts`; night sheets 2026-12-04 and
-  2026-12-08).
+- `--capture` copies the named files into master's clone: every file the capture imports that
+  differs from master must be in the list (without `e2e/sweepLooks.ts` the old capture stops at
+  "does not provide an export named 'ROWS'" and finds no tests).
+- Verified 2026-12-09: 7 minutes a capture, about 20 minutes in all; summary "Changed screens: 74
+  (not comparable: 14, unchanged: 0)".
 
 ## 6. Server integration tests and the website integration
 
