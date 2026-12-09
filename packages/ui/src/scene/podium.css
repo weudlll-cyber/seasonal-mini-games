@@ -39,7 +39,8 @@
 .smg-podium-name {
   max-width: 100%;
   padding: 0 0.4rem;
-  overflow-wrap: anywhere;
+  /* Between words only (./NameWords). */
+  overflow-wrap: normal;
   text-align: center;
   font-size: var(--sk-font-size-small);
   font-weight: var(--sk-font-weight-strong);

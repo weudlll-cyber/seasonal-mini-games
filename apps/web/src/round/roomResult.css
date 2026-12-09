@@ -16,7 +16,9 @@
  *                 at the right. A phone: one column; a board game's first part is at least the screen's
  *                 height, the board taking what the podium and the placings leave (02d §11).
  *                 The text follows the screen's scale (O111, the kit's fitted sizes, their floors
- *                 kept): the first part and "Closest to winning" are the fixed parts.
+ *                 kept): the first part is the fixed part (on a phone "Closest to winning" too); the
+ *                 lists scroll in their boxes with "More below" (./RoomPanel), and the docked grid's
+ *                 lists' row is never lower than the placings (round 11, K127).
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/02d-game-seasonal-target.md §11
  */
 .round-result--room {
@@ -162,7 +164,9 @@
     grid-template-rows: auto auto auto auto;
     align-content: start;
     gap: calc(var(--fit, 1) * 12px) calc(var(--fit, 1) * 20px);
-    padding: 14px 18px;
+    /* The air round and between the panels follows the screen's scale (O111), so a screen at its
+       smallest scale gives the height to what is read (round 11, K127). */
+    padding: calc(var(--fit, 1) * 14px) 18px;
     /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
        reaching over the chat; its scrollbar thin and on hover (K141). */
     overflow-y: auto;
@@ -173,7 +177,7 @@
   .room-result-guesses,
   .room-result-more:not(:empty),
   .room-result-next {
-    padding: 10px 16px;
+    padding: calc(var(--fit, 1) * 10px) 16px;
   }
 
   /* The first part's parts are the grid's own: the head and the stage across the two columns, the
@@ -215,7 +219,10 @@
     /* Exactly the height above the chat (../match/docked.css), never its content's. */
     min-height: 0;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 376px;
-    grid-template-rows: auto auto minmax(0, 1fr);
+    /* The lists' row is never lower than the placings (the top three and their team line, whole,
+       round 11, K127): the lists beside them scroll in what the row has (size containment below),
+       and the grid itself scrolls, with the kit's "More below", where even the placings do not fit. */
+    grid-template-rows: auto auto minmax(auto, 1fr);
   }
 
   .round-result--room[data-next] > .room-result-next {
@@ -235,7 +242,7 @@
 
   /* The right column fills its rows and never sets their height (size containment): the rows are
      the head's, the stage's and the lists' own. */
-  .round-result--room[data-next] > :is(.room-result-next, .room-result-more) {
+  .round-result--room[data-next] > :is(.room-result-next, .room-result-more, .room-result-guesses) {
     contain: size;
   }
 

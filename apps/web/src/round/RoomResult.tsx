@@ -15,9 +15,9 @@
  *                 standings under it; without it they follow below.
  *                 A board game's object (`resultLayout: 'board'`) takes the free height instead
  *                 (./roomResult.css). Lists are plain, with busts and thin dividers. The
- *                 screen's scale (O111): the first part's head, stage and placings and "Closest
- *                 to winning" are its fixed parts (`data-sk-fit-fixed`; the first part has no box
- *                 of its own on a desktop), what follows scrolls. They fit the grid's own
+ *                 screen's scale (O111): the first part's head, stage and placings (and, on a
+ *                 phone, "Closest to winning") are its fixed parts (`data-sk-fit-fixed`; the first
+ *                 part has no box of its own on a desktop), the lists scroll in their boxes. They fit the grid's own
  *                 height on a desktop, and on a phone the area that scrolls around it; a board
  *                 game's first part is that area's height there already (the board gives way).
  * Depends on:     react, @seasonal/kit/react (useFitScale), @smg-game/registry/web (types),
@@ -109,7 +109,12 @@ export function RoomResult(p: RoomProps): ReactElement {
       data-next={p.next === undefined ? undefined : 'true'}
     >
       <FirstPart {...p} />
-      <RoomPanel className="room-result-guesses" label="Closest to winning" data-sk-fit-fixed="">
+      {/* A fixed part of the scale on a phone only: on a desktop the list scrolls in its box by design. */}
+      <RoomPanel
+        className="room-result-guesses"
+        label="Closest to winning"
+        data-sk-fit-fixed={phone ? '' : undefined}
+      >
         <Guesses state={state} closest={closestOf(state, game)} history={partOf(p, 'history')} />
       </RoomPanel>
       {p.next === undefined ? null : (

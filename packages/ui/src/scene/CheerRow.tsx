@@ -20,6 +20,7 @@
 import { useLayoutEffect, useState, type CSSProperties, type ReactElement } from 'react';
 
 import { Figure } from './Figure.js';
+import { NameWords } from './NameWords.js';
 import { useBox } from './useBox.js';
 
 export interface Cheerer {
@@ -74,7 +75,7 @@ export function CheerRow(p: CheerRowProps): ReactElement {
         >
           <Figure code={w.figure} seed={w.key} color={w.color} own={w.own} cheer />
           <span className="smg-cheer-name" title={w.name}>
-            {w.name}
+            <NameWords name={w.name} />
           </span>
         </span>
       ))}

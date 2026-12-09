@@ -9,7 +9,7 @@
  *                 between them are the only places a line may break. The text stays the name, word for
  *                 word, for a reader and a test.
  * Depends on:     react, ./nameWords.css
- * Used by:        ./SeatRing, games/mind-games/web/Standings
+ * Used by:        ./SeatRing, ./CheerRow, ./Podium, games/mind-games/web/Standings
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 import type { ReactElement } from 'react';
