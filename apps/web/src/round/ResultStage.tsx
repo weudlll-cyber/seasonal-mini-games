@@ -11,9 +11,10 @@
  *                 board with the target). Nobody placed: no podium. Who placed is the server's
  *                 result; nothing is computed here but the order the result already gives.
  *                 The podium and the object are fixed parts of the result's scale (O111): on a
- *                 board game's desktop the stage has no box of its own (./roomResult.css).
+ *                 board game's desktop the stage has no box of its own (./roomResult.css). A
+ *                 shorter object scales up to the podium's height (./useStageMatch, O218 2).
  * Depends on:     react, @smg-game/registry/web (types), @smg/contracts, @smg/ui, ./RoundSide,
- *                 ./playerMarks, ./resultStage.css
+ *                 ./playerMarks, ./useStageMatch, ./resultStage.css
  * Used by:        ./RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -24,6 +25,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import { roundMarks } from './playerMarks.js';
 import { colorsOf } from './RoundSide.js';
+import { useStageMatch } from './useStageMatch.js';
 import './resultStage.css';
 
 // The players who placed, by place, at most three (equal places keep the result's order).
@@ -51,6 +53,8 @@ export function ResultStage(p: {
 }): ReactElement {
   const { state, game } = p;
   const places = podiumOf(state, p.viewerKey);
+  // The object scales up to the podium's height, in every game alike (O218 2; ./useStageMatch).
+  const stage = useStageMatch<HTMLDivElement>(`${state.roundId}|${String(places.length)}`);
   const podium = places.length === 0 ? null : <Podium places={places} />;
   const Stage = game.Stage;
   // The game's backdrop holds the podium; without one the podium stands alone, if anyone placed.
@@ -70,7 +74,7 @@ export function ResultStage(p: {
       />
     );
   return (
-    <div className="result-stage" data-testid="result-stage">
+    <div className="result-stage" data-testid="result-stage" ref={stage}>
       {left === null ? null : (
         <div className="result-stage-podium" data-sk-fit-fixed="">
           {left}
