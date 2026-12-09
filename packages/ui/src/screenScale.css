@@ -14,7 +14,7 @@
  *                 is under 1 (the smallest desktop windows); above them the picture scales
  *                 freely. The kit's lead and title, which follow the window's width (`vw`), have
  *                 their reference size, so they scale with the picture. The docked chat strip is
- *                 outside the picture (N3): zoomed back to 1, at 116 px at every desktop window
+ *                 outside the picture (N3): zoomed back to 1, at 112 px at every desktop window
  *                 height (`--sk-dock-strip-height`, K159, O216 P7; one value for every screen,
  *                 where the input and Send stay whole at the 32 px font). A phone's zoom is 1 at a 16 px
  *                 root font and takes a larger root font back out (the same phone picture, N1).
@@ -56,9 +56,10 @@ html[data-screen-scale] #root {
    where the input and Send stay whole with the 32 px font too (owner decision 2026-12-09, DECISIONS
    O216 P7), one value for every screen. Measured on the e2e stack's real chat strip at 1024 x 600 with
    the 32 px root font: 111 px overlaps the screen and the build badge, 112 px is whole, every larger
-   window needs no more than 100; 116 px is 112 with 4 px of air for the fonts of another machine. */
+   window needs no more than 100: the lowest is 112 px, as the decision says (no air added: every pixel
+   here is a pixel less for the ranking, journey 26). */
 :root {
-  --sk-dock-strip-height: 116px;
+  --sk-dock-strip-height: 112px;
 }
 
 /* The chat strip outside the picture: zoomed back to the window's px. */
