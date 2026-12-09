@@ -89,12 +89,15 @@
   table-layout: fixed;
 }
 
+/* In the table's own text size (em): under the page zoom the text keeps its floor in the window's
+   pixels, so a column in rem was narrower than "Guesses" and it ran into "Points" (1024 x 600,
+   O214 N1); at the normal size the widths are the same. */
 .round-col-place {
-  width: 5.5rem;
+  width: 5.5em;
 }
 
 .round-col-num {
-  width: 5rem;
+  width: 5em;
 }
 
 /* The player cell: icon, name, Discord steps and "(you)" on one line where they fit; where they
@@ -145,7 +148,7 @@
 /* A shared round's place is a number or "–" (took part, its words for a screen reader):
    a narrow column, so the name has the room (T211). */
 .round-table[data-mode='shared'] .round-col-place {
-  width: 3rem;
+  width: 3em;
 }
 
 /* A word a phone shows short ("Pts" for "Points"); the long one stays for a screen reader. */
