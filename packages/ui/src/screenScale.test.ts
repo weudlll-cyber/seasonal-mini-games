@@ -19,9 +19,13 @@ describe('screenScaleFor', () => {
     expect(screenScaleFor(1280, 720, 16)).toEqual({ scale: 1, zoom: 1 });
   });
 
-  it('follows the tighter side', () => {
-    expect(screenScaleFor(1920, 950, 16).scale).toBeCloseTo(950 / 720, 3);
+  it('follows the tighter side below the reference', () => {
     expect(screenScaleFor(1024, 600, 16).scale).toBe(0.8);
+    expect(screenScaleFor(1920, 650, 16).scale).toBeCloseTo(650 / 720, 3);
+  });
+
+  it('never goes above 1 (O217)', () => {
+    expect(screenScaleFor(1920, 950, 16)).toEqual({ scale: 1, zoom: 1 });
   });
 
   it('never goes under the floor', () => {

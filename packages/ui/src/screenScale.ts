@@ -8,7 +8,8 @@
  *                 page is the reference composition, 1280 × 720 px at a 16 px root font, scaled
  *                 uniformly to the window: the scale is the smaller of the window's width over
  *                 1280 and its height over 720, never below the kit's scale floor 0.6 (below it
- *                 the page keeps that scale and scrolls). A larger root font (a reader's 200 %
+ *                 the page keeps that scale and scrolls) and never above 1 (O217: a larger window
+ *                 shows the reference at its own size and grows only through the kit's fit, K158). A larger root font (a reader's 200 %
  *                 text) is the same picture: the zoom takes the root font back out, so the rem
  *                 picture keeps its size in px. The result is CSS `zoom` on the app's root
  *                 (./screenScale.css), written as `--screen-zoom` on <html> with
@@ -46,7 +47,8 @@ export const isDesktop = (width: number, height: number): boolean =>
 // ten-thousandths.
 export function screenScaleFor(width: number, height: number, rootPx: number): ScreenScale {
   const fit = Math.min(width / REFERENCE_WIDTH, height / REFERENCE_HEIGHT);
-  const scale = Math.max(SCALE_FLOOR, Math.floor(fit * 10000) / 10000);
+  // Never above 1 (O217 1): a larger window grows only through the kit's fit (K158), not by zoom.
+  const scale = Math.min(1, Math.max(SCALE_FLOOR, Math.floor(fit * 10000) / 10000));
   const zoom = Math.floor(((scale * REFERENCE_ROOT_PX) / (rootPx || REFERENCE_ROOT_PX)) * 10000);
   return { scale, zoom: zoom / 10000 };
 }
