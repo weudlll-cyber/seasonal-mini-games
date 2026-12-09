@@ -89,6 +89,11 @@ pnpm e2e --reporter=dot --project=chromium results.spec.ts
 - Output: dots; a failure prints the step and writes `test-results/<test>/` (trace, screenshot).
   Open the trace with `pnpm exec playwright show-trace test-results/<folder>/trace.zip`.
 - Not yet verified in this form (e2e/playwright.config.ts).
+- A timing journey (46, 44, 45 …, the list `TIMING` in the config) is in the project `chromium-timing`, which depends on every other project: run it as `pnpm e2e --reporter=line --project=chromium-timing --no-deps e2e/mindGamesLastMove.spec.ts` (the path with `e2e/`; without `--no-deps` the whole suite runs, without the folder "No tests found"). Verified 2026-12-09, 1.1 min.
+
+### What a round of the preview did, from its event log
+
+`smg.round_events` of `smg_preview` (type, `payload`; a player's choice is `game.ChoiceMade`, `payload.event` with `playerKey`, `choice`, `from`, `hidden`, `receivedAt`; who entered is `PlayerEntered` with `playerId`; the roster is `CountdownStarted` `payload.roster`), `smg.rounds` (`round_index`), `smg.match_player_prefs` (a bot's pre-picks); read with a throw-away script that uses `pg` from `apps/server` and `DATABASE_URL` from `dev.env` (`pnpm --filter @smg/server exec node --env-file=dev.env --import=tsx <script>`), counts only, never a dump. Round 16 searched for these names and found them only by reading the migrations.
 
 ### One journey to reproduce a CI failure
 

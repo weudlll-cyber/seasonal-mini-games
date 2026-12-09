@@ -42,6 +42,9 @@ export interface Move {
 export interface MindState {
   readonly cfg: MindConfig;
   readonly moves: readonly Move[];
+  // The players in the round: the frozen roster, those who chose and those who did not (the
+  // result says "25 of 30 chose", 02e §9, O220).
+  readonly inRound: number;
 }
 
 type ChoiceMade = { readonly type: 'ChoiceMade' } & Omit<Move, 'at'> & {

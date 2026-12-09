@@ -188,7 +188,7 @@ async function result(p: Person): Promise<void> {
   await fitsScreen(p.page);
   await expect(p.page.getByTestId('result-title')).toHaveText(/ wins?!$/);
   await expect(p.page.getByTestId('result-line')).toHaveText(
-    /^Least chosen season · \d+ players?$/,
+    /^Least chosen season · \d+ of \d+ chose · \d+ made no choice$/,
   );
   // The winners in their own panel, the cards without names, no placings table (O97, O99).
   await expect(p.page.getByTestId('placings')).toHaveCount(0);
