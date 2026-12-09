@@ -407,3 +407,13 @@ pnpm install --no-frozen-lockfile > logs/install.log 2>&1
 - Then the migration list: the CSS that multiplies `--fit` (`grep -rn "var(--fit" --include=*.css .`; a
   font size takes `--sk-fit-font-size-*`), the strip property (`--sk-dock-strip-height`), the local
   changes the kit now covers, and the probe's exemptions in `e2e/sweepLooks.ts`. Verified 2026-12-09.
+- Two things the new kit's probe turned up (2026-12-09): a game's own `visually-hidden` rule that sizes the
+  box in window px under a page zoom reads as cut text (the kit judges 1 page px: remove the rule), and the
+  chat strip's least height is measured, not copied: the preview's chat is a stand-in without an input, so
+  use a throw-away spec on the e2e stack (`pnpm e2e --reporter=line --project=chromium e2e/<spec>.ts`),
+  which sets the root font to 32 px and steps `--sk-dock-strip-height` on `document.documentElement`,
+  looking for the input and Send inside the strip and clear of the build badge. Delete the spec after.
+- A sweep job that prints nothing for one game is a hang, not a finding: cut the spec's
+  `test.setTimeout` to 7 minutes in a local copy (`SMG_SWEEP=1 pnpm e2e --reporter=line --project=chromium
+e2e/sweep.spec.ts -g <game>`), read `test-results/<test>/error-context.md` for the page snapshot, and
+  put the old timeout back. Free the ports of a stopped run first (`logs/portPidsOf.ps1 3740 5740 5741 5420`).
