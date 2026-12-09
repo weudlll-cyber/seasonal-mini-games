@@ -235,6 +235,12 @@
     grid-row: 3;
   }
 
+  /* A scroll box's least height is none: the placings name theirs (their content), so the lists' row,
+     which takes its least from them, is never lower than the top three and their team line. */
+  .round-result--room[data-next] .room-result-placings {
+    min-height: min-content;
+  }
+
   .round-result--room[data-next] :is(.room-result-placings, .room-result-guesses),
   .round-result--room[data-next] > :is(.room-result-next, .room-result-more) {
     overflow-y: auto;
