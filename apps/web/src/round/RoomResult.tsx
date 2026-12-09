@@ -23,7 +23,7 @@
  * Depends on:     react, @seasonal/kit/react (useFitScale), @smg-game/registry/web (types),
  *                 ../useMediaQuery,
  *                 ./ResultPieces, ./ResultParts, ./ResultStage, ./RoomPanel, ./MatchStandings,
- *                 ./playerMarks, ./roomResult.css, ./roomResultPhone.css, ./roomResultSide.css
+ *                 ./playerMarks, ./roomResult.css, ./roomResultFit.css, ./roomResultPhone.css, ./roomResultSide.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -47,6 +47,7 @@ import {
 import { ResultStage } from './ResultStage.js';
 import { RoomPanel } from './RoomPanel.js';
 import './roomResult.css';
+import './roomResultFit.css';
 import './roomResultPhone.css';
 import './roomResultSide.css';
 
@@ -103,33 +104,34 @@ export function RoomResult(p: RoomProps): ReactElement {
     board || !phone,
     AFTER_FONTS,
   );
+  // The fitted root is a box of the window's pixels, the room inside it the page's (./roomResultFit.css).
   return (
-    <section
-      ref={fit}
-      className={`round-result round-result--room smg-room ${game.room ?? ''}`}
-      data-testid="result"
-      data-layout={board ? 'board' : 'list'}
-      data-next={p.next === undefined ? undefined : 'true'}
-    >
-      <FirstPart {...p} />
-      {/* A fixed part of the scale on a phone only: on a desktop the list scrolls in its box by design. */}
-      <RoomPanel
-        className="room-result-guesses"
-        label="Closest to winning"
-        data-sk-fit-fixed={phone ? '' : undefined}
+    <section ref={fit} className="round-result-fit" data-testid="result">
+      <div
+        className={`round-result round-result--room smg-room ${game.room ?? ''}`}
+        data-layout={board ? 'board' : 'list'}
+        data-next={p.next === undefined ? undefined : 'true'}
       >
-        <Guesses state={state} closest={closestOf(state, game)} history={partOf(p, 'history')} />
-      </RoomPanel>
-      {p.next === undefined ? null : (
-        <RoomPanel className="room-result-next" label="Next round">
-          {p.next}
+        <FirstPart {...p} />
+        {/* A fixed part of the scale on a phone only: on a desktop the list scrolls in its box by design. */}
+        <RoomPanel
+          className="room-result-guesses"
+          label="Closest to winning"
+          data-sk-fit-fixed={phone ? '' : undefined}
+        >
+          <Guesses state={state} closest={closestOf(state, game)} history={partOf(p, 'history')} />
         </RoomPanel>
-      )}
-      {/* Docked it scrolls inside its box, "More below" and a keyboard stop while it does. */}
-      <RoomPanel className="room-result-more" label="Team result and match standings">
-        <Teams state={state} />
-        <MatchStandings standings={p.standings} viewerKey={viewerKey} />
-      </RoomPanel>
+        {p.next === undefined ? null : (
+          <RoomPanel className="room-result-next" label="Next round">
+            {p.next}
+          </RoomPanel>
+        )}
+        {/* Docked it scrolls inside its box, "More below" and a keyboard stop while it does. */}
+        <RoomPanel className="room-result-more" label="Team result and match standings">
+          <Teams state={state} />
+          <MatchStandings standings={p.standings} viewerKey={viewerKey} />
+        </RoomPanel>
+      </div>
     </section>
   );
 }

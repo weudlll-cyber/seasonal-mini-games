@@ -1,0 +1,35 @@
+/*
+ * @file   apps/web/src/round/roomResultFit.css
+ * @module web/round
+ * @brief  The result room's fitted root, one box in the window's pixels round the room (kit K158).
+ *
+ * Responsibility: DECISIONS O216 P1. The kit's fit compares the fixed parts' reach (`getBoundingClientRect`,
+ *                 the window's pixels) with the root box's `clientHeight` (the element's own pixels).
+ *                 Under the desktop's page zoom (`--screen-zoom` on #root, ./../../packages/ui screenScale)
+ *                 the two differ by that zoom: at 1024 x 600 (zoom 0.8) the fit stopped too high and the room
+ *                 overflowed, at 1920 x 1000 (zoom 2.1) it fell to its floor with room to spare. So the
+ *                 root takes the zoom back out (one window pixel is one of its pixels) and the room inside
+ *                 it puts it in again: the picture is the same, the fit's two numbers have one unit. A
+ *                 phone's page zoom is 1 or a font's, and the same pair holds there.
+ * Used by:        ./RoomResult
+ * Spec:           docs/spec/04-software-architecture.md §4.6
+ */
+.round-result-fit {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.round-result-fit > .round-result--room {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+html[data-screen-scale] .round-result-fit {
+  zoom: calc(1 / var(--screen-zoom));
+}
+
+html[data-screen-scale] .round-result-fit > .round-result--room {
+  zoom: var(--screen-zoom);
+}

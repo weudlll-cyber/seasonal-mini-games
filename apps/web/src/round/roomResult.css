@@ -239,7 +239,7 @@
      which takes its least from them, is never lower than the top three and their team line. At the
      fit's floor (0.6) nothing can shrink further, so the placings scroll inside their box there and
      the first part stays above the chat (journey 28). */
-  .round-result--room[data-next]:not([data-sk-fit-scale='0.6']) .room-result-placings {
+  .round-result--room[data-next]:not([data-sk-fit-scale='0.6'] *) .room-result-placings {
     min-height: min-content;
   }
 
