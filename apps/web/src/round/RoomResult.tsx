@@ -102,7 +102,9 @@ export function RoomResult(p: RoomProps): ReactElement {
     // The scale is found again when the chat docks (the waiting area arrives): a different grid.
     `${state.roundId}|room|${String(state.closest?.length)}|${String(p.next !== undefined)}`,
     board || !phone,
-    AFTER_FONTS,
+    // A board game's result is as tall as its content (the page scrolls round it), so it has no room to
+    // grow into: it stays at 1 at most (kit K158, a finding).
+    { ...AFTER_FONTS, grow: !board },
   );
   // The fitted root is a box of the window's pixels, the room inside it the page's (./roomResultFit.css).
   return (
