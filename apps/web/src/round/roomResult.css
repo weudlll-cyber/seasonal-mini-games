@@ -163,10 +163,10 @@
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-rows: auto auto auto auto;
     align-content: start;
-    gap: calc(var(--fit, 1) * 12px) calc(var(--fit, 1) * 20px);
+    gap: calc(var(--fit, 1) * 8px) calc(var(--fit, 1) * 20px);
     /* The air round and between the panels follows the screen's scale (O111), so a screen at its
        smallest scale gives the height to what is read (round 11, K127). */
-    padding: calc(var(--fit, 1) * 14px) 18px;
+    padding: calc(var(--fit, 1) * 8px) 18px;
     /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
        reaching over the chat; its scrollbar thin and on hover (K141). */
     overflow-y: auto;
@@ -177,7 +177,7 @@
   .room-result-guesses,
   .room-result-more:not(:empty),
   .room-result-next {
-    padding: calc(var(--fit, 1) * 10px) 16px;
+    padding: calc(var(--fit, 1) * 6px) 16px;
   }
 
   /* The first part's parts are the grid's own: the head and the stage across the two columns, the
