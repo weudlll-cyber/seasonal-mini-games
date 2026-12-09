@@ -90,10 +90,17 @@
       linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg)), var(--smg-scene-panel);
   }
 
-  /* The match standings' short numbers need little (as on a phone, ./result.css): the viewer's row,
-     with its steps and "(you)", is two lines, not three, so it is whole above the fade in the
-     panel's least height (measured at 1920 x 1000, 1280 x 720 and 1024 x 600: 73, 51 and 41 px,
-     the fade above them whole; with the table's own widths the row was 82 local px). */
+  /* The lower panel is close: a slim fade (as the own result's standings, ./resultOwn.css) and a
+     tighter line, so the heading and the viewer's row lie above it in the panel's least height. */
+  .round-result--room[data-next] .room-result-more {
+    --sk-scroll-fade-height: 1.25rem;
+    line-height: 1.2;
+  }
+
+  /* The match standings' short numbers need little (as on a phone, ./result.css) and their cells are
+     close: the viewer's row, with its steps and "(you)", is two lines of about 41 px, not three of 82
+     (measured on the preview, round 14), so it lies whole above the fade in the panel's least height
+     at 1920 x 1000, 1280 x 720 and 1024 x 600. */
   .round-result--room[data-next]
     .room-result-more
     .round-table[data-testid='match-standings']
@@ -112,6 +119,6 @@
     .room-result-more
     .round-table[data-testid='match-standings']
     :is(th, td) {
-    padding-inline: 4px;
+    padding: 2px 4px;
   }
 }
