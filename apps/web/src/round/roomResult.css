@@ -13,8 +13,10 @@
  *                 waiting area at the right (376 px, as Mind Games' next-round box) with the team result and
  *                 the standings under it; without it, they follow below. A board game: the board
  *                 at the left over the stage's and the placings' rows, the podium and the placings
- *                 at the right. A phone: one column; a board game's first part is the screen's
+ *                 at the right. A phone: one column; a board game's first part is at least the screen's
  *                 height, the board taking what the podium and the placings leave (02d §11).
+ *                 The text follows the screen's scale (O111, the kit's fitted sizes, their floors
+ *                 kept): the first part and "Closest to winning" are the fixed parts.
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/02d-game-seasonal-target.md §11
  */
 .round-result--room {
@@ -24,6 +26,7 @@
   flex-direction: column;
   gap: var(--sk-space-1);
   padding: var(--sk-space-1);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 .room-result-first {
@@ -62,6 +65,12 @@
   display: none;
 }
 
+/* "All guesses (N)" and "All placings (N)" as full targets in their own head's height: no pull into
+   the line, so neither lies over the panel above or the first row (sweep, O214 N5). */
+.round-result--room :is(.round-log-all, .round-all-placings) {
+  margin-block: 0;
+}
+
 /* The end in words at the left, the fairness proof at the right. */
 .room-result-head {
   display: flex;
@@ -79,7 +88,7 @@
   margin: 0;
   /* Whole words: a headline never breaks a word with a hyphen. */
   hyphens: manual;
-  font-size: var(--sk-font-size-lead);
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
   line-height: 1.25;
 }
 
@@ -90,7 +99,7 @@
 .room-result-placings h2,
 .room-result-more h2 {
   margin: 0 0 4px;
-  font-size: var(--sk-font-size-body);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
 /* Plain lists: no bullets, thin dividers between the rows. */
@@ -240,7 +249,7 @@
   }
 }
 
-/* A phone: one column. A board game's first part is the height of the area under the bar (its
+/* A phone: one column. A board game's first part is at least the height of the area under the bar (its
    size container: the area's height is the page's grid row, so containment changes nothing), the
    board taking what the head, the podium and the placings leave (02d §11, O214 N7). */
 @media (max-width: 899px), (orientation: portrait) {
@@ -249,7 +258,14 @@
   }
 
   .round-result--room[data-layout='board'] .room-result-first {
-    height: calc(100cqh - 2 * var(--sk-space-1));
+    min-height: calc(100cqh - 2 * var(--sk-space-1));
+  }
+
+  /* Only the board gives way: the head (with the fairness proof) and the placings keep their own
+     height, so neither is drawn over the stage nor cut (sweep, 320x568); the board keeps a third
+     of the area and the area scrolls where even that does not fit (a 32 px root font). */
+  .round-result--room[data-layout='board'] .room-result-first > :not(.result-stage) {
+    flex: none;
   }
 
   .round-result--room[data-layout='board'] .result-stage {
@@ -261,6 +277,7 @@
 
   .round-result--room[data-layout='board'] .result-stage-reveal {
     flex: 1 1 auto;
+    min-height: 33cqh;
     align-items: stretch;
   }
 }

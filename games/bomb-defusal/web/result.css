@@ -17,6 +17,9 @@
   align-items: center;
   justify-content: center;
   gap: var(--sk-space-2);
+  /* Never wider than the stage: the bomb's 21rem gives way on a small phone (sweep, 320x568). */
+  min-width: 0;
+  max-width: 100%;
 }
 
 .bd-result > :not(.bd-result-bomb) {

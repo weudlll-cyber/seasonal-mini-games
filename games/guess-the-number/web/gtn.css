@@ -160,14 +160,14 @@
 .gtn-guess input {
   flex: 1 1 calc(8 * var(--u, 1rem));
   min-width: 0;
-  min-height: calc(3.25 * var(--u, 1rem));
+  min-height: max(var(--sk-hit-target), calc(3.25 * var(--u, 1rem)));
   font-size: var(--sk-font-size-lead);
 }
 
 /* The large Guess button */
 .gtn-go {
   flex: none;
-  min-height: calc(3.25 * var(--u, 1rem));
+  min-height: max(var(--sk-hit-target), calc(3.25 * var(--u, 1rem)));
   padding: 0 calc(1.75 * var(--u, 1rem));
   font-size: var(--sk-font-size-lead);
 }

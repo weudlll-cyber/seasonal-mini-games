@@ -13,7 +13,9 @@
  *                 round", the players and their teams) with the team result and the match
  *                 standings under it; without it they follow below.
  *                 A board game's object (`resultLayout: 'board'`) takes the free height instead
- *                 (./roomResult.css). Lists are plain, with busts and thin dividers.
+ *                 (./roomResult.css). Lists are plain, with busts and thin dividers. The
+ *                 screen's scale (O111): the first part and "Closest to winning" are its fixed
+ *                 parts (`data-sk-fit-fixed`), what follows scrolls.
  * Depends on:     react, @seasonal/kit/react (useFitScale), @smg-game/registry/web (types),
  *                 ./ResultPieces, ./ResultParts, ./ResultStage, ./MatchStandings, ./playerMarks,
  *                 ./roomResult.css
@@ -61,7 +63,7 @@ export function RoomResult(p: ResultProps & { readonly game: GameWeb }): ReactEl
       data-layout={board ? 'board' : 'list'}
       data-next={p.next === undefined ? undefined : 'true'}
     >
-      <div className="room-result-first" data-testid="result-first">
+      <div className="room-result-first" data-testid="result-first" data-sk-fit-fixed="">
         <header className="room-result-head">
           <div className="room-result-words">
             <h1>{headline}</h1>
@@ -80,11 +82,17 @@ export function RoomResult(p: ResultProps & { readonly game: GameWeb }): ReactEl
           />
         </section>
       </div>
-      <div className="room-result-guesses">
+      <div className="room-result-guesses" data-sk-fit-fixed="">
         <Guesses state={state} closest={closestOf(state, game)} history={part('history')} />
       </div>
       {p.next === undefined ? null : <div className="room-result-next">{p.next}</div>}
-      <div className="room-result-more">
+      {/* Docked it scrolls inside its box: a keyboard reaches it (axe scrollable-region-focusable). */}
+      <div
+        className="room-result-more"
+        role="region"
+        aria-label="Team result and match standings"
+        tabIndex={0}
+      >
         <Teams state={state} />
         <MatchStandings standings={p.standings} viewerKey={viewerKey} />
       </div>

@@ -27,14 +27,11 @@ html {
   --screen-width: 100vw;
 }
 
+/* The page's sizes, on <html> so the whole page (and the sweep's probe, which reads the tokens on
+   <body>) has the same ones. */
 html[data-screen-scale] {
   --screen-height: calc(var(--sk-visible-height, 100dvh) / var(--screen-zoom));
   --screen-width: calc(100vw / var(--screen-zoom));
-}
-
-html[data-screen-scale] #root {
-  zoom: var(--screen-zoom);
-  min-height: var(--screen-height);
   /* The kit's floors, in px of the window (a value in the picture is zoomed: divided back). */
   --sk-floor-text: max(14px, 0.875rem, calc(14px / var(--screen-zoom)));
   --sk-floor-badge: var(--sk-floor-text);
@@ -47,8 +44,18 @@ html[data-screen-scale] #root {
   --sk-font-size-body: max(1rem, var(--sk-floor-text));
   --sk-font-size-lead: max(1.25rem, var(--sk-floor-text));
   --sk-font-size-title: max(2.625rem, var(--sk-floor-display));
-  /* The page's text again in the root's sizes (the body's was resolved outside it). */
+}
+
+html[data-screen-scale] #root {
+  zoom: var(--screen-zoom);
+  min-height: var(--screen-height);
   font-size: var(--sk-font-size-body);
+}
+
+/* Text for screen readers only stays a box of one pixel of the window, as the pattern is. */
+html[data-screen-scale] #root .smg-visually-hidden {
+  width: calc(1px / var(--screen-zoom));
+  height: calc(1px / var(--screen-zoom));
 }
 
 /* The kit's choice for its low strip under 760 px of window height: its least, 100 px (K142, K155);

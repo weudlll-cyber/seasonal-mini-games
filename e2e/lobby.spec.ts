@@ -114,10 +114,18 @@ async function chatApart(page: Page): Promise<void> {
   await expect(page.getByTestId('round-chat')).toHaveCount(0);
   const dock = page.getByTestId('chat-dock');
   await expect(dock).toBeVisible();
-  const [w, d] = [await waiting.boundingBox(), await dock.boundingBox()];
-  expect(d?.y ?? 0, 'the chat under the waiting area').toBeGreaterThanOrEqual(
-    (w?.y ?? 0) + (w?.height ?? 0) - 1,
-  );
+  // The waiting area's visible foot: in the result room it scrolls inside its box (O209), so its
+  // own box can reach past what shows; each box round it that clips or scrolls cuts it there.
+  const foot = await waiting.evaluate((area) => {
+    let bottom = area.getBoundingClientRect().bottom;
+    for (let e = area.parentElement; e !== null; e = e.parentElement) {
+      if (getComputedStyle(e).overflowY !== 'visible')
+        bottom = Math.min(bottom, e.getBoundingClientRect().bottom);
+    }
+    return bottom;
+  });
+  const d = await dock.boundingBox();
+  expect(d?.y ?? 0, 'the chat under the waiting area').toBeGreaterThanOrEqual(foot - 1);
 }
 
 test('journey 12: the Quick Test through the lobby, two rounds, End match and the summary', async ({

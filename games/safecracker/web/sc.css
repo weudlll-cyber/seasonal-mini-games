@@ -135,7 +135,7 @@
 /* The large Try code button */
 .sc-go {
   flex: none;
-  min-height: calc(3.25 * var(--u, 1rem));
+  min-height: max(var(--sk-hit-target), calc(3.25 * var(--u, 1rem)));
   padding: 0 calc(1.5 * var(--u, 1rem));
   font-size: var(--sk-font-size-lead);
 }

@@ -41,7 +41,12 @@ async function noSidewaysOverflow(page: Page): Promise<void> {
     const out: string[] = doc !== null && doc.scrollWidth > doc.clientWidth ? ['the page'] : [];
     // Text for screen readers only is clipped to a pixel by design.
     const shown = '.bd-result *:not(.smg-visually-hidden), .bd-players *:not(.smg-visually-hidden)';
+    // So is a box hidden the same way by a phone rule (the drawing's wire names, T193): a pixel
+    // wide, clipped by its `clip-path`, the pattern the kit's fit also leaves out.
+    const forReaders = (el: HTMLElement) =>
+      el.clientWidth <= 1 && getComputedStyle(el).clipPath.startsWith('inset(');
     for (const el of document.querySelectorAll<HTMLElement>(shown)) {
+      if (forReaders(el)) continue;
       if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== 'visible') {
         out.push(el.className || el.tagName);
       }

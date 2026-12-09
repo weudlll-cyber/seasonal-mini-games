@@ -30,7 +30,13 @@ export function MatchStandings({
   return (
     <section aria-labelledby="standings-title">
       <h2 id="standings-title">Match standings</h2>
-      <div className="round-table-wrap">
+      {/* It scrolls sideways at a large text size: a keyboard reaches it (axe). */}
+      <div
+        className="round-table-wrap"
+        role="region"
+        aria-labelledby="standings-title"
+        tabIndex={0}
+      >
         <table className="round-table" data-testid="match-standings" data-sk-volatile>
           <caption className="smg-visually-hidden">Match standings</caption>
           <thead>

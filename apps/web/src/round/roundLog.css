@@ -51,10 +51,16 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* A full target in about its line's height: pulled into the line, but never further than the gap
+   (as ./resultClosest.css "All placings"), so it lies over no title or row when the target is
+   larger in the picture (a zoomed page under 1, O214 N1). */
 .round-log-all {
   flex: none;
   min-height: var(--sk-hit-target);
-  margin-block: min(0px, calc((2rem - var(--sk-hit-target)) / 2));
+  margin-block: max(
+    min(0px, calc((2rem - var(--sk-hit-target)) / 2)),
+    calc(-1 * var(--sk-space-1))
+  );
   margin-left: auto;
   padding-inline: 0.7rem;
   font-size: inherit;

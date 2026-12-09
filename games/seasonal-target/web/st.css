@@ -142,7 +142,7 @@
 
 .st-go {
   flex: 1;
-  min-height: calc(3.25 * var(--u, 1rem));
+  min-height: max(var(--sk-hit-target), calc(3.25 * var(--u, 1rem)));
   padding: 0 calc(1.75 * var(--u, 1rem));
   font-size: var(--sk-font-size-lead);
 }
