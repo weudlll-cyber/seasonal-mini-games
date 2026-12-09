@@ -24,8 +24,10 @@ import { roundMarks } from './playerMarks.js';
 import { colorsOf } from './RoundSide.js';
 import { endHeadline, marginText } from './roundText.js';
 
-// The kit fits again once web fonts have loaded (T404; a WebKit wrap that ran 32 px over).
-export const AFTER_FONTS = { afterFonts: true } as const;
+// The kit fits again once web fonts have loaded (T404; a WebKit wrap that ran 32 px over), and never
+// grows: a larger window grows the whole page as one picture by the page zoom (O218 1b; the kit's fit
+// cannot grow the bar and the docked parts, kit finding K-11).
+export const AFTER_FONTS = { afterFonts: true, grow: false } as const;
 
 export interface ResultProps {
   readonly state: RoundStateView;

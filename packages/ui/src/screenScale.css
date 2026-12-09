@@ -5,14 +5,14 @@
  *
  * Responsibility: on a desktop ./screenScale sets `data-screen-scale` and `--screen-zoom` on <html>;
  *                 here the app's root (#root) takes that zoom, so every screen, its text
- *                 included, is the reference composition (1280 × 720) scaled uniformly, down to the
- *                 kit's floor 0.6 and never above 1 (O217; a larger window grows by the kit's fit). A
+ *                 included, is the reference composition (1280 × 720) scaled uniformly. A
  *                 viewport unit is not zoomed: the page's height is written `--screen-height`
  *                 (the window's, or the kit's visible height, in the picture's px) and its width
  *                 `--screen-width`, which the pages use instead of `100dvh` and `100vw`. The
  *                 kit's readable floors stay floors in px of the window (the kit's fit, @seasonal/kit/fit.css): a text never under
  *                 14 px, a display under 24 px, a control under 44 px, where the picture's scale
- *                 is under 1 (the smallest desktop windows); at 1 the picture is the reference. The kit's lead and title, which follow the window's width (`vw`), have
+ *                 is under 1 (the smallest desktop windows); above them the picture scales
+ *                 freely. The kit's lead and title, which follow the window's width (`vw`), have
  *                 their reference size, so they scale with the picture. The docked chat strip is
  *                 outside the picture (N3): zoomed back to 1, at 112 px at every desktop window
  *                 height (`--sk-dock-strip-height`, K159, O216 P7; one value for every screen,

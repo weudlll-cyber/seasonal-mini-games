@@ -109,6 +109,8 @@ export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): React
     'mini-games',
     `${p.fitKey ?? 'scene'}|${String(picture)}`,
     true,
+    // Never grows: a larger window grows the page as one picture by the page zoom (O218 1b).
+    { grow: false },
   );
   const scrolls = useScrollTabStop(undefined, 'This round');
   const object = useCallback(

@@ -82,7 +82,9 @@ export function Scene(p: SceneProps): ReactElement {
   const options = optionsOf(p.view.rules.allOption).length;
   const oval = scene === 'oval';
   // The phone's fit; the oval's picture is scaled by the platform instead (no ref given it).
-  const fit = useFitScale<HTMLDivElement>('mini-games', `${scene}|${String(options)}`, true);
+  const fit = useFitScale<HTMLDivElement>('mini-games', `${scene}|${String(options)}`, true, {
+    grow: false,
+  });
   const table = tableOf(p, scene);
   return (
     <div className="mg-stage" data-testid="mind-stage" data-scene={scene}>

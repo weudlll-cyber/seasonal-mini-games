@@ -224,8 +224,7 @@
   .round-result--room[data-next] {
     /* Exactly the height above the chat (../match/docked.css), never its content's. */
     min-height: 0;
-    /* 376 px, and wider as the fit grows above 1 (O217: no page zoom does it any more). */
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max(376px, calc(var(--fit, 1) * 376px));
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 376px;
     /* The lists' row is never lower than the placings (the top three and their team line, whole,
        round 11, K127): the lists beside them scroll in what the row has (size containment below),
        and the grid itself scrolls, with the kit's "More below", where even the placings do not fit. */
