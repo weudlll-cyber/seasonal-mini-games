@@ -160,8 +160,10 @@ node --env-file=dev.env --import=tsx src/cli.ts promote-super --name Preview_Hos
 Stop the background task. The kit's preview and the server are child processes that can
 outlive it. Find what still holds 3965 and 4410 (`Get-NetTCPConnection -State Listen
 -LocalPort 3965,4410`, then each `OwningProcess`'s command line through `Get-CimInstance
-Win32_Process`, in a script file because a pipe is refused). Stop only the two whose command
-lines are `tools/previewWebsite.ts` and `src/main.ts`:
+Win32_Process`, in a script file because a pipe is refused; rounds kept it as
+`logs/portPidsOf.ps1`, which takes the ports as arguments: `& logs\portPidsOf.ps1 3965 4410`, and
+prints nothing without them, so a restart met "address already in use", round 14). Stop only the two
+whose command lines are `tools/previewWebsite.ts` and `src/main.ts`:
 
 ```
 Stop-Process -Id <id1>,<id2> -Confirm:$false
@@ -273,6 +275,12 @@ element's `getBoundingClientRect()` and its parents', and print them.
   rule (`display: none`) and read the row's size again; a spanning item's least height is shared equally
   over the auto rows it covers. Round 13 kept the script as `logs/r13-head.mjs` (rows, children, text
   sizes, `RULES` the runtime rules). Verified 2026-12-09.
+- A result at a size, per game: zoom, fit, the stage's object against the podium (`--stage-match`) and the
+  docked lower panel's own row against the "More below" fade (the fade's height is the pseudo-element's
+  `height` times the box's rect over its `offsetHeight`, the pictures are in window px). Round 14 kept it
+  as `logs/r14-look.mjs` (`result|mind|lobby`, games, sizes; `SHOT=1`, `RULES=`). The standings can be
+  empty for a second after the result opens: wait 3 s. A rule that makes the lower panel's least height
+  larger drops the fit to its floor and the grid overflows the window (tried, round 14). Verified 2026-12-09.
 - Seat names: a probe over `.smg-seat-name` (the rotated boxes' corners from `offsetWidth`,
   `offsetHeight`, the box's centre and the lean, then a separating-axis test between every two)
   finds names that overlap, leave the picture's frame (`.mg-scene`) or break inside a word
