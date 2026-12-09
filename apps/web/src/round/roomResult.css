@@ -102,6 +102,25 @@
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
 }
 
+/* The placings' heading and "All placings (N)" on one line, as "Closest to winning" and "All guesses (N)": the
+   button no longer takes a line under the rows (round 11, K127: the panel shows its rows whole). */
+.room-result-placings .round-placings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sk-space-1);
+}
+
+.room-result-placings .round-placings-head h2 {
+  margin: 0;
+}
+
+/* The rows' air follows the screen's scale as the text does (O111), so a smaller screen shows the
+   same rows in less height. */
+.round-result--room .round-table :is(th, td) {
+  padding-block: calc(var(--fit, 1) * var(--sk-space-1));
+}
+
 /* Plain lists: no bullets, thin dividers between the rows. */
 .round-result--room .round-teams-result {
   margin: 0;

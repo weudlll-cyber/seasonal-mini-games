@@ -8,7 +8,8 @@
  *                 words with the margin or closest miss and the fairness proof; across the top
  *                 the stage (./ResultStage: the podium of the placed players and the game's object
  *                 large beside it); under it the placings, top three with "All placings" and the
- *                 team line. Beside the placings "Closest to winning" or every guess
+ *                 team line (the panels are ./RoomPanel: whole, or "More below" where one scrolls;
+ *                 "All placings" shares the panel's heading line). Beside the placings "Closest to winning" or every guess
  *                 (./ResultPieces). At the right the page's waiting area (`next`, docked: "Next
  *                 round", the players and their teams) with the team result and the match
  *                 standings under it; without it they follow below.
@@ -21,8 +22,8 @@
  *                 game's first part is that area's height there already (the board gives way).
  * Depends on:     react, @seasonal/kit/react (useFitScale), @smg-game/registry/web (types),
  *                 ../useMediaQuery,
- *                 ./ResultPieces, ./ResultParts, ./ResultStage, ./MatchStandings, ./playerMarks,
- *                 ./roomResult.css
+ *                 ./ResultPieces, ./ResultParts, ./ResultStage, ./RoomPanel, ./MatchStandings,
+ *                 ./playerMarks, ./roomResult.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -44,6 +45,7 @@ import {
   type ResultProps,
 } from './ResultPieces.js';
 import { ResultStage } from './ResultStage.js';
+import { RoomPanel } from './RoomPanel.js';
 import './roomResult.css';
 
 type RoomProps = ResultProps & { readonly game: GameWeb };
@@ -67,19 +69,21 @@ function FirstPart(p: RoomProps): ReactElement {
         {state.commitment === null ? null : <Proof state={state} />}
       </header>
       <ResultStage state={state} game={game} viewerKey={viewerKey} reveal={partOf(p, 'reveal')} />
-      <section
+      <RoomPanel
+        as="section"
         className="room-result-placings"
+        label="Placings"
         aria-labelledby="placings-title"
         data-sk-fit-fixed=""
       >
-        <h2 id="placings-title">Placings</h2>
         <Placings
           state={state}
           viewerKey={viewerKey}
           marks={roundMarks(state, game, viewerKey)}
+          title={<h2 id="placings-title">Placings</h2>}
           foot={<TeamLine state={state} />}
         />
-      </section>
+      </RoomPanel>
     </div>
   );
 }
@@ -105,20 +109,19 @@ export function RoomResult(p: RoomProps): ReactElement {
       data-next={p.next === undefined ? undefined : 'true'}
     >
       <FirstPart {...p} />
-      <div className="room-result-guesses" data-sk-fit-fixed="">
+      <RoomPanel className="room-result-guesses" label="Closest to winning" data-sk-fit-fixed="">
         <Guesses state={state} closest={closestOf(state, game)} history={partOf(p, 'history')} />
-      </div>
-      {p.next === undefined ? null : <div className="room-result-next">{p.next}</div>}
-      {/* Docked it scrolls inside its box: a keyboard reaches it (axe scrollable-region-focusable). */}
-      <div
-        className="room-result-more"
-        role="region"
-        aria-label="Team result and match standings"
-        tabIndex={0}
-      >
+      </RoomPanel>
+      {p.next === undefined ? null : (
+        <RoomPanel className="room-result-next" label="Next round">
+          {p.next}
+        </RoomPanel>
+      )}
+      {/* Docked it scrolls inside its box, "More below" and a keyboard stop while it does. */}
+      <RoomPanel className="room-result-more" label="Team result and match standings">
         <Teams state={state} />
         <MatchStandings standings={p.standings} viewerKey={viewerKey} />
-      </div>
+      </RoomPanel>
     </section>
   );
 }

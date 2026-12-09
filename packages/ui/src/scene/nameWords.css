@@ -1,0 +1,12 @@
+/*
+ * @file   packages/ui/src/scene/nameWords.css
+ * @module ui/scene
+ * @brief  One word of a player's name: never broken, so a name wraps between words only.
+ *
+ * Responsibility: round 11, piece 1 (./NameWords). A word of a name never breaks, not after a hyphen
+ *                 and not inside the word; a box that holds it is at least as wide as its widest word.
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+.smg-name-word {
+  white-space: nowrap;
+}

@@ -7,7 +7,8 @@
  *                 player without a place after them, more guesses first (the viewer by place
  *                 like everyone else, never first for being the viewer, T145; a player out of
  *                 time "timed out", O71), the top three until "All placings (N)" shows every
- *                 one (the viewer's own row after them for a low phone window to show, O210 F4);
+ *                 one (the viewer's own row after them for a low phone window to show, O210 F4; in
+ *                 the result room the button shares the heading's line, round 11);
  *                 a name with the player's bust before it (O212 K2), cut with an ellipsis at
  *                 its end only, "(you)" beside it never
  *                 cut; one team line in the first part, after the button (on its line with
@@ -160,6 +161,8 @@ interface PlacingsProps {
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
   // After "All placings", on its line where the result has room (the team line, O110).
   readonly foot?: ReactNode;
+  // The room result's heading: "All placings" shares its line (round 11), instead of a line under the rows.
+  readonly title?: ReactNode;
 }
 
 // The table: the rows shown.
@@ -198,23 +201,32 @@ export function Placings(p: PlacingsProps): ReactElement {
   const results = p.state.results ?? [];
   const rows = p.state.plan !== undefined ? byWin(results, p.state.names) : byPlace(results);
   const shown = all ? rows : rows.slice(0, TOP);
+  const button =
+    rows.length <= TOP ? null : (
+      <button
+        type="button"
+        className="sk-btn round-all-placings"
+        aria-expanded={all}
+        data-testid="all-placings"
+        onClick={() => {
+          setAll((was) => !was);
+        }}
+      >
+        {all ? 'Top 3 only' : `All placings (${String(rows.length)})`}
+      </button>
+    );
+  const titled = p.title !== undefined;
   return (
     <div className="round-placings">
+      {titled ? (
+        <div className="round-placings-head">
+          {p.title}
+          {button}
+        </div>
+      ) : null}
       <PlacingsTable {...p} shown={shown} />
       <div className="round-placings-foot">
-        {rows.length <= TOP ? null : (
-          <button
-            type="button"
-            className="sk-btn round-all-placings"
-            aria-expanded={all}
-            data-testid="all-placings"
-            onClick={() => {
-              setAll((was) => !was);
-            }}
-          >
-            {all ? 'Top 3 only' : `All placings (${String(rows.length)})`}
-          </button>
-        )}
+        {titled ? null : button}
         {p.foot}
       </div>
     </div>

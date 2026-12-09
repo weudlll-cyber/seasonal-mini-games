@@ -11,12 +11,12 @@
  *                 three places in sight and the viewer's own line stuck to its edge (./table.css; no
  *                 box, a soft veil behind the words, O203); on a phone it is compact lines (./phoneScene.css). The client
  *                 ranks nothing; nothing is drawn for a match without standings.
- * Depends on:     react, @smg/game-sdk (StandingRow), @smg/ui (Bust)
+ * Depends on:     react, @smg/game-sdk (StandingRow), @smg/ui (Bust, NameWords: a name wraps between words only)
  * Used by:        ./MindInput, ./FeedPanels
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
 import type { StandingRow } from '@smg/game-sdk';
-import { Bust } from '@smg/ui';
+import { Bust, NameWords } from '@smg/ui';
 import type { ReactElement } from 'react';
 
 export function Standings(p: {
@@ -42,7 +42,7 @@ export function Standings(p: {
               {/* The player's figure as a small bust before the name (O212 K2). */}
               <Bust code={s.figure} seed={s.playerKey} />
               <span className="mg-standing-text" title={s.name}>
-                {s.name}
+                <NameWords name={s.name} />
               </span>
               {s.playerKey === p.viewerKey ? <b className="mg-standing-you"> you</b> : null}
             </span>
