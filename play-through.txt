@@ -1,0 +1,74 @@
+Play-through of the round 10 pictures (logs/shots10.mjs, two batches, a preview restart between
+them so the preview's limit on running rounds is not reached).
+
+Per picture: a page shot opens its route; a lobby shot opens a Quick Test match not started
+(seed "look", 30 bots); a round shot a started one (bots slowed, 6 s in; Mind Games 20 s); a
+result shot lets the bots play 25 s and ends the round from the host menu (or finds it over);
+"verify" opens the result's fairness page; "summary" ends the match after a result; "exploded"
+is a Bomb round with 2 bots ended at once (an unsolved bomb explodes).
+
+One line per picture: name, what was opened (with its match code), page or sideways scroll,
+zoom, build badge.
+
+{"name":"01-start-1280x720","note":"#/","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"02-leaderboard-1280x720","note":"#/leaderboard","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"03-profile-1280x720","note":"#/players/Preview_Host","pageScroll":true,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"04-account-1280x720","note":"#/account","pageScroll":true,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"05-quick-test-1280x720","note":"#/quick-test","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"06-verify-1280x720","note":"verify RZKAR5","pageScroll":true,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"07-summary-1280x720","note":"summary HE7ZKY","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"08-admin-live-1280x720","note":"admin live","pageScroll":false,"sideScroll":false,"zoom":"1","badge":""}
+{"name":"09-admin-accounts-1280x720","note":"admin accounts","pageScroll":false,"sideScroll":false,"zoom":"1","badge":""}
+{"name":"10-admin-settings-1280x720","note":"admin settings","pageScroll":true,"sideScroll":false,"zoom":"1","badge":""}
+{"name":"11-lobby-mind-1280x720","note":"lobby K8TJEN","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"12-round-mind-1280x720","note":"round TX8EMS","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"13-result-mind-1280x720","note":"result 989N2H","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"14-lobby-guess-1280x720","note":"lobby Q6FU4E","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"15-round-guess-1280x720","note":"round JWF39G","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"16-result-guess-1280x720","note":"result TPNXNQ","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"17-lobby-safe-1280x720","note":"lobby H5F3WE","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"18-round-safe-1280x720","note":"round HNDSQX","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"19-result-safe-1280x720","note":"result Q4TQ59","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"20-lobby-bomb-1280x720","note":"lobby EYFZUC","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"21-round-bomb-1280x720","note":"round 9V4CGE","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"22-result-bomb-1280x720","note":"result SJGYZE","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"23-lobby-target-1280x720","note":"lobby PC2UMZ","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"24-round-target-1280x720","note":"round FY5366","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"25-result-target-1280x720","note":"result EEVJ83","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"26-exploded-bomb-1280x720","note":"exploded 8YWGMN","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"27-lobby-mind-1920x1000","note":"lobby PT6FWU","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"28-round-mind-1920x1000","note":"round 96GKWM","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"29-result-mind-1920x1000","note":"result R2M675","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"30-lobby-guess-1920x1000","note":"lobby YSPH4E","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"31-round-guess-1920x1000","note":"round WXQCMS","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"32-result-guess-1920x1000","note":"result TTEGSS","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"33-lobby-safe-1920x1000","note":"lobby UZZNAM","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"34-round-safe-1920x1000","note":"round P3PU3A","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"35-result-safe-1920x1000","note":"result 2GYBZA","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"36-lobby-bomb-1920x1000","note":"lobby FGPRQ8","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"37-round-bomb-1920x1000","note":"round G9FNR9","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"38-result-bomb-1920x1000","note":"result 2XGMY3","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"39-lobby-target-1920x1000","note":"lobby Z73FUE","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"40-round-target-1920x1000","note":"round UENVQW","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"41-result-target-1920x1000","note":"result MDQRYM","pageScroll":false,"sideScroll":false,"zoom":"1.3888","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"42-lobby-mind-1024x600","note":"lobby DAEMZ7","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"43-round-mind-1024x600","note":"round FHVS2G","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"44-result-mind-1024x600","note":"result H4SD5U","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"45-lobby-guess-1024x600","note":"lobby D5P9UD","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"46-round-guess-1024x600","note":"round ZUAG2F","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"47-result-guess-1024x600","note":"result 9P25Q2","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"48-lobby-safe-1024x600","note":"lobby CBJQBR","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"49-round-safe-1024x600","note":"round B7RGN3","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"50-result-safe-1024x600","note":"result Q7V63W","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"51-lobby-bomb-1024x600","note":"lobby 3WBCCA","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"52-round-bomb-1024x600","note":"round Y6FSJM","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"53-result-bomb-1024x600","note":"result 22S4RN","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"54-lobby-target-1024x600","note":"lobby Y4UAVN","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"55-round-target-1024x600","note":"round KRBASJ","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"56-result-target-1024x600","note":"result 6AKTDX","pageScroll":false,"sideScroll":false,"zoom":"0.8","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"57-start-390x844","note":"#/","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"58-result-mind-390x844","note":"result KJUTP7","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"59-result-guess-390x844","note":"result KZR92G","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"60-result-safe-390x844","note":"result ABNNXR","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"61-result-bomb-390x844","note":"result E8YGTU","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
+{"name":"62-result-target-390x844","note":"result A3HJEU","pageScroll":false,"sideScroll":false,"zoom":"1","badge":"Mini Games · c33e60a · 2026-12-09"}
