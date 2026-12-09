@@ -190,12 +190,12 @@
   .room-result-head {
     grid-column: 1 / 3;
     grid-row: 1;
-    /* The opened fairness proof is taller than the head's row (the grid takes its height from the head
-       closed), so it lies over the stage; above it, as the stage's podium is positioned and later in the
-       tree, so the proof's link can be reached and clicked (sweep run 48282903953: a click that waited
-       until the job's time ran out). */
+    /* The opened proof lies over the stage, above it so its link can be clicked (sweep run 48282903953). */
     position: relative;
     z-index: 3;
+    /* As tall as its content: row 1 can be taller (the waiting area spanning rows 1 and 2 needs more
+       than head and stage give); a stretched head would take that slack as empty panel (O217). */
+    align-self: start;
   }
 
   .result-stage {
