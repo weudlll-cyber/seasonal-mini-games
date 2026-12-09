@@ -51,16 +51,13 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* A full target in about its line's height: pulled into the line, but never further than the gap
-   (as ./resultClosest.css "All placings"), so it lies over no title or row when the target is
-   larger in the picture (a zoomed page under 1, O214 N1). */
+/* A full target in its own height, never pulled into the line: under a page zoom below 1 the
+   target is larger in the picture and a pull lay over the line beside it (sweep, 1024x600,
+   O214 N1); the head is as high as "Log (M)" at every size (night-7 review). */
 .round-log-all {
   flex: none;
   min-height: var(--sk-hit-target);
-  margin-block: max(
-    min(0px, calc((2rem - var(--sk-hit-target)) / 2)),
-    calc(-1 * var(--sk-space-1))
-  );
+  margin-block: 0;
   margin-left: auto;
   padding-inline: 0.7rem;
   font-size: inherit;
@@ -281,12 +278,8 @@ button.round-row-line {
   color: var(--sk-color-danger);
 }
 
-/* A phone: closer parts; the head as high as "Log (M)" (night-7 review). */
+/* A phone: closer parts. */
 @media (max-width: 899px), (orientation: portrait) {
-  .round-log-all {
-    margin-block: 0;
-  }
-
   .round-row-line {
     gap: 0 0.35rem;
   }

@@ -133,11 +133,10 @@
   contain: size;
 }
 
-/* The scene has the stage's height, so the ranking's floor of rows yields to it and the list never
-   runs past the scene's edge (a floor there could only push it out): the own row and the rows that
-   fit stay whole, the rest scrolling in its box. On a phone the same at every size: the ranking
-   gives its rows first, down to its caption and own row, and only then the board shrinks (T394;
-   once a rule for short phones, one rule since O214 N2). */
-.round-live[data-layout='scene'] .smg-scene {
+/* A desktop: the scene has the stage's height, so the ranking's floor of rows yields to it and the
+   list never runs past the scene's edge (a floor there could only push it out): the own row and the
+   rows that fit stay whole, the rest scrolling in its box. On a phone the frame's floor holds (3
+   rows, O208); Seasonal Target's board gives way only after its ranking, its own rule (T394). */
+.round-live[data-view='desktop'][data-layout='scene'] .smg-scene {
   --smg-scene-floor-rows: 0;
 }

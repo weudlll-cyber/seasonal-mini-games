@@ -37,7 +37,9 @@ async function firstPartFits(page: Page): Promise<void> {
       h1 === null
         ? 0
         : h1.getBoundingClientRect().height / parseFloat(getComputedStyle(h1).lineHeight);
-    return { bottom: el.getBoundingClientRect().bottom, inner: window.innerHeight, lines };
+    // Its parts' lowest edge: on a desktop the first part has no box of its own (O214 N5).
+    const bottom = Math.max(...[...el.children].map((c) => c.getBoundingClientRect().bottom));
+    return { bottom, inner: window.innerHeight, lines };
   });
   expect(fit.bottom, 'the first part ends inside the screen').toBeLessThanOrEqual(fit.inner + 1);
   expect(Math.round(fit.lines), 'the headline').toBeLessThanOrEqual(2);
@@ -50,7 +52,12 @@ async function closestDocked(page: Page, desktop: boolean): Promise<void> {
   const m = await page.evaluate(() => {
     const box = (s: string) => document.querySelector(s)?.getBoundingClientRect() ?? null;
     return {
-      first: box('[data-testid="result-first"]')?.bottom ?? 0,
+      first: Math.max(
+        0,
+        ...[...(document.querySelector('[data-testid="result-first"]')?.children ?? [])].map(
+          (c) => c.getBoundingClientRect().bottom,
+        ),
+      ),
       chat: box('[data-testid="chat-dock"]')?.top ?? 0,
       page: (document.scrollingElement?.scrollHeight ?? 0) - window.innerHeight,
       side: document.querySelector('.match-after > .match-side') !== null,

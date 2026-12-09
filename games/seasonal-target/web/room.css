@@ -149,6 +149,13 @@
 
 /* A phone: the plaque on top, the board a square as wide as the screen that shrinks with its row. */
 @media (max-width: 899px), (orientation: portrait) {
+  /* The ranking gives its rows first, down to its caption and own row, and only then the board
+     less than the screen's width (T394, 02d §11; once a rule for short phones, at every phone size
+     since O214 N2, journey 22). */
+  .smg-scene.st-room {
+    --smg-scene-floor-rows: 0;
+  }
+
   /* The object takes the scene's side padding too, so the grid keeps the stage's width less the
      board's slim frame: 18 px a tile or more on a 390 px phone (T144). */
   .st-room .smg-scene-object {

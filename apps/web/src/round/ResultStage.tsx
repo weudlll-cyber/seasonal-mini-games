@@ -10,6 +10,8 @@
  *                 reveal: the LED panel with the number, the open safe with the code, the bomb, the
  *                 board with the target). Nobody placed: no podium. Who placed is the server's
  *                 result; nothing is computed here but the order the result already gives.
+ *                 The podium and the object are fixed parts of the result's scale (O111): on a
+ *                 board game's desktop the stage has no box of its own (./roomResult.css).
  * Depends on:     react, @smg-game/registry/web (types), @smg/contracts, @smg/ui, ./RoundSide,
  *                 ./playerMarks, ./resultStage.css
  * Used by:        ./RoomResult
@@ -69,8 +71,14 @@ export function ResultStage(p: {
     );
   return (
     <div className="result-stage" data-testid="result-stage">
-      {left === null ? null : <div className="result-stage-podium">{left}</div>}
-      <div className="result-stage-reveal">{p.reveal}</div>
+      {left === null ? null : (
+        <div className="result-stage-podium" data-sk-fit-fixed="">
+          {left}
+        </div>
+      )}
+      <div className="result-stage-reveal" data-sk-fit-fixed="">
+        {p.reveal}
+      </div>
     </div>
   );
 }

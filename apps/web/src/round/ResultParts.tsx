@@ -30,14 +30,11 @@ import { useHighlightRow } from '@smg/ui';
 import { useState, type ReactElement, type ReactNode } from 'react';
 
 import { teamName } from '../season/season.js';
-import { useMediaQuery } from '../useMediaQuery.js';
+import { PHONE, useMediaQuery } from '../useMediaQuery.js';
 import { figureOf, PlayerName } from './PlayerName.js';
 
 // The first part's placings: the top three.
 const TOP = 3;
-
-// A phone's width, where the table's long words give way to short ones (./result.css).
-const NARROW = '(max-width: 899px), (orientation: portrait)';
 
 type Result = NonNullable<RoundStateView['results']>[number];
 
@@ -167,7 +164,8 @@ interface PlacingsProps {
 
 // The table: the rows shown.
 function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] }): ReactElement {
-  const phone = useMediaQuery(NARROW);
+  // A phone, where the table's long words give way to short ones (./result.css).
+  const phone = useMediaQuery(PHONE);
   return (
     <div className="round-table-wrap">
       <table
