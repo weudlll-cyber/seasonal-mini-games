@@ -175,7 +175,10 @@
 
 .gtn-led-number {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: max(var(--sk-floor-display, 24px), calc(var(--fit, 1) * calc(3 * var(--u, 1rem))));
+  font-size: max(
+    var(--sk-floor-display, 24px),
+    calc(min(var(--fit, 1), 1) * calc(3 * var(--u, 1rem)))
+  );
   font-weight: var(--sk-font-weight-heading);
   font-variant-numeric: tabular-nums;
   line-height: 1.1;

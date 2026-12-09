@@ -30,7 +30,8 @@ export const EDGES: NonNullable<SweepOptions['edges']> = [
   // too narrow, and a window higher than wide.
   at(899, 700),
   at(900, 901),
-  // Under 760 px high: the kit's low strip (100 px, --sk-dock-low-height).
+  // The docked strip is 100 px at every desktop height (--sk-dock-strip-height, O216); this edge
+  // keeps the kit's own switch for a window under 760 px high, where its default is 100 px too.
   at(1280, 759),
   // No other switch: one composition scaled as a whole (O214 N1, N2; K155).
 ];

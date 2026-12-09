@@ -14,9 +14,9 @@
  *                 is under 1 (the smallest desktop windows); above them the picture scales
  *                 freely. The kit's lead and title, which follow the window's width (`vw`), have
  *                 their reference size, so they scale with the picture. The docked chat strip is
- *                 outside the picture (N3): zoomed back to 1, at the kit's own height (its low
- *                 strip of 100 px under 760 px of window height, the kit's choice
- *                 `--sk-dock-low-height`; its own 190 px above, K155). A phone's zoom is 1 at a 16 px
+ *                 outside the picture (N3): zoomed back to 1, at the kit's least height, 100 px, at
+ *                 every desktop window height (`--sk-dock-strip-height`, K159, O216; one value
+ *                 for every screen, no number of our own, K155). A phone's zoom is 1 at a 16 px
  *                 root font and takes a larger root font back out (the same phone picture, N1).
  * Used by:        apps/web/src/main, apps/admin/src/main
  * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02-game-guess-the-number.md
@@ -58,10 +58,11 @@ html[data-screen-scale] #root .smg-visually-hidden {
   height: calc(1px / var(--screen-zoom));
 }
 
-/* The kit's choice for its low strip under 760 px of window height: its least, 100 px (K142, K155);
-   at 760 px and above the strip is the kit's own height. */
+/* The docked strip at every desktop window height: the kit's least, 100 px, where the input and Send stay
+   whole with the 32 px font too (K159; owner decision 2026-12-09, DECISIONS O216), one value for every
+   screen, no number of our own (K155). */
 :root {
-  --sk-dock-low-height: 100px;
+  --sk-dock-strip-height: 100px;
 }
 
 /* The chat strip outside the picture: zoomed back to the window's px. */

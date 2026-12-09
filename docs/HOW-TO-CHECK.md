@@ -376,3 +376,34 @@ git push origin <commit id>:refs/heads/shots/<night>
   report: `docs/NIGHT-<date>-<name>.md`.
 - The kit's handbook and its operations guide (the website-mode preview) are in the kit's
   repository, not here: read-only, never changed from this repository.
+
+## 10. Taking a new kit version (K156)
+
+The steps of a kit adoption, in the order they were run for v0.58.0 (2026-12-09). Read the kit's
+CHANGELOG "Migration, per game" and `docs/ADOPTION.md` first; both are in the kit's repository, so read
+them read-only through the API (a tag's file, saved under the git-ignored `logs/`):
+
+```
+gh api -H "Accept: application/vnd.github.raw" "repos/weudlll-cyber/seasonal-kit/contents/CHANGELOG.md?ref=v0.58.0" > logs/kit-changelog.md
+```
+
+```
+gh api -H "Accept: application/vnd.github.raw" "repos/weudlll-cyber/seasonal-kit/contents/docs/ADOPTION.md?ref=v0.58.0" > logs/kit-adoption.md
+```
+
+- The tag's commit (for the pinned workflows in `.github/workflows/ci.yml` and `release.yml`): the tag
+  is annotated, so read the tag object, then its commit:
+  `gh api repos/weudlll-cyber/seasonal-kit/git/ref/tags/v0.58.0 --jq .object.sha`, then
+  `gh api repos/weudlll-cyber/seasonal-kit/git/tags/<that sha> --jq .object.sha`.
+- Replace the version in every `package.json` that names the kit (`grep -rn "seasonal-kit#" --include=package.json .`),
+  and the tag and commit in the two workflow files, with one `sed -i` per group of files. Then:
+
+```
+pnpm install --no-frozen-lockfile > logs/install.log 2>&1
+```
+
+- It rewrites `pnpm-lock.yaml`; check the installed version in `node_modules/@seasonal/kit/package.json`.
+  If the tag cannot be installed, keep the old version and report the exact error as a kit finding.
+- Then the migration list: the CSS that multiplies `--fit` (`grep -rn "var(--fit" --include=*.css .`; a
+  font size takes `--sk-fit-font-size-*`), the strip property (`--sk-dock-strip-height`), the local
+  changes the kit now covers, and the probe's exemptions in `e2e/sweepLooks.ts`. Verified 2026-12-09.
