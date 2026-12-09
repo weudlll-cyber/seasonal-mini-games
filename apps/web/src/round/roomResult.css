@@ -235,8 +235,10 @@
   }
 
   /* A scroll box's least height is none: the placings name theirs (their content), so the lists' row,
-     which takes its least from them, is never lower than the top three and their team line. */
-  .round-result--room[data-next] .room-result-placings {
+     which takes its least from them, is never lower than the top three and their team line. At the
+     fit's floor (0.6) nothing can shrink further, so the placings scroll inside their box there and
+     the first part stays above the chat (journey 28). */
+  .round-result--room[data-next]:not([data-sk-fit-scale='0.6']) .room-result-placings {
     min-height: min-content;
   }
 
