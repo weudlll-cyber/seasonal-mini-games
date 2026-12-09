@@ -10,7 +10,7 @@
  *                 "Players" whole, the team result and the match standings' heading and first row the
  *                 same; a longer list scrolls inside its box with the kit's "More below". The least
  *                 height of "Next round" is written in the room's own units from the fit
- *                 (heading, line, group title and one figure row: about 11 rem and 6 rem of the
+ *                 (heading, line, group title and one figure row: about 10.5 rem and 6 rem of the
  *                 fit, measured on the preview in round 12); the lower panel's least height is the
  *                 placings' (./roomResult.css), which is taller than what it must show.
  * Used by:        ./RoomResult
@@ -22,6 +22,12 @@
   .round-result--room[data-next] .room-result-next :is(h2, h3, h4, p),
   .round-result--room[data-next] .room-result-more :is(h2, section) {
     margin-block: 0;
+  }
+
+  /* The team result's and the standings' headings at the body's fitted size, one line each. */
+  .round-result--room[data-next] .room-result-more h2 {
+    font-size: var(--sk-fit-font-size-body);
+    line-height: 1.2;
   }
 
   .round-result--room[data-next] .room-result-next .match-waiting {
@@ -52,6 +58,6 @@
 
   /* The panel's content is size-contained (./roomResult.css), so its least height is named. */
   .round-result--room[data-next] > .room-result-next {
-    min-height: calc(11rem + 6rem * var(--fit, 1));
+    min-height: calc(10.5rem + 6rem * var(--fit, 1));
   }
 }

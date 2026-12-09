@@ -21,6 +21,12 @@
   flex-direction: column;
 }
 
+/* The air under the room is the root's own padding (in the window's pixels: the page's, times the
+   zoom), because the kit counts the fixed parts' reach plus the root's bottom padding (K158). */
+.round-result-fit {
+  padding-bottom: calc(var(--fit, 1) * 8px * var(--screen-zoom, 1));
+}
+
 .round-result-fit > .round-result--room {
   flex: 1 1 auto;
   min-height: 0;

@@ -166,7 +166,7 @@
     gap: calc(var(--fit, 1) * 8px) calc(var(--fit, 1) * 20px);
     /* The air round and between the panels follows the screen's scale (O111), so a screen at its
        smallest scale gives the height to what is read (round 11, K127). */
-    padding: calc(var(--fit, 1) * 8px) 18px;
+    padding: calc(var(--fit, 1) * 8px) 18px 0;
     /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
        reaching over the chat; its scrollbar thin and on hover (K141). */
     overflow-y: auto;
