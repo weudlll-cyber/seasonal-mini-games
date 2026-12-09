@@ -113,7 +113,11 @@ pnpm preview:website > logs/preview.log 2>&1
   and the kit's stand-in website on 127.0.0.1:4410. The build takes about a minute; the page
   answers when `http://127.0.0.1:4410/games/mini-games/api/v1/session` does.
 - Wait for it with one blocking command, for example a small script that polls that address
-  for up to three minutes (rounds have kept one as `logs/waitReady.mjs`).
+  for up to six minutes (rounds have kept one as `logs/waitReady.mjs`). Poll the address, not
+  the log: a script that waited for a line in an old log file returned at once and the next
+  command met "connection refused" (round 11). After every start, sign in once (the host's
+  address above, in a browser script) before the first Quick Test call: before it the session
+  answers with a text that is not JSON ("the game do…"). Verified 2026-12-09.
 - It serves a **build**: after a code change, stop it and start it again. The build badge shows
   `Mini Games · <commit> · <date>`, with `*` after the commit when the tree had uncommitted
   changes at the build. Restart from a clean tree when the badge must show the tip.
@@ -260,6 +264,19 @@ element's `getBoundingClientRect()` and its parents', and print them.
   `clientWidth`, `offsetHeight` and CSS values are in the page's own. Divide or multiply by
   `rect.width / el.offsetWidth` before comparing them.
 - Touches: the preview's database only (`smg_preview`). Time: 10–30 s a run. Verified 2026-12-09.
+- To try a CSS change before a rebuild (a build is two minutes): in the page, find a same-origin
+  sheet (`[...document.styleSheets].find(s => s.cssRules.length > 50)`) and call
+  `sheet.insertRule('<rule> !important', sheet.cssRules.length)`; the CSP allows it where
+  `addStyleTag` is refused. Measure a panel by `scrollHeight` against `clientHeight` (page px,
+  both): a panel that shows its content whole has them equal. Verified 2026-12-09 (round 11).
+- Seat names: a probe over `.smg-seat-name` (the rotated boxes' corners from `offsetWidth`,
+  `offsetHeight`, the box's centre and the lean, then a separating-axis test between every two)
+  finds names that overlap, leave the picture's frame (`.mg-scene`) or break inside a word
+  (`Range.getClientRects()` lines). Rounds keep it as `logs/r11-seats.mjs`. Verified 2026-12-09.
+- Looking at all the pictures of a shots branch: extract them with `git show
+origin/shots/<night>:<file>` (in a node script) and lay four on a contact sheet by a page of
+  `<img src="file:///…">` shot with Playwright (`logs/r11-sheets.mjs`); one sheet is one look.
+  Verified 2026-12-09.
 
 ### Firefox and WebKit
 

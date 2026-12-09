@@ -23,7 +23,7 @@
  * Depends on:     react, @seasonal/kit/react (useFitScale), @smg-game/registry/web (types),
  *                 ../useMediaQuery,
  *                 ./ResultPieces, ./ResultParts, ./ResultStage, ./RoomPanel, ./MatchStandings,
- *                 ./playerMarks, ./roomResult.css
+ *                 ./playerMarks, ./roomResult.css, ./roomResultPhone.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -47,6 +47,7 @@ import {
 import { ResultStage } from './ResultStage.js';
 import { RoomPanel } from './RoomPanel.js';
 import './roomResult.css';
+import './roomResultPhone.css';
 
 type RoomProps = ResultProps & { readonly game: GameWeb };
 
