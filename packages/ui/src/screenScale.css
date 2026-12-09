@@ -14,8 +14,8 @@
  *                 is under 1 (the smallest desktop windows); above them the picture scales
  *                 freely. The kit's lead and title, which follow the window's width (`vw`), have
  *                 their reference size, so they scale with the picture. The docked chat strip is
- *                 outside the picture (N3): zoomed back to 1, at 112 px at every desktop window
- *                 height (`--sk-dock-strip-height`, K159, O216 P7; one value for every screen,
+ *                 outside the picture (N3): zoomed back to 1, at 116 px at every desktop window
+ *                 height (`--sk-dock-strip-height`, K159, O218 3; one value for every screen,
  *                 where the input and Send stay whole at the 32 px font). A phone's zoom is 1 at a 16 px
  *                 root font and takes a larger root font back out (the same phone picture, N1).
  * Used by:        apps/web/src/main, apps/admin/src/main
@@ -52,14 +52,13 @@ html[data-screen-scale] #root {
   font-size: var(--sk-font-size-body);
 }
 
-/* The docked strip at every desktop window height: the lowest height within the kit's 100 to 190 px
-   where the input and Send stay whole with the 32 px font too (owner decision 2026-12-09, DECISIONS
-   O216 P7), one value for every screen. Measured on the e2e stack's real chat strip at 1024 x 600 with
-   the 32 px root font: 111 px overlaps the screen and the build badge, 112 px is whole, every larger
-   window needs no more than 100: the lowest is 112 px, as the decision says (no air added: every pixel
-   here is a pixel less for the ranking, journey 26). */
+/* The docked strip at every desktop window height: 116 px, within the kit's 100 to 190 px, where the
+   input and Send stay whole with the 32 px font too (O218 3, amending O216 P7), one value for every
+   screen. The CI sweep at 1024 x 600 with the 32 px root font found 112 px overlapping the build badge
+   (run 48344825881); 116 px was clean (round 12's sweep). Journey 26 never depended on this height: it
+   fails on the phone, which has no strip. */
 :root {
-  --sk-dock-strip-height: 112px;
+  --sk-dock-strip-height: 116px;
 }
 
 /* The chat strip outside the picture: zoomed back to the window's px. */
