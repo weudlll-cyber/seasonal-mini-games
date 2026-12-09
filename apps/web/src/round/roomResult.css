@@ -128,6 +128,13 @@
   border-top: 1px solid color-mix(in srgb, var(--smg-scene-ink) 18%, transparent);
 }
 
+/* The room's tables in a column narrower than their set widths (a board game's placings at
+   1024 x 600): laid out by their content, so "Guesses" and "Points" keep their words' width and
+   the player column gives way, its names wrapping whole (O214 N4). */
+.round-result--room .round-table {
+  table-layout: auto;
+}
+
 /* A desktop: the reference composition (N1) at the kit's phone switch. */
 @media (min-width: 900px) and (orientation: landscape) {
   .round-result--room {
