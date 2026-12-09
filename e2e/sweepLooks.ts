@@ -97,7 +97,9 @@ export const ROWS: Readonly<Record<string, Rows>> = {
   'guess-the-number': { ...RANKING, decision: 'O208' },
   safecracker: { ...RANKING, decision: 'O208' },
   'bomb-defusal': { ...RANKING, phone: 2, decision: 'O208' },
-  'seasonal-target': { ...RANKING, decision: 'O208' },
+  // The phone's floor is 0: the board comes first and the ranking below it scrolls, so a tall phone
+  // may show none of its rows (owner, 2026-12-09, O216 P3b; T394).
+  'seasonal-target': { ...RANKING, phone: 0, decision: 'O216' },
 };
 
 // O209 (E1): on every desktop size of the sweep down to 1024 × 600 and at 390 × 844 a scene's
