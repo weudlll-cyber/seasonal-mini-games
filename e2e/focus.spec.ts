@@ -55,10 +55,16 @@ async function slimBar(page: Page, size: Size): Promise<void> {
 // (journey 27).
 async function reaches(page: Page, targets: Targets, n: number, played: boolean): Promise<void> {
   if (played) {
-    // A scene's ranking (O208): the rows its box holds, by the height of one row.
+    // A scene's ranking (O208): the rows its box holds, by the scene's row height (`--smg-scene-row`,
+    // measured through a probe), not by the first row on the page: that one is the viewer's own, taller
+    // once a guess's trail is in it (journey 26 on the phone read 2 rows in CI, runs 48344823395).
     const room = await page.locator('.smg-scene-rank-box').evaluate((box) => {
-      const row = box.querySelector('li')?.getBoundingClientRect().height ?? 20;
-      return Math.floor(box.clientHeight / (row + 2));
+      const probe = document.createElement('div');
+      probe.style.height = 'var(--smg-scene-row)';
+      box.append(probe);
+      const row = probe.getBoundingClientRect().height;
+      probe.remove();
+      return Math.floor((box.clientHeight + 0.5) / (row + 2));
     });
     expect(room, 'ranking rows in view').toBeGreaterThanOrEqual(targets.ranking[n] ?? 0);
   }

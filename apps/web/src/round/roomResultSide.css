@@ -75,11 +75,39 @@
     overflow: visible;
   }
 
-  .round-result--room[data-next] :is(.room-result-placings, .room-result-more) tr.round-you > td {
+  .round-result--room[data-next] :is(.room-result-placings, .room-result-more) tr.round-you {
     position: sticky;
     bottom: var(--sk-scroll-fade-height);
     z-index: 1;
+  }
+
+  .round-result--room[data-next] :is(.room-result-placings, .room-result-more) tr.round-you > td {
     background:
       linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg)), var(--smg-scene-panel);
+  }
+
+  /* The match standings' short numbers need little (as on a phone, ./result.css): the viewer's row,
+     with its steps and "(you)", is two lines, not three, so it is whole above the fade in the
+     panel's least height (measured at 1920 x 1000, 1280 x 720 and 1024 x 600: 73, 51 and 41 px,
+     the fade above them whole; with the table's own widths the row was 82 local px). */
+  .round-result--room[data-next]
+    .room-result-more
+    .round-table[data-testid='match-standings']
+    .round-col-place {
+    width: 2.5em;
+  }
+
+  .round-result--room[data-next]
+    .room-result-more
+    .round-table[data-testid='match-standings']
+    .round-col-num {
+    width: 3.5em;
+  }
+
+  .round-result--room[data-next]
+    .room-result-more
+    .round-table[data-testid='match-standings']
+    :is(th, td) {
+    padding-inline: 4px;
   }
 }
