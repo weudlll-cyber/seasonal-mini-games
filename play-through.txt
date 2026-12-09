@@ -1,0 +1,1 @@
+Local website-mode preview, host as=1001, Quick Test rounds with 30 bots, seed "look"; results: the host ended the round after about 8 s.
