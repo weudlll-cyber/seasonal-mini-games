@@ -319,7 +319,7 @@ failures go to OPEN's "Firefox/WebKit findings". Not yet verified by hand.
 ## 5. The before/after images (sk-compare, K140)
 
 ```
-pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium compare.spec.ts" --capture e2e/compare.spec.ts,e2e/sweepScreens.ts,e2e/sweepLooks.ts,e2e/playwright.config.ts
+pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium compare.spec.ts" --capture e2e/compare.spec.ts,e2e/sweepScreens.ts,e2e/sweepLooks.ts,e2e/playwright.config.ts,e2e/play.ts
 ```
 
 - When: once at the end of a big move and before a release (tier 4). It clones `origin/master`
@@ -328,6 +328,9 @@ pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/p
   `C:\Users\weudl\SeasonalCompare\mini-games\<kit version>\index.md`, with the images.
 - Touches: the browser tests' stack and `smg_test` (twice), a temporary clone. It takes
   30–60 minutes. Do not change the tree while it runs: its "new" capture reads the working tree.
+- Since 2026-12-10 the capture also takes 1280 x 630 and 1279 x 663 (the owner's page); set the pixel
+  ratio for both sides with `SK_SWEEP_DPR=1.5` in the environment (`e2e/play.ts` must then be in
+  `--capture`, as above, or the base clone captures at 1).
 - Its summary line says how many screens changed, stayed the same, or could not be compared.
 - Keep the images until the merge; after it, run:
 
