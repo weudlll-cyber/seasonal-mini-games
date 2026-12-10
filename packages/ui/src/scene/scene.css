@@ -58,10 +58,8 @@
 
 /* A desktop (the reference composition, N1): a slimmer rail for the result's winners frame (games/mind-games/web/winners.css); the
    round's table has its own in its picture. */
-@media (min-width: 900px) and (orientation: landscape) {
-  :root {
-    --smg-rail: 0.65rem;
-  }
+html[data-sk-view='desktop'] {
+  --smg-rail: 0.65rem;
 }
 
 :root[data-theme='dark'] {

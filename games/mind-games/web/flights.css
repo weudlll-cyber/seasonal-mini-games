@@ -277,10 +277,8 @@
 }
 
 /* The phone layout (./mind.css): a first choice rises into its card from below. */
-@media (max-width: 899px), (orientation: portrait) {
-  .mg-flight[data-first='true'] {
-    animation-name: mg-rise, mg-fade;
-  }
+html[data-sk-view='phone'] .mg-flight[data-first='true'] {
+  animation-name: mg-rise, mg-fade;
 }
 
 /* Gone: a newer coin landed beside it; after the phone's rule, so it wins there too. */

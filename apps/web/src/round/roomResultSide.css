@@ -18,107 +18,119 @@
  * Used by:        ./RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
-@media (min-width: 900px) and (orientation: landscape) {
-  /* Headings and lines of the waiting area and the team result stand close, never with the
-     browser's own margins. */
-  .round-result--room[data-next] .room-result-next :is(h2, h3, h4, p),
-  .round-result--room[data-next] .room-result-more :is(h2, section) {
-    margin-block: 0;
-  }
+/* Headings and lines of the waiting area and the team result stand close, never with the
+   browser's own margins. */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next :is(h2, h3, h4, p),
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more :is(h2, section) {
+  margin-block: 0;
+}
 
-  /* The team result's and the standings' headings at the body's fitted size, one line each. */
-  .round-result--room[data-next] .room-result-more h2 {
-    font-size: var(--sk-fit-font-size-body);
-    line-height: 1.2;
-  }
+/* The team result's and the standings' headings at the body's fitted size, one line each. */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more h2 {
+  font-size: var(--sk-fit-font-size-body);
+  line-height: 1.2;
+}
 
-  .round-result--room[data-next] .room-result-next .match-waiting {
-    gap: calc(var(--fit, 1) * 6px);
-  }
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting {
+  gap: calc(var(--fit, 1) * 6px);
+}
 
-  .round-result--room[data-next] .room-result-more > * + * {
-    margin-top: calc(var(--fit, 1) * 6px);
-  }
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more > * + * {
+  margin-top: calc(var(--fit, 1) * 6px);
+}
 
-  /* The team result in two columns (up to four teams, two rows), so with the standings' heading and
-     first row under it the panel is no taller than the placings beside it. */
-  .round-result--room[data-next] .room-result-more .round-teams-result {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--sk-space-3);
-  }
+/* The team result in two columns (up to four teams, two rows), so with the standings' heading and
+   first row under it the panel is no taller than the placings beside it. */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more .round-teams-result {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sk-space-3);
+}
 
-  .round-result--room[data-next] .room-result-more .round-teams-result > li:nth-child(2) {
-    border-top: 0;
-  }
-
-  /* The figures under "Players" follow the screen's scale, so one row of them fits in the room the
-     fit leaves (their names keep the text's own floor). */
-  .round-result--room[data-next] .room-result-next .smg-member-figure {
-    width: calc(2.5rem * var(--fit, 1));
-  }
-
-  /* The panel's content is size-contained (./roomResult.css), so its least height is named. */
-  .round-result--room[data-next] > .room-result-next {
-    min-height: calc(12.5rem + 6rem * var(--fit, 1));
-  }
-
-  /* The lower panel's likewise: the team result, the standings' heading and its first row. */
-  .round-result--room[data-next] > .room-result-more {
-    min-height: calc(11rem + 5rem * var(--fit, 1));
-  }
-
-  /* The viewer's own row is pinned at the top of a scrolling ranking, so the kit's "More below" fade at
-     the foot never covers it (O218 4): a copy stands first in the list (./MatchStandings, ./ResultParts
-     Placings, unless the row is the first one) and sticks to the box's top, on an opaque ground. The
-     table's wrapper does not clip (it would be the sticky row's scroll box). */
-  .round-result--room[data-next] :is(.room-result-placings, .room-result-more) .round-table-wrap {
-    overflow: visible;
-  }
-
-  .round-result--room[data-next] :is(.room-result-placings, .room-result-more) tr.round-pinned {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-  }
-
+html[data-sk-view='desktop']
   .round-result--room[data-next]
-    :is(.room-result-placings, .room-result-more)
-    tr.round-pinned
-    > td {
-    background:
-      linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg)), var(--smg-scene-panel);
-  }
+  .room-result-more
+  .round-teams-result
+  > li:nth-child(2) {
+  border-top: 0;
+}
 
-  /* The lower panel is close: a slim fade (as the own result's standings, ./resultOwn.css) and a
-     tighter line, so the heading and the viewer's row lie above it in the panel's least height. */
-  .round-result--room[data-next] .room-result-more {
-    --sk-scroll-fade-height: 1.25rem;
-    line-height: 1.2;
-  }
+/* The figures under "Players" follow the screen's scale, so one row of them fits in the room the
+   fit leaves (their names keep the text's own floor). */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .smg-member-figure {
+  width: calc(2.5rem * var(--fit, 1));
+}
 
-  /* The match standings' short numbers need little (as on a phone, ./result.css) and their cells are
-     close: the viewer's row, with its steps and "(you)", is two lines of about 41 px, not three of 82
-     (measured on the preview, round 14), so it lies whole above the fade in the panel's least height
-     at 1920 x 1000, 1280 x 720 and 1024 x 600. */
+/* The panel's content is size-contained (./roomResult.css), so its least height is named. */
+html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-next {
+  min-height: calc(12.5rem + 6rem * var(--fit, 1));
+}
+
+/* The lower panel's likewise: the team result, the standings' heading and its first row. */
+html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-more {
+  min-height: calc(11rem + 5rem * var(--fit, 1));
+}
+
+/* The viewer's own row is pinned at the top of a scrolling ranking, so the kit's "More below" fade at
+   the foot never covers it (O218 4): a copy stands first in the list (./MatchStandings, ./ResultParts
+   Placings, unless the row is the first one) and sticks to the box's top, on an opaque ground. The
+   table's wrapper does not clip (it would be the sticky row's scroll box). */
+html[data-sk-view='desktop']
   .round-result--room[data-next]
-    .room-result-more
-    .round-table[data-testid='match-standings']
-    .round-col-place {
-    width: 2.5em;
-  }
+  :is(.room-result-placings, .room-result-more)
+  .round-table-wrap {
+  overflow: visible;
+}
 
+html[data-sk-view='desktop']
   .round-result--room[data-next]
-    .room-result-more
-    .round-table[data-testid='match-standings']
-    .round-col-num {
-    width: 3.5em;
-  }
+  :is(.room-result-placings, .room-result-more)
+  tr.round-pinned {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
 
+html[data-sk-view='desktop']
   .round-result--room[data-next]
-    .room-result-more
-    .round-table[data-testid='match-standings']
-    :is(th, td) {
-    padding: 2px 4px;
-  }
+  :is(.room-result-placings, .room-result-more)
+  tr.round-pinned
+  > td {
+  background:
+    linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg)), var(--smg-scene-panel);
+}
+
+/* The lower panel is close: a slim fade (as the own result's standings, ./resultOwn.css) and a
+   tighter line, so the heading and the viewer's row lie above it in the panel's least height. */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more {
+  --sk-scroll-fade-height: 1.25rem;
+  line-height: 1.2;
+}
+
+/* The match standings' short numbers need little (as on a phone, ./result.css) and their cells are
+   close: the viewer's row, with its steps and "(you)", is two lines of about 41 px, not three of 82
+   (measured on the preview, round 14), so it lies whole above the fade in the panel's least height
+   at 1920 x 1000, 1280 x 720 and 1024 x 600. */
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-more
+  .round-table[data-testid='match-standings']
+  .round-col-place {
+  width: 2.5em;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-more
+  .round-table[data-testid='match-standings']
+  .round-col-num {
+  width: 3.5em;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-more
+  .round-table[data-testid='match-standings']
+  :is(th, td) {
+  padding: 2px 4px;
 }

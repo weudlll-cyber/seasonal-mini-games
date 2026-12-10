@@ -21,9 +21,10 @@
  *                 has neither column nor list: a slim head (./SceneHead), its scene (the
  *                 game's player or spectator panel) in the stage and the dock as the scene's
  *                 foot (./roundScene.css). A desktop scene a game draws as one picture is scaled
- *                 as a whole (./useComposition, O211), the split layout's info column over its
- *                 edge with it.
- * Depends on:     react, @smg/contracts, @smg-game/registry/web, @seasonal/kit/react (useScrollTabStop),
+ *                 as a whole by the kit's fit (the stage is its fitted root, O211, O221), the split
+ *                 layout's info column over its edge with it (./useComposition).
+ * Depends on:     react, @smg/contracts, @smg-game/registry/web,
+ *                 @seasonal/kit/react (useFitScale, useScrollTabStop),
  *                 ../live/useRound, ./FocusPanel,
  *                 ./InfoParts, ./InputRow, ./playerMarks, ./RoundLog, ./RoundSide,
  *                 ./SceneHead, ./SpecialBanner, ./panels, ./useComposition
@@ -33,8 +34,14 @@
 import type { GameWeb } from '@smg-game/registry/web';
 import type { RoundStateView } from '@smg/contracts';
 import type { OwnMatchPart, StandingRow } from '@smg/game-sdk';
-import { useScrollTabStop } from '@seasonal/kit/react';
-import { useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
+import { useFitScale, useScrollTabStop } from '@seasonal/kit/react';
+import {
+  useCallback,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
 import type { RoundLive } from '../live/useRound.js';
 import { FocusPanel } from './FocusPanel.js';
@@ -105,13 +112,28 @@ function useParts(p: BodyProps) {
   const { state, panels } = p;
   const [stage, setStage] = useState<HTMLElement | null>(null);
   const { playing, inStage, watching, panel } = partsOf(state, p.game, p.standings);
+  // A desktop scene game's stage is a fitted root of the kit: its picture (`data-composition`, the
+  // fixed part) is scaled to it (O221). Another stage is not a root and takes no `--fit`.
+  const fitted = !p.phone && p.game?.layout === 'scene';
+  const fit = useFitScale<HTMLDivElement>(
+    'mini-games',
+    `${p.state.roundId}|${String(fitted)}`,
+    true,
+  );
+  const stageRef = useCallback(
+    (el: HTMLDivElement | null): void => {
+      fit.current = fitted ? el : null;
+      setStage(el);
+    },
+    [fit, fitted],
+  );
   const log = { feed: p.live.feed, game: p.game, state, viewerKey: p.viewerKey, now: p.now };
   const { more, onOthers } = panelLinks(panels);
   const banner = p.phone
     ? bannerOf(p.live.feed, state, p.game, p.now)
     : eventBanner(p.live.feed, p.game, p.now);
   const stageBox = (
-    <div className="round-stage" ref={setStage}>
+    <div className="round-stage" ref={stageRef}>
       {watching}
     </div>
   );

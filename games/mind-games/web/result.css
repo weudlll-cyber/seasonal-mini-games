@@ -178,67 +178,65 @@
 }
 
 /* The phone (the platform's layout, screen 4a). */
-@media (max-width: 899px), (orientation: portrait) {
-  .mg-result {
-    --mg-icon: 28px;
-    --mg-count: 24px;
-    --mg-head: 26px;
-  }
+html[data-sk-view='phone'] .mg-result {
+  --mg-icon: 28px;
+  --mg-count: 24px;
+  --mg-head: 26px;
+}
 
-  .mg-result-head {
-    display: grid;
-    gap: 2px;
-  }
+html[data-sk-view='phone'] .mg-result-head {
+  display: grid;
+  gap: 2px;
+}
 
-  .mg-result-head p {
-    font-size: var(--sk-font-size-small);
-  }
+html[data-sk-view='phone'] .mg-result-head p {
+  font-size: var(--sk-font-size-small);
+}
 
-  .mg-options {
-    gap: 6px;
-    padding: 0;
-  }
+html[data-sk-view='phone'] .mg-options {
+  gap: 6px;
+  padding: 0;
+}
 
-  .mg-option {
-    align-items: center;
-    gap: 4px;
-    padding: 8px 2px;
-    border-radius: 14px;
-  }
+html[data-sk-view='phone'] .mg-option {
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px;
+  border-radius: 14px;
+}
 
-  /* Icon, name and count stacked. */
-  .mg-card-top {
-    flex-direction: column;
-    gap: 4px;
-  }
+/* Icon, name and count stacked. */
+html[data-sk-view='phone'] .mg-card-top {
+  flex-direction: column;
+  gap: 4px;
+}
 
-  .mg-option .mg-name {
-    font-size: var(--sk-font-size-small);
-  }
+html[data-sk-view='phone'] .mg-option .mg-name {
+  font-size: var(--sk-font-size-small);
+}
 
-  .mg-option-count {
-    margin-left: 0;
-  }
+html[data-sk-view='phone'] .mg-option-count {
+  margin-left: 0;
+}
 
-  .mg-option-why {
-    font-size: var(--sk-font-size-small);
-    text-align: center;
-  }
+html[data-sk-view='phone'] .mg-option-why {
+  font-size: var(--sk-font-size-small);
+  text-align: center;
+}
 
-  .mg-wins {
-    padding: 1px 10px;
-    font-size: var(--sk-font-size-small);
-  }
+html[data-sk-view='phone'] .mg-wins {
+  padding: 1px 10px;
+  font-size: var(--sk-font-size-small);
+}
 
-  .mg-wins-word {
-    display: none;
-  }
+html[data-sk-view='phone'] .mg-wins-word {
+  display: none;
+}
 
-  .mg-option[data-wins='true'] {
-    border-width: 3px;
-    box-shadow:
-      0 0 0 2px var(--mg-win),
-      0 0 18px var(--mg-glow);
-    transform: none;
-  }
+html[data-sk-view='phone'] .mg-option[data-wins='true'] {
+  border-width: 3px;
+  box-shadow:
+    0 0 0 2px var(--mg-win),
+    0 0 18px var(--mg-glow);
+  transform: none;
 }

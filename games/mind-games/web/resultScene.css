@@ -29,10 +29,8 @@
 
 /* A desktop: "Round history" has a grid cell of its own beside the headline (resultLines.css), so the
    headline needs no room kept for it and stays on one line at 1024 x 600 (O207). */
-@media (min-width: 900px) and (orientation: landscape) {
-  .round-result--own .mg-result-head {
-    padding-right: 0;
-  }
+html[data-sk-view='desktop'] .round-result--own .mg-result-head {
+  padding-right: 0;
 }
 
 /* The cards: lit surfaces on the room, no frame. */
@@ -89,25 +87,21 @@
 /* A desktop (the reference composition, N1): a slimmer winners' table with smaller figures and slimmer gaps
    between the rows, so the standings keep their first three rows whole (K138) and the grid fits the
    page's room (O207); nothing is left out. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .round-result--own:has(.mg-result) {
-    row-gap: calc(var(--fit, 1) * 10px);
-  }
+html[data-sk-view='desktop'] .round-result--own:has(.mg-result) {
+  row-gap: calc(var(--fit, 1) * 10px);
+}
 
-  .round-result--own .mg-winners {
-    padding-block: 4px;
-    gap: 4px;
-  }
+html[data-sk-view='desktop'] .round-result--own .mg-winners {
+  padding-block: 4px;
+  gap: 4px;
+}
 
-  .round-result--own .mg-winners .smg-cheer {
-    --smg-cheer-size: 2.4rem;
-  }
+html[data-sk-view='desktop'] .round-result--own .mg-winners .smg-cheer {
+  --smg-cheer-size: 2.4rem;
 }
 
 /* A phone has no fixed height: the page's order and scroll stay as they are. */
-@media (max-width: 899px), (orientation: portrait) {
-  .round-result--own:has(.mg-result) {
-    padding: 0;
-    border-radius: 0;
-  }
+html[data-sk-view='phone'] .round-result--own:has(.mg-result) {
+  padding: 0;
+  border-radius: 0;
 }

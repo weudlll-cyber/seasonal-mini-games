@@ -208,23 +208,21 @@
 }
 
 /* A phone: the object small, the door's parts smaller. */
-@media (max-width: 899px), (orientation: portrait) {
-  .sc-vault {
-    gap: var(--sk-space-1);
-  }
+html[data-sk-view='phone'] .sc-vault {
+  gap: var(--sk-space-1);
+}
 
-  .sc-door {
-    gap: calc(0.4 * var(--u, 1rem)) calc(0.9 * var(--u, 1rem));
-    padding: calc(0.5 * var(--u, 1rem)) calc(1.1 * var(--u, 1rem));
-  }
+html[data-sk-view='phone'] .sc-door {
+  gap: calc(0.4 * var(--u, 1rem)) calc(0.9 * var(--u, 1rem));
+  padding: calc(0.5 * var(--u, 1rem)) calc(1.1 * var(--u, 1rem));
+}
 
-  .sc-dial {
-    width: calc(6.5 * var(--u, 1rem));
-  }
+html[data-sk-view='phone'] .sc-dial {
+  width: calc(6.5 * var(--u, 1rem));
+}
 
-  .sc-handle {
-    width: calc(3.25 * var(--u, 1rem));
-  }
+html[data-sk-view='phone'] .sc-handle {
+  width: calc(3.25 * var(--u, 1rem));
 }
 
 /* Motion: the lamp blinks, the shimmer crosses, the glow fades. */

@@ -61,33 +61,31 @@
 }
 
 /* A phone: the panel behind its button, opened as a sheet. */
-@media (max-width: 899px), (orientation: portrait) {
-  .st-fallen-toggle,
-  .st-fallen-close {
-    display: inline-flex;
-    min-height: var(--sk-hit-target);
-  }
+html[data-sk-view='phone'] .st-fallen-toggle,
+html[data-sk-view='phone'] .st-fallen-close {
+  display: inline-flex;
+  min-height: var(--sk-hit-target);
+}
 
-  .st-fallen-body {
-    display: none;
-  }
+html[data-sk-view='phone'] .st-fallen-body {
+  display: none;
+}
 
-  .st-fallen[data-open='true'] .st-fallen-body {
-    display: grid;
-    position: fixed;
-    left: var(--sk-gutter);
-    right: var(--sk-gutter);
-    bottom: var(--sk-gutter);
-    z-index: 30;
-    max-height: calc(0.6 * var(--screen-height, 100dvh));
-    padding: var(--sk-space-2);
-    border: 2px solid var(--season, var(--sk-color-border));
-    border-radius: var(--sk-radius-card);
-    background: var(--sk-color-surface);
-    box-shadow: var(--sk-shadow-raised);
-  }
+html[data-sk-view='phone'] .st-fallen[data-open='true'] .st-fallen-body {
+  display: grid;
+  position: fixed;
+  left: var(--sk-gutter);
+  right: var(--sk-gutter);
+  bottom: var(--sk-gutter);
+  z-index: 30;
+  max-height: calc(0.6 * var(--sk-visible-height, 100dvh));
+  padding: var(--sk-space-2);
+  border: 2px solid var(--season, var(--sk-color-border));
+  border-radius: var(--sk-radius-card);
+  background: var(--sk-color-surface);
+  box-shadow: var(--sk-shadow-raised);
+}
 
-  .st-fallen[data-open='true'] .st-fallen-list {
-    max-height: none;
-  }
+html[data-sk-view='phone'] .st-fallen[data-open='true'] .st-fallen-list {
+  max-height: none;
 }

@@ -19,19 +19,18 @@
  *                 each in name order: nobody is placed, and no count of a player's choices is
  *                 shown, which would show their switches (02e §9, T343).
  *                 Moved out of ./ResultScreen to keep each file under the size limit.
- * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), @smg/ui (highlight),
- *                 ../season/*, ../useMediaQuery, ./PlayerName
+ * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), @seasonal/kit/react (useDockView), @smg/ui (highlight),
+ *                 ../season/*, ./PlayerName
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon } from '@seasonal/kit/react';
+import { SeasonIcon, useDockView } from '@seasonal/kit/react';
 import type { RoundStateView } from '@smg/contracts';
 import { compareNames, formatNumber, type PlayerMark } from '@smg/game-sdk';
 import { useHighlightRow } from '@smg/ui';
 import { useState, type ReactElement, type ReactNode } from 'react';
 
 import { teamName } from '../season/season.js';
-import { PHONE, useMediaQuery } from '../useMediaQuery.js';
 import { figureOf, PlayerName } from './PlayerName.js';
 
 // The first part's placings: the top three.
@@ -181,7 +180,7 @@ function PlacingsTable(
   p: PlacingsProps & { readonly shown: readonly Result[]; readonly pinned: Result | null },
 ): ReactElement {
   // A phone, where the table's long words give way to short ones (./result.css).
-  const phone = useMediaQuery(PHONE);
+  const phone = useDockView() === 'phone';
   return (
     <div className="round-table-wrap">
       <table

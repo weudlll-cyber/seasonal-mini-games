@@ -233,23 +233,21 @@
 }
 
 /* A phone: the object small, "Just in" in one compact block. */
-@media (max-width: 899px), (orientation: portrait) {
-  .gtn-stage {
-    gap: var(--sk-space-1);
-  }
+html[data-sk-view='phone'] .gtn-stage {
+  gap: var(--sk-space-1);
+}
 
-  /* Slimmer sides, so "1 and 1,000,000" stays on its line at 320 px with large text. */
-  .gtn-facts {
-    padding-inline: calc(0.5 * var(--u, 1rem));
-  }
+/* Slimmer sides, so "1 and 1,000,000" stays on its line at 320 px with large text. */
+html[data-sk-view='phone'] .gtn-facts {
+  padding-inline: calc(0.5 * var(--u, 1rem));
+}
 
-  .gtn-led-number {
-    font-size: var(--sk-floor-display, 24px);
-  }
+html[data-sk-view='phone'] .gtn-led-number {
+  font-size: var(--sk-floor-display, 24px);
+}
 
-  .gtn-heat {
-    width: calc(5 * var(--u, 1rem));
-  }
+html[data-sk-view='phone'] .gtn-heat {
+  width: calc(5 * var(--u, 1rem));
 }
 
 /* Motion: the spotlights sway, a new answer pops in. */

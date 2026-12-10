@@ -85,23 +85,21 @@
 }
 
 /* A phone: two rounds to a row, the label above its select. */
-@media (max-width: 899px), (orientation: portrait) {
-  .mg-prefs-rounds {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: calc(var(--fit, 1) * 8px);
-    overflow: visible;
-  }
+html[data-sk-view='phone'] .mg-prefs-rounds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(var(--fit, 1) * 8px);
+  overflow: visible;
+}
 
-  .mg-prefs-round {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-    color: var(--sk-color-text-muted);
-    font-size: var(--sk-font-size-small);
-  }
+html[data-sk-view='phone'] .mg-prefs-round {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  color: var(--sk-color-text-muted);
+  font-size: var(--sk-font-size-small);
+}
 
-  .mg-prefs-round select {
-    width: auto;
-  }
+html[data-sk-view='phone'] .mg-prefs-round select {
+  width: auto;
 }

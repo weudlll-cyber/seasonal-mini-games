@@ -17,13 +17,13 @@
  *                 Standings without rows draw nothing. The client ranks nothing: the standings and
  *                 the rows come in the server's order. On a desktop the scene is one picture
  *                 (`data-composition`, O211), designed at 1280 × 720 and scaled as a whole by the
- *                 platform, the object with it; elsewhere (a phone, large text: ./useSceneView) the
- *                 object is a fitted root of its own (the kit's `useFitScale`, `self`). What the
+ *                 kit's fit of its frame (the platform's stage, O221), the object with it; on a
+ *                 phone (./useSceneView) the object is a fitted root of its own (the kit's `useFitScale`, `self`). What the
  *                 floors leave over scrolls in the object's box, a Tab stop while it does
  *                 (`useScrollTabStop`). Layout and motion: ./sceneFrame.css.
  * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollTabStop), @seasonal/kit/plain.css
  *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ../Bust, ./SceneRanking,
- *                 ./useSceneView, ./sceneFrame.css
+ *                 ./PictureBox, ./useSceneView, ./sceneFrame.css
  * Used by:        ../index (games/<game>/web)
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
@@ -31,6 +31,7 @@ import { useFitScale, useScrollTabStop } from '@seasonal/kit/react';
 import { useCallback, type ReactElement, type ReactNode } from 'react';
 
 import { Bust } from '../Bust.js';
+import { PictureBox } from './PictureBox.js';
 import { SceneRanking, type SceneRankingProps, type SceneRankRow } from './SceneRanking.js';
 import { useSceneView } from './useSceneView.js';
 import '@seasonal/kit/plain.css';
@@ -99,18 +100,16 @@ function SceneStandings(p: {
 }
 
 export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): ReactElement {
-  // On a desktop the whole scene is one picture, scaled as a whole by the platform (O211): its
-  // `--fit` is the picture's, so the object takes it. Elsewhere (a phone, large text) the object is
-  // a fitted root of its own (the kit's fit, floor 0.6): where its part of the window is short, its
-  // sizes follow `--fit` down to the kit's floors. Past them the rest scrolls in the object's box
-  // (O111), a Tab stop, named, while it does (WCAG 2.1.1).
+  // On a desktop the whole scene is one picture, the fixed part of its frame's fit (./PictureBox; the
+  // platform's stage is a fitted root of the kit, O211, O221): its `--fit` is the picture's, so the object takes
+  // it. Elsewhere (a phone) the object is a fitted root of its own (the kit's fit, floor 0.6): where
+  // its part of the window is short, its sizes follow `--fit` down to the kit's floors. Past them the
+  // rest scrolls in the object's box (O111), a Tab stop, named, while it does (WCAG 2.1.1).
   const { picture } = useSceneView();
   const fit = useFitScale<HTMLDivElement>(
     'mini-games',
     `${p.fitKey ?? 'scene'}|${String(picture)}`,
     true,
-    // Never grows: a larger window grows the page as one picture by the page zoom (O218 1b).
-    { grow: false },
   );
   const scrolls = useScrollTabStop(undefined, 'This round');
   const object = useCallback(
@@ -131,6 +130,7 @@ export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): React
       data-testid="scene"
       {...(picture ? { 'data-composition': '' } : {})}
     >
+      {picture ? <PictureBox /> : null}
       <SceneStandings rows={p.standings ?? []} viewerKey={p.viewerKey} />
       <div ref={object} className="smg-scene-object" data-scene-row="top">
         {p.object}

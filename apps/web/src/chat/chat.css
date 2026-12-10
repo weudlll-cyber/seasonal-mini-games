@@ -134,25 +134,23 @@
   margin: 0 0 0.5rem;
 }
 
-/* The kit's low strip (100 px, K126) under its own switch point of 760 px window height (K155: the
-   kit's value, kept) leaves the chat 90 px: the messages beside the field, so both have the whole
-   height. */
-@media (max-height: 759px) {
-  .sk-chat-dock[data-sk-view='desktop'] .chat-panel:has(> .chat-list) {
-    flex-direction: row;
-  }
+/* The kit's low strip (K126; its mark data-sk-low-strip on <html> below 47.5 rem of window height, K167, no
+   media query of our own, K155) leaves the chat 90 px at the strip's 100 px: the messages beside the
+   field, so both have the whole height. */
+html[data-sk-low-strip] .sk-chat-dock[data-sk-view='desktop'] .chat-panel:has(> .chat-list) {
+  flex-direction: row;
+}
 
-  .sk-chat-dock[data-sk-view='desktop'] .chat-list {
-    flex: 2;
-    min-width: 0;
-    gap: 0;
-    font-size: var(--sk-font-size-small);
-    line-height: 1.35;
-  }
+html[data-sk-low-strip] .sk-chat-dock[data-sk-view='desktop'] .chat-list {
+  flex: 2;
+  min-width: 0;
+  gap: 0;
+  font-size: var(--sk-font-size-small);
+  line-height: 1.35;
+}
 
-  .sk-chat-dock[data-sk-view='desktop'] .chat-writer {
-    flex: 1;
-    min-width: 0;
-    align-content: center;
-  }
+html[data-sk-low-strip] .sk-chat-dock[data-sk-view='desktop'] .chat-writer {
+  flex: 1;
+  min-width: 0;
+  align-content: center;
 }

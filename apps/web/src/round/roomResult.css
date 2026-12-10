@@ -157,142 +157,148 @@
 }
 
 /* A desktop: the reference composition (N1) at the kit's phone switch. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .round-result--room {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto auto auto auto;
-    align-content: start;
-    gap: calc(var(--fit, 1) * 8px) calc(var(--fit, 1) * 20px);
-    /* The air round and between the panels follows the screen's scale (O111), so a screen at its
-       smallest scale gives the height to what is read (round 11, K127). */
-    padding: calc(var(--fit, 1) * 8px) 18px 0;
-    /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
-       reaching over the chat; its scrollbar thin and on hover (K141). */
-    overflow-y: auto;
-  }
+html[data-sk-view='desktop'] .round-result--room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto;
+  align-content: start;
+  gap: calc(var(--fit, 1) * 8px) calc(var(--fit, 1) * 20px);
+  /* The air round and between the panels follows the screen's scale (O111), so a screen at its
+     smallest scale gives the height to what is read (round 11, K127). */
+  padding: calc(var(--fit, 1) * 8px) 18px 0;
+  /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
+     reaching over the chat; its scrollbar thin and on hover (K141). */
+  overflow-y: auto;
+}
 
-  .room-result-head,
-  .room-result-placings,
-  .room-result-guesses,
-  .room-result-more:not(:empty),
-  .room-result-next {
-    padding: calc(var(--fit, 1) * 6px) 16px;
-  }
+html[data-sk-view='desktop'] .room-result-head,
+html[data-sk-view='desktop'] .room-result-placings,
+html[data-sk-view='desktop'] .room-result-guesses,
+html[data-sk-view='desktop'] .room-result-more:not(:empty),
+html[data-sk-view='desktop'] .room-result-next {
+  padding: calc(var(--fit, 1) * 6px) 16px;
+}
 
-  /* The first part's parts are the grid's own: the head and the stage across the two columns, the
-     placings at the left, "Closest to winning" beside them in the same row. It has no box of its
-     own, so none lies round "Closest to winning" (the sweep's overlap, O214 N5). */
-  .room-result-first {
-    display: contents;
-  }
+/* The first part's parts are the grid's own: the head and the stage across the two columns, the
+   placings at the left, "Closest to winning" beside them in the same row. It has no box of its
+   own, so none lies round "Closest to winning" (the sweep's overlap, O214 N5). */
+html[data-sk-view='desktop'] .room-result-first {
+  display: contents;
+}
 
-  .room-result-head {
-    grid-column: 1 / 3;
-    grid-row: 1;
-    /* The opened proof lies over the stage, above it so its link can be clicked (sweep run 48282903953). */
-    position: relative;
-    z-index: 3;
-    /* As tall as its content: row 1 can be taller (the waiting area spanning rows 1 and 2 needs more
-       than head and stage give); a stretched head would take that slack as empty panel (O217). */
-    align-self: start;
-  }
+html[data-sk-view='desktop'] .room-result-head {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  /* The opened proof lies over the stage, above it so its link can be clicked (sweep run 48282903953). */
+  position: relative;
+  z-index: 3;
+  /* As tall as its content: row 1 can be taller (the waiting area spanning rows 1 and 2 needs more
+     than head and stage give); a stretched head would take that slack as empty panel (O217). */
+  align-self: start;
+}
 
-  .result-stage {
-    grid-column: 1 / 3;
-    grid-row: 2;
-  }
+html[data-sk-view='desktop'] .result-stage {
+  grid-column: 1 / 3;
+  grid-row: 2;
+}
 
+html[data-sk-view='desktop'] .room-result-placings {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+html[data-sk-view='desktop'] .room-result-guesses {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+html[data-sk-view='desktop'] .room-result-more {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+
+/* Docked: the waiting area ("Next round", the players and their teams) at the right beside the
+   head and the stage, the team result and the standings under it; the lists' row takes the
+   height that is left and each part scrolls inside its box with the kit's "More below" (K127). */
+html[data-sk-view='desktop'] .round-result--room[data-next] {
+  /* Exactly the height above the chat (../match/docked.css), never its content's. */
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 376px;
+  /* The lists' row is never lower than the placings (the top three and their team line, whole,
+     round 11, K127): the lists beside them scroll in what the row has (size containment below),
+     and the grid itself scrolls, with the kit's "More below", where even the placings do not fit. */
+  grid-template-rows: auto auto minmax(min-content, 1fr);
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-next {
+  grid-column: 3;
+  grid-row: 1 / 3;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-more {
+  grid-column: 3;
+  grid-row: 3;
+}
+
+/* A scroll box's least height is none: the placings name theirs (their content), so the lists' row,
+   which takes its least from them, is never lower than the top three and their team line. At the
+   fit's floor (0.6) nothing can shrink further, so the placings scroll inside their box there and
+   the first part stays above the chat (journey 28). */
+html[data-sk-view='desktop']
+  .round-result--room[data-next]:not([data-sk-fit-scale='0.6'] *)
   .room-result-placings {
-    grid-column: 1;
-    grid-row: 3;
-  }
+  min-height: min-content;
+}
 
-  .room-result-guesses {
-    grid-column: 2;
-    grid-row: 3;
-  }
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  :is(.room-result-placings, .room-result-guesses),
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  > :is(.room-result-next, .room-result-more) {
+  overflow-y: auto;
+}
 
-  .room-result-more {
-    grid-column: 1 / -1;
-    grid-row: 4;
-  }
+/* The right column fills its rows and never sets their height (size containment): the rows are
+   the head's, the stage's and the lists' own. */
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  > :is(.room-result-next, .room-result-more, .room-result-guesses) {
+  contain: size;
+}
 
-  /* Docked: the waiting area ("Next round", the players and their teams) at the right beside the
-     head and the stage, the team result and the standings under it; the lists' row takes the
-     height that is left and each part scrolls inside its box with the kit's "More below" (K127). */
-  .round-result--room[data-next] {
-    /* Exactly the height above the chat (../match/docked.css), never its content's. */
-    min-height: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 376px;
-    /* The lists' row is never lower than the placings (the top three and their team line, whole,
-       round 11, K127): the lists beside them scroll in what the row has (size containment below),
-       and the grid itself scrolls, with the kit's "More below", where even the placings do not fit. */
-    grid-template-rows: auto auto minmax(min-content, 1fr);
-  }
+/* A board game: the board at the left over the stage's and the placings' rows, the podium and
+   the placings at the right, the guesses and the rest below. */
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] {
+  grid-template-columns: minmax(0, 1fr) 23rem;
+}
 
-  .round-result--room[data-next] > .room-result-next {
-    grid-column: 3;
-    grid-row: 1 / 3;
-  }
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage {
+  display: contents;
+}
 
-  .round-result--room[data-next] > .room-result-more {
-    grid-column: 3;
-    grid-row: 3;
-  }
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage-reveal {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  align-items: stretch;
+  height: 28rem;
+}
 
-  /* A scroll box's least height is none: the placings name theirs (their content), so the lists' row,
-     which takes its least from them, is never lower than the top three and their team line. At the
-     fit's floor (0.6) nothing can shrink further, so the placings scroll inside their box there and
-     the first part stays above the chat (journey 28). */
-  .round-result--room[data-next]:not([data-sk-fit-scale='0.6'] *) .room-result-placings {
-    min-height: min-content;
-  }
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage-podium {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+}
 
-  .round-result--room[data-next] :is(.room-result-placings, .room-result-guesses),
-  .round-result--room[data-next] > :is(.room-result-next, .room-result-more) {
-    overflow-y: auto;
-  }
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-placings {
+  grid-column: 2;
+}
 
-  /* The right column fills its rows and never sets their height (size containment): the rows are
-     the head's, the stage's and the lists' own. */
-  .round-result--room[data-next] > :is(.room-result-next, .room-result-more, .room-result-guesses) {
-    contain: size;
-  }
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-guesses {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
 
-  /* A board game: the board at the left over the stage's and the placings' rows, the podium and
-     the placings at the right, the guesses and the rest below. */
-  .round-result--room[data-layout='board'] {
-    grid-template-columns: minmax(0, 1fr) 23rem;
-  }
-
-  .round-result--room[data-layout='board'] .result-stage {
-    display: contents;
-  }
-
-  .round-result--room[data-layout='board'] .result-stage-reveal {
-    grid-column: 1;
-    grid-row: 2 / 4;
-    align-items: stretch;
-    height: 28rem;
-  }
-
-  .round-result--room[data-layout='board'] .result-stage-podium {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: end;
-  }
-
-  .round-result--room[data-layout='board'] .room-result-placings {
-    grid-column: 2;
-  }
-
-  .round-result--room[data-layout='board'] .room-result-guesses {
-    grid-column: 1 / -1;
-    grid-row: 4;
-  }
-
-  .round-result--room[data-layout='board'] .room-result-more {
-    grid-row: 5;
-  }
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-more {
+  grid-row: 5;
 }

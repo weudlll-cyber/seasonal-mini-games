@@ -20,8 +20,8 @@
  *                 dock, its ranking scrolling inside and its input dock right above the chat
  *                 bar. In the bar's form 'field' the sheet holds
  *                 the messages only (the bar has the field); in the form 'line' the bar is the
- *                 line alone (O109), the kit's own 54 px. The strip has one low height on every
- *                 desktop, outside the scaled picture (@smg/ui screenScale.css, N3). The next
+ *                 line alone (O109), the kit's own 54 px. The strip has one height on every
+ *                 desktop (`--sk-dock-strip-height`, ../shell/shell.css, O218 3). The next
  *                 round's box under a game's own result is ./nextRound.css.
  *                 Colours only from the tokens.
  * Spec:           docs/spec/02e-game-mind-games.md §11; docs/spec/02-game-guess-the-number.md §12
@@ -71,44 +71,45 @@
 /* A desktop: the platform's result with the waiting area beside it (a list game's, O109) is
    longer than the screen: it scrolls inside the height above the chat, under the result bar,
    never behind the chat. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .match-docked .match-after:not(.match-after--docked) {
-    /* The containing block of what is placed inside (the visually hidden labels), so nothing
-       of the scrolled result reaches past the screen and scrolls the page. */
-    position: relative;
-    flex: 1 1 0;
-    min-height: 0;
-    overflow-y: auto;
-    /* The row is at least the height above the chat, and the result's own where it is longer. */
-    grid-template-rows: minmax(100%, max-content);
-  }
+html[data-sk-view='desktop'] .match-docked .match-after:not(.match-after--docked) {
+  /* The containing block of what is placed inside (the visually hidden labels), so nothing
+     of the scrolled result reaches past the screen and scrolls the page. */
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  /* The row is at least the height above the chat, and the result's own where it is longer. */
+  grid-template-rows: minmax(100%, max-content);
+}
 
-  /* The column beside it fills the row and never sets its height (size containment): the
-     players' list scrolls in its own box with the kit's "More below" (O209, amending O110's
-     column that scrolled with the result), so no row is cut at the area's edge unmarked. */
-  .match-docked .match-after:not(.match-after--docked) > .match-side {
-    max-height: none;
-    align-self: stretch;
-    contain: size;
-  }
+/* The column beside it fills the row and never sets its height (size containment): the
+   players' list scrolls in its own box with the kit's "More below" (O209, amending O110's
+   column that scrolled with the result), so no row is cut at the area's edge unmarked. */
+html[data-sk-view='desktop'] .match-docked .match-after:not(.match-after--docked) > .match-side {
+  max-height: none;
+  align-self: stretch;
+  contain: size;
+}
 
-  .match-docked .match-after:not(.match-after--docked) .match-waiting {
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
+html[data-sk-view='desktop'] .match-docked .match-after:not(.match-after--docked) .match-waiting {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 
-  .match-docked .match-after:not(.match-after--docked) .match-waiting-players {
-    min-height: 0;
-    display: grid;
-    align-content: start;
-    grid-auto-rows: max-content;
-    gap: var(--sk-space-1);
-    overflow-y: auto;
-    /* The sign's fade ends in the panel's colour and takes the rows' gap back. */
-    --sk-scroll-fade: var(--sk-color-surface);
-    --sk-scroll-gap: var(--sk-space-1);
-  }
+html[data-sk-view='desktop']
+  .match-docked
+  .match-after:not(.match-after--docked)
+  .match-waiting-players {
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  grid-auto-rows: max-content;
+  gap: var(--sk-space-1);
+  overflow-y: auto;
+  /* The sign's fade ends in the panel's colour and takes the rows' gap back. */
+  --sk-scroll-fade: var(--sk-color-surface);
+  --sk-scroll-gap: var(--sk-space-1);
 }
 
 /* The waiting area beside a list game's result (O110, the owner's reference): its headings
@@ -134,55 +135,51 @@
 /* A desktop: the reference's page padding, 12 px above and 28 px at the sides (the shell's focus mode
    has 8 px), and only 8 px under the strip, as on the waiting page and the lobby, so the strip sits
    at the window's bottom edge above the build badge (O192). */
-@media (min-width: 900px) and (orientation: landscape) {
-  #root .shell-main.shell-main:has(.match-docked) {
-    padding: 12px 28px 8px;
-  }
+html[data-sk-view='desktop'] #root .shell-main.shell-main:has(.match-docked) {
+  padding: 12px 28px 8px;
 }
 
 /* A phone: the content scrolls, alone; the chat bar under it is in the layout. */
-@media (max-width: 899px), (orientation: portrait) {
-  #root .shell-main.shell-main:has(.match-docked) {
-    padding: 0;
-  }
+html[data-sk-view='phone'] #root .shell-main.shell-main:has(.match-docked) {
+  padding: 0;
+}
 
-  .match-docked .sk-docked-main {
-    /* The containing block of what is placed inside (the visually hidden labels), so nothing
-       of the scrolled content reaches past the screen and scrolls the page. */
-    position: relative;
-    padding: 12px 14px 16px;
-    overflow-y: auto;
-  }
+html[data-sk-view='phone'] .match-docked .sk-docked-main {
+  /* The containing block of what is placed inside (the visually hidden labels), so nothing
+     of the scrolled content reaches past the screen and scrolls the page. */
+  position: relative;
+  padding: 12px 14px 16px;
+  overflow-y: auto;
+}
 
-  .sk-docked-main > .match-result-page,
-  .match-after.match-after--docked {
-    flex: none;
-  }
+html[data-sk-view='phone'] .sk-docked-main > .match-result-page,
+html[data-sk-view='phone'] .match-after.match-after--docked {
+  flex: none;
+}
 
-  /* The round view at its own height: no box inside it scrolls (the content does). */
-  .match-docked .match-live {
-    flex: none;
-    container-type: normal;
-  }
+/* The round view at its own height: no box inside it scrolls (the content does). */
+html[data-sk-view='phone'] .match-docked .match-live {
+  flex: none;
+  container-type: normal;
+}
 
-  .match-docked .round-live,
-  .match-docked .round-main,
-  .match-docked .round-log ol {
-    overflow: visible;
-  }
+html[data-sk-view='phone'] .match-docked .round-live,
+html[data-sk-view='phone'] .match-docked .round-main,
+html[data-sk-view='phone'] .match-docked .round-log ol {
+  overflow: visible;
+}
 
-  /* A scene game's running round (O208): its own screen above the chat bar, as without the
-     dock: the scene's ranking scrolls inside its box and the input dock stays in view, so
-     nothing hides behind the bar. */
-  .match-docked .sk-docked-main:has(.round-live[data-layout='scene']) {
-    overflow: hidden;
-    padding: 8px 10px;
-  }
+/* A scene game's running round (O208): its own screen above the chat bar, as without the
+   dock: the scene's ranking scrolls inside its box and the input dock stays in view, so
+   nothing hides behind the bar. */
+html[data-sk-view='phone'] .match-docked .sk-docked-main:has(.round-live[data-layout='scene']) {
+  overflow: hidden;
+  padding: 8px 10px;
+}
 
-  .match-docked .match-live:has(> .round-live[data-layout='scene']) {
-    flex: 1;
-    min-height: 0;
-    /* A size container again, as without the dock. */
-    container-type: size;
-  }
+html[data-sk-view='phone'] .match-docked .match-live:has(> .round-live[data-layout='scene']) {
+  flex: 1;
+  min-height: 0;
+  /* A size container again, as without the dock. */
+  container-type: size;
 }

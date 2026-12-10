@@ -195,22 +195,20 @@
 
 /* A desktop (the reference composition, N1): the standings' rows 5 px above and below (T367), the
    box's padding and floor 8 px less, so the grid fits above the strip (O207). */
-@media (min-width: 900px) and (orientation: landscape) {
-  .round-result--own {
-    grid-template-rows: auto auto auto minmax(142px, 1fr);
-  }
+html[data-sk-view='desktop'] .round-result--own {
+  grid-template-rows: auto auto auto minmax(142px, 1fr);
+}
 
-  .round-standings {
-    padding-block: 10px;
-  }
+html[data-sk-view='desktop'] .round-standings {
+  padding-block: 10px;
+}
 
-  .round-standings-head {
-    top: -10px;
-    margin-top: -10px;
-    padding-top: 10px;
-  }
+html[data-sk-view='desktop'] .round-standings-head {
+  top: -10px;
+  margin-top: -10px;
+  padding-top: 10px;
+}
 
-  .round-standing {
-    padding-block: 5px;
-  }
+html[data-sk-view='desktop'] .round-standing {
+  padding-block: 5px;
 }

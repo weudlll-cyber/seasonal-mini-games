@@ -7,10 +7,11 @@
  *                 defaults from the kit's: `--smg-scene-bg` (the backdrop), `--smg-scene-panel` and
  *                 `--smg-scene-ink` (the side parts' solid ground and its text, 4.5:1 or more),
  *                 `--smg-scene-gold` and `--smg-scene-gold-ink` (the viewer's own row), and
- *                 `--smg-scene-flash` (a changed row's glow). A desktop (a landscape window of
- *                 900 px or more, the platform's one switch, N1): the scene is one composition
- *                 (`[data-composition]`, O211 H5), the standings, the object and the ranking side
- *                 by side at the reference 1280 × 720, in `u` (the platform's composition.css),
+ *                 `--smg-scene-flash` (a changed row's glow). A desktop (the kit's view, its mark
+ *                 `data-sk-view` on <html>, K167; no media query of our own, K155): the scene is one
+ *                 composition (`[data-composition]`, O211 H5), the standings, the object and the
+ *                 ranking side by side at the design size 1280 × 720, in `u` (the platform's
+ *                 composition.css; the kit's fit scales it, O221),
  *                 with no layout switch per size; the ranking's own row is pinned above the list
  *                 unless it is the first row, the list scrolls in its box. A phone: the object,
  *                 then (under the platform's input row) the own row and the ranking filling the
@@ -154,15 +155,14 @@
   overflow-y: auto;
 }
 
-/* A desktop: the scene's parts side by side in one row (their columns: the picture, below). */
-@media (min-width: 900px) and (orientation: landscape) {
-  .smg-scene {
-    grid-template-rows: minmax(0, 1fr);
-  }
+/* A desktop (the kit's view mark on <html>, K167): the scene's parts side by side in one row (their
+   columns: the picture, below). */
+html[data-sk-view='desktop'] .smg-scene {
+  grid-template-rows: minmax(0, 1fr);
+}
 
-  .smg-scene-standings {
-    align-self: start;
-  }
+html[data-sk-view='desktop'] .smg-scene-standings {
+  align-self: start;
 }
 
 /* A desktop: one picture (`data-composition`, O211), designed at 1280 × 720 (1224 × 410 px, the stage
@@ -208,17 +208,15 @@
 }
 
 /* A phone: the platform makes the scene a subgrid round its input row; the object is small. */
-@media (max-width: 899px), (orientation: portrait) {
-  .smg-scene {
-    --smg-scene-floor-rows: 3;
+html[data-sk-view='phone'] .smg-scene {
+  --smg-scene-floor-rows: 3;
 
-    gap: var(--sk-space-1);
-    padding: var(--sk-space-1);
-  }
+  gap: var(--sk-space-1);
+  padding: var(--sk-space-1);
+}
 
-  .smg-scene-standings {
-    display: none;
-  }
+html[data-sk-view='phone'] .smg-scene-standings {
+  display: none;
 }
 
 /* A changed row flashes once (./useFlash): a glow that fades; none under reduced motion. */

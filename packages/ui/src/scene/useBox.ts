@@ -41,7 +41,6 @@ export function useBox(): {
     if (el == null || typeof ResizeObserver === 'undefined') return;
     let frame = 0;
     const measure = (): void => {
-      // In the page's px, as the figures' sizes (a zoomed page, ../screenScale).
       const width = el.offsetWidth;
       const height = el.offsetHeight;
       if (width <= 0 || height <= 0) return;

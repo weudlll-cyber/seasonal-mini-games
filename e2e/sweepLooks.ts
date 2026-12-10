@@ -31,9 +31,9 @@ export const EDGES: NonNullable<SweepOptions['edges']> = [
   at(899, 700),
   at(900, 901),
   // The docked strip is 116 px at every desktop height (--sk-dock-strip-height, O218 3); this edge
-  // keeps the kit's own switch for a window under 760 px high, where its default is 100 px too.
+  // keeps the kit's own switch for a window under 760 px high (its low-strip mark).
   at(1280, 759),
-  // No other switch: one composition scaled as a whole (O214 N1, N2; K155).
+  // No other switch: a screen scales only through the kit's fit (O221, K155).
 ];
 
 export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets'> = {
@@ -50,8 +50,9 @@ export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets
     { selector: '.st-tag', decision: 'T196' },
     // Bomb Defusal: the timer's digits are sized from the drawn display they stand in.
     { selector: '.bd-art-timer', decision: 'O209' },
-    // A round scene is one picture scaled as a whole, above 1 where the window is larger than its
-    // reference (O211): its text and its info column's follow its scale, never under 14 px.
+    // A round scene is one picture scaled as a whole by the kit's fit (O211, O221), above 1 where
+    // the window is larger than its design size: its text and its info column's follow its scale,
+    // never under 14 px.
     { selector: '[data-composition], .round-column[data-sk-fit-scale]', decision: 'O211' },
   ],
   // A phone's guess row, a button, is 24 px high (WCAG 2.5.8; O109's rows).

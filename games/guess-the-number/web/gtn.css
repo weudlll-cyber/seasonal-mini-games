@@ -97,8 +97,8 @@
   right: var(--sk-gutter);
   bottom: var(--sk-gutter);
   z-index: 30;
-  width: min(calc(22 * var(--u, 1rem)), calc(var(--screen-width, 100vw) - 2 * var(--sk-gutter)));
-  max-height: calc(0.6 * var(--screen-height, 100dvh));
+  width: min(calc(22 * var(--u, 1rem)), calc(100vw - 2 * var(--sk-gutter)));
+  max-height: calc(0.6 * var(--sk-visible-height, 100dvh));
   padding: var(--sk-space-2);
   border: 2px solid var(--season, var(--sk-color-border));
   border-radius: var(--sk-radius-card);
@@ -128,10 +128,8 @@
 }
 
 /* A phone: the panel is the info line's sheet, where every fallen number shows. */
-@media (max-width: 899px), (orientation: portrait) {
-  .gtn-fallen-list {
-    max-height: none;
-  }
+html[data-sk-view='phone'] .gtn-fallen-list {
+  max-height: none;
 }
 
 /* Spring Herald's hint for the whole round: a highlighted line in the range block (O35). */

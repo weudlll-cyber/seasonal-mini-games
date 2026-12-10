@@ -34,8 +34,8 @@ import { seconds } from './roundText.js';
 import { ruleOf } from './SeasonPill.js';
 import './roundIntro.css';
 
-// The card fits again once web fonts have loaded (kit v0.16.0, K48; T404); it never grows (O218 1b).
-const FIT = { afterFonts: true, grow: false } as const;
+// The card fits again once web fonts have loaded (kit v0.16.0, K48; T404); it grows as the kit's fit does.
+const FIT = { afterFonts: true } as const;
 
 // The season's special and its sentence, or "No special this round.".
 function special(state: RoundStateView, game: GameWeb | null): ReactNode {

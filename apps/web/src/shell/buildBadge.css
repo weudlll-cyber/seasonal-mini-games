@@ -16,7 +16,7 @@
 #root {
   display: flex;
   flex-direction: column;
-  min-height: var(--screen-height);
+  min-height: var(--sk-visible-height, 100dvh);
 }
 
 .build-badge {

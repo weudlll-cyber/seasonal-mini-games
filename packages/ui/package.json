@@ -8,7 +8,6 @@
     ".": "./src/index.ts",
     "./tokens.css": "./src/tokens.css",
     "./base.css": "./src/base.css",
-    "./screenScale.css": "./src/screenScale.css",
     "./frameless.css": "./src/frameless.css"
   },
   "scripts": {

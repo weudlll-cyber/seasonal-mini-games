@@ -287,10 +287,10 @@ element's `getBoundingClientRect()` and its parents', and print them.
   rule (`display: none`) and read the row's size again; a spanning item's least height is shared equally
   over the auto rows it covers. Round 13 kept the script as `logs/r13-head.mjs` (rows, children, text
   sizes, `RULES` the runtime rules). Verified 2026-12-09.
-- A result at a size, per game: zoom, fit, the stage's object against the podium (`--stage-match`) and the
-  docked lower panel's own row against the "More below" fade (the fade's height is the pseudo-element's
-  `height` times the box's rect over its `offsetHeight`, the pictures are in window px). Round 14 kept it
-  as `logs/r14-look.mjs` (`result|mind|lobby`, games, sizes; `SHOT=1`, `RULES=`). The standings can be
+- A result at a size, per game: fit and the docked lower panel's own row against the "More below" fade
+  (the fade's height is the pseudo-element's `height`; since the page zoom is gone, O221, rects and
+  `offsetHeight` are in the same px). Round 14 kept it
+  as `logs/r14-look.mjs` (`result|mind|lobby`, games, sizes; `SHOT=1`, `RULES=`; it still reads the old zoom: check before use). The standings can be
   empty for a second after the result opens: wait 3 s. A rule that makes the lower panel's least height
   larger drops the fit to its floor and the grid overflows the window (tried, round 14). Verified 2026-12-09.
 - Seat names: a probe over `.smg-seat-name` (the rotated boxes' corners from `offsetWidth`,

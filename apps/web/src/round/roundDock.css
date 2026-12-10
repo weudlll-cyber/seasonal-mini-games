@@ -117,11 +117,9 @@
 }
 
 /* A phone: the panels tighter. */
-@media (max-width: 899px), (orientation: portrait) {
-  .round-main,
-  .round-panel {
-    padding: var(--sk-space-1) var(--sk-space-2);
-  }
+html[data-sk-view='phone'] .round-main,
+html[data-sk-view='phone'] .round-panel {
+  padding: var(--sk-space-1) var(--sk-space-2);
 }
 
 .round-refusal {

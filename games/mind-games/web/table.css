@@ -50,13 +50,13 @@
   flex: 0 1 auto;
 }
 
-/* The body: the picture's frame on a desktop (the platform centres the picture in it), the phone
-   scene's fitted root on a phone (the table is its fixed part, `data-sk-fit-fixed`). */
+/* The body: the fitted root of the kit on a desktop (its fixed part is the picture, which the platform
+   centres in it) and on a phone (the table is its fixed part, `data-sk-fit-fixed`). No overflow rule:
+   the kit makes the box scroll as a whole where it cannot fit (K168). */
 .mg-scene {
   position: relative;
   display: grid;
   place-items: center;
-  overflow: clip;
 }
 
 .mg-stage[data-scene='phone'] .mg-scene {

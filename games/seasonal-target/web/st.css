@@ -27,27 +27,25 @@
 
 /* A desktop: one line where it has the room, the selected tile, the ring and Guess, a refusal,
    the coordinate toggle; the open fields and arrows wrap beside it, never covered. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .st-input {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--sk-space-1) var(--sk-space-2);
-  }
+html[data-sk-view='desktop'] .st-input {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sk-space-1) var(--sk-space-2);
+}
 
-  .st-input > .st-row {
-    flex: 0 1 calc(18 * var(--u, 1rem));
-  }
+html[data-sk-view='desktop'] .st-input > .st-row {
+  flex: 0 1 calc(18 * var(--u, 1rem));
+}
 
-  .st-input > .st-message {
-    flex: 1 1 calc(12 * var(--u, 1rem));
-  }
+html[data-sk-view='desktop'] .st-input > .st-message {
+  flex: 1 1 calc(12 * var(--u, 1rem));
+}
 
-  .st-input > .st-typed {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-  }
+html[data-sk-view='desktop'] .st-input > .st-typed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 /* The result fills its box: the grid's box grows, the rest keeps its height. */
@@ -172,12 +170,10 @@
 }
 
 /* A phone (the loupe's fields): narrow padding, so "30" fits (night-5 review). */
-@media (max-width: 899px), (orientation: portrait) {
-  .st-field input {
-    width: calc(3.5 * var(--u, 1rem));
-    padding-inline: calc(0.3 * var(--u, 1rem));
-    text-align: center;
-  }
+html[data-sk-view='phone'] .st-field input {
+  width: calc(3.5 * var(--u, 1rem));
+  padding-inline: calc(0.3 * var(--u, 1rem));
+  text-align: center;
 }
 
 /* A miss in the platform's guess list: its answer in its tile's heat step, by the row's tier

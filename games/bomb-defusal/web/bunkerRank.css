@@ -104,27 +104,25 @@
 
 /* A desktop: the bar keeps to three rows, the help line, the slots with the actions, the wires,
    close together, so the scene above keeps its height. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .bd-input {
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: calc(0.25 * var(--u, 1rem)) var(--sk-space-2);
-  }
+html[data-sk-view='desktop'] .bd-input {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: calc(0.25 * var(--u, 1rem)) var(--sk-space-2);
+}
 
-  .bd-input > * {
-    grid-column: 1 / -1;
-  }
+html[data-sk-view='desktop'] .bd-input > * {
+  grid-column: 1 / -1;
+}
 
-  .bd-input > .bd-slots {
-    grid-column: 1;
-  }
+html[data-sk-view='desktop'] .bd-input > .bd-slots {
+  grid-column: 1;
+}
 
-  .bd-input > .bd-actions {
-    grid-row: 2;
-    grid-column: 2;
-    flex-wrap: nowrap;
-  }
+html[data-sk-view='desktop'] .bd-input > .bd-actions {
+  grid-row: 2;
+  grid-column: 2;
+  flex-wrap: nowrap;
+}
 
-  .bd-input > .bd-actions > .bd-cut {
-    min-width: calc(7 * var(--u, 1rem));
-  }
+html[data-sk-view='desktop'] .bd-input > .bd-actions > .bd-cut {
+  min-width: calc(7 * var(--u, 1rem));
 }

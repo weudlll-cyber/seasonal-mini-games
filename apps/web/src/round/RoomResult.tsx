@@ -20,18 +20,16 @@
  *                 part has no box of its own on a desktop), the lists scroll in their boxes. They fit the grid's own
  *                 height on a desktop, and on a phone the area that scrolls around it; a board
  *                 game's first part is that area's height there already (the board gives way).
- * Depends on:     react, @seasonal/kit/react (useFitScale), @smg-game/registry/web (types),
- *                 ../useMediaQuery,
+ * Depends on:     react, @seasonal/kit/react (useDockView, useFitScale), @smg-game/registry/web (types),
  *                 ./ResultPieces, ./ResultParts, ./ResultStage, ./RoomPanel, ./MatchStandings,
  *                 ./playerMarks, ./roomResult.css, ./roomResultFit.css, ./roomResultPhone.css, ./roomResultSide.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
-import { useFitScale } from '@seasonal/kit/react';
+import { useDockView, useFitScale } from '@seasonal/kit/react';
 import type { GameWeb } from '@smg-game/registry/web';
 import type { ReactElement } from 'react';
 
-import { PHONE, useMediaQuery } from '../useMediaQuery.js';
 import { MatchStandings } from './MatchStandings.js';
 import { roundMarks } from './playerMarks.js';
 import { Placings, TeamLine, Teams } from './ResultParts.js';
@@ -97,7 +95,7 @@ export function RoomResult(p: RoomProps): ReactElement {
   const board = game.layout === 'board' || game.resultLayout === 'board';
   // The grid fills the height above the chat on a desktop; its scale (O111) follows the screen.
   // A phone's list result grows with its parts: they fit the area that scrolls around it.
-  const phone = useMediaQuery(PHONE);
+  const phone = useDockView() === 'phone';
   const fit = useFitScale<HTMLElement>(
     'mini-games',
     // The scale is found again when the chat docks (the waiting area arrives): a different grid.
@@ -105,7 +103,7 @@ export function RoomResult(p: RoomProps): ReactElement {
     board || !phone,
     AFTER_FONTS,
   );
-  // The fitted root is a box of the window's pixels, the room inside it the page's (./roomResultFit.css).
+  // The fitted root is a box round the room (./roomResultFit.css).
   return (
     <section ref={fit} className="round-result-fit" data-testid="result">
       <div

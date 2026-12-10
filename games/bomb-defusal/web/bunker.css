@@ -107,43 +107,39 @@
 
 /* A phone's narrow object (390 × 844; O209, E1): short words, drawn from `data-short` for the eye only; the full words stay for screen
    readers (./BombFacts). */
-@media (max-width: 899px), (orientation: portrait) {
-  .bd-stage .bd-full {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+html[data-sk-view='phone'] .bd-stage .bd-full {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
-  .bd-stage [data-short]::after {
-    content: attr(data-short) / '';
-  }
+html[data-sk-view='phone'] .bd-stage [data-short]::after {
+  content: attr(data-short) / '';
 }
 
 /* A phone: the facts in one close line of short words (above) over the drawing, which gets the
    object's height above the input (390 × 844; O209), and a ranking row's height more while a cut
    shows. */
-@media (max-width: 899px), (orientation: portrait) {
-  .bd-stage {
-    gap: calc(0.15 * var(--u, 1rem));
-  }
+html[data-sk-view='phone'] .bd-stage {
+  gap: calc(0.15 * var(--u, 1rem));
+}
 
-  .bd-stage .bd-bomb {
-    justify-content: center;
-    gap: calc(0.1 * var(--u, 1rem)) calc(0.5 * var(--u, 1rem));
-    padding: calc(0.15 * var(--u, 1rem)) calc(0.5 * var(--u, 1rem));
-    line-height: 1.2;
-  }
+html[data-sk-view='phone'] .bd-stage .bd-bomb {
+  justify-content: center;
+  gap: calc(0.1 * var(--u, 1rem)) calc(0.5 * var(--u, 1rem));
+  padding: calc(0.15 * var(--u, 1rem)) calc(0.5 * var(--u, 1rem));
+  line-height: 1.2;
+}
 
-  .bd-stage .bd-hint {
-    padding-block: 0;
-  }
+html[data-sk-view='phone'] .bd-stage .bd-hint {
+  padding-block: 0;
+}
 
-  /* While the drawing shows a cut (the viewer's own right cuts, O208 D4), the ranking keeps two rows
-     in sight instead of three, so the bomb grows to about 120 px and its cut badges read (O210 F4). */
-  .smg-scene.bd-bunker:has(.bd-art-wire[data-cut='true']) {
-    --smg-scene-floor-rows: 2;
-  }
+/* While the drawing shows a cut (the viewer's own right cuts, O208 D4), the ranking keeps two rows
+   in sight instead of three, so the bomb grows to about 120 px and its cut badges read (O210 F4). */
+html[data-sk-view='phone'] .smg-scene.bd-bunker:has(.bd-art-wire[data-cut='true']) {
+  --smg-scene-floor-rows: 2;
 }

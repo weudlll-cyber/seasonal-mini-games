@@ -7,11 +7,12 @@
  *                 board, a profile) with the signed-in player's name once the host page is known
  *                 to be on the allowlist, and a short refusal on any other page; a match opened
  *                 from the embedded lobby shows in the frame too. The host handshake is ./embedHost.
- * Depends on:     react, ../shell/*, ../lobby/Lobby, ../match/MatchPage, ../boards/*, ./embedHost,
+ * Depends on:     react, @seasonal/kit/react (useDockView), ../shell/*, ../lobby/Lobby, ../match/MatchPage, ../boards/*, ./embedHost,
  *                 ./embed.css
  * Used by:        ../main
  * Spec:           docs/spec/07-integration.md §1; Bingo 07 §3.1–§3.3
  */
+import { useDockView } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 import { LeaderboardPage } from '../boards/LeaderboardPage.js';
@@ -26,6 +27,9 @@ import './embed.css';
 type EmbedRoute = Extract<Route, { name: 'embed' }>;
 
 export function EmbedShell({ first }: { readonly first: EmbedRoute }): ReactElement | null {
+  // The kit's view marks on <html> (K167), which the style sheets switch on; the embed has no
+  // header that sets them.
+  useDockView();
   const route = useRoute();
   const shown = route.name === 'embed' || route.name === 'match' ? route : first;
   const watching = shown.name === 'match' || shown.view === 'match';

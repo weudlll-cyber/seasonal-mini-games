@@ -8,15 +8,15 @@
  *                 it, on the oval table the open felt's rows above and below the cards (O210) and
  *                 the scale of the picture it is drawn in (O211), and each flight's label width in
  *                 its own type; plus the label's text.
- *                 Reads the page only, in the page's px under its zoom (./chipOrigins
- *                 `pageRect`, O214 N1); the placing is ./flights'.
+ *                 Reads the page only, in the window's px (./chipOrigins `pageRect`); the placing is
+ *                 ./flights'.
  * Depends on:     @smg-game/mind-games (Choice), ./chipOrigins, ./flights
  * Used by:        ./FlightBand
  * Spec:           docs/spec/02e-game-mind-games.md §11.1
  */
 import type { Choice } from '@smg-game/mind-games';
 
-import { measureOrigins, pageRect, zoomOf, type Rect } from './chipOrigins.js';
+import { measureOrigins, pageRect, type Rect } from './chipOrigins.js';
 import { ICON_PX, type Flight, type Layout } from './flights.js';
 
 // What a flight's label says, and its class.
@@ -36,14 +36,13 @@ export function labelWidths(
   const probe = document.createElement('span');
   probe.style.visibility = 'hidden';
   band.append(probe);
-  const zoom = zoomOf(band);
   const widths = new Map<string, number>();
   for (const f of flights) {
     const label = labelOf(f, names);
     if (label === null) continue;
     probe.className = label.className;
     probe.textContent = label.text;
-    widths.set(f.key, probe.getBoundingClientRect().width / zoom);
+    widths.set(f.key, probe.getBoundingClientRect().width);
   }
   probe.remove();
   return widths;
@@ -62,26 +61,25 @@ export function layoutOf(
   widths: Map<string, number>,
 ) {
   const host = hostOf(band);
-  const zoom = zoomOf(host);
-  const box = pageRect(host, zoom);
+  const box = pageRect(host);
   const frames = [...(band.parentElement?.querySelectorAll<HTMLElement>('.mg-frame') ?? [])];
   const cards: Partial<Record<Choice, { middle: number; room: number }>> = {};
   for (const c of options) {
     const frame = frames.find((f) => f.dataset['choice'] === c);
-    const r = frame === undefined ? undefined : pageRect(frame, zoom);
+    const r = frame === undefined ? undefined : pageRect(frame);
     if (frame !== undefined && r !== undefined)
       cards[c] = { middle: r.left - box.left + r.width / 2, room: frame.clientWidth };
   }
   const unit = unitOf(band);
   const layout: Layout = {
     width: box.width,
-    bandTop: pageRect(band, zoom).top - box.top,
-    origins: measureOrigins(band, box, zoom),
+    bandTop: pageRect(band).top - box.top,
+    origins: measureOrigins(band, box),
     cards,
     labelPx: (f) => widths.get(f.key) ?? 0,
     unit,
   };
-  const rows = rowsOf(band, frames, { box, unit, zoom });
+  const rows = rowsOf(band, frames, { box, unit });
   return rows === null ? layout : { ...layout, rows };
 }
 
@@ -108,12 +106,12 @@ const LABEL_ROOM = 22;
 function rowsOf(
   band: HTMLElement,
   frames: readonly HTMLElement[],
-  { box, unit, zoom }: { readonly box: Rect; readonly unit: number; readonly zoom: number },
+  { box, unit }: { readonly box: Rect; readonly unit: number },
 ) {
   const felt = band.closest('.mg-table[data-scene="oval"]')?.querySelector('.smg-felt');
   if (felt == null || frames.length === 0) return null;
-  const f = pageRect(felt, zoom);
-  const rects = frames.map((e) => pageRect(e, zoom));
+  const f = pageRect(felt);
+  const rects = frames.map((e) => pageRect(e));
   const top = Math.min(...rects.map((r) => r.top));
   const bottom = Math.max(...rects.map((r) => r.bottom));
   const coin = (ICON_PX / 2) * unit;
