@@ -1,0 +1,46 @@
+/*
+ * @file   apps/web/src/round/roomResultBoard.css
+ * @module web/round
+ * @brief  The result room of a board game: the board at the left, the podium and the placings at the right.
+ *
+ * Responsibility: DECISIONS O214 N5, O221. The board (the game's object, `resultLayout: 'board'`) takes the
+ *                 grid's left column over the stage's and the placings' rows; the podium and the placings
+ *                 stand at the right, the guesses and the rest below. Split from ./roomResult.css.
+ * Used by:        ./RoomResult
+ * Spec:           docs/spec/02d-game-seasonal-target.md §9
+ */
+/* A board game: the board at the left over the stage's and the placings' rows, the podium and
+   the placings at the right, the guesses and the rest below. */
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] {
+  grid-template-columns: minmax(0, 1fr) 23rem;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage {
+  display: contents;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage-reveal {
+  grid-column: 1;
+  grid-row: 2 / 4;
+  align-items: stretch;
+  height: 28rem;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage-podium {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-placings {
+  grid-column: 2;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-guesses {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-more {
+  grid-row: 5;
+}

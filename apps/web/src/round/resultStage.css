@@ -8,7 +8,7 @@
  *                 width does not hold both (a phone), the object goes under the podium. The game's
  *                 own rules for its object are unchanged: it follows the screen's scale only where the
  *                 game writes its sizes with the kit's `--fit` (no zoom of ours, no measurement that
- *                 scales it, O221). A board game's stage is placed by ./roomResult.css. Named
+ *                 scales it, O221). A board game's stage is placed by ./roomResultBoard.css. Named
  *                 `result-stage`: the live round's box is `.round-stage` (./round.css), and a shared
  *                 name gave every round this padding (sweep, round 9).
  * Spec:          docs/spec/02-game-guess-the-number.md §9

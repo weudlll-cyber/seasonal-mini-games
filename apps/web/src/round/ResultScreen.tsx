@@ -22,7 +22,7 @@
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §8, §9, §10; docs/spec/03-seasonal-specials.md §5
  */
-import { ResultFrame, useFitScale } from '@seasonal/kit/react';
+import { ResultFrame, useDockView, useFitScale } from '@seasonal/kit/react';
 import type { GameWeb } from '@smg-game/registry/web';
 import type { ReactElement } from 'react';
 
@@ -56,8 +56,11 @@ function OwnResult(p: ResultProps & { readonly game: GameWeb }): ReactElement {
   const part = (which: 'reveal' | 'history') => (
     <GamePart state={state} game={p.game} viewerKey={p.viewerKey} part={which} />
   );
-  // The grid fills the height above the chat; its next-round box (the fixed part) shows whole
-  // at the screen's scale (O111).
+  // The grid fills the height above the chat. On a desktop its fixed parts are two hidden boxes: the
+  // rows of the game's reveal (the headline, the winners, the cards) and the standings' floor under
+  // them; the standings and the next-round box scroll in their boxes, so the kit never counts their
+  // hidden rows (O221). On a phone the next-round box is the fixed part (./NextRound).
+  const phone = useDockView() === 'phone';
   const fit = useFitScale<HTMLElement>('mini-games', `${state.roundId}|own`, true, AFTER_FONTS);
   return (
     <section
@@ -80,6 +83,12 @@ function OwnResult(p: ResultProps & { readonly game: GameWeb }): ReactElement {
         round={p.roundNo ?? null}
       />
       {p.next}
+      {phone ? null : (
+        <>
+          <span className="round-own-rows" data-sk-fit-fixed="" aria-hidden="true" />
+          <span className="round-own-floor" data-sk-fit-fixed="" aria-hidden="true" />
+        </>
+      )}
     </section>
   );
 }

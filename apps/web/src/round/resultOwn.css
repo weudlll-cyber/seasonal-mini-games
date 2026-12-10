@@ -67,6 +67,32 @@
   grid-column: 2;
 }
 
+/* The next-round box fills its cells and never sets their height (size containment): the rows are the
+   game's reveal's and the standings' floor, and its pre-picks scroll inside it (O221). */
+html[data-sk-view='desktop'] .round-result--own > .next-round {
+  contain: size;
+}
+
+/* The fit's fixed parts on a desktop (./ResultScreen): two hidden boxes, the rows of the reveal (the
+   headline, the winners, the cards) and the standings' floor under them, the grid's last row's 142 px. The standings and the next-round box scroll in their cells and are no part, so the kit
+   never counts their hidden rows. */
+.round-own-rows,
+.round-own-floor {
+  grid-column: 1;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.round-own-rows {
+  grid-row: 1 / 4;
+}
+
+.round-own-floor {
+  grid-row: 4;
+  align-self: start;
+  height: 142px;
+}
+
 /* The panels: the surface, a hairline, the reference's radius. */
 .round-standings,
 .round-result--own > .next-round {

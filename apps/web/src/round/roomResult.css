@@ -13,11 +13,11 @@
  *                 waiting area at the right (376 px, as Mind Games' next-round box) with the team result and
  *                 the standings under it; without it, they follow below. A board game: the board
  *                 at the left over the stage's and the placings' rows, the podium and the placings
- *                 at the right. A phone is ./roomResultPhone.css (split off for the line limit).
+ *                 at the right (./roomResultBoard.css). A phone is ./roomResultPhone.css (split off for the line limit).
  *                 The text follows the screen's scale (O111, the kit's fitted sizes, their floors
- *                 kept): the first part is the fixed part (on a phone "Closest to winning" too); the
- *                 lists scroll in their boxes with "More below" (./RoomPanel), and the docked grid's
- *                 lists' row is never lower than the placings (round 11, K127). The right column
+ *                 kept): the head and the stage are the fixed parts (on a phone the placings and "Closest to winning"
+ *                 too); the lists scroll in their boxes with "More below" (./RoomPanel), and the docked
+ *                 grid's lists' row is never lower than the floor part's height (`--room-floor`, K127, O221). The right column
  *                 is ./roomResultSide.css.
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/02d-game-seasonal-target.md §11
  */
@@ -263,40 +263,4 @@ html[data-sk-view='desktop']
      (rows 1 and 2) stretched the head's and the stage's rows by 66 px at the fit's floor, and the
      fit never fitted (measured at 1280 x 720 on kit v0.60.1, O221). */
   min-height: 0;
-}
-
-/* A board game: the board at the left over the stage's and the placings' rows, the podium and
-   the placings at the right, the guesses and the rest below. */
-html[data-sk-view='desktop'] .round-result--room[data-layout='board'] {
-  grid-template-columns: minmax(0, 1fr) 23rem;
-}
-
-html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage {
-  display: contents;
-}
-
-html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage-reveal {
-  grid-column: 1;
-  grid-row: 2 / 4;
-  align-items: stretch;
-  height: 28rem;
-}
-
-html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage-podium {
-  grid-column: 2;
-  grid-row: 2;
-  align-self: end;
-}
-
-html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-placings {
-  grid-column: 2;
-}
-
-html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-guesses {
-  grid-column: 1 / -1;
-  grid-row: 4;
-}
-
-html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-more {
-  grid-row: 5;
 }

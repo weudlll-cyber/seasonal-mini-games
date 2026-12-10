@@ -8,11 +8,10 @@
  *                 spacing in a lobby, so inside the room they are made close (the kit's `--fit` scales
  *                 the gaps, the figures, the team result in two columns): "Next round" shows its heading, its line and one row of figures under
  *                 "Players" whole, the team result and the match standings' heading and first row the
- *                 same; a longer list scrolls inside its box with the kit's "More below". The least
- *                 height of "Next round" is written in the room's own units from the fit
- *                 (heading, line, group title and one figure row: about 12.5 rem and 6 rem of the
- *                 fit, measured on the preview in round 12); the lower panel's least height is likewise written from the fit,
- *                 about 11 rem and 5 rem of it (the placings beside it set the row's least too, ./roomResult.css).
+ *                 same; a longer list scrolls inside its box with the kit's "More below". The lists are not fixed
+ *                 parts of the fit: the floor part `.room-result-floor` (a hidden box the height of their least
+ *                 row, `--room-floor`, ./roomResult.css) stands for them, so the kit never counts their
+ *                 hidden rows and the screen fits (O221).
  *                 The viewer's own row in a ranking (the placings, the match standings) stands pinned
  *                 at the top of the scrolling box, so the "More below" fade never covers it (O218 4).
  * Used by:        ./RoomResult

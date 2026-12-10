@@ -15,7 +15,8 @@
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 .round-result--own:has(.mg-result) {
-  padding: var(--sk-space-2);
+  /* At the result's scale (`--fit`, O221): the room's edge gives way where the screen is tight. */
+  padding: calc(var(--fit, 1) * var(--sk-space-2));
   color: var(--smg-on-room);
   background: var(--smg-room);
   box-shadow: var(--smg-room-shadow);
@@ -97,7 +98,8 @@ html[data-sk-view='desktop'] .round-result--own .mg-winners {
 }
 
 html[data-sk-view='desktop'] .round-result--own .mg-winners .smg-cheer {
-  --smg-cheer-size: 2.4rem;
+  /* At the result's scale (`--fit`, O221). */
+  --smg-cheer-size: calc(2.4rem * var(--fit, 1));
 }
 
 /* A phone has no fixed height: the page's order and scroll stay as they are. */

@@ -15,14 +15,15 @@
  *                 standings under it; without it they follow below.
  *                 A board game's object (`resultLayout: 'board'`) takes the free height instead
  *                 (./roomResult.css). Lists are plain, with busts and thin dividers. The
- *                 screen's scale (O111): the first part's head, stage and placings (and, on a
- *                 phone, "Closest to winning") are its fixed parts (`data-sk-fit-fixed`; the first
- *                 part has no box of its own on a desktop), the lists scroll in their boxes. They fit the grid's own
- *                 height on a desktop, and on a phone the area that scrolls around it; a board
+ *                 screen's scale (O111, O221): on a desktop with the chat docked the fixed parts
+ *                 (`data-sk-fit-fixed`) are the head, the stage and a floor part standing for the lists'
+ *                 least row; the lists scroll in their boxes, so the kit never counts their hidden rows.
+ *                 Otherwise the placings are fixed too, and on a phone "Closest to winning". They fit the
+ *                 grid's own height on a desktop, and on a phone the area that scrolls around it; a board
  *                 game's first part is that area's height there already (the board gives way).
  * Depends on:     react, @seasonal/kit/react (useDockView, useFitScale), @smg-game/registry/web (types),
  *                 ./ResultPieces, ./ResultParts, ./ResultStage, ./RoomPanel, ./MatchStandings,
- *                 ./playerMarks, ./roomResult.css, ./roomResultFit.css, ./roomResultPhone.css, ./roomResultSide.css
+ *                 ./playerMarks, ./roomResult.css, ./roomResultBoard.css, ./roomResultFit.css, ./roomResultPhone.css, ./roomResultSide.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -45,6 +46,7 @@ import {
 import { ResultStage } from './ResultStage.js';
 import { RoomPanel } from './RoomPanel.js';
 import './roomResult.css';
+import './roomResultBoard.css';
 import './roomResultFit.css';
 import './roomResultPhone.css';
 import './roomResultSide.css';

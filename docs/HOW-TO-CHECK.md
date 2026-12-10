@@ -250,7 +250,10 @@ gh workflow run sweep.yml --ref feat/game-scenes -f checks=probe,floors
 ```
 
 - The first is the full run (once, at the end of a big move). The second re-checks only what a
-  fix can change: `checks` is a comma list of `probe`, `floors`, `axe`, `contrast`.
+  fix can change: `checks` is a comma list of `probe`, `floors`, `axe`, `contrast`. The input
+  `-f dpr=1.5` runs every window at the owner's pixel ratio (Windows at 150 %), where a layout's
+  rounding differs; the edges `1280 x 630` and `1279 x 663` (`e2e/sweepLooks.ts`) are the owner's page.
+  Verified 2026-12-10.
 - Find the run with `gh run list --workflow sweep.yml --limit 3` and wait for it with
   `gh run watch` (as above). It takes 30–50 minutes.
 - Findings: a red run's failing log lists each finding with its screen, size and check
@@ -274,9 +277,8 @@ element's `getBoundingClientRect()` and its parents', and print them.
   refused by the page's Content Security Policy (`style-src 'self'`).
 - The preview is website mode: its chat is the website's stand-in, with no `chat-input`. A finding
   in the game's own chat panel can only be reproduced by the sweep (standalone mode).
-- Under the page zoom (`--screen-zoom`, `@smg/ui` screenScale) a rect is in the window's pixels and
-  `clientWidth`, `offsetHeight` and CSS values are in the page's own. Divide or multiply by
-  `rect.width / el.offsetWidth` before comparing them.
+- There is no page zoom since O221: rects, `clientWidth` and CSS values are in the same px (the rule
+  of rounds 11 to 14, to divide by `rect.width / el.offsetWidth`, is gone).
 - Touches: the preview's database only (`smg_preview`). Time: 10–30 s a run. Verified 2026-12-09.
 - To try a CSS change before a rebuild (a build is two minutes): in the page, find a same-origin
   sheet (`[...document.styleSheets].find(s => s.cssRules.length > 50)`) and call
@@ -290,9 +292,16 @@ element's `getBoundingClientRect()` and its parents', and print them.
 - A result at a size, per game: fit and the docked lower panel's own row against the "More below" fade
   (the fade's height is the pseudo-element's `height`; since the page zoom is gone, O221, rects and
   `offsetHeight` are in the same px). Round 14 kept it
-  as `logs/r14-look.mjs` (`result|mind|lobby`, games, sizes; `SHOT=1`, `RULES=`; it still reads the old zoom: check before use). The standings can be
+  as `logs/r14-look.mjs` (`result|mind|lobby`, games, sizes; `SHOT=1`, `RULES=`; `DPR=1.5` for the owner's screen; round 15 reads no zoom). The standings can be
   empty for a second after the result opens: wait 3 s. A rule that makes the lower panel's least height
   larger drops the fit to its floor and the grid overflows the window (tried, round 14). Verified 2026-12-09.
+- Why a fitted screen scrolls (`data-sk-fit="scroll"`): the kit counts a fixed part's bottom plus the most
+  any clipping or scrolling box inside it hides (`fitMeasure.js` `hidden`), so a growing list inside a
+  fixed part never fits. Keep lists outside the marked parts and mark a hidden box the height of their
+  least row as a part instead (`.room-result-floor`, O221). A grid whose rows are 'auto' shrinks a
+  head whose 'min-height: 0' is explicit when a neighbouring row is fixed: give it 'min-height: auto'.
+  `DPR=1.5 node logs/k60-look.mjs result <games> 1279x663,1280x630` prints `fit@s` or `scroll@s` per
+  game; `logs/k60-struct.mjs <game> <size>` prints the grid's rows and children. Verified 2026-12-10.
 - Seat names: a probe over `.smg-seat-name` (the rotated boxes' corners from `offsetWidth`,
   `offsetHeight`, the box's centre and the lean, then a separating-axis test between every two)
   finds names that overlap, leave the picture's frame (`.mg-scene`) or break inside a word
@@ -418,7 +427,9 @@ gh api -H "Accept: application/vnd.github.raw" "repos/weudlll-cyber/seasonal-kit
 - The tag's commit (for the pinned workflows in `.github/workflows/ci.yml` and `release.yml`): the tag
   is annotated, so read the tag object, then its commit:
   `gh api repos/weudlll-cyber/seasonal-kit/git/ref/tags/v0.58.0 --jq .object.sha`, then
-  `gh api repos/weudlll-cyber/seasonal-kit/git/tags/<that sha> --jq .object.sha`.
+  `gh api repos/weudlll-cyber/seasonal-kit/git/tags/<that sha> --jq .object.sha`. Pin the **commit** the
+  second call gives: the tag object's sha from the first call is refused as a workflow ref (the run
+  fails in 0 s with "workflow file issue"; v0.60.1, 2026-12-10).
 - Replace the version in every `package.json` that names the kit (`grep -rn "seasonal-kit#" --include=package.json .`),
   and the tag and commit in the two workflow files, with one `sed -i` per group of files. Then:
 
