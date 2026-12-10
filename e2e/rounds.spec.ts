@@ -87,10 +87,7 @@ test('journey 1: a shared round from start to result, also on a phone', async ({
 // first part shows the top three, "All placings" every one (T145).
 async function solveOrder(host: Person): Promise<void> {
   await host.page.getByTestId('all-placings').click();
-  const rows = await host.page
-    .getByTestId('placings')
-    .locator('tbody tr:not(.round-pinned)')
-    .allTextContents();
+  const rows = await host.page.getByTestId('placings').locator('tbody tr').allTextContents();
   expect(rows[0]).toMatch(/^1\s*dev-player-1/);
   expect(rows[1]).toMatch(/^2\s*dev-player-2/);
   // The host plays too (O16) and, like player 3, did not guess.

@@ -115,7 +115,7 @@ function afterNext(lobby: LobbyProps, live: RoundLive): ReactElement {
   return GAME_SCREENS[match.gameId]?.ownResult === true ? (
     nextBox(match, live, refresh)
   ) : (
-    <Side {...lobby} chat={null} after />
+    <Side {...lobby} after />
   );
 }
 
@@ -127,7 +127,10 @@ function afterNext(lobby: LobbyProps, live: RoundLive): ReactElement {
 function chatPlace(games: readonly GameInfoView[], gameId: string, phase: Phase) {
   const docked = docksChat(games, gameId) && phase !== 'waiting';
   const screens = GAME_SCREENS[gameId];
-  const ownAfter = docked && (screens?.ownResult === true || screens?.room !== undefined);
+  // A result room also holds the waiting area when the chat is not docked (Seasonal Target), so no part of the
+  // result lies outside the room (round 15, rule e); its chat stays in that area.
+  const room = screens?.room !== undefined;
+  const ownAfter = docked ? screens?.ownResult === true || room : room && phase === 'after';
   return { docked, ownAfter, bar: chatBarOf(games, gameId) };
 }
 

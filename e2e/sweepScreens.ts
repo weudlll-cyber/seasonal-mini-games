@@ -127,7 +127,7 @@ const stageOverlaps = (game: string) => stageOverlapsOf(game, game in ROWS);
 // view at every size and font. No size list: the sweep measures where head, the reveal's 4 rem and
 // three real rows do not fit and accepts the result's own scroll exactly there.
 const PLACINGS_FLOOR: VisibleFloor = {
-  selector: '[data-testid="placings"] tbody tr:not(.round-pinned)',
+  selector: '[data-testid="placings"] tbody tr',
   least: 3,
   first: true,
   decision: 'O179, K138',

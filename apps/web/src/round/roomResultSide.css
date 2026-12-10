@@ -12,8 +12,8 @@
  *                 parts of the fit: the floor part `.room-result-floor` (a hidden box the height of their least
  *                 row, `--room-floor`, ./roomResult.css) stands for them, so the kit never counts their
  *                 hidden rows and the screen fits (O221).
- *                 The viewer's own row in a ranking (the placings, the match standings) stands pinned
- *                 at the top of the scrolling box, so the "More below" fade never covers it (O218 4).
+ *                 The viewer's own row in a ranking (the placings, the match standings) is one sticky row,
+ *                 pinned to the edge it would leave by; "More below" is the panel's own line (./RoomPanel).
  * Used by:        ./RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -30,12 +30,68 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more h2
   line-height: 1.2;
 }
 
-html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting {
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-next
+  .match-waiting {
   gap: calc(var(--fit, 1) * 6px);
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more > * + * {
   margin-top: calc(var(--fit, 1) * 6px);
+}
+
+/* "Next round" fills its panel: its line and "Players" stand at the top in the kit's small fitted size (one line, at
+   the text floor), and the figures' list takes the rest of the height and scrolls in its own body, so a figure
+   always shows its name whole under it and "More below" is the line under the last row (round 15, rules a, c). */
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-next
+  > .room-panel-body {
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-next
+  .match-side {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-next
+  .match-waiting {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-next
+  .match-waiting-main {
+  flex: none;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-next
+  .match-waiting-panel {
+  flex: 1 1 auto;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting h2,
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting h3 {
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+  line-height: 1.2;
 }
 
 /* The team result in two columns (up to four teams, two rows), so with the standings' heading and
@@ -71,10 +127,10 @@ html[data-sk-view='desktop'] .room-result-floor {
   pointer-events: none;
 }
 
-/* The viewer's own row is pinned at the top of a scrolling ranking, so the kit's "More below" fade at
-   the foot never covers it (O218 4): a copy stands first in the list (./MatchStandings, ./ResultParts
-   Placings, unless the row is the first one) and sticks to the box's top, on an opaque ground. The
-   table's wrapper does not clip (it would be the sticky row's scroll box). */
+/* The viewer's own row is one row, pinned to the edge of the scrolling list it would leave by (round 15, rule b): at the top
+   when it has scrolled above, at the foot when it lies below. It is never a second copy, and the foot line "More below"
+   (./RoomPanel) is the panel's own, so nothing covers it. The table's wrapper does not clip (it would be the sticky row's
+   scroll box). */
 html[data-sk-view='desktop']
   .round-result--room[data-next]
   :is(.room-result-placings, .room-result-more)
@@ -85,25 +141,25 @@ html[data-sk-view='desktop']
 html[data-sk-view='desktop']
   .round-result--room[data-next]
   :is(.room-result-placings, .room-result-more)
-  tr.round-pinned {
+  tr.round-you {
   position: sticky;
   top: 0;
+  bottom: 0;
   z-index: 1;
 }
 
 html[data-sk-view='desktop']
   .round-result--room[data-next]
   :is(.room-result-placings, .room-result-more)
-  tr.round-pinned
+  tr.round-you
   > td {
   background:
     linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg)), var(--smg-scene-panel);
 }
 
-/* The lower panel is close: a slim fade (as the own result's standings, ./resultOwn.css) and a
-   tighter line, so the heading and the viewer's row lie above it in the panel's least height. */
+/* The lower panel is close: a tighter line, so the heading and the viewer's row lie above "More below" in the panel's least
+   height. */
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more {
-  --sk-scroll-fade-height: 0.75rem;
   line-height: 1.2;
 }
 

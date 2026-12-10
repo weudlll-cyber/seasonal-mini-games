@@ -8,8 +8,7 @@
  *                 height, and the kit's `--fit` (0.6 to 1.5) sizes what the room multiplies by it. There
  *                 is no page zoom and no un-zoom here any more (the page zoom of N1 is gone, O221). A
  *                 desktop's grid gives way to the height above the chat (the list scrolls inside its box);
- *                 a phone's room is as tall as its content, so a box under it is never overlapped. A
- *                 result with no docked chat (Seasonal Target) gets its height from the scrolling area.
+ *                 a phone's room is as tall as its content, so a box under it is never overlapped.
  * Used by:        ./RoomResult
  * Spec:           docs/spec/04-software-architecture.md §4.6
  */
@@ -36,18 +35,4 @@
 html[data-sk-view='desktop'] .round-result-fit,
 html[data-sk-view='desktop'] .round-result-fit > .round-result--room {
   min-height: 0;
-}
-
-/* A result without a docked chat (Seasonal Target's panel chat) sits in a grid that scrolls as one
-   area, so its row is as tall as the content and the root would never be short of room. The row
-   takes the area's height and the root the row's, so the kit's fit scales the room to the screen
-   and the lists scroll inside their boxes (journey 28). */
-html[data-sk-view='desktop']
-  .match-result-page.one-screen
-  > .match-after:not(.match-after--docked) {
-  grid-template-rows: minmax(0, 1fr);
-}
-
-html[data-sk-view='desktop'] .match-after:not(.match-after--docked) > .round-result-fit {
-  height: 100%;
 }

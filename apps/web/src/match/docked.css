@@ -83,7 +83,7 @@ html[data-sk-view='desktop'] .match-docked .match-after:not(.match-after--docked
 }
 
 /* The column beside it fills the row and never sets its height (size containment): the
-   players' list scrolls in its own box with the kit's "More below" (O209, amending O110's
+   players' list scrolls in its own box, "More below" a line of the panel's own (O209, round 15, amending O110's
    column that scrolled with the result), so no row is cut at the area's edge unmarked. */
 html[data-sk-view='desktop'] .match-docked .match-after:not(.match-after--docked) > .match-side {
   max-height: none;
@@ -107,9 +107,6 @@ html[data-sk-view='desktop']
   grid-auto-rows: max-content;
   gap: var(--sk-space-1);
   overflow-y: auto;
-  /* The sign's fade ends in the panel's colour and takes the rows' gap back. */
-  --sk-scroll-fade: var(--sk-color-surface);
-  --sk-scroll-gap: var(--sk-space-1);
 }
 
 /* The waiting area beside a list game's result (O110, the owner's reference): its headings

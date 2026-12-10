@@ -187,7 +187,7 @@ test('journey 19: the summary of a 12-player match fits one screen', async ({ br
     await hostMenu(p);
     await p.page.getByTestId('end-match').click();
     await p.page.getByTestId('end-match-yes').click();
-    const rows = p.page.getByTestId('match-standings').locator('tbody tr:not(.round-pinned)');
+    const rows = p.page.getByTestId('match-standings').locator('tbody tr');
     await expect(rows).toHaveCount(12);
     await summaryFits(p.page);
     await p.page.setViewportSize(WIDE);

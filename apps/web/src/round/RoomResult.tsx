@@ -84,7 +84,6 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
           viewerKey={viewerKey}
           marks={roundMarks(state, game, viewerKey)}
           title={<h2 id="placings-title">Placings</h2>}
-          pinOwn={p.next !== undefined}
           foot={<TeamLine state={state} />}
         />
       </RoomPanel>
@@ -98,9 +97,9 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
 
 // The panels after the first part: "Closest to winning", the waiting area, the team result and the standings.
 function RoomLists(
-  p: RoomProps & { readonly phone: boolean; readonly lists: boolean },
+  p: RoomProps & { readonly phone: boolean; readonly lists: boolean; readonly board: boolean },
 ): ReactElement {
-  const { state, game, viewerKey, phone, lists } = p;
+  const { state, game, viewerKey, phone, lists, board } = p;
   const hasNext = p.next !== undefined;
   return (
     <>
@@ -120,9 +119,9 @@ function RoomLists(
       {/* Docked it scrolls inside its box, "More below" and a keyboard stop while it does. */}
       <RoomPanel className="room-result-more" label="Team result and match standings">
         <Teams state={state} />
-        <MatchStandings standings={p.standings} viewerKey={viewerKey} pinOwn={hasNext} />
+        <MatchStandings standings={p.standings} viewerKey={viewerKey} />
       </RoomPanel>
-      {lists && !hasNext ? <LowerFloor /> : null}
+      {lists && board ? <LowerFloor /> : null}
     </>
   );
 }
@@ -164,7 +163,7 @@ export function RoomResult(p: RoomProps): ReactElement {
         data-next={hasNext ? 'true' : undefined}
       >
         <FirstPart {...p} lists={lists} />
-        <RoomLists {...p} phone={phone} lists={lists} />
+        <RoomLists {...p} phone={phone} lists={lists} board={board} />
       </div>
     </section>
   );

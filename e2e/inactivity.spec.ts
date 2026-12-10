@@ -98,7 +98,7 @@ test('journey 37: an idle player is out of time and the individual round ends ea
     await expect(result.getByRole('heading', { level: 1 })).toHaveText(
       'Everyone still in the round found their number.',
     );
-    const rows = p.page.getByTestId('placings').locator('tbody tr:not(.round-pinned)');
+    const rows = p.page.getByTestId('placings').locator('tbody tr');
     await expect(rows.filter({ hasText: 'dev-player-1' })).toContainText(/^timed out/);
     await expect(rows.filter({ hasText: 'bot-01' })).toContainText(/^1/);
     await shot(p.page, 'result');

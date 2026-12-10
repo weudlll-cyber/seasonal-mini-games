@@ -42,7 +42,7 @@
 .room-result-head,
 .room-result-placings,
 .room-result-guesses,
-.room-result-more:not(:empty),
+.room-result-more:not(:has(> .room-panel-body:empty)),
 .room-result-next {
   --sk-color-text: var(--smg-scene-ink);
   --sk-color-text-muted: var(--smg-scene-muted);
@@ -58,12 +58,38 @@
   border-radius: 18px;
 }
 
+/* A panel: a shell that does not scroll, its body that does, and under the body "More below" on a line of its own (./RoomPanel,
+   round 15, rule a). The kit's sign, a fade over the box's bottom edge, is off: it lay over row text. */
+.room-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.room-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.room-panel-body.sk-scroll-box[data-sk-more='true']::after {
+  content: none;
+}
+
+.room-panel-more {
+  flex: none;
+  padding-top: 2px;
+  text-align: center;
+  line-height: 1.2;
+  color: var(--sk-color-text-muted);
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+}
+
 /* The team result and the standings: a gap between the one's last line and the other's heading. */
 .room-result-more > * + * {
   margin-top: var(--sk-space-2);
 }
 
-.room-result-more:empty {
+.room-result-more:has(> .room-panel-body:empty) {
   display: none;
 }
 
@@ -180,7 +206,7 @@ html[data-sk-view='desktop'] .round-result--room {
 html[data-sk-view='desktop'] .room-result-head,
 html[data-sk-view='desktop'] .room-result-placings,
 html[data-sk-view='desktop'] .room-result-guesses,
-html[data-sk-view='desktop'] .room-result-more:not(:empty),
+html[data-sk-view='desktop'] .room-result-more:not(:has(> .room-panel-body:empty)),
 html[data-sk-view='desktop'] .room-result-next {
   padding: calc(var(--fit, 1) * 6px) 16px;
 }
@@ -237,7 +263,9 @@ html[data-sk-view='desktop'] .round-result--room[data-next] {
      (the fixed part `.room-result-floor`, whole top three, round 11, K127); each list scrolls inside its box
      with the kit's "More below" in what the row has, so the lists never count for the fit (K127). */
   --room-floor: calc(8.5rem + 5rem * var(--fit, 1));
-  grid-template-rows: auto auto minmax(var(--room-floor), 1fr);
+  /* The head's and the stage's rows are their content's (max-content): with `auto` they shrank under it when the
+     lists' row took the rest (the head lay over the stage at 1279 x 663, round 15). */
+  grid-template-rows: max-content max-content minmax(var(--room-floor), 1fr);
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-next {
@@ -248,15 +276,6 @@ html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-next 
 html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-more {
   grid-column: 3;
   grid-row: 3;
-}
-
-html[data-sk-view='desktop']
-  .round-result--room[data-next]
-  :is(.room-result-placings, .room-result-guesses),
-html[data-sk-view='desktop']
-  .round-result--room[data-next]
-  > :is(.room-result-next, .room-result-more) {
-  overflow-y: auto;
 }
 
 /* The right column fills its rows and never sets their height (size containment): the rows are

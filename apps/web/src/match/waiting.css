@@ -26,6 +26,13 @@
   display: contents;
 }
 
+/* The players' panel (./WaitingArea, ../round/RoomPanel): a shell that fills its cell; its body, `.match-waiting-players`, scrolls
+   and "More below" is a line of the shell's own, never over a figure (round 15, rule a). */
+.match-waiting-panel {
+  min-width: 0;
+  min-height: 0;
+}
+
 /* Compact rows, everywhere on the waiting page (the kit's dense-list tokens). */
 .match-lobby .match-waiting,
 .match-lobby .match-waiting-main,
@@ -63,8 +70,11 @@
 /* The players' box lies on the room's ground, not on a panel: its fade ends in the ground's colour
    where "More below" shows (a light band over the dark room was the owner's 2026-12-09 observation). */
 .match-waiting.smg-room .match-waiting-players {
-  --sk-scroll-fade: var(--smg-scene-ground);
   /* The sign's words are muted text, so on the dark ground they take the ground's own ink. */
+  --sk-color-text-muted: var(--smg-scene-on-bg);
+}
+
+.match-waiting.smg-room .match-waiting-panel {
   --sk-color-text-muted: var(--smg-scene-on-bg);
 }
 
@@ -112,14 +122,4 @@ html[data-sk-view='desktop'] .match-lobby .match-waiting-players {
      shrinks to one row. */
   grid-auto-rows: max-content;
   overflow-y: auto;
-}
-
-/* The players' box is the kit's ScrollBox (./WaitingArea): its fade ends in the page's surface (in a
-   room, the room's ground, above) and takes the rows' gap back. */
-html[data-sk-view='desktop'] .match-lobby .match-waiting:not(.smg-room) .match-waiting-players {
-  --sk-scroll-fade: var(--sk-color-surface);
-}
-
-html[data-sk-view='desktop'] .match-lobby .match-waiting-players {
-  --sk-scroll-gap: var(--sk-space-1);
 }
