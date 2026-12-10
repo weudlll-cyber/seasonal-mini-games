@@ -74,11 +74,11 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
 }
 
 /* The fit's fixed parts on a desktop (./ResultScreen): two hidden boxes, the rows of the reveal (the
-   headline, the winners, the cards) and the standings' floor under them, the grid's last row's floor (8.875 rem x the fit's scale, round 16). The standings and the next-round box scroll in their cells and are no part, so the kit
+   headline, the winners, the cards) and the standings' floor under them, the grid's last row's floor (6.5 rem x the fit's scale, round 16). The standings and the next-round box scroll in their cells and are no part, so the kit
    never counts their hidden rows. */
-/* The standings' floor: the head and three rows, in rem at the fit's scale so it shrinks with the screen (round 16, Q3). */
+/* The standings' floor: the head and about two rows (6.5 rem), in rem at the fit's scale so it shrinks with the screen (round 16, Q3). */
 .round-result--own {
-  --own-floor: calc(8.875rem * var(--fit, 1));
+  --own-floor: calc(6.5rem * var(--fit, 1));
 }
 
 .round-own-rows,
