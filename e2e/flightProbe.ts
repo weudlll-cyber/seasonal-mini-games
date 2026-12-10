@@ -144,7 +144,10 @@ function replaced(p: Probe, wave: readonly Element[], at: number): void {
   }
 }
 
-// The flights a render removed, none before its life's end; the flights it added.
+// The flights a render removed, none before its life's end; the flights it added. A flight's birth is
+// noted when the observer is called, which a loaded page delays (CI runs and a busy machine measured
+// 2337 to 2370 ms against a 2400 ms life), so "before its end" has 120 ms of room: a render that
+// replaces flights early removes them seconds early, far outside it.
 function removed(p: Probe, records: readonly MutationRecord[]): Element[] {
   const wave: Element[] = [];
   for (const r of records) {
@@ -154,7 +157,7 @@ function removed(p: Probe, records: readonly MutationRecord[]): Element[] {
     for (const n of r.removedNodes) {
       if (!(n instanceof Element) || !p.born.has(n)) continue;
       const lived = performance.now() - (p.born.get(n) ?? 0);
-      if (lived < own(n).standEnd + p.times.fade - 30)
+      if (lived < own(n).standEnd + p.times.fade - 120)
         bad(p, 'leftover', `a flight removed after ${String(Math.round(lived))} ms`);
       p.born.delete(n);
     }
