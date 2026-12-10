@@ -8,7 +8,7 @@
  *                 words with the margin or closest miss and the fairness proof; across the top
  *                 the stage (./ResultStage: the podium of the placed players and the game's object
  *                 large beside it); under it the placings, top three with "All placings" and the
- *                 team line (the panels are ./RoomPanel: whole, or "More below" where one scrolls;
+ *                 team line (the panels are @smg/ui RoomPanel: whole, or "More below" where one scrolls;
  *                 "All placings" shares the panel's heading line). Beside the placings "Closest to winning" or every guess
  *                 (./ResultPieces). At the right the page's waiting area (`next`, docked: "Next
  *                 round", the players and their teams) with the team result and the match
@@ -22,7 +22,7 @@
  *                 grid's own height on a desktop, and on a phone the area that scrolls around it; a board
  *                 game's first part is that area's height there already (the board gives way).
  * Depends on:     react, @seasonal/kit/react (useDockView, useFitScale), @smg-game/registry/web (types),
- *                 ./ResultPieces, ./ResultParts, ./ResultStage, ./RoomPanel, ./MatchStandings,
+ *                 ./ResultPieces, ./ResultParts, ./ResultStage, @smg/ui (RoomPanel), ./MatchStandings,
  *                 ./playerMarks, ./roomResult.css, ./roomResultBoard.css, ./roomResultFit.css, ./roomResultPhone.css, ./roomResultSide.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
@@ -44,7 +44,7 @@ import {
   type ResultProps,
 } from './ResultPieces.js';
 import { ResultStage } from './ResultStage.js';
-import { RoomPanel } from './RoomPanel.js';
+import { RoomPanel } from '@smg/ui';
 import './roomResult.css';
 import './roomResultBoard.css';
 import './roomResultFit.css';

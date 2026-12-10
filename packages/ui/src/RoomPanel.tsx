@@ -1,21 +1,22 @@
 /**
- * @file   apps/web/src/round/RoomPanel.tsx
- * @module web/round
- * @brief  One panel of the result room: it shows its content whole, or scrolls and says so on a line of its own.
+ * @file   packages/ui/src/RoomPanel.tsx
+ * @module ui
+ * @brief  One list panel for every game and the platform: it shows its content whole, or scrolls and says so on a line of its own.
  *
  * Responsibility: round 11, piece 2, and round 15, rule a (kit K127, K135: panels show their content whole;
- *                 a box that scrolls says so). The result room's panels (./RoomResult: the placings,
- *                 "Closest to winning", the waiting area, the team result and the standings) are
- *                 boxes of a fixed height in the docked grid. The panel is a shell that does not scroll:
+ *                 a box that scrolls says so). The panels (the result room's: the placings,
+ *                 "Closest to winning", the waiting area, the team result and the standings; Mind Games' pre-picks) are
+ *                 boxes of a fixed height in a grid or a column. The panel is a shell that does not scroll:
  *                 inside it the body scrolls (the kit's scroll box class, its thin scrollbar and `useScrollHint`'s mark), and
  *                 under the body, while more lies below, stands "↓ More below" as a line of the panel's
  *                 own, so it never lies over a row's text (the kit's own sign is a fade drawn over the
- *                 box's bottom edge, which it cannot avoid: it is switched off here, ./roomResult.css; kit finding in the
+ *                 box's bottom edge, which it cannot avoid: it is switched off here, ./roomPanel.css; kit finding in the
  *                 night sheet). The body is a named, focusable region while it scrolls
  *                 (`useScrollTabStop`), so a keyboard reaches the rest. One component for every
- *                 game's result: the fix is shared, not per game.
+ *                 list box (round 16, Q5: moved here from apps/web so a game can use it): the fix is shared, not per game.
  * Depends on:     react, @seasonal/kit/react (useScrollHint, useScrollTabStop), ./roomPanel.css
- * Used by:        ./RoomResult
+ * Used by:        apps/web/round (RoomResult, RoundStandings), apps/web/match (WaitingArea),
+ *                 games/mind-games/web/PrefsPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
 import { useScrollHint, useScrollTabStop } from '@seasonal/kit/react';

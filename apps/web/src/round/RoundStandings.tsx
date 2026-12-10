@@ -10,13 +10,13 @@
  *                 with an ellipsis, whole in its tooltip), this round's points ("+1", "0", "—"
  *                 for a player not in it) and the total; the viewer's row in amber, nothing in a
  *                 winner's colour. On a desktop the rows run in two columns in a panel that
- *                 scrolls inside itself when they do not fit (./RoomPanel: the body scrolls and "More
+ *                 scrolls inside itself when they do not fit (@smg/ui RoomPanel: the body scrolls and "More
  *                 below" is a line of the panel's own), opening at its top with the first three whole (K138) and the
  *                 viewer's row stuck to its foot while it lies below (./resultOwn.css, O207). On a phone the panel is part of the page, without a
  *                 height or a scroll of its own, and starts with the viewer's own line ("You ·
  *                 place 37", T361) above every row. The full table with wins stays on the match
  *                 summary (./MatchStandings).
- * Depends on:     react, ./RoomPanel,
+ * Depends on:     react, @smg/ui (RoomPanel),
  *                 @smg/contracts (MatchStandingView, PlayerResultView),
  *                 @smg/game-sdk (formatNumber), ./PlayerName
  * Used by:        ./ResultScreen
@@ -27,7 +27,7 @@ import { formatNumber } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
 import { PlayerName } from './PlayerName.js';
-import { RoomPanel } from './RoomPanel.js';
+import { RoomPanel } from '@smg/ui';
 
 // This round's points as the reference writes them: "+1", "0", "—" when not in the round.
 const roundText = (points: number | undefined): string =>
@@ -63,7 +63,7 @@ export function RoundStandings(p: {
   readonly round: number | null;
 }): ReactElement | null {
   // A desktop's panel opens at its top (the first three whole, K138), the viewer's row stuck to its
-  // foot while it lies below (./resultOwn.css), and "More below" a line of the panel's own (./RoomPanel).
+  // foot while it lies below (./resultOwn.css), and "More below" a line of the panel's own (@smg/ui RoomPanel).
   if (p.standings.length === 0) return null;
   const round = new Map(p.results.map((r) => [r.playerId, r.points]));
   const own = p.standings.find((s) => s.playerKey === p.viewerKey);

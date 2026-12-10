@@ -7,7 +7,7 @@
  *                 short line (13 px muted); one row per round still to play, the label at the left
  *                 and a select 170 px wide and 44 px high at the right (its row less, at least 36 px,
  *                 at the screen's scale, `--fit`, O111, where the result has not the room), the list
- *                 the only part that scrolls when the box is short; "Hide my switches" beside the heading (O192). On a
+ *                 (a RoomPanel of @smg/ui, "More below" on a line of its own under it) the only part that scrolls when the box is short; "Hide my switches" beside the heading (O192). On a
  *                 phone the rounds two to a row, the label above its select. In the waiting area
  *                 and the next round's box alike (02e §7, §11). Colours only from the tokens.
  * Spec:           docs/spec/02e-game-mind-games.md §7, §11
@@ -44,20 +44,21 @@
    result's next-round box), several in the wide waiting page, so far more rows show without
    scrolling (O190). The row gap is the kit's dense-list gap (0.25 rem) at the full scale and
    grows as the screen scales down, by what the selects' margins below take back of it. */
+/* The panel around the list (@smg/ui RoomPanel, round 16): it takes what the section leaves and gives it to the list. */
+.mg-prefs-box {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+
 .mg-prefs-rounds {
-  /* The kit's scroll box (./PrefsPanel, O207): its fade ends in the box's surface, and its sign
-     takes back the rows' gap. */
-  --sk-scroll-fade: var(--sk-color-surface);
   --sk-scroll-gap: calc(0.25rem + (1 - var(--fit, 1)) * 1.25rem);
   min-height: 0;
-  /* Room for the selects' margins at a small scale (up to 4 px out of their row, below): without
-     it the last select reached past the box and "More below" covered a list shown whole. */
+  /* Room for the selects' margins at a small scale (up to 4 px out of their row, below). */
   padding-block: 4px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
   gap: var(--sk-scroll-gap) 1.5rem;
   align-content: start;
-  overflow-y: auto;
 }
 
 /* The label at the left, its select at the right. */

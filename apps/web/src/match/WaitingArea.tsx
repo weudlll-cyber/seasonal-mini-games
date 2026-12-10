@@ -26,7 +26,7 @@
  *                 page (O189), or as a panel of its own beside a result (./MatchPage, T116). The
  *                 area is two parts, what the player does (state, pre-picks, team) and who is
  *                 here, which the waiting page puts side by side (./waiting.css, O190); who is
- *                 here is a RoomPanel (../round/RoomPanel), "More below" on a line of its own where its rows scroll (O209, round 15).
+ *                 here is a RoomPanel (@smg/ui RoomPanel), "More below" on a line of its own where its rows scroll (O209, round 15).
  * Depends on:     react, @seasonal/kit/react, @smg-game/registry/web, @smg/contracts, @smg/ui,
  *                 ../live/socket, ../round/PlayerName, ../round/roundText, ../season/*,
  *                 ./SeriesStatus, ./GamePrefs
@@ -36,12 +36,11 @@
 import { SeasonIcon, useScrollTabStop } from '@seasonal/kit/react';
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { MatchDetailsView, TeamName } from '@smg/contracts';
-import { FigureGroups, type FigureGroup, type GroupMember } from '@smg/ui';
+import { FigureGroups, RoomPanel, type FigureGroup, type GroupMember } from '@smg/ui';
 import { useState, type CSSProperties, type ReactElement } from 'react';
 
 import { intent } from '../live/socket.js';
 import { PlayerName } from '../round/PlayerName.js';
-import { RoomPanel } from '../round/RoomPanel.js';
 import { codeText } from '../round/roundText.js';
 import { SEASON_NAMES, SEASONS, seasonColor, teamName } from '../season/season.js';
 import { TeamIcon } from '../season/TeamIcon.js';

@@ -16,7 +16,8 @@
  *                 with the viewer's own row pinned (./scene/SceneFrame, ./scene/SceneRanking); whether
  *                 a scene is the desktop's one picture, scaled by the kit's fit (./scene/useSceneView,
  *                 O211, O221).
- * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./Bust, ./highlight, ./scene/*
+ *                 One list box (./RoomPanel, round 16): a panel whose body scrolls and says so on a line of its own.
+ * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./Bust, ./highlight, ./RoomPanel, ./scene/*
  * Used by:        ./index.test, apps/web, apps/admin, games/guess-the-number/web,
  *                 games/mind-games/web
  * Spec:           docs/spec/10-repository-structure.md §1
@@ -30,6 +31,7 @@ export { fitCount, useFit } from './useFit.js';
 export { flashHighlight, lit, setHighlight, useHighlight, useHighlightRow } from './highlight.js';
 export { PlayerMark, type MarkView } from './PlayerMark.js';
 export { Bust } from './Bust.js';
+export { RoomPanel } from './RoomPanel.js';
 export { CheerRow, type Cheerer } from './scene/CheerRow.js';
 export { Figure, type FigureProps } from './scene/Figure.js';
 export {

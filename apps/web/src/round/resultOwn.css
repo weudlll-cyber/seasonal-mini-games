@@ -102,7 +102,7 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   background: color-mix(in srgb, var(--sk-color-surface) 72%, transparent);
 }
 
-/* The panel (./RoundStandings, ./RoomPanel): the shell keeps the padding, its body scrolls with the head and the rows,
+/* The panel (./RoundStandings, @smg/ui RoomPanel): the shell keeps the padding, its body scrolls with the head and the rows,
    and "More below" is the shell's own line under it. */
 .round-standings {
   position: relative;

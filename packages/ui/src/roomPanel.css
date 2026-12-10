@@ -1,6 +1,6 @@
 /*
- * @file   apps/web/src/round/roomPanel.css
- * @module web/round
+ * @file   packages/ui/src/roomPanel.css
+ * @module ui
  * @brief  The panel of ./RoomPanel: a shell, a body that scrolls, "More below" on a line of its own.
  *
  * Responsibility: round 15, rule a (K127, K135). The shell does not scroll; its body does, and while more lies

@@ -26,7 +26,7 @@
   display: contents;
 }
 
-/* The players' panel (./WaitingArea, ../round/RoomPanel): a shell that fills its cell; its body, `.match-waiting-players`, scrolls
+/* The players' panel (./WaitingArea, @smg/ui RoomPanel): a shell that fills its cell; its body, `.match-waiting-players`, scrolls
    and "More below" is a line of the shell's own, never over a figure (round 15, rule a). */
 .match-waiting-panel {
   min-width: 0;
