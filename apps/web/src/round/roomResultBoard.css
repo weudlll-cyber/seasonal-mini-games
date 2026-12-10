@@ -71,8 +71,8 @@ html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-resu
 }
 
 /* With the waiting area (the chat is not docked, so "Next round" is a panel of the room like a list game's, round 15,
-   rule e): three columns, the board at the left of the first, the placings across the other two; under them "Closest
-   to winning", "Next round" and the team result with the standings, each scrolling in its box. */
+   rule e): three columns, the board at the left of the first; beside it the placings and "Next round", under them
+   "Closest to winning" and the team result with the standings across two columns, each scrolling in its box. */
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: max-content max-content minmax(var(--room-floor-lower), 1fr);
@@ -85,16 +85,16 @@ html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next]
 html[data-sk-view='desktop']
   .round-result--room[data-layout='board'][data-next]
   :is(.room-result-placings, .room-result-floor:not(.room-result-floor--lower)) {
-  grid-column: 2 / -1;
+  grid-column: 2;
   grid-row: 2;
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] .room-result-next {
-  grid-column: 2;
-  grid-row: 3;
+  grid-column: 3;
+  grid-row: 2;
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] .room-result-more {
-  grid-column: 3;
+  grid-column: 2 / -1;
   grid-row: 3;
 }

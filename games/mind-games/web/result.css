@@ -19,14 +19,12 @@
  *                 headline 26 px, cards with icon 28 px, name 12 px, count 24 px and a "✓" pill.
  *                 Where the result's grid has not the room (a desktop under about 1440 × 900),
  *                 the type and spacing shrink with the screen's scale (`--fit`, O111), 13 px
- *                 text and 24 px for the headline and the counts at the least.
+ *                 text and the kit's fitted title size for the headline and the counts (round 15, rule g).
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
 .mg-result {
   /* The reference composition's sizes (1280 × 720, T359, N1). */
   --mg-icon: 28px;
-  --mg-count: 28px;
-  --mg-head: 28px;
   --mg-win: #4acb8a;
   --mg-win-ink: #0a1233;
   --mg-win-title: var(--mg-win);
@@ -49,7 +47,7 @@
 
 .mg-result-head h1 {
   margin: 0;
-  font-size: max(var(--sk-floor-display), calc(min(var(--fit, 1), 1) * var(--mg-head)));
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   font-weight: var(--sk-font-weight-heading);
   line-height: 1.15;
 }
@@ -131,7 +129,7 @@
   flex: none;
   margin-left: auto;
   white-space: nowrap;
-  font-size: max(var(--sk-floor-display), calc(min(var(--fit, 1), 1) * var(--mg-count)));
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   font-weight: var(--sk-font-weight-heading);
   line-height: 1;
 }
@@ -180,8 +178,6 @@
 /* The phone (the platform's layout, screen 4a). */
 html[data-sk-view='phone'] .mg-result {
   --mg-icon: 28px;
-  --mg-count: 24px;
-  --mg-head: 26px;
 }
 
 html[data-sk-view='phone'] .mg-result-head {
