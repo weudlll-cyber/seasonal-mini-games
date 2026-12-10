@@ -1,18 +1,27 @@
 /*
  * @file   apps/web/src/round/roomResultBoard.css
  * @module web/round
- * @brief  The result room of a board game: the board at the left, the podium and the placings at the right.
+ * @brief  The result room of a board game: the board at the left, the placings at the right.
  *
  * Responsibility: DECISIONS O214 N5, O221. The board (the game's object, `resultLayout: 'board'`) takes the
- *                 grid's left column over the stage's and the placings' rows; the podium and the placings
- *                 stand at the right, the guesses and the rest below. Split from ./roomResult.css.
+ *                 grid's left column and the placings the right one (a desktop has no podium, ./ResultStage); "Closest to
+ *                 winning" and the team result with the standings stand below them. Split from ./roomResult.css.
  * Used by:        ./RoomResult
  * Spec:           docs/spec/02d-game-seasonal-target.md §9
  */
-/* A board game: the board at the left over the stage's and the placings' rows, the podium and
-   the placings at the right, the guesses and the rest below. */
+/* A board game: the board at the left and the placings at the right; under them "Closest to winning" at the
+   left and the team result and the standings at the right. Without a docked chat the room's lists scroll in their boxes (O221): the fixed
+   parts are the head, the stage and two floor parts (the placings' and the lower row's), so the kit's fit
+   scales the room to the screen and never counts a list's hidden rows. */
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'] {
   grid-template-columns: minmax(0, 1fr) 23rem;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board']:not([data-next]) {
+  --room-floor: calc(8.5rem + 5rem * var(--fit, 1));
+  --room-floor-lower: calc(4rem + 3rem * var(--fit, 1));
+  min-height: 0;
+  grid-template-rows: auto auto minmax(var(--room-floor-lower), 1fr);
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage {
@@ -21,26 +30,43 @@ html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-st
 
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage-reveal {
   grid-column: 1;
-  grid-row: 2 / 4;
-  align-items: stretch;
-  height: 28rem;
-}
-
-html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage-podium {
-  grid-column: 2;
   grid-row: 2;
-  align-self: end;
+  align-items: stretch;
+  height: calc(28rem * var(--fit, 1));
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-placings {
   grid-column: 2;
+  grid-row: 2;
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-guesses {
-  grid-column: 1 / -1;
-  grid-row: 4;
+  grid-column: 1;
+  grid-row: 3;
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-more {
-  grid-row: 5;
+  grid-column: 2;
+  grid-row: 3;
+}
+
+/* The lists scroll in their boxes and never set a row's height (size containment), as the docked room's. */
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='board']:not([data-next])
+  :is(.room-result-placings, .room-result-guesses, .room-result-more) {
+  contain: size;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The floor parts stand under the placings (the right column) and under both lower lists. */
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-floor {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-floor--lower {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  height: var(--room-floor-lower);
 }

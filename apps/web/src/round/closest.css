@@ -80,14 +80,14 @@ html[data-sk-view='phone'] .round-closest-row .round-who {
   flex: none;
   min-width: 1.25rem;
   color: var(--sk-color-text-muted);
-  font-size: max(var(--sk-floor-text), 0.875em);
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
   font-variant-numeric: tabular-nums;
 }
 
 .round-closest-words {
   flex: none;
   color: var(--sk-color-text-muted);
-  font-size: max(var(--sk-floor-text), 0.875em);
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
 }
 
 /* A solve: the row on the season's tint, its words in the text colour and bold. */

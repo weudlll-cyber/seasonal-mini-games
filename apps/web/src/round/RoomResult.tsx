@@ -59,8 +59,8 @@ function partOf(p: RoomProps, which: 'reveal' | 'history'): ReactElement {
 }
 
 // The first part: the end in words with the proof, the stage, the placings.
-function FirstPart(p: RoomProps & { readonly docked: boolean }): ReactElement {
-  const { state, game, viewerKey, docked } = p;
+function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
+  const { state, game, viewerKey, lists } = p;
   const { headline, lines } = headlineOf(state, game);
   return (
     <div className="room-result-first" data-testid="result-first">
@@ -77,7 +77,7 @@ function FirstPart(p: RoomProps & { readonly docked: boolean }): ReactElement {
         className="room-result-placings"
         label="Placings"
         aria-labelledby="placings-title"
-        data-sk-fit-fixed={docked ? undefined : ''}
+        data-sk-fit-fixed={lists ? undefined : ''}
       >
         <Placings
           state={state}
@@ -88,8 +88,8 @@ function FirstPart(p: RoomProps & { readonly docked: boolean }): ReactElement {
           foot={<TeamLine state={state} />}
         />
       </RoomPanel>
-      {/* Docked the placings scroll in their box; the fixed part is their floor (./roomResultSide.css). */}
-      {docked ? (
+      {/* The placings scroll in their box on a desktop with lists in boxes; the fixed part is their floor (./roomResultSide.css). */}
+      {lists ? (
         <span className="room-result-floor" data-sk-fit-fixed="" aria-hidden="true" />
       ) : null}
     </div>
@@ -109,6 +109,9 @@ export function RoomResult(p: RoomProps): ReactElement {
     board || !phone,
     AFTER_FONTS,
   );
+  // A desktop keeps its lists in boxes that scroll: with the chat docked, and a board game's result (its
+  // lower row holds "Closest to winning" and the standings, ./roomResultBoard.css).
+  const lists = !phone && (p.next !== undefined || board);
   // The fitted root is a box round the room (./roomResultFit.css).
   return (
     <section ref={fit} className="round-result-fit" data-testid="result">
@@ -117,7 +120,7 @@ export function RoomResult(p: RoomProps): ReactElement {
         data-layout={board ? 'board' : 'list'}
         data-next={p.next === undefined ? undefined : 'true'}
       >
-        <FirstPart {...p} docked={p.next !== undefined && !phone} />
+        <FirstPart {...p} lists={lists} />
         {/* A fixed part of the scale on a phone only: on a desktop the list scrolls in its box by design. */}
         <RoomPanel
           className="room-result-guesses"
@@ -140,6 +143,14 @@ export function RoomResult(p: RoomProps): ReactElement {
             pinOwn={p.next !== undefined}
           />
         </RoomPanel>
+        {/* The lower row's floor of a board game's result (the placings' is in the first part). */}
+        {lists && p.next === undefined ? (
+          <span
+            className="room-result-floor room-result-floor--lower"
+            data-sk-fit-fixed=""
+            aria-hidden="true"
+          />
+        ) : null}
       </div>
     </section>
   );

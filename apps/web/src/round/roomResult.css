@@ -156,6 +156,12 @@
   table-layout: auto;
 }
 
+/* A desktop's tables in the kit's small fitted size, as a phone's: in the room's narrow columns (the placings
+   at 1280 x 759) a name no longer breaks into three lines, so the floor's three rows are whole (O179, K138). */
+html[data-sk-view='desktop'] .round-result--room .round-table {
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+}
+
 /* A desktop: the reference composition (N1) at the kit's phone switch. */
 html[data-sk-view='desktop'] .round-result--room {
   display: grid;
