@@ -461,3 +461,4 @@ pnpm install --no-frozen-lockfile > logs/install.log 2>&1
   `test.setTimeout` to 7 minutes in a local copy (`SMG_SWEEP=1 pnpm e2e --reporter=line --project=chromium
 e2e/sweep.spec.ts -g <game>`), read `test-results/<test>/error-context.md` for the page snapshot, and
   put the old timeout back. Free the ports of a stopped run first (`logs/portPidsOf.ps1 3740 5740 5741 5420`).
+- One timing spec alone, as CI runs it (round 16): `pnpm e2e --project=chromium-timing --no-deps --reporter=line -g "journey 43" mindGamesPhone.spec.ts`; without `--no-deps` the project first runs every other browser project (the whole suite). A red CI job that is not the change: run the same job again on the older, green commit (`gh run rerun <run> --job <job id>`); the same failure there is the runner, not the code (journey 43, 2026-12-10). A job that failed in the browser install ("Installation process exited with code: 100") is re-run once with `gh run rerun <run> --failed`.
