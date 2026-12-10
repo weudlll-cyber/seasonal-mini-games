@@ -252,7 +252,13 @@ gh workflow run sweep.yml --ref feat/game-scenes -f checks=probe,floors
 - The first is the full run (once, at the end of a big move). The second re-checks only what a
   fix can change: `checks` is a comma list of `probe`, `floors`, `axe`, `contrast`. The input
   `-f dpr=1.5` runs every window at the owner's pixel ratio (Windows at 150 %), where a layout's
-  rounding differs; the edges `1280 x 630` and `1279 x 663` (`e2e/sweepLooks.ts`) are the owner's page.
+  rounding differs.
+- The owner's two 150 % windows, `1280 x 630` and `1279 x 663` (`OWNER_WINDOWS`,
+  `e2e/sweepLooks.ts`), run only in the nightly sweep and in the one full sweep at the end of a
+  large rebuild or a kit adoption (O223): start that one with
+  `gh workflow run sweep.yml --ref <branch> -f owner_windows=true -f dpr=1.5`. Without
+  `owner_windows` (every other run by hand, every re-check) they are left out; no push or pull
+  request runs the sweep at all. sk-compare keeps its four sizes (below).
   Verified 2026-12-10.
 - Find the run with `gh run list --workflow sweep.yml --limit 3` and wait for it with
   `gh run watch` (as above). It takes 30–50 minutes.

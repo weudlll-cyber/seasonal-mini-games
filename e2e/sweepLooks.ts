@@ -6,7 +6,8 @@
  *
  * Responsibility: besides the kit's five windows (K128), one size just below each width or
  *                 height where the layout switches (`EDGES`: the kit's desktop or phone switch
- *                 and its low strip, the only ones left, O214 N2, K129, K155); the texts whose size follows their component and the control under
+ *                 and its low strip, the only ones left, O214 N2, K129, K155) and, where asked
+ *                 for, the owner's two 150 % windows (`OWNER_WINDOWS`, O223); the texts whose size follows their component and the control under
  *                 44 px, each with its decision's number (`DECLARED`), for the whole sweep; the
  *                 round's intended overlaps, each with its decision (`stageOverlapsOf`, `SHEET`);
  *                 a scene game's floors: its ranking rows, its object whole and the list inside
@@ -33,12 +34,15 @@ export const EDGES: NonNullable<SweepOptions['edges']> = [
   // The docked strip is 116 px at every desktop height (--sk-dock-strip-height, O218 3); this edge
   // keeps the kit's own switch for a window under 760 px high (its low-strip mark).
   at(1280, 759),
-  // The owner's screen (1920 x 1200 at Windows 150 %): its page is about 1279 x 663 CSS px; run with
-  // SK_SWEEP_DPR=1.5 (sweep.yml's input dpr) the rounding of that screen is seen too (O221).
-  at(1280, 630),
-  at(1279, 663),
   // No other switch: a screen scales only through the kit's fit (O221, K155).
 ];
+
+// The owner's screen (1920 x 1200 at Windows 150 %): its page is about 1279 x 663 CSS px. These two
+// windows are a list of their own (O223): the nightly sweep and the one full sweep at the end of a
+// large rebuild or a kit adoption look at them (SK_SWEEP_OWNER_WINDOWS, sweep.yml's input of the
+// name), no push, pull request or narrowed re-check does. Run with SK_SWEEP_DPR=1.5 (the input dpr)
+// the rounding of that screen is seen too (O221).
+export const OWNER_WINDOWS: NonNullable<SweepOptions['edges']> = [at(1280, 630), at(1279, 663)];
 
 export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets'> = {
   intendedTextSizes: [

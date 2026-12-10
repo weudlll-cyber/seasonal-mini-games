@@ -37,6 +37,13 @@ on:
           where a layout's rounding differs. A check by hand: gh workflow run sweep.yml -f dpr=1.5
         type: string
         default: ''
+      owner_windows:
+        description: >-
+          Also look at the owner's two 150 % windows, 1280x630 and 1279x663 (O223). The nightly run
+          does; by hand only the one full sweep at the end of a large rebuild or a kit adoption:
+          gh workflow run sweep.yml -f owner_windows=true -f dpr=1.5
+        type: boolean
+        default: false
   schedule:
     # Nightly, on master: a schedule runs from the default branch.
     - cron: '30 3 * * *'
@@ -81,6 +88,8 @@ jobs:
         env:
           SK_SWEEP_CHECKS: ${{ inputs.checks }}
           SK_SWEEP_DPR: ${{ inputs.dpr }}
+          # The owner's 150 % windows: the schedule and the final sweep only (O223).
+          SK_SWEEP_OWNER_WINDOWS: ${{ (github.event_name == 'schedule' || inputs.owner_windows) && '1' || '' }}
         run: |
           if [[ -n $SK_SWEEP_CHECKS && ! $SK_SWEEP_CHECKS =~ ^(probe|floors|axe|contrast)(,(probe|floors|axe|contrast))*$ ]]; then
             echo 'checks is a comma list of probe, floors, axe, contrast.' >&2
