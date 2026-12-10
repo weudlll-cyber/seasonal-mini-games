@@ -1,0 +1,14 @@
+Pictures of fix/scene-faults at fedc7b1 (kit v0.60.1, DECISIONS O221), light mode, from the local
+website-mode preview (pnpm preview:website, a fresh database, seed "look", 29 bots, host as=1001).
+The pictures at 1279 x 663 and the lobby were taken at a device pixel ratio of 1.5.
+
+01 Mind Games round with 30 players, 1279 x 663 at DPR 1.5: the round fits (fit 0.83), no scroll.
+02 Guess the Number result, 1279 x 663 at DPR 1.5: fits whole (fit 0.98), no page scroll; the lists scroll
+   in their boxes. Known (kit finding): the "More below" fade lies over the row the box edge cuts, also
+   over the viewer's own row in the standings.
+03 Mind Games round with 30 players, 1920 x 1000: fits (fit 1.5).
+04 Bomb Defusal result, 1920 x 1000: fits (fit 1.5).
+05 A lobby (Guess the Number), 1279 x 663 at DPR 1.5: the players list fades into the room's own ground.
+06 Seasonal Target result, 1024 x 600: fits (fit 0.63) with its lists in boxes. Weak: the lower row
+   shows about one row, and the guesses' "did not guess" line collides with the first row's words.
+   Open question in docs/NIGHT-2026-12-10-kit-060.md.
