@@ -123,6 +123,19 @@
   padding-block: calc(var(--fit, 1) * var(--sk-space-1));
 }
 
+/* A name is a word: it stays on one line (a table's wrapper scrolls sideways where the column is narrower), so no name
+   breaks at its hyphen ("bot-" and "15", round 15, rule d). */
+.round-result--room .player-name {
+  white-space: nowrap;
+}
+
+.round-result--room .round-table .round-player {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+}
+
 /* Plain lists: no bullets, thin dividers between the rows. */
 .round-result--room .round-teams-result {
   margin: 0;
