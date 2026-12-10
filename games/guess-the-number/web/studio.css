@@ -177,10 +177,8 @@
 
 .gtn-led-number {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: max(
-    var(--sk-floor-display, 24px),
-    calc(min(var(--fit, 1), 1) * calc(3 * var(--u, 1rem)))
-  );
+  /* The kit's fitted title size (round 15, rule g): the sweep accepts a text size from the tokens only. */
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   font-weight: var(--sk-font-weight-heading);
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
@@ -242,10 +240,6 @@ html[data-sk-view='phone'] .gtn-stage {
 /* Slimmer sides, so "1 and 1,000,000" stays on its line at 320 px with large text. */
 html[data-sk-view='phone'] .gtn-facts {
   padding-inline: calc(0.5 * var(--u, 1rem));
-}
-
-html[data-sk-view='phone'] .gtn-led-number {
-  font-size: var(--sk-floor-display, 24px);
 }
 
 html[data-sk-view='phone'] .gtn-heat {

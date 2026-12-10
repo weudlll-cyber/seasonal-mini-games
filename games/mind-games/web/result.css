@@ -85,6 +85,8 @@
 .mg-card-top {
   width: 100%;
   display: flex;
+  /* The count goes under a name that does not fit beside it: a name is never cut (round 15, rule d). */
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -121,10 +123,8 @@
 
 .mg-option .mg-name {
   min-width: 0;
-  overflow: hidden;
   font-size: max(var(--sk-floor-text), calc(min(var(--fit, 1), 1) * 18px));
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .mg-option-count {

@@ -27,6 +27,9 @@ html[data-sk-view='phone'] .round-result--own > .round-standings {
   grid-row: 5;
   grid-column: 1;
   padding: 10px 12px;
+}
+
+html[data-sk-view='phone'] .round-standings > .room-panel-body {
   overflow: visible;
 }
 

@@ -14,12 +14,15 @@
  *                 night sheet). The body is a named, focusable region while it scrolls
  *                 (`useScrollTabStop`), so a keyboard reaches the rest. One component for every
  *                 game's result: the fix is shared, not per game.
- * Depends on:     react, @seasonal/kit/react (useScrollHint, useScrollTabStop)
+ * Depends on:     react, @seasonal/kit/react (useScrollHint, useScrollTabStop), ./roomPanel.css
  * Used by:        ./RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
 import { useScrollHint, useScrollTabStop } from '@seasonal/kit/react';
 import { type ComponentPropsWithoutRef, type ReactElement, useCallback, useRef } from 'react';
+
+import '@seasonal/kit/scroll-box.css';
+import './roomPanel.css';
 
 type PanelProps = ComponentPropsWithoutRef<'div'> & {
   readonly as?: 'div' | 'section';

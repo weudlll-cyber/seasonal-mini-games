@@ -102,26 +102,26 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   background: color-mix(in srgb, var(--sk-color-surface) 72%, transparent);
 }
 
-/* The kit's scroll box (./RoundStandings): its "More below" fade ends in the panel's ground. */
+/* The panel (./RoundStandings, ./RoomPanel): the shell keeps the padding, its body scrolls with the head and the rows,
+   and "More below" is the shell's own line under it. */
 .round-standings {
-  --sk-scroll-fade: var(--sk-color-surface);
-  /* A slim fade, so the box's floor (the head and the rows of the first three) stays small. */
-  --sk-scroll-fade-height: 1.25rem;
   position: relative;
+  padding: 14px 18px;
+}
+
+.round-standings > .room-panel-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 14px 18px;
-  overflow-y: auto;
 }
 
 /* A desktop's viewer row stays in sight at the panel's foot, above the fade, on an opaque ground,
    while the panel opens at its first three (K138, O207). */
 .round-standings-rows .round-standing[data-own='true'] {
   position: sticky;
-  bottom: var(--sk-scroll-fade-height, 0px);
+  bottom: 0;
   z-index: 1;
-  background: var(--sk-scroll-fade);
+  background: var(--sk-color-surface);
   border-radius: 8px;
 }
 
@@ -129,9 +129,8 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   /* The title stays in view while the rows scroll under it (T366). */
   position: sticky;
   z-index: 1;
-  top: -14px;
-  margin: -14px -18px 0;
-  padding: 14px 18px 6px;
+  top: 0;
+  padding: 0 0 6px;
   background: var(--sk-color-surface);
   display: flex;
   justify-content: space-between;
@@ -227,12 +226,6 @@ html[data-sk-view='desktop'] .round-result--own {
 
 html[data-sk-view='desktop'] .round-standings {
   padding-block: 10px;
-}
-
-html[data-sk-view='desktop'] .round-standings-head {
-  top: -10px;
-  margin-top: -10px;
-  padding-top: 10px;
 }
 
 html[data-sk-view='desktop'] .round-standing {

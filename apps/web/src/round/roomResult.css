@@ -58,32 +58,6 @@
   border-radius: 18px;
 }
 
-/* A panel: a shell that does not scroll, its body that does, and under the body "More below" on a line of its own (./RoomPanel,
-   round 15, rule a). The kit's sign, a fade over the box's bottom edge, is off: it lay over row text. */
-.room-panel {
-  display: flex;
-  flex-direction: column;
-}
-
-.room-panel-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.room-panel-body.sk-scroll-box[data-sk-more='true']::after {
-  content: none;
-}
-
-.room-panel-more {
-  flex: none;
-  padding-top: 2px;
-  text-align: center;
-  line-height: 1.2;
-  color: var(--sk-color-text-muted);
-  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
-}
-
 /* The team result and the standings: a gap between the one's last line and the other's heading. */
 .room-result-more > * + * {
   margin-top: var(--sk-space-2);
@@ -258,7 +232,9 @@ html[data-sk-view='desktop'] .room-result-more {
 html[data-sk-view='desktop'] .round-result--room[data-next] {
   /* Exactly the height above the chat (../match/docked.css), never its content's. */
   min-height: 0;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 376px;
+  /* The waiting area is 376 px where there is room and gives way to 16 rem at 30 % of a narrow window, so the two lists beside it
+     keep a width where a name stays whole (1024 x 600, round 15, rule d). */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) clamp(16rem, 30%, 376px);
   /* The lists' row is never lower than the floor of items the placings and the standings keep in sight
      (the fixed part `.room-result-floor`, whole top three, round 11, K127); each list scrolls inside its box
      with the kit's "More below" in what the row has, so the lists never count for the fit (K127). */

@@ -180,7 +180,8 @@ html[data-sk-view='phone'] .gtn-fallen-list {
 }
 
 .gtn-result .gtn-led-number {
-  font-size: var(--sk-font-size-title);
+  /* The fitted result's title size (round 15, rule g: only the tokens' sizes). */
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
 }
 
 /* Every player's guesses in full, below the result's first part (T150). */

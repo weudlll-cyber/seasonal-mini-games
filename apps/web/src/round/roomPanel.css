@@ -1,0 +1,35 @@
+/*
+ * @file   apps/web/src/round/roomPanel.css
+ * @module web/round
+ * @brief  The panel of ./RoomPanel: a shell, a body that scrolls, "More below" on a line of its own.
+ *
+ * Responsibility: round 15, rule a (K127, K135). The shell does not scroll; its body does, and while more lies
+ *                 below the panel's own line says so under the body, so the sign never lies over a row's text. The
+ *                 kit's sign (a fade drawn over the box's bottom edge, @seasonal/kit scroll-box.css) is off for the
+ *                 body: it lay over row text (kit finding in the night sheet).
+ * Used by:        ./RoomPanel
+ * Spec:           docs/spec/02-game-guess-the-number.md §9
+ */
+.room-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.room-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.room-panel-body.sk-scroll-box[data-sk-more='true']::after {
+  content: none;
+}
+
+.room-panel-more {
+  flex: none;
+  padding-top: 2px;
+  text-align: center;
+  line-height: 1.2;
+  color: var(--sk-color-text-muted);
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+}
