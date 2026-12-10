@@ -1,0 +1,5 @@
+Round 16 pictures, light mode, local website-mode preview, code of fix/scene-faults at f9a6590.
+r14-result-<game>-1279x663.png   each game's result room, 1279x663 at pixel ratio 1.5
+r14-round-<game>-1279x663.png    one live round per game (Guess, Bomb, Safecracker, Target)
+r14-mind-mind-games-1279x663.png Mind's round with 30 players
+r14-round-guess-the-number-1024x600.png  Guess's round at 1024x600 with the players drawer open
