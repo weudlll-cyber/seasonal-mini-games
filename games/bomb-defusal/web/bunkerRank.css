@@ -126,3 +126,15 @@ html[data-sk-view='desktop'] .bd-input > .bd-actions {
 html[data-sk-view='desktop'] .bd-input > .bd-actions > .bd-cut {
   min-width: calc(7 * var(--u, 1rem));
 }
+
+/* The three rows as low as their controls allow (round 16, Q2): the cooldown ring as high as a button, so the slots'
+   row is 44 px, not 52, and the one-line help without leading: the stage above has 11 px more, which is what the
+   scene needed at 1024 × 600 to fit at the kit's floor instead of scrolling. */
+html[data-sk-view='desktop'] .bd-actions .round-ring {
+  width: var(--sk-hit-target);
+  height: var(--sk-hit-target);
+}
+
+html[data-sk-view='desktop'] .bd-input .bd-help {
+  line-height: 1;
+}
