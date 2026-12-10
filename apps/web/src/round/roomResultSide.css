@@ -61,14 +61,15 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .s
   width: calc(2.5rem * var(--fit, 1));
 }
 
-/* The panel's content is size-contained (./roomResult.css), so its least height is named. */
-html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-next {
-  min-height: calc(12.5rem + 6rem * var(--fit, 1));
-}
-
-/* The lower panel's likewise: the team result, the standings' heading and its first row. */
-html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-more {
-  min-height: calc(11rem + 5rem * var(--fit, 1));
+/* The floor's fixed part: a box the height of the lists' least row, at the left under the stage; the lists
+   scroll in the row and so never count for the fit, the floor does (K127). */
+html[data-sk-view='desktop'] .room-result-floor {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: start;
+  height: var(--room-floor);
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* The viewer's own row is pinned at the top of a scrolling ranking, so the kit's "More below" fade at
@@ -103,7 +104,7 @@ html[data-sk-view='desktop']
 /* The lower panel is close: a slim fade (as the own result's standings, ./resultOwn.css) and a
    tighter line, so the heading and the viewer's row lie above it in the panel's least height. */
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more {
-  --sk-scroll-fade-height: 1.25rem;
+  --sk-scroll-fade-height: 0.75rem;
   line-height: 1.2;
 }
 

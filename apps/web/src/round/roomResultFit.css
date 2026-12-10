@@ -18,14 +18,14 @@
   flex-direction: column;
 }
 
-/* The air under the room is the root's own padding, because the kit counts the fixed parts' reach plus
-   the root's bottom padding (K158, K168). */
-.round-result-fit {
-  padding-bottom: calc(var(--fit, 1) * 8px);
-}
-
+/* The room fills the root's box (its last row takes what is left), so the kit would find the fixed
+   parts exactly as tall as the box and never fitting (it keeps 1 px back for rounding, K168): the
+   room stands 2 px short of the box's bottom, in the room's own margin (not the root's padding, which
+   the kit counts as content), so the fit decides by what the parts need, and a part that needs more
+   than the room has still reaches past it. */
 .round-result-fit > .round-result--room {
   flex: 1 1 auto;
+  margin-bottom: 2px;
 }
 
 /* Only a desktop's grid gives way to the height above the chat (it scrolls inside); a phone's room is

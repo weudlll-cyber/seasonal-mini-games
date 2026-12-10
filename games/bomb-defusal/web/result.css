@@ -22,6 +22,11 @@
   max-width: 100%;
 }
 
+/* A desktop: the sequence beside the bomb, so the stage is as low as the bomb (the room is meant to fit). */
+html[data-sk-view='desktop'] .bd-result {
+  flex-wrap: nowrap;
+}
+
 .bd-result > :not(.bd-result-bomb) {
   margin: 0;
   padding: 0.25rem 0.75rem;
@@ -36,9 +41,10 @@
 .bd-result-bomb {
   position: relative;
   display: flex;
-  width: 21rem;
+  /* Written with the kit's `--fit`, so the bomb follows the result's scale (O221). */
+  width: calc(21rem * var(--fit, 1));
   max-width: 100%;
-  height: 10rem;
+  height: calc(10rem * var(--fit, 1));
 }
 
 .bd-result-bomb .bd-art-room {

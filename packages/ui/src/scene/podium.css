@@ -6,7 +6,8 @@
  * Responsibility: DECISIONS O213 M4. The places stand side by side at the foot, the first's step the
  *                 highest; a step is the room's solid panel (./room.css tokens) with the place in
  *                 large type, so it reads on every room; the name is on a small plate of the same
- *                 ground, whole, wrapping where it is long. Sizes follow the text size (rem).
+ *                 ground, whole, wrapping where it is long. Sizes follow the text size (rem) and, on a desktop, the
+ *                 result's scale (`--fit`, O221); a phone's are fixed.
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
 .smg-podium {
@@ -20,7 +21,7 @@
 }
 
 .smg-podium-place {
-  width: 5.5rem;
+  width: calc(5.5rem * var(--fit, 1));
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -29,11 +30,11 @@
 }
 
 .smg-podium-figure {
-  width: 2.75rem;
+  width: calc(2.75rem * var(--fit, 1));
 }
 
 .smg-podium-place[data-step='1'] .smg-podium-figure {
-  width: 3.25rem;
+  width: calc(3.25rem * var(--fit, 1));
 }
 
 .smg-podium-name {
@@ -42,7 +43,7 @@
   /* Between words only (./NameWords). */
   overflow-wrap: normal;
   text-align: center;
-  font-size: var(--sk-font-size-small);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
   font-weight: var(--sk-font-weight-strong);
   color: var(--smg-scene-ink, var(--sk-color-text));
   background: var(--smg-scene-panel, var(--sk-color-card));
@@ -61,19 +62,19 @@
 }
 
 .smg-podium-place[data-step='1'] .smg-podium-step {
-  height: 2.5rem;
+  height: calc(2.5rem * var(--fit, 1));
 }
 
 .smg-podium-place[data-step='2'] .smg-podium-step {
-  height: 1.75rem;
+  height: calc(1.75rem * var(--fit, 1));
 }
 
 .smg-podium-place[data-step='3'] .smg-podium-step {
-  height: 1.25rem;
+  height: calc(1.25rem * var(--fit, 1));
 }
 
 .smg-podium-no {
-  font-size: var(--sk-font-size-lead);
+  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
   font-weight: var(--sk-font-weight-strong);
   line-height: 1.1;
 }

@@ -14,8 +14,8 @@
  * Spec:          docs/spec/02-game-guess-the-number.md §9
  */
 .result-stage {
-  /* The floor of a game's backdrop behind the podium (its Stage's stylesheet). */
-  --smg-stage-min: 8.5rem;
+  /* The floor of a game's backdrop behind the podium (its Stage's stylesheet), at the result's scale. */
+  --smg-stage-min: calc(8.5rem * var(--fit, 1));
 
   min-width: 0;
   display: flex;

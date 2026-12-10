@@ -195,6 +195,9 @@ html[data-sk-view='desktop'] .room-result-head {
   /* As tall as its content: row 1 can be taller (the waiting area spanning rows 1 and 2 needs more
      than head and stage give); a stretched head would take that slack as empty panel (O217). */
   align-self: start;
+  /* Its content is its least height: with the panels' `min-height: 0` the row's least is nothing and the
+     grid shrank the head's row under its text when the lists' floor left less than head and stage need. */
+  min-height: auto;
 }
 
 html[data-sk-view='desktop'] .result-stage {
@@ -224,10 +227,11 @@ html[data-sk-view='desktop'] .round-result--room[data-next] {
   /* Exactly the height above the chat (../match/docked.css), never its content's. */
   min-height: 0;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 376px;
-  /* The lists' row is never lower than the placings (the top three and their team line, whole,
-     round 11, K127): the lists beside them scroll in what the row has (size containment below),
-     and the grid itself scrolls, with the kit's "More below", where even the placings do not fit. */
-  grid-template-rows: auto auto minmax(min-content, 1fr);
+  /* The lists' row is never lower than the floor of items the placings and the standings keep in sight
+     (the fixed part `.room-result-floor`, whole top three, round 11, K127); each list scrolls inside its box
+     with the kit's "More below" in what the row has, so the lists never count for the fit (K127). */
+  --room-floor: calc(8.5rem + 5rem * var(--fit, 1));
+  grid-template-rows: auto auto minmax(var(--room-floor), 1fr);
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-next {
@@ -238,16 +242,6 @@ html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-next 
 html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-more {
   grid-column: 3;
   grid-row: 3;
-}
-
-/* A scroll box's least height is none: the placings name theirs (their content), so the lists' row,
-   which takes its least from them, is never lower than the top three and their team line. At the
-   fit's floor (0.6) nothing can shrink further, so the placings scroll inside their box there and
-   the first part stays above the chat (journey 28). */
-html[data-sk-view='desktop']
-  .round-result--room[data-next]:not([data-sk-fit-scale='0.6'] *)
-  .room-result-placings {
-  min-height: min-content;
 }
 
 html[data-sk-view='desktop']
@@ -263,8 +257,12 @@ html[data-sk-view='desktop']
    the head's, the stage's and the lists' own. */
 html[data-sk-view='desktop']
   .round-result--room[data-next]
-  > :is(.room-result-next, .room-result-more, .room-result-guesses) {
+  :is(.room-result-placings, .room-result-next, .room-result-more, .room-result-guesses) {
   contain: size;
+  /* A spanning grid item's automatic least height is its content's: without this the waiting area
+     (rows 1 and 2) stretched the head's and the stage's rows by 66 px at the fit's floor, and the
+     fit never fitted (measured at 1280 x 720 on kit v0.60.1, O221). */
+  min-height: 0;
 }
 
 /* A board game: the board at the left over the stage's and the placings' rows, the podium and
