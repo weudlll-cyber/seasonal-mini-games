@@ -26,7 +26,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { test } from '@playwright/test';
 import { axeFinder, sweep, type SweepOptions, type SweepScreen } from '@seasonal/kit/testing';
 
-import { abortMatch, closeAll, person, type Person } from './play.js';
+import { abortMatch, closeAll, DPR, person, type Person } from './play.js';
 import { DECLARED, EDGES } from './sweepLooks.js';
 import { adminScreens, signInAdmin } from './sweepAdmin.js';
 import { withOpenMatch } from './sweepMatches.js';
@@ -58,7 +58,7 @@ test.setTimeout(3_600_000);
 test.use({ trace: 'off' });
 
 test('journey 47: the player pages pass the sweep, signed out', async ({ browser }) => {
-  const ctx = await browser.newContext({ baseURL: `${CLIENT_URL}/` });
+  const ctx = await browser.newContext({ baseURL: `${CLIENT_URL}/`, deviceScaleFactor: DPR });
   try {
     const page = await ctx.newPage();
     await withOpenMatch(browser, () => sweep(page, SIGNED_OUT, LOOKS));
@@ -100,7 +100,7 @@ for (const game of GAMES) {
 }
 
 test('journey 47: the admin areas pass the sweep', async ({ browser }) => {
-  const ctx = await browser.newContext({ baseURL: `${ADMIN_URL}/` });
+  const ctx = await browser.newContext({ baseURL: `${ADMIN_URL}/`, deviceScaleFactor: DPR });
   try {
     const admin = await ctx.newPage();
     await signInAdmin(admin);

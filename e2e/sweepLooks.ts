@@ -33,6 +33,10 @@ export const EDGES: NonNullable<SweepOptions['edges']> = [
   // The docked strip is 116 px at every desktop height (--sk-dock-strip-height, O218 3); this edge
   // keeps the kit's own switch for a window under 760 px high (its low-strip mark).
   at(1280, 759),
+  // The owner's screen (1920 x 1200 at Windows 150 %): its page is about 1279 x 663 CSS px; run with
+  // SK_SWEEP_DPR=1.5 (sweep.yml's input dpr) the rounding of that screen is seen too (O221).
+  at(1280, 630),
+  at(1279, 663),
   // No other switch: a screen scales only through the kit's fit (O221, K155).
 ];
 

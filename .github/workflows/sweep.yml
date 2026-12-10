@@ -31,6 +31,12 @@ on:
           A narrowed re-check after a fix is one command: gh workflow run sweep.yml -f checks=probe
         type: string
         default: ''
+      dpr:
+        description: >-
+          The browser's device pixel ratio (empty, 1): the owner's screen is 1.5 (Windows at 150 %),
+          where a layout's rounding differs. A check by hand: gh workflow run sweep.yml -f dpr=1.5
+        type: string
+        default: ''
   schedule:
     # Nightly, on master: a schedule runs from the default branch.
     - cron: '30 3 * * *'
@@ -74,9 +80,14 @@ jobs:
       - name: The layout sweep
         env:
           SK_SWEEP_CHECKS: ${{ inputs.checks }}
+          SK_SWEEP_DPR: ${{ inputs.dpr }}
         run: |
           if [[ -n $SK_SWEEP_CHECKS && ! $SK_SWEEP_CHECKS =~ ^(probe|floors|axe|contrast)(,(probe|floors|axe|contrast))*$ ]]; then
             echo 'checks is a comma list of probe, floors, axe, contrast.' >&2
+            exit 1
+          fi
+          if [[ -n $SK_SWEEP_DPR && ! $SK_SWEEP_DPR =~ ^[0-9](.[0-9]+)?$ ]]; then
+            echo 'dpr is a number, such as 1.5.' >&2
             exit 1
           fi
           pnpm sweep --reporter=list,html

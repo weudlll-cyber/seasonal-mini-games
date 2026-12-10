@@ -46,8 +46,15 @@ export interface Person {
 // not, and the server refuses a write that names nobody (the kit's writeCheck, T430).
 export const FROM_THE_PAGE = { 'sec-fetch-site': 'same-origin' };
 
+// The browser's pixel ratio: 1, or SK_SWEEP_DPR where a sweep looks at the owner's 150 % screen (O221).
+export const DPR = Number(process.env['SK_SWEEP_DPR'] || 1);
+
 export async function person(browser: Browser, who: Who, viewport = DESKTOP): Promise<Person> {
-  const ctx = await browser.newContext({ baseURL: `${CLIENT_URL}/`, viewport });
+  const ctx = await browser.newContext({
+    baseURL: `${CLIENT_URL}/`,
+    viewport,
+    deviceScaleFactor: DPR,
+  });
   const [path, data] =
     who === 'guest' ? ['api/v1/auth/guest', {}] : ['api/v1/dev/sign-in', { as: who }];
   const r = await ctx.request.post(path, { data, headers: FROM_THE_PAGE });
