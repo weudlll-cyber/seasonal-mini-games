@@ -172,6 +172,10 @@ html[data-sk-view='desktop'] .smg-scene-standings {
    for CI's wider Linux font, the comment under it), the padding small, every text the picture's. */
 .smg-scene[data-composition] {
   --composition-width: 76.5;
+  /* The width without the standings' column (12 rem and its gap less): where the platform drops that column beside an
+     open panel, which shows the players (apps/web ./roundScene.css), the kit's fixed part is this narrow and the
+     picture fits the narrower frame at the kit's floor or above (round 16, Q1). */
+  --composition-width-dropped: 62;
   --composition-height: 25.625;
   --smg-scene-ranking-width: calc(26 * var(--u));
 

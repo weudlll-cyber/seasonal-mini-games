@@ -74,8 +74,13 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
 }
 
 /* The fit's fixed parts on a desktop (./ResultScreen): two hidden boxes, the rows of the reveal (the
-   headline, the winners, the cards) and the standings' floor under them, the grid's last row's 142 px. The standings and the next-round box scroll in their cells and are no part, so the kit
+   headline, the winners, the cards) and the standings' floor under them, the grid's last row's floor (8.875 rem x the fit's scale, round 16). The standings and the next-round box scroll in their cells and are no part, so the kit
    never counts their hidden rows. */
+/* The standings' floor: the head and three rows, in rem at the fit's scale so it shrinks with the screen (round 16, Q3). */
+.round-result--own {
+  --own-floor: calc(8.875rem * var(--fit, 1));
+}
+
 .round-own-rows,
 .round-own-floor {
   grid-column: 1;
@@ -90,7 +95,7 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
 .round-own-floor {
   grid-row: 4;
   align-self: start;
-  height: 142px;
+  height: var(--own-floor);
 }
 
 /* The panels: the surface, a hairline, the reference's radius. */
@@ -221,7 +226,7 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
 /* A desktop (the reference composition, N1): the standings' rows 5 px above and below (T367), the
    box's padding and floor 8 px less, so the grid fits above the strip (O207). */
 html[data-sk-view='desktop'] .round-result--own {
-  grid-template-rows: auto auto auto minmax(142px, 1fr);
+  grid-template-rows: auto auto auto minmax(var(--own-floor), 1fr);
 }
 
 html[data-sk-view='desktop'] .round-standings {

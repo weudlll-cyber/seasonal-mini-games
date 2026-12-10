@@ -249,10 +249,11 @@ html[data-sk-view='phone'] .bd-slot-number {
   font-size: var(--sk-font-size-small);
 }
 
-/* A phone: a slot is too narrow for its colour name (six slots in 358 px): the slot shows its number
-   and swatch, the name only to a screen reader (its wire button shows the name with the slot's
-   number, T193). */
-html[data-sk-view='phone'] .bd-slot .bd-chip-name {
+/* A phone, or a desktop with a panel open beside the round (the input row is then 360 px narrower): a slot is too
+   narrow for its colour name (six slots in 358 px): the slot shows its number and swatch, the name only to a screen
+   reader (its wire button shows the name with the slot's number, T193; round 16). */
+html[data-sk-view='phone'] .bd-slot .bd-chip-name,
+.round-live[data-panel] .bd-slot .bd-chip-name {
   position: absolute;
   width: 1px;
   height: 1px;
