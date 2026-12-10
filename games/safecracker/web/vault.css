@@ -24,6 +24,8 @@
     radial-gradient(60% 50% at 50% 5%, rgb(140 180 220 / 28%) 0%, transparent 70%),
     linear-gradient(165deg, #203040 0%, #142029 55%, #0b1218 100%);
   --smg-scene-panel: #eef3f7;
+  /* The ground as one colour, where a scroll box's fade on it ends (the lobby's players). */
+  --smg-scene-ground: var(--sc-veil);
   --smg-scene-ink: #12202b;
   --smg-scene-muted: #3f5161;
   --sc-veil: #0e171f;

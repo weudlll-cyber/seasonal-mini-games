@@ -26,6 +26,8 @@
     repeating-linear-gradient(90deg, rgb(120 90 50 / 6%) 0 2px, transparent 2px 28px),
     linear-gradient(180deg, #eadcc2 0%, #dfcdab 82%, #8a6a45 82%, #6e5235 100%);
   --smg-scene-panel: #fffdf7;
+  /* The ground as one colour, where a scroll box's fade on it ends (the lobby's players). */
+  --smg-scene-ground: #dfcdab;
   --smg-scene-ink: #1f1a12;
   --smg-scene-muted: #574d3d;
   --st-frame: #7a5230;
@@ -47,6 +49,7 @@
     repeating-linear-gradient(90deg, rgb(255 255 255 / 3%) 0 2px, transparent 2px 28px),
     linear-gradient(180deg, #1f2850 0%, #172042 82%, #0c1129 82%, #080c1e 100%);
   --smg-scene-panel: #121a38;
+  --smg-scene-ground: #172042;
   --smg-scene-ink: #eef1f8;
   --smg-scene-muted: #bcc5dc;
   --st-frame: #5a3c22;

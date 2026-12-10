@@ -26,6 +26,8 @@
     ),
     linear-gradient(175deg, #555a60 0%, #3d4146 60%, #2c2f33 100%);
   --smg-scene-panel: #f3f1ec;
+  /* The ground as one colour, where a scroll box's fade on it ends (the lobby's players). */
+  --smg-scene-ground: var(--bd-veil);
   --smg-scene-ink: #1d1f22;
   --smg-scene-muted: #4a4f57;
   /* A ranking row is two lines (the name, the score and the tries, then the chips, ./bunkerRank.css):

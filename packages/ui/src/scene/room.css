@@ -17,6 +17,8 @@
  */
 .smg-room {
   --smg-scene-bg: var(--sk-color-surface);
+  /* The ground as one colour (a game's room sets its own): where a scroll box's fade on it ends. */
+  --smg-scene-ground: var(--sk-color-surface);
   --smg-scene-panel: var(--sk-color-card);
   --smg-scene-ink: var(--sk-color-text);
   --smg-scene-muted: var(--sk-color-text-muted);
@@ -30,6 +32,7 @@
 /* Mind Games: the warm (light) or deep blue (dark) room round the casino table. */
 .smg-room.smg-room--casino {
   --smg-scene-bg: var(--smg-room);
+  --smg-scene-ground: var(--smg-veil-solid);
   --smg-scene-panel: var(--smg-veil-solid);
   --smg-scene-ink: var(--smg-on-room);
   --smg-scene-muted: var(--smg-on-room);
