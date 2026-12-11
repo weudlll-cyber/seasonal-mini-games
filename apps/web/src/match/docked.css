@@ -16,9 +16,9 @@
  *                 the screen is two parts, the content, the only part that scrolls (the round view
  *                 or the result at their own height, nothing scrolling inside them), and the chat
  *                 bar under it, in the layout; no fixed or sticky part. A scene game's running
- *                 round (O208) is the exception: it fills the content's height as without the
- *                 dock, its ranking scrolling inside and its input dock right above the chat
- *                 bar. In the bar's form 'field' the sheet holds
+ *                 round has no screen of a fixed size here either (O225, amending O208): it is
+ *                 the content at its own height, and the page scrolls as a whole where it is
+ *                 taller than the window (a large font), nothing cut. In the bar's form 'field' the sheet holds
  *                 the messages only (the bar has the field); in the form 'line' the bar is the
  *                 line alone (O109), the kit's own 54 px. The strip has one height on every
  *                 desktop (`--sk-dock-strip-height`, ../shell/shell.css, O218 3). The next
@@ -164,19 +164,4 @@ html[data-sk-view='phone'] .match-docked .round-live,
 html[data-sk-view='phone'] .match-docked .round-main,
 html[data-sk-view='phone'] .match-docked .round-log ol {
   overflow: visible;
-}
-
-/* A scene game's running round (O208): its own screen above the chat bar, as without the
-   dock: the scene's ranking scrolls inside its box and the input dock stays in view, so
-   nothing hides behind the bar. */
-html[data-sk-view='phone'] .match-docked .sk-docked-main:has(.round-live[data-layout='scene']) {
-  overflow: hidden;
-  padding: 8px 10px;
-}
-
-html[data-sk-view='phone'] .match-docked .match-live:has(> .round-live[data-layout='scene']) {
-  flex: 1;
-  min-height: 0;
-  /* A size container again, as without the dock. */
-  container-type: size;
 }
