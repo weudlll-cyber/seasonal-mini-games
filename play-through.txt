@@ -1,0 +1,5 @@
+Round 17 pictures, light mode, local website-mode preview, code of fix/scene-faults at d6836cc (kit v0.60.3).
+r14-result-<game>-1279x663.png    each game's result room, 1279x663 at pixel ratio 1.5 (match standings first in the lower right panel)
+r14-round-<game>-1279x663.png     one live round per game (Guess, Bomb, Safecracker, Target), 1279x663 at pixel ratio 1.5
+r14-mind-mind-games-1279x663.png  Mind's round with 30 players, 1279x663 at pixel ratio 1.5
+r14-round-seasonal-target-390x844.png  Seasonal Target's phone round (O227): board, input and the ranking's floor in the first screen
