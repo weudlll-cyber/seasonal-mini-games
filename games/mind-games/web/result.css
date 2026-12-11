@@ -209,6 +209,9 @@ html[data-sk-view='phone'] .mg-card-top {
 
 html[data-sk-view='phone'] .mg-option .mg-name {
   font-size: var(--sk-font-size-small);
+  /* A large text wraps a name that has no room in the row (round 17), instead of reaching past the card. */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 html[data-sk-view='phone'] .mg-option-count {

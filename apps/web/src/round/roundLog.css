@@ -27,9 +27,11 @@
   min-height: 0;
 }
 
-/* The head: one line that never grows; the banner takes the title's place. */
+/* The head: one line where the text fits, the banner taking the title's place; a large text or a narrow window wraps it
+   (the button goes under the title, round 17) instead of cutting the title to its ellipsis. */
 .round-log-head {
   flex: none;
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: var(--sk-space-1);
@@ -40,8 +42,9 @@
 
 /* Padding given back by the margin: the clip (the ellipsis) spares a "7"'s ink left of it (O207). */
 .round-log-title {
-  flex: 1;
+  flex: 1 0 auto;
   min-width: 0;
+  max-width: 100%;
   padding-inline: 0.125rem;
   margin-inline: -0.125rem;
   overflow: hidden;
