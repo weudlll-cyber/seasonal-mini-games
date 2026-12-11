@@ -63,6 +63,7 @@ html[data-sk-view='desktop'] .round-result--own .mg-result-head {
 .round-result--own > .round-standings {
   /* The kit's fade and the viewer's stuck row end in the veil as it looks, opaque (O207). */
   --sk-scroll-fade: var(--smg-veil-solid);
+  --room-panel-fade: var(--smg-veil-solid);
   border: 0;
   color: var(--smg-on-room);
   background: var(--smg-veil);

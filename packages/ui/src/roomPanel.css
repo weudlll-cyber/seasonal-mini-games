@@ -15,6 +15,10 @@
 }
 
 .room-panel-body {
+  /* The kit sets its fade's colour on the box itself, so the shell's own value never reaches it: a panel names its
+     ground in `--room-panel-fade` (the page's colour where it names none). */
+  --sk-scroll-fade: var(--room-panel-fade, var(--sk-color-background));
+
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
