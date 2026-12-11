@@ -116,10 +116,12 @@ function RoomLists(
           {p.next}
         </RoomPanel>
       )}
-      {/* Docked it scrolls inside its box, "More below" and a keyboard stop while it does. */}
-      <RoomPanel className="room-result-more" label="Team result and match standings">
-        <Teams state={state} />
+      {/* Docked it scrolls inside its box, "More below" and a keyboard stop while it does. The standings come
+          first, so the viewer's pinned row sits whole at the box's foot at rest, and the team result under them
+          (O226, the owner's answer of 2026-12-11 to round 16, question 2). */}
+      <RoomPanel className="room-result-more" label="Match standings and team result">
         <MatchStandings standings={p.standings} viewerKey={viewerKey} />
+        <Teams state={state} />
       </RoomPanel>
       {lists && board ? <LowerFloor /> : null}
     </>

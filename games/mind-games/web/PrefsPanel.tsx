@@ -114,8 +114,8 @@ export function PrefsPanel(p: PrefsPanelProps): ReactElement | null {
           />
         )}
       </div>
-      {/* One row per round still to play; only this list scrolls when it does not fit, and "More below"
-          stands on a line of its own under it while rows are hidden (O207, round 15 rule a). */}
+      {/* One row per round still to play; only this list scrolls when it does not fit, and the kit's
+          "More below" stands on a line of its own in it while rows are hidden (O207, round 17). */}
       <RoomPanel className="mg-prefs-box" bodyClassName="mg-prefs-rounds" label="Pre-picks">
         {Array.from({ length: left }, (_, i) => p.played + i + 1).map((round) => (
           <RoundPick

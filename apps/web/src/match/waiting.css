@@ -27,7 +27,7 @@
 }
 
 /* The players' panel (./WaitingArea, @smg/ui RoomPanel): a shell that fills its cell; its body, `.match-waiting-players`, scrolls
-   and "More below" is a line of the shell's own, never over a figure (round 15, rule a). */
+   and the kit's "More below" is a line the box keeps free, never over a figure (round 17). */
 .match-waiting-panel {
   min-width: 0;
   min-height: 0;

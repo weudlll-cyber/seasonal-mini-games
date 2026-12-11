@@ -11,7 +11,7 @@
  *                 for a player not in it) and the total; the viewer's row in amber, nothing in a
  *                 winner's colour. On a desktop the rows run in two columns in a panel that
  *                 scrolls inside itself when they do not fit (@smg/ui RoomPanel: the body scrolls and "More
- *                 below" is a line of the panel's own), opening at its top with the first three whole (K138) and the
+ *                 below" is the kit's line, round 17), opening at its top with the first three whole (K138) and the
  *                 viewer's row stuck to its foot while it lies below (./resultOwn.css, O207). On a phone the panel is part of the page, without a
  *                 height or a scroll of its own, and starts with the viewer's own line ("You ·
  *                 place 37", T361) above every row. The full table with wins stays on the match
@@ -63,7 +63,7 @@ export function RoundStandings(p: {
   readonly round: number | null;
 }): ReactElement | null {
   // A desktop's panel opens at its top (the first three whole, K138), the viewer's row stuck to its
-  // foot while it lies below (./resultOwn.css), and "More below" a line of the panel's own (@smg/ui RoomPanel).
+  // foot while it lies below (./resultOwn.css), and the kit's "More below" a line of its own (@smg/ui RoomPanel).
   if (p.standings.length === 0) return null;
   const round = new Map(p.results.map((r) => [r.playerId, r.points]));
   const own = p.standings.find((s) => s.playerKey === p.viewerKey);

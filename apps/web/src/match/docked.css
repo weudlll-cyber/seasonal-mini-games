@@ -83,7 +83,7 @@ html[data-sk-view='desktop'] .match-docked .match-after:not(.match-after--docked
 }
 
 /* The column beside it fills the row and never sets its height (size containment): the
-   players' list scrolls in its own box, "More below" a line of the panel's own (O209, round 15, amending O110's
+   players' list scrolls in its own box, the kit's "More below" a line of its own (O209, round 17, amending O110's
    column that scrolled with the result), so no row is cut at the area's edge unmarked. */
 html[data-sk-view='desktop'] .match-docked .match-after:not(.match-after--docked) > .match-side {
   max-height: none;

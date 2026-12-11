@@ -13,7 +13,7 @@
  *                 row, `--room-floor`, ./roomResult.css) stands for them, so the kit never counts their
  *                 hidden rows and the screen fits (O221).
  *                 The viewer's own row in a ranking (the placings, the match standings) is one sticky row,
- *                 pinned to the edge it would leave by; "More below" is the panel's own line (@smg/ui RoomPanel).
+ *                 pinned to the edge it would leave by; the kit's "More below" is a line the box keeps free (@smg/ui RoomPanel).
  * Used by:        ./RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -128,8 +128,8 @@ html[data-sk-view='desktop'] .room-result-floor {
 }
 
 /* The viewer's own row is one row, pinned to the edge of the scrolling list it would leave by (round 15, rule b): at the top
-   when it has scrolled above, at the foot when it lies below. It is never a second copy, and the foot line "More below"
-   (@smg/ui RoomPanel) is the panel's own, so nothing covers it. The table's wrapper does not clip (it would be the sticky row's
+   when it has scrolled above, at the foot when it lies below (above the kit's strip). It is never a second copy. In the lower
+   panel the standings come first (O226), so the pinned row is whole at the foot at rest. The table's wrapper does not clip (it would be the sticky row's
    scroll box). */
 html[data-sk-view='desktop']
   .round-result--room[data-next]
@@ -144,7 +144,8 @@ html[data-sk-view='desktop']
   tr.round-you {
   position: sticky;
   top: 0;
-  bottom: 0;
+  /* Above the kit's strip (the line its box keeps free at the end while it scrolls), never under its words. */
+  bottom: var(--sk-scroll-fade-height, 0px);
   z-index: 1;
 }
 

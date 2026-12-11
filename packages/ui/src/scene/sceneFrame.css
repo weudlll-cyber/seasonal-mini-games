@@ -148,7 +148,6 @@
    floor of rows in sight; the kit's fade ends in the panel's ground. */
 .smg-scene-rank-box {
   --sk-scroll-fade: var(--smg-scene-panel);
-  --sk-scroll-gap: 2px;
 
   flex: 1 1 0;
   min-height: calc(var(--smg-scene-floor-rows) * (var(--smg-scene-row) + 2px));

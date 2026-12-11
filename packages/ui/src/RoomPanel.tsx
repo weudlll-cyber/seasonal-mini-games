@@ -1,17 +1,16 @@
 /**
  * @file   packages/ui/src/RoomPanel.tsx
  * @module ui
- * @brief  One list panel for every game and the platform: it shows its content whole, or scrolls and says so on a line of its own.
+ * @brief  One list panel for every game and the platform: it shows its content whole, or scrolls and says so with the kit's sign.
  *
  * Responsibility: round 11, piece 2, and round 15, rule a (kit K127, K135: panels show their content whole;
  *                 a box that scrolls says so). The panels (the result room's: the placings,
  *                 "Closest to winning", the waiting area, the team result and the standings; Mind Games' pre-picks) are
  *                 boxes of a fixed height in a grid or a column. The panel is a shell that does not scroll:
  *                 inside it the body scrolls (the kit's scroll box class, its thin scrollbar and `useScrollHint`'s mark), and
- *                 under the body, while more lies below, stands "↓ More below" as a line of the panel's
- *                 own, so it never lies over a row's text (the kit's own sign is a fade drawn over the
- *                 box's bottom edge, which it cannot avoid: it is switched off here, ./roomPanel.css; kit finding in the
- *                 night sheet). The body is a named, focusable region while it scrolls
+ *                 while more lies below the kit's "↓ More below" shows on the line the box keeps free at the end of its
+ *                 content (kit v0.60.3, `scroll-box.css`), so it never lies over a row's text. The panel had a strip of
+ *                 its own while the kit's sign was a fade over the last row; it is gone with v0.60.3 (round 17). The body is a named, focusable region while it scrolls
  *                 (`useScrollTabStop`), so a keyboard reaches the rest. One component for every
  *                 list box (round 16, Q5: moved here from apps/web so a game can use it): the fix is shared, not per game.
  * Depends on:     react, @seasonal/kit/react (useScrollHint, useScrollTabStop), ./roomPanel.css
@@ -43,7 +42,8 @@ export function RoomPanel({
 }: PanelProps): ReactElement {
   const body = useRef<HTMLDivElement | null>(null);
   const stop = useScrollTabStop(undefined, label);
-  const more = useScrollHint(body);
+  // The hint marks the body `data-sk-more` while rows lie below: the kit's sign reads that mark.
+  useScrollHint(body);
   // The Tab stop's ref callback and the hint's ref object share the body.
   const attach = useCallback(
     (el: HTMLDivElement | null) => {
@@ -57,7 +57,6 @@ export function RoomPanel({
       <div ref={attach} className={`room-panel-body sk-scroll-box ${bodyClassName ?? ''}`}>
         {children}
       </div>
-      {more ? <span className="room-panel-more">↓ More below</span> : null}
     </Tag>
   );
 }
