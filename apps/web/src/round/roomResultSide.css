@@ -144,9 +144,11 @@ html[data-sk-view='desktop']
   tr.round-you {
   position: sticky;
   top: 0;
-  /* Above the kit's strip (the line its box keeps free at the end while it scrolls), never under its words. */
-  bottom: var(--sk-scroll-fade-height, 0px);
-  z-index: 1;
+  /* At the foot it lies on the strip's solid part and above its fade (the kit's fade is clear in its upper 45 %, solid in
+     the lower 55 %, where the words are; kit scroll-box.css): the row sits at the box's edge with nothing of the next row
+     showing under it, and never under the strip's words (round 18, piece 2a). */
+  bottom: calc(var(--sk-scroll-fade-height, 0px) * 0.55);
+  z-index: 2;
 }
 
 html[data-sk-view='desktop']

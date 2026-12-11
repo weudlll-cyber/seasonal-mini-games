@@ -5,13 +5,21 @@
  *
  * Responsibility: round 15, rule a (K127, K135). The shell does not scroll; its body does, and the kit's sign
  *                 (@seasonal/kit scroll-box.css, since v0.60.3 on a line the box keeps free at the end of its content)
- *                 says that more lies below. The panel's own strip of rounds 15 and 16 is gone (round 17).
+ *                 says that more lies below. The panel's own strip of rounds 15 and 16 is gone (round 17). The strip reaches one pixel
+ *                 past the box's edge, so no row shows under it (round 18).
  * Used by:        ./RoomPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
 .room-panel {
   display: flex;
   flex-direction: column;
+}
+
+/* The kit's strip sticks to the box's bottom edge. A box whose height is not a whole pixel (the grid's rows are fractions)
+   leaves a sliver of the row under it below the strip; the strip reaches one pixel past the edge, so no row is drawn
+   outside the panel, under "More below" (round 18, piece 2b; round 15, rule a). */
+.room-panel-body.sk-scroll-box[data-sk-scrolls='true']::after {
+  bottom: -1px;
 }
 
 .room-panel-body {
