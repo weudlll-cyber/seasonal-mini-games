@@ -27,11 +27,9 @@
   min-height: 0;
 }
 
-/* The head: one line where the text fits, the banner taking the title's place; a large text or a narrow window wraps it
-   (the button goes under the title, round 17) instead of cutting the title to its ellipsis. */
+/* The head: one line that never grows; the banner takes the title's place. */
 .round-log-head {
   flex: none;
-  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: var(--sk-space-1);
@@ -42,9 +40,8 @@
 
 /* Padding given back by the margin: the clip (the ellipsis) spares a "7"'s ink left of it (O207). */
 .round-log-title {
-  flex: 1 0 auto;
+  flex: 1;
   min-width: 0;
-  max-width: 100%;
   padding-inline: 0.125rem;
   margin-inline: -0.125rem;
   overflow: hidden;
@@ -52,6 +49,17 @@
   white-space: nowrap;
   color: var(--sk-color-text-muted);
   font-weight: var(--sk-font-weight-strong);
+}
+
+/* A phone at a large text: the head wraps (the button goes under the title) instead of cutting the title to its
+   ellipsis (round 17). A desktop's head keeps its one line (the split layout's column has its own rule, ./roundSplit.css). */
+html[data-sk-view='phone'] .round-log-head {
+  flex-wrap: wrap;
+}
+
+html[data-sk-view='phone'] .round-log-title {
+  flex: 1 0 auto;
+  max-width: 100%;
 }
 
 /* A full target in its own height, never pulled into the line: a pull lay over the line beside it

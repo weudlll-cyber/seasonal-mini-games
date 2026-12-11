@@ -172,7 +172,8 @@ function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] })
   // A phone, where the table's long words give way to short ones (./result.css).
   const phone = useDockView() === 'phone';
   return (
-    <div className="round-table-wrap">
+    // It scrolls sideways at a large text size: a keyboard reaches it (axe, as the match standings' wrapper).
+    <div className="round-table-wrap" role="region" aria-label="Placings" tabIndex={0}>
       <table
         className="round-table"
         data-mode={p.state.secretMode}
