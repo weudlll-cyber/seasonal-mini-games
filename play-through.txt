@@ -1,0 +1,14 @@
+Round 18 pictures, light mode, local website-mode preview on b3d4fcb (kit v0.60.4).
+Host as=1001, seed "look", 29 bots (30 players).
+
+r14-result-<game>-1279x663.png   result screen of each game, 1279x663, device pixel ratio 1.5
+r14-round-<game>-1279x663.png    round screen of each game, same window
+r14-round-seasonal-target-390x844.png   Target's round on a phone
+
+Kit probe on every screen above and on all round/result/lobby screens at 390x844, 1920x950,
+1280x630 and 1279x663: signOverlaps 0, signJumps 0, signWords 0, ResizeObserver loop notices 0,
+page scroll 0 px.
+
+What to look at: "More below" is now the box's own border strip, so no row text shows under it.
+Known cost (night sheet, questions 4 and 5): the 36 px strip takes room from fixed-height boxes;
+Guess's "Next round" names, Mind's "Standings after round 1" (half a row) and the lists show less.
