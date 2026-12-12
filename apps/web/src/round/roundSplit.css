@@ -256,6 +256,16 @@
   border-radius: var(--sk-radius-card);
 }
 
+/* The info line draws a veil, so its words keep a side room the frameless panel takes away; the
+   dock stands in the same edges as the line and the list (O232). */
+.round-live[data-view='phone'][data-layout='split'] > .round-line {
+  padding-inline: var(--sk-space-2);
+}
+
+.round-live[data-view='phone'][data-layout='split'] > .round-input {
+  margin-inline: var(--sk-space-1);
+}
+
 /* A game whose scene is its phone scene on a desktop-sized page (large text: `data-scene="phone"` in
    the stage) has no room for an overlay over its table: the info column is a row under the stage. */
 .round-live[data-view='desktop'][data-layout='split']:has([data-scene='phone']) {

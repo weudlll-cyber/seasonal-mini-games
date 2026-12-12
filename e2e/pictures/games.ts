@@ -19,6 +19,10 @@ import { matchUrl, moment, post, type Screens } from './stage.js';
 const PLAY_MS = 60_000;
 // A guess game's bots wait this long after each guess (T154): the round outlives its minute.
 const BOT_DELAY_S = 8;
+// The other games end sooner (a few right guesses, a few shots each): their bots wait longer, so
+// long in Bomb and Target that the minute holds their first try only.
+const SLOW_BOT_DELAY_S: Record<string, number> = { safecracker: 30 };
+const SLOWEST_BOT_DELAY_S = 90;
 
 async function openLobby(s: Screens, game: string): Promise<void> {
   const mind = game === 'mind-games';
@@ -28,7 +32,16 @@ async function openLobby(s: Screens, game: string): Promise<void> {
     seedText: 'look',
     lobby: true,
     // A wide range and slow bots, so that no guess game is over within the minute.
-    ...(mind ? {} : { rangeHigh: 1_000_000, botDelayS: BOT_DELAY_S, countdownS: 3 }),
+    ...(mind
+      ? {}
+      : {
+          rangeHigh: 1_000_000,
+          botDelayS:
+            game === 'guess-the-number'
+              ? BOT_DELAY_S
+              : (SLOW_BOT_DELAY_S[game] ?? SLOWEST_BOT_DELAY_S),
+          countdownS: 3,
+        }),
     ...(mind ? { settings: { 'mind.rounds': 3, 'mind.pauseS': 90 } } : {}),
   });
   for (const page of [s.desk, s.phone]) await page.goto(matchUrl(matchCode));
