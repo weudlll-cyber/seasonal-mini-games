@@ -26,7 +26,7 @@
  *                 page (O189), or as a panel of its own beside a result (./MatchPage, T116). The
  *                 area is two parts, what the player does (state, pre-picks, team) and who is
  *                 here, which the waiting page puts side by side (./waiting.css, O190); who is
- *                 here is a RoomPanel (@smg/ui RoomPanel), the kit's "More below" on its own line where its rows scroll (O209, round 17).
+ *                 here is a RoomPanel (@smg/ui RoomPanel), the kit's "More below" as the box's own border where its rows scroll (O209, round 18).
  * Depends on:     react, @seasonal/kit/react, @smg-game/registry/web, @smg/contracts, @smg/ui,
  *                 ../live/socket, ../round/PlayerName, ../round/roundText, ../season/*,
  *                 ./SeriesStatus, ./GamePrefs
@@ -207,7 +207,7 @@ export function WaitingArea(p: Props): ReactElement {
         ) : null}
         {choosing ? <Teams {...p} /> : null}
       </div>
-      {/* A panel with a body that scrolls: "More below" on its own line while figures lie below (O209). */}
+      {/* A panel with a body that scrolls: "More below" as the box's border while figures lie below (O209). */}
       <RoomPanel
         className="match-waiting-panel"
         bodyClassName="match-waiting-players"

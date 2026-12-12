@@ -145,12 +145,12 @@
 }
 
 /* The list's box: it fills what the caption and the own row leave, scrolls inside, and keeps a
-   floor of rows in sight; the kit's fade ends in the panel's ground. */
+   floor of rows in sight; the kit's "More below" is the box's own bottom border (kit v0.60.4), so the floor counts it. */
 .smg-scene-rank-box {
-  --sk-scroll-fade: var(--smg-scene-panel);
-
   flex: 1 1 0;
-  min-height: calc(var(--smg-scene-floor-rows) * (var(--smg-scene-row) + 2px));
+  min-height: calc(
+    var(--smg-scene-floor-rows) * (var(--smg-scene-row) + 2px) + var(--sk-scroll-fade-height)
+  );
   overflow-y: auto;
 }
 

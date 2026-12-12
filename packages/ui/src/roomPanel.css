@@ -4,9 +4,8 @@
  * @brief  The panel of ./RoomPanel: a shell and a body that scrolls, with the kit's "More below".
  *
  * Responsibility: round 15, rule a (K127, K135). The shell does not scroll; its body does, and the kit's sign
- *                 (@seasonal/kit scroll-box.css, since v0.60.3 on a line the box keeps free at the end of its content)
- *                 says that more lies below. The panel's own strip of rounds 15 and 16 is gone (round 17). The strip reaches one pixel
- *                 past the box's edge, so no row shows under it (round 18).
+ *                 (@seasonal/kit scroll-box.css, since v0.60.4 the box's own bottom border) says that more lies below.
+ *                 The panel has no strip, colour or guard of its own (rounds 15 to 18).
  * Used by:        ./RoomPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -15,18 +14,7 @@
   flex-direction: column;
 }
 
-/* The kit's strip sticks to the box's bottom edge. A box whose height is not a whole pixel (the grid's rows are fractions)
-   leaves a sliver of the row under it below the strip; the strip reaches one pixel past the edge, so no row is drawn
-   outside the panel, under "More below" (round 18, piece 2b; round 15, rule a). */
-.room-panel-body.sk-scroll-box[data-sk-scrolls='true']::after {
-  bottom: -1px;
-}
-
 .room-panel-body {
-  /* The kit sets its fade's colour on the box itself, so the shell's own value never reaches it: a panel names its
-     ground in `--room-panel-fade` (the page's colour where it names none). */
-  --sk-scroll-fade: var(--room-panel-fade, var(--sk-color-background));
-
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;

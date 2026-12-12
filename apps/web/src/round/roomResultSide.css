@@ -13,7 +13,7 @@
  *                 row, `--room-floor`, ./roomResult.css) stands for them, so the kit never counts their
  *                 hidden rows and the screen fits (O221).
  *                 The viewer's own row in a ranking (the placings, the match standings) is one sticky row,
- *                 pinned to the edge it would leave by; the kit's "More below" is a line the box keeps free (@smg/ui RoomPanel).
+ *                 pinned to the edge it would leave by; the kit's "More below" is the box's own bottom border (@smg/ui RoomPanel).
  * Used by:        ./RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -43,7 +43,7 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more > 
 
 /* "Next round" fills its panel: its line and "Players" stand at the top in the kit's small fitted size (one line, at
    the text floor), and the figures' list takes the rest of the height and scrolls in its own body, so a figure
-   always shows its name whole under it and "More below" is the line under the last row (round 15, rules a, c). */
+   always shows its name whole under it and "More below" is the box's border under the last row (round 15, rules a, c). */
 html[data-sk-view='desktop']
   .round-result--room[data-layout='list'][data-next]
   .room-result-next
@@ -144,11 +144,9 @@ html[data-sk-view='desktop']
   tr.round-you {
   position: sticky;
   top: 0;
-  /* At the foot it lies on the strip's solid part and above its fade (the kit's fade is clear in its upper 45 %, solid in
-     the lower 55 %, where the words are; kit scroll-box.css): the row sits at the box's edge with nothing of the next row
-     showing under it, and never under the strip's words (round 18, piece 2a). */
-  bottom: calc(var(--sk-scroll-fade-height, 0px) * 0.55);
-  z-index: 2;
+  /* At the foot it lies on the box's edge, above the kit's strip, which is the box's own border (v0.60.4). */
+  bottom: 0;
+  z-index: 1;
 }
 
 html[data-sk-view='desktop']
@@ -168,7 +166,7 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more {
 
 /* The match standings' short numbers need little (as on a phone, ./result.css) and their cells are
    close: the viewer's row, with its steps and "(you)", is two lines of about 41 px, not three of 82
-   (measured on the preview, round 14), so it lies whole above the fade in the panel's least height
+   (measured on the preview, round 14), so it lies whole above the strip in the panel's least height
    at 1920 x 1000, 1280 x 720 and 1024 x 600. */
 html[data-sk-view='desktop']
   .round-result--room[data-next]

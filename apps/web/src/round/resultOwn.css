@@ -108,7 +108,7 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
 }
 
 /* The panel (./RoundStandings, @smg/ui RoomPanel): the shell keeps the padding, its body scrolls with the head and the rows,
-   and the kit's "More below" is a line the box keeps free under it. */
+   and the kit's "More below" is the box's own bottom border (kit v0.60.4). */
 .round-standings {
   position: relative;
   padding: 14px 18px;
