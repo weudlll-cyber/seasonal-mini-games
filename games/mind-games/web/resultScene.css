@@ -99,9 +99,3 @@ html[data-sk-view='desktop'] .round-result--own .mg-winners .smg-cheer {
   /* At the result's scale (`--fit`, O221). */
   --smg-cheer-size: calc(2.4rem * var(--fit, 1));
 }
-
-/* A phone has no fixed height: the page's order and scroll stay as they are. */
-html[data-sk-view='phone'] .round-result--own:has(.mg-result) {
-  padding: 0;
-  border-radius: 0;
-}

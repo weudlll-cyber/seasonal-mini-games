@@ -162,6 +162,6 @@ html[data-sk-view='phone'] .match-docked .match-live {
 
 html[data-sk-view='phone'] .match-docked .round-live,
 html[data-sk-view='phone'] .match-docked .round-main,
-html[data-sk-view='phone'] .match-docked .round-log ol {
+html[data-sk-view='phone'] .match-docked .round-log-box {
   overflow: visible;
 }

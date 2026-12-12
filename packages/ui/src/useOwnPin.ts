@@ -11,7 +11,7 @@
  *                 the rows where it covers none, and never a second time where it is in sight anyway (round 15,
  *                 rule b). The row's place is read as it would be without the copy (the copy's own height taken
  *                 off), so showing it moves nothing that decides it. It writes one attribute, never a size.
- * Used by:        ./RoomPanel
+ * Used by:        ./RoomPanel, ../../../games/mind-games/web/Standings
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
 import { type RefObject, useEffect } from 'react';

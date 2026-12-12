@@ -23,7 +23,7 @@
  *                 on a row shows or hides its own. `logSize`: the whole list's count, for the
  *                 head of a scene game, which has no list (./SceneHead, O208).
  * Depends on:     react, @smg/contracts, @smg/game-sdk (rows), @smg-game/registry/web (types),
- *                 @seasonal/kit/react (useScrollTabStop), ../live/useRound, ./GuessLine, ./OthersLine, ./SpecialBanner, ./roundText, ./roundLog.css
+ *                 @seasonal/kit/react (ScrollBox, useScrollTabStop),../live/useRound, ./GuessLine, ./OthersLine, ./SpecialBanner, ./roundText, ./roundLog.css
  * Used by:        ./RoundBody, ./SceneHead
  * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §6.3, §12, §12.1; docs/spec/03-seasonal-specials.md §2.4;
  *                 docs/spec/07-integration.md §7
@@ -31,7 +31,7 @@
 import type { GameWeb } from '@smg-game/registry/web';
 import type { RoundStateView } from '@smg/contracts';
 import type { FeedLine, GuessRow } from '@smg/game-sdk';
-import { useScrollTabStop } from '@seasonal/kit/react';
+import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
 import type { FeedItem } from '../live/useRound.js';
@@ -169,35 +169,39 @@ export function RoundLog(p: LogProps): ReactElement {
       {rows.length === 0 ? (
         <p className="smg-muted round-log-empty">No {actionWords(p.state).many} yet.</p>
       ) : (
-        <ol
-          ref={scrolls}
-          // A component's list, not a list in prose: the kit's plain.css leaves it unmarked.
-          className="round-log-rows"
-          data-testid={LIST_IDS[p.kind]}
-          aria-live="polite"
-          data-sk-volatile
-        >
-          {rows.map((row) =>
-            row.kind === 'guess' ? (
-              <GuessLine
-                key={row.key}
-                guess={row.guess}
-                state={p.state}
-                viewerKey={p.viewerKey}
-                now={p.now}
-                phone={p.phone}
-                solo={solo}
-                marks={marks}
-                open={comments.isOpen(row.key, row.key === newest)}
-                toggle={() => {
-                  comments.toggle(row.key);
-                }}
-              />
-            ) : (
-              <EventLine key={row.key} line={row.line} state={p.state} />
-            ),
-          )}
-        </ol>
+        // The list's room, then the kit's scroll box with its "More below" strip.
+        <div className="round-log-fit">
+          <ScrollBox className="round-log-box" boxRef={scrolls}>
+            <ol
+              // A component's list, not a list in prose: the kit's plain.css leaves it unmarked.
+              className="round-log-rows"
+              data-testid={LIST_IDS[p.kind]}
+              aria-live="polite"
+              data-sk-volatile
+            >
+              {rows.map((row) =>
+                row.kind === 'guess' ? (
+                  <GuessLine
+                    key={row.key}
+                    guess={row.guess}
+                    state={p.state}
+                    viewerKey={p.viewerKey}
+                    now={p.now}
+                    phone={p.phone}
+                    solo={solo}
+                    marks={marks}
+                    open={comments.isOpen(row.key, row.key === newest)}
+                    toggle={() => {
+                      comments.toggle(row.key);
+                    }}
+                  />
+                ) : (
+                  <EventLine key={row.key} line={row.line} state={p.state} />
+                ),
+              )}
+            </ol>
+          </ScrollBox>
+        </div>
       )}
     </section>
   );

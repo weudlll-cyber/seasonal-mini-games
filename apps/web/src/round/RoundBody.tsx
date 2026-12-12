@@ -24,7 +24,7 @@
  *                 as a whole by the kit's fit (the stage is its fitted root, O211, O221), the split
  *                 layout's info column over its edge with it (./useComposition).
  * Depends on:     react, @smg/contracts, @smg-game/registry/web,
- *                 @seasonal/kit/react (useFitScale, useScrollTabStop),
+ *                 @seasonal/kit/react (ScrollBox, useFitScale, useScrollTabStop),
  *                 ../live/useRound, ./FocusPanel,
  *                 ./InfoParts, ./InputRow, ./playerMarks, ./RoundLog, ./RoundSide,
  *                 ./SceneHead, ./SpecialBanner, ./panels, ./useComposition
@@ -34,7 +34,7 @@
 import type { GameWeb } from '@smg-game/registry/web';
 import type { RoundStateView } from '@smg/contracts';
 import type { OwnMatchPart, StandingRow } from '@smg/game-sdk';
-import { useFitScale, useScrollTabStop } from '@seasonal/kit/react';
+import { ScrollBox, useFitScale, useScrollTabStop } from '@seasonal/kit/react';
 import {
   useCallback,
   useState,
@@ -237,8 +237,10 @@ export function RoundBody(p: BodyProps): ReactElement {
   return (
     <>
       {stageBox}
-      <aside
-        ref={scrolls}
+      {/* The kit's scroll box: where its parts do not fit, it says "More below" (O232). */}
+      <ScrollBox
+        as="aside"
+        boxRef={scrolls}
         className="round-column"
         aria-label="About this round"
         style={columnScale(composition)}
@@ -253,7 +255,7 @@ export function RoundBody(p: BodyProps): ReactElement {
         <Others {...p} onMore={onOthers} />
         {mainBox}
         {dock}
-      </aside>
+      </ScrollBox>
       {all}
     </>
   );

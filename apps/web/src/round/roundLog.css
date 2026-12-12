@@ -94,10 +94,22 @@ html[data-sk-view='phone'] .round-log-title {
   overflow: hidden;
 }
 
-.round-log ol {
+/* The list's room, and in it the kit's scroll box (its thin scrollbar and "More below" strip). */
+.round-log-fit {
   flex: 1;
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
+}
+
+.round-log-box {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.round-log ol {
+  min-width: 0;
   /* One column no wider than the box: a long row is cut, never widening the list. */
   grid-template-columns: minmax(0, 1fr);
   margin: 0;
@@ -106,7 +118,6 @@ html[data-sk-view='phone'] .round-log-title {
   display: grid;
   align-content: start;
   gap: 0.08rem;
-  overflow-y: auto;
 }
 
 .round-row {

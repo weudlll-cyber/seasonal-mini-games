@@ -32,6 +32,7 @@ export { flashHighlight, lit, setHighlight, useHighlight, useHighlightRow } from
 export { PlayerMark, type MarkView } from './PlayerMark.js';
 export { Bust } from './Bust.js';
 export { RoomPanel } from './RoomPanel.js';
+export { useOwnPin } from './useOwnPin.js';
 export { CheerRow, type Cheerer } from './scene/CheerRow.js';
 export { Figure, type FigureProps } from './scene/Figure.js';
 export {
