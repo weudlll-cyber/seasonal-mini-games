@@ -255,13 +255,15 @@ gh workflow run sweep.yml --ref feat/game-scenes
 gh workflow run sweep.yml --ref feat/game-scenes -f checks=probe,floors
 ```
 
-- The first is the full run (once, at the end of a big move). The second re-checks only what a
+- The sweep is the nightly net on master, not the proof of a task (O230, section 8).
+- The first is the full run. The second re-checks only what a
   fix can change: `checks` is a comma list of `probe`, `floors`, `axe`, `contrast`. The input
   `-f dpr=1.5` runs every window at the owner's pixel ratio (Windows at 150 %), where a layout's
   rounding differs.
 - The owner's two 150 % windows, `1280 x 630` and `1279 x 663` (`OWNER_WINDOWS`,
   `e2e/sweepLooks.ts`), run only in the nightly sweep and in the one full sweep at the end of a
-  large rebuild or a kit adoption (O223): start that one with
+  large rebuild or a kit adoption (O223): since O230 no task ends with a sweep; one is started by
+  hand only when the owner asks, with
   `gh workflow run sweep.yml --ref <branch> -f owner_windows=true -f dpr=1.5`. Without
   `owner_windows` (every other run by hand, every re-check) they are left out; no push or pull
   request runs the sweep at all. sk-compare keeps its four sizes (below).
@@ -394,27 +396,36 @@ bash ops/test/installer-test.sh website > logs/installer.log 2>&1
 - The development drill: `bash ops/dev-drill.sh`, with the dev stack up (the owner's, by hand).
 - Not yet verified in this round.
 
-## 8. Screenshots for the owner
+## 8. The played-through pictures: the proof of a screen (O230, O231)
 
-- Take them from the running preview (section 2), signed in as the host, light mode, with
-  Playwright: `chromium.launch()`, a context with the viewport (phones:
-  `devices['iPhone 13']` with the viewport set), the screen opened as above, then
-  `page.screenshot({ path: 'reports/<name>/<nn>-<screen>-<W>x<H>.png' })`. Rounds keep the
-  script in `logs/` (round 10: `logs/shots10.mjs`). `reports/` images are git-ignored.
-- Look at every shot yourself, and fix what is wrong before the branch is pushed.
-- Write `reports/<name>/INDEX.md` (one line per shot: file, screen, size, what to look at) and
-  `play-through.txt` (the match codes and steps).
-- Push them to an orphan branch of their own, `shots/<night>`, without checking it out. A
-  worktree is refused, and a checkout would change the working tree. Use git plumbing:
-  `git hash-object -w <file>` for each file, `git mktree` with the lines
-  `100644 blob <id>\t<name>`, then `git commit-tree <tree> -m "<message>"` (in a node script
-  with `execFileSync`; rounds keep it as `logs/shotsCommit.mjs`). Then push the commit:
+After every change that can alter a screen, each game is played once through as host against 29
+bots, at the owner's screen (1279x663, DPR 1.5) and at a phone (390x844). The pictures are the
+proof; the layout sweep (section 4) is only the nightly net.
+
+1. Start the preview on the tip to be proved (section 2); it serves a built bundle, so a changed
+   file needs a stop and a new start. Wait until it answers.
+2. Play through and take the pictures (about 5 minutes a game, Mind Games 6):
 
 ```
-git push origin <commit id>:refs/heads/shots/<night>
+pnpm --filter @smg/server exec node --import=tsx ../../e2e/pictures/run.ts
 ```
 
-- The owner deletes the branch after the review (DECISIONS T146). Verified (rounds 9 and 10).
+Name games to redo only theirs: `… ../../e2e/pictures/run.ts mind-games seasonal-target`
+(`guess-the-number`, `safecracker`, `bomb-defusal`, `seasonal-target`, `mind-games`). Send the
+output to a file in `logs/` and run it in the background. 3. The pictures are in `reports/pictures/` (git-ignored), `<game>-<moment>-<desk|phone>.png`:
+`1-lobby`, `2-round` (after 60 s of play, lists filled, the host's row pinned), `3-reveal`
+(Mind Games), `4-result`, `5-next-round`. `reports/pictures/probe.txt` holds the kit probe at
+each moment (cut, outside, overlaps, signOverlaps, signJumps, signWords). 4. Look at every picture and read probe.txt. Fix what they show (a cut text, an overlap, a part
+outside its box), take only the affected games again (step 2), repeat until none is left. 5. Push them and delete the earlier ones (O231), from the final tip:
+
+```
+pnpm --filter @smg/server exec node --import=tsx ../../e2e/pictures/push.ts 2026-12-12-c
+```
+
+It builds an orphan commit of `reports/pictures/` (no checkout, no worktree), pushes it to
+`shots/<night>`, deletes every other `shots/*` branch on origin and locally, the older images
+under `reports/` and every sk-compare folder of Mini Games but the newest. The latest run's
+pictures stay until the next run, so that Plan-Claude can read them. Verified 2026-12-12.
 
 ## 9. Where things are written down
 
