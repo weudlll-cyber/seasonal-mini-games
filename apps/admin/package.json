@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.57.1",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.58.0",
     "@smg/contracts": "workspace:*",
     "@smg/game-sdk": "workspace:*",
     "@smg/ui": "workspace:*",
@@ -24,6 +24,6 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "jsdom": "31.0.1",
-    "vite": "8.4.1"
+    "vite": "8.4.2"
   }
 }
