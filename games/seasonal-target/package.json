@@ -20,13 +20,13 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.57.1",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.58.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "fast-check": "4.11.0",
     "jsdom": "31.0.1",
-    "vite": "8.4.1"
+    "vite": "8.4.2"
   }
 }
