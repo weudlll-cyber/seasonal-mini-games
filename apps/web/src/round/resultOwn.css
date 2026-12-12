@@ -120,13 +120,11 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   gap: 6px;
 }
 
-/* The head and the viewer's own line stay at the box's top edge while the rows scroll under them (T366; round 20:
-   the way the round rankings pin the viewer, above the rows, so it covers none; before, the row was stuck to the foot and
-   covered the row above it where its place lay across the edge, O207). */
-.round-standings-pin {
-  position: sticky;
-  z-index: 1;
-  top: 0;
+/* The head stays at the box's top edge while the rows scroll under it (T366, `data-pin="top"`, @smg/ui RoomPanel), and the
+   viewer's own line joins it while their row is out of sight (round 20: the way the round rankings pin the viewer, above the
+   rows, so it covers none; before, the row was stuck to the foot and covered the row above it where its place lay across
+   the edge, O207). The ground is this panel's. */
+.round-standings > .room-panel-body > .round-standings-pin {
   background: var(--sk-color-surface);
 }
 
@@ -211,12 +209,12 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   color: inherit;
 }
 
-/* The own line is the phone's (below) and a desktop's pinned row, unless that is the list's first row. */
+/* The own line is the phone's (below) and, on a desktop, the pinned row while the viewer's row is out of sight. */
 .round-standings-own {
   display: none;
 }
 
-html[data-sk-view='desktop'] .round-standings-own:not([data-first='true']) {
+html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] .round-standings-own {
   display: flex;
 }
 

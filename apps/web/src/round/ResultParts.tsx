@@ -86,20 +86,15 @@ const byWin = (results: readonly Result[], names: Readonly<Record<string, string
 const points = (n: number, what: string): string =>
   `${formatNumber(n)} ${what}${n === 1 ? '' : 's'}`;
 
-// The viewer's own row carries a class. Where the table's head is pinned to its box's top edge (the docked
-// room, @smg/ui RoomPanel) the head also holds the viewer's row once more, `round-pinned` (round 20: the way the round
-// rankings pin it, above the rows, so it covers none; ./roomResultSide.css shows it there only, and a
-// screen reader hears one row: the copy is hidden from it), unless the own row is the list's first row.
+// The viewer's own row carries a class and `data-own-row`. Where the table's head is pinned to its box's top edge (the
+// docked room, @smg/ui RoomPanel) the head also holds the viewer's row once more, `round-pinned` and `data-own-pin`
+// (round 20: the way the round rankings pin it, above the rows, so it covers none): ./roomResultSide.css shows it
+// only there and only while the row in the list is out of sight (@smg/ui useOwnPin), and a screen reader hears one
+// row: the copy is hidden from it.
 export const rowAttrs = (you: boolean, pinned = false) =>
   pinned
-    ? { className: 'round-you round-pinned', 'aria-hidden': true as const }
-    : { className: you ? 'round-you' : undefined };
-
-// The head's pinned copy: the viewer's row, unless it is the list's first row or not in the list.
-export function pinnedOf<T>(rows: readonly T[], isYou: (row: T) => boolean): T | undefined {
-  const first = rows[0];
-  return first === undefined || isYou(first) ? undefined : rows.find(isYou);
-}
+    ? { className: 'round-you round-pinned', 'aria-hidden': true as const, 'data-own-pin': '' }
+    : { className: you ? 'round-you' : undefined, 'data-own-row': you ? '' : undefined };
 
 // One placing: the place, the team's icon, the name (cut at its end), "(you)" apart from it.
 // When teams play the icon has a slot of its own, so the names line up also beside a player
@@ -192,7 +187,7 @@ interface PlacingsProps {
 function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] }): ReactElement {
   // A phone, where the table's long words give way to short ones (./result.css).
   const phone = useDockView() === 'phone';
-  const pinned = pinnedOf(p.shown, (r) => r.playerId === p.viewerKey);
+  const pinned = p.shown.find((r) => r.playerId === p.viewerKey);
   return (
     // It scrolls sideways at a large text size: a keyboard reaches it (axe, as the match standings' wrapper).
     <div className="round-table-wrap" role="region" aria-label="Placings" tabIndex={0}>

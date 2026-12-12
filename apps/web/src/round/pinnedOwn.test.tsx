@@ -4,9 +4,9 @@
  * @module web/round
  * @brief  The viewer's own row is pinned once, in the table's head, never over the rows (round 20).
  *
- * Responsibility: `MatchStandings`: the viewer's row stands in its place in the list, and the head (pinned to the box's top
- *                 edge in the docked room, @smg/ui RoomPanel) holds one more, hidden from readers, unless the
- *                 viewer's row is the list's first row; a spectator has none.
+ * Responsibility: `MatchStandings`: the viewer's row stands in its place in the list (`data-own-row`), and the head (pinned
+ *                 to the box's top edge in the docked room, @smg/ui RoomPanel) holds one more, hidden from readers
+ *                 (`data-own-pin`), which the styles show while the row in the list is out of sight; a spectator has none.
  * Used by:        vitest
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -36,16 +36,13 @@ describe('the own row', () => {
     expect(table().querySelectorAll('tbody tr')).toHaveLength(3);
     expect(own()).toHaveLength(1);
     expect(own()[0]?.getAttribute('aria-hidden')).toBeNull();
+    expect(own()[0]?.hasAttribute('data-own-row')).toBe(true);
     expect(table().querySelector('thead')?.getAttribute('data-pin')).toBe('top');
     expect(pinned()).toHaveLength(1);
     expect(pinned()[0]?.textContent).toContain('player v');
     expect(pinned()[0]?.getAttribute('aria-hidden')).toBe('true');
-  });
-
-  it('is not pinned where it is the first row', () => {
-    render(<MatchStandings standings={standings} viewerKey="a" />);
-    expect(own()).toHaveLength(1);
-    expect(pinned()).toHaveLength(0);
+    expect(pinned()[0]?.hasAttribute('data-own-pin')).toBe(true);
+    expect(pinned()[0]?.hasAttribute('data-own-row')).toBe(false);
   });
 
   it('is not marked for a spectator', () => {

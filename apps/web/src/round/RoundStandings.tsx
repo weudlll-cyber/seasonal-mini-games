@@ -11,8 +11,8 @@
  *                 for a player not in it) and the total; the viewer's row in amber, nothing in a
  *                 winner's colour. On a desktop the rows run in two columns in a panel that
  *                 scrolls inside itself when they do not fit (@smg/ui RoomPanel: the body scrolls and "More
- *                 below" is the kit's line, round 17), opening at its top with the head and the viewer's own line pinned
- *                 under it, none where the viewer's row is the first (./resultOwn.css, round 20; it was stuck to the foot
+ *                 below" is the kit's line, round 17), opening at its top with the head pinned and the viewer's own line
+ *                 under it while their row is out of sight (./resultOwn.css, round 20; it was stuck to the foot
  *                 and covered a row, O207). On a phone the panel is part of the page, without a
  *                 height or a scroll of its own, and starts with the viewer's own line ("You ·
  *                 place 37", T361) above every row. The full table with wins stays on the match
@@ -40,7 +40,7 @@ function Row(p: {
   readonly you: boolean;
 }): ReactElement {
   return (
-    <li className="round-standing" data-own={p.you}>
+    <li className="round-standing" data-own={p.you} data-own-row={p.you ? '' : undefined}>
       <span className="round-standing-place">{formatNumber(p.s.rank)}</span>
       <span className="round-standing-name" title={p.s.name}>
         {/* The viewer's own row says "You" without steps; every row has its bust (O212 K2). */}
@@ -56,19 +56,18 @@ function Row(p: {
   );
 }
 
-// The head and the viewer's own line: pinned together at the box's top edge on a desktop (the way the round
-// rankings pin it, above the rows, so it covers none), the phone's own line above every row (T361). A desktop
-// shows no line where the viewer's row is the list's first row.
+// The head and the viewer's own line: the head pinned at the box's top edge on a desktop, the line with it while the
+// viewer's row is out of sight (@smg/ui RoomPanel; the way the round rankings pin it, above the rows, so it covers
+// none); the phone's own line is above every row (T361).
 function Pin(p: {
   readonly title: string;
   readonly count: number;
   readonly own: MatchStandingView | undefined;
-  readonly first: boolean;
   readonly round: number | undefined;
 }): ReactElement {
   const { own } = p;
   return (
-    <div className="round-standings-pin">
+    <div className="round-standings-pin" data-pin="top">
       <header className="round-standings-head">
         <h2 id="round-standings-title">{p.title}</h2>
         <span className="smg-muted">
@@ -76,11 +75,7 @@ function Pin(p: {
         </span>
       </header>
       {own === undefined ? null : (
-        <p
-          className="round-standings-own"
-          data-testid="own-standing"
-          data-first={p.first ? 'true' : undefined}
-        >
+        <p className="round-standings-own" data-testid="own-standing" data-own-pin="">
           <span className="round-standing-place">{formatNumber(own.rank)}</span>
           <span className="round-standing-name">You · place {formatNumber(own.rank)}</span>
           <span className="round-standing-round">{roundText(p.round)}</span>
@@ -117,7 +112,6 @@ export function RoundStandings(p: {
         title={title}
         count={n}
         own={own}
-        first={p.standings[0] === own}
         round={own === undefined ? undefined : round.get(own.playerKey)}
       />
       <ol

@@ -9,8 +9,9 @@
  *                 placings' fixed columns so it fits a 390 px phone; nothing before the match
  *                 has a standing. The match summary shows the same table (../match/MatchSummary).
  *                 The viewer's own row stands in its place; where the head is pinned to the box's top edge (the docked
- *                 room, @smg/ui RoomPanel) the head holds a hidden-from-readers copy of it, the way the round rankings
- *                 pin it above the rows (../round/roomResultSide.css, round 20), unless it is the first row.
+ *                 room, @smg/ui RoomPanel) the head holds a hidden-from-readers copy of it, shown while the row in the
+ *                 list is out of sight: the way the round rankings pin it above the rows (../round/roomResultSide.css,
+ *                 round 20).
  * Depends on:     react, @smg/contracts (MatchStandingView), @smg/game-sdk (formatNumber),
  *                 ./PlayerName
  * Used by:        ./ResultScreen
@@ -21,7 +22,7 @@ import { formatNumber } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
 import { PlayerName } from './PlayerName.js';
-import { pinnedOf, rowAttrs } from './ResultParts.js';
+import { rowAttrs } from './ResultParts.js';
 
 function StandingRow(p: {
   readonly s: MatchStandingView;
@@ -57,7 +58,7 @@ export function MatchStandings({
   readonly viewerKey: string | null;
 }): ReactElement | null {
   if (standings.length === 0) return null;
-  const pinned = pinnedOf(standings, (s) => s.playerKey === viewerKey);
+  const pinned = standings.find((s) => s.playerKey === viewerKey);
   return (
     <section aria-labelledby="standings-title">
       <h2 id="standings-title">Match standings</h2>

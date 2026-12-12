@@ -13,8 +13,9 @@
  *                 strip of its own (gone with v0.60.3 and v0.60.4, rounds 17 and 18). The body is a named, focusable region while it scrolls
  *                 (`useScrollTabStop`), so a keyboard reaches the rest. One component for every
  *                 list box (round 16, Q5: moved here from apps/web so a game can use it): the fix is shared, not per game.
- *                 A table head marked `data-pin="top"` inside the body stays at its top edge (./roomPanel.css, round 20).
- * Depends on:     react, @seasonal/kit/react (useScrollHint, useScrollTabStop), ./roomPanel.css
+ *                 A head marked `data-pin="top"` inside the body stays at its top edge (./roomPanel.css), and the viewer's
+ *                 row in it shows while their own row is out of sight (./useOwnPin; both round 20).
+ * Depends on:     react, @seasonal/kit/react (useScrollHint, useScrollTabStop), ./roomPanel.css, ./useOwnPin
  * Used by:        apps/web/round (RoomResult, RoundStandings), apps/web/match (WaitingArea),
  *                 games/mind-games/web/PrefsPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9
@@ -24,6 +25,7 @@ import { type ComponentPropsWithoutRef, type ReactElement, useCallback, useRef }
 
 import '@seasonal/kit/scroll-box.css';
 import './roomPanel.css';
+import { useOwnPin } from './useOwnPin.js';
 
 type PanelProps = ComponentPropsWithoutRef<'div'> & {
   readonly as?: 'div' | 'section';
@@ -45,6 +47,8 @@ export function RoomPanel({
   const stop = useScrollTabStop(undefined, label);
   // The hint marks the body `data-sk-more` while rows lie below: the kit's sign reads that mark.
   useScrollHint(body);
+  // The viewer's pinned row shows at the top edge while their own row is out of sight (./useOwnPin).
+  useOwnPin(body);
   // The Tab stop's ref callback and the hint's ref object share the body.
   const attach = useCallback(
     (el: HTMLDivElement | null) => {
