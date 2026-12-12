@@ -19,14 +19,12 @@
  *                 headline 26 px, cards with icon 28 px, name 12 px, count 24 px and a "✓" pill.
  *                 Where the result's grid has not the room (a desktop under about 1440 × 900),
  *                 the type and spacing shrink with the screen's scale (`--fit`, O111), 13 px
- *                 text and 24 px for the headline and the counts at the least.
+ *                 text and the kit's fitted title size for the headline and the counts (round 15, rule g).
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
 .mg-result {
   /* The reference composition's sizes (1280 × 720, T359, N1). */
   --mg-icon: 28px;
-  --mg-count: 28px;
-  --mg-head: 28px;
   --mg-win: #4acb8a;
   --mg-win-ink: #0a1233;
   --mg-win-title: var(--mg-win);
@@ -49,7 +47,7 @@
 
 .mg-result-head h1 {
   margin: 0;
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * var(--mg-head)));
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   font-weight: var(--sk-font-weight-heading);
   line-height: 1.15;
 }
@@ -85,6 +83,8 @@
 .mg-card-top {
   width: 100%;
   display: flex;
+  /* The count goes under a name that does not fit beside it: a name is never cut (round 15, rule d). */
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
@@ -121,17 +121,15 @@
 
 .mg-option .mg-name {
   min-width: 0;
-  overflow: hidden;
-  font-size: max(var(--sk-floor-text), calc(var(--fit, 1) * 18px));
+  font-size: max(var(--sk-floor-text), calc(min(var(--fit, 1), 1) * 18px));
   white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .mg-option-count {
   flex: none;
   margin-left: auto;
   white-space: nowrap;
-  font-size: max(var(--sk-floor-display), calc(var(--fit, 1) * var(--mg-count)));
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   font-weight: var(--sk-font-weight-heading);
   line-height: 1;
 }
@@ -178,67 +176,66 @@
 }
 
 /* The phone (the platform's layout, screen 4a). */
-@media (max-width: 899px), (orientation: portrait) {
-  .mg-result {
-    --mg-icon: 28px;
-    --mg-count: 24px;
-    --mg-head: 26px;
-  }
+html[data-sk-view='phone'] .mg-result {
+  --mg-icon: 28px;
+}
 
-  .mg-result-head {
-    display: grid;
-    gap: 2px;
-  }
+html[data-sk-view='phone'] .mg-result-head {
+  display: grid;
+  gap: 2px;
+}
 
-  .mg-result-head p {
-    font-size: var(--sk-font-size-small);
-  }
+html[data-sk-view='phone'] .mg-result-head p {
+  font-size: var(--sk-font-size-small);
+}
 
-  .mg-options {
-    gap: 6px;
-    padding: 0;
-  }
+html[data-sk-view='phone'] .mg-options {
+  gap: 6px;
+  padding: 0;
+}
 
-  .mg-option {
-    align-items: center;
-    gap: 4px;
-    padding: 8px 2px;
-    border-radius: 14px;
-  }
+html[data-sk-view='phone'] .mg-option {
+  align-items: center;
+  gap: 4px;
+  padding: 8px 2px;
+  border-radius: 14px;
+}
 
-  /* Icon, name and count stacked. */
-  .mg-card-top {
-    flex-direction: column;
-    gap: 4px;
-  }
+/* Icon, name and count stacked. */
+html[data-sk-view='phone'] .mg-card-top {
+  flex-direction: column;
+  gap: 4px;
+}
 
-  .mg-option .mg-name {
-    font-size: var(--sk-font-size-small);
-  }
+html[data-sk-view='phone'] .mg-option .mg-name {
+  font-size: var(--sk-font-size-small);
+  /* A large text wraps a name that has no room in the row (round 17), instead of reaching past the card. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
-  .mg-option-count {
-    margin-left: 0;
-  }
+html[data-sk-view='phone'] .mg-option-count {
+  margin-left: 0;
+}
 
-  .mg-option-why {
-    font-size: var(--sk-font-size-small);
-    text-align: center;
-  }
+html[data-sk-view='phone'] .mg-option-why {
+  font-size: var(--sk-font-size-small);
+  text-align: center;
+}
 
-  .mg-wins {
-    padding: 1px 10px;
-    font-size: var(--sk-font-size-small);
-  }
+html[data-sk-view='phone'] .mg-wins {
+  padding: 1px 10px;
+  font-size: var(--sk-font-size-small);
+}
 
-  .mg-wins-word {
-    display: none;
-  }
+html[data-sk-view='phone'] .mg-wins-word {
+  display: none;
+}
 
-  .mg-option[data-wins='true'] {
-    border-width: 3px;
-    box-shadow:
-      0 0 0 2px var(--mg-win),
-      0 0 18px var(--mg-glow);
-    transform: none;
-  }
+html[data-sk-view='phone'] .mg-option[data-wins='true'] {
+  border-width: 3px;
+  box-shadow:
+    0 0 0 2px var(--mg-win),
+    0 0 18px var(--mg-glow);
+  transform: none;
 }

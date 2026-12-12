@@ -14,10 +14,10 @@
  *                 around it with slanted names, the cheering winners (./scene). The guessing
  *                 games' round scene (O208): the standings, the game's object and the ranking
  *                 with the viewer's own row pinned (./scene/SceneFrame, ./scene/SceneRanking); whether
- *                 a scene is the desktop's one scaled picture (./scene/useSceneView, O211). Every
- *                 desktop screen as the reference picture scaled as a whole (./screenScale, N1).
- * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./Bust, ./highlight, ./scene/*,
- *                 ./screenScale
+ *                 a scene is the desktop's one picture, scaled by the kit's fit (./scene/useSceneView,
+ *                 O211, O221).
+ *                 One list box (./RoomPanel, round 16): a panel whose body scrolls and says so on a line of its own.
+ * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./Bust, ./highlight, ./RoomPanel, ./scene/*
  * Used by:        ./index.test, apps/web, apps/admin, games/guess-the-number/web,
  *                 games/mind-games/web
  * Spec:           docs/spec/10-repository-structure.md §1
@@ -31,6 +31,7 @@ export { fitCount, useFit } from './useFit.js';
 export { flashHighlight, lit, setHighlight, useHighlight, useHighlightRow } from './highlight.js';
 export { PlayerMark, type MarkView } from './PlayerMark.js';
 export { Bust } from './Bust.js';
+export { RoomPanel } from './RoomPanel.js';
 export { CheerRow, type Cheerer } from './scene/CheerRow.js';
 export { Figure, type FigureProps } from './scene/Figure.js';
 export {
@@ -39,6 +40,8 @@ export {
   type FigureGroupsProps,
   type GroupMember,
 } from './scene/FigureGroups.js';
+export { NameWords } from './scene/NameWords.js';
+export { PictureBox } from './scene/PictureBox.js';
 export { Podium, type PodiumPlace } from './scene/Podium.js';
 export { SceneTable, type SceneTableProps } from './scene/SceneTable.js';
 export { SeatRing, type SeatRingProps } from './scene/SeatRing.js';
@@ -46,13 +49,3 @@ export { type SeatSpec } from './scene/ringMath.js';
 export { SceneFrame, type SceneFrameProps } from './scene/SceneFrame.js';
 export { type SceneRankingProps, type SceneRankRow } from './scene/SceneRanking.js';
 export { sceneViewNow, useSceneView, type SceneView } from './scene/useSceneView.js';
-export {
-  applyScreenScale,
-  isDesktop,
-  REFERENCE_HEIGHT,
-  REFERENCE_WIDTH,
-  screenScaleFor,
-  screenZoom,
-  startScreenScale,
-  type ScreenScale,
-} from './screenScale.js';

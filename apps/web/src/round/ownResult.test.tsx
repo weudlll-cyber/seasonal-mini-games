@@ -123,15 +123,16 @@ describe('the standings of 160 players (MG-N8)', () => {
       <ResultScreen state={state} game={game} viewerKey="p100" standings={many} roundNo={1} />,
     );
 
-  it("lists all 160 in the kit's scroll box, opening at the first three (K138, O207)", () => {
+  it("lists all 160 in the panel's scrolling body, opening at the first three (K138, O207)", () => {
     at(6000, 300);
     show();
     const panel = screen.getByTestId('round-standings');
     expect(panel.querySelectorAll('.round-standing')).toHaveLength(160);
     expect(panel.querySelector('.round-standing[data-own="true"]')?.textContent).toContain('You');
-    // The viewer's row sticks to the panel's foot (resultOwn.css); the panel does not scroll to it.
-    expect(panel.classList.contains('sk-scroll-box')).toBe(true);
-    expect(panel.scrollTop).toBe(0);
+    // The viewer's row sticks to the body's foot (resultOwn.css); the body does not scroll to it.
+    const body = panel.querySelector('.room-panel-body');
+    expect(body?.classList.contains('sk-scroll-box')).toBe(true);
+    expect(body?.scrollTop).toBe(0);
   });
 
   it("starts a phone's panel with the viewer's own line and leaves a panel that fits alone", () => {
@@ -139,7 +140,8 @@ describe('the standings of 160 players (MG-N8)', () => {
     show();
     const panel = screen.getByTestId('round-standings');
     // The head, then the own line, then every row.
-    expect(panel.children[1]?.textContent).toBe('37You · place 37—0');
-    expect(panel.scrollTop).toBe(0);
+    const body = panel.querySelector('.room-panel-body');
+    expect(body?.children[1]?.textContent).toBe('37You · place 37—0');
+    expect(body?.scrollTop).toBe(0);
   });
 });

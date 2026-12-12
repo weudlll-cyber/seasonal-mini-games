@@ -22,6 +22,9 @@ export interface Size {
   // (`.smg-probe-air`); 0 before they are measured or where there are none.
   readonly figPx: number;
   readonly air: number;
+  // The least distance between two seats on a straight side where their names do not touch
+  // (`.smg-probe-line`), in px; 0 before it is measured.
+  readonly line: number;
 }
 
 const widthOf = (el: HTMLElement, selector: string): number =>
@@ -32,13 +35,12 @@ export function useBox(): {
   readonly size: Size;
 } {
   const ref = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState<Size>({ width: 500, height: 200, figPx: 0, air: 0 });
+  const [size, setSize] = useState<Size>({ width: 500, height: 200, figPx: 0, air: 0, line: 0 });
   useEffect(() => {
     const el = ref.current;
     if (el == null || typeof ResizeObserver === 'undefined') return;
     let frame = 0;
     const measure = (): void => {
-      // In the page's px, as the figures' sizes (a zoomed page, ../screenScale).
       const width = el.offsetWidth;
       const height = el.offsetHeight;
       if (width <= 0 || height <= 0) return;
@@ -47,6 +49,7 @@ export function useBox(): {
         height,
         figPx: widthOf(el, '.smg-probe'),
         air: widthOf(el, '.smg-probe-air'),
+        line: widthOf(el, '.smg-probe-line'),
       };
       setSize((s) =>
         (Object.keys(next) as (keyof Size)[]).every((k) => s[k] === next[k]) ? s : next,

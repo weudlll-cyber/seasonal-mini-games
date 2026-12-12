@@ -12,11 +12,12 @@
  *                 cards on its felt, and the small controls the caller passes (`below`: "Hide my
  *                 switches", the phone's line). No bordered boxes beside the table. On a desktop
  *                 the standings and the table are one picture (`data-composition`, O211), designed
- *                 at 1280 × 720 and scaled as a whole by the platform
- *                 (../../../apps/web/src/round/useComposition), the feed's column with it; the
- *                 body is its frame, and "Hide my switches", a control, stays outside it at its
- *                 own size. The phone's body is a fitted root (the kit's useFitScale, `self`):
- *                 where the window is short its sizes follow `--fit` down to the kit's floor.
+ *                 at 1280 × 720 and scaled as a whole by the kit's fit (O221), the feed's column
+ *                 with it (../../../apps/web/src/round/useComposition); the body is its frame, a
+ *                 fitted root of the kit (useFitScale, `self`), and "Hide my switches", a
+ *                 control, stays outside the picture at its own size. On a phone the body is the
+ *                 fitted root of the table: where the window is short its sizes follow `--fit`
+ *                 down to the kit's floor.
  *                 Which scene (the oval or the phone's felt surface) is ./useScene's.
  * Depends on:     react, @seasonal/kit/react (useFitScale), @smg-game/mind-games, @smg/game-sdk,
  *                 ./ChoiceButtons, ./PhaseStrip, ./Standings, ./Table, ./useScene
@@ -26,6 +27,7 @@
 import { useFitScale } from '@seasonal/kit/react';
 import { optionsOf, type Choice, type SpectatorView } from '@smg-game/mind-games';
 import type { Figures, PhasedTiming, StandingRow } from '@smg/game-sdk';
+import { PictureBox } from '@smg/ui';
 import type { ReactElement, ReactNode } from 'react';
 
 import { ChoiceButtons } from './ChoiceButtons.js';
@@ -81,15 +83,17 @@ export function Scene(p: SceneProps): ReactElement {
   const scene = useScene();
   const options = optionsOf(p.view.rules.allOption).length;
   const oval = scene === 'oval';
-  // The phone's fit; the oval's picture is scaled by the platform instead (no ref given it).
+  // The body is the scene's fitted root (the kit's fit, O221): on a desktop the picture's box is its
+  // fixed part (@smg/ui PictureBox), on a phone the table is (`data-sk-fit-fixed`).
   const fit = useFitScale<HTMLDivElement>('mini-games', `${scene}|${String(options)}`, true);
   const table = tableOf(p, scene);
   return (
     <div className="mg-stage" data-testid="mind-stage" data-scene={scene}>
       <PhaseStrip view={p.view} timing={p.timing} />
-      <div ref={oval ? undefined : fit} className="mg-main mg-scene">
+      <div ref={fit} className="mg-main mg-scene">
         {oval ? (
           <div className="mg-composition" data-composition="">
+            <PictureBox />
             <Standings standings={p.standings} viewerKey={p.viewerKey} />
             {p.head}
             {table}

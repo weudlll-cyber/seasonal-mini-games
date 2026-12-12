@@ -83,10 +83,10 @@ async function ownAnswer(page: Page): Promise<Locator> {
   return page.locator('[data-testid="all-list"] li[data-own="true"] .round-answer').first();
 }
 
-// The phone round's parts top to bottom (bar, the room's board, the input bar, the ranking), the
-// grid's and the stage's width and how far the page scrolls; a missing part counts as past the
-// screen. The board as far as it shows: the scene's object shows what its row has room for (the
-// rest scrolls in it).
+// The phone round's parts top to bottom (bar, the room's board, the input bar, the ranking), how far
+// the page scrolls, whether the round view scrolls as a whole and the board's height; a missing part
+// counts as past the screen. The board as far as it shows: the scene's object shows what its row has
+// room for.
 async function phoneParts(page: Page) {
   return page.evaluate(() => {
     const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
@@ -102,25 +102,24 @@ async function phoneParts(page: Page) {
       box('.round-input'),
       box('.smg-scene-ranking'),
     ];
-    const width = (s: string) => box(s)?.width ?? 0;
     return {
       tops: rows.map((r) => r?.top ?? 1e9),
       bottoms: rows.map((r) => r?.bottom ?? 1e9),
-      gridWidth: width('[data-testid="tile-grid"]'),
-      stageWidth: width('.round-stage'),
-      // The ranking's list box and one of its rows: how many rows it still gives the board.
-      rankBox: document.querySelector('.smg-scene-rank-box')?.clientHeight ?? 0,
-      rankRow: box('.smg-scene-rank-box li')?.height ?? 0,
       pageScroll: (document.scrollingElement?.scrollHeight ?? 0) - window.innerHeight,
+      // The round view scrolls as a whole where the board at its floor and the input do not fit (O227).
+      roundScrolls:
+        (document.querySelector('.round-live')?.scrollHeight ?? 0) >
+        (document.querySelector('.round-live')?.clientHeight ?? 0) + 1,
+      objectHeight: box('.smg-scene-object')?.height ?? 0,
     };
   });
 }
 
 // A small phone, and the same with its on-screen keyboard open (300 px less): the bar, the
-// board, the input bar and the ranking never overlap, the input stays on the screen and the
-// page does not scroll; the ranking gives its rows first, down to its caption and own row, and
-// only then the board less than the screen's width (less the scene's padding and the board's
-// slim frame) (O111, T394, O208).
+// board, the input bar and the ranking never overlap and the page does not scroll. The board keeps
+// its height (no part is 0 px high) and the input is on the screen, or the round view scrolls as a
+// whole where the board at its fit floor and the input do not fit (O227, amending O208's one screen
+// and T394's order of giving way).
 async function smallPhone(page: Page): Promise<void> {
   for (const height of [667, 367]) {
     await page.setViewportSize({ width: 375, height });
@@ -134,13 +133,13 @@ async function smallPhone(page: Page): Promise<void> {
         (parts.bottoms[i - 1] ?? 0) - 1,
       );
     }
-    expect(parts.bottoms[2], `${at}: the input on the screen`).toBeLessThanOrEqual(height);
+    // The input on the screen, or the whole round scrolls to it (nothing cut either way).
+    expect(
+      (parts.bottoms[2] ?? 1e9) <= height || parts.roundScrolls,
+      `${at}: the input on the screen or the round scrolls as a whole`,
+    ).toBe(true);
     expect(parts.pageScroll, `${at}: no page scroll`).toBeLessThanOrEqual(0);
-    // The ranking gives its rows first (T394): a board narrower than the screen only once the
-    // ranking's box shows no whole row.
-    const full = parts.gridWidth >= parts.stageWidth - 20;
-    const floor = parts.rankBox < parts.rankRow;
-    expect(full || floor, `${at}: the ranking gave its rows first`).toBe(true);
+    expect(parts.objectHeight, `${at}: the board is not 0 px high`).toBeGreaterThan(100);
   }
   await page.setViewportSize(WIDE);
 }

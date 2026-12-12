@@ -18,7 +18,8 @@
  *                 had no room for. The motion is ./flights.css's, its times ./flightTimes'. Hidden
  *                 from screen readers and from the pointer: the lines and counts say the same in
  *                 words, and a click goes through to the card. With the device's reduced-motion
- *                 setting nothing flies.
+ *                 setting nothing flies. `onAir` reports the flights still in the
+ *                 air, so the cards' numbers rise as the coins land (./shownCounts, O220).
  * Depends on:     react, react-dom, @smg/game-sdk (PhasedTiming), @smg-game/mind-games (options,
  *                 views), ./flights, ./flightTimes, ./chipOrigins, ./seasons, ./useScene
  * Used by:        ./ChoiceButtons
@@ -72,6 +73,8 @@ interface Wave extends Timed {
   readonly flights: readonly Flight[];
   readonly placed: readonly Placed[];
   readonly more: readonly More[];
+  // Its coins have landed: its players now count on their cards (./shownCounts).
+  readonly down: boolean;
 }
 
 // The flights are placed against the layout of the moment: where the cards move or change size
@@ -124,7 +127,8 @@ function useWaves(
   const prev = useRef<SpectatorView | null>(null);
   const last = useRef(0);
   const [waves, setWaves] = useState<readonly Wave[]>([]);
-  useEffect(() => {
+  // A layout effect: the wave holds back its players' numbers before the new counts are painted.
+  useLayoutEffect(() => {
     // The phone scene (./useScene): no names, first choices rise from below.
     const flights = waveOf(prev.current, view, sceneNow() === 'phone');
     prev.current = view;
@@ -149,6 +153,7 @@ function useWaves(
       gone: [],
       placed,
       more,
+      down: false,
     };
     setWaves((w) => [...w, wave]);
   }, [view, band, names]);
@@ -160,7 +165,7 @@ function useWaves(
       setWaves((all) => all.map((w) => placedAgain(w, el, now.current.view, now.current.names)));
   });
   const land = useCallback((id: number) => {
-    setWaves((w) => landed(w, id));
+    setWaves((w) => landed(w, id).map((x) => (x.id === id ? { ...x, down: true } : x)));
   }, []);
   const end = useCallback((id: number) => {
     setWaves((w) => w.filter((x) => x.id !== id));
@@ -275,9 +280,16 @@ export function FlightBand(p: {
   readonly view: SpectatorView;
   readonly names: Readonly<Record<string, string>>;
   readonly timing?: PhasedTiming | undefined;
+  // Told, whenever a wave starts or lands, the flights of the waves still in the air, so the cards'
+  // numbers rise as the coins land (./shownCounts).
+  readonly onAir: (flights: readonly (readonly Flight[])[]) => void;
 }): ReactElement {
   const band = useRef<HTMLDivElement>(null);
   const { waves, land, end } = useWaves(p.view, band, p.names, p.timing);
+  const { onAir } = p;
+  useLayoutEffect(() => {
+    onAir(waves.filter((w) => !w.down).map((w) => w.flights));
+  }, [waves, onAir]);
   return (
     <div ref={band} className="mg-band" aria-hidden="true" data-testid="flight-band">
       {waves.map((wave) => (

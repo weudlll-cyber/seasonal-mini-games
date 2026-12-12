@@ -89,6 +89,11 @@ pnpm e2e --reporter=dot --project=chromium results.spec.ts
 - Output: dots; a failure prints the step and writes `test-results/<test>/` (trace, screenshot).
   Open the trace with `pnpm exec playwright show-trace test-results/<folder>/trace.zip`.
 - Not yet verified in this form (e2e/playwright.config.ts).
+- A timing journey (46, 44, 45 …, the list `TIMING` in the config) is in the project `chromium-timing`, which depends on every other project: run it as `pnpm e2e --reporter=line --project=chromium-timing --no-deps e2e/mindGamesLastMove.spec.ts` (the path with `e2e/`; without `--no-deps` the whole suite runs, without the folder "No tests found"). Verified 2026-12-09, 1.1 min.
+
+### What a round of the preview did, from its event log
+
+`smg.round_events` of `smg_preview` (type, `payload`; a player's choice is `game.ChoiceMade`, `payload.event` with `playerKey`, `choice`, `from`, `hidden`, `receivedAt`; who entered is `PlayerEntered` with `playerId`; the roster is `CountdownStarted` `payload.roster`), `smg.rounds` (`round_index`), `smg.match_player_prefs` (a bot's pre-picks); read with a throw-away script that uses `pg` from `apps/server` and `DATABASE_URL` from `dev.env` (`pnpm --filter @smg/server exec node --env-file=dev.env --import=tsx <script>`), counts only, never a dump. Round 16 searched for these names and found them only by reading the migrations.
 
 ### One journey to reproduce a CI failure
 
@@ -113,7 +118,11 @@ pnpm preview:website > logs/preview.log 2>&1
   and the kit's stand-in website on 127.0.0.1:4410. The build takes about a minute; the page
   answers when `http://127.0.0.1:4410/games/mini-games/api/v1/session` does.
 - Wait for it with one blocking command, for example a small script that polls that address
-  for up to three minutes (rounds have kept one as `logs/waitReady.mjs`).
+  for up to six minutes (rounds have kept one as `logs/waitReady.mjs`). Poll the address, not
+  the log: a script that waited for a line in an old log file returned at once and the next
+  command met "connection refused" (round 11). After every start, sign in once (the host's
+  address above, in a browser script) before the first Quick Test call: before it the session
+  answers with a text that is not JSON ("the game do…"). Verified 2026-12-09.
 - It serves a **build**: after a code change, stop it and start it again. The build badge shows
   `Mini Games · <commit> · <date>`, with `*` after the commit when the tree had uncommitted
   changes at the build. Restart from a clean tree when the badge must show the tip.
@@ -156,12 +165,21 @@ node --env-file=dev.env --import=tsx src/cli.ts promote-super --name Preview_Hos
 Stop the background task. The kit's preview and the server are child processes that can
 outlive it. Find what still holds 3965 and 4410 (`Get-NetTCPConnection -State Listen
 -LocalPort 3965,4410`, then each `OwningProcess`'s command line through `Get-CimInstance
-Win32_Process`, in a script file because a pipe is refused). Stop only the two whose command
-lines are `tools/previewWebsite.ts` and `src/main.ts`:
+Win32_Process`, in a script file because a pipe is refused; rounds kept it as
+`logs/portPidsOf.ps1`, which takes the ports as arguments: `& logs\portPidsOf.ps1 3965 4410`, and
+prints nothing without them, so a restart met "address already in use", round 14). Stop only the two
+whose command lines are `tools/previewWebsite.ts` and `src/main.ts`:
 
 ```
 Stop-Process -Id <id1>,<id2> -Confirm:$false
 ```
+
+**Where the preview's log is.** The task that started `pnpm preview:website` sends its output to the file
+the command names (`logs/preview-*.log`); the server prints only its start lines there, no request lines. A
+page error of the client (a crash, a script error, a rejected promise) is one `page error of the client` line
+with the stack, address and build, written by `POST /dev/client-error` (O219); search the log for
+`clientError`. The same record is in the browser console as `[page error] <kind>/<page|extension>`. Round 15
+searched for this and found nothing, because nothing wrote it before O219.
 
 A preview stopped with Ctrl+C drops `smg_preview` itself. One killed this way leaves it, and
 the next start recreates it. Verified 2026-12-09.
@@ -232,7 +250,16 @@ gh workflow run sweep.yml --ref feat/game-scenes -f checks=probe,floors
 ```
 
 - The first is the full run (once, at the end of a big move). The second re-checks only what a
-  fix can change: `checks` is a comma list of `probe`, `floors`, `axe`, `contrast`.
+  fix can change: `checks` is a comma list of `probe`, `floors`, `axe`, `contrast`. The input
+  `-f dpr=1.5` runs every window at the owner's pixel ratio (Windows at 150 %), where a layout's
+  rounding differs.
+- The owner's two 150 % windows, `1280 x 630` and `1279 x 663` (`OWNER_WINDOWS`,
+  `e2e/sweepLooks.ts`), run only in the nightly sweep and in the one full sweep at the end of a
+  large rebuild or a kit adoption (O223): start that one with
+  `gh workflow run sweep.yml --ref <branch> -f owner_windows=true -f dpr=1.5`. Without
+  `owner_windows` (every other run by hand, every re-check) they are left out; no push or pull
+  request runs the sweep at all. sk-compare keeps its four sizes (below).
+  Verified 2026-12-10.
 - Find the run with `gh run list --workflow sweep.yml --limit 3` and wait for it with
   `gh run watch` (as above). It takes 30–50 minutes.
 - Findings: a red run's failing log lists each finding with its screen, size and check
@@ -256,10 +283,39 @@ element's `getBoundingClientRect()` and its parents', and print them.
   refused by the page's Content Security Policy (`style-src 'self'`).
 - The preview is website mode: its chat is the website's stand-in, with no `chat-input`. A finding
   in the game's own chat panel can only be reproduced by the sweep (standalone mode).
-- Under the page zoom (`--screen-zoom`, `@smg/ui` screenScale) a rect is in the window's pixels and
-  `clientWidth`, `offsetHeight` and CSS values are in the page's own. Divide or multiply by
-  `rect.width / el.offsetWidth` before comparing them.
+- There is no page zoom since O221: rects, `clientWidth` and CSS values are in the same px (the rule
+  of rounds 11 to 14, to divide by `rect.width / el.offsetWidth`, is gone).
 - Touches: the preview's database only (`smg_preview`). Time: 10–30 s a run. Verified 2026-12-09.
+- To try a CSS change before a rebuild (a build is two minutes): in the page, find a same-origin
+  sheet (`[...document.styleSheets].find(s => s.cssRules.length > 50)`) and call
+  `sheet.insertRule('<rule> !important', sheet.cssRules.length)`; the CSP allows it where
+  `addStyleTag` is refused. Measure a panel by `scrollHeight` against `clientHeight` (page px,
+  both): a panel that shows its content whole has them equal. Verified 2026-12-09 (round 11).
+- A grid row taller than its item (a stretched panel with empty space): hide a neighbour by a runtime
+  rule (`display: none`) and read the row's size again; a spanning item's least height is shared equally
+  over the auto rows it covers. Round 13 kept the script as `logs/r13-head.mjs` (rows, children, text
+  sizes, `RULES` the runtime rules). Verified 2026-12-09.
+- A result at a size, per game: fit and the docked lower panel's own row against the "More below" fade
+  (the fade's height is the pseudo-element's `height`; since the page zoom is gone, O221, rects and
+  `offsetHeight` are in the same px). Round 14 kept it
+  as `logs/r14-look.mjs` (`result|mind|lobby`, games, sizes; `SHOT=1`, `RULES=`; `DPR=1.5` for the owner's screen; round 15 reads no zoom). The standings can be
+  empty for a second after the result opens: wait 3 s. A rule that makes the lower panel's least height
+  larger drops the fit to its floor and the grid overflows the window (tried, round 14). Verified 2026-12-09.
+- Why a fitted screen scrolls (`data-sk-fit="scroll"`): the kit counts a fixed part's bottom plus the most
+  any clipping or scrolling box inside it hides (`fitMeasure.js` `hidden`), so a growing list inside a
+  fixed part never fits. Keep lists outside the marked parts and mark a hidden box the height of their
+  least row as a part instead (`.room-result-floor`, O221). A grid whose rows are 'auto' shrinks a
+  head whose 'min-height: 0' is explicit when a neighbouring row is fixed: give it 'min-height: auto'.
+  `DPR=1.5 node logs/k60-look.mjs result <games> 1279x663,1280x630` prints `fit@s` or `scroll@s` per
+  game; `logs/k60-struct.mjs <game> <size>` prints the grid's rows and children. Verified 2026-12-10.
+- Seat names: a probe over `.smg-seat-name` (the rotated boxes' corners from `offsetWidth`,
+  `offsetHeight`, the box's centre and the lean, then a separating-axis test between every two)
+  finds names that overlap, leave the picture's frame (`.mg-scene`) or break inside a word
+  (`Range.getClientRects()` lines). Rounds keep it as `logs/r11-seats.mjs`. Verified 2026-12-09.
+- Looking at all the pictures of a shots branch: extract them with `git show
+origin/shots/<night>:<file>` (in a node script) and lay four on a contact sheet by a page of
+  `<img src="file:///…">` shot with Playwright (`logs/r11-sheets.mjs`); one sheet is one look.
+  Verified 2026-12-09.
 
 ### Firefox and WebKit
 
@@ -269,7 +325,7 @@ failures go to OPEN's "Firefox/WebKit findings". Not yet verified by hand.
 ## 5. The before/after images (sk-compare, K140)
 
 ```
-pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium compare.spec.ts" --capture e2e/compare.spec.ts,e2e/sweepScreens.ts,e2e/sweepLooks.ts,e2e/playwright.config.ts
+pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium compare.spec.ts" --capture e2e/compare.spec.ts,e2e/sweepScreens.ts,e2e/sweepLooks.ts,e2e/playwright.config.ts,e2e/play.ts
 ```
 
 - When: once at the end of a big move and before a release (tier 4). It clones `origin/master`
@@ -278,6 +334,9 @@ pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/p
   `C:\Users\weudl\SeasonalCompare\mini-games\<kit version>\index.md`, with the images.
 - Touches: the browser tests' stack and `smg_test` (twice), a temporary clone. It takes
   30–60 minutes. Do not change the tree while it runs: its "new" capture reads the working tree.
+- Since 2026-12-10 the capture also takes 1280 x 630 and 1279 x 663 (the owner's page); set the pixel
+  ratio for both sides with `SK_SWEEP_DPR=1.5` in the environment (`e2e/play.ts` must then be in
+  `--capture`, as above, or the base clone captures at 1).
 - Its summary line says how many screens changed, stayed the same, or could not be compared.
 - Keep the images until the merge; after it, run:
 
@@ -359,3 +418,49 @@ git push origin <commit id>:refs/heads/shots/<night>
   report: `docs/NIGHT-<date>-<name>.md`.
 - The kit's handbook and its operations guide (the website-mode preview) are in the kit's
   repository, not here: read-only, never changed from this repository.
+
+## 10. Taking a new kit version (K156)
+
+The steps of a kit adoption, in the order they were run for v0.58.0 (2026-12-09). Read the kit's
+CHANGELOG "Migration, per game" and `docs/ADOPTION.md` first; both are in the kit's repository, so read
+them read-only through the API (a tag's file, saved under the git-ignored `logs/`):
+
+```
+gh api -H "Accept: application/vnd.github.raw" "repos/weudlll-cyber/seasonal-kit/contents/CHANGELOG.md?ref=v0.58.0" > logs/kit-changelog.md
+```
+
+```
+gh api -H "Accept: application/vnd.github.raw" "repos/weudlll-cyber/seasonal-kit/contents/docs/ADOPTION.md?ref=v0.58.0" > logs/kit-adoption.md
+```
+
+- The tag's commit (for the pinned workflows in `.github/workflows/ci.yml` and `release.yml`): the tag
+  is annotated, so read the tag object, then its commit:
+  `gh api repos/weudlll-cyber/seasonal-kit/git/ref/tags/v0.58.0 --jq .object.sha`, then
+  `gh api repos/weudlll-cyber/seasonal-kit/git/tags/<that sha> --jq .object.sha`. Pin the **commit** the
+  second call gives: the tag object's sha from the first call is refused as a workflow ref (the run
+  fails in 0 s with "workflow file issue"; v0.60.1, 2026-12-10).
+- Replace the version in every `package.json` that names the kit (`grep -rn "seasonal-kit#" --include=package.json .`),
+  and the tag and commit in the two workflow files, with one `sed -i` per group of files. Then:
+
+```
+pnpm install --no-frozen-lockfile > logs/install.log 2>&1
+```
+
+- It rewrites `pnpm-lock.yaml`; check the installed version in `node_modules/@seasonal/kit/package.json`.
+  If the tag cannot be installed, keep the old version and report the exact error as a kit finding.
+- Then the migration list: the CSS that multiplies `--fit` (`grep -rn "var(--fit" --include=*.css .`; a
+  font size takes `--sk-fit-font-size-*`), the strip property (`--sk-dock-strip-height`), the local
+  changes the kit now covers, and the probe's exemptions in `e2e/sweepLooks.ts`. Verified 2026-12-09.
+- Two things the new kit's probe turned up (2026-12-09): a game's own `visually-hidden` rule that sizes the
+  box in window px under a page zoom reads as cut text (the kit judges 1 page px: remove the rule), and the
+  chat strip's least height is measured, not copied: the preview's chat is a stand-in without an input, so
+  use a throw-away spec on the e2e stack (`pnpm e2e --reporter=line --project=chromium e2e/<spec>.ts`),
+  which sets the root font to 32 px and steps `--sk-dock-strip-height` on `document.documentElement`,
+  looking for the input and Send inside the strip and clear of the build badge. Delete the spec after.
+- A sweep job that prints nothing for one game is a hang, not a finding: cut the spec's
+  `test.setTimeout` to 7 minutes in a local copy (`SMG_SWEEP=1 pnpm e2e --reporter=line --project=chromium
+e2e/sweep.spec.ts -g <game>`), read `test-results/<test>/error-context.md` for the page snapshot, and
+  put the old timeout back. Free the ports of a stopped run first (`logs/portPidsOf.ps1 3740 5740 5741 5420`).
+- One timing spec alone, as CI runs it (round 16): `pnpm e2e --project=chromium-timing --no-deps --reporter=line -g "journey 43" mindGamesPhone.spec.ts`; without `--no-deps` the project first runs every other browser project (the whole suite). A red CI job that is not the change: run the same job again on the older, green commit (`gh run rerun <run> --job <job id>`); the same failure there is the runner, not the code (journey 43, 2026-12-10). A job that failed in the browser install ("Installation process exited with code: 100") is re-run once with `gh run rerun <run> --failed`.
+- Round 18 (2026-12-12): the kit's sign numbers (`signOverlaps`, `signJumps`, `signWords`) and the ResizeObserver loop notices of a screen come from `SIGN=1 node logs/k60-look.mjs <round|result|lobby> <games> <size>` (the kit's `probe` after the screen; `FRESH=1` opens the match at that size so the notices of the load count, `CLICK=focus-players` or `CLICK=chat-bar` opens a sheet; the notices are counted by an init script on `window` `error` events, checked with a deliberate loop). The kit's per-game list for a release is its `docs/DELIVERY.md`, the last section ("What a game changes"); read it with `gh api -H "Accept: application/vnd.github.raw" "repos/<kit>/contents/docs/DELIVERY.md?ref=<tag>" > logs/x.md`. A tag above the last one is awaited with `logs/waitKitNext.mjs` (every 10 minutes, 48 hours) and a blocking `logs/waitTagLog.mjs` on its log.
+- Round 17 (2026-12-11): the kit's tag is awaited with a throw-away `logs/waitKitTag.mjs` (`git ls-remote --tags <kit url> <tag>` every 10 minutes, run in the background and waited for by its notification; it ends with the session, so start it again after a restart). The kit's release body is one line; its list for a game is the CHANGELOG's "Migration, per game" (the kit's `docs/` has no per-game list). `logs/k60-look.mjs` takes `EVAL=<path of a script>`, not source. A sweep's failed log is read with `gh run view <id> --log-failed > logs/x.log` and the Read tool (a pipe is blocked by the command guard); the lines that say "the sweep found N:" start each game's findings. The sweep's "(not visible)" suffix only says the element lies outside the window; the finding before it ("cut text") is the real one: measure the element's `scrollWidth` against its `clientWidth`.

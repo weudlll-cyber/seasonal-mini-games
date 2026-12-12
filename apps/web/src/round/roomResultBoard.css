@@ -1,0 +1,100 @@
+/*
+ * @file   apps/web/src/round/roomResultBoard.css
+ * @module web/round
+ * @brief  The result room of a board game: the board at the left, the placings at the right, the waiting area under them.
+ *
+ * Responsibility: DECISIONS O214 N5, O221. The board (the game's object, `resultLayout: 'board'`) takes the
+ *                 grid's left column and the placings the right one (a desktop has no podium, ./ResultStage); "Closest to
+ *                 winning" and the team result with the standings stand below them. Split from ./roomResult.css.
+ * Used by:        ./RoomResult
+ * Spec:           docs/spec/02d-game-seasonal-target.md §9
+ */
+/* A board game: the board at the left and the placings at the right; under them "Closest to winning" at the
+   left and the team result and the standings at the right. Without a docked chat the room's lists scroll in their boxes (O221): the fixed
+   parts are the head, the stage and two floor parts (the placings' and the lower row's), so the kit's fit
+   scales the room to the screen and never counts a list's hidden rows. */
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] {
+  grid-template-columns: minmax(0, 1fr) 23rem;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] {
+  --room-floor: calc(8.5rem + 5rem * var(--fit, 1));
+  --room-floor-lower: calc(6.5rem + 4rem * var(--fit, 1));
+  min-height: 0;
+  grid-template-rows: max-content max-content minmax(var(--room-floor-lower), 1fr);
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage {
+  display: contents;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage-reveal {
+  grid-column: 1;
+  grid-row: 2;
+  align-items: stretch;
+  height: calc(28rem * var(--fit, 1));
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-placings {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-guesses {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-more {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+/* The lists scroll in their boxes and never set a row's height (size containment), as the docked room's. */
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='board']
+  :is(.room-result-placings, .room-result-guesses, .room-result-more, .room-result-next) {
+  contain: size;
+  min-height: 0;
+}
+
+/* The floor parts stand under the placings (the right column) and under both lower lists. */
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-floor {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-floor--lower {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  height: var(--room-floor-lower);
+}
+
+/* With the waiting area (the chat is not docked, so "Next round" is a panel of the room like a list game's, round 15,
+   rule e): three columns, the board at the left of the first; beside it the placings and "Next round", under them
+   "Closest to winning" and the team result with the standings across two columns, each scrolling in its box. */
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: max-content max-content minmax(var(--room-floor-lower), 1fr);
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] .room-result-head {
+  grid-column: 1 / -1;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='board'][data-next]
+  :is(.room-result-placings, .room-result-floor:not(.room-result-floor--lower)) {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] .room-result-next {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] .room-result-more {
+  grid-column: 2 / -1;
+  grid-row: 3;
+}

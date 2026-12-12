@@ -26,15 +26,13 @@
   padding: var(--sk-space-3);
 }
 
-@media (min-width: 900px) and (orientation: landscape) {
-  .match-summary {
-    grid-template-columns: minmax(0, 1fr) 20rem;
-    grid-template-rows: auto minmax(0, max-content);
-    grid-template-areas:
-      'head head'
-      'standings side';
-    column-gap: var(--sk-space-4);
-  }
+html[data-sk-view='desktop'] .match-summary {
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  grid-template-rows: auto minmax(0, max-content);
+  grid-template-areas:
+    'head head'
+    'standings side';
+  column-gap: var(--sk-space-4);
 }
 
 /* The result page's grid sets the spacing, not the paragraphs' margins. */
@@ -115,8 +113,6 @@
 }
 
 /* A phone: tighter. */
-@media (max-width: 899px), (orientation: portrait) {
-  .match-summary {
-    padding: var(--sk-space-2);
-  }
+html[data-sk-view='phone'] .match-summary {
+  padding: var(--sk-space-2);
 }

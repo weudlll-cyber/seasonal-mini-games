@@ -8,6 +8,8 @@
  *                 line highlighted like the placings, with the
  *                 placings' fixed columns so it fits a 390 px phone; nothing before the match
  *                 has a standing. The match summary shows the same table (../match/MatchSummary).
+ *                 The viewer's own row is one row: the docked room's list pins it to the edge it
+ *                 would leave by (../round/roomResultSide.css), never a second copy.
  * Depends on:     react, @smg/contracts (MatchStandingView), @smg/game-sdk (formatNumber),
  *                 ./PlayerName
  * Used by:        ./ResultScreen
@@ -18,6 +20,31 @@ import { formatNumber } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
 import { PlayerName } from './PlayerName.js';
+import { rowAttrs } from './ResultParts.js';
+
+function StandingRow(p: {
+  readonly s: MatchStandingView;
+  readonly viewerKey: string | null;
+}): ReactElement {
+  const { s, viewerKey } = p;
+  return (
+    <tr {...rowAttrs(s.playerKey === viewerKey)}>
+      <td>{formatNumber(s.rank)}</td>
+      <td>
+        <span className="round-player">
+          <PlayerName
+            name={s.name}
+            steps={s.steps}
+            figure={{ code: s.figure, seed: s.playerKey }}
+          />
+          {s.playerKey === viewerKey ? <span className="round-you-mark"> (you)</span> : null}
+        </span>
+      </td>
+      <td>{formatNumber(s.points)}</td>
+      <td>{formatNumber(s.wins)}</td>
+    </tr>
+  );
+}
 
 export function MatchStandings({
   standings,
@@ -55,23 +82,7 @@ export function MatchStandings({
           </thead>
           <tbody>
             {standings.map((s) => (
-              <tr key={s.playerKey} className={s.playerKey === viewerKey ? 'round-you' : undefined}>
-                <td>{formatNumber(s.rank)}</td>
-                <td>
-                  <span className="round-player">
-                    <PlayerName
-                      name={s.name}
-                      steps={s.steps}
-                      figure={{ code: s.figure, seed: s.playerKey }}
-                    />
-                    {s.playerKey === viewerKey ? (
-                      <span className="round-you-mark"> (you)</span>
-                    ) : null}
-                  </span>
-                </td>
-                <td>{formatNumber(s.points)}</td>
-                <td>{formatNumber(s.wins)}</td>
-              </tr>
+              <StandingRow key={s.playerKey} s={s} viewerKey={viewerKey} />
             ))}
           </tbody>
         </table>

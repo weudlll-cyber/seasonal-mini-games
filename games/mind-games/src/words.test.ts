@@ -18,9 +18,13 @@ import type { ResultView } from './views.js';
 import { placeWords, resultLine, resultTitle, whyNot, winnersTitle } from './words.js';
 
 // A round's result with these final choices, one player each.
-function resultOf(choices: readonly string[], cfg: Partial<MindConfig> = {}): ResultView {
+function resultOf(
+  choices: readonly string[],
+  cfg: Partial<MindConfig> = {},
+  inRound = choices.length,
+): ResultView {
   const s = playAll(
-    roundWith(cfg),
+    roundWith(cfg, inRound),
     choices.map((c, i) => [`p${String(i)}`, c]),
   );
   return mindGames.views.result(s, null) as ResultView;
@@ -32,11 +36,22 @@ describe('Mind Games result words (02e §9, O97)', () => {
   it('names one winning option and its players', () => {
     const r = resultOf(['winter', 'winter', 'winter', 'spring', 'spring', 'spring', 'spring']);
     expect(resultTitle(r)).toBe('Winter wins!');
-    expect(resultLine(r)).toBe('Least chosen season · 7 players');
+    expect(resultLine(r)).toBe('Least chosen season · 7 of 7 chose · 0 made no choice');
     expect(reveal(r)).toBe('Winter was the least chosen (3 players)');
     expect(whyNot(r, 'spring')).toBe('not least chosen');
     expect(whyNot(r, 'summer')).toBe('not chosen');
     expect(winnersTitle(r)).toBe('3 winners · +1 each');
+  });
+});
+
+describe('Mind Games result line: who chose (O220)', () => {
+  it('says who chose and who did not, out of the players in the round (O220)', () => {
+    // 25 chose, 5 made no choice (the host, and four whose pre-pick the round refused).
+    const chosen = Array.from({ length: 25 }, (_, i) => (i < 20 ? 'winter' : 'spring'));
+    const r = resultOf(chosen, {}, 30);
+    expect(r.entrants).toBe(25);
+    expect(r.inRound).toBe(30);
+    expect(resultLine(r)).toBe('Least chosen season · 25 of 30 chose · 5 made no choice');
   });
 });
 
@@ -56,30 +71,30 @@ describe('Mind Games winners panel title (MG-N8)', () => {
   it('names a shared place', () => {
     const r = resultOf(['spring', 'autumn', 'summer', 'summer']);
     expect(resultTitle(r)).toBe('Spring and Autumn win!');
-    expect(resultLine(r)).toBe('Least chosen season · 4 players');
+    expect(resultLine(r)).toBe('Least chosen season · 4 of 4 chose · 0 made no choice');
     expect(reveal(r)).toBe('Spring and Autumn were the least chosen (2 players)');
   });
 
   it('names another place, a single winner and All with its points', () => {
     const r = resultOf(['summer', 'winter', 'winter'], { winnerPlace: 2 });
     expect(resultTitle(r)).toBe('Winter wins!');
-    expect(resultLine(r)).toBe('2nd least chosen season · 3 players');
+    expect(resultLine(r)).toBe('2nd least chosen season · 3 of 3 chose · 0 made no choice');
     expect(whyNot(r, 'summer')).toBe('not 2nd least chosen');
     const all = resultOf(['all', 'spring', 'spring'], { allOption: true });
     expect(resultTitle(all)).toBe('All wins!');
-    expect(resultLine(all)).toBe('Least chosen season · 3 players');
+    expect(resultLine(all)).toBe('Least chosen season · 3 of 3 chose · 0 made no choice');
     const both = resultOf(['all', 'autumn', 'spring', 'spring'], { allOption: true });
     expect(resultTitle(both)).toBe('Autumn and All win!');
-    expect(resultLine(both)).toBe('Least chosen season · 4 players');
+    expect(resultLine(both)).toBe('Least chosen season · 4 of 4 chose · 0 made no choice');
   });
 
   it('says when nobody wins and when nobody chose', () => {
     const none = resultOf(['spring', 'summer'], { winnerPlace: 4 });
     expect(resultTitle(none)).toBe('Nobody wins this round.');
-    expect(resultLine(none)).toBe('4th least chosen season · 2 players');
+    expect(resultLine(none)).toBe('4th least chosen season · 2 of 2 chose · 0 made no choice');
     expect(reveal(none)).toBeNull();
     expect(resultTitle(resultOf([]))).toBe('Nobody chose this round.');
-    expect(resultLine(resultOf([]))).toBeNull();
+    expect(resultLine(resultOf([], {}, 30))).toBe('0 of 30 chose · 30 made no choice');
   });
 
   it('words every place', () => {

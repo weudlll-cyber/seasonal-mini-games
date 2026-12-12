@@ -26,17 +26,17 @@
  *                 page (O189), or as a panel of its own beside a result (./MatchPage, T116). The
  *                 area is two parts, what the player does (state, pre-picks, team) and who is
  *                 here, which the waiting page puts side by side (./waiting.css, O190); who is
- *                 here is the kit's ScrollBox, "More below" where its rows scroll (O209).
+ *                 here is a RoomPanel (@smg/ui RoomPanel), the kit's "More below" as the box's own border where its rows scroll (O209, round 18).
  * Depends on:     react, @seasonal/kit/react, @smg-game/registry/web, @smg/contracts, @smg/ui,
  *                 ../live/socket, ../round/PlayerName, ../round/roundText, ../season/*,
  *                 ./SeriesStatus, ./GamePrefs
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4; docs/spec/03-seasonal-specials.md §5
  */
-import { ScrollBox, SeasonIcon, useScrollTabStop } from '@seasonal/kit/react';
+import { SeasonIcon, useScrollTabStop } from '@seasonal/kit/react';
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { MatchDetailsView, TeamName } from '@smg/contracts';
-import { FigureGroups, type FigureGroup, type GroupMember } from '@smg/ui';
+import { FigureGroups, RoomPanel, type FigureGroup, type GroupMember } from '@smg/ui';
 import { useState, type CSSProperties, type ReactElement } from 'react';
 
 import { intent } from '../live/socket.js';
@@ -182,7 +182,6 @@ export function WaitingArea(p: Props): ReactElement {
   const { match } = p;
   // Where a part scrolls inside its column (./waiting.css), it is a Tab stop.
   const mainScrolls = useScrollTabStop();
-  const playersScrolls = useScrollTabStop();
   // The team is chosen once, before the player's first round (O26), in a team match (O34).
   const choosing = match.teamMatch && match.youPlayer && !match.teamLocked;
   const room = roomOf(match, p.after);
@@ -208,12 +207,16 @@ export function WaitingArea(p: Props): ReactElement {
         ) : null}
         {choosing ? <Teams {...p} /> : null}
       </div>
-      {/* The kit's scroll box: "More below" while figures lie under its edge (O209). */}
-      <ScrollBox boxRef={playersScrolls} className="match-waiting-players">
+      {/* A panel with a body that scrolls: "More below" as the box's border while figures lie below (O209). */}
+      <RoomPanel
+        className="match-waiting-panel"
+        bodyClassName="match-waiting-players"
+        label="Players"
+      >
         {/* Over the team groups; a match without teams has one group, its title "Players". */}
         {match.teamMatch ? <h3 className="match-players-title">Players</h3> : null}
         <Players {...p} />
-      </ScrollBox>
+      </RoomPanel>
     </section>
   );
 }

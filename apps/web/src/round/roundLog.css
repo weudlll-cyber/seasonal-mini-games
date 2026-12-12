@@ -51,9 +51,19 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* A full target in its own height, never pulled into the line: under a page zoom below 1 the
-   target is larger in the picture and a pull lay over the line beside it (sweep, 1024x600,
-   O214 N1); the head is as high as "Log (M)" at every size (night-7 review). */
+/* A phone at a large text: the head wraps (the button goes under the title) instead of cutting the title to its
+   ellipsis (round 17). A desktop's head keeps its one line (the split layout's column has its own rule, ./roundSplit.css). */
+html[data-sk-view='phone'] .round-log-head {
+  flex-wrap: wrap;
+}
+
+html[data-sk-view='phone'] .round-log-title {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+
+/* A full target in its own height, never pulled into the line: a pull lay over the line beside it
+   (sweep, 1024x600, O214 N1); the head is as high as "Log (M)" at every size (night-7 review). */
 .round-log-all {
   flex: none;
   min-height: var(--sk-hit-target);
@@ -279,12 +289,10 @@ button.round-row-line {
 }
 
 /* A phone: closer parts. */
-@media (max-width: 899px), (orientation: portrait) {
-  .round-row-line {
-    gap: 0 0.35rem;
-  }
+html[data-sk-view='phone'] .round-row-line {
+  gap: 0 0.35rem;
+}
 
-  .round-who {
-    min-width: 2rem;
-  }
+html[data-sk-view='phone'] .round-who {
+  min-width: 2rem;
 }

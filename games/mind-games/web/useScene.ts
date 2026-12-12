@@ -3,10 +3,10 @@
  * @module games/mind-games/web
  * @brief  Which scene the round is drawn as: the oval table or the phone's felt surface.
  *
- * Responsibility: 02e §11 (O202, O211, N1). The oval table, one picture, is the desktop look at every
- *                 root font (a larger one is the same picture); the phone (portrait or under 900 px
- *                 wide, the platform's one switch) gets the phone scene. The rule is the shared
- *                 scene's (@smg/ui useSceneView), followed on resize and rotation. No clock.
+ * Responsibility: 02e §11 (O202, O211, O221). The oval table, one picture, is the desktop look; the
+ *                 phone (the kit's phone view, in root-font steps: portrait or under 56.25 rem wide)
+ *                 gets the phone scene. The rule is the shared scene's (@smg/ui useSceneView), the
+ *                 kit's marks on <html>, followed on resize and rotation. No clock.
  * Depends on:     @smg/ui (sceneViewNow, useSceneView)
  * Used by:        ./Scene, ./Table, ./FlightBand
  * Spec:           docs/spec/02e-game-mind-games.md §11

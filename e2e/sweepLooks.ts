@@ -6,7 +6,8 @@
  *
  * Responsibility: besides the kit's five windows (K128), one size just below each width or
  *                 height where the layout switches (`EDGES`: the kit's desktop or phone switch
- *                 and its low strip, the only ones left, O214 N2, K129, K155); the texts whose size follows their component and the control under
+ *                 and its low strip, the only ones left, O214 N2, K129, K155) and, where asked
+ *                 for, the owner's two 150 % windows (`OWNER_WINDOWS`, O223); the texts whose size follows their component and the control under
  *                 44 px, each with its decision's number (`DECLARED`), for the whole sweep; the
  *                 round's intended overlaps, each with its decision (`stageOverlapsOf`, `SHEET`);
  *                 a scene game's floors: its ranking rows, its object whole and the list inside
@@ -30,10 +31,18 @@ export const EDGES: NonNullable<SweepOptions['edges']> = [
   // too narrow, and a window higher than wide.
   at(899, 700),
   at(900, 901),
-  // Under 760 px high: the kit's low strip (100 px, --sk-dock-low-height).
+  // The docked strip is 116 px at every desktop height (--sk-dock-strip-height, O218 3); this edge
+  // keeps the kit's own switch for a window under 760 px high (its low-strip mark).
   at(1280, 759),
-  // No other switch: one composition scaled as a whole (O214 N1, N2; K155).
+  // No other switch: a screen scales only through the kit's fit (O221, K155).
 ];
+
+// The owner's screen (1920 x 1200 at Windows 150 %): its page is about 1279 x 663 CSS px. These two
+// windows are a list of their own (O223): the nightly sweep and the one full sweep at the end of a
+// large rebuild or a kit adoption look at them (SK_SWEEP_OWNER_WINDOWS, sweep.yml's input of the
+// name), no push, pull request or narrowed re-check does. Run with SK_SWEEP_DPR=1.5 (the input dpr)
+// the rounding of that screen is seen too (O221).
+export const OWNER_WINDOWS: NonNullable<SweepOptions['edges']> = [at(1280, 630), at(1279, 663)];
 
 export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets'> = {
   intendedTextSizes: [
@@ -49,8 +58,9 @@ export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets
     { selector: '.st-tag', decision: 'T196' },
     // Bomb Defusal: the timer's digits are sized from the drawn display they stand in.
     { selector: '.bd-art-timer', decision: 'O209' },
-    // A round scene is one picture scaled as a whole, above 1 where the window is larger than its
-    // reference (O211): its text and its info column's follow its scale, never under 14 px.
+    // A round scene is one picture scaled as a whole by the kit's fit (O211, O221), above 1 where
+    // the window is larger than its design size: its text and its info column's follow its scale,
+    // never under 14 px.
     { selector: '[data-composition], .round-column[data-sk-fit-scale]', decision: 'O211' },
   ],
   // A phone's guess row, a button, is 24 px high (WCAG 2.5.8; O109's rows).
@@ -96,7 +106,9 @@ export const ROWS: Readonly<Record<string, Rows>> = {
   'guess-the-number': { ...RANKING, decision: 'O208' },
   safecracker: { ...RANKING, decision: 'O208' },
   'bomb-defusal': { ...RANKING, phone: 2, decision: 'O208' },
-  'seasonal-target': { ...RANKING, decision: 'O208' },
+  // The phone's floor is 0: the board comes first and the ranking below it scrolls, so a tall phone
+  // may show none of its rows (owner, 2026-12-09, O216 P3b; T394).
+  'seasonal-target': { ...RANKING, phone: 0, decision: 'O216' },
 };
 
 // O209 (E1): on every desktop size of the sweep down to 1024 × 600 and at 390 × 844 a scene's

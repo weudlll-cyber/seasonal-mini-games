@@ -1,0 +1,193 @@
+/*
+ * @file   apps/web/src/round/roomResultSide.css
+ * @module web/round
+ * @brief  The docked result room's right column: "Next round" over the team result and the standings.
+ *
+ * Responsibility: DECISIONS O216 P1 (K127). On a desktop with the chat docked the waiting area and the
+ *                 team result stand in two panels at the right. Their own parts keep their
+ *                 spacing in a lobby, so inside the room they are made close (the kit's `--fit` scales
+ *                 the gaps, the figures, the team result in two columns): "Next round" shows its heading, its line and one row of figures under
+ *                 "Players" whole, the team result and the match standings' heading and first row the
+ *                 same; a longer list scrolls inside its box with the kit's "More below". The lists are not fixed
+ *                 parts of the fit: the floor part `.room-result-floor` (a hidden box the height of their least
+ *                 row, `--room-floor`, ./roomResult.css) stands for them, so the kit never counts their
+ *                 hidden rows and the screen fits (O221).
+ *                 The viewer's own row in a ranking (the placings, the match standings) is one sticky row,
+ *                 pinned to the edge it would leave by; the kit's "More below" is the box's own bottom border (@smg/ui RoomPanel).
+ * Used by:        ./RoomResult
+ * Spec:           docs/spec/02-game-guess-the-number.md §9
+ */
+/* Headings and lines of the waiting area and the team result stand close, never with the
+   browser's own margins. */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next :is(h2, h3, h4, p),
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more :is(h2, section) {
+  margin-block: 0;
+}
+
+/* The team result's and the standings' headings at the body's fitted size, one line each. */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more h2 {
+  font-size: var(--sk-fit-font-size-body);
+  line-height: 1.2;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-next
+  .match-waiting {
+  gap: calc(var(--fit, 1) * 6px);
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more > * + * {
+  margin-top: calc(var(--fit, 1) * 6px);
+}
+
+/* "Next round" fills its panel: its line and "Players" stand at the top in the kit's small fitted size (one line, at
+   the text floor), and the figures' list takes the rest of the height and scrolls in its own body, so a figure
+   always shows its name whole under it and "More below" is the box's border under the last row (round 15, rules a, c). */
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-next
+  > .room-panel-body {
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-next
+  .match-side {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-next
+  .match-waiting {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-next
+  .match-waiting-main {
+  flex: none;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-next
+  .match-waiting-panel {
+  flex: 1 1 auto;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting h2,
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting h3 {
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+  line-height: 1.2;
+}
+
+/* The team result in two columns (up to four teams, two rows), so with the standings' heading and
+   first row under it the panel is no taller than the placings beside it. */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more .round-teams-result {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sk-space-3);
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-more
+  .round-teams-result
+  > li:nth-child(2) {
+  border-top: 0;
+}
+
+/* The figures under "Players" follow the screen's scale, so one row of them fits in the room the
+   fit leaves (their names keep the text's own floor). */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .smg-member-figure {
+  width: calc(2.5rem * var(--fit, 1));
+}
+
+/* The floor's fixed part: a box the height of the lists' least row, at the left under the stage; the lists
+   scroll in the row and so never count for the fit, the floor does (K127). */
+html[data-sk-view='desktop'] .room-result-floor {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: start;
+  height: var(--room-floor);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The viewer's own row is one row, pinned to the edge of the scrolling list it would leave by (round 15, rule b): at the top
+   when it has scrolled above, at the foot when it lies below (above the kit's strip). It is never a second copy. In the lower
+   panel the standings come first (O226), so the pinned row is whole at the foot at rest. The table's wrapper does not clip (it would be the sticky row's
+   scroll box). */
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  :is(.room-result-placings, .room-result-more)
+  .round-table-wrap {
+  overflow: visible;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  :is(.room-result-placings, .room-result-more)
+  tr.round-you {
+  position: sticky;
+  top: 0;
+  /* At the foot it lies on the box's edge, above the kit's strip, which is the box's own border (v0.60.4). */
+  bottom: 0;
+  z-index: 1;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  :is(.room-result-placings, .room-result-more)
+  tr.round-you
+  > td {
+  background:
+    linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg)), var(--smg-scene-panel);
+}
+
+/* The lower panel is close: a tighter line, so the heading and the viewer's row lie above "More below" in the panel's least
+   height. */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more {
+  line-height: 1.2;
+}
+
+/* The match standings' short numbers need little (as on a phone, ./result.css) and their cells are
+   close: the viewer's row, with its steps and "(you)", is two lines of about 41 px, not three of 82
+   (measured on the preview, round 14), so it lies whole above the strip in the panel's least height
+   at 1920 x 1000, 1280 x 720 and 1024 x 600. */
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-more
+  .round-table[data-testid='match-standings']
+  .round-col-place {
+  width: 2.5em;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-more
+  .round-table[data-testid='match-standings']
+  .round-col-num {
+  width: 3.5em;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-more
+  .round-table[data-testid='match-standings']
+  :is(th, td) {
+  padding: 2px 4px;
+}

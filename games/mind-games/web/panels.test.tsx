@@ -90,7 +90,9 @@ describe('Mind Games result (02e §9)', () => {
   it('heads the result, lists the winners, then the options in one row without names', () => {
     render(<ResultPanel {...props} view={r} part="reveal" />);
     expect(screen.getByTestId('result-title').textContent).toBe('Autumn and All win!');
-    expect(screen.getByTestId('result-line').textContent).toBe('Least chosen season · 4 players');
+    expect(screen.getByTestId('result-line').textContent).toBe(
+      'Least chosen season · 4 of 4 chose · 0 made no choice',
+    );
     // The winners in their own panel, the viewer's chip first (here not a winner).
     const winners = screen.getByTestId('winners');
     expect(within(winners).getByText('2 winners · +1 each, +2 for All')).toBeTruthy();
@@ -109,7 +111,7 @@ describe('Mind Games result (02e §9)', () => {
     // No player names in the cards (O99).
     for (const n of ['Anna', 'Bo', 'Cy', 'You']) expect(options.textContent).not.toContain(n);
     expect(mindText.runnerUp?.(r, names, false)).toBe(
-      'Autumn and All win! Least chosen season · 4 players',
+      'Autumn and All win! Least chosen season · 4 of 4 chose · 0 made no choice',
     );
   });
 

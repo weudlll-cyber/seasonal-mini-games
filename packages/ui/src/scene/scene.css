@@ -49,16 +49,17 @@
   /* The table's width to its height (O210 F1, the owner's draft: about 640 x 320 at 1280 x 720). A
      game that sizes its oval by it keeps the table's proportions at every window. */
   --smg-table-ratio: 2;
-  /* How steeply a name leans. */
+  /* How steeply a name leans, and its line's height: two neighbours' names run side by side along a
+     straight side, so their centres are at least one line over the sine of the lean apart (the ring
+     measures that as `.smg-probe-line`, ./seats.css, and seats fewer players where they would touch). */
   --smg-slant: 32deg;
+  --smg-name-line: 1.25;
 }
 
 /* A desktop (the reference composition, N1): a slimmer rail for the result's winners frame (games/mind-games/web/winners.css); the
    round's table has its own in its picture. */
-@media (min-width: 900px) and (orientation: landscape) {
-  :root {
-    --smg-rail: 0.65rem;
-  }
+html[data-sk-view='desktop'] {
+  --smg-rail: 0.65rem;
 }
 
 :root[data-theme='dark'] {

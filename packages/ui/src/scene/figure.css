@@ -76,7 +76,8 @@
 .smg-cheer-name {
   max-width: 100%;
   white-space: normal;
-  overflow-wrap: break-word;
+  /* Between words only (./NameWords): the winner's slot is as wide as their widest word. */
+  overflow-wrap: normal;
   font-size: var(--sk-font-size-small);
 }
 

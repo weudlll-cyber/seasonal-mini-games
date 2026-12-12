@@ -16,16 +16,18 @@
  *                 holder carries `data-seat` (the key), the point a game's flights start from. The
  *                 seats are decoration for a screen reader (a game's own list says the same in words);
  *                 "+N more" is a button.
- * Depends on:     react, ./Figure, ./ringMath, ./useBox, ./seats.css
+ * Depends on:     react, ./Figure, ./NameWords, ./ringMath, ./useBox, ./seats.css
  * Used by:        ./SceneTable, games/mind-games/web/Table
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 
 import { Figure } from './Figure.js';
+import { NameWords } from './NameWords.js';
 import {
   figureScale,
   placeOf,
+  placesOf,
   ringOf,
   rimLength,
   seatOrder,
@@ -108,7 +110,9 @@ function Seat(p: {
       <span className="smg-seat-fig" data-seat={p.seat.key}>
         <Figure code={p.seat.figure} seed={p.seat.key} color={p.seat.color} own={p.seat.own} />
       </span>
-      <span className="smg-seat-name">{p.seat.name}</span>
+      <span className="smg-seat-name">
+        <NameWords name={p.seat.name} />
+      </span>
     </span>
   );
 }
@@ -177,10 +181,11 @@ function useSettled(): boolean {
 export function SeatRing(p: SeatRingProps): ReactElement {
   const { ref, size } = useBox();
   const ordered = useStableSeats(p.seats);
-  const ring = ringOf(ordered, p.unnamed ?? 0);
+  const rim = rimLength(size.width, size.height);
+  const ring = ringOf(ordered, p.unnamed ?? 0, placesOf(rim, size.line));
   const shown = useShown(ring.seats);
   // Figures shrink as the seats grow in number so they all fit the rim without touching.
-  const k = figureScale(rimLength(size.width, size.height), ring.places, size.figPx, size.air);
+  const k = figureScale(rim, ring.places, size.figPx, size.air);
   const settled = useSettled();
   const leaving = useLeavers(shown);
   const fresh = useEntering(shown);
@@ -195,6 +200,7 @@ export function SeatRing(p: SeatRingProps): ReactElement {
       {/* As wide as a figure and as the air beside it: what the ring measures to size the figures. */}
       <span className="smg-probe" aria-hidden="true" />
       <span className="smg-probe-air" aria-hidden="true" />
+      <span className="smg-probe-line" aria-hidden="true" />
       <div className="smg-seats" aria-hidden="true">
         {shown.map((s) => (
           <Seat key={s.key} seat={s} size={size} phase={fresh.has(s.key) ? 'enter' : 'in'} />

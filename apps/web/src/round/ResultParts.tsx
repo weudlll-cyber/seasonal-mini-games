@@ -7,7 +7,8 @@
  *                 player without a place after them, more guesses first (the viewer by place
  *                 like everyone else, never first for being the viewer, T145; a player out of
  *                 time "timed out", O71), the top three until "All placings (N)" shows every
- *                 one (the viewer's own row after them for a low phone window to show, O210 F4);
+ *                 one (the viewer's own row after them for a low phone window to show, O210 F4; in
+ *                 the result room the button shares the heading's line, round 11);
  *                 a name with the player's bust before it (O212 K2), cut with an ellipsis at
  *                 its end only, "(you)" beside it never
  *                 cut; one team line in the first part, after the button (on its line with
@@ -18,19 +19,18 @@
  *                 each in name order: nobody is placed, and no count of a player's choices is
  *                 shown, which would show their switches (02e §9, T343).
  *                 Moved out of ./ResultScreen to keep each file under the size limit.
- * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), @smg/ui (highlight),
- *                 ../season/*, ../useMediaQuery, ./PlayerName
+ * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), @seasonal/kit/react (useDockView), @smg/ui (highlight),
+ *                 ../season/*, ./PlayerName
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon } from '@seasonal/kit/react';
+import { SeasonIcon, useDockView } from '@seasonal/kit/react';
 import type { RoundStateView } from '@smg/contracts';
 import { compareNames, formatNumber, type PlayerMark } from '@smg/game-sdk';
 import { useHighlightRow } from '@smg/ui';
 import { useState, type ReactElement, type ReactNode } from 'react';
 
 import { teamName } from '../season/season.js';
-import { PHONE, useMediaQuery } from '../useMediaQuery.js';
 import { figureOf, PlayerName } from './PlayerName.js';
 
 // The first part's placings: the top three.
@@ -86,6 +86,9 @@ const byWin = (results: readonly Result[], names: Readonly<Record<string, string
 const points = (n: number, what: string): string =>
   `${formatNumber(n)} ${what}${n === 1 ? '' : 's'}`;
 
+// The viewer's own row carries a class: the docked room's lists pin it, one row, to the edge it would leave by (./roomResultSide.css).
+export const rowAttrs = (you: boolean) => ({ className: you ? 'round-you' : undefined });
+
 // One placing: the place, the team's icon, the name (cut at its end), "(you)" apart from it.
 // When teams play the icon has a slot of its own, so the names line up also beside a player
 // without a team (T202).
@@ -102,7 +105,7 @@ function PlacingRow(p: {
   const row = useHighlightRow(p.marks?.[r.playerId] === undefined ? null : r.playerId, p.phone);
   const phased = p.state.plan !== undefined;
   return (
-    <tr className={p.you ? 'round-you' : undefined} {...row}>
+    <tr {...rowAttrs(p.you)} {...row}>
       {phased ? null : (
         <td>
           <PlaceCell state={p.state} r={r} />
@@ -160,14 +163,17 @@ interface PlacingsProps {
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
   // After "All placings", on its line where the result has room (the team line, O110).
   readonly foot?: ReactNode;
+  // The room result's heading: "All placings" shares its line (round 11), instead of a line under the rows.
+  readonly title?: ReactNode;
 }
 
 // The table: the rows shown.
 function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] }): ReactElement {
   // A phone, where the table's long words give way to short ones (./result.css).
-  const phone = useMediaQuery(PHONE);
+  const phone = useDockView() === 'phone';
   return (
-    <div className="round-table-wrap">
+    // It scrolls sideways at a large text size: a keyboard reaches it (axe, as the match standings' wrapper).
+    <div className="round-table-wrap" role="region" aria-label="Placings" tabIndex={0}>
       <table
         className="round-table"
         data-mode={p.state.secretMode}
@@ -198,23 +204,32 @@ export function Placings(p: PlacingsProps): ReactElement {
   const results = p.state.results ?? [];
   const rows = p.state.plan !== undefined ? byWin(results, p.state.names) : byPlace(results);
   const shown = all ? rows : rows.slice(0, TOP);
+  const button =
+    rows.length <= TOP ? null : (
+      <button
+        type="button"
+        className="sk-btn round-all-placings"
+        aria-expanded={all}
+        data-testid="all-placings"
+        onClick={() => {
+          setAll((was) => !was);
+        }}
+      >
+        {all ? 'Top 3 only' : `All placings (${String(rows.length)})`}
+      </button>
+    );
+  const titled = p.title !== undefined;
   return (
     <div className="round-placings">
+      {titled ? (
+        <div className="round-placings-head">
+          {p.title}
+          {button}
+        </div>
+      ) : null}
       <PlacingsTable {...p} shown={shown} />
       <div className="round-placings-foot">
-        {rows.length <= TOP ? null : (
-          <button
-            type="button"
-            className="sk-btn round-all-placings"
-            aria-expanded={all}
-            data-testid="all-placings"
-            onClick={() => {
-              setAll((was) => !was);
-            }}
-          >
-            {all ? 'Top 3 only' : `All placings (${String(rows.length)})`}
-          </button>
-        )}
+        {titled ? null : button}
         {p.foot}
       </div>
     </div>

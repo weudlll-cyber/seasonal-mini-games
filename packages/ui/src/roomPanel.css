@@ -1,0 +1,21 @@
+/*
+ * @file   packages/ui/src/roomPanel.css
+ * @module ui
+ * @brief  The panel of ./RoomPanel: a shell and a body that scrolls, with the kit's "More below".
+ *
+ * Responsibility: round 15, rule a (K127, K135). The shell does not scroll; its body does, and the kit's sign
+ *                 (@seasonal/kit scroll-box.css, since v0.60.4 the box's own bottom border) says that more lies below.
+ *                 The panel has no strip, colour or guard of its own (rounds 15 to 18).
+ * Used by:        ./RoomPanel
+ * Spec:           docs/spec/02-game-guess-the-number.md §9
+ */
+.room-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.room-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}

@@ -26,6 +26,8 @@
     repeating-linear-gradient(90deg, rgb(120 90 50 / 6%) 0 2px, transparent 2px 28px),
     linear-gradient(180deg, #eadcc2 0%, #dfcdab 82%, #8a6a45 82%, #6e5235 100%);
   --smg-scene-panel: #fffdf7;
+  /* The ground as one colour, where a scroll box's fade on it ends (the lobby's players). */
+  --smg-scene-ground: #dfcdab;
   --smg-scene-ink: #1f1a12;
   --smg-scene-muted: #574d3d;
   --st-frame: #7a5230;
@@ -38,6 +40,7 @@
    tag needs. */
 .smg-scene.st-room[data-composition] {
   --composition-width: 76;
+  --composition-width-dropped: 62;
   --composition-height: 33.125;
 }
 
@@ -47,6 +50,7 @@
     repeating-linear-gradient(90deg, rgb(255 255 255 / 3%) 0 2px, transparent 2px 28px),
     linear-gradient(180deg, #1f2850 0%, #172042 82%, #0c1129 82%, #080c1e 100%);
   --smg-scene-panel: #121a38;
+  --smg-scene-ground: #172042;
   --smg-scene-ink: #eef1f8;
   --smg-scene-muted: #bcc5dc;
   --st-frame: #5a3c22;
@@ -126,65 +130,58 @@
 }
 
 /* A desktop: the plaque beside the board (the reference composition's wide centre, N1). */
-@media (min-width: 900px) and (orientation: landscape) {
-  .st-room-wall {
-    flex-direction: row;
-  }
-
-  /* One column as wide as the plaque (a quarter of the centre at the reference), and the plaque never
-     narrower than its widest part (the legend's one line), so the hint card fills it and stays
-     within it: one box. */
-  .st-plaque {
-    flex: 0 0 calc(12.6 * var(--u, 1rem));
-    flex-flow: column nowrap;
-    align-items: stretch;
-    align-self: flex-start;
-    min-width: min-content;
-  }
-
-  .st-plaque > .st-hint-note {
-    flex: none;
-  }
+html[data-sk-view='desktop'] .st-room-wall {
+  flex-direction: row;
 }
 
-/* A phone: the plaque on top, the board a square as wide as the screen that shrinks with its row. */
-@media (max-width: 899px), (orientation: portrait) {
-  /* The ranking gives its rows first, down to its caption and own row, and only then the board
-     less than the screen's width (T394, 02d §11; once a rule for short phones, at every phone size
-     since O214 N2, journey 22). */
-  .smg-scene.st-room {
-    --smg-scene-floor-rows: 0;
-  }
+/* One column as wide as the plaque (a quarter of the centre at the reference), and the plaque never
+   narrower than its widest part (the legend's one line), so the hint card fills it and stays
+   within it: one box. */
+html[data-sk-view='desktop'] .st-plaque {
+  flex: 0 0 calc(12.6 * var(--u, 1rem));
+  flex-flow: column nowrap;
+  align-items: stretch;
+  align-self: flex-start;
+  min-width: min-content;
+}
 
-  /* The object takes the scene's side padding too, so the grid keeps the stage's width less the
-     board's slim frame: 18 px a tile or more on a 390 px phone (T144). */
-  .st-room .smg-scene-object {
-    margin-inline: calc(-1 * var(--sk-space-1));
-  }
+html[data-sk-view='desktop'] .st-plaque > .st-hint-note {
+  flex: none;
+}
 
-  .st-board.st-room-board {
-    flex: 0 1 auto;
-    width: 100%;
-    aspect-ratio: 1;
-    min-height: 0;
-    padding: 3px;
-  }
+/* A phone: the plaque on top, the board a square as wide as the screen that shrinks with its row. The
+   ranking keeps the frame's floor of three rows under the board and the input (O227: it no longer gives
+   its rows first, T394; the round scrolls as a whole where the board at its floor and the input do not
+   fit, ../../apps/web/src/round/roundScene.css). */
 
-  /* A slim frame, so the grid keeps the screen's width less 8 px a side (02d §11). */
-  .st-room .st-grid--board {
-    box-shadow:
-      0 0 0 2px var(--st-frame),
-      0 0 0 3px var(--st-frame-edge);
-  }
+/* The object takes the scene's side padding too, so the grid keeps the stage's width less the
+   board's slim frame: 18 px a tile or more on a 390 px phone (T144). */
+html[data-sk-view='phone'] .st-room .smg-scene-object {
+  margin-inline: calc(-1 * var(--sk-space-1));
+}
 
-  .st-plaque {
-    padding: calc(0.25 * var(--u, 1rem)) calc(0.5 * var(--u, 1rem));
-  }
+html[data-sk-view='phone'] .st-board.st-room-board {
+  flex: 0 1 auto;
+  width: 100%;
+  aspect-ratio: 1;
+  min-height: 0;
+  padding: 3px;
+}
 
-  /* The phone's "Fallen (N)" button on the legend's line; its sheet opens over the screen. */
-  .st-plaque > .st-fallen {
-    flex: none;
-  }
+/* A slim frame, so the grid keeps the screen's width less 8 px a side (02d §11). */
+html[data-sk-view='phone'] .st-room .st-grid--board {
+  box-shadow:
+    0 0 0 2px var(--st-frame),
+    0 0 0 3px var(--st-frame-edge);
+}
+
+html[data-sk-view='phone'] .st-plaque {
+  padding: calc(0.25 * var(--u, 1rem)) calc(0.5 * var(--u, 1rem));
+}
+
+/* The phone's "Fallen (N)" button on the legend's line; its sheet opens over the screen. */
+html[data-sk-view='phone'] .st-plaque > .st-fallen {
+  flex: none;
 }
 
 /* The ranking's row after the frame's place: tag and name, the hottest tile, the tries. */

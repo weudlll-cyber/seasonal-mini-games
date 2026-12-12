@@ -101,12 +101,10 @@
 
 /* A phone: the input row lies across the bunker's dark wall (the platform's scene layout), so the
    help line stands on the card's ground, its text 4.5:1 or more as on the page. */
-@media (max-width: 899px), (orientation: portrait) {
-  .bd-help {
-    padding-inline: calc(0.4 * var(--u, 1rem));
-    background: var(--sk-color-card);
-    border-radius: var(--sk-radius);
-  }
+html[data-sk-view='phone'] .bd-help {
+  padding-inline: calc(0.4 * var(--u, 1rem));
+  background: var(--sk-color-card);
+  border-radius: var(--sk-radius);
 }
 
 .bd-slots {
@@ -234,35 +232,32 @@
 
 /* A phone: two even rows of up to four wires (3 + 3 with six, 4 + 4 with eight, 3 + 2 with
    five, 4 + 3 with seven, one row with four). */
-@media (max-width: 899px), (orientation: portrait) {
-  .bd-wires {
-    --bd-cols: 3;
-  }
-  .bd-wires[data-count='4'],
-  .bd-wires[data-count='7'],
-  .bd-wires[data-count='8'] {
-    --bd-cols: 4;
-  }
-
-  .bd-bomb-title {
-    font-size: var(--sk-font-size-body);
-  }
-
-  .bd-slot-number {
-    font-size: var(--sk-font-size-small);
-  }
+html[data-sk-view='phone'] .bd-wires {
+  --bd-cols: 3;
+}
+html[data-sk-view='phone'] .bd-wires[data-count='4'],
+html[data-sk-view='phone'] .bd-wires[data-count='7'],
+html[data-sk-view='phone'] .bd-wires[data-count='8'] {
+  --bd-cols: 4;
 }
 
-/* A phone: a slot is too narrow for its colour name (six slots in 358 px): the slot shows its number
-   and swatch, the name only to a screen reader (its wire button shows the name with the slot's
-   number, T193). */
-@media (max-width: 899px), (orientation: portrait) {
-  .bd-slot .bd-chip-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+html[data-sk-view='phone'] .bd-bomb-title {
+  font-size: var(--sk-font-size-body);
+}
+
+html[data-sk-view='phone'] .bd-slot-number {
+  font-size: var(--sk-font-size-small);
+}
+
+/* A phone, or a desktop with a panel open beside the round (the input row is then 360 px narrower): a slot is too
+   narrow for its colour name (six slots in 358 px): the slot shows its number and swatch, the name only to a screen
+   reader (its wire button shows the name with the slot's number, T193; round 16). */
+html[data-sk-view='phone'] .bd-slot .bd-chip-name,
+.round-live[data-panel] .bd-slot .bd-chip-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -8,7 +8,8 @@
  *                 step (02e §11.1): a wave per released step, never cut short by the next, the
  *                 times handed to the CSS, shortened near the round's result screen, a standing
  *                 coin fading at once where the next step's coin lands beside it, nothing left
- *                 after a wave's life, nothing with reduced motion.
+ *                 after a wave's life, nothing with reduced motion; a card's number rising as its
+ *                 coin lands, not before (O220).
  *                 jsdom lays nothing out: the cards are given boxes. The rules: ./flights.test.
  * Depends on:     vitest, @testing-library/react, ./ChoiceButtons, ./fixtures, ./flightTimes
  * Spec:           docs/spec/02e-game-mind-games.md §11.1; docs/spec/09-testing-strategy.md §4.2
@@ -105,6 +106,49 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+const countOf = (c: string) => screen.getByTestId('count-' + c).textContent;
+
+describe('Mind Games numbers while coins fly (O220)', () => {
+  it('lets a card’s number rise as its coin lands, not before (O220)', () => {
+    const step = feed(
+      [
+        ['anna', 'summer'],
+        ['bo', 'summer'],
+        ['anna', 'winter'],
+      ],
+      VISIBLE,
+    );
+    step(1_500);
+    expect(countOf('summer')).toBe('0 players, 30 s ago');
+    later(FLIGHT_MS);
+    expect(countOf('summer')).toBe('2 players, 30 s ago');
+    later(LIFE);
+    // Anna's switch: summer lets her go at take-off, winter has her only once her coin has landed.
+    step(2_500);
+    expect(countOf('summer')).toBe('1 player, 30 s ago');
+    expect(countOf('winter')).toBe('0 players, 30 s ago');
+    later(FLIGHT_MS - 1);
+    expect(countOf('winter')).toBe('0 players, 30 s ago');
+    later(1);
+    expect(countOf('winter')).toBe('1 player, 30 s ago');
+    later(LIFE);
+    expect(countOf('winter')).toBe('1 player, 30 s ago');
+  });
+
+  it('shows the counts at once with reduced motion, which flies nothing', () => {
+    media(['reduce']);
+    const step = feed(
+      [
+        ['anna', 'summer'],
+        ['anna', 'winter'],
+      ],
+      VISIBLE,
+    );
+    step(1_500);
+    expect(countOf('winter')).toBe('1 player, 30 s ago');
+  });
 });
 
 describe('Mind Games flights in the band', () => {

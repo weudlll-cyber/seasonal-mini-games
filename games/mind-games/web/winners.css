@@ -89,29 +89,25 @@
 /* A desktop (the reference composition, N1): the headline and the figures share one line, so the
    standings under the cards keep their rows whole (O202, O207); the names stay under the figures.
    The figures' size: ./resultScene.css. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .mg-winners {
-    flex-flow: row wrap;
-    align-items: center;
-    column-gap: 12px;
-    padding-block: 6px;
-  }
+html[data-sk-view='desktop'] .mg-winners {
+  flex-flow: row wrap;
+  align-items: center;
+  column-gap: 12px;
+  padding-block: 6px;
+}
 
-  .mg-winners .smg-cheer {
-    flex: 1 1 0;
-    min-width: 0;
-  }
+html[data-sk-view='desktop'] .mg-winners .smg-cheer {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 /* A phone (the platform's rule). */
-@media (max-width: 899px), (orientation: portrait) {
-  .mg-winners {
-    gap: 6px;
-    padding: 10px 12px;
-  }
+html[data-sk-view='phone'] .mg-winners {
+  gap: 6px;
+  padding: 10px 12px;
+}
 
-  .mg-winners .smg-cheer {
-    --smg-cheer-size: 2.6rem;
-    gap: 0.2rem;
-  }
+html[data-sk-view='phone'] .mg-winners .smg-cheer {
+  --smg-cheer-size: 2.6rem;
+  gap: 0.2rem;
 }

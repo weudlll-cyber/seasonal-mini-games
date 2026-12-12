@@ -16,7 +16,8 @@ import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync(new URL('./docked.css', import.meta.url), 'utf8');
+// A selector the formatter wrapped over lines reads as one line.
+const css = readFileSync(new URL('./docked.css', import.meta.url), 'utf8').replace(/\n\s+/g, ' ');
 const rule = (selector: string): string => {
   const start = css.indexOf(`${selector} {`);
   expect(start, selector).toBeGreaterThanOrEqual(0);
@@ -25,7 +26,9 @@ const rule = (selector: string): string => {
 
 describe('the docked page’s platform result', () => {
   it('is one scroll area above the chat on a desktop', () => {
-    const area = rule('  .match-docked .match-after:not(.match-after--docked)');
+    const area = rule(
+      "html[data-sk-view='desktop'] .match-docked .match-after:not(.match-after--docked)",
+    );
     expect(area).toMatch(/overflow-y: auto/);
     expect(area).toMatch(/flex: 1 1 0/);
     expect(area).toMatch(/min-height: 0/);

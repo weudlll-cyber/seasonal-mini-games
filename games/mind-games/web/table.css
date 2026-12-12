@@ -50,13 +50,13 @@
   flex: 0 1 auto;
 }
 
-/* The body: the picture's frame on a desktop (the platform centres the picture in it), the phone
-   scene's fitted root on a phone (the table is its fixed part, `data-sk-fit-fixed`). */
+/* The body: the fitted root of the kit on a desktop (its fixed part is the picture, which the platform
+   centres in it) and on a phone (the table is its fixed part, `data-sk-fit-fixed`). No overflow rule:
+   the kit makes the box scroll as a whole where it cannot fit (K168). */
 .mg-scene {
   position: relative;
   display: grid;
   place-items: center;
-  overflow: clip;
 }
 
 .mg-stage[data-scene='phone'] .mg-scene {
@@ -65,8 +65,8 @@
 
 /* The picture at the reference window, in rem (1224 × 467 px, the body at 1280 × 720 below the
    website's header, over the 100 px chat strip; "Hide my switches" lies over its corner): the
-   standings 14.5 rem wide on the left (an eight-letter name with its bust and "you" whole in
-   them, sweep 48056990787), the feed's column 11.5 rem on the right (look.css), the table between
+   standings 16.5 rem wide on the left ("Preview_Host" in bold with its bust and "you" whole on one
+   line in them, round 11; an eight-letter name before, sweep 48056990787), the feed's column 11.5 rem on the right (look.css), the table between
    them, 15.25 rem in from the left and 11.75 rem from the right, so the oval is about 518 × 259 px
    and its small cards are under half the felt's height (O212 K1). The shared scene's sizes in the
    picture's unit: a figure 1.5 rem wide, the rail half a rem, names of at most 6 rem leaning 30°
@@ -87,9 +87,11 @@
   --smg-slant: 30deg;
 }
 
-/* The seats' names on a tight line in the picture (the same reason). */
-.mg-composition .smg-seat-name {
-  line-height: 1.15;
+/* The seats' names on a tight line in the picture (the same reason): 1.05 lines, the least the names
+   keep apart, so the rim holds all 30 players (29 others and the viewer) at every desktop size, one
+   composition (O216 P2); the ring seats as many as that line leaves room for, "+N more" the rest. */
+.mg-composition {
+  --smg-name-line: 1.05;
 }
 
 .mg-composition > .mg-table {
@@ -97,12 +99,14 @@
   inset: 0 calc(11.75 * var(--u)) 0 calc(15.25 * var(--u));
   display: flex;
   /* Room outside the oval for the figures behind the rail and their slanted names: the distance to a
-     figure's middle (0.64 of its size and a little air), the figure, and a name of at most 6 rem
-     leaning out above it (below it on the lower side; 4.75 rem of height at 30° with its line, a
-     whole 6 rem name in bold inside the picture, re-check 48065551769); at the round ends the name
-     stands level beside the figure (O207): the figure and a whole name in width. */
-  padding: calc(1.17 * var(--smg-fig-size) + 4.75 * var(--u))
-    calc(1.24 * var(--smg-fig-size) + 6.6 * var(--u));
+     figure's middle (0.64 of its size and a little air), the figure, and a name leaning out above it
+     (below it on the lower side): "Preview_Host" in bold, the viewer's own at the front, drops
+     5.9 rem below the front seat at 30° with its line and stays in the picture (round 11, the
+     probe; above the top seats 5.25 rem); at the round ends the name stands level beside the figure
+     (O207): the figure and a whole name in width. */
+  padding: calc(1.17 * var(--smg-fig-size) + 5.25 * var(--u))
+    calc(1.24 * var(--smg-fig-size) + 6.6 * var(--u))
+    calc(1.17 * var(--smg-fig-size) + 5.9 * var(--u));
   /* The table box is a size container; the oval is the largest racetrack of `--smg-table-ratio`
      (2:1, ./scene.css) in the room the seats leave, centred. The oval is the container the cards
      size from (./cardText.css). */
@@ -142,7 +146,7 @@
   z-index: 2;
   top: calc(0.5 * var(--u));
   left: calc(0.5 * var(--u));
-  width: calc(14.5 * var(--u));
+  width: calc(16.5 * var(--u));
   /* The title's line and whole rows, ending above "Hide my switches", which keeps its own size (a
      44 px control and its margin) at every scale of the picture. */
   max-height: calc(
@@ -178,7 +182,7 @@
 .mg-standing {
   height: calc(2.5 * var(--u));
   display: grid;
-  grid-template-columns: calc(1.6 * var(--u)) minmax(0, 1fr) auto;
+  grid-template-columns: calc(1.6 * var(--u)) minmax(min-content, 1fr) auto;
   align-items: center;
   /* Small gaps, so the name has 100 px of room beside its bust and "you" (re-check 48065551769). */
   gap: calc(0.2 * var(--u));
@@ -198,11 +202,11 @@
   margin-inline-end: 0;
 }
 
-/* The name whole, wrapping (O214 N4). */
+/* The name whole, wrapping between words only (O214 N4, ./NameWords). */
 .mg-standing-text {
-  min-width: 0;
+  min-width: min-content;
   white-space: normal;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
 }
 
 .mg-standing-you {

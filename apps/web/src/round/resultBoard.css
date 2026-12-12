@@ -12,24 +12,22 @@
  * Spec:           docs/spec/02d-game-seasonal-target.md §11
  */
 /* A desktop: the placings column at its narrowest beside the board. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .sk-result[data-sk-layout='board'] .sk-result-first {
-    grid-template-columns: minmax(0, 1fr) 21rem;
-  }
+html[data-sk-view='desktop'] .sk-result[data-sk-layout='board'] .sk-result-first {
+  grid-template-columns: minmax(0, 1fr) 21rem;
+}
 
-  /* The icon, the name and "(you)" closer, as on a phone. */
-  .sk-result[data-sk-layout='board'] .round-player {
-    gap: 0.25rem;
-  }
+/* The icon, the name and "(you)" closer, as on a phone. */
+html[data-sk-view='desktop'] .sk-result[data-sk-layout='board'] .round-player {
+  gap: 0.25rem;
+}
 
-  .sk-result[data-sk-layout='board'] .round-col-num {
-    width: 4.75rem;
-  }
+html[data-sk-view='desktop'] .sk-result[data-sk-layout='board'] .round-col-num {
+  width: 4.75rem;
+}
 
-  /* "Points" needs less than "Guesses". */
-  .sk-result[data-sk-layout='board'] .round-col-num:last-child {
-    width: 4rem;
-  }
+/* "Points" needs less than "Guesses". */
+html[data-sk-view='desktop'] .sk-result[data-sk-layout='board'] .round-col-num:last-child {
+  width: 4rem;
 }
 
 /* The cells' sides tighter, so "dev-host (you)" stays whole beside the grid (T211). */

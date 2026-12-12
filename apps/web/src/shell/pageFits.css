@@ -8,20 +8,20 @@
  *                 app header (the round and the result hide it, ../match/docked.css): as high as
  *                 the window leaves it under the header and over the build badge,
  *                 filling that height (a flex column, no fixed sum), never scrolling the page.
- *                 The docked chat is the kit's strip at its one low height on every desktop
- *                 (@smg/ui screenScale.css, N3) or on a phone its bar with the sheet; on a phone
- *                 the area above it scrolls, its boxes one under the other.
+ *                 The docked chat is the kit's strip at the kit's height (`--sk-dock-strip-height`,
+ *                 K159) or on a phone its bar with the sheet; on a phone the area above it
+ *                 scrolls, its boxes one under the other.
  *                 In a host's frame the page is as high as its content (../embed/embed.css).
  * Used by:        ../main.tsx (after the files it narrows); ../lobby/Lobby, ../match/MatchPage
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48); DECISIONS O169, T451, O182, O189
  */
-/* The page is one screen high (`--screen-height`: the window's, or `--sk-visible-height` once the
-   dock publishes it, so a phone's keyboard shortens it, in the picture's px): the header, the main column and the badge share it, and the docked page
+/* The page is one screen high (the window's, or `--sk-visible-height` once the dock publishes it,
+   so a phone's keyboard shortens it): the header, the main column and the badge share it, and the docked page
    takes what the header and the badge leave, not a fixed height less a guessed sum (O192: the
    old `calc(... - 9rem)` left 30 to 100 px empty under the strip). In a host's frame (no
    `.shell-main`) none of this applies. */
 #root:has(.shell-main .page-docked) {
-  height: var(--screen-height);
+  height: var(--sk-visible-height, 100dvh);
 }
 
 .shell-main:has(.page-docked) {
@@ -53,8 +53,7 @@
   display: contents;
 }
 
-@media (min-width: 900px) and (orientation: landscape) {
-  .shell-main:has(.page-docked) {
-    padding-block: var(--sk-space-2) var(--sk-space-1);
-  }
+/* A desktop: the kit's view mark on <html> (K167), no media query of our own (K155). */
+html[data-sk-view='desktop'] .shell-main:has(.page-docked) {
+  padding-block: var(--sk-space-2) var(--sk-space-1);
 }

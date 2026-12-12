@@ -24,10 +24,8 @@
 }
 
 /* The rows' box (the kit's ScrollBox): where the stage is short it gives its rows first, down to
-   the section's floor of two whole rows (./studio.css; O209, E1); "More below" fades into the veil. */
+   the section's floor of two whole rows (./studio.css; O209, E1); the kit's "More below" is the box's own bottom border. */
 .gtn-justin-box {
-  --sk-scroll-fade: var(--gtn-veil);
-
   flex: 0 1 auto;
   min-height: 0;
   overflow-y: auto;

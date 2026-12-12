@@ -24,6 +24,8 @@
     radial-gradient(60% 50% at 50% 5%, rgb(140 180 220 / 28%) 0%, transparent 70%),
     linear-gradient(165deg, #203040 0%, #142029 55%, #0b1218 100%);
   --smg-scene-panel: #eef3f7;
+  /* The ground as one colour, where a scroll box's fade on it ends (the lobby's players). */
+  --smg-scene-ground: var(--sc-veil);
   --smg-scene-ink: #12202b;
   --smg-scene-muted: #3f5161;
   --sc-veil: #0e171f;
@@ -208,23 +210,21 @@
 }
 
 /* A phone: the object small, the door's parts smaller. */
-@media (max-width: 899px), (orientation: portrait) {
-  .sc-vault {
-    gap: var(--sk-space-1);
-  }
+html[data-sk-view='phone'] .sc-vault {
+  gap: var(--sk-space-1);
+}
 
-  .sc-door {
-    gap: calc(0.4 * var(--u, 1rem)) calc(0.9 * var(--u, 1rem));
-    padding: calc(0.5 * var(--u, 1rem)) calc(1.1 * var(--u, 1rem));
-  }
+html[data-sk-view='phone'] .sc-door {
+  gap: calc(0.4 * var(--u, 1rem)) calc(0.9 * var(--u, 1rem));
+  padding: calc(0.5 * var(--u, 1rem)) calc(1.1 * var(--u, 1rem));
+}
 
-  .sc-dial {
-    width: calc(6.5 * var(--u, 1rem));
-  }
+html[data-sk-view='phone'] .sc-dial {
+  width: calc(6.5 * var(--u, 1rem));
+}
 
-  .sc-handle {
-    width: calc(3.25 * var(--u, 1rem));
-  }
+html[data-sk-view='phone'] .sc-handle {
+  width: calc(3.25 * var(--u, 1rem));
 }
 
 /* Motion: the lamp blinks, the shimmer crosses, the glow fades. */

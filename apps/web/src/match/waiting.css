@@ -26,6 +26,13 @@
   display: contents;
 }
 
+/* The players' panel (./WaitingArea, @smg/ui RoomPanel): a shell that fills its cell; its body, `.match-waiting-players`, scrolls
+   and the kit's "More below" is the box's own border, never over a figure (round 18). */
+.match-waiting-panel {
+  min-width: 0;
+  min-height: 0;
+}
+
 /* Compact rows, everywhere on the waiting page (the kit's dense-list tokens). */
 .match-lobby .match-waiting,
 .match-lobby .match-waiting-main,
@@ -60,62 +67,59 @@
   gap: var(--sk-space-1);
 }
 
-/* The players' box ends in the room's panel colour where "More below" shows. */
+/* The players' box lies on the room's ground, not on a panel: its fade ends in the ground's colour
+   where "More below" shows (a light band over the dark room was the owner's 2026-12-09 observation). */
 .match-waiting.smg-room .match-waiting-players {
-  --sk-scroll-fade: var(--smg-scene-panel);
+  /* The sign's words are muted text, so on the dark ground they take the ground's own ink. */
+  --sk-color-text-muted: var(--smg-scene-on-bg);
 }
 
-@media (min-width: 900px) and (orientation: landscape) {
-  .match-lobby {
-    height: 100%;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-  }
+.match-waiting.smg-room .match-waiting-panel {
+  --sk-color-text-muted: var(--smg-scene-on-bg);
+}
 
-  .match-lobby > .match-side,
-  .match-lobby .match-side-main {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    gap: var(--sk-space-1);
-  }
+html[data-sk-view='desktop'] .match-lobby {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
 
-  .match-lobby .match-waiting {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
-    grid-template-rows: auto minmax(0, 1fr);
-    column-gap: var(--sk-space-3);
-    align-content: start;
-  }
+html[data-sk-view='desktop'] .match-lobby > .match-side,
+html[data-sk-view='desktop'] .match-lobby .match-side-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-1);
+}
 
-  /* In the room the figures take the wide column, what the player does the narrow one (O213 M3). */
-  .match-lobby .match-waiting.smg-room {
-    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
-  }
+html[data-sk-view='desktop'] .match-lobby .match-waiting {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  grid-template-rows: auto minmax(0, 1fr);
+  column-gap: var(--sk-space-3);
+  align-content: start;
+}
 
-  .match-lobby .match-waiting > h2 {
-    grid-column: 1 / -1;
-  }
+/* In the room the figures take the wide column, what the player does the narrow one (O213 M3). */
+html[data-sk-view='desktop'] .match-lobby .match-waiting.smg-room {
+  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
+}
 
-  /* Each part scrolls inside itself, and only where its rows do not fit. */
-  .match-lobby .match-waiting-main,
-  .match-lobby .match-waiting-players {
-    min-height: 0;
-    display: grid;
-    align-content: start;
-    /* Rows keep their own height: it is the part that scrolls, not a list inside it that
-       shrinks to one row. */
-    grid-auto-rows: max-content;
-    overflow-y: auto;
-  }
+html[data-sk-view='desktop'] .match-lobby .match-waiting > h2 {
+  grid-column: 1 / -1;
+}
 
-  /* The players' box is the kit's ScrollBox (./WaitingArea): its fade ends in the panel's colour
-     and takes the rows' gap back. */
-  .match-lobby .match-waiting-players {
-    --sk-scroll-fade: var(--sk-color-surface);
-    --sk-scroll-gap: var(--sk-space-1);
-  }
+/* Each part scrolls inside itself, and only where its rows do not fit. */
+html[data-sk-view='desktop'] .match-lobby .match-waiting-main,
+html[data-sk-view='desktop'] .match-lobby .match-waiting-players {
+  min-height: 0;
+  display: grid;
+  align-content: start;
+  /* Rows keep their own height: it is the part that scrolls, not a list inside it that
+     shrinks to one row. */
+  grid-auto-rows: max-content;
+  overflow-y: auto;
 }

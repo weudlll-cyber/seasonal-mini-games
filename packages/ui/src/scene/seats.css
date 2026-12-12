@@ -28,7 +28,8 @@
 }
 
 .smg-probe,
-.smg-probe-air {
+.smg-probe-air,
+.smg-probe-line {
   position: absolute;
   width: var(--smg-fig-size);
   height: 0;
@@ -37,6 +38,14 @@
 
 .smg-probe-air {
   width: var(--smg-seat-air);
+}
+
+/* The least distance between two seats along a straight side where their leaning names do not touch:
+   a line's height over the sine of the lean. */
+.smg-probe-line {
+  width: calc(
+    var(--smg-name-line) * var(--scene-text, var(--sk-font-size-small)) / sin(var(--smg-slant))
+  );
 }
 
 .smg-seat {
@@ -88,12 +97,14 @@
 .smg-seat-name {
   position: absolute;
   max-width: var(--smg-name-max);
-  /* Whole, a longer name on a second line (O214 N4). */
+  /* A name wraps between its words only (O214 N4, round 11): a word is never broken (./NameWords),
+     so a box is never narrower than its widest word. */
+  min-width: min-content;
   white-space: normal;
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
   color: var(--smg-on-room);
   font-size: var(--scene-text, var(--sk-font-size-small));
-  line-height: 1.25;
+  line-height: var(--smg-name-line);
   text-shadow:
     0 0 3px var(--smg-veil),
     0 0 6px var(--smg-veil);

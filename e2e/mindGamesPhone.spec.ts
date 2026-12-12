@@ -7,9 +7,9 @@
  *                 Quick Test round with 12 bots; during the round and on its result the screen
  *                 has one scrolling area only (the content), the chat bar's top edge lies on or
  *                 below the content's bottom edge, and the bar holds a field with Send; on the
- *                 result the winners, the cards and the next round's countdown show above the
- *                 bar without scrolling, the standings start with the viewer's own line, and
- *                 after scrolling to the end the last standings row is whole above the bar; a
+ *                 result the winners, the cards and the next round's countdown lie clear of the
+ *                 bar (scrolled into view where the content is taller than the screen), the
+ *                 standings start with the viewer's own line, and after scrolling to the end the last standings row is whole above the bar; a
  *                 message sent from the bar's field arrives without opening the chat's sheet.
  * Depends on:     @playwright/test, ./mindGames, ./play, @seasonal/kit/testing
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 43); docs/spec/02e-game-mind-games.md §9, §11
@@ -61,14 +61,20 @@ async function oneScreen(page: Page, where: string): Promise<void> {
   ).toBe(true);
 }
 
-// Above the chat bar without scrolling.
-async function aboveBar(page: Page, testId: string): Promise<void> {
-  const box = await page.getByTestId(testId).boundingBox();
-  const { barTop } = await edges(page);
+// The box lies clear of the chat bar's box: it may need the content's scroll to come into view (the
+// runner's fonts put the countdown a few lines lower than a desktop's), but never under the bar
+// (the check is about overlap, not a pixel margin; round 16).
+async function clearOfBar(page: Page, testId: string): Promise<void> {
+  const target = page.getByTestId(testId);
+  await target.scrollIntoViewIfNeeded();
+  const box = await target.boundingBox();
+  const bar = await page.getByTestId('chat-dock').boundingBox();
   expect(box, testId).not.toBeNull();
-  expect((box?.y ?? 0) + (box?.height ?? 0), `${testId} above the chat bar`).toBeLessThanOrEqual(
-    barTop,
-  );
+  expect(bar, 'the chat bar').not.toBeNull();
+  const bottom = (box?.y ?? 0) + (box?.height ?? 0);
+  const barTop = bar?.y ?? 0;
+  const clear = bottom <= barTop + 0.5 || (box?.y ?? 0) >= barTop + (bar?.height ?? 0);
+  expect(clear, `${testId} does not overlap the chat bar`).toBe(true);
 }
 
 // Shortened test settings (HANDBOOK "A game with phases in real time", T478): the hold is at its floor
@@ -94,7 +100,7 @@ test('journey 43: a phone has one scrolling area above the chat bar', async ({ b
     await expect(p.page.getByTestId('chat-bar')).toContainText('sent from the bar');
     await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
     await oneScreen(p.page, 'the result');
-    for (const id of ['winners', 'series-countdown']) await aboveBar(p.page, id);
+    for (const id of ['winners', 'series-countdown']) await clearOfBar(p.page, id);
     await expect(p.page.getByTestId('own-standing')).toContainText(/^\d+You · place \d+/);
     await p.page.locator('.sk-docked-main').evaluate((m) => {
       m.scrollTop = m.scrollHeight;

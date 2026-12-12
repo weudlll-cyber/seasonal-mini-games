@@ -18,6 +18,9 @@
  *                 re-check after a fix sets SK_SWEEP_CHECKS (a comma list of the kit's `checks`:
  *                 probe, floors, axe, contrast; the workflow's input of the name): only those are
  *                 made; unset, it is the full run (kit v0.47.0, HANDBOOK "A screen meant to fit").
+ *                 The owner's two 150 % windows (1280 × 630, 1279 × 663) are in the nightly run
+ *                 and in the final sweep only: SK_SWEEP_OWNER_WINDOWS=1 (the workflow's input
+ *                 `owner_windows`, set by the schedule), O223.
  * Depends on:     @playwright/test, @axe-core/playwright, @seasonal/kit/testing, ./play,
  *                 ./sweepAdmin, ./sweepLooks, ./sweepScreens, ./testStack
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47); kit docs, K67
@@ -26,8 +29,8 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { test } from '@playwright/test';
 import { axeFinder, sweep, type SweepOptions, type SweepScreen } from '@seasonal/kit/testing';
 
-import { abortMatch, closeAll, person, type Person } from './play.js';
-import { DECLARED, EDGES } from './sweepLooks.js';
+import { abortMatch, closeAll, DPR, person, type Person } from './play.js';
+import { DECLARED, EDGES, OWNER_WINDOWS } from './sweepLooks.js';
 import { adminScreens, signInAdmin } from './sweepAdmin.js';
 import { withOpenMatch } from './sweepMatches.js';
 import { freshSession, gameScreens, HOST_PAGES, PLAYER_PAGES, SIGNED_OUT } from './sweepScreens.js';
@@ -42,7 +45,9 @@ const NARROWED: Partial<SweepOptions> = CHECKS.length > 0 ? { checks: CHECKS } :
 
 // The admin app's layout has no switch of its own; the player's app is also seen at its edges.
 const ADMIN_LOOKS: SweepOptions = { axe: axeFinder(AxeBuilder), ...DECLARED, ...NARROWED };
-const LOOKS: SweepOptions = { ...ADMIN_LOOKS, edges: EDGES };
+// The owner's two 150 % windows only where the run asks for them: the nightly and the final sweep (O223).
+const OWNER = process.env['SK_SWEEP_OWNER_WINDOWS'] === '1' ? OWNER_WINDOWS : [];
+const LOOKS: SweepOptions = { ...ADMIN_LOOKS, edges: [...EDGES, ...OWNER] };
 
 // The screens with a new session before each window size's looks (the sweep's `setup` per
 // size), since a screen's looks make more requests than one session may.
@@ -58,7 +63,7 @@ test.setTimeout(3_600_000);
 test.use({ trace: 'off' });
 
 test('journey 47: the player pages pass the sweep, signed out', async ({ browser }) => {
-  const ctx = await browser.newContext({ baseURL: `${CLIENT_URL}/` });
+  const ctx = await browser.newContext({ baseURL: `${CLIENT_URL}/`, deviceScaleFactor: DPR });
   try {
     const page = await ctx.newPage();
     await withOpenMatch(browser, () => sweep(page, SIGNED_OUT, LOOKS));
@@ -100,7 +105,7 @@ for (const game of GAMES) {
 }
 
 test('journey 47: the admin areas pass the sweep', async ({ browser }) => {
-  const ctx = await browser.newContext({ baseURL: `${ADMIN_URL}/` });
+  const ctx = await browser.newContext({ baseURL: `${ADMIN_URL}/`, deviceScaleFactor: DPR });
   try {
     const admin = await ctx.newPage();
     await signInAdmin(admin);

@@ -71,6 +71,8 @@ const feed = z.object({
   rules,
   counts,
   entrants: z.number(),
+  // The players in the round, those who chose (`entrants`) and those who did not (O220).
+  inRound: z.number(),
   lines: z.array(line),
   seats: z.array(seat),
 });
@@ -79,6 +81,7 @@ const result = z.object({
   rules,
   counts,
   entrants: z.number(),
+  inRound: z.number(),
   places: z.object({
     spring: z.number().nullable(),
     summer: z.number().nullable(),
@@ -138,6 +141,7 @@ function feedAt(s: MindState, before: number, viewer: string | null): SpectatorV
     rules: rulesOf(s),
     counts: countsOf(finals.values()),
     entrants: finals.size,
+    inRound: s.inRound,
     lines: linesBefore(s, before, viewer).slice(0, FEED_LINES),
     seats: seatsBefore(s, before),
   };
@@ -169,6 +173,7 @@ function resultOf(s: MindState): ResultView {
     rules: rulesOf(s),
     counts: c,
     entrants: finals.size,
+    inRound: s.inRound,
     places: placesOf(c),
     winners: [...winners],
     players: [...finals].map(([playerKey, final]) => ({

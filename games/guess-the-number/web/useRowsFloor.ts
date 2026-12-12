@@ -10,7 +10,6 @@
  *                 ./studio.css. Measured again in the next frame after the section's or the list's
  *                 size changes (a new row, the object's fit), so the observer never sees its own
  *                 change in the same delivery. Without ResizeObserver (a test's layout) nothing is set.
- *                 Measured in the page's own pixels: the window's are divided by the page zoom.
  * Depends on:     react
  * Used by:        ./JustIn
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
@@ -26,9 +25,7 @@ function floorOf(section: HTMLElement, rows: number): number | null {
   if (box == null || first == null || last == null) return null;
   const height = section.getBoundingClientRect().height;
   const own = height - box.getBoundingClientRect().height;
-  // The window's pixels in the page's own: the page zoom (@smg/ui screenScale) scales the rects.
-  const zoom = section.offsetHeight > 0 ? height / section.offsetHeight : 1;
-  return (own + last.getBoundingClientRect().bottom - first.getBoundingClientRect().top) / zoom;
+  return own + last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
 }
 
 export function useRowsFloor(rows: number): RefCallback<HTMLElement> {

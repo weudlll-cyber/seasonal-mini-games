@@ -41,30 +41,28 @@
 
 /* A phone (390 × 844): the same thin padding, and the heat bar beside the LED panel's title, so
    "Just in" keeps its two rows there too. */
-@media (max-width: 899px), (orientation: portrait) {
-  .gtn-facts,
-  .gtn-led,
-  .gtn-justin {
-    padding-block: 0.2rem;
-  }
+html[data-sk-view='phone'] .gtn-facts,
+html[data-sk-view='phone'] .gtn-led,
+html[data-sk-view='phone'] .gtn-justin {
+  padding-block: 0.2rem;
+}
 
-  .gtn-led:has(.gtn-led-heat) {
-    display: grid;
-    grid-template-columns: repeat(2, auto);
-    align-items: center;
-    justify-content: center;
-    column-gap: 0.75rem;
-  }
+html[data-sk-view='phone'] .gtn-led:has(.gtn-led-heat) {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
+  align-items: center;
+  justify-content: center;
+  column-gap: 0.75rem;
+}
 
-  .gtn-led:has(.gtn-led-heat) > .gtn-led-body {
-    display: contents;
-  }
+html[data-sk-view='phone'] .gtn-led:has(.gtn-led-heat) > .gtn-led-body {
+  display: contents;
+}
 
-  .gtn-led-body > .gtn-led-heat {
-    grid-area: 1 / 2;
-  }
+html[data-sk-view='phone'] .gtn-led-body > .gtn-led-heat {
+  grid-area: 1 / 2;
+}
 
-  .gtn-led-body > :not(.gtn-led-heat) {
-    grid-column: 1 / -1;
-  }
+html[data-sk-view='phone'] .gtn-led-body > :not(.gtn-led-heat) {
+  grid-column: 1 / -1;
 }

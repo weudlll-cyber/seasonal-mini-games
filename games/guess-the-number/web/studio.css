@@ -20,6 +20,8 @@
     radial-gradient(70% 55% at 50% 0%, rgb(190 150 255 / 35%) 0%, transparent 70%),
     linear-gradient(165deg, #3a1a72 0%, #24104d 55%, #170a33 100%);
   --smg-scene-panel: #f6f2ff;
+  /* The ground as one colour, where a scroll box's fade on it ends (the lobby's players). */
+  --smg-scene-ground: var(--gtn-veil);
   --smg-scene-ink: #1e1238;
   --smg-scene-muted: #4f4470;
   /* A ranking row is two lines (the guess, then its comment): the frame's floor counts them so. */
@@ -175,7 +177,8 @@
 
 .gtn-led-number {
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: max(var(--sk-floor-display, 24px), calc(var(--fit, 1) * calc(3 * var(--u, 1rem))));
+  /* The kit's fitted title size (round 15, rule g): the sweep accepts a text size from the tokens only. */
+  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
   font-weight: var(--sk-font-weight-heading);
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
@@ -230,23 +233,17 @@
 }
 
 /* A phone: the object small, "Just in" in one compact block. */
-@media (max-width: 899px), (orientation: portrait) {
-  .gtn-stage {
-    gap: var(--sk-space-1);
-  }
+html[data-sk-view='phone'] .gtn-stage {
+  gap: var(--sk-space-1);
+}
 
-  /* Slimmer sides, so "1 and 1,000,000" stays on its line at 320 px with large text. */
-  .gtn-facts {
-    padding-inline: calc(0.5 * var(--u, 1rem));
-  }
+/* Slimmer sides, so "1 and 1,000,000" stays on its line at 320 px with large text. */
+html[data-sk-view='phone'] .gtn-facts {
+  padding-inline: calc(0.5 * var(--u, 1rem));
+}
 
-  .gtn-led-number {
-    font-size: var(--sk-floor-display, 24px);
-  }
-
-  .gtn-heat {
-    width: calc(5 * var(--u, 1rem));
-  }
+html[data-sk-view='phone'] .gtn-heat {
+  width: calc(5 * var(--u, 1rem));
 }
 
 /* Motion: the spotlights sway, a new answer pops in. */

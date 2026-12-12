@@ -10,7 +10,8 @@
  *                 and its count included (./mind.css), and under the name what the card scores if
  *                 it wins ("1 pt", "2 pts": the view's `rules.worth`, nothing computed here); at the foot the count as the feed shows it,
  *                 in large type, with "players, 10 s ago" under it; the count is the view's,
- *                 never a live one, and the client counts nothing; while the feed is still
+ *                 never a live one, held back only for the players whose coins have not landed
+ *                 yet (./shownCounts, O220), and the client counts nothing; while the feed is still
  *                 empty there is no count at all (09 §4 journey 38). The viewer's current choice
  *                 has a strong frame in its colour and the pill "✓ Your choice", never colour
  *                 alone; choosing it again sends nothing. On a phone a card shows the icon, the
@@ -20,7 +21,7 @@
  *                 (./FlightBand, 02e §11.1, given the round's timing), which no button
  *                 overlaps. A spectator gets the same row without choosing.
  * Depends on:     react, @seasonal/kit (clockText), @smg/game-sdk (PhasedTiming), @smg-game/mind-games (options, names,
- *                 views), ./FlightBand, ./seasons, ./text
+ *                 views), ./FlightBand, ./flights (types), ./seasons, ./shownCounts, ./text
  * Used by:        ./MindInput, ./FeedPanels
  * Spec:           docs/spec/02e-game-mind-games.md §6.1, §11
  */
@@ -31,7 +32,9 @@ import type { PhasedTiming } from '@smg/game-sdk';
 import { useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 
 import { FlightBand } from './FlightBand.js';
+import type { Flight } from './flights.js';
 import { colorOf, seasonsOf } from './seasons.js';
+import { shownCounts } from './shownCounts.js';
 import { delayS } from './text.js';
 
 interface ChoiceButtonsProps {
@@ -84,8 +87,12 @@ function useRoving(count: number, start: number) {
 }
 
 // The feed's count at each card's foot: the number large, "players, 10 s ago" under it.
-function Counts(p: { readonly view: SpectatorView; readonly options: readonly Choice[] }) {
-  const { view, options } = p;
+function Counts(p: {
+  readonly view: SpectatorView;
+  readonly shown: SpectatorView['counts'];
+  readonly options: readonly Choice[];
+}) {
+  const { view, shown, options } = p;
   // Before anything is one delay old the feed is empty: no count yet, the row keeps its place.
   if (view.entrants === 0 && view.lines.length === 0) {
     return <div className="mg-counts mg-counts--waiting" aria-hidden="true" />;
@@ -96,11 +103,11 @@ function Counts(p: { readonly view: SpectatorView; readonly options: readonly Ch
       {options.map((c) => (
         <p key={c} className="mg-count" data-choice={c} data-testid={`count-${c}`}>
           {/* Keyed by its value: a new count is a new element, which pops once (./mind.css). */}
-          <strong key={view.counts[c]} className="mg-count-n">
-            {view.counts[c]}
+          <strong key={shown[c]} className="mg-count-n">
+            {shown[c]}
           </strong>{' '}
           <span className="mg-count-ago">
-            <span className="mg-count-who">{view.counts[c] === 1 ? 'player' : 'players'}, </span>
+            <span className="mg-count-who">{shown[c] === 1 ? 'player' : 'players'}, </span>
             {ago}
           </span>
         </p>
@@ -140,6 +147,8 @@ function Frames(p: {
 export function ChoiceButtons(p: ChoiceButtonsProps): ReactElement {
   const { view, own } = p;
   const options = optionsOf(view.rules.allOption);
+  // The flights still in the air: their players are not on their cards yet (./shownCounts).
+  const [air, setAir] = useState<readonly (readonly Flight[])[]>([]);
   const roving = useRoving(options.length, Math.max(0, own === null ? 0 : options.indexOf(own)));
   const pick = (c: Choice): void => {
     if (p.choose !== null && p.canAct && own !== c) p.choose(c);
@@ -190,8 +199,8 @@ export function ChoiceButtons(p: ChoiceButtonsProps): ReactElement {
           </button>
         ))}
       </div>
-      <FlightBand view={view} names={p.names} timing={p.timing} />
-      <Counts view={view} options={options} />
+      <FlightBand view={view} names={p.names} timing={p.timing} onAir={setAir} />
+      <Counts view={view} shown={shownCounts(view.counts, air)} options={options} />
     </div>
   );
 }

@@ -11,7 +11,8 @@
  *                 `StartCard` does the same with the game's `fit` option (RoundIntro, K48), and
  *                 so does the fitted `ResultFrame` with the option ResultScreen passes (K55).
  *                 jsdom has no layout, so a fitting shows as `data-sk-fit-scale` being written
- *                 again.
+ *                 again (a number: since kit v0.58.0 the fit grows, so with no content it is
+ *                 the ceiling, 1.5, not 1).
  * Depends on:     vitest, @testing-library/react, react, @seasonal/kit/react
  * Spec:           docs/spec/04-software-architecture.md §4.6
  */
@@ -42,13 +43,13 @@ describe('useFitScale with afterFonts', () => {
   it('fits again once fonts have loaded, and not after the screen is gone', async () => {
     const view = render(<Card />);
     const card = view.getByTestId('card');
-    expect(card.dataset['skFitScale']).toBe('1');
+    expect(card.dataset['skFitScale']).toMatch(/^\d+(\.\d+)?$/);
     // The fit that follows `fonts.ready` has settled before the event is sent.
     await new Promise((r) => setTimeout(r, 50));
     delete card.dataset['skFitScale'];
     fonts.dispatchEvent(new Event('loadingdone'));
     await vi.waitFor(() => {
-      expect(card.dataset['skFitScale']).toBe('1');
+      expect(card.dataset['skFitScale']).toMatch(/^\d+(\.\d+)?$/);
     });
     view.unmount();
     delete card.dataset['skFitScale'];
@@ -79,7 +80,7 @@ describe('the start card with the fit option the intro passes', () => {
     delete card.dataset['skFitScale'];
     fonts.dispatchEvent(new Event('loadingdone'));
     await vi.waitFor(() => {
-      expect(card.dataset['skFitScale']).toBe('1');
+      expect(card.dataset['skFitScale']).toMatch(/^\d+(\.\d+)?$/);
     });
   });
 });
@@ -108,7 +109,7 @@ describe('the fitted result frame with the fit option the result screen passes',
     delete frame.dataset['skFitScale'];
     fonts.dispatchEvent(new Event('loadingdone'));
     await vi.waitFor(() => {
-      expect(frame.dataset['skFitScale']).toBe('1');
+      expect(frame.dataset['skFitScale']).toMatch(/^\d+(\.\d+)?$/);
     });
   });
 });
