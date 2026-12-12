@@ -184,6 +184,12 @@ searched for this and found nothing, because nothing wrote it before O219.
 A preview stopped with Ctrl+C drops `smg_preview` itself. One killed this way leaves it, and
 the next start recreates it. Verified 2026-12-09.
 
+Whole rows of a list on the preview (round 20): the kit's DELIVERY is not in the installed package; fetch it with
+`gh api -H "Accept: application/vnd.github.raw" "repos/weudlll-cyber/seasonal-kit/contents/docs/DELIVERY.md?ref=<tag>" > logs/<file>.md`.
+Quick-test result matches end with every player on 0 points, so the host is first and a pinned own row never shows; to see it,
+move the own row down the list in the DOM (the pin follows `data-own-seen`, set by `useOwnPin`). Counting whole rows per
+`.room-panel-body` and the "before" values with runtime CSS (`RULES`) both work through `logs/k60-look.mjs` (git-ignored).
+
 ## 3. Matches and the admin app on the preview
 
 ### Create a match (Quick Test)
