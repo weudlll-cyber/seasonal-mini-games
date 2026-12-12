@@ -159,6 +159,15 @@
   contain: size;
 }
 
+/* The ranking's row lies under the sheet while one is open, so nothing of it shows and nothing lies over its scroll box and
+   the kit's "More below" in it (the kit probe's `signOverlaps`, v0.60.4: the sheet's text lay over the box's strip). */
+.round-live[data-view='phone'][data-layout='scene'][data-panel]
+  > .round-stage
+  > *
+  > [data-scene-row='rest'] {
+  visibility: hidden;
+}
+
 /* A desktop: the scene has the stage's height, so the ranking's floor of rows yields to it and the
    list never runs past the scene's edge (a floor there could only push it out): the own row and the
    rows that fit stay whole, the rest scrolling in its box. On a phone the frame's floor holds (3
