@@ -5,7 +5,8 @@
  *
  * Responsibility: round 15, rule a (K127, K135). The shell does not scroll; its body does, and the kit's sign
  *                 (@seasonal/kit scroll-box.css, since v0.60.4 the box's own bottom border) says that more lies below.
- *                 The panel has no strip, colour or guard of its own (rounds 15 to 18).
+ *                 The panel has no strip, colour or guard of its own (rounds 15 to 18). A table's head marked
+ *                 `data-pin="top"` is pinned to the body's top edge, with the viewer's row in it (round 20).
  * Used by:        ./RoomPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -18,4 +19,14 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+}
+
+/* A table's head marked `data-pin="top"` stays at the body's top edge while the rows scroll under it. A row the
+   caller puts in the head (the viewer's own, round 20) is pinned the way the scene ranking pins its own row: above the
+   rows, so it covers none. */
+.room-panel-body thead[data-pin='top'] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--smg-scene-panel, var(--sk-color-surface));
 }

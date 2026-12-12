@@ -139,9 +139,10 @@ describe('the standings of 160 players (MG-N8)', () => {
     at(300, 300);
     show();
     const panel = screen.getByTestId('round-standings');
-    // The head, then the own line, then every row.
+    // The pinned head and own line (the head, then the own line), then every row.
     const body = panel.querySelector('.room-panel-body');
-    expect(body?.children[1]?.textContent).toBe('37You · place 37—0');
+    expect(body?.children[0]?.className).toBe('round-standings-pin');
+    expect(body?.children[0]?.children[1]?.textContent).toBe('37You · place 37—0');
     expect(body?.scrollTop).toBe(0);
   });
 });

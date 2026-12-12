@@ -11,8 +11,9 @@
  *                 for a player not in it) and the total; the viewer's row in amber, nothing in a
  *                 winner's colour. On a desktop the rows run in two columns in a panel that
  *                 scrolls inside itself when they do not fit (@smg/ui RoomPanel: the body scrolls and "More
- *                 below" is the kit's line, round 17), opening at its top with the first three whole (K138) and the
- *                 viewer's row stuck to its foot while it lies below (./resultOwn.css, O207). On a phone the panel is part of the page, without a
+ *                 below" is the kit's line, round 17), opening at its top with the head and the viewer's own line pinned
+ *                 under it, none where the viewer's row is the first (./resultOwn.css, round 20; it was stuck to the foot
+ *                 and covered a row, O207). On a phone the panel is part of the page, without a
  *                 height or a scroll of its own, and starts with the viewer's own line ("You ·
  *                 place 37", T361) above every row. The full table with wins stays on the match
  *                 summary (./MatchStandings).
@@ -55,6 +56,41 @@ function Row(p: {
   );
 }
 
+// The head and the viewer's own line: pinned together at the box's top edge on a desktop (the way the round
+// rankings pin it, above the rows, so it covers none), the phone's own line above every row (T361). A desktop
+// shows no line where the viewer's row is the list's first row.
+function Pin(p: {
+  readonly title: string;
+  readonly count: number;
+  readonly own: MatchStandingView | undefined;
+  readonly first: boolean;
+  readonly round: number | undefined;
+}): ReactElement {
+  const { own } = p;
+  return (
+    <div className="round-standings-pin">
+      <header className="round-standings-head">
+        <h2 id="round-standings-title">{p.title}</h2>
+        <span className="smg-muted">
+          {formatNumber(p.count)} {p.count === 1 ? 'player' : 'players'}
+        </span>
+      </header>
+      {own === undefined ? null : (
+        <p
+          className="round-standings-own"
+          data-testid="own-standing"
+          data-first={p.first ? 'true' : undefined}
+        >
+          <span className="round-standing-place">{formatNumber(own.rank)}</span>
+          <span className="round-standing-name">You · place {formatNumber(own.rank)}</span>
+          <span className="round-standing-round">{roundText(p.round)}</span>
+          <span className="round-standing-total">{formatNumber(own.points)}</span>
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function RoundStandings(p: {
   readonly standings: readonly MatchStandingView[];
   readonly results: readonly PlayerResultView[];
@@ -62,8 +98,8 @@ export function RoundStandings(p: {
   // The round just ended, by its number in the match; null outside a series.
   readonly round: number | null;
 }): ReactElement | null {
-  // A desktop's panel opens at its top (the first three whole, K138), the viewer's row stuck to its
-  // foot while it lies below (./resultOwn.css), and the kit's "More below" a line of its own (@smg/ui RoomPanel).
+  // A desktop's panel opens at its top, the head and the viewer's own line pinned (./resultOwn.css), and the kit's
+  // "More below" the box's own border (@smg/ui RoomPanel).
   if (p.standings.length === 0) return null;
   const round = new Map(p.results.map((r) => [r.playerId, r.points]));
   const own = p.standings.find((s) => s.playerKey === p.viewerKey);
@@ -77,21 +113,13 @@ export function RoundStandings(p: {
       aria-labelledby="round-standings-title"
       data-testid="round-standings"
     >
-      <header className="round-standings-head">
-        <h2 id="round-standings-title">{title}</h2>
-        <span className="smg-muted">
-          {formatNumber(n)} {n === 1 ? 'player' : 'players'}
-        </span>
-      </header>
-      {/* The phone's own line above every row (T361); a desktop shows the row in place. */}
-      {own === undefined ? null : (
-        <p className="round-standings-own" data-testid="own-standing">
-          <span className="round-standing-place">{formatNumber(own.rank)}</span>
-          <span className="round-standing-name">You · place {formatNumber(own.rank)}</span>
-          <span className="round-standing-round">{roundText(round.get(own.playerKey))}</span>
-          <span className="round-standing-total">{formatNumber(own.points)}</span>
-        </p>
-      )}
+      <Pin
+        title={title}
+        count={n}
+        own={own}
+        first={p.standings[0] === own}
+        round={own === undefined ? undefined : round.get(own.playerKey)}
+      />
       <ol
         className="round-standings-rows"
         aria-label={title}

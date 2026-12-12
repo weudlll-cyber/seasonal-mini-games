@@ -41,7 +41,8 @@ describe('the result screen', () => {
     expect(rows).toEqual(['1 Walter910', 'took part– Anna (you)40']);
     // "–" for the eye, "took part" as text for a screen reader and as the tooltip, no
     // aria-label on a plain span (axe); "Pts" on a phone is "Points" (T211).
-    const took = screen.getByTitle('took part');
+    // The viewer's row stands in the list and once more in the pinned head (hidden from readers).
+    const took = screen.getAllByTitle('took part')[0] as HTMLElement;
     expect(took.querySelector('.smg-visually-hidden')?.textContent).toBe('took part');
     expect(took.querySelector('[aria-hidden="true"]')?.textContent).toBe('–');
     expect(took.getAttribute('aria-label')).toBeNull();

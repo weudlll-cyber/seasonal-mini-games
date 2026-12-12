@@ -13,6 +13,7 @@
  *                 strip of its own (gone with v0.60.3 and v0.60.4, rounds 17 and 18). The body is a named, focusable region while it scrolls
  *                 (`useScrollTabStop`), so a keyboard reaches the rest. One component for every
  *                 list box (round 16, Q5: moved here from apps/web so a game can use it): the fix is shared, not per game.
+ *                 A table head marked `data-pin="top"` inside the body stays at its top edge (./roomPanel.css, round 20).
  * Depends on:     react, @seasonal/kit/react (useScrollHint, useScrollTabStop), ./roomPanel.css
  * Used by:        apps/web/round (RoomResult, RoundStandings), apps/web/match (WaitingArea),
  *                 games/mind-games/web/PrefsPanel

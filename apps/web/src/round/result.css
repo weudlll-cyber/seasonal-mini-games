@@ -213,6 +213,11 @@ html[data-sk-view='phone'] .round-player {
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* The viewer's pinned copy in a table's head: only the docked result room shows it (./roomResultSide.css). */
+.round-pinned {
+  display: none;
+}
+
 .round-hex {
   overflow-wrap: anywhere;
   font-size: var(--sk-font-size-small);

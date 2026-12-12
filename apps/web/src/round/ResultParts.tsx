@@ -86,8 +86,20 @@ const byWin = (results: readonly Result[], names: Readonly<Record<string, string
 const points = (n: number, what: string): string =>
   `${formatNumber(n)} ${what}${n === 1 ? '' : 's'}`;
 
-// The viewer's own row carries a class: the docked room's lists pin it, one row, to the edge it would leave by (./roomResultSide.css).
-export const rowAttrs = (you: boolean) => ({ className: you ? 'round-you' : undefined });
+// The viewer's own row carries a class. Where the table's head is pinned to its box's top edge (the docked
+// room, @smg/ui RoomPanel) the head also holds the viewer's row once more, `round-pinned` (round 20: the way the round
+// rankings pin it, above the rows, so it covers none; ./roomResultSide.css shows it there only, and a
+// screen reader hears one row: the copy is hidden from it), unless the own row is the list's first row.
+export const rowAttrs = (you: boolean, pinned = false) =>
+  pinned
+    ? { className: 'round-you round-pinned', 'aria-hidden': true as const }
+    : { className: you ? 'round-you' : undefined };
+
+// The head's pinned copy: the viewer's row, unless it is the list's first row or not in the list.
+export function pinnedOf<T>(rows: readonly T[], isYou: (row: T) => boolean): T | undefined {
+  const first = rows[0];
+  return first === undefined || isYou(first) ? undefined : rows.find(isYou);
+}
 
 // One placing: the place, the team's icon, the name (cut at its end), "(you)" apart from it.
 // When teams play the icon has a slot of its own, so the names line up also beside a player
@@ -98,6 +110,8 @@ function PlacingRow(p: {
   readonly you: boolean;
   readonly marks: Readonly<Record<string, PlayerMark>> | undefined;
   readonly phone: boolean;
+  // The head's pinned copy of the viewer's row (`rowAttrs`).
+  readonly pinned?: boolean;
 }): ReactElement {
   const { r } = p;
   // A game with player tags: the row takes part in the grid's highlight (T211). It shows no
@@ -105,7 +119,7 @@ function PlacingRow(p: {
   const row = useHighlightRow(p.marks?.[r.playerId] === undefined ? null : r.playerId, p.phone);
   const phased = p.state.plan !== undefined;
   return (
-    <tr {...rowAttrs(p.you)} {...row}>
+    <tr {...rowAttrs(p.you, p.pinned)} {...row}>
       {phased ? null : (
         <td>
           <PlaceCell state={p.state} r={r} />
@@ -132,10 +146,16 @@ function PlacingRow(p: {
   );
 }
 
-// The table's head: a phased round's without Place and Guesses (T343).
-function PlacingsHead({ phased }: { readonly phased: boolean }): ReactElement {
+// The table's head: a phased round's without Place and Guesses (T343); the viewer's pinned copy after it.
+function PlacingsHead({
+  phased,
+  children,
+}: {
+  readonly phased: boolean;
+  readonly children?: ReactNode;
+}): ReactElement {
   return (
-    <thead>
+    <thead data-pin="top">
       <tr>
         {phased ? null : (
           <th scope="col" className="round-col-place">
@@ -152,6 +172,7 @@ function PlacingsHead({ phased }: { readonly phased: boolean }): ReactElement {
           <Shortened long="Points" short="Pts" />
         </th>
       </tr>
+      {children}
     </thead>
   );
 }
@@ -171,6 +192,7 @@ interface PlacingsProps {
 function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] }): ReactElement {
   // A phone, where the table's long words give way to short ones (./result.css).
   const phone = useDockView() === 'phone';
+  const pinned = pinnedOf(p.shown, (r) => r.playerId === p.viewerKey);
   return (
     // It scrolls sideways at a large text size: a keyboard reaches it (axe, as the match standings' wrapper).
     <div className="round-table-wrap" role="region" aria-label="Placings" tabIndex={0}>
@@ -181,7 +203,11 @@ function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] })
         data-sk-volatile
       >
         <caption className="smg-visually-hidden">Placings</caption>
-        <PlacingsHead phased={p.state.plan !== undefined} />
+        <PlacingsHead phased={p.state.plan !== undefined}>
+          {pinned === undefined ? null : (
+            <PlacingRow state={p.state} r={pinned} you marks={p.marks} phone={phone} pinned />
+          )}
+        </PlacingsHead>
         <tbody>
           {p.shown.map((r) => (
             <PlacingRow

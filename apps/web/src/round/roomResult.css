@@ -256,6 +256,7 @@ html[data-sk-view='desktop'] .round-result--room[data-next] {
   grid-template-rows: max-content max-content minmax(var(--room-floor), 1fr);
 }
 
+/* Beside the head and the stage (rows 1 and 2); a list game's spans the three rows (./roomResultSide.css). */
 html[data-sk-view='desktop'] .round-result--room[data-next] > .room-result-next {
   grid-column: 3;
   grid-row: 1 / 3;

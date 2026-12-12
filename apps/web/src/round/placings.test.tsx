@@ -77,8 +77,9 @@ describe('the first part', () => {
 
   it('keeps "(you)" apart from the name, so only the name is cut', () => {
     render(<ResultScreen state={ended} game={null} viewerKey="a" standings={[]} />);
-    const mark = screen.getByText('(you)', { exact: false, selector: '.round-you-mark' });
-    expect(mark.closest('.player-name')).toBeNull();
+    // The row stands in the list and once more in the pinned head (hidden from readers).
+    const marks = screen.getAllByText('(you)', { exact: false, selector: '.round-you-mark' });
+    for (const mark of marks) expect(mark.closest('.player-name')).toBeNull();
     expect(screen.queryByTestId('all-placings')).toBeNull();
   });
 

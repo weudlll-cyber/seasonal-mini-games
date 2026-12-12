@@ -35,9 +35,9 @@ html[data-sk-view='phone'] .round-standings > .room-panel-body {
 
 /* Part of the page on a phone: nothing sticks (the own line above the rows says where the
    viewer is). */
-html[data-sk-view='phone'] .round-standings-head,
-html[data-sk-view='phone'] .round-standings-rows .round-standing[data-own='true'] {
+html[data-sk-view='phone'] .round-standings-pin {
   position: static;
+  background: none;
 }
 
 html[data-sk-view='phone'] .round-standings-head {
