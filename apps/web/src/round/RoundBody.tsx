@@ -26,7 +26,7 @@
  * Depends on:     react, @smg/contracts, @smg-game/registry/web,
  *                 @seasonal/kit/react (useFitScale, useScrollTabStop),
  *                 ../live/useRound, ./FocusPanel,
- *                 ./InfoParts, ./InputRow, ./playerMarks, ./RoundLog, ./RoundSide,
+ *                 ./InfoParts, ./InputRow, ./playerMarks, ./ResultPieces (AFTER_FONTS), ./RoundLog, ./RoundSide,
  *                 ./SceneHead, ./SpecialBanner, ./panels, ./useComposition
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §7, §11, §12, §12.1; docs/spec/03-seasonal-specials.md §6
@@ -48,6 +48,7 @@ import { FocusPanel } from './FocusPanel.js';
 import { GamePart, PhoneLine, SpecialLine } from './InfoParts.js';
 import { InputRow } from './InputRow.js';
 import { roundMarks } from './playerMarks.js';
+import { AFTER_FONTS } from './ResultPieces.js';
 import { RoundLog } from './RoundLog.js';
 import { OthersPanel } from './RoundSide.js';
 import { SceneHead } from './SceneHead.js';
@@ -107,18 +108,19 @@ function panelLinks(panels: Panels) {
   return { more, onOthers };
 }
 
-// Every part of the body once; the layouts below only place them.
-function useParts(p: BodyProps) {
-  const { state, panels } = p;
+// The stage element, and its fit. A desktop scene game's stage is a fitted root of the kit: its
+// picture (`data-composition`, the fixed part) is scaled to it (O221). Another stage is not a root
+// and takes no `--fit`. The fit waits for the web fonts like the result screens' (T404): measured
+// with the fallback font the scene lay 5 px over its stage at the ceiling until the kit's second
+// pass (Bomb, 1920x950).
+function useStage(p: BodyProps) {
   const [stage, setStage] = useState<HTMLElement | null>(null);
-  const { playing, inStage, watching, panel } = partsOf(state, p.game, p.standings);
-  // A desktop scene game's stage is a fitted root of the kit: its picture (`data-composition`, the
-  // fixed part) is scaled to it (O221). Another stage is not a root and takes no `--fit`.
   const fitted = !p.phone && p.game?.layout === 'scene';
   const fit = useFitScale<HTMLDivElement>(
     'mini-games',
     `${p.state.roundId}|${String(fitted)}`,
     true,
+    AFTER_FONTS,
   );
   const stageRef = useCallback(
     (el: HTMLDivElement | null): void => {
@@ -127,6 +129,14 @@ function useParts(p: BodyProps) {
     },
     [fit, fitted],
   );
+  return { stage, stageRef };
+}
+
+// Every part of the body once; the layouts below only place them.
+function useParts(p: BodyProps) {
+  const { state, panels } = p;
+  const { stage, stageRef } = useStage(p);
+  const { playing, inStage, watching, panel } = partsOf(state, p.game, p.standings);
   const log = { feed: p.live.feed, game: p.game, state, viewerKey: p.viewerKey, now: p.now };
   const { more, onOthers } = panelLinks(panels);
   const banner = p.phone
