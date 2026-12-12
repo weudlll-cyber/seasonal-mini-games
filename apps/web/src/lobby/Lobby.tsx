@@ -35,10 +35,12 @@ import { OpenMatch } from './OpenMatch.js';
 import '@seasonal/kit/dock.css';
 import './lobby.css';
 
-// Development only: a production build drops this import with everything behind it.
-const QuickTestLink = import.meta.env.DEV
-  ? lazy(() => import('../shell/DevTools.js').then((m) => ({ default: m.QuickTestLink })))
-  : null;
+// Development only (and the local preview, VITE_SMG_DEMO): a production build drops this
+// import with everything behind it.
+const QuickTestLink =
+  import.meta.env.DEV || import.meta.env.VITE_SMG_DEMO === '1'
+    ? lazy(() => import('../shell/DevTools.js').then((m) => ({ default: m.QuickTestLink })))
+    : null;
 
 const LOBBY = { kind: 'lobby' } as const;
 

@@ -16,7 +16,7 @@
  *                 holder carries `data-seat` (the key), the point a game's flights start from. The
  *                 seats are decoration for a screen reader (a game's own list says the same in words);
  *                 "+N more" is a button.
- * Depends on:     react, ./Figure, ./NameWords, ./ringMath, ./useBox, ./seats.css
+ * Depends on:     react, ./Figure, ./NameWords, ./ringMath, ./useBox, ./seats.css, ../movingMark
  * Used by:        ./SceneTable, games/mind-games/web/Table
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
@@ -35,6 +35,7 @@ import {
   type SeatSpec,
 } from './ringMath.js';
 import { useBox, type Size } from './useBox.js';
+import { movingOnTransition } from '../movingMark.js';
 import './seats.css';
 
 export interface SeatRingProps {
@@ -101,13 +102,14 @@ function Seat(p: {
     <span
       className="smg-seat"
       data-phase={p.phase}
+      data-sk-motion={p.phase === 'leave' ? '' : undefined}
       data-own={p.seat.own}
       data-v={at.y > 60 ? 'bottom' : 'top'}
       data-h={at.x < 49.5 ? 'left' : 'right'}
       data-end={onEnd(at, p.size)}
       style={style}
     >
-      <span className="smg-seat-fig" data-seat={p.seat.key}>
+      <span className="smg-seat-fig" data-seat={p.seat.key} {...movingOnTransition}>
         <Figure code={p.seat.figure} seed={p.seat.key} color={p.seat.color} own={p.seat.own} />
       </span>
       <span className="smg-seat-name">

@@ -96,7 +96,8 @@ const TIMING = [
 // unless asked (.github/workflows/sweep.yml, DECISIONS O170).
 const SWEEP_SPEC = 'sweep.spec.ts';
 const CHROMIUM_ONLY = ['website.spec.ts', SWEEP_SPEC, 'fit.spec.ts'];
-const LEFT_OUT = process.env['SMG_SWEEP'] === '1' ? [] : [SWEEP_SPEC];
+// The played match is a run of its own (./play.config, `pnpm play`).
+const LEFT_OUT = ['play.spec.ts', ...(process.env['SMG_SWEEP'] === '1' ? [] : [SWEEP_SPEC])];
 const BROWSERS = [
   { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
   { name: 'firefox', use: { ...devices['Desktop Firefox'] } },

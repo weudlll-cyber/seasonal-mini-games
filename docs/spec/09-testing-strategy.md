@@ -286,3 +286,15 @@ The results of each security pass (secret scan of the history, dependency audits
 - **Bot timing:** accepted guesses within `abuse.botTimingWindowMs` after the previous cooldown's end raise the score once more than 3 come in a minute; guesses outside the window and refused guesses do not (`round/guessLimits.test.ts`, 05 §7).
 - **Authz matrix:** every new route and intent (rounds, teams, seasons, halving days; a series' next round, `prefs` and `match.prefs`) for anonymous, guest, player, roster player, another host, the host and staff; and rows beyond permissions: a kicked player joining again (`KICKED`), the linked-chat rule in a standalone install (`SETTING_UNAVAILABLE`), and the minimum account age on a shared roster.
 - **Feed:** a feed URL pointing to a private range, a redirect to one, an oversized answer or an invalid schema are all refused, and the last good answer stays.
+
+## 7. A played match proves a screen (kit K171; owner decision of 2026-12-12, O233)
+
+A change that can alter a screen is proven by one demo match of every game, played to its final result and watched all the way through (`pnpm play`, `e2e/play.spec.ts`, the kit's sk-play), and looked at. It reports and never fails for a finding.
+
+- **The demo match** (`apps/server/src/dev/demoMatch.ts`, development builds and the local preview only): the button "Start the demo match" on the Quick Test. 29 bots beside the host (30 players) with names up to 24 characters, seed `demo`, the waiting area first. A guess game is at its hardest size (a million numbers, 6 digits, 8 wires with 6 cuts, a 30 × 30 board) and ends after 2 minutes at the latest; bots guess well inside the 60 s inactivity limit. Mind Games plays three rounds with a 15 s pause.
+- **Roles:** host (never guesses: its row is last and pinned), player (guesses every 20 s; in Mind Games picks Spring), a player who never guesses and is timed out, spectator. The host's moves come from a page that is not watched.
+- **Phases:** lobby, countdown, round, reveal (Mind Games), result, the next round's start (the guess games), final summary.
+- **Windows:** 1280 × 630 and 1279 × 663 at 150 %, 390 × 844; on GitHub nightly the kit's 13 windows (`.github/workflows/play.yml`).
+- **The server:** the local preview in website mode (`pnpm preview:website`, database `smg_preview`), started by the run itself.
+- **Motion:** a moving part carries `data-sk-motion` while it moves (Mind Games' coins, the vault's dial and the table's seats, the bomb's timer and explosion, Target's dart, walking and cheering figures).
+

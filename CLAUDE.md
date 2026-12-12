@@ -35,9 +35,9 @@ Everything in this repository is English: code, comments, commit messages, docs,
 - Never force-push or reset. After a branch is merged and the CI run on `master` for the merge commit is green, delete the branch on origin and locally.
 - Accounts created for a test are removed by that test; matches it created are aborted, never deleted (the round event log is append-only, docs/spec/06-data-model-api-realtime.md §2.3).
 - Never disable a trigger, constraint or other protection. If a task needs that, list it under the owner's questions in the report and continue without it.
-- Screenshots never go into a working branch: images under `reports/` are git-ignored. The played-through pictures (How we check, "The proof of a screen") go only to an orphan branch of their own (`shots/<night>`, nothing else in it). Only the latest run's pictures are kept: pushing a new run's deletes every earlier `shots/*` branch on origin and locally, the older images under `reports/` and every sk-compare folder of Mini Games but the latest (DECISIONS O231, amending T146).
-- The pictures of the proof are not limited in number and are taken in light mode; further screenshots only when a defect is visible only in a picture or the owner is to look at something the proof does not show (dark only when the change is about dark mode); no multi-agent screenshot reviews (DECISIONS O230, amending O70).
-- Checks run on GitHub, never twice and not on the owner's machine, which also runs other projects (DECISIONS O147, amending O64): a branch gets a draft PR to master (draft, its title starting "Draft:"), so every push to it runs the full CI once, as the pull request's run (CI runs on pull requests to master and on pushes to master only, DECISIONS O156); what CI finds is fixed and pushed again. Locally only the fast tests of the package or game being changed run, and a single journey only to reproduce a CI failure; no full local `pnpm verify` and no full local e2e. The proof of a task is the draft PR's CI run on its last push (report its run id and result), and for a change that can alter a screen the played-through pictures (O230). Repeated runs only when a test's flakiness is the subject. The merge gate and every push to master run `pnpm verify` plus the e2e suite in Chromium only, in parallel jobs and without the layout sweep, which has its own workflow, `.github/workflows/sweep.yml`: every night on master, by hand on a branch (`gh workflow run sweep.yml --ref <branch>`, waited for with one blocking command), never in full on the owner's machine; its findings are fixed together and only what a fix can change is checked again, and a red nightly run is listed in OPEN's "Layout sweep findings" and fixed before the next merge (DECISIONS O170); Firefox and WebKit run every night on master (and when started by hand, `.github/workflows/browsers.yml`), nobody waits for them, and a failure there is listed in OPEN's "Firefox/WebKit findings" and fixed later in a batch (DECISIONS O103, amending O69).
+- Screenshots never go into a working branch: images under `reports/` are git-ignored. The played match's pictures (How we check, "A played match proves it") go only to an orphan branch of their own (`shots/<night>`, nothing else in it). Only the latest run's pictures are kept: pushing a new run's deletes every earlier `shots/*` branch on origin and locally, the older images under `reports/` and every sk-compare folder of Mini Games but the latest (DECISIONS O231, amending T146).
+- The played match's pictures are not limited in number and are taken in light mode; further screenshots only when a defect is visible only in a picture or the owner is to look at something the match does not show (dark only when the change is about dark mode); no multi-agent screenshot reviews (DECISIONS O233, amending O70).
+- Checks run on GitHub, never twice and not on the owner's machine, which also runs other projects (DECISIONS O147, amending O64): a branch gets a draft PR to master (draft, its title starting "Draft:"), so every push to it runs the full CI once, as the pull request's run (CI runs on pull requests to master and on pushes to master only, DECISIONS O156); what CI finds is fixed and pushed again. Locally only the fast tests of the package or game being changed run, and a single journey only to reproduce a CI failure; no full local `pnpm verify` and no full local e2e. The proof of a task is the draft PR's CI run on its last push (report its run id and result), and for a change that can alter a screen one played demo match (O233). Repeated runs only when a test's flakiness is the subject. The merge gate and every push to master run `pnpm verify` plus the e2e suite in Chromium only, in parallel jobs and without the layout sweep, which has its own workflow, `.github/workflows/sweep.yml`: every night on master, by hand on a branch (`gh workflow run sweep.yml --ref <branch>`, waited for with one blocking command), never in full on the owner's machine; its findings are fixed together and only what a fix can change is checked again, and a red nightly run is listed in OPEN's "Layout sweep findings" and fixed before the next merge (DECISIONS O170); Firefox and WebKit run every night on master (and when started by hand, `.github/workflows/browsers.yml`), nobody waits for them, and a failure there is listed in OPEN's "Firefox/WebKit findings" and fixed later in a batch (DECISIONS O103, amending O69).
 - Run commands one at a time. Do not chain them with `&&`, `;` or `|`; chained commands do not match the permission rules and make the owner approve them by hand.
 - A command guard enforces this (DECISIONS O180): the PreToolUse hook `.claude/hooks/command-guard.mjs`, registered in `.claude/settings.json`, blocks a Bash or PowerShell command that has `&&`, `||`, `;` or a pipe `|` outside quotes or more than one command line (a single heredoc is one command; redirections such as `> log.txt 2>&1` are fine), `git worktree`, a forced push (`--force`, `-f`, `--force-with-lease`, a `+refspec`), `git filter-branch`, `filter-repo` and `replace`, an agent started with isolation `worktree`, and a command it cannot parse (an unbalanced quote). It says in one line what to do instead. A session loads it at its start: restart the chat once after pulling it.
 
@@ -58,15 +58,15 @@ sheet.
 - **A big move** (a kit adoption, a migration, many known changes):
   1. Build all changes first; between them only the typecheck, the lint of the touched files and
      the unit tests of the touched package. Then one round of the real checks, each once: the
-     browser specs that cover the changes, the played-through pictures, a rehearsal where ops
+     browser specs that cover the changes, the played match, a rehearsal where ops
      changed, the draft PR's CI. A fault is fixed and only what the fix can have changed is checked
      again.
   2. No sweep at the end: it runs only nightly on master (`.github/workflows/sweep.yml`, O170,
-     O230), never in full on the owner's machine. A red night is fixed as OPEN's "Layout sweep
+     O233), never in full on the owner's machine. A red night is fixed as OPEN's "Layout sweep
      findings" says.
-  3. No walks or measurements between pieces. A walk of its own only for what the pictures cannot
-     show, named with its reason.
-  4. The report says how many picture runs there were and why. An exemption names its reason: a kit
+  3. No walks or measurements between pieces. A walk of its own only for what the played match
+     cannot show, named with its reason.
+  4. The report says how many played runs there were and why. An exemption names its reason: a kit
      part (`file:line` in the kit) or an owner decision (its number). Anything else is fixed.
   5. Line counts come once, at the hand-over, for the whole branch against `master`.
   6. One written report (the night sheet) holds fixes, exemptions, decisions and kit findings; the
@@ -74,12 +74,19 @@ sheet.
      proposal, new kit findings and the report's path.
   7. A rehearsal covers only what the change can have altered: first list what changed in those
      paths (the CHANGELOG and the diff, `file:line`), then rehearse those.
-- **The proof of a screen** (owner decisions 2026-12-12, O230, O231): after every change that can
-  alter a screen, each game is played once through as host against 29 bots, at 1279x663 (DPR 1.5)
-  and 390x844: lobby, round after about 60 s with the own row pinned, reveal, result, next round's
-  start, each with the kit probe. The author looks at every picture before handing over;
-  Plan-Claude looks at every picture before the owner gets codes. Only the latest run's pictures
-  are kept. The commands: HOW-TO-CHECK §8. The sweep is not the proof.
+- **A played match proves it** (kit K171, owner decisions 2026-12-12, O231, O233): a change that
+  can alter a screen is proven by one played demo match watched all the way through and looked at,
+  not by measurements of single screens at chosen moments: a fixed moment is a sample and can miss a
+  fault that appears later. `pnpm play`: every game, animations on, lobby to final result, as host,
+  player, player out and spectator, at 1280x630 and 1279x663 (150 %) and 390x844, with the hard
+  cases forced (30 players, the longest names, the viewer's own row pinned, full live lists), the
+  probe every 5 s and at every change of phase. The author looks at every picture at full size, then
+  Plan-Claude, before the owner tests. Only the latest run's pictures are kept. A change that cannot
+  alter a screen needs no match; the report says why. The commands: HOW-TO-CHECK §8. The sweep is
+  not the proof.
+- **Where a part stops shrinking or growing** (kit K171): every rule that lets a part shrink or grow
+  states where it stops: big enough to read as itself, or not shown. A rule without a stop point is
+  a defect of the rule. Our parts and their stops: docs/STOP-POINTS.md.
 - **The sweep:** a game server's request limit is met with the screen's `setup` (a fresh sign-in),
   never by loosening the limit; an owner's floor of visible items is declared as `floors`.
 - Never re-run a check on an unchanged tree. Wait for CI with one blocking command.
@@ -108,7 +115,7 @@ what runs where; here the browser suite without the sweep stays on every pull re
    a base it cannot fetch or a failed diff runs every job. CodeQL runs as today.
 3. **Nightly:** Firefox and WebKit (`browsers.yml`, O103), the sweep on master (`sweep.yml`, O170),
    knip (`knip.yml`, report only, K151) and the tools that come later (mutation testing).
-4. **Before any production release:** everything, including the played-through pictures (O230), the
+4. **Before any production release:** everything, including a played match (O233), the
    last nightly sweep on master, the before/after images for the owner (`sk-compare`, K140) and ZAP
    (`scan.yml`).
 
@@ -155,7 +162,7 @@ Spend fewer tokens without testing or checking less (the rules Seasonal Bingo Ro
 
 - Test runs print failures only: `pnpm exec vitest run --reporter=dot <project or file>` and `pnpm e2e --reporter=dot <file>` (the repository has no quiet script). Never read a passing run's output.
 - Long logs (installer tests, load checks, CI job logs) go to a file in the git-ignored `logs/` folder; read only the failing part (search or tail).
-- Screenshots are for the owner, not for checking: check with assertions, and open an image only when an assertion cannot decide it (the proof of a screen: How we check, O230).
+- Screenshots are for the owner, not for checking: check with assertions, and open an image only when an assertion cannot decide it (the proof of a screen: How we check, O233).
 - Wait for CI with one blocking command, `gh run watch <id> --exit-status` with its output sent to a file in `logs/`, not by polling.
 - Read large files by searching first and reading only the lines needed.
 - Never re-run a check on an unchanged tree.

@@ -13,7 +13,7 @@
  *                 players won, and in which colour, is the game's; nothing is computed here.
  *                 The figures are decoration for a screen reader (./Figure); the names are text, and "+N
  *                 more" is a button that a game can open its list of every winner with.
- * Depends on:     react, ./Figure, ./useBox, ./figure.css
+ * Depends on:     react, ./Figure, ./useBox, ./figure.css, ../movingMark
  * Used by:        games/mind-games/web/WinnersPanel
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
@@ -22,6 +22,7 @@ import { useLayoutEffect, useState, type CSSProperties, type ReactElement } from
 import { Figure } from './Figure.js';
 import { NameWords } from './NameWords.js';
 import { useBox } from './useBox.js';
+import { stillAfterAnimation } from '../movingMark.js';
 
 export interface Cheerer {
   readonly key: string;
@@ -71,6 +72,8 @@ export function CheerRow(p: CheerRowProps): ReactElement {
           key={w.key}
           className="smg-cheerer"
           data-own={w.own}
+          data-sk-motion=""
+          {...stillAfterAnimation}
           style={{ '--smg-delay': `${String(i * STAGGER_MS)}ms` } as CSSProperties}
         >
           <Figure code={w.figure} seed={w.key} color={w.color} own={w.own} cheer />

@@ -14,13 +14,15 @@
  *                 match (O34); start it (`POST /dev/quicktest`, the game's settings by key,
  *                 T121) and go to the match, where the player hosts it: in the waiting area,
  *                 where the bots join and the player starts the round from the host menu, or
- *                 with the round counting down at once. Every field has its one-line help
+ *                 with the round counting down at once; beside it the chosen game's demo match
+ *                 (./DemoMatch). Every field has its one-line help
  *                 under it: the settings with the words and bounds of their definitions through
  *                 the host form's own `Field`, the rest from FORM_HELP, so both forms say the
  *                 same; a refused setting's sentence under its field (O74). Development builds only.
  * Depends on:     react, @smg/contracts, @smg-game/registry/web, ./quickTestSettings,
- *                 ./http, ./router, ../season/season, ../components/fields, ../lobby/games,
- *                 ../match/* (and its form grid, ../match/matchWaiting.css, after ../match/match.css)
+ *                 ./quickTestSwitches, ./DemoMatch, ./http, ./router, ../season/season,
+ *                 ../components/fields, ../lobby/games, ../match/* (and its form grid,
+ *                 ../match/matchWaiting.css, after ../match/match.css)
  * Used by:        ./AppShell (lazy, development only)
  * Spec:           docs/spec/11-roadmap.md (phase 1 Quick Test); docs/spec/09-testing-strategy.md §1, §4
  */
@@ -29,7 +31,7 @@ import type { GameInfoView, QuickTestStartedView, SeasonName } from '@smg/contra
 import type { SettingValue } from '@smg/game-sdk';
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
-import { ChoiceField, NumberField, Problem, SwitchField, TextField } from '../components/fields.js';
+import { ChoiceField, NumberField, Problem, TextField } from '../components/fields.js';
 import { useGames } from '../lobby/games.js';
 import { FORM_HELP } from '../match/formHelp.js';
 import {
@@ -40,6 +42,7 @@ import {
   type FormProblems,
 } from '../match/roundFields.js';
 import { SEASON_NAMES, SEASONS } from '../season/season.js';
+import { DemoMatchButton } from './DemoMatch.js';
 import { api } from './http.js';
 import {
   bodyOf,
@@ -55,10 +58,13 @@ import {
   type Extra,
   type Values,
 } from './quickTestSettings.js';
+import { switchFields } from './quickTestSwitches.js';
 import { navigate } from './router.js';
 import '../match/match.css';
 import '../match/matchWaiting.css';
 
+const REFUSED =
+  'The Quick Test could not start. Are you signed in, and do the game’s settings fit together?';
 const SEASON_CHOICES = [
   { value: '' as const, label: 'from the seed' },
   ...SEASONS.map((s) => ({ value: s, label: SEASON_NAMES[s] })),
@@ -121,45 +127,6 @@ function extraFields(p: {
       />
     ),
     ...switchFields(p),
-  };
-}
-
-// The switches that are not settings: fast specials, the start from the lobby, team match.
-function switchFields(p: { readonly extra: Extra; readonly set: (e: Partial<Extra>) => void }) {
-  const { extra, set } = p;
-  return {
-    fast: (
-      <SwitchField
-        label="Fast specials"
-        help={FORM_HELP.fast}
-        checked={extra.fast}
-        onChange={(fast) => {
-          set({ fast });
-        }}
-      />
-    ),
-    lobby: (
-      <SwitchField
-        label="Start from the lobby"
-        help={FORM_HELP.lobby}
-        checked={extra.lobby}
-        testId="quick-lobby"
-        onChange={(lobby) => {
-          set({ lobby });
-        }}
-      />
-    ),
-    teamMatch: (
-      <SwitchField
-        label="Team match"
-        help={FORM_HELP.teamMatch}
-        checked={extra.teamMatch}
-        testId="quick-team-match"
-        onChange={(teamMatch) => {
-          set({ teamMatch });
-        }}
-      />
-    ),
   };
 }
 
@@ -271,9 +238,7 @@ export function QuickTest(): ReactElement {
       })
       .catch((error: unknown) => {
         // A refused setting's sentence goes under its field (O74).
-        const other =
-          'The Quick Test could not start. Are you signed in, and do the game’s settings fit together?';
-        setProblems(problemsOf(error, shownKeysOf(extra), other));
+        setProblems(problemsOf(error, shownKeysOf(extra), REFUSED));
       });
   };
   return (
@@ -295,6 +260,7 @@ export function QuickTest(): ReactElement {
       <button type="submit" className="sk-btn sk-btn--primary" data-testid="start-quick-test">
         Start Quick Test
       </button>
+      <DemoMatchButton gameId={extra.gameId} />
     </form>
   );
 }

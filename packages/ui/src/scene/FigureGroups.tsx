@@ -79,10 +79,16 @@ function useWalk(root: RefObject<HTMLElement | null>): void {
       const dx = before.x - spot.x;
       const dy = before.y - spot.y;
       const from = `translate(${String(dx)}px, ${String(dy)}px)`;
-      member?.animate([{ transform: from }, { transform: 'none' }], {
+      if (member === null) continue;
+      // Marked while it walks (kit K171).
+      member.setAttribute('data-sk-motion', '');
+      const walk = member.animate([{ transform: from }, { transform: 'none' }], {
         duration: WALK_MS,
         easing: 'ease-in-out',
       });
+      walk.onfinish = walk.oncancel = () => {
+        member.removeAttribute('data-sk-motion');
+      };
     }
     last.current = now;
   });

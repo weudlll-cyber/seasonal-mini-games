@@ -9,8 +9,8 @@
  *                 setting's key and sentence (ROUND_SETTINGS_INVALID, O74). Registered only
  *                 in development builds (SMG_DEV=1), like every development route. Replaces
  *                 Bingo's in-memory runner of the same name.
- * Depends on:     fastify, zod, ../../dev/quickTest, ../../match/play, ./heatwaveBody,
- *                 ./inactivityBody, ./settingsBody
+ * Depends on:     fastify, zod, ../../dev/demoMatch, ../../dev/quickTest, ../../match/play,
+ *                 ./heatwaveBody, ./inactivityBody, ./settingsBody
  * Used by:        ../app
  * Spec:           docs/spec/11-roadmap.md (phase 1 Quick Test); docs/spec/09-testing-strategy.md §1
  */
@@ -18,6 +18,7 @@ import type { SettingsService } from '@smg/application';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 
+import { demoBody } from '../../dev/demoMatch.js';
 import { quickTests } from '../../dev/quickTest.js';
 import type { Play } from '../../match/play.js';
 import { PlayError } from '../../match/playError.js';
@@ -45,6 +46,8 @@ export const quickTestBody = z
     // Through the waiting area, the host starting the round (O24). Off here, so scripted
     // callers keep the direct start; the Quick Test form sends it on by default.
     lobby: z.boolean().default(false),
+    // The demo match (../../dev/demoMatch): its settings stand under the request's own fields.
+    demo: z.boolean().default(false),
     // A team match (O34), as matches are by default.
     teamMatch: z.boolean().default(true),
     // Short for scripted callers; the Quick Test form sends the round setting's default, so
@@ -69,6 +72,15 @@ export const quickTestBody = z
   // At least 10 numbers, as for every round (08 §3).
   .refine((b) => b.rangeHigh >= b.rangeLow + 9);
 
+// A request for the demo match gets the demo's settings for its game, its own fields over them.
+export function withDemo(body: unknown): unknown {
+  if (typeof body !== 'object' || body === null || (body as { demo?: unknown }).demo !== true) {
+    return body;
+  }
+  const { gameId } = body as { gameId?: unknown };
+  return { ...demoBody(typeof gameId === 'string' ? gameId : 'guess-the-number'), ...body };
+}
+
 export function registerQuickTest(
   app: FastifyInstance,
   deps: {
@@ -81,7 +93,7 @@ export function registerQuickTest(
   app.post('/api/v1/dev/quicktest', async (request, reply) => {
     const accountId = request.session?.accountId ?? null;
     if (accountId === null) return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
-    const parsed = quickTestBody.safeParse(request.body ?? {});
+    const parsed = quickTestBody.safeParse(withDemo(request.body ?? {}));
     if (!parsed.success) {
       const refusal = settingsRefusal(parsed.error);
       if (refusal !== null) return reply.status(422).send(refusal);

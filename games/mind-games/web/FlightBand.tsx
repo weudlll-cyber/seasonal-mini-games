@@ -5,21 +5,19 @@
  *
  * Responsibility: 02e §11.1. The flights are drawn in the table's sky, a layer over the whole
  *                 table (the band's own box outside a table), so one can start at a name chip on
- *                 the rim; the band keeps their row. Each released view that moves someone starts one wave
- *                 (./flights): the cards and the labels are measured as it starts, every flight
- *                 placed, its times taken from what is left before the result screen (the
- *                 round's time-up: the plan's end and the host's hold; shortened only when
- *                 that is short), and the wave drawn until it
- *                 has flown, stood and faded, then removed; a new wave never cuts an earlier one
- *                 short, but where it lands it makes a coin of an earlier wave still standing
- *                 there fade at once. A flight is the coin of
- *                 its old season (none for a first choice), the coin of its new one and above
- *                 it its name or its "×N"; a card's "+N" in its last slot counts the players it
- *                 had no room for. The motion is ./flights.css's, its times ./flightTimes'. Hidden
- *                 from screen readers and from the pointer: the lines and counts say the same in
- *                 words, and a click goes through to the card. With the device's reduced-motion
- *                 setting nothing flies. `onAir` reports the flights still in the
- *                 air, so the cards' numbers rise as the coins land (./shownCounts, O220).
+ *                 the rim; the band keeps their row. Each released view that moves someone starts
+ *                 one wave (./flights): the cards and the labels are measured as it starts, every
+ *                 flight placed, its times taken from what is left before the result screen (the
+ *                 round's time-up: the plan's end and the host's hold; shortened only when that is
+ *                 short), and the wave drawn until it has flown, stood and faded, then removed; a
+ *                 coin is marked `data-sk-motion` while it flies. A new wave never cuts an earlier
+ *                 one short, but where it lands it makes a coin of an earlier wave still standing
+ *                 there fade at once. A flight is the coin of its old season (none for a first
+ *                 choice), the coin of its new one and above it its name or its "×N"; a card's
+ *                 "+N" in its last slot counts the players it had no room for. Hidden from screen
+ *                 readers and the pointer: the lines and counts say the same in words, and a click
+ *                 goes through to the card. With reduced motion nothing flies. `onAir` reports the
+ *                 flights in the air, so the cards' numbers rise as the coins land (O220).
  * Depends on:     react, react-dom, @smg/game-sdk (PhasedTiming), @smg-game/mind-games (options,
  *                 views), ./flights, ./flightTimes, ./chipOrigins, ./seasons, ./useScene
  * Used by:        ./ChoiceButtons
@@ -206,6 +204,7 @@ function Flying(p: {
       data-first={f.from === null}
       data-from={f.from ?? ''}
       data-to={f.to}
+      data-sk-motion={p.wave.down ? undefined : ''}
       data-gone={p.wave.gone.includes(f.to)}
       data-via={viaY !== null}
       // The row below the cards (./flights: a start below the landing row): its label goes under
@@ -261,6 +260,7 @@ function Airborne(p: {
           key={to}
           className="mg-more"
           data-to={to}
+          data-sk-motion={wave.down ? undefined : ''}
           data-gone={wave.gone.includes(to)}
           style={{
             ...timesOf(wave),

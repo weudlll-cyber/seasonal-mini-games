@@ -51,7 +51,7 @@ export function useExplosion(guesses: Own): boolean {
 
 export function Explosion(): ReactElement {
   return (
-    <div className="bd-boom" role="alert" data-testid="explosion">
+    <div className="bd-boom" role="alert" data-testid="explosion" data-sk-motion="">
       <span className="bd-boom-icon" aria-hidden="true">
         {BOOM_ICON}
       </span>

@@ -255,14 +255,14 @@ gh workflow run sweep.yml --ref feat/game-scenes
 gh workflow run sweep.yml --ref feat/game-scenes -f checks=probe,floors
 ```
 
-- The sweep is the nightly net on master, not the proof of a task (O230, section 8).
+- The sweep is the nightly net on master, not the proof of a task (O233, section 8).
 - The first is the full run. The second re-checks only what a
   fix can change: `checks` is a comma list of `probe`, `floors`, `axe`, `contrast`. The input
   `-f dpr=1.5` runs every window at the owner's pixel ratio (Windows at 150 %), where a layout's
   rounding differs.
 - The owner's two 150 % windows, `1280 x 630` and `1279 x 663` (`OWNER_WINDOWS`,
   `e2e/sweepLooks.ts`), run only in the nightly sweep and in the one full sweep at the end of a
-  large rebuild or a kit adoption (O223): since O230 no task ends with a sweep; one is started by
+  large rebuild or a kit adoption (O223): since O233 no task ends with a sweep; one is started by
   hand only when the owner asks, with
   `gh workflow run sweep.yml --ref <branch> -f owner_windows=true -f dpr=1.5`. Without
   `owner_windows` (every other run by hand, every re-check) they are left out; no push or pull
@@ -396,88 +396,42 @@ bash ops/test/installer-test.sh website > logs/installer.log 2>&1
 - The development drill: `bash ops/dev-drill.sh`, with the dev stack up (the owner's, by hand).
 - Not yet verified in this round.
 
-## 8. The played-through pictures: the proof of a screen (O230, O231)
+## 8. A played match proves it (kit K171, O231, O233)
 
-After every change that can alter a screen, each game is played once through as host against 29
-bots, at the owner's screen (1279x663, DPR 1.5) and at a phone (390x844). The pictures are the
-proof; the layout sweep (section 4) is only the nightly net.
+A change that can alter a screen is proven by one played demo match, watched all the way through and
+looked at; the layout sweep (section 4) is only the nightly net. A change that cannot alter a screen
+needs no match; the report says why.
 
-1. Start the preview on the tip to be proved (section 2); it serves a built bundle, so a changed
-   file needs a stop and a new start. Wait until it answers.
-2. Play through and take the pictures (about 5 minutes a game, Mind Games 6):
-
-```
-pnpm --filter @smg/server exec node --import=tsx ../../e2e/pictures/run.ts
-```
-
-Name games to redo only theirs: `… ../../e2e/pictures/run.ts mind-games seasonal-target`
-(`guess-the-number`, `safecracker`, `bomb-defusal`, `seasonal-target`, `mind-games`). Send the
-output to a file in `logs/` and run it in the background. 3. The pictures are in `reports/pictures/` (git-ignored), `<game>-<moment>-<desk|phone>.png`:
-`1-lobby`, `2-round` (after 60 s of play, lists filled, the host's row pinned), `3-reveal`
-(Mind Games), `4-result`, `5-next-round`. `reports/pictures/probe.txt` holds the kit probe at
-each moment (cut, outside, overlaps, signOverlaps, signJumps, signWords). 4. Look at every picture and read probe.txt. Fix what they show (a cut text, an overlap, a part
-outside its box), take only the affected games again (step 2), repeat until none is left. 5. Push them and delete the earlier ones (O231), from the final tip:
+1. Stop a running preview (section 2): the run starts its own, on a fresh `smg_preview`, and stops
+   when ports 4410 and 3965 are taken. Docker Desktop must be running.
+2. Play, in the background (about 20 minutes, Mind Games the longest):
 
 ```
-pnpm --filter @smg/server exec node --import=tsx ../../e2e/pictures/push.ts 2026-12-12-c
+pnpm play > logs/play.log 2>&1
 ```
 
-It builds an orphan commit of `reports/pictures/` (no checkout, no worktree), pushes it to
-`shots/<night>`, deletes every other `shots/*` branch on origin and locally, the older images
-under `reports/` and every sk-compare folder of Mini Games but the newest. The latest run's
-pictures stay until the next run, so that Plan-Claude can read them. Verified 2026-12-12.
+One game or a few: set `SMG_PLAY_GAMES` (comma separated: `guess-the-number`, `safecracker`,
+`bomb-defusal`, `seasonal-target`, `mind-games`) in the environment first. `SK_PLAY_SET=night` takes
+the night's 13 windows.
 
-## 9. Where things are written down
-
-- Rules: `CLAUDE.md`. Decisions: `docs/DECISIONS.md`. Open items: `docs/OPEN.md`, backlog
-  `docs/BACKLOG.md`. Behaviour: `docs/spec/` (09 testing, 10 repository and ports). Operating a
-  server: `docs/operator-guide.md`, `docs/GO-LIVE.md`, `docs/PROD-READINESS.md`. Each night's
-  report: `docs/NIGHT-<date>-<name>.md`.
-- The kit's handbook and its operations guide (the website-mode preview) are in the kit's
-  repository, not here: read-only, never changed from this repository.
-
-## 10. Taking a new kit version (K156)
-
-The steps of a kit adoption, in the order they were run for v0.58.0 (2026-12-09). Read the kit's
-CHANGELOG "Migration, per game" and `docs/ADOPTION.md` first; both are in the kit's repository, so read
-them read-only through the API (a tag's file, saved under the git-ignored `logs/`):
+3. The pages are in `C:\Users\<you>\SeasonalPlay\mini-games\`: `index.html` links one page a game,
+   `summary.md` holds the findings, `<game>/findings.json` the same for a script. A game's page shows
+   the findings, then every phase's pictures by role and window.
+4. Look at every picture at full size and read the summary. Fix what they show at its cause, play
+   the affected games again, repeat.
+5. Push the pictures and delete the earlier ones (O231), from the final tip:
 
 ```
-gh api -H "Accept: application/vnd.github.raw" "repos/weudlll-cyber/seasonal-kit/contents/CHANGELOG.md?ref=v0.58.0" > logs/kit-changelog.md
+pnpm --filter @smg/server exec node --import=tsx ../../e2e/play/push.ts 2026-12-13
 ```
 
-```
-gh api -H "Accept: application/vnd.github.raw" "repos/weudlll-cyber/seasonal-kit/contents/docs/ADOPTION.md?ref=v0.58.0" > logs/kit-adoption.md
-```
+It writes each picture of the pages to a file, builds an orphan commit of them with the summaries
+(no checkout, no worktree), pushes it to `shots/<night>`, deletes every other `shots/*` branch on
+origin and locally, the older images under `reports/` and every sk-compare folder of Mini Games but
+the newest.
 
-- The tag's commit (for the pinned workflows in `.github/workflows/ci.yml` and `release.yml`): the tag
-  is annotated, so read the tag object, then its commit:
-  `gh api repos/weudlll-cyber/seasonal-kit/git/ref/tags/v0.58.0 --jq .object.sha`, then
-  `gh api repos/weudlll-cyber/seasonal-kit/git/tags/<that sha> --jq .object.sha`. Pin the **commit** the
-  second call gives: the tag object's sha from the first call is refused as a workflow ref (the run
-  fails in 0 s with "workflow file issue"; v0.60.1, 2026-12-10).
-- Replace the version in every `package.json` that names the kit (`grep -rn "seasonal-kit#" --include=package.json .`),
-  and the tag and commit in the two workflow files, with one `sed -i` per group of files. Then:
+By hand, the same match: in the preview (section 2) sign in as the host (`as=1001`), "Quick Test",
+choose a game, "Start the demo match", then "Start round" in the host menu.
 
-```
-pnpm install --no-frozen-lockfile > logs/install.log 2>&1
-```
-
-- It rewrites `pnpm-lock.yaml`; check the installed version in `node_modules/@seasonal/kit/package.json`.
-  If the tag cannot be installed, keep the old version and report the exact error as a kit finding.
-- Then the migration list: the CSS that multiplies `--fit` (`grep -rn "var(--fit" --include=*.css .`; a
-  font size takes `--sk-fit-font-size-*`), the strip property (`--sk-dock-strip-height`), the local
-  changes the kit now covers, and the probe's exemptions in `e2e/sweepLooks.ts`. Verified 2026-12-09.
-- Two things the new kit's probe turned up (2026-12-09): a game's own `visually-hidden` rule that sizes the
-  box in window px under a page zoom reads as cut text (the kit judges 1 page px: remove the rule), and the
-  chat strip's least height is measured, not copied: the preview's chat is a stand-in without an input, so
-  use a throw-away spec on the e2e stack (`pnpm e2e --reporter=line --project=chromium e2e/<spec>.ts`),
-  which sets the root font to 32 px and steps `--sk-dock-strip-height` on `document.documentElement`,
-  looking for the input and Send inside the strip and clear of the build badge. Delete the spec after.
-- A sweep job that prints nothing for one game is a hang, not a finding: cut the spec's
-  `test.setTimeout` to 7 minutes in a local copy (`SMG_SWEEP=1 pnpm e2e --reporter=line --project=chromium
-e2e/sweep.spec.ts -g <game>`), read `test-results/<test>/error-context.md` for the page snapshot, and
-  put the old timeout back. Free the ports of a stopped run first (`logs/portPidsOf.ps1 3740 5740 5741 5420`).
-- One timing spec alone, as CI runs it (round 16): `pnpm e2e --project=chromium-timing --no-deps --reporter=line -g "journey 43" mindGamesPhone.spec.ts`; without `--no-deps` the project first runs every other browser project (the whole suite). A red CI job that is not the change: run the same job again on the older, green commit (`gh run rerun <run> --job <job id>`); the same failure there is the runner, not the code (journey 43, 2026-12-10). A job that failed in the browser install ("Installation process exited with code: 100") is re-run once with `gh run rerun <run> --failed`.
-- Round 18 (2026-12-12): the kit's sign numbers (`signOverlaps`, `signJumps`, `signWords`) and the ResizeObserver loop notices of a screen come from `SIGN=1 node logs/k60-look.mjs <round|result|lobby> <games> <size>` (the kit's `probe` after the screen; `FRESH=1` opens the match at that size so the notices of the load count, `CLICK=focus-players` or `CLICK=chat-bar` opens a sheet; the notices are counted by an init script on `window` `error` events, checked with a deliberate loop). The kit's per-game list for a release is its `docs/DELIVERY.md`, the last section ("What a game changes"); read it with `gh api -H "Accept: application/vnd.github.raw" "repos/<kit>/contents/docs/DELIVERY.md?ref=<tag>" > logs/x.md`. A tag above the last one is awaited with `logs/waitKitNext.mjs` (every 10 minutes, 48 hours) and a blocking `logs/waitTagLog.mjs` on its log.
-- Round 17 (2026-12-11): the kit's tag is awaited with a throw-away `logs/waitKitTag.mjs` (`git ls-remote --tags <kit url> <tag>` every 10 minutes, run in the background and waited for by its notification; it ends with the session, so start it again after a restart). The kit's release body is one line; its list for a game is the CHANGELOG's "Migration, per game" (the kit's `docs/` has no per-game list). `logs/k60-look.mjs` takes `EVAL=<path of a script>`, not source. A sweep's failed log is read with `gh run view <id> --log-failed > logs/x.log` and the Read tool (a pipe is blocked by the command guard); the lines that say "the sweep found N:" start each game's findings. The sweep's "(not visible)" suffix only says the element lies outside the window; the finding before it ("cut text") is the real one: measure the element's `scrollWidth` against its `clientWidth`.
+The nightly run on GitHub: `.github/workflows/play.yml` (01:07 UTC, four parts, artifacts for one
+day); by hand `gh workflow run play.yml --ref <branch>`. It reports and never fails for a finding.

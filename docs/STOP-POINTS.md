@@ -1,0 +1,35 @@
+# Where a part stops shrinking or growing
+
+The kit's rule (HANDBOOK "Where a part stops shrinking or growing", K171): every rule that lets a
+part shrink or grow states where it stops. A rule without a stop point is a defect of the rule.
+This is the list of Mini Games' own rules; the kit's parts and their stops are in the kit's table.
+A change that adds such a rule adds its line here.
+
+## Parts with a stop point
+
+| Part                                  | Where the rule is                                                                       | Shrinks or grows | Stops at                                                             |
+| ------------------------------------- | --------------------------------------------------------------------------------------- | ---------------- | -------------------------------------------------------------------- |
+| A round's scene, the result screens   | the kit's `useFitScale` (RoundBody, SceneFrame, ResultScreen, RoomResult, Mind's Scene) | down and up      | the kit's 0.6 to 1.5; text never under 14 px                         |
+| Guess The Number's range title        | `games/guess-the-number/web/gtn.css`                                                    | with its width   | 1.05 to 1.9 units                                                    |
+| Safecracker's code line               | `games/safecracker/web/sc.css`                                                          | with its width   | 1.05 to 1.9 units                                                    |
+| Bomb Defusal's timer digits           | `games/bomb-defusal/web/bombArt.css`                                                    | with the drawing | never under the kit's small text size; no upper stop but the drawing |
+| Seasonal Target's tile tag            | `games/seasonal-target/web/tiles.css`                                                   | with the tile    | never under 0.875 rem (14 px)                                        |
+| Seasonal Target's direction on a tile | `games/seasonal-target/web/tiles.css`                                                   | with the tile    | never under half a unit                                              |
+| A round's info and ranking columns    | `apps/web/src/round/round.css`, `roomResult.css`                                        | with the window  | 15 to 340 px, 16 rem to 376 px                                       |
+| The lobby's list box                  | `apps/web/src/lobby/lobby.css`                                                          | takes the rest   | at least 6 rem                                                       |
+| A result's lower row                  | `apps/web/src/round/resultOwn.css`, `roomResult*.css`                                   | takes the rest   | 150 px, or the screen's `--own-floor`, `--room-floor`                |
+| Lists of names with "+N more"         | `apps/web/src/round/useFit.ts`, `packages/ui/src/useFit.ts`                             | fewer items      | whole items only                                                     |
+| The result's cheering winners         | `games/mind-games/web/resultScene.css`                                                  | with the fit     | 2.4 rem × 0.6                                                        |
+
+## Parts without a stop point (not changed in round 22)
+
+| Part                                         | Where the rule is                                    | What can happen                                                        |
+| -------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------------------------- |
+| The seated figures round Mind Games' table   | `packages/ui/src/scene/ringMath.ts` (`figureScale`)  | the share goes down to 0 as the seats grow in number                   |
+| The oval table                               | `games/mind-games/web/table.css`                     | follows its box in width and height, however small                     |
+| A flying coin's size on a card               | `games/mind-games/web/flights.ts`                    | `min(1, …)`: shrinks with the number of coins on a card, no least size |
+| Bomb Defusal's drawing                       | `games/bomb-defusal/web/bombArt.css`                 | the largest 400:230 box that fits, however small                       |
+| Seasonal Target's board and its tiles' faces | `games/seasonal-target/web/tiles.css`, `boardFx.css` | the largest square that fits; a tile's face follows at 48 %            |
+| A board game's square stage on a desktop     | `apps/web/src/round/round.css` (`--board-side`)      | the window's height or the width left of the columns, however small    |
+| The round's players and log boxes            | `apps/web/src/round/players.css`, `round.css`        | a share of their column's height (40 %, 45 %), no least height         |
+| List boxes with the "More below" strip       | the kit's scroll box in our panels                   | can become a sliver (kit BACKLOG 165; whole rows come with v0.62.0)    |

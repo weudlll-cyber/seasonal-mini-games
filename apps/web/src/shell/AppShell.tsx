@@ -49,13 +49,15 @@ import '@seasonal/kit/header.css';
 import './shell.css';
 
 // Development tools load on demand. A production build replaces import.meta.env.DEV with
-// false, so this import and everything behind it stay out of the bundle.
+// false, so this import and everything behind it stay out of the bundle. The local preview's
+// build keeps the Quick Test (VITE_SMG_DEMO), for its demo match.
 const DevSignIn = import.meta.env.DEV
   ? lazy(() => import('./DevTools.js').then((m) => ({ default: m.DevSignIn })))
   : null;
-const QuickTest = import.meta.env.DEV
-  ? lazy(() => import('./QuickTest.js').then((m) => ({ default: m.QuickTest })))
-  : null;
+const QuickTest =
+  import.meta.env.DEV || import.meta.env.VITE_SMG_DEMO === '1'
+    ? lazy(() => import('./QuickTest.js').then((m) => ({ default: m.QuickTest })))
+    : null;
 
 type ShellRoute = Exclude<Route, { name: 'embed' }>;
 

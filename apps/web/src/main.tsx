@@ -14,7 +14,8 @@
  *                 the root error boundary (a crash shows "Something went wrong", never a blank
  *                 page; page errors are recorded, O219).
  *                 Development-only parts (quick sign-in, Quick Test, bots) follow Vite's DEV
- *                 flag, so production builds leave them out.
+ *                 flag, so production builds leave them out; the local preview's build sets
+ *                 VITE_SMG_DEMO=1 to keep the Quick Test with its demo match (kit K171).
  * Depends on:     react-dom, @seasonal/kit (CSS), @smg/ui (CSS), ./shell/*, ./embed/EmbedShell,
  *                 ./shell/RootErrorBoundary, ./shell/pageErrorLog
  * Spec:           Bingo 01 §13; Bingo 15 WP-12; docs/spec/07-integration.md §1
@@ -67,7 +68,7 @@ void redeemHandoffLanding().finally(() => {
           {first.name === 'embed' ? (
             <EmbedShell first={first} />
           ) : (
-            <AppShell dev={import.meta.env.DEV} />
+            <AppShell dev={import.meta.env.DEV || import.meta.env.VITE_SMG_DEMO === '1'} />
           )}
         </SessionProvider>
       </RootErrorBoundary>

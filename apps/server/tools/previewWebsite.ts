@@ -9,8 +9,9 @@
  *                 under /admin/, SMG_ADMIN_DIR), start a server in website mode on
  *                 127.0.0.1:3965 (refused where the port is taken) under /games/mini-games/ with a proxy secret made for this run
  *                 (never printed or written), and the kit's preview (`startPreview` of the testing entry,
- *                 K134) before it on 4410: it signs in three test members, a host, a player and a tester (each
- *                 further one in a second or private window), and says the addresses itself, and its
+ *                 K134) before it on 4410: it signs in four test members, a host, a player, a tester and a
+ *                 watcher (each further one in a second or private window), and says the addresses itself,
+ *                 and its
  *                 stand-in answers the account feed, so the server logs no failure of it. Ctrl+C,
  *                 or the server ending, stops both and drops the database; a run cut short leaves
  *                 it, and the next run replaces it.
@@ -74,7 +75,8 @@ async function portFree(port: number): Promise<void> {
 function buildClient(appDir: string, outDir: string): void {
   const vite = path.join(appDir, 'node_modules/vite/bin/vite.js');
   const args = [vite, 'build', '--outDir', outDir, '--emptyOutDir', '--logLevel', 'error'];
-  const env = { ...process.env, NODE_ENV: 'production' };
+  // VITE_SMG_DEMO keeps the Quick Test and its demo match in the preview's build.
+  const env = { ...process.env, NODE_ENV: 'production', VITE_SMG_DEMO: '1' };
   const built = spawnSync(process.execPath, args, { cwd: appDir, env, stdio: 'inherit' });
   if (built.status !== 0) throw new Error(`the client in ${appDir} did not build`);
 }
@@ -113,8 +115,9 @@ async function ready(server: ChildProcess): Promise<void> {
   throw new Error(`the preview's server did not answer on ${String(SERVER_PORT)}`);
 }
 
-// The kit's preview in this process, with the kit's default members (`DEFAULT_MEMBERS`): a host, a player and a tester
-// (K134, v0.50.0; the game does not read the tester's header yet, so that member is a player).
+// The kit's preview in this process, with the kit's default members (`DEFAULT_MEMBERS`): a host,
+// a player and a tester (K134, v0.50.0; the game does not read the tester's header yet, so that
+// member is a player), and a fourth who only watches (the played match's spectator, `as=1004`).
 function startSite(secret: string): Promise<Preview> {
   return startPreview({
     slug: 'mini-games',
@@ -122,7 +125,7 @@ function startSite(secret: string): Promise<Preview> {
     secretHeader: 'X-Smg-Proxy-Secret',
     secret,
     port: Number(new URL(SITE).port),
-    members: DEFAULT_MEMBERS,
+    members: [...DEFAULT_MEMBERS, { name: 'Preview Watcher', role: 'member', canHost: false }],
   });
 }
 
