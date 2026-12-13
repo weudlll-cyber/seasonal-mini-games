@@ -15,12 +15,14 @@
  *                 list box (round 16, Q5: moved here from apps/web so a game can use it): the fix is shared, not per game.
  *                 A head marked `data-pin="top"` inside the body stays at its top edge (./roomPanel.css), and the viewer's
  *                 row in it shows while their own row is out of sight (./useOwnPin; both round 20).
- * Depends on:     react, @seasonal/kit/react (useScrollHint, useScrollTabStop), ./roomPanel.css, ./useOwnPin
+ *                 Above the strip only whole rows show (the kit's `useWholeRows`, v0.62.0, round 22).
+ * Depends on:     react, @seasonal/kit/react (useScrollHint, useScrollTabStop, useWholeRows), ./roomPanel.css,
+ *                 ./useOwnPin
  * Used by:        apps/web/round (RoomResult, RoundStandings), apps/web/match (WaitingArea),
  *                 games/mind-games/web/PrefsPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
-import { useScrollHint, useScrollTabStop } from '@seasonal/kit/react';
+import { useScrollHint, useScrollTabStop, useWholeRows } from '@seasonal/kit/react';
 import { type ComponentPropsWithoutRef, type ReactElement, useCallback, useRef } from 'react';
 
 import '@seasonal/kit/scroll-box.css';
@@ -47,6 +49,8 @@ export function RoomPanel({
   const stop = useScrollTabStop(undefined, label);
   // The hint marks the body `data-sk-more` while rows lie below: the kit's sign reads that mark.
   useScrollHint(body);
+  // Above the "More below" strip only whole rows show (kit v0.62.0, K173).
+  useWholeRows(body);
   // The viewer's pinned row shows at the top edge while their own row is out of sight (./useOwnPin).
   useOwnPin(body);
   // The Tab stop's ref callback and the hint's ref object share the body.

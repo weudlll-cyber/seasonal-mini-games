@@ -11,7 +11,8 @@
  *                 The whole list with the events stays in the platform's Log panel. The viewer's
  *                 own rows are marked (`data-own`) for their tint. A list: where the object has
  *                 not the room, its rows scroll in the kit's ScrollBox ("More below") down to a
- *                 floor of two whole rows, before the object itself would scroll (O209, E1).
+ *                 floor of two whole rows, before the object itself would scroll (O209, E1). Above
+ *                 the strip only whole rows show (`wholeRows`, kit v0.62.0).
  * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), @smg/game-sdk
  *                 (GuessRow, formatNumber), ./studioParts, ./useRowsFloor
  * Used by:        ./Studio
@@ -50,7 +51,7 @@ export function JustIn(p: {
       {rows.length === 0 ? (
         <p className="gtn-justin-empty">No guesses yet.</p>
       ) : (
-        <ScrollBox className="gtn-justin-box" boxRef={scrolls}>
+        <ScrollBox className="gtn-justin-box" boxRef={scrolls} wholeRows>
           <ol className="gtn-justin-rows" data-testid="just-in" aria-live="polite">
             {rows.map((r) => (
               <li key={r.key} className="gtn-justin-row" data-own={r.playerId === null}>

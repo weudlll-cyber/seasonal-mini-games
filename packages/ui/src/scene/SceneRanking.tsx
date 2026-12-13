@@ -14,7 +14,8 @@
  *                 to the game (`renderRow`); it sorts nothing and ranks nothing. The list is the kit's dense
  *                 plain list (`.sk-plain-list--dense`) in the kit's scroll box (`ScrollBox`, its
  *                 "More below" fade in the panel's colour), a Tab stop while it scrolls
- *                 (`useScrollTabStop`), keeping a floor of rows in sight (./sceneFrame.css). A
+ *                 (`useScrollTabStop`), keeping a floor of rows in sight (./sceneFrame.css) and
+ *                 showing whole rows only above the strip (`wholeRows`, kit v0.62.0). A
  *                 row whose content changed (the game's `signature`) flashes once (./useFlash).
  * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), ../Bust, ./useFlash
  * Used by:        ./SceneFrame
@@ -83,7 +84,7 @@ export function SceneRanking<R extends SceneRankRow>(p: SceneRankingProps<R>): R
           <RowBody row={p.own} render={p.renderRow} figures={p.figures} />
         </div>
       )}
-      <ScrollBox className="smg-scene-rank-box" boxRef={scrolls}>
+      <ScrollBox className="smg-scene-rank-box" boxRef={scrolls} wholeRows>
         <ol
           className="sk-plain-list sk-plain-list--dense smg-scene-rank-rows"
           data-testid="ranking-rows"
