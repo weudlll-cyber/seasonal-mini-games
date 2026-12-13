@@ -419,7 +419,29 @@ the night's 13 windows.
    the findings, then every phase's pictures by role and window.
 4. Look at every picture at full size and read the summary. Fix what they show at its cause, play
    the affected games again, repeat.
-5. Push the pictures and delete the earlier ones (O231), from the final tip:
+5. Compare with the previous run (O237), **before** step 6 deletes its pictures. `<sha>` is the
+   commit the run played (the pictures' footer), `<earlier>` the one in `docs/runs/`:
+
+```
+pnpm --filter @smg/server exec node --import=tsx ../../e2e/play/compare.ts keep <sha>
+pnpm --filter @smg/server exec node --import=tsx ../../e2e/play/compare.ts table <earlier> <sha>
+pnpm exec prettier --write docs/runs
+```
+
+- `keep` reads the play folder; `keep <earlier> origin/shots/<night>` reads a pushed run instead
+  (`git fetch origin shots/<night>` first).
+- `table` writes `docs/runs/<sha>-vs-<earlier>.md`: the counts by kind, then NEW, GONE and STAYED
+  with role, window and match time.
+- A game replayed alone overwrites only its own folder: `keep` after it takes the other games from
+  the run before, so say in the report which commit each game played.
+- Add the faults seen only in the pictures to the `seen` list of `docs/runs/<sha>.json`, one line
+  each (game, window, role, match time, what), and compare that list with the earlier one by eye.
+- Every NEW finding: name the commit and the line that caused it (`git log -p <earlier>..<sha> --
+<file>`), and rework that change so that the old and the new fault are both fixed. No second patch
+  on top. Then play the affected games again and compare again.
+- Commit `docs/runs/`; delete the file two runs back.
+
+6. Push the pictures and delete the earlier ones (O231), from the final tip:
 
 ```
 pnpm --filter @smg/server exec node --import=tsx ../../e2e/play/push.ts 2026-12-13

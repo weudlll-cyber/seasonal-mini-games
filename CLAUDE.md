@@ -84,6 +84,19 @@ sheet.
   Plan-Claude, before the owner tests. Only the latest run's pictures are kept. A change that cannot
   alter a screen needs no match; the report says why. The commands: HOW-TO-CHECK §8. The sweep is
   not the proof.
+- **A repair must not create a new fault** (owner decision 2026-12-13, O237; the kit and every
+  game). The exact steps: HOW-TO-CHECK §8.
+  1. Every played-match run is compared with the previous run on the same branch: a table of NEW,
+     GONE and STAYED findings, each with role, window and match time, and counts by kind (text size,
+     overlap, cut, sign, other).
+  2. A NEW finding counts as caused by a change since the previous run: name the commit and the line,
+     and rework that change so that both the old and the new fault are fixed. No second patch on top.
+  3. Every report of a run that can alter a screen carries the table and the causes.
+  4. The owner tests only a state whose last run has no NEW finding and no known fault at his windows
+     (1279x663 and 1280x630 at DPR 1.5).
+  5. Each run's findings (the probe's, and the faults seen in the pictures) are kept as data under
+     `docs/runs/`; D2 still deletes the earlier runs' pictures, and the previous run's file stays
+     until the next run has compared against it.
 - **Where a part stops shrinking or growing** (kit K171): every rule that lets a part shrink or grow
   states where it stops: big enough to read as itself, or not shown. A rule without a stop point is
   a defect of the rule. Our parts and their stops: docs/STOP-POINTS.md.

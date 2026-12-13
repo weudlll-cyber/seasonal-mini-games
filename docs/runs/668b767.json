@@ -1,0 +1,3255 @@
+{
+  "sha": "668b767",
+  "findings": [
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 827,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 829,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 830,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 831,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 831,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 833,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 834,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 835,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 836,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 837,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 838,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 839,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11648,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.gtn-justin-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11648,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11649,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.gtn-justin-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11649,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11651,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.gtn-justin-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11651,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11652,
+      "kind": "scrollbar",
+      "what": "[scene] div.smg-scene-object \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11652,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.gtn-justin-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11652,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11653,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.gtn-justin-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11653,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11654,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.gtn-justin-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11654,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11655,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.gtn-justin-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11655,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11656,
+      "kind": "scrollbar",
+      "what": "[scene] div.smg-scene-object \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11656,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.gtn-justin-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11656,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "390x844",
+      "phase": "round",
+      "at": 11657,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "390x844",
+      "phase": "round",
+      "at": 11658,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "round",
+      "at": 11659,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "round",
+      "at": 11661,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 20710,
+      "kind": "scrollbar",
+      "what": "[scene] div.smg-scene-object \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 20715,
+      "kind": "scrollbar",
+      "what": "[scene] div.smg-scene-object \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 41458,
+      "kind": "fitScrolls",
+      "what": "[round-view] div.round-stage.sk-scroll-box \"\" scrolls"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 41458,
+      "kind": "scrollbar",
+      "what": "[scene] div.smg-scene-object \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 41461,
+      "kind": "fitScrolls",
+      "what": "[round-view] div.round-stage.sk-scroll-box \"\" scrolls"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 41461,
+      "kind": "scrollbar",
+      "what": "[scene] div.smg-scene-object \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 133594,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 133594,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 133594,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 133596,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 133596,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 133596,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 133599,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 133599,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 133599,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 133601,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 133601,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 133601,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 133602,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 133602,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 133602,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 133619,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 133619,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 133619,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 133622,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 133622,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 133622,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 133624,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 133624,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 133624,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "390x844",
+      "phase": "result",
+      "at": 133627,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "390x844",
+      "phase": "result",
+      "at": 133629,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "result",
+      "at": 133632,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "result",
+      "at": 133634,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 175820,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 175823,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 175826,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 175828,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 175830,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 175832,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 175834,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 175835,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "host",
+      "window": "390x844",
+      "phase": "final",
+      "at": 175837,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player",
+      "window": "390x844",
+      "phase": "final",
+      "at": 175839,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "final",
+      "at": 175840,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "guess-the-number",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "final",
+      "at": 175843,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1904,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1907,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1911,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1914,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 1917,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 1920,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 1923,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 1926,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 1929,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 1970,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 1973,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 1976,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 19456,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 19467,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 19470,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37276,
+      "kind": "fitScrolls",
+      "what": "[round-view] div.round-stage.sk-scroll-box \"\" scrolls"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37279,
+      "kind": "clippedFits",
+      "what": "[round-view] div.round-stage \"\" cuts [scene] div.smg-scene.sc-vault-room \"\""
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37279,
+      "kind": "signOverlaps",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\": [inactivity-warning] p.round-inactivity \"\" lies under the sign (rest)"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37279,
+      "kind": "signOverlaps",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\": [inactivity-warning] p.round-inactivity \"\" lies under the sign (mid)"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37279,
+      "kind": "signOverlaps",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\": [inactivity-warning] p.round-inactivity \"\" lies under the sign (end)"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37279,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37281,
+      "kind": "fitScrolls",
+      "what": "[round-view] div.round-stage.sk-scroll-box \"\" scrolls"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37281,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37284,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 37291,
+      "kind": "clippedFits",
+      "what": "[round-view] div.round-stage \"\" cuts [scene] div.smg-scene.sc-vault-room \"\""
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 37291,
+      "kind": "signOverlaps",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\": [inactivity-warning] p.round-inactivity \"\" lies under the sign (rest)"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 37291,
+      "kind": "signOverlaps",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\": [inactivity-warning] p.round-inactivity \"\" lies under the sign (mid)"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 37291,
+      "kind": "signOverlaps",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\": [inactivity-warning] p.round-inactivity \"\" lies under the sign (end)"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 37291,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 37293,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "390x844",
+      "phase": "round",
+      "at": 37295,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "390x844",
+      "phase": "round",
+      "at": 37297,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "round",
+      "at": 37299,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "round",
+      "at": 37301,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 52796,
+      "kind": "fitScrolls",
+      "what": "[round-view] div.round-stage.sk-scroll-box \"\" scrolls"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 132771,
+      "kind": "textSizes",
+      "what": "[sc-result] strong.sc-result-code \"\" #px"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 132771,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 132771,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 132771,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143218,
+      "kind": "textSizes",
+      "what": "[sc-result] strong.sc-result-code \"\" #px"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143218,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143218,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143218,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143221,
+      "kind": "textSizes",
+      "what": "[sc-result] strong.sc-result-code \"\" #px"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143221,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143221,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143221,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143224,
+      "kind": "textSizes",
+      "what": "[sc-result] strong.sc-result-code \"\" #px"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143224,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143224,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143224,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143227,
+      "kind": "textSizes",
+      "what": "[sc-result] strong.sc-result-code \"\" #px"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143227,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143227,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 143227,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 143229,
+      "kind": "textSizes",
+      "what": "[sc-result] strong.sc-result-code \"\" #px"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 143229,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 143229,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 143229,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 143232,
+      "kind": "textSizes",
+      "what": "[sc-result] strong.sc-result-code \"\" #px"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 143232,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 143232,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 143232,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 143239,
+      "kind": "textSizes",
+      "what": "[sc-result] strong.sc-result-code \"\" #px"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 143239,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 143239,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 143239,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "390x844",
+      "phase": "result",
+      "at": 143243,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "390x844",
+      "phase": "result",
+      "at": 143263,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "result",
+      "at": 143268,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "result",
+      "at": 143271,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "next",
+      "at": 183028,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "next",
+      "at": 183034,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "390x844",
+      "phase": "next",
+      "at": 183052,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "next",
+      "at": 183057,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 186872,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 186879,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 186885,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 186888,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 186891,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 186894,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "390x844",
+      "phase": "final",
+      "at": 186898,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "final",
+      "at": 186907,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "safecracker",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 194964,
+      "kind": "match",
+      "what": "the phase \"\" never came"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1139,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1142,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1146,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1149,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 1152,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 1155,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 1159,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 1162,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 1165,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 1168,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 1171,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 1175,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11265,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11269,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11273,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 11277,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11281,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11284,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11288,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 11292,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "390x844",
+      "phase": "round",
+      "at": 11295,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "390x844",
+      "phase": "round",
+      "at": 11299,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "round",
+      "at": 11303,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "round",
+      "at": 11307,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 41397,
+      "kind": "fitScrolls",
+      "what": "[round-view] div.round-stage.sk-scroll-box \"\" scrolls"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 41397,
+      "kind": "scrollbar",
+      "what": "[round-view] div.round-stage.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 41404,
+      "kind": "fitScrolls",
+      "what": "[round-view] div.round-stage.sk-scroll-box \"\" scrolls"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 41404,
+      "kind": "scrollbar",
+      "what": "[round-view] div.round-stage.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 134081,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 134081,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 134081,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 134086,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 134086,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 134086,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 134090,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 134090,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 134090,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 134095,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 134095,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 134095,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 134099,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 134099,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 134099,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 134106,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 134106,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 134106,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 134111,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 134111,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 134111,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 134116,
+      "kind": "scrollbar",
+      "what": "[result] div.round-result.round-result--room \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 134116,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 134116,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "390x844",
+      "phase": "result",
+      "at": 134119,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "390x844",
+      "phase": "result",
+      "at": 134125,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "result",
+      "at": 134129,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "result",
+      "at": 134133,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 188976,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 188981,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 188985,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 188990,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 188995,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 189000,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 189005,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 189009,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "host",
+      "window": "390x844",
+      "phase": "final",
+      "at": 189015,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player",
+      "window": "390x844",
+      "phase": "final",
+      "at": 189020,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "final",
+      "at": 189024,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "bomb-defusal",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "final",
+      "at": 189029,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 2003,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 2008,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 2013,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 2018,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 2026,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 2032,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 2037,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 2042,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 2048,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 2052,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 2057,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 2061,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 18825,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 18830,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 18835,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 18840,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 18845,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 18850,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 18856,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 18861,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "390x844",
+      "phase": "round",
+      "at": 18867,
+      "kind": "scrollbar",
+      "what": "[round-view] div.round-live \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "390x844",
+      "phase": "round",
+      "at": 18867,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "390x844",
+      "phase": "round",
+      "at": 18872,
+      "kind": "scrollbar",
+      "what": "[round-view] div.round-live \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "390x844",
+      "phase": "round",
+      "at": 18872,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "round",
+      "at": 18877,
+      "kind": "scrollbar",
+      "what": "[round-view] div.round-live \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "round",
+      "at": 18877,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "round",
+      "at": 18882,
+      "kind": "scrollbar",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37314,
+      "kind": "clippedFits",
+      "what": "[round-view] div.round-stage \"\" cuts [scene] div.smg-scene.st-room \"\""
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37314,
+      "kind": "signOverlaps",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\": [inactivity-warning] p.round-inactivity \"\" lies under the sign (rest)"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37314,
+      "kind": "signOverlaps",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\": [inactivity-warning] p.round-inactivity \"\" lies under the sign (mid)"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 37314,
+      "kind": "signOverlaps",
+      "what": "[scene] div.sk-scroll-box.smg-scene-rank-box \"\": [inactivity-warning] p.round-inactivity \"\" lies under the sign (end)"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 96808,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 96808,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 96813,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 96813,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 96818,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 96818,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 96824,
+      "kind": "scrollbar",
+      "what": "[result-first] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "result",
+      "at": 96824,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 96830,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 96844,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 96850,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "result",
+      "at": 96856,
+      "kind": "scrollbar",
+      "what": "[result] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "390x844",
+      "phase": "result",
+      "at": 96862,
+      "kind": "scrollbar",
+      "what": "[match] div.sk-scroll-box.match-after \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "390x844",
+      "phase": "result",
+      "at": 96867,
+      "kind": "scrollbar",
+      "what": "[match] div.sk-scroll-box.match-after \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "result",
+      "at": 96873,
+      "kind": "scrollbar",
+      "what": "[match] div.sk-scroll-box.match-after \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "result",
+      "at": 96894,
+      "kind": "scrollbar",
+      "what": "[match] div.sk-scroll-box.match-after \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "next",
+      "at": 141100,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "next",
+      "at": 141112,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "next",
+      "at": 141119,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "next",
+      "at": 141128,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "next",
+      "at": 141136,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "next",
+      "at": 141142,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "next",
+      "at": 141148,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "390x844",
+      "phase": "next",
+      "at": 141164,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "next",
+      "at": 141171,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "next",
+      "at": 141175,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 146663,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "seasonal-target",
+      "role": "host",
+      "window": "390x844",
+      "phase": "final",
+      "at": 146707,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1393,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.match-waiting-main \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1393,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1398,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.match-waiting-main \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1398,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1404,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.match-waiting-main \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1404,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "lobby",
+      "at": 1409,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 1414,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 1419,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 1426,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "lobby",
+      "at": 1431,
+      "kind": "scrollbar",
+      "what": "[waiting-area] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 1436,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 1441,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 1446,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "lobby",
+      "at": 1451,
+      "kind": "scrollbar",
+      "what": "[docked-screen] div.sk-docked-main \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 20669,
+      "kind": "clippedFits",
+      "what": "[mind-stage] div.mg-main.mg-scene \"\" cuts [mind-table] span.smg-seat-name \"\""
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 20669,
+      "kind": "collapsedFits",
+      "what": "[round-view] div.round-input is # px high with # px of content"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 20669,
+      "kind": "scrollbar",
+      "what": "[mind-standings] ol.mg-standings-rows \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 20675,
+      "kind": "clippedFits",
+      "what": "[mind-stage] div.mg-main.mg-scene \"\" cuts [mind-table] span.smg-seat-name \"\""
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 20675,
+      "kind": "collapsedFits",
+      "what": "[round-view] div.round-input is # px high with # px of content"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 20675,
+      "kind": "scrollbar",
+      "what": "[mind-standings] ol.mg-standings-rows \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 20682,
+      "kind": "clippedFits",
+      "what": "[mind-stage] div.mg-main.mg-scene \"\" cuts [mind-table] span.smg-seat-name \"\""
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 20682,
+      "kind": "collapsedFits",
+      "what": "[round-view] div.round-input is # px high with # px of content"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 20682,
+      "kind": "scrollbar",
+      "what": "[mind-standings] ol.mg-standings-rows \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 20688,
+      "kind": "clippedFits",
+      "what": "[mind-stage] div.mg-main.mg-scene \"\" cuts [mind-table] span.smg-seat-name \"\""
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 20688,
+      "kind": "scrollbar",
+      "what": "[mind-standings] ol.mg-standings-rows \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 20694,
+      "kind": "clippedFits",
+      "what": "[mind-stage] div.mg-main.mg-scene \"\" cuts [mind-table] span.smg-seat-name \"\""
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 20694,
+      "kind": "collapsedFits",
+      "what": "[round-view] div.round-input is # px high with # px of content"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 20694,
+      "kind": "scrollbar",
+      "what": "[mind-standings] ol.mg-standings-rows \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 20701,
+      "kind": "clippedFits",
+      "what": "[mind-stage] div.mg-main.mg-scene \"\" cuts [mind-table] span.smg-seat-name \"\""
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 20701,
+      "kind": "collapsedFits",
+      "what": "[round-view] div.round-input is # px high with # px of content"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 20701,
+      "kind": "scrollbar",
+      "what": "[mind-standings] ol.mg-standings-rows \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 20708,
+      "kind": "clippedFits",
+      "what": "[mind-stage] div.mg-main.mg-scene \"\" cuts [mind-table] span.smg-seat-name \"\""
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 20708,
+      "kind": "collapsedFits",
+      "what": "[round-view] div.round-input is # px high with # px of content"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 20708,
+      "kind": "scrollbar",
+      "what": "[mind-standings] ol.mg-standings-rows \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 20715,
+      "kind": "clippedFits",
+      "what": "[mind-stage] div.mg-main.mg-scene \"\" cuts [mind-table] span.smg-seat-name \"\""
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 20715,
+      "kind": "scrollbar",
+      "what": "[mind-standings] ol.mg-standings-rows \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 45620,
+      "kind": "scrollbar",
+      "what": "[round-view] div.sk-scroll-box.round-log-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 45626,
+      "kind": "scrollbar",
+      "what": "[round-view] div.sk-scroll-box.round-log-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 45633,
+      "kind": "scrollbar",
+      "what": "[round-view] div.sk-scroll-box.round-log-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 45639,
+      "kind": "scrollbar",
+      "what": "[round-view] div.sk-scroll-box.round-log-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 45647,
+      "kind": "scrollbar",
+      "what": "[round-view] div.sk-scroll-box.round-log-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 45654,
+      "kind": "scrollbar",
+      "what": "[round-view] div.sk-scroll-box.round-log-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 45661,
+      "kind": "scrollbar",
+      "what": "[round-view] div.sk-scroll-box.round-log-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 45669,
+      "kind": "scrollbar",
+      "what": "[round-view] div.sk-scroll-box.round-log-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 144592,
+      "kind": "scrollbar",
+      "what": "[round-standings] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 144598,
+      "kind": "scrollbar",
+      "what": "[round-standings] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 144598,
+      "kind": "scrollbar",
+      "what": "[next-round] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 144603,
+      "kind": "scrollbar",
+      "what": "[round-standings] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "round",
+      "at": 144609,
+      "kind": "scrollbar",
+      "what": "[round-standings] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 144614,
+      "kind": "scrollbar",
+      "what": "[round-standings] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 144619,
+      "kind": "scrollbar",
+      "what": "[round-standings] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 144627,
+      "kind": "scrollbar",
+      "what": "[round-standings] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "round",
+      "at": 144633,
+      "kind": "scrollbar",
+      "what": "[round-standings] div.room-panel-body.sk-scroll-box \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "reveal",
+      "at": 422481,
+      "kind": "scrollbar",
+      "what": "[round-view] aside.sk-scroll-box.round-column \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "reveal",
+      "at": 422498,
+      "kind": "scrollbar",
+      "what": "[round-view] aside.sk-scroll-box.round-column \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "reveal",
+      "at": 422548,
+      "kind": "scrollbar",
+      "what": "[round-view] aside.sk-scroll-box.round-column \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "reveal",
+      "at": 422564,
+      "kind": "scrollbar",
+      "what": "[round-view] aside.sk-scroll-box.round-column \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 452153,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 452159,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 452165,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "1280x630 @1.5",
+      "phase": "final",
+      "at": 452171,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 452177,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 452182,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 452188,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "1279x663 @1.5",
+      "phase": "final",
+      "at": 452193,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "host",
+      "window": "390x844",
+      "phase": "final",
+      "at": 452199,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player",
+      "window": "390x844",
+      "phase": "final",
+      "at": 452205,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "player-out",
+      "window": "390x844",
+      "phase": "final",
+      "at": 452212,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    },
+    {
+      "game": "mind-games",
+      "role": "spectator",
+      "window": "390x844",
+      "phase": "final",
+      "at": 452218,
+      "kind": "scrollbar",
+      "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
+    }
+  ],
+  "seen": []
+}

@@ -297,4 +297,5 @@ A change that can alter a screen is proven by one demo match of every game, play
 - **Windows:** 1280 × 630 and 1279 × 663 at 150 %, 390 × 844; on GitHub nightly the kit's 13 windows (`.github/workflows/play.yml`).
 - **The server:** the local preview in website mode (`pnpm preview:website`, database `smg_preview`), started by the run itself.
 - **Motion:** a moving part carries `data-sk-motion` while it moves (Mind Games' coins, the vault's dial and the table's seats, the bomb's timer and explosion, Target's dart, walking and cheering figures).
+- **A repair must not create a new fault** (O237): every run is compared with the run before it (NEW, GONE and STAYED findings by role, window and match time, counted by kind); each run's findings are kept under `docs/runs/`; a NEW finding is traced to its commit and line and that change reworked. The owner tests only a state whose last run has no NEW finding and no known fault at 1279 × 663 and 1280 × 630 at 150 %.
 
