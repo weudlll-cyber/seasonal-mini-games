@@ -289,7 +289,7 @@ The results of each security pass (secret scan of the history, dependency audits
 
 ## 7. A played match proves a screen (kit K171; owner decision of 2026-12-12, O233)
 
-A change that can alter a screen is proven by one demo match of every game, played to its final result and watched all the way through (`pnpm play`, `e2e/play.spec.ts`, the kit's sk-play), and looked at. It reports and never fails for a finding.
+A change that can alter a screen is proven by one demo match of every game, played to its final result and watched all the way through (`pnpm play`, `e2e/play.spec.ts`, the kit's sk-play), and looked at. It fails only for a finding that is NEW against the previous run of the branch.
 
 - **The demo match** (`apps/server/src/dev/demoMatch.ts`, development builds and the local preview only): the button "Start the demo match" on the Quick Test. 29 bots beside the host (30 players) with names up to 24 characters, seed `demo`, the waiting area first. A guess game is at its hardest size (a million numbers, 6 digits, 8 wires with 6 cuts, a 30 × 30 board) and ends after 2 minutes at the latest; bots guess well inside the 60 s inactivity limit. Mind Games plays three rounds with a 15 s pause.
 - **Roles:** host (never guesses: its row is last and pinned), player (guesses every 20 s; in Mind Games picks Spring), a player who never guesses and is timed out, spectator. The host's moves come from a page that is not watched.
@@ -297,5 +297,5 @@ A change that can alter a screen is proven by one demo match of every game, play
 - **Windows:** 1280 × 630 and 1279 × 663 at 150 %, 390 × 844; on GitHub nightly the kit's 13 windows (`.github/workflows/play.yml`).
 - **The server:** the local preview in website mode (`pnpm preview:website`, database `smg_preview`), started by the run itself.
 - **Motion:** a moving part carries `data-sk-motion` while it moves (Mind Games' coins, the vault's dial and the table's seats, the bomb's timer and explosion, Target's dart, walking and cheering figures).
-- **A repair must not create a new fault** (O237): every run is compared with the run before it (NEW, GONE and STAYED findings by role, window and match time, counted by kind); each run's findings are kept under `docs/runs/`; a NEW finding is traced to its commit and line and that change reworked. The owner tests only a state whose last run has no NEW finding and no known fault at 1279 × 663 and 1280 × 630 at 150 %.
+- **A repair must not create a new fault** (O237): sk-play compares every run with the last one of the same branch (NEW, GONE and STAYED findings by role, window and match time, counted by kind; `compare.md`), keeps each run's findings in the play folder's `history/`, which goes onto the shots branch with the pictures; a NEW finding is traced to its commit and line and that change reworked. The owner tests only a state whose last run has no NEW finding and no known fault at 1279 × 663 and 1280 × 630 at 150 %.
 

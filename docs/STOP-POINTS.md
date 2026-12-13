@@ -26,6 +26,7 @@ A change that adds such a rule adds its line here.
 | Guess The Number's "Just in" (O236)          | `games/guess-the-number/web/studio.css`, `useRowsFloor.ts`                              | gives way        | its title and one whole row with the "More below" strip                 |
 | Guess The Number's text in the object        | `packages/ui/src/scene/SceneFrame.tsx` (`objectWholeRows`)                              | scrolls          | whole lines and whole panels only above "More below"                    |
 | A scene round that scrolls itself on a phone | `apps/web/src/round/FocusShell.tsx`                                                     | scrolls          | whole rows only above "More below"                                      |
+| A list box with no least height of its own   | the kit's scroll box (`data-sk-floor`, v0.63.0)                                         | takes the rest   | one row and its "More below" strip                                      |
 
 ## Parts without a stop point (not changed in round 22)
 
@@ -38,4 +39,3 @@ A change that adds such a rule adds its line here.
 | Seasonal Target's board and its tiles' faces | `games/seasonal-target/web/tiles.css`, `boardFx.css` | the largest square that fits; a tile's face follows at 48 %            |
 | A board game's square stage on a desktop     | `apps/web/src/round/round.css` (`--board-side`)      | the window's height or the width left of the columns, however small    |
 | The round's players and log boxes            | `apps/web/src/round/players.css`, `round.css`        | a share of their column's height (40 %, 45 %), no least height         |
-| List boxes with the "More below" strip       | the kit's scroll box in our panels                   | can become a sliver (kit BACKLOG 165)                                  |

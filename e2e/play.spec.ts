@@ -7,9 +7,10 @@
  *                 windows (or `SK_PLAY_SET=night`'s), into a folder of its own; then one page that
  *                 links the five and one summary. `SK_PLAY_OUT`, else
  *                 `SeasonalPlay/mini-games` in the home folder; `SMG_PLAY_GAMES` (comma separated)
- *                 plays only those. It reports and never fails for a finding.
+ *                 plays only those. It reports every finding and fails only where the kit's run
+ *                 comparison names a NEW one (or a match did not run); each game's line says which.
  * Depends on:     node:fs, node:os, node:path, @playwright/test, @seasonal/kit/testing, ./play/script
- * Spec:           docs/spec/09-testing-strategy.md §7; DECISIONS O231; docs/HOW-TO-CHECK.md §8
+ * Spec:           docs/spec/09-testing-strategy.md §7; DECISIONS O231, O237; docs/HOW-TO-CHECK.md §8
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -73,8 +74,10 @@ test('the demo matches', async ({ browser }) => {
     try {
       results.set(game, await playGame(browser, game));
     } catch (error) {
-      results.set(game, 'the match did not run');
-      failed.push(`${game}: ${String(error)}`);
+      // sk-play's own words: a NEW finding (its reports are written) or why the match did not run.
+      const said = error instanceof Error ? error.message : String(error);
+      results.set(game, said);
+      failed.push(`${game}: ${said}`);
     }
     console.log(game, results.get(game));
     writeIndex(results);

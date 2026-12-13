@@ -94,9 +94,10 @@ sheet.
   3. Every report of a run that can alter a screen carries the table and the causes.
   4. The owner tests only a state whose last run has no NEW finding and no known fault at his windows
      (1279x663 and 1280x630 at DPR 1.5).
-  5. Each run's findings (the probe's, and the faults seen in the pictures) are kept as data under
-     `docs/runs/`; D2 still deletes the earlier runs' pictures, and the previous run's file stays
-     until the next run has compared against it.
+  5. Each run's findings are kept as data: sk-play (kit v0.63.0) keeps the last run of each branch
+     in the play folder's `history/`, compares the next one with it and fails on a NEW finding; the
+     push of the pictures takes it along (D2 still deletes the earlier runs' pictures). Faults seen
+     only in the pictures are listed in the night sheet.
 - **Where a part stops shrinking or growing** (kit K171): every rule that lets a part shrink or grow
   states where it stops: big enough to read as itself, or not shown. A rule without a stop point is
   a defect of the rule. Our parts and their stops: docs/STOP-POINTS.md.

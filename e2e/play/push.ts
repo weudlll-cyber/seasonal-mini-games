@@ -5,15 +5,24 @@
  *
  * Responsibility: DECISIONS O231, O233. `node --import=tsx ../../e2e/play/push.ts <night>` (from
  *                 `apps/server`) writes each picture of the run's pages into `reports/play/`
- *                 (git-ignored) with each game's summary and findings, builds an orphan commit of
- *                 it with git plumbing (no checkout, no worktree), pushes it to `shots/<night>`,
+ *                 (git-ignored) with each game's summary, findings, comparison and history and a
+ *                 `play-through.txt`, builds an orphan commit of it with git plumbing (no checkout, no worktree), pushes it to `shots/<night>`,
  *                 then deletes every other `shots/*` branch on origin and locally, the older images
  *                 under `reports/` and every older version folder of `SeasonalCompare/mini-games`.
  * Depends on:     node:child_process, node:fs, node:os, node:path, ./pages
  * Spec:           docs/HOW-TO-CHECK.md §8
  */
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import {
+  copyFileSync,
+  cpSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -32,21 +41,29 @@ const night = process.argv[2] ?? '';
 if (!/^\d{4}-\d{2}-\d{2}(-[a-z])?$/.test(night)) throw new Error('usage: push.ts YYYY-MM-DD[-x]');
 const branch = `shots/${night}`;
 
-// The run's folder as files: each game's pictures, summary and findings.
+// The run's folder as files: each game's pictures, summary, findings, comparison and history, and
+// one text of what was played (`play-through.txt`).
 function collect(): number {
   rmSync(PICTURES, { recursive: true, force: true });
   let count = 0;
+  const played: string[] = [];
   for (const e of readdirSync(PLAY, { withFileTypes: true })) {
     const page = join(PLAY, e.name, 'index.html');
     if (!e.isDirectory() || !existsSync(page)) continue;
     const into = join(PICTURES, e.name);
     mkdirSync(into, { recursive: true });
-    count += extract(page, into);
-    for (const file of ['summary.md', 'findings.json']) {
+    const pictures = extract(page, into);
+    count += pictures;
+    for (const file of ['summary.md', 'findings.json', 'compare.md']) {
       copyFileSync(join(PLAY, e.name, file), join(into, file));
     }
+    cpSync(join(PLAY, e.name, 'history'), join(into, 'history'), { recursive: true });
+    const summary = readFileSync(join(PLAY, e.name, 'summary.md'), 'utf8');
+    played.push(`${e.name}: ${String(pictures)} pictures\n\n${summary}`);
   }
   if (count === 0) throw new Error(`no pictures in ${PLAY}`);
+  const head = `Played matches of ${git(['rev-parse', '--short', 'HEAD'])}, from ${PLAY.split(/[\\/]/).at(-1) ?? ''}`;
+  writeFileSync(join(PICTURES, 'play-through.txt'), `${head}\n\n${played.join('\n')}`);
   return count;
 }
 
