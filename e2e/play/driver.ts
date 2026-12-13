@@ -5,7 +5,7 @@
  *
  * Responsibility: the host's moves come from a page of its own, so that no watched page has the
  *                 host menu over it: it presses the demo match's button on the Quick Test, starts
- *                 the round, starts the next one and closes the match. The player (1002) guesses
+ *                 the round, starts the next one and closes the match (Mind Games closes its own). The player (1002) guesses
  *                 every 20 s, or picks its card in Mind Games, so that it is not timed out; the
  *                 player who is timed out never guesses.
  * Depends on:     @playwright/test, ./stage
@@ -82,7 +82,7 @@ async function twoRounds(host: Page, code: string): Promise<void> {
   await call(host, `/matches/${code}/close`, {});
 }
 
-// Mind Games: the series runs by itself; the match closes after its last round's result.
+// Mind Games: the series runs and closes its match by itself; this waits for its last round.
 async function series(host: Page, code: string): Promise<void> {
   for (;;) {
     const match = await call<MatchState>(host, `/matches/${code}`);
@@ -90,8 +90,6 @@ async function series(host: Page, code: string): Promise<void> {
     if (s !== null && s !== undefined && s.played >= s.rounds) break;
     await host.waitForTimeout(2_000);
   }
-  await host.waitForTimeout(RESULT_MS);
-  await call(host, `/matches/${code}/close`, {});
 }
 
 // Starts the match and plays it beside the watching loop; a move that fails is said in the log,

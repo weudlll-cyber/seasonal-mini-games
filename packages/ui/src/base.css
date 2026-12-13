@@ -173,13 +173,13 @@ input[type='checkbox']:disabled {
 }
 
 /* A player's name in a game's own lists (a result's history): at most half the line, whole, a
-   longer one wrapping (T202, O214 N4); the full name is also the element's title. */
+   longer one wrapping inside that half and never over the text beside it (T202, O214 N4, round 22);
+   the full name is also the element's title. */
 .smg-one-line {
   display: inline-block;
   max-width: 50%;
   white-space: normal;
   overflow-wrap: break-word;
-  white-space: nowrap;
   vertical-align: bottom;
 }
 

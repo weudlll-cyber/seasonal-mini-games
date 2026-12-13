@@ -12,8 +12,16 @@
   white-space: nowrap;
 }
 
+.smg-name-word wbr {
+  display: none;
+}
+
+.smg-name-fit .smg-name-word wbr {
+  display: inline;
+}
+
 /* In a box that cannot grow (`.smg-name-fit`): a word stays whole while it fits; a wider one breaks at
-   its hyphens, so a name never lies over its neighbour (round 22). */
+   its hyphens and underscores, so a name never lies over its neighbour (round 22). */
 .smg-name-fit .smg-name-word {
   display: inline-block;
   max-width: 100%;

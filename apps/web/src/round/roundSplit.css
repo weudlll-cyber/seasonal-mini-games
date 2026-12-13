@@ -184,9 +184,11 @@
 }
 
 /* The dock holds its screen-reader line inside its own box: placed after it, the line made the column
-   "scroll" by its margin. */
+   "scroll" by its margin. It never shrinks: clipped as it is, a squeezed dock cut its refusal where the
+   column has to scroll and say "More below" (round 22). */
 .round-live[data-view='desktop'][data-layout='split'] > .round-column > .round-input {
   position: relative;
+  flex: none;
   overflow: hidden;
 }
 

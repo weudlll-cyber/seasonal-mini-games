@@ -22,15 +22,16 @@
  *                 floors leave over scrolls in the object's box, a Tab stop while it does
  *                 (`useScrollTabStop`). Layout and motion: ./sceneFrame.css.
  * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollTabStop), @seasonal/kit/plain.css
- *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ../Bust, ./SceneRanking,
- *                 ./PictureBox, ./useSceneView, ./sceneFrame.css
+ *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ../Bust, ./NameWords,
+ *                 ./SceneRanking, ./PictureBox, ./useSceneView, ./sceneFrame.css
  * Used by:        ../index (games/<game>/web)
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
 import { useFitScale, useScrollTabStop } from '@seasonal/kit/react';
-import { Fragment, useCallback, type ReactElement, type ReactNode } from 'react';
+import { useCallback, type ReactElement, type ReactNode } from 'react';
 
 import { Bust } from '../Bust.js';
+import { NameWords } from './NameWords.js';
 import { PictureBox } from './PictureBox.js';
 import { SceneRanking, type SceneRankingProps, type SceneRankRow } from './SceneRanking.js';
 import { useSceneView } from './useSceneView.js';
@@ -70,16 +71,6 @@ export function standingsShown(
   return own === undefined || top.includes(own) ? top : [...top, own];
 }
 
-// A name with a place to break after each underscore, so the narrow column does not cut a word.
-const breakable = (name: string): ReactNode =>
-  name.split(/(?<=_)/).map((part, i) => (
-    // Parts of one name never reorder, so the index is their key.
-    <Fragment key={i}>
-      {i === 0 ? null : <wbr />}
-      {part}
-    </Fragment>
-  ));
-
 function SceneStandings(p: {
   readonly rows: readonly SceneStanding[];
   readonly viewerKey: string | null;
@@ -97,8 +88,8 @@ function SceneStandings(p: {
           >
             <span className="smg-scene-place">{s.rank}</span>
             <Bust code={s.figure} seed={s.playerKey} />
-            <span className="smg-scene-name" title={s.name}>
-              {breakable(s.name)}
+            <span className="smg-scene-name smg-name-fit" title={s.name}>
+              <NameWords name={s.name} />
             </span>
             {/* Thousands separators, en-US, as @smg/game-sdk's formatNumber writes them (T114). */}
             <span className="smg-scene-points">{s.points.toLocaleString('en-US')}</span>
