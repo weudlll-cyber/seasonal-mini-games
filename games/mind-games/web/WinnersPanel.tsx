@@ -71,6 +71,8 @@ export function WinnersPanel(p: {
       className="mg-winners"
       aria-label={title}
       data-testid="winners"
+      // Four or more: the desktop's wider row (./winners.css). From the winners, not from those drawn.
+      data-crowd={winners.length > 3}
       onKeyDown={(e) => {
         if (e.key === 'Escape' && open) {
           e.stopPropagation();

@@ -9,7 +9,8 @@
  *                 after the other (`--smg-delay`, ./figure.css); under reduced motion they stand
  *                 still. As many
  *                 as fit the row's width are drawn (a winner's measured width each, `CHEER_PX` before
- *                 the first is measured), the rest counted as "+N". Which
+ *                 the first is measured), the rest counted as "+N". A game's CSS
+ *                 must not make a winner's width follow the number drawn: the measure would loop. Which
  *                 players won, and in which colour, is the game's; nothing is computed here.
  *                 The figures are decoration for a screen reader (./Figure); the names are text, and "+N
  *                 more" is a button that a game can open its list of every winner with.
