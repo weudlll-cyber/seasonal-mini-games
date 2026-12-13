@@ -112,10 +112,10 @@ html[data-sk-view='desktop'] .mg-winners:not([data-crowd='true']) .smg-cheerer {
   width: max-content;
 }
 
-/* Four winners or more on a desktop: the headline takes its own line, the figures have the whole table
-   and a fixed width wide enough for a name's parts, so it breaks at its hyphens and not inside a word
-   (round 22: ten winners beside the headline had 47 px each and seven lines). Who does not fit is
-   counted in "+N more". */
+/* Four winners or more on a desktop: the headline takes its own line, and each figure stands beside its
+   name in a fixed width, so a name breaks at its hyphens and the table stays low (round 22: ten winners
+   beside the headline had 47 px each and seven lines; names under the figures took three lines and the
+   standings lost their row). Who does not fit is counted in "+N more". */
 html[data-sk-view='desktop'] .mg-winners[data-crowd='true'] > strong {
   flex-basis: 100%;
   line-height: 1.1;
@@ -126,7 +126,14 @@ html[data-sk-view='desktop'] .mg-winners[data-crowd='true'] .smg-cheer {
 }
 
 html[data-sk-view='desktop'] .mg-winners[data-crowd='true'] .smg-cheerer {
-  width: 5rem;
+  flex-direction: row;
+  gap: 4px;
+  width: 10rem;
+}
+
+html[data-sk-view='desktop'] .mg-winners[data-crowd='true'] .smg-cheer-name {
+  min-width: 0;
+  text-align: left;
 }
 
 /* A phone (the platform's rule). */

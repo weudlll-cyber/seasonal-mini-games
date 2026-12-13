@@ -19,7 +19,9 @@
   overflow: hidden;
 }
 
-.next-round > :last-child {
+/* The game's panel fills the rest. Without one (a spectator, the last round) the bar is the last
+   part and keeps its 6 px: it filled the box as a large oval (round 22). */
+.next-round > :last-child:not(.next-round-bar) {
   flex: 1;
   min-height: 0;
 }
