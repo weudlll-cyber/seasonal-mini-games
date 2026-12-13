@@ -10,20 +10,20 @@
  *                 every player up to 30, from the 31st on one "+N more" button), so no
  *                 figure sits on the rail or the felt; the name is slanted above the figure (below it
  *                 along the table's lower side, leaning outward on both halves, so no name crosses the
- *                 table). Seats glide: when a player joins the others slide apart to make room and the
+ *                 table). A name stands on one line and is shortened where it lacks room (../ShortName,
+ *                 O238; the seats are decoration, the game's standings say the names whole). Seats glide: when a player joins the others slide apart to make room and the
  *                 newcomer fades in; when one leaves it fades where it sat and the rest close the gap
  *                 (400-700 ms, CSS transitions of the place; instant under reduced motion). A figure's
  *                 holder carries `data-seat` (the key), the point a game's flights start from. The
  *                 seats are decoration for a screen reader (a game's own list says the same in words);
  *                 "+N more" is a button.
- * Depends on:     react, ./Figure, ./NameWords, ./ringMath, ./useBox, ./seats.css, ../movingMark
+ * Depends on:     react, ./Figure, ../ShortName, ./ringMath, ./useBox, ./seats.css, ../movingMark
  * Used by:        ./SceneTable, games/mind-games/web/Table
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 
 import { Figure } from './Figure.js';
-import { NameWords } from './NameWords.js';
 import {
   figureScale,
   placeOf,
@@ -36,6 +36,7 @@ import {
 } from './ringMath.js';
 import { useBox, type Size } from './useBox.js';
 import { movingOnTransition } from '../movingMark.js';
+import { ShortName } from '../ShortName.js';
 import './seats.css';
 
 export interface SeatRingProps {
@@ -113,7 +114,7 @@ function Seat(p: {
         <Figure code={p.seat.figure} seed={p.seat.key} color={p.seat.color} own={p.seat.own} />
       </span>
       <span className="smg-seat-name">
-        <NameWords name={p.seat.name} />
+        <ShortName name={p.seat.name} />
       </span>
     </span>
   );

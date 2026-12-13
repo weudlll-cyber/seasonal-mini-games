@@ -1,0 +1,25 @@
+/*
+ * @file   packages/ui/src/shortName.css
+ * @module ui
+ * @brief  A name on one line: its first 10 characters stay, the rest gives way (./ShortName, O238).
+ *
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+.smg-short-name {
+  display: inline-flex;
+  max-width: 100%;
+  white-space: pre;
+  vertical-align: bottom;
+}
+
+.smg-short-head {
+  flex: none;
+}
+
+/* The least a rest keeps is room for its ellipsis. */
+.smg-short-rest {
+  flex: 0 1 auto;
+  min-width: 1em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

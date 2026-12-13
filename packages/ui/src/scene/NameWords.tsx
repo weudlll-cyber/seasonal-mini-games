@@ -11,7 +11,7 @@
  *                 shown only in a `.smg-name-fit` box, so a word too wide for it breaks there first
  *                 (round 22).
  * Depends on:     react, ./nameWords.css
- * Used by:        ./SeatRing, ./SceneFrame, ./CheerRow, ./Podium, games/mind-games/web/Standings
+ * Used by:        ./SceneFrame, ./CheerRow, ./Podium, games/mind-games/web/Standings
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 import { Fragment, type ReactElement, type ReactNode } from 'react';

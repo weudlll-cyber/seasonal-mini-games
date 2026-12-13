@@ -82,7 +82,8 @@
      readable floor): at the floor the names keep their room, so none leaves the picture (O232). */
   --mg-t: calc(0.8 * var(--scene-text));
   /* A seat's name box: "Preview_Host" whole on one line at the picture's 20 px text (126 px), so at
-     the smallest desktop size it is whole at its floor; a longer name wraps (O214 N4). */
+     the smallest desktop size it is whole at its floor; a longer name is shortened there, never
+     below its first 10 characters (O238). */
   --smg-name-max: calc(8.25 * var(--mg-t));
   /* A little flatter than the shared 32°, so a whole bold name under the front seat stays inside
      the picture: the room above and below the oval cannot grow, as the cards keep under half
