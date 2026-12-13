@@ -3251,5 +3251,23 @@
       "what": "[match-summary] div.round-table-wrap \"\" has a scrollbar"
     }
   ],
-  "seen": []
+  "seen": [
+    "lobby, desk: a team row in Players cut under the strip (cut-row 1)",
+    "lobby, 390x844: a row cut at the docked call, no sign (cut-row 2)",
+    "Guess round, desk: half a line of Just in (cut-row 3)",
+    "list games round, desk: a ranking row cut (cut-row 4)",
+    "list games round, 390x844: a ranking row cut at the call (cut-row 5)",
+    "result, desk and phone: a row of Placings (cut-row 6)",
+    "result: a row of Closest to winning (cut-row 7)",
+    "Safecracker result, desk: a line of Team result (cut-row 8)",
+    "result, desk: a row of Match standings (cut-row 9)",
+    "result, desk: a figure of Next round (cut-row 10)",
+    "Target result, desk: a line of the guesses list (cut-row 11)",
+    "Mind result, desk: Standings show one row or none (cut-row 12)",
+    "Mind round, desk: a line of the feed (cut-row 13)",
+    "Mind round, 390x844: a line of the feed at the call (cut-row 14)",
+    "Match over, desk and phone: the last row cut, no sign (cut-row 15)",
+    "Mind reveal, desk: the joining note cut under the strip (cut-row 16)",
+    "Mind table, desk: long names lie over the standings, the feed and the phase strip"
+  ]
 }
