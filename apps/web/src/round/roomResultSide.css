@@ -50,7 +50,8 @@ html[data-sk-view='desktop']
   .round-result--room[data-layout='list'][data-next]
   > .room-result-next {
   grid-row: 1 / 4;
-  margin-bottom: calc(var(--room-more) + var(--fit, 1) * 8px);
+  /* The standings' height, their air below (`--room-air`) and the gap between the two. */
+  margin-bottom: calc(var(--room-more) + var(--room-air) + var(--fit, 1) * 8px);
 }
 
 html[data-sk-view='desktop']

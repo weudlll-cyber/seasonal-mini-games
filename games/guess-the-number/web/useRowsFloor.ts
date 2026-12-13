@@ -3,8 +3,8 @@
  * @module games/guess-the-number/web
  * @brief  A list section's floor of whole rows: its title and its first rows, measured.
  *
- * Responsibility: 02 §12.1 (O209, E1). "Just in" gives its rows to the stage down to two whole
- *                 rows; a row is one line or two (with its comment), so the floor is measured, not
+ * Responsibility: 02 §12.1 (O209, E1; O236). "Just in" gives its rows to the stage down to one
+ *                 whole row; a row is one line or two (with its comment), so the floor is measured, not
  *                 guessed: the section's own parts (the title, the gap, the padding) and its list's
  *                 first rows go to the section's `--gtn-rows-floor`, its least height in
  *                 ./studio.css. Measured again in the next frame after the section's or the list's

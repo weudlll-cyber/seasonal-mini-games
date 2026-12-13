@@ -27,7 +27,7 @@
 }
 
 /* The rows' box (the kit's ScrollBox): where the stage is short it gives its rows first, down to
-   the section's floor of two whole rows (./studio.css; O209, E1); the kit's "More below" is the box's own bottom border. */
+   the section's floor of one whole row (./studio.css; O209, E1; O236); the kit's "More below" is the box's own bottom border. */
 .gtn-justin-box {
   flex: 0 1 auto;
   min-height: 0;

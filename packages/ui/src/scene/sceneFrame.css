@@ -86,6 +86,12 @@
   overflow: hidden auto;
 }
 
+/* Its "More below" lies on the game's room, often dark: the words take the room's own ink, not the
+   page's muted grey (round 22). */
+.smg-scene .smg-scene-object.smg-scene-object::after {
+  color: var(--smg-scene-on-bg, var(--sk-color-text-muted));
+}
+
 /* A row of the standings or the ranking: the place, then the rest in one line where it fits; a
    long part wraps, nothing is cut. */
 .smg-scene-row {

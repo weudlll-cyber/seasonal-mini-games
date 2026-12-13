@@ -23,6 +23,7 @@ A change that adds such a rule adds its line here.
 | A figure in a players' box            | `apps/web/src/match/waiting.css`                                                        | with the fit     | 1.5 rem                                                                 |
 | A scene's object on a phone (O235)    | `apps/web/src/round/roundScene.css`                                                     | gives way        | 12 rem; below it the round scrolls inside itself                        |
 | The rows of a list box (kit v0.62.0)  | the kit's `useWholeRows` (RoomPanel, ranking, "Just in", round log)                     | whole rows shown | whole rows only; where not one row fits, nothing is cut                 |
+| Guess The Number's "Just in" (O236)   | `games/guess-the-number/web/studio.css`, `useRowsFloor.ts`                              | gives way        | its title and one whole row with the "More below" strip                 |
 
 ## Parts without a stop point (not changed in round 22)
 

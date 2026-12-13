@@ -73,9 +73,11 @@
   width: min(100%, calc(34 * var(--u, 1rem)));
 }
 
-/* "Just in" shrinks down to its floor of two whole rows and its title (./useRowsFloor), not past it,
-   and the kit's "More below" strip on top: the measure has the rows only, and with whole rows (kit
-   v0.62.0) the second one gave way to the strip. Without a measure the sum is invalid, so `auto`. */
+/* "Just in" shrinks down to its floor of one whole row and its title (./useRowsFloor, O236), not past
+   it, and the kit's "More below" strip on top: the measure has the row only, and with whole rows (kit
+   v0.62.0) a row under the strip is not shown. Two rows and the strip did not fit a 1280 × 630 window,
+   where the stage then reached past its object with no sign. Without a measure the sum is invalid, so
+   `auto`. */
 .gtn-stage > .gtn-justin {
   flex: 0 1 auto;
   min-height: calc(var(--gtn-rows-floor) + var(--sk-scroll-fade-height));
