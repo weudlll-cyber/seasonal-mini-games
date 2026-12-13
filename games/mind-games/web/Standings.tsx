@@ -34,7 +34,7 @@ function Parts(p: { readonly row: StandingRow; readonly you: boolean }): ReactEl
       <span className="mg-standing-name">
         {/* The player's figure as a small bust before the name (O212 K2). */}
         <Bust code={p.row.figure} seed={p.row.playerKey} />
-        <span className="mg-standing-text" title={p.row.name}>
+        <span className="mg-standing-text smg-name-fit" title={p.row.name}>
           <NameWords name={p.row.name} />
         </span>
         {p.you ? <b className="mg-standing-you"> you</b> : null}

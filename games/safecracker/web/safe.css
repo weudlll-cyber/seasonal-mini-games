@@ -29,6 +29,8 @@ html[data-sk-view='desktop'] .sc-result {
   /* Written with the kit's `--fit`, so the safe follows the result's scale (O221). */
   width: calc(9.5rem * var(--fit, 1));
   aspect-ratio: 1;
+  /* The code is sized by the opening (below). */
+  container-type: size;
   /* Room at the right for the door swung open. */
   margin-right: calc(2.25rem * var(--fit, 1));
 }
@@ -53,7 +55,9 @@ html[data-sk-view='desktop'] .sc-result {
 .sc-result-code {
   color: #241703;
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: var(--sk-fit-font-size-title, var(--sk-font-size-title));
+  /* One line at every code length: never wider than the opening it stands in. */
+  font-size: min(var(--sk-fit-font-size-title, var(--sk-font-size-title)), 15cqi);
+  white-space: nowrap;
   font-weight: var(--sk-font-weight-heading);
   letter-spacing: 0.08em;
 }

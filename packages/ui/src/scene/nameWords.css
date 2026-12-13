@@ -4,9 +4,19 @@
  * @brief  One word of a player's name: never broken, so a name wraps between words only.
  *
  * Responsibility: round 11, piece 1 (./NameWords). A word of a name never breaks, not after a hyphen
- *                 and not inside the word; a box that holds it is at least as wide as its widest word.
+ *                 and not inside the word; a box that holds it is at least as wide as its widest word,
+ *                 except a box marked `.smg-name-fit` (the podium, the winners, Mind's standings).
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 .smg-name-word {
   white-space: nowrap;
+}
+
+/* In a box that cannot grow (`.smg-name-fit`): a word stays whole while it fits; a wider one breaks at
+   its hyphens, so a name never lies over its neighbour (round 22). */
+.smg-name-fit .smg-name-word {
+  display: inline-block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

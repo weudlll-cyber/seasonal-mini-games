@@ -185,7 +185,7 @@
 .mg-standing {
   height: calc(2.5 * var(--mg-t));
   display: grid;
-  grid-template-columns: calc(1.6 * var(--mg-t)) minmax(min-content, 1fr) auto;
+  grid-template-columns: calc(1.6 * var(--mg-t)) minmax(0, 1fr) auto;
   align-items: center;
   /* Small gaps, so the name has 100 px of room beside its bust and "you" (re-check 48065551769). */
   gap: calc(0.2 * var(--mg-t));
@@ -205,11 +205,12 @@
   margin-inline-end: 0;
 }
 
-/* The name whole, wrapping between words only (O214 N4, ./NameWords). */
+/* The name whole, wrapping between words and, where the column is too narrow, at its hyphens (O214
+   N4, @smg/ui nameWords.css), on tight lines so two fit the row. */
 .mg-standing-text {
-  min-width: min-content;
+  min-width: 0;
   white-space: normal;
-  overflow-wrap: normal;
+  line-height: 1;
 }
 
 .mg-standing-you {

@@ -218,6 +218,26 @@ html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] .round-stan
   display: flex;
 }
 
+/* On the head's own line, so a low box keeps a row of the list in sight beside it (round 22); under
+   the head only where the width has no room. */
+html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] > .round-standings-pin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--sk-space-2);
+}
+
+html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] .round-standings-head {
+  flex: 1 1 auto;
+  padding-bottom: 0;
+}
+
+html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] .round-standings-own {
+  flex: 1 1 14rem;
+  border-top: 0;
+  padding-block: 0;
+}
+
 /* "Round history", its button and list: ./resultLines.css. */
 
 /* A desktop (the reference composition, N1): the standings' rows 5 px above and below (T367), the

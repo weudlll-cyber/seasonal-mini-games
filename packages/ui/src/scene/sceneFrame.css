@@ -202,6 +202,20 @@ html[data-sk-view='desktop'] .smg-scene-standings {
   padding: calc(0.25 * var(--u)) var(--sk-space-2);
 }
 
+/* The standings' column is narrow: thin sides, so a name has the room (round 22). */
+.smg-scene[data-composition] .smg-scene-standings {
+  padding-inline: var(--sk-space-1);
+}
+
+.smg-scene[data-composition] .smg-scene-standings .smg-scene-row {
+  gap: calc(0.3 * var(--u));
+  padding-inline: calc(0.2 * var(--u));
+}
+
+.smg-scene[data-composition] .smg-scene-standings .smg-scene-place {
+  min-width: 1ch;
+}
+
 .smg-scene[data-composition] .smg-scene-own {
   margin-bottom: calc(0.25 * var(--u));
 }

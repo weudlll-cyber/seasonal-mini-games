@@ -50,6 +50,15 @@
   border-width: 3px;
 }
 
+/* A phone: six digits on one row beside the dial (round 22). */
+html[data-sk-view='phone'] .sc-wheels {
+  gap: calc(0.25 * var(--u, 1rem));
+}
+
+html[data-sk-view='phone'] .sc-wheel {
+  min-width: calc(1.45 * var(--u, 1rem));
+}
+
 /* The dial: a fixed ring of upright numbers round a turning disc. */
 .sc-dial {
   grid-area: dial;

@@ -4,7 +4,8 @@
  * @brief  Each player's tag, colour and marker shape, for rounds with 20 players or more.
  *
  * Responsibility: a player is told apart by a short tag, "you" for the viewer, else their
- *                 number as public views show it ("p3"; a Quick Test bot "bot-07" as "b7"),
+ *                 number as public views show it ("p3"; a Quick Test bot "bot-07" as "b7", a
+ *                 demo match's named bot by its initials),
  *                 with a colour and a marker shape only to support it (O62): eight colours
  *                 (the `--mark-1` … `--mark-8` tokens, whose hues the heat scale does not use)
  *                 times three shapes (filled dot, ring, square) give 24 combinations, handed
@@ -34,8 +35,15 @@ export const MARK_SHAPES: readonly MarkShape[] = ['dot', 'ring', 'square'];
 // The tag of a player key as public views name them: "p3", a bot "b7"; "you" for the viewer.
 export function tagOf(key: string, viewerKey: string | null): string {
   if (key === viewerKey) return 'you';
-  // A Quick Test bot's number without its leading zeros: "bot-07" is "b7".
-  return /^bot-\d+$/.test(key) ? `b${String(Number(key.slice(4)))}` : key;
+  if (!key.startsWith('bot-')) return key;
+  // A Quick Test bot's number without its leading zeros ("bot-07" is "b7"); the demo match's named
+  // bots by their initials ("bot-Montgomery-Reed" is "bMR").
+  const name = key.slice(4);
+  if (/^\d+$/.test(name)) return `b${String(Number(name))}`;
+  return `b${name
+    .split('-')
+    .map((word) => word.charAt(0))
+    .join('')}`;
 }
 
 // The colour and shape of the i-th player in join order: colours first, then the next shape.

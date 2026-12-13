@@ -6,7 +6,8 @@
  * Responsibility: DECISIONS O213 M4. The places stand side by side at the foot, the first's step the
  *                 highest; a step is the room's solid panel (./room.css tokens) with the place in
  *                 large type, so it reads on every room; the name is on a small plate of the same
- *                 ground, whole, wrapping where it is long. Sizes follow the text size (rem) and, on a desktop, the
+ *                 ground, whole; a place grows with its name, and only a row without room breaks a
+ *                 long name at its hyphens. Sizes follow the text size (rem) and, on a desktop, the
  *                 result's scale (`--fit`, O221); a phone's are fixed.
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -21,8 +22,9 @@
 }
 
 .smg-podium-place {
-  width: calc(5.5rem * var(--fit, 1));
-  min-width: 0;
+  /* As wide as its name where the row has room, down to the figure's own width. */
+  flex: 0 1 auto;
+  min-width: calc(5.5rem * var(--fit, 1));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -82,7 +84,7 @@
 /* A phone: the kit gives the reveal only the height above the first three placings (K138), so the
    podium is lower there and leaves the game's reveal its room (round 9's pictures). */
 html[data-sk-view='phone'] .smg-podium-place {
-  width: 4.5rem;
+  min-width: 4.5rem;
   gap: 0.1rem;
 }
 

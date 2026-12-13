@@ -149,6 +149,13 @@
   grid-area: dock;
 }
 
+/* The input row lies on the game's room, which may be dark: the ready ring keeps its own ground,
+   so its track and check mark show (round 22). */
+.round-live[data-view='phone'][data-layout='scene'] > .round-input .round-ring {
+  background: var(--sk-color-surface);
+  border-radius: 50%;
+}
+
 /* A sheet on a phone covers the ranking's part only: the object and the input row stay in view,
    so the player can still guess (O48). */
 .round-live[data-view='phone'][data-layout='scene'] > .focus-panel {

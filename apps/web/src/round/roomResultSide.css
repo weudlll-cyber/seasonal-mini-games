@@ -8,7 +8,7 @@
  *                 spacing in a lobby, so inside the room they are made close (the kit's `--fit` scales
  *                 the gaps, the figures, the team result in two columns): "Next round" shows its heading, its line and at least
  *                 one whole row of figures with their names under "Players" (a list game: it spans the three rows and the standings keep
- *                 a seam of their own, `--room-more`; a member is the figure over one line), the team result and the match
+ *                 a seam of their own, `--room-more`; a member is the figure over one line, or two where the name is long), the team result and the match
  *                 standings' heading, the viewer's row and the next row the
  *                 same; a longer list scrolls inside its box with the kit's "More below". The lists are not fixed
  *                 parts of the fit: the floor part `.room-result-floor` (a hidden box the height of their least
@@ -135,17 +135,29 @@ html[data-sk-view='desktop']
    name, the team's icon and the connection side by side (the lobby stacks them in three lines), so a
    row is 62 to 76 px, not 107 to 121, and a whole row shows at 1024 x 600 (round 20, kit v0.60.5 finding 1). */
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .smg-member {
-  display: grid;
-  grid-template-columns: minmax(0, max-content) auto auto;
+  max-width: none;
+  flex-flow: row wrap;
   justify-content: center;
+  align-content: flex-start;
   column-gap: 4px;
 }
 
+/* The figure on a line of its own; the icons go under a name too long to share its line, so no
+   name breaks inside a word. */
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .smg-member-figure {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: calc(2.5rem * var(--fit, 1));
+  flex: 0 0 100%;
+  display: flex;
+  justify-content: center;
+  width: auto;
   margin-bottom: 0.15rem;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-next
+  .smg-member-figure
+  > * {
+  width: calc(2.5rem * var(--fit, 1));
 }
 
 /* The floor's fixed part: a box the height of the lists' least row, at the left under the stage; the lists

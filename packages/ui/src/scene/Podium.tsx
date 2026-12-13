@@ -50,7 +50,7 @@ export function Podium({ places }: { readonly places: readonly PodiumPlace[] }):
           <span className="smg-podium-figure">
             <Figure code={p.figure} seed={p.key} color={null} own={p.own} cheer />
           </span>
-          <span className="smg-podium-name" title={p.name}>
+          <span className="smg-podium-name smg-name-fit" title={p.name}>
             <NameWords name={p.name} />
           </span>
           <span className="smg-podium-step">

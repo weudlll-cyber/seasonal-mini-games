@@ -77,7 +77,7 @@ export function CheerRow(p: CheerRowProps): ReactElement {
           style={{ '--smg-delay': `${String(i * STAGGER_MS)}ms` } as CSSProperties}
         >
           <Figure code={w.figure} seed={w.key} color={w.color} own={w.own} cheer />
-          <span className="smg-cheer-name" title={w.name}>
+          <span className="smg-cheer-name smg-name-fit" title={w.name}>
             <NameWords name={w.name} />
           </span>
         </span>

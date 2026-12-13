@@ -122,12 +122,6 @@
   padding-block: calc(var(--fit, 1) * var(--sk-space-1));
 }
 
-/* A name is a word: it stays on one line (a table's wrapper scrolls sideways where the column is narrower), so no name
-   breaks at its hyphen ("bot-" and "15", round 15, rule d). */
-.round-result--room .player-name {
-  white-space: nowrap;
-}
-
 .round-result--room .round-table .round-player {
   display: inline-flex;
   flex-wrap: nowrap;
@@ -143,8 +137,9 @@
 }
 
 /* "Closest to winning" in its half of the row: one column, ranked down, a row wrapping its words
-   under the name where it has no room, rather than cutting them. */
-.round-result--room .round-closest-rows {
+   under the name where it has no room, rather than cutting them. `[data-sk-view]` so that it wins
+   over the desktop's two columns (./closest.css), in which a long name broke inside its word. */
+html[data-sk-view] .round-result--room .round-closest-rows {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: none;
   grid-auto-flow: row;
@@ -162,8 +157,10 @@
 }
 
 /* The room's tables in a column narrower than their set widths (a board game's placings at
-   1024 x 600): laid out by their content, so "Guesses" and "Points" keep their words' width and
-   the player column gives way, its names wrapping whole (O214 N4). */
+   1024 x 600, or names of 24 characters at 1279 x 663): laid out by their content, so "Guesses"
+   and "Points" keep their words' width and the player column gives way, its names wrapping whole
+   (O214 N4): at a hyphen, and only a name wider than the column (a short one, "bot-15", never
+   breaks, round 15, rule d). */
 .round-result--room .round-table {
   table-layout: auto;
 }
