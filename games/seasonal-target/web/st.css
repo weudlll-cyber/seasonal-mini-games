@@ -169,6 +169,12 @@ html[data-sk-view='desktop'] .st-input > .st-typed {
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* A line here is a sentence: the name runs on into it. As a box of half the line (@smg/ui) a name that
+   wrapped left its colon standing far to the right (round 22). */
+.st-players .smg-one-line {
+  display: inline;
+}
+
 /* A phone (the loupe's fields): narrow padding, so "30" fits (night-5 review). */
 html[data-sk-view='phone'] .st-field input {
   width: calc(3.5 * var(--u, 1rem));
