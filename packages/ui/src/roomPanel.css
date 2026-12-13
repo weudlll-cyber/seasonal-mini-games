@@ -19,9 +19,13 @@
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  /* The containing block of what is placed inside (the visually hidden labels of a list): else one
-     far down the list stretches the screen around the panel, which then scrolls by empty space
-     (round 22: the result room by 57 px). */
+}
+
+/* The containing block of what is placed inside (the visually hidden labels of a list): else one far down the list
+   stretches the screen around the panel, which then scrolls by empty space (round 22: the result room by 57 px).
+   On the body's children, not on the body itself: a positioned scroll box is hit under its bottom strip by the rows
+   it has clipped there. No specificity, so a sticky or absolute part keeps its own position. */
+:where(.room-panel-body) > * {
   position: relative;
 }
 

@@ -7,23 +7,25 @@ A change that adds such a rule adds its line here.
 
 ## Parts with a stop point
 
-| Part                                  | Where the rule is                                                                       | Shrinks or grows | Stops at                                                                |
-| ------------------------------------- | --------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------- |
-| A round's scene, the result screens   | the kit's `useFitScale` (RoundBody, SceneFrame, ResultScreen, RoomResult, Mind's Scene) | down and up      | the kit's 0.6 to 1.5; text never under 14 px                            |
-| Guess The Number's range title        | `games/guess-the-number/web/gtn.css`                                                    | with its width   | 1.05 to 1.9 units                                                       |
-| Safecracker's code line               | `games/safecracker/web/sc.css`                                                          | with its width   | 1.05 to 1.9 units                                                       |
-| Bomb Defusal's timer digits           | `games/bomb-defusal/web/bombArt.css`                                                    | with the drawing | never under the kit's small text size; no upper stop but the drawing    |
-| Seasonal Target's tile tag            | `games/seasonal-target/web/tiles.css`                                                   | with the tile    | never under 0.875 rem (14 px)                                           |
-| Seasonal Target's direction on a tile | `games/seasonal-target/web/tiles.css`                                                   | with the tile    | never under half a unit                                                 |
-| A round's info and ranking columns    | `apps/web/src/round/round.css`, `roomResult.css`                                        | with the window  | 15 to 340 px, 16 rem to 376 px                                          |
-| The lobby's list box                  | `apps/web/src/lobby/lobby.css`                                                          | takes the rest   | at least 6 rem                                                          |
-| A result's lower row                  | `apps/web/src/round/resultOwn.css`, `roomResult*.css`                                   | takes the rest   | 150 px, or the screen's `--own-floor` (104 px: one row), `--room-floor` |
-| Lists of names with "+N more"         | `apps/web/src/round/useFit.ts`, `packages/ui/src/useFit.ts`                             | fewer items      | whole items only                                                        |
-| The result's cheering winners         | `games/mind-games/web/resultScene.css`                                                  | with the fit     | 2.4 rem × 0.6                                                           |
-| A figure in a players' box            | `apps/web/src/match/waiting.css`                                                        | with the fit     | 1.5 rem                                                                 |
-| A scene's object on a phone (O235)    | `apps/web/src/round/roundScene.css`                                                     | gives way        | 12 rem; below it the round scrolls inside itself                        |
-| The rows of a list box (kit v0.62.0)  | the kit's `useWholeRows` (RoomPanel, ranking, "Just in", round log)                     | whole rows shown | whole rows only; where not one row fits, nothing is cut                 |
-| Guess The Number's "Just in" (O236)   | `games/guess-the-number/web/studio.css`, `useRowsFloor.ts`                              | gives way        | its title and one whole row with the "More below" strip                 |
+| Part                                         | Where the rule is                                                                       | Shrinks or grows | Stops at                                                                |
+| -------------------------------------------- | --------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------- |
+| A round's scene, the result screens          | the kit's `useFitScale` (RoundBody, SceneFrame, ResultScreen, RoomResult, Mind's Scene) | down and up      | the kit's 0.6 to 1.5; text never under 14 px                            |
+| Guess The Number's range title               | `games/guess-the-number/web/gtn.css`                                                    | with its width   | 1.05 to 1.9 units                                                       |
+| Safecracker's code line                      | `games/safecracker/web/sc.css`                                                          | with its width   | 1.05 to 1.9 units                                                       |
+| Bomb Defusal's timer digits                  | `games/bomb-defusal/web/bombArt.css`                                                    | with the drawing | never under the kit's small text size; no upper stop but the drawing    |
+| Seasonal Target's tile tag                   | `games/seasonal-target/web/tiles.css`                                                   | with the tile    | never under 0.875 rem (14 px)                                           |
+| Seasonal Target's direction on a tile        | `games/seasonal-target/web/tiles.css`                                                   | with the tile    | never under half a unit                                                 |
+| A round's info and ranking columns           | `apps/web/src/round/round.css`, `roomResult.css`                                        | with the window  | 15 to 340 px, 16 rem to 376 px                                          |
+| The lobby's list box                         | `apps/web/src/lobby/lobby.css`                                                          | takes the rest   | at least 6 rem                                                          |
+| A result's lower row                         | `apps/web/src/round/resultOwn.css`, `roomResult*.css`                                   | takes the rest   | 150 px, or the screen's `--own-floor` (104 px: one row), `--room-floor` |
+| Lists of names with "+N more"                | `apps/web/src/round/useFit.ts`, `packages/ui/src/useFit.ts`                             | fewer items      | whole items only                                                        |
+| The result's cheering winners                | `games/mind-games/web/resultScene.css`                                                  | with the fit     | 2.4 rem × 0.6                                                           |
+| A figure in a players' box                   | `apps/web/src/match/waiting.css`                                                        | with the fit     | 1.5 rem                                                                 |
+| A scene's object on a phone (O235)           | `apps/web/src/round/roundScene.css`                                                     | gives way        | 12 rem; below it the round scrolls inside itself                        |
+| The rows of a list box (kit v0.62.0)         | the kit's `useWholeRows` (RoomPanel, ranking, "Just in", round log)                     | whole rows shown | whole rows only; where not one row fits, nothing is cut                 |
+| Guess The Number's "Just in" (O236)          | `games/guess-the-number/web/studio.css`, `useRowsFloor.ts`                              | gives way        | its title and one whole row with the "More below" strip                 |
+| Guess The Number's text in the object        | `packages/ui/src/scene/SceneFrame.tsx` (`objectWholeRows`)                              | scrolls          | whole lines and whole panels only above "More below"                    |
+| A scene round that scrolls itself on a phone | `apps/web/src/round/FocusShell.tsx`                                                     | scrolls          | whole rows only above "More below"                                      |
 
 ## Parts without a stop point (not changed in round 22)
 

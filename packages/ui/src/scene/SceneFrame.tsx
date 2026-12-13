@@ -21,14 +21,14 @@
  *                 phone (./useSceneView) the object is a fitted root of its own (the kit's `useFitScale`, `self`). What the
  *                 floors leave over scrolls in the object's box, a Tab stop while it does
  *                 (`useScrollTabStop`). Layout and motion: ./sceneFrame.css.
- * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollTabStop), @seasonal/kit/plain.css
+ * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollTabStop, useWholeRows), @seasonal/kit/plain.css
  *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ../Bust, ./NameWords,
  *                 ./SceneRanking, ./PictureBox, ./useSceneView, ./sceneFrame.css
  * Used by:        ../index (games/<game>/web)
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
-import { useFitScale, useScrollTabStop } from '@seasonal/kit/react';
-import { useCallback, type ReactElement, type ReactNode } from 'react';
+import { useFitScale, useScrollTabStop, useWholeRows } from '@seasonal/kit/react';
+import { useCallback, useRef, type ReactElement, type ReactNode } from 'react';
 
 import { Bust } from '../Bust.js';
 import { NameWords } from './NameWords.js';
@@ -59,6 +59,9 @@ export interface SceneFrameProps<R extends SceneRankRow> {
   readonly ranking: SceneRankingProps<R>;
   // The object's content in short: a new key fits it from its full size again.
   readonly fitKey?: string;
+  // The object's box, where it scrolls, shows whole lines only above "More below" (the kit's whole
+  // rows). Not for an object that is one drawing: it would be hidden as a whole.
+  readonly objectWholeRows?: boolean;
 }
 
 // The first three lines and the viewer's own where it is not among them (K138).
@@ -113,8 +116,11 @@ export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): React
     true,
   );
   const scrolls = useScrollTabStop(undefined, 'This round');
+  const box = useRef<HTMLDivElement | null>(null);
+  useWholeRows(box, p.objectWholeRows === true);
   const object = useCallback(
     (el: HTMLDivElement | null): void => {
+      box.current = el;
       fit.current = picture ? null : el;
       // A fit of its own left from before the window became a desktop's would hide the picture's.
       if (picture && el !== null) {

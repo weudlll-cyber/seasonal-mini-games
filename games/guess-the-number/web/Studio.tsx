@@ -125,6 +125,8 @@ export function Studio(p: StudioProps): ReactElement {
       viewerKey={p.viewerKey}
       ranking={{ ...p.view.ranking, renderRow, signature: rankSignature, figures: p.figures }}
       fitKey={fitKey.join('|')}
+      // Lines of text: a phone too low for them hides "Just in" whole, not half of its heading.
+      objectWholeRows
     />
   );
 }

@@ -21,12 +21,18 @@
  *                 (`data-layout`). A scene game's container on a phone says "More below" where it
  *                 scrolls inside itself (round 22; ./roundScene.css).
  * Depends on:     react, @smg/contracts, ../chat/chatArrivals, ./FocusBar, ./FocusPanel,
- *                 ./RoundSide, ./panels, @seasonal/kit/react (useFullscreen, usePanels, useScrollHint,
+ *                 ./RoundSide, ./panels, @seasonal/kit/react (useFullscreen, usePanels, useScrollHint, useWholeRows,
  *                 DockView), ./focus.css
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/07-integration.md §2
  */
-import { useFullscreen, usePanels, useScrollHint, type DockView } from '@seasonal/kit/react';
+import {
+  useFullscreen,
+  usePanels,
+  useScrollHint,
+  useWholeRows,
+  type DockView,
+} from '@seasonal/kit/react';
 import type { PlayerMark } from '@smg/game-sdk';
 import type { RoundStateView, TeamName } from '@smg/contracts';
 import { useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
@@ -121,9 +127,11 @@ export function FocusShell(p: FocusShellProps): ReactElement {
   // embedded chat counts itself and is told whether its panel is open (`sight`).
   const { unread, arrived, sight } = useChatArrivals(panels.open === 'chat');
   // A scene round on a phone scrolls inside itself where its floors do not fit: the kit's "More
-  // below" (round 22). Elsewhere the container never scrolls and takes no sign.
+  // below" (round 22), and above its strip whole rows only, so no ranking row is half shown there.
+  // Elsewhere the container never scrolls and takes no sign.
   useScrollHint(box);
   const scrolls = p.view === 'phone' && p.layout === 'scene';
+  useWholeRows(box, scrolls);
   return (
     <ChatArrivals.Provider value={arrived}>
       <HostChatSight.Provider value={sight}>

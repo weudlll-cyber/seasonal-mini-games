@@ -8,7 +8,7 @@
  *                 run's findings (the play folder's, or a shots branch's) to `docs/runs/<sha>.json`;
  *                 `... table <earlier sha> <sha>` writes `docs/runs/<sha>-vs-<earlier>.md` with the
  *                 NEW, GONE and STAYED findings and their counts by kind. A finding is the same when
- *                 game, role, window, phase, kind and words are, names and numbers left out. Faults
+ *                 game, role, window, kind and words are, names and numbers left out. Faults
  *                 seen only in pictures are added by hand to the file's `seen` list. Goes when the
  *                 kit's sk-play does this itself (kit v0.63.0).
  * Depends on:     node:child_process, node:fs, node:os, node:path
@@ -51,8 +51,10 @@ interface Run {
 
 // The words without what chance changes: the quoted element text and every number.
 const words = (what: string): string => what.replace(/"[^"]*"/g, '""').replace(/\d+(\.\d+)?/g, '#');
+// The same fault is the same element: the phase is where the probe happened to sample it, and the
+// kit's `sk-scroll-box` class on a box names no other box.
 const keyOf = (f: Finding): string =>
-  [f.game, f.role, f.window, f.phase, f.kind, words(f.what)].join('|');
+  [f.game, f.role, f.window, f.kind, words(f.what).replaceAll('.sk-scroll-box', '')].join('|');
 
 function kindOf(kind: string): (typeof KINDS)[number] {
   if (/^sign/i.test(kind)) return 'sign';
