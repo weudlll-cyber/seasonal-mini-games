@@ -128,9 +128,10 @@ export function FocusShell(p: FocusShellProps): ReactElement {
   const { unread, arrived, sight } = useChatArrivals(panels.open === 'chat');
   // A scene round on a phone scrolls inside itself where its floors do not fit: the kit's "More
   // below" (round 22), and above its strip whole rows only, so no ranking row is half shown there.
-  // Elsewhere the container never scrolls and takes no sign.
-  useScrollHint(box);
+  // Elsewhere the container never scrolls and is not watched: a mark there would claim a sign it has not.
+  const unwatched = useRef<HTMLDivElement>(null);
   const scrolls = p.view === 'phone' && p.layout === 'scene';
+  useScrollHint(scrolls ? box : unwatched);
   useWholeRows(box, scrolls);
   return (
     <ChatArrivals.Provider value={arrived}>

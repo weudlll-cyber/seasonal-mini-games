@@ -21,13 +21,14 @@
  *                 phone (./useSceneView) the object is a fitted root of its own (the kit's `useFitScale`, `self`). What the
  *                 floors leave over scrolls in the object's box, a Tab stop while it does
  *                 (`useScrollTabStop`). Layout and motion: ./sceneFrame.css.
- * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollTabStop, useWholeRows), @seasonal/kit/plain.css
+ * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollHint, useScrollTabStop,
+ *                 useWholeRows), @seasonal/kit/plain.css
  *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ../Bust, ./NameWords,
  *                 ./SceneRanking, ./PictureBox, ./useSceneView, ./sceneFrame.css
  * Used by:        ../index (games/<game>/web)
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
-import { useFitScale, useScrollTabStop, useWholeRows } from '@seasonal/kit/react';
+import { useFitScale, useScrollHint, useScrollTabStop, useWholeRows } from '@seasonal/kit/react';
 import { useCallback, useRef, type ReactElement, type ReactNode } from 'react';
 
 import { Bust } from '../Bust.js';
@@ -117,6 +118,11 @@ export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): React
   );
   const scrolls = useScrollTabStop(undefined, 'This round');
   const box = useRef<HTMLDivElement | null>(null);
+  const unwatched = useRef<HTMLDivElement | null>(null);
+  // On a phone the kit's fit marks the object it fits; inside a desktop's picture nothing would, and
+  // the object would scroll with no sign (the warning line under the scene takes that height away).
+  const marked = p.objectWholeRows === true && picture;
+  useScrollHint(marked ? box : unwatched);
   useWholeRows(box, p.objectWholeRows === true);
   const object = useCallback(
     (el: HTMLDivElement | null): void => {
@@ -139,7 +145,11 @@ export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): React
     >
       {picture ? <PictureBox /> : null}
       <SceneStandings rows={p.standings ?? []} viewerKey={p.viewerKey} />
-      <div ref={object} className="smg-scene-object" data-scene-row="top">
+      <div
+        ref={object}
+        className={marked ? 'smg-scene-object sk-scroll-box' : 'smg-scene-object'}
+        data-scene-row="top"
+      >
         {p.object}
       </div>
       <SceneRanking {...p.ranking} />
