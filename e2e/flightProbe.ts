@@ -80,16 +80,18 @@ function added(before: readonly string[], now: readonly string[]): string[] {
   return [...now];
 }
 
-// Nothing of a flight is left after its life: judged on the page's own timers, a task after
+// Nothing of a flight is left after its life: judged on the page's own timers, 0.2 s after
 // one due 0.2 s past it, so a page held up (by this probe's measuring among others) delays
-// the check just as it delays the band's own removal (measured unprobed: 2.40–2.44 s).
+// the check just as it delays the band's own removal (measured unprobed: 2.40–2.44 s). The
+// second wait is for React's render: a task of its own, which a zero timeout can overtake on a
+// loaded runner (it did, three flights of one wave).
 function overstay(p: Probe, f: Element): void {
   const life = own(f).standEnd + p.times.fade;
   window.setTimeout(() => {
     window.setTimeout(() => {
       if (f.isConnected)
         bad(p, 'leftover', `a flight still in the band after its ${String(life)} ms`);
-    }, 0);
+    }, 200);
   }, life + 200);
 }
 
