@@ -180,9 +180,12 @@ html[data-sk-view='phone'] .mg-result {
   --mg-icon: 28px;
 }
 
+/* "Round history" stands in the top right corner: the headline takes the full width under it, not the
+   width beside it (round 22: four lines at 390 px). */
 html[data-sk-view='phone'] .mg-result-head {
   display: grid;
   gap: 2px;
+  padding: var(--sk-hit-target) 0 0;
 }
 
 html[data-sk-view='phone'] .mg-result-head p {
