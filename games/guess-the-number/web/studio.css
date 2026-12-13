@@ -158,6 +158,20 @@
   margin: 0;
 }
 
+/* The title, and beside it a spectator's player (./LedPanel); a long name goes under it. */
+.gtn-led-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: calc(0.75 * var(--u, 1rem));
+}
+
+/* In the caption's size: a line of body text here left "Just in" a few pixels short. */
+.gtn-led-head > .gtn-led-who {
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+}
+
 .gtn-led-title {
   color: var(--gtn-led-dim);
   font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));

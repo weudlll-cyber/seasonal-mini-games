@@ -33,7 +33,6 @@
     column-gap: calc(0.75 * var(--u));
   }
 
-  .gtn-led-who,
   .gtn-led-comment {
     flex: 1 0 100%;
   }
