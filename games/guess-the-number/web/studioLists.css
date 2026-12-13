@@ -14,6 +14,9 @@
  */
 /* "Just in": the newest four on the veil; the section yields its height to the stage (./studio.css). */
 .gtn-justin {
+  /* The box's "More below" words are muted text: on the dark veil they take the veil's dim ink. */
+  --sk-color-text-muted: var(--gtn-on-veil-dim);
+
   display: flex;
   flex-direction: column;
   gap: calc(0.2 * var(--u, 1rem));

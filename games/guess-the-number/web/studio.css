@@ -73,10 +73,12 @@
   width: min(100%, calc(34 * var(--u, 1rem)));
 }
 
-/* "Just in" shrinks down to its floor of two whole rows and its title (./useRowsFloor), not past it. */
+/* "Just in" shrinks down to its floor of two whole rows and its title (./useRowsFloor), not past it,
+   and the kit's "More below" strip on top: the measure has the rows only, and with whole rows (kit
+   v0.62.0) the second one gave way to the strip. Without a measure the sum is invalid, so `auto`. */
 .gtn-stage > .gtn-justin {
   flex: 0 1 auto;
-  min-height: var(--gtn-rows-floor, auto);
+  min-height: calc(var(--gtn-rows-floor) + var(--sk-scroll-fade-height));
 }
 
 /* The two spotlights, drawn by the scene's root behind its parts: the scene clips them at its

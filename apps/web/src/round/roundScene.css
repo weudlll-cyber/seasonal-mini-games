@@ -93,9 +93,10 @@
 /* A phone: the head, the object, the input row, then the viewer's own row and the ranking. On a
    short phone (375 × 667, or the keyboard open) the input row stays on screen: the ranking gives
    its rows first, down to its floor (its min-content: the caption, the own row and the frame's
-   floor of rows), then the object shrinks, fitted (T394, 02d §11). */
+   floor of rows), then the object shrinks, fitted (T394, 02d §11), down to its stop of 12 rem
+   (O235: with a 32 px root font it had no height left at all). */
 .round-live[data-view='phone'][data-layout='scene'] {
-  grid-template-rows: auto auto minmax(0, max-content) auto minmax(min-content, 1fr);
+  grid-template-rows: auto auto minmax(12rem, max-content) auto minmax(min-content, 1fr);
   grid-template-areas: 'bar' 'head' 'top' 'dock' 'rest';
   /* A phone too low even for that (844 × 480 with a tall input row): the view scrolls, so the own
      row stays within reach under the input instead of being cut at the chat's bar. */

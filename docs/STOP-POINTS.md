@@ -20,6 +20,9 @@ A change that adds such a rule adds its line here.
 | A result's lower row                  | `apps/web/src/round/resultOwn.css`, `roomResult*.css`                                   | takes the rest   | 150 px, or the screen's `--own-floor`, `--room-floor`                |
 | Lists of names with "+N more"         | `apps/web/src/round/useFit.ts`, `packages/ui/src/useFit.ts`                             | fewer items      | whole items only                                                     |
 | The result's cheering winners         | `games/mind-games/web/resultScene.css`                                                  | with the fit     | 2.4 rem × 0.6                                                        |
+| A figure in a players' box            | `apps/web/src/match/waiting.css`                                                        | with the fit     | 1.5 rem                                                              |
+| A scene's object on a phone (O235)    | `apps/web/src/round/roundScene.css`                                                     | gives way        | 12 rem; below it the round scrolls inside itself                     |
+| The rows of a list box (kit v0.62.0)  | the kit's `useWholeRows` (RoomPanel, ranking, "Just in", round log)                     | whole rows shown | whole rows only; where not one row fits, nothing is cut              |
 
 ## Parts without a stop point (not changed in round 22)
 
@@ -32,4 +35,4 @@ A change that adds such a rule adds its line here.
 | Seasonal Target's board and its tiles' faces | `games/seasonal-target/web/tiles.css`, `boardFx.css` | the largest square that fits; a tile's face follows at 48 %            |
 | A board game's square stage on a desktop     | `apps/web/src/round/round.css` (`--board-side`)      | the window's height or the width left of the columns, however small    |
 | The round's players and log boxes            | `apps/web/src/round/players.css`, `round.css`        | a share of their column's height (40 %, 45 %), no least height         |
-| List boxes with the "More below" strip       | the kit's scroll box in our panels                   | can become a sliver (kit BACKLOG 165; whole rows come with v0.62.0)    |
+| List boxes with the "More below" strip       | the kit's scroll box in our panels                   | can become a sliver (kit BACKLOG 165)                                  |

@@ -15,10 +15,10 @@
  *                 "More below" (O209). A phone (the round view's rule):
  *                 the screen is two parts, the content, the only part that scrolls (the round view
  *                 or the result at their own height, nothing scrolling inside them), and the chat
- *                 bar under it, in the layout; no fixed or sticky part. A scene game's running
- *                 round has no screen of a fixed size here either (O225, amending O208): it is
- *                 the content at its own height, and the page scrolls as a whole where it is
- *                 taller than the window (a large font), nothing cut. In the bar's form 'field' the sheet holds
+ *                 bar under it, in the layout; no fixed or sticky part. The one exception is a scene
+ *                 game's running round (O235, amending O225): it is exactly the height above the
+ *                 dock and scrolls inside itself where its floors do not fit (a large font),
+ *                 nothing cut. In the bar's form 'field' the sheet holds
  *                 the messages only (the bar has the field); in the form 'line' the bar is the
  *                 line alone (O109), the kit's own 54 px. The strip has one height on every
  *                 desktop (`--sk-dock-strip-height`, ../shell/shell.css, O218 3). The next
@@ -164,4 +164,19 @@ html[data-sk-view='phone'] .match-docked .round-live,
 html[data-sk-view='phone'] .match-docked .round-main,
 html[data-sk-view='phone'] .match-docked .round-log-box {
   overflow: visible;
+}
+
+/* A scene round is one screen on a phone too (O208, T394): at the height above the dock, never its
+   content's, so the ranking gives way to its floor and then the object, and no row lies under the
+   docked strip (round 22, DELIVERY "v0.62.0"; with names three lines long the page scrolled and the
+   strip cut a row). Where even the floors do not fit, the round scrolls inside itself. */
+html[data-sk-view='phone'] .match-docked .match-live:has(.round-live[data-layout='scene']) {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+html[data-sk-view='phone'] .match-docked .round-live[data-layout='scene'] {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
 }
