@@ -53,7 +53,7 @@
 .mg-prefs-rounds {
   --mg-prefs-gap: calc(0.25rem + (1 - var(--fit, 1)) * 1.25rem);
   min-height: 0;
-  /* Room for the selects' margins at a small scale (up to 4 px out of their row, below). */
+  /* Room for the rows' margins at a small scale (up to 4 px out, below). */
   padding-block: 4px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr));
@@ -61,22 +61,22 @@
   align-content: start;
 }
 
-/* The label at the left, its select at the right. */
+/* The label at the left, its select at the right. A full target at every scale: where the screen is
+   scaled, a row gives up to 8 px of its height to the gaps (journey 47). The row takes the margin,
+   not its select: the panel shows whole rows only and measures the row, so the select stays inside. */
 .mg-prefs-round {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin-block: max(-4px, min(0px, calc((var(--fit, 1) - 1) * var(--sk-hit-target) / 2)));
   font-size: var(--sk-fit-font-size-body);
 }
 
 .mg-prefs-round select {
   flex: none;
   width: 170px;
-  /* A full target at every scale: where the screen is scaled its row gives up to 8 px of it,
-     which reaches into the gaps (journey 47). */
   min-height: var(--sk-hit-target);
-  margin-block: max(-4px, min(0px, calc((var(--fit, 1) - 1) * var(--sk-hit-target) / 2)));
 }
 
 .mg-prefs-note {
