@@ -101,6 +101,18 @@ html[data-sk-view='desktop'] .mg-winners .smg-cheer {
   min-width: 0;
 }
 
+/* Three winners or fewer on a desktop: each as wide as the name, so it stands on one line and the
+   standings under the cards keep their height (round 22: three lines at 1280 × 630 left them no
+   row). Narrower, it wraps as before. */
+html[data-sk-view='desktop'] .mg-winners .smg-cheerer:first-child:nth-last-child(-n + 3),
+html[data-sk-view='desktop']
+  .mg-winners
+  .smg-cheerer:first-child:nth-last-child(-n + 3)
+  ~ .smg-cheerer {
+  flex: 0 1 auto;
+  width: max-content;
+}
+
 /* A phone (the platform's rule). */
 html[data-sk-view='phone'] .mg-winners {
   gap: 6px;

@@ -67,7 +67,7 @@ html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-resu
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-floor--lower {
   grid-column: 1 / -1;
   grid-row: 3;
-  height: var(--room-floor-lower);
+  height: calc(var(--room-floor-lower) + var(--room-air));
 }
 
 /* With the waiting area (the chat is not docked, so "Next round" is a panel of the room like a list game's, round 15,

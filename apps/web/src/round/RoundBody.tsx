@@ -237,10 +237,12 @@ export function RoundBody(p: BodyProps): ReactElement {
   return (
     <>
       {stageBox}
-      {/* The kit's scroll box: where its parts do not fit, it says "More below" (O232). */}
+      {/* The kit's scroll box: where its parts do not fit, it says "More below" (O232) and ends
+          at a whole line, so no note is cut under the sign (round 22). */}
       <ScrollBox
         as="aside"
         boxRef={scrolls}
+        wholeRows
         className="round-column"
         aria-label="About this round"
         style={columnScale(composition)}

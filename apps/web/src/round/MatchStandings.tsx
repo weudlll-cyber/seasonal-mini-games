@@ -11,16 +11,19 @@
  *                 The viewer's own row stands in its place; where the head is pinned to the box's top edge (the docked
  *                 room, @smg/ui RoomPanel) the head holds a hidden-from-readers copy of it, shown while the row in the
  *                 list is out of sight: the way the round rankings pin it above the rows (../round/roomResultSide.css,
- *                 round 20).
- * Depends on:     react, @smg/contracts (MatchStandingView), @smg/game-sdk (formatNumber),
- *                 ./PlayerName
+ *                 round 20). The table's wrapper is the kit's scroll box with whole rows (round 22): where it
+ *                 is the box that scrolls, as in the match summary, it says "More below".
+ * Depends on:     react, @seasonal/kit/react (ScrollBox), @smg/contracts (MatchStandingView),
+ *                 @smg/game-sdk (formatNumber), ./PlayerName
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
+import { ScrollBox } from '@seasonal/kit/react';
 import type { MatchStandingView } from '@smg/contracts';
 import { formatNumber } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
+import '@seasonal/kit/scroll-box.css';
 import { PlayerName } from './PlayerName.js';
 import { rowAttrs } from './ResultParts.js';
 
@@ -63,11 +66,13 @@ export function MatchStandings({
     <section aria-labelledby="standings-title">
       <h2 id="standings-title">Match standings</h2>
       {/* It scrolls sideways at a large text size: a keyboard reaches it (axe). */}
-      <div
+      {/* Where it is the box that scrolls (the match summary), "More below" and whole rows. */}
+      <ScrollBox
         className="round-table-wrap"
         role="region"
         aria-labelledby="standings-title"
         tabIndex={0}
+        wholeRows
       >
         <table className="round-table" data-testid="match-standings" data-sk-volatile>
           <caption className="smg-visually-hidden">Match standings</caption>
@@ -92,7 +97,7 @@ export function MatchStandings({
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
     </section>
   );
 }

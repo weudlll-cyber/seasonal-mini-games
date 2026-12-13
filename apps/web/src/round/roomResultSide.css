@@ -79,6 +79,9 @@ html[data-sk-view='desktop']
   min-height: 0;
   display: flex;
   flex-direction: column;
+  /* Close: "Leave match" or "Join match" over "Next round" otherwise took the room of the one row
+     of figures (round 22). */
+  gap: calc(var(--fit, 1) * 3px);
 }
 
 html[data-sk-view='desktop']
@@ -136,7 +139,7 @@ html[data-sk-view='desktop'] .room-result-floor {
   grid-column: 1;
   grid-row: 3;
   align-self: start;
-  height: var(--room-floor);
+  height: calc(var(--room-floor) + var(--room-air));
   visibility: hidden;
   pointer-events: none;
 }

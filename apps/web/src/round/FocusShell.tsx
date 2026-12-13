@@ -18,14 +18,15 @@
  *                 inside it (the kit's useFullscreen). The content gets the panels too,
  *                 for the whole list and the phone's game panel. The container carries the
  *                 layout, desktop or phone (`data-view`, T141), and the game's layout
- *                 (`data-layout`).
+ *                 (`data-layout`). A scene game's container on a phone says "More below" where it
+ *                 scrolls inside itself (round 22; ./roundScene.css).
  * Depends on:     react, @smg/contracts, ../chat/chatArrivals, ./FocusBar, ./FocusPanel,
- *                 ./RoundSide, ./panels, @seasonal/kit/react (useFullscreen, usePanels, DockView),
- *                 ./focus.css
+ *                 ./RoundSide, ./panels, @seasonal/kit/react (useFullscreen, usePanels, useScrollHint,
+ *                 DockView), ./focus.css
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/07-integration.md §2
  */
-import { useFullscreen, usePanels, type DockView } from '@seasonal/kit/react';
+import { useFullscreen, usePanels, useScrollHint, type DockView } from '@seasonal/kit/react';
 import type { PlayerMark } from '@smg/game-sdk';
 import type { RoundStateView, TeamName } from '@smg/contracts';
 import { useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
@@ -35,6 +36,7 @@ import { FocusBar } from './FocusBar.js';
 import { FocusPanel } from './FocusPanel.js';
 import { PlayersPanelBody } from './RoundSide.js';
 import type { PanelId, Panels } from './panels.js';
+import '@seasonal/kit/scroll-box.css';
 import './focus.css';
 
 interface FocusShellProps {
@@ -118,12 +120,16 @@ export function FocusShell(p: FocusShellProps): ReactElement {
   // The chat's unread count: counted while its panel is closed, cleared on opening it; a host's
   // embedded chat counts itself and is told whether its panel is open (`sight`).
   const { unread, arrived, sight } = useChatArrivals(panels.open === 'chat');
+  // A scene round on a phone scrolls inside itself where its floors do not fit: the kit's "More
+  // below" (round 22). Elsewhere the container never scrolls and takes no sign.
+  useScrollHint(box);
+  const scrolls = p.view === 'phone' && p.layout === 'scene';
   return (
     <ChatArrivals.Provider value={arrived}>
       <HostChatSight.Provider value={sight}>
         <div
           ref={box}
-          className="round-live"
+          className={scrolls ? 'round-live sk-scroll-box' : 'round-live'}
           style={p.style}
           data-testid="round-view"
           data-layout={p.layout}
