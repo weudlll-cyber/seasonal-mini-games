@@ -113,6 +113,26 @@ html[data-sk-view='desktop']
   width: max-content;
 }
 
+/* Four winners or more on a desktop: the headline takes its own line and the figures share the whole
+   table, so a name breaks at its hyphens and not inside a word (round 22: ten winners beside the
+   headline had 47 px each and seven lines). */
+html[data-sk-view='desktop'] .mg-winners:has(.smg-cheerer:nth-child(4)) > strong {
+  flex-basis: 100%;
+  line-height: 1.1;
+}
+
+html[data-sk-view='desktop'] .mg-winners .smg-cheer:has(.smg-cheerer:nth-child(4)) {
+  flex-basis: 100%;
+  gap: 0.25rem;
+}
+
+html[data-sk-view='desktop'] .mg-winners .smg-cheer:has(.smg-cheerer:nth-child(4)) .smg-cheerer {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: calc(var(--smg-fig-size) * 3.2);
+}
+
 /* A phone (the platform's rule). */
 html[data-sk-view='phone'] .mg-winners {
   gap: 6px;
