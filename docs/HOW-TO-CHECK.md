@@ -128,6 +128,22 @@ pnpm preview:website > logs/preview.log 2>&1
   changes at the build. Restart from a clean tree when the badge must show the tip.
 - Verified 2026-12-09.
 
+### Whose server answers (before every measurement and played run)
+
+The ports are fixed: preview site 127.0.0.1:4410, its server 3965. Another checkout or project on the
+same machine can hold them, and a measurement then runs against a foreign build (round 22). So,
+before every measurement by hand, from the repository's root:
+
+```
+pnpm --filter @smg/server exec node --import=tsx ../../e2e/play/badge.ts
+```
+
+- It prints the answering server's badge commit where it is this checkout's head, and fails with both
+  commits otherwise. `pnpm play` runs the same check before its first game.
+- Where it fails: stop your own preview (below) and start a new one. A server you did not start is
+  never stopped or measured: wait until its ports are free.
+- Verified 2026-12-14.
+
 ### Sign in
 
 Open the address and the members, as `logs/preview.log` prints them:
@@ -414,7 +430,9 @@ One game or a few: set `SMG_PLAY_GAMES` (comma separated: `guess-the-number`, `s
 `bomb-defusal`, `seasonal-target`, `mind-games`) in the environment first. `SK_PLAY_SET=night` takes
 the night's 13 windows.
 
-3. The pages are in `C:\Users\<you>\SeasonalPlay\mini-games\`: `index.html` links one page a game,
+3. The pages are in this checkout's own folder, named by the checkout and the branch
+   (`e2e/play/folder.ts`): `C:\Users\<you>\SeasonalPlay\seasonal-mini-games-fix-scene-faults\` here;
+   `SK_PLAY_OUT` names another. `index.html` links one page a game,
    `summary.md` holds the findings, `<game>/findings.json` the same for a script. A game's page shows
    the findings, then every phase's pictures by role and window.
 4. Look at every picture at full size and read the summary. Fix what they show at its cause, play

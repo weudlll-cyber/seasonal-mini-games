@@ -9,7 +9,7 @@
  *                 `play-through.txt`, builds an orphan commit of it with git plumbing (no checkout, no worktree), pushes it to `shots/<night>`,
  *                 then deletes every other `shots/*` branch on origin and locally, the older images
  *                 under `reports/` and every older version folder of `SeasonalCompare/mini-games`.
- * Depends on:     node:child_process, node:fs, node:os, node:path, ./pages
+ * Depends on:     node:child_process, node:fs, node:os, node:path, ./folder, ./pages
  * Spec:           docs/HOW-TO-CHECK.md §8
  */
 import { execFileSync } from 'node:child_process';
@@ -24,12 +24,11 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
+import { PLAY_FOLDER as PLAY, ROOT } from './folder.js';
 import { extract } from './pages.js';
 
-const ROOT = new URL('../../', import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
-const PLAY = process.env['SK_PLAY_OUT'] || join(homedir(), 'SeasonalPlay', 'mini-games');
 const PICTURES = join(ROOT, 'reports', 'play');
 const COMPARE = join(homedir(), 'SeasonalCompare', 'mini-games');
 const IMAGE = /\.(png|jpe?g|webp|gif)$/i;
@@ -62,7 +61,7 @@ function collect(): number {
     played.push(`${e.name}: ${String(pictures)} pictures\n\n${summary}`);
   }
   if (count === 0) throw new Error(`no pictures in ${PLAY}`);
-  const head = `Played matches of ${git(['rev-parse', '--short', 'HEAD'])}, from ${PLAY.split(/[\\/]/).at(-1) ?? ''}`;
+  const head = `Played matches of ${git(['rev-parse', '--short', 'HEAD'])}, from ${basename(PLAY)}`;
   writeFileSync(join(PICTURES, 'play-through.txt'), `${head}\n\n${played.join('\n')}`);
   return count;
 }
