@@ -458,6 +458,9 @@ the night's 13 windows.
 
 - A new play folder has no history, so its first run compares nothing. The history of a pushed run
   is on its shots branch (`<game>/history/`): copy it into the play folder before the run.
+- A fix in a shared part (`apps/web`, `packages/ui`, a part more than one game draws) replays every
+  game that draws it: for the result or the waiting area that is all five. Say in the report which
+  games were replayed and why.
 - A game replayed alone is compared with its own last run; say in the report which commit each game
   played. A run replaces the history at once, so keep the `compare.md` of the run you report.
 - Every NEW finding: name the commit and the line that caused it (`git log -p <earlier>..<sha> --

@@ -61,6 +61,8 @@ For Phase 7:
 
 ## Part two — closed
 
+- 2026-12-14: the last fixes before the owner's test (O247): Mind Games' result fits 1280 × 630 with the own row pinned; Seasonal Target's standings names stay on one line with their first 10 characters; Guess The Number's "Just in" shows whole rows only, without a scrollbar; a result's side column has one layout. _Closed by:_ `fix/scene-faults` (draft PR #70); sheet [NIGHT-2026-12-14.md](NIGHT-2026-12-14.md) "Third round"
+
 ### Scene faults at the owner's windows (2026-12-14, O243, O244, O246)
 
 - Bomb Defusal at 1280 × 630 with 8 wires and the inactivity line: the line takes the help line's place (O244), and the buttons stay beside the slots (O246).
