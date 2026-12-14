@@ -192,13 +192,6 @@
   overflow: hidden;
 }
 
-/* No room for one line over the strip: no list here, "Log (N)" has it. */
-@container (max-height: 2.4em) {
-  .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log-box {
-    display: none;
-  }
-}
-
 .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log ol {
   gap: 0;
 }
