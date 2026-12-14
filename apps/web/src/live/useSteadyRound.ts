@@ -33,7 +33,7 @@ export function useSteadyRound(
   const held = useRef<RoundStateView | null>(null);
   const early = match !== null && live.state !== null && ahead(match, live.state);
   // One load per round's end; where it still comes too early, the match's own frame brings the next.
-  const ended = early ? live.state?.roundId : undefined;
+  const ended = early ? live.state.roundId : undefined;
   useEffect(() => {
     if (ended !== undefined) void reload();
   }, [ended, reload]);
