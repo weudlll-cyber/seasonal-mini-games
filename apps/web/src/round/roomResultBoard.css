@@ -75,6 +75,14 @@ html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next]
   grid-row: 3;
 }
 
+/* With teams it is never lower than their heading and four rows over "More below": the board above, the
+   one part of a size of its own, gives the room through the screen's scale. */
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='board'][data-next]
+  .room-result-more:has(.round-teams-result) {
+  min-height: 9.5rem;
+}
+
 /* That panel is two columns wide: the standings and the team result stand side by side in it, so the
    teams are in sight without a scroll past every player's standing. */
 html[data-sk-view='desktop']
