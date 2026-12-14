@@ -52,6 +52,7 @@ function Row(p: {
           name={p.you ? 'You' : p.s.name}
           steps={p.you ? undefined : p.s.steps}
           figure={{ code: p.s.figure, seed: p.s.playerKey }}
+          kept
         />
       </span>
       <span className="round-standing-round">{roundText(p.points)}</span>

@@ -125,6 +125,7 @@ function PlacingRow(p: {
             name={p.state.names[r.playerId] ?? r.playerId}
             steps={p.state.steps?.[r.playerId]}
             figure={figureOf(p.state.figures, r.playerId)}
+            kept
           />
           {p.you ? <span className="round-you-mark"> (you)</span> : null}
         </span>

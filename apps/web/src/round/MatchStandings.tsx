@@ -43,6 +43,7 @@ function StandingRow(p: {
             name={s.name}
             steps={s.steps}
             figure={{ code: s.figure, seed: s.playerKey }}
+            kept
           />
           {s.playerKey === viewerKey ? <span className="round-you-mark"> (you)</span> : null}
         </span>

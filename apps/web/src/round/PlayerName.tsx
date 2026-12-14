@@ -1,15 +1,16 @@
 /**
  * @file   apps/web/src/round/PlayerName.tsx
  * @module web/round
- * @brief  A player's name, always whole: a longer one wraps (O214 N4).
+ * @brief  A player's name: whole, wrapping (O214 N4); in a result's table on one line (K177).
  *
  * Responsibility: a name is shown whole, wrapping to a second line where it is longer than
- *                 its room (./playerName.css); the full name is also its title.
+ *                 its room (./playerName.css); in a result's table (`kept`) it stands on one line
+ *                 and keeps its first ten characters (@smg/ui KeptName); the full name is its title.
  *                 A website member's Discord steps follow it (the kit's StepBadges); the
  *                 player's figure as a small bust goes before it (@smg/ui Bust, O212 K2); name,
  *                 bust and steps are then one element, so a grid's columns stay as they are.
  * Depends on:     react, @seasonal/kit/react (StepBadges), @smg/contracts (PlayerStepView),
- *                 @smg/ui (Bust), ./playerName.css
+ *                 @smg/ui (Bust, KeptName), ./playerName.css
  * Used by:        ./ResultParts, ./MatchStandings, ./RoundStandings, ./RoundSide (the Players
  *                 panel), ./OthersLine (the others' line), ../match/WaitingArea,
  *                 ../chat/ChatRoom; figureOf by ./ResultParts, ./RoundSide
@@ -17,7 +18,7 @@
  */
 import { StepBadges } from '@seasonal/kit/react';
 import type { PlayerStepView } from '@smg/contracts';
-import { Bust } from '@smg/ui';
+import { Bust, KeptName } from '@smg/ui';
 import type { ReactElement } from 'react';
 
 import './playerName.css';
@@ -39,12 +40,16 @@ export function PlayerName({
   name,
   steps,
   figure,
+  kept,
 }: {
   readonly name: string;
   readonly steps?: readonly PlayerStepView[] | undefined;
   readonly figure?: NameFigure | undefined;
+  readonly kept?: boolean | undefined;
 }): ReactElement {
-  const shown = (
+  const shown = kept ? (
+    <KeptName name={name} />
+  ) : (
     <span className="player-name" title={name}>
       {name}
     </span>

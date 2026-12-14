@@ -84,7 +84,8 @@
   gap: calc(0.2 * var(--mg-t));
 }
 
-/* The name gives way (an ellipsis), the "you" tag beside it never does. */
+/* The name gives way (@smg/ui KeptName: one line, its first ten characters kept), the "you" tag
+   beside it never does. */
 /* The bust, the name and "you" on one line, centred on it (O212 K2). */
 .mg-standing-name {
   min-width: 0;
@@ -96,14 +97,6 @@
 /* The line's gap is the bust's air here. */
 .mg-standing-name > .smg-bust {
   margin-inline-end: 0;
-}
-
-/* The name whole, wrapping between words and, where the column is too narrow, at its hyphens (O214
-   N4, @smg/ui nameWords.css), on tight lines so two fit the row. */
-.mg-standing-text {
-  min-width: 0;
-  white-space: normal;
-  line-height: 1;
 }
 
 .mg-standing-you {

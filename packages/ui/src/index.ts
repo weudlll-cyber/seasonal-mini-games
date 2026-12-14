@@ -33,6 +33,7 @@ export { fitCount, useFit } from './useFit.js';
 export { flashHighlight, lit, setHighlight, useHighlight, useHighlightRow } from './highlight.js';
 export { PlayerMark, type MarkView } from './PlayerMark.js';
 export { Bust } from './Bust.js';
+export { KeptName } from './KeptName.js';
 export { RoomPanel } from './RoomPanel.js';
 export { useOwnPin } from './useOwnPin.js';
 export { useFloorFits } from './useFloorFits.js';

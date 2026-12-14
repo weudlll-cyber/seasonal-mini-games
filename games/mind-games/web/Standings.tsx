@@ -13,12 +13,12 @@
  *                 sight, so it covers no line and is there once (@smg/ui `useOwnPin`, O229); on a phone
  *                 it is compact lines (./phoneScene.css). The client ranks nothing; nothing is drawn
  *                 for a match without standings.
- * Depends on:     react, @smg/game-sdk (StandingRow), @smg/ui (Bust, NameWords: a name wraps between words only, useOwnPin)
+ * Depends on:     react, @smg/game-sdk (StandingRow), @smg/ui (Bust, KeptName: a name keeps its first ten characters, useOwnPin)
  * Used by:        ./MindInput, ./FeedPanels
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
 import type { StandingRow } from '@smg/game-sdk';
-import { Bust, NameWords, useOwnPin } from '@smg/ui';
+import { Bust, KeptName, useOwnPin } from '@smg/ui';
 import { useRef, type ReactElement } from 'react';
 
 interface Props {
@@ -34,9 +34,7 @@ function Parts(p: { readonly row: StandingRow; readonly you: boolean }): ReactEl
       <span className="mg-standing-name">
         {/* The player's figure as a small bust before the name (O212 K2). */}
         <Bust code={p.row.figure} seed={p.row.playerKey} />
-        <span className="mg-standing-text smg-name-fit" title={p.row.name}>
-          <NameWords name={p.row.name} />
-        </span>
+        <KeptName name={p.row.name} />
         {p.you ? <b className="mg-standing-you"> you</b> : null}
       </span>
       <span className="mg-standing-points">{p.row.points}</span>

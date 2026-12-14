@@ -50,7 +50,7 @@ afterEach(() => {
 
 // Every shown name with this text is the player name, titled with the full name.
 function expectWhole(root: HTMLElement): HTMLElement[] {
-  const names = [...root.querySelectorAll<HTMLElement>('.player-name')].filter(
+  const names = [...root.querySelectorAll<HTMLElement>('.player-name, .smg-kept-name')].filter(
     (n) => n.textContent === LONG,
   );
   expect(names.length).toBeGreaterThan(0);

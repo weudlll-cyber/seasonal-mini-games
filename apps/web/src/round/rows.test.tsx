@@ -142,6 +142,6 @@ describe('names in a table', () => {
     if (!mark) return;
     // Before it the name with its bust, one element (O212 K2).
     expect(mark.previousElementSibling?.className).toBe('player-named');
-    expect(mark.previousElementSibling?.querySelector('.player-name')).not.toBeNull();
+    expect(mark.previousElementSibling?.querySelector('.smg-kept-name')).not.toBeNull();
   });
 });

@@ -33,9 +33,9 @@
   gap: 4px;
 }
 
-/* A desktop's placings box keeps a name on one line (./playerName.css): the player column takes what
+/* A desktop's placings box keeps a name on one line (@smg/ui KeptName): the player column takes what
    the others leave. */
-html[data-sk-view='desktop'] .room-result-placings .round-table td:has(.player-name) {
+html[data-sk-view='desktop'] .room-result-placings .round-table td:has(.smg-kept-name) {
   width: 100%;
   max-width: 0;
 }
@@ -71,9 +71,8 @@ html[data-sk-view] .round-result--room .round-closest-rows {
 
 /* The room's tables in a column narrower than their set widths (a board game's placings at
    1024 x 600, or names of 24 characters at 1279 x 663): laid out by their content, so "Guesses"
-   and "Points" keep their words' width and the player column gives way. Its names wrap whole
-   (O214 N4): at a hyphen, and only a name wider than the column (a short one, "bot-15", never
-   breaks, round 15, rule d); a desktop's placings keep a name on one line instead (above). */
+   and "Points" keep their words' width and the player column gives way, its names to their first
+   ten characters (@smg/ui KeptName). */
 .round-result--room .round-table {
   table-layout: auto;
 }

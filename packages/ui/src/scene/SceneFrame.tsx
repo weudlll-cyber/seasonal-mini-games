@@ -23,7 +23,7 @@
  *                 (`useScrollTabStop`). Layout and motion: ./sceneFrame.css.
  * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollHint, useScrollTabStop,
  *                 useWholeRows), @seasonal/kit/plain.css
- *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ../Bust,
+ *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ../Bust, ../KeptName,
  *                 ./SceneRanking, ./PictureBox, ./useSceneView, ./sceneFrame.css
  * Used by:        ../index (games/<game>/web)
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
@@ -32,6 +32,7 @@ import { useFitScale, useScrollHint, useScrollTabStop, useWholeRows } from '@sea
 import { useCallback, useRef, type ReactElement, type ReactNode } from 'react';
 
 import { Bust } from '../Bust.js';
+import { KeptName } from '../KeptName.js';
 import { PictureBox } from './PictureBox.js';
 import { SceneRanking, type SceneRankingProps, type SceneRankRow } from './SceneRanking.js';
 import { useSceneView } from './useSceneView.js';
@@ -74,13 +75,6 @@ export function standingsShown(
   return own === undefined || top.includes(own) ? top : [...top, own];
 }
 
-// What of a name stays in sight at least: its first ten characters, with the ellipsis where it is
-// longer (the kit's name rule K177).
-function kept(name: string): string {
-  const chars = Array.from(name);
-  return chars.length <= 10 ? name : `${chars.slice(0, 10).join('')}…`;
-}
-
 function SceneStandings(p: {
   readonly rows: readonly SceneStanding[];
   readonly viewerKey: string | null;
@@ -98,9 +92,7 @@ function SceneStandings(p: {
           >
             <span className="smg-scene-place">{s.rank}</span>
             <Bust code={s.figure} seed={s.playerKey} />
-            <span className="smg-scene-name" title={s.name} data-keep={kept(s.name)}>
-              <span>{s.name}</span>
-            </span>
+            <KeptName name={s.name} className="smg-scene-name" />
             {/* Thousands separators, en-US, as @smg/game-sdk's formatNumber writes them (T114). */}
             <span className="smg-scene-points">{s.points.toLocaleString('en-US')}</span>
           </li>
