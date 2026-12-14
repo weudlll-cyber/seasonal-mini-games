@@ -87,8 +87,8 @@
 }
 
 /* A desktop (the reference composition, N1): the headline and the figures share one line, so the
-   standings under the cards keep their rows whole (O202, O207); the names stay under the figures.
-   The figures' size: ./resultScene.css. */
+   standings under the cards keep their rows whole (O202, O207). The figures' size:
+   ./resultScene.css. */
 html[data-sk-view='desktop'] .mg-winners {
   flex-flow: row wrap;
   align-items: center;
@@ -101,40 +101,8 @@ html[data-sk-view='desktop'] .mg-winners .smg-cheer {
   min-width: 0;
 }
 
-/* Three winners or fewer on a desktop: each as wide as the name, so it stands on one line and the
-   standings under the cards keep their height (round 22: three lines at 1280 × 630 left them no
-   row). Narrower, it wraps as before.
-   Both rules hang on how many WON (`data-crowd`, ./WinnersPanel), never on how many are drawn: the row
-   counts what fits by the figure's measured width, so a width that followed the drawn count looped
-   until the page failed (round 22). */
-html[data-sk-view='desktop'] .mg-winners:not([data-crowd='true']) .smg-cheerer {
-  flex: 0 1 auto;
-  width: max-content;
-}
-
-/* Four winners or more on a desktop: the headline takes its own line, and each figure stands beside its
-   name in a fixed width, so a name breaks at its hyphens and the table stays low (round 22: ten winners
-   beside the headline had 47 px each and seven lines; names under the figures took three lines and the
-   standings lost their row). Who does not fit is counted in "+N more". */
-html[data-sk-view='desktop'] .mg-winners[data-crowd='true'] > strong {
-  flex-basis: 100%;
-  line-height: 1.1;
-}
-
-html[data-sk-view='desktop'] .mg-winners[data-crowd='true'] .smg-cheer {
-  flex-basis: 100%;
-}
-
-html[data-sk-view='desktop'] .mg-winners[data-crowd='true'] .smg-cheerer {
-  flex-direction: row;
-  gap: 4px;
-  width: 10rem;
-}
-
-html[data-sk-view='desktop'] .mg-winners[data-crowd='true'] .smg-cheer-name {
-  min-width: 0;
-  text-align: left;
-}
+/* A desktop's names stand on one line (@smg/ui CheerRow `oneLine`, ./WinnersPanel), so the table is
+   as low for twelve as for two. */
 
 /* A phone (the platform's rule). */
 html[data-sk-view='phone'] .mg-winners {

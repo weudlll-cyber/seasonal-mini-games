@@ -52,6 +52,18 @@ export interface CheerRowProps {
   readonly onMore?: () => void;
   readonly moreExpanded?: boolean;
   readonly moreControls?: string;
+  // Each name on one line, ending in an ellipsis where it is longer than its winner's width (its
+  // title the whole name); otherwise it wraps whole.
+  readonly oneLine?: boolean;
+}
+
+// A winner's name under the figure: on one line, or whole and wrapping (./NameWords).
+function Name(p: { readonly name: string; readonly oneLine: boolean }): ReactElement {
+  return (
+    <span className={p.oneLine ? 'smg-cheer-name' : 'smg-cheer-name smg-name-fit'} title={p.name}>
+      {p.oneLine ? p.name : <NameWords name={p.name} />}
+    </span>
+  );
 }
 
 export function CheerRow(p: CheerRowProps): ReactElement {
@@ -67,7 +79,7 @@ export function CheerRow(p: CheerRowProps): ReactElement {
   const shown = p.winners.slice(0, n);
   const rest = p.winners.length - shown.length;
   return (
-    <div ref={ref} className="smg-cheer" data-testid="cheer-row">
+    <div ref={ref} className="smg-cheer" data-line={p.oneLine === true} data-testid="cheer-row">
       {shown.map((w, i) => (
         <span
           key={w.key}
@@ -78,9 +90,7 @@ export function CheerRow(p: CheerRowProps): ReactElement {
           style={{ '--smg-delay': `${String(i * STAGGER_MS)}ms` } as CSSProperties}
         >
           <Figure code={w.figure} seed={w.key} color={w.color} own={w.own} cheer />
-          <span className="smg-cheer-name smg-name-fit" title={w.name}>
-            <NameWords name={w.name} />
-          </span>
+          <Name name={w.name} oneLine={p.oneLine === true} />
         </span>
       ))}
       {rest > 0 ? (

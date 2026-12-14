@@ -47,8 +47,10 @@
    stands on one line and ends in an ellipsis where the column lacks room, its title the whole name,
    so the first three places fit whole and the floor does not change with a line break (O241; the
    kit's name rule K177). */
+/* A member's steps go under the name where both have no room on one line, so they never press it
+   below its 10 characters. */
 html[data-sk-view='desktop'] :is(.room-result-placings, .round-standings) .player-label {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 html[data-sk-view='desktop']

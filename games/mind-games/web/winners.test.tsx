@@ -64,11 +64,6 @@ describe('the winners of a round with 160 players (MG-N8, O204)', () => {
     expect(all.querySelectorAll('li')).toHaveLength(36);
   });
 
-  it('marks a crowd by how many won, not by how many the row draws', () => {
-    show();
-    expect(screen.getByTestId('winners').getAttribute('data-crowd')).toBe('true');
-  });
-
   it('puts no player name in any card', () => {
     show();
     const cards = screen.getByRole('list', { name: 'The options' }).textContent;
