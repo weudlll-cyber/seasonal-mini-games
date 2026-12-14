@@ -8,6 +8,11 @@
   "engines": {
     "node": ">=22"
   },
+  "seasonalKit": {
+    "game": "mini-games",
+    "port": 4410,
+    "folder": "SeasonalPlay/mini-games"
+  },
   "scripts": {
     "dev": "pnpm --parallel --filter @smg/server --filter @smg/web --filter @smg/admin run dev",
     "dev:reset-db": "pnpm --filter @smg/server db:reset-dev",
@@ -29,7 +34,7 @@
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.2",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.63.0",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.63.2",
     "@types/node": "22.20.8",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",

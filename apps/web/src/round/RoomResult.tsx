@@ -94,7 +94,6 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
           marks={roundMarks(state, game, viewerKey)}
           title={<h2 id="placings-title">Placings</h2>}
           foot={<TeamLine state={state} />}
-          short={p.lists}
         />
       </RoomPanel>
     </div>

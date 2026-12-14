@@ -11,15 +11,15 @@
  *                 The whole list with the events stays in the platform's Log panel. The viewer's
  *                 own rows are marked (`data-own`) for their tint. Never hidden (O243): each row is
  *                 one line, the desktop guess row's rule (T150, O159): the comment gives way first,
- *                 then the name down to its first 10 characters (O238), never the guess or the
- *                 answer (./studioLists.css); the section takes its rows' height, which the
+ *                 then the name with an ellipsis (its title has it whole; the kit's name rule
+ *                 K177), never the guess or the answer (./studioLists.css); the section takes its
+ *                 rows' height, which the
  *                 object's fit counts.
- * Depends on:     react, @smg/game-sdk (GuessRow, formatNumber), @smg/ui (ShortName), ./studioParts
+ * Depends on:     react, @smg/game-sdk (GuessRow, formatNumber), ./studioParts
  * Used by:        ./Studio
  * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §12.1
  */
 import { formatNumber, type GuessRow } from '@smg/game-sdk';
-import { ShortName } from '@smg/ui';
 import type { ReactElement } from 'react';
 
 import { Answer, arrivingIn } from './studioParts.js';
@@ -49,10 +49,11 @@ export function JustIn(p: {
         <ol className="gtn-justin-rows" data-testid="just-in" aria-live="polite">
           {rows.map((r) => (
             <li key={r.key} className="gtn-justin-row" data-own={r.playerId === null}>
-              <span className="gtn-justin-who">
-                <ShortName
-                  name={r.playerId === null ? 'You' : (p.names[r.playerId] ?? r.playerId)}
-                />
+              <span
+                className="gtn-justin-who"
+                title={r.playerId === null ? undefined : (p.names[r.playerId] ?? r.playerId)}
+              >
+                {r.playerId === null ? 'You' : (p.names[r.playerId] ?? r.playerId)}
               </span>
               <span className="gtn-value">
                 {r.value === null ? 'a guess' : formatNumber(r.value)}

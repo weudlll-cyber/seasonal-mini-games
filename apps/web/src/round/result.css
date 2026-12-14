@@ -126,40 +126,9 @@ html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-table td:firs
 }
 
 /* A name that wraps keeps its longest word whole. */
-.round-player .player-label > .player-name:not(:has(> .smg-short-name)) {
+.round-player .player-label > .player-name {
   min-width: auto;
   max-width: none;
-}
-
-/* A name on one line (@smg/ui ShortName, O238): the player column takes what the others leave. The rest past
-   the first 10 characters counts for nothing in the column's width, so it never widens the table, and fills
-   what the column has; the column is never narrower than the bust, the team's icon and those characters. */
-.round-table td:has(.smg-short-name) {
-  width: 100%;
-}
-
-.round-table .round-player:has(.smg-short-name) {
-  width: 100%;
-}
-
-.round-player
-  :is(.player-named, .player-label, .player-name, .smg-short-name):has(.smg-short-rest) {
-  flex: 1 1 auto;
-  max-width: none;
-}
-
-.round-player .player-label:has(.smg-short-name) {
-  flex-wrap: nowrap;
-}
-
-/* A block across the name's width, not shrunk to its first characters. */
-.round-player .player-name > .smg-short-name {
-  display: flex;
-}
-
-.round-player .smg-short-rest {
-  contain: inline-size;
-  flex: 1 1 0;
 }
 
 .round-you-mark {

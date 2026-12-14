@@ -6,8 +6,7 @@
  * Responsibility: shared React components and design tokens for web, admin and the game
  *                 screens: the ± sign toggle (./SignToggle), how many of a clipped list's
  *                 items show (./useFit), a player's marker and tag (./PlayerMark), a player's bust
- *                 before the name in a list (./Bust, the kit's player figure, O212), a name that may be
- *                 shortened to no less than 10 characters (./ShortName, O238) and the one
+ *                 before the name in a list (./Bust, the kit's player figure, O212) and the one
  *                 highlighted player (./highlight), the CSS files beside it. Website mode's sign-in
  *                 helpers and the open-and-close hook of menus and panels are the kit's
  *                 (@seasonal/kit websiteSignInHref, signInAgainAfter; @seasonal/kit/react
@@ -20,7 +19,7 @@
  *                 One list box (./RoomPanel, round 16): a panel whose body scrolls and says so on a line of its own.
  *                 The screen's fit run again where a list's floor in rows moved (./useFloorFits).
  *                 The mark on a part while it moves (./movingMark, kit K171).
- * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./Bust, ./ShortName, ./highlight, ./RoomPanel, ./movingMark, ./useFloorFits, ./scene/*
+ * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./Bust, ./highlight, ./RoomPanel, ./movingMark, ./useFloorFits, ./scene/*
  * Used by:        ./index.test, apps/web, apps/admin, games/guess-the-number/web,
  *                 games/mind-games/web
  * Spec:           docs/spec/10-repository-structure.md §1
@@ -34,7 +33,6 @@ export { fitCount, useFit } from './useFit.js';
 export { flashHighlight, lit, setHighlight, useHighlight, useHighlightRow } from './highlight.js';
 export { PlayerMark, type MarkView } from './PlayerMark.js';
 export { Bust } from './Bust.js';
-export { ShortName } from './ShortName.js';
 export { RoomPanel } from './RoomPanel.js';
 export { useOwnPin } from './useOwnPin.js';
 export { useFloorFits } from './useFloorFits.js';

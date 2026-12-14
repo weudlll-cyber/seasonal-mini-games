@@ -101,7 +101,6 @@ function PlacingRow(p: {
   readonly phone: boolean;
   // The head's pinned copy of the viewer's row (`rowAttrs`).
   readonly pinned?: boolean;
-  readonly short?: boolean | undefined;
 }): ReactElement {
   const { r } = p;
   // A game with player tags: the row takes part in the grid's highlight (T211). It shows no
@@ -126,7 +125,6 @@ function PlacingRow(p: {
             name={p.state.names[r.playerId] ?? r.playerId}
             steps={p.state.steps?.[r.playerId]}
             figure={figureOf(p.state.figures, r.playerId)}
-            short={p.short}
           />
           {p.you ? <span className="round-you-mark"> (you)</span> : null}
         </span>
@@ -177,8 +175,6 @@ interface PlacingsProps {
   readonly foot?: ReactNode;
   // The room result's heading: "All placings" shares its line (round 11), instead of a line under the rows.
   readonly title?: ReactNode;
-  // Names on one line, shortened where they lack room (O238): a list in a box of the room's height.
-  readonly short?: boolean | undefined;
 }
 
 // The table: the rows shown.
@@ -198,15 +194,7 @@ function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] })
         <caption className="sk-visually-hidden">Placings</caption>
         <PlacingsHead phased={p.state.plan !== undefined}>
           {pinned === undefined ? null : (
-            <PlacingRow
-              state={p.state}
-              r={pinned}
-              you
-              marks={p.marks}
-              phone={phone}
-              pinned
-              short={p.short}
-            />
+            <PlacingRow state={p.state} r={pinned} you marks={p.marks} phone={phone} pinned />
           )}
         </PlacingsHead>
         <tbody>
@@ -218,7 +206,6 @@ function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] })
               you={r.playerId === p.viewerKey}
               marks={p.marks}
               phone={phone}
-              short={p.short}
             />
           ))}
         </tbody>

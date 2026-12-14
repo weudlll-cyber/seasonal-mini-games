@@ -130,18 +130,20 @@ pnpm preview:website > logs/preview.log 2>&1
 
 ### Whose server answers (before every measurement and played run)
 
-The ports are fixed: preview site 127.0.0.1:4410, its server 3965. Another checkout or project on the
-same machine can hold them, and a measurement then runs against a foreign build (round 22). So,
-before every measurement by hand, from the repository's root:
+The ports and the folder are the game's own, in the root `package.json` (kit K178, HANDBOOK "Ports and
+folders of a game"): `"seasonalKit": { "game": "mini-games", "port": 4410, "folder":
+"SeasonalPlay/mini-games" }`. The preview site listens on 4410, its server on 3965. Another checkout or
+project on the same machine can hold them, and a measurement then runs against a foreign build.
 
-```
-pnpm --filter @smg/server exec node --import=tsx ../../e2e/play/badge.ts
-```
-
-- It prints the answering server's badge commit where it is this checkout's head, and fails with both
-  commits otherwise. `pnpm play` runs the same check before its first game.
-- Where it fails: stop your own preview (below) and start a new one. A server you did not start is
-  never stopped or measured: wait until its ports are free.
+- Every built page carries `<meta name="sk-build">` with the game and the commit (`buildStamp` in
+  `apps/web/vite.config.ts`). `pnpm play` and `sk-compare` read it and stop, measuring nothing, where
+  it is not this game at this checkout's head.
+- Before a measurement by hand, read the same tag from `http://127.0.0.1:4410/games/mini-games/`, or
+  the badge in the page's corner: it must name this checkout's head.
+- Where it does not: stop your own preview (below) and start a new one. A server you did not start is
+  never stopped or measured: wait until its ports are free. A second session of this game works in a
+  clone with its own entry.
+- The kit's tag holds no sign of a changed tree (the corner badge does, a `*`): see section 8.
 - Verified 2026-12-14.
 
 ### Sign in
@@ -420,6 +422,11 @@ needs no match; the report says why.
 
 1. Stop a running preview (section 2): the run starts its own, on a fresh `smg_preview`, and stops
    when ports 4410 and 3965 are taken. Docker Desktop must be running.
+
+- **A played run counts only from a clean, committed and pushed tree.** Check it twice: `git status
+--short` prints nothing before the run starts, and the build badge in the pictures' corner shows the
+  tip with no `*`. A run whose pictures show a `*` is thrown away.
+
 2. Play, in the background (about 20 minutes, Mind Games the longest):
 
 ```
@@ -437,7 +444,8 @@ the night's 13 windows.
   about 90 MB, so do not open it as text.
 
 3. The pages are in this checkout's own folder, named by the checkout and the branch
-   (`e2e/play/folder.ts`): `C:\Users\<you>\SeasonalPlay\seasonal-mini-games-fix-scene-faults\` here;
+   (`e2e/play/folder.ts`): the folder of package.json's `"seasonalKit"` entry,
+   `C:\Users\<you>\SeasonalPlay\mini-games\` here (kit K178);
    `SK_PLAY_OUT` names another. `index.html` links one page a game,
    `summary.md` holds the findings, `<game>/findings.json` the same for a script. A game's page shows
    the findings, then every phase's pictures by role and window.

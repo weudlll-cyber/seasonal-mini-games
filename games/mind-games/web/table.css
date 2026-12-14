@@ -84,9 +84,10 @@
   --mg-t: calc(0.8 * var(--scene-text));
   --mg-standings-width: calc(17 * var(--mg-t));
   /* A seat's name box: "Preview_Host" whole on one line at the picture's 20 px text (126 px), so at
-     the smallest desktop size it is whole at its floor; a longer name is shortened there, never
-     below its first 10 characters (O238). */
-  --smg-name-max: calc(8.25 * var(--mg-t));
+     the smallest desktop size it is whole at its floor; a longer name ends in an ellipsis there,
+     after its first 10 characters or more (the kit's name rule K177: the widest of the demo
+     names, "bot-Gwendolyn-Pinecroft", needs 8.33). */
+  --smg-name-max: calc(8.4 * var(--mg-t));
   /* A little flatter than the shared 32°, so a whole bold name under the front seat stays inside
      the picture: the room above and below the oval cannot grow, as the cards keep under half
      the felt's height (O212 K1; re-check 48065551769). */

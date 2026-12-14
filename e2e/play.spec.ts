@@ -6,11 +6,11 @@
  * Responsibility: `pnpm play` (./play.config): for each game, the kit's `playMatch` in the day's
  *                 windows (or `SK_PLAY_SET=night`'s), into a folder of its own; then one page that
  *                 links the five and one summary, in this checkout's own folder (./play/folder);
- *                 `SMG_PLAY_GAMES` (comma separated) plays only those. It first checks that the
- *                 answering server is this head's build (./play/badge), reports every finding and
+ *                 `SMG_PLAY_GAMES` (comma separated) plays only those. sk-play itself refuses a
+ *                 server of another game or commit (the kit's build stamp, K178). Reports every finding and
  *                 fails only where the kit's run comparison names a NEW one (or a match did not
  *                 run); each game's line says which.
- * Depends on:     node:fs, node:path, @playwright/test, @seasonal/kit/testing, ./play/*
+ * Depends on:     node:fs, node:path, @playwright/test, @seasonal/kit/testing, ./play/folder, ./play/script, ./play/stage
  * Spec:           docs/spec/09-testing-strategy.md §7; DECISIONS O231, O237; docs/HOW-TO-CHECK.md §8
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +19,6 @@ import { join } from 'node:path';
 import { test, type Browser } from '@playwright/test';
 import { playMatch } from '@seasonal/kit/testing';
 
-import { checkBadge } from './play/badge.js';
 import { PLAY_FOLDER as OUT } from './play/folder.js';
 import { demoScript } from './play/script.js';
 import { SITE } from './play/stage.js';
@@ -68,7 +67,7 @@ function writeIndex(results: ReadonlyMap<string, string>): void {
 
 test('the demo matches', async ({ browser }) => {
   test.setTimeout(3_000_000);
-  console.log('server build', await checkBadge(), 'pictures in', OUT);
+  console.log('pictures in', OUT);
   mkdirSync(OUT, { recursive: true });
   const results = new Map<string, string>();
   const failed: string[] = [];

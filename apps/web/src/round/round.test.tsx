@@ -147,13 +147,6 @@ describe('a player name', () => {
     expect(name.getAttribute('tabindex')).toBeNull();
   });
 
-  it('asked for one line, keeps its whole text and its first ten characters apart (O238)', () => {
-    render(<PlayerName name="bot-Bartholomew-Winterby" short />);
-    const name = screen.getAllByTitle('bot-Bartholomew-Winterby')[0] as HTMLElement;
-    expect(name.textContent).toBe('bot-Bartholomew-Winterby');
-    expect(name.querySelector('.smg-short-head')?.textContent).toBe('bot-Bartho');
-  });
-
   it('has the player’s bust before it, decorative, the same for the same key (O212 K2)', () => {
     const { container } = render(
       <>

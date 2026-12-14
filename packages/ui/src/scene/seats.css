@@ -94,12 +94,16 @@
 
 /* The name, slanted (`--smg-slant`) and leaning away from the table: up and out on its upper half, down and out
    on its lower, to the left on the left half and to the right on the right. */
-/* One line, as wide as the name up to the name's box: past it the name is shortened (../ShortName, O238). The seat
-   itself is a point, so the width is the text's own. The name takes the pointer, for its tooltip. */
+/* One line, as wide as the name up to the name's box: past it an ellipsis, the whole name its title
+   (the box holds a name's first 10 characters, the kit's name rule K177). The seat itself is a point,
+   so the width is the text's own. The name takes the pointer, for its tooltip. */
 .smg-seat-name {
   position: absolute;
   width: max-content;
   max-width: var(--smg-name-max);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   pointer-events: auto;
   color: var(--smg-on-room);
   font-size: var(--scene-text, var(--sk-font-size-small));
