@@ -1,0 +1,43 @@
+/*
+ * @file   packages/ui/src/keptName.css
+ * @module ui
+ * @brief  The name that keeps its first ten characters on one line (./KeptName, kit K177).
+ *
+ * Responsibility: the shown name counts for no width (`contain`). Two hidden copies of no height do:
+ *                 `data-keep` whole is the least width, `data-name`, which may break anywhere, gives
+ *                 the whole name as the most. Where there is less than the whole name it ends in an
+ *                 ellipsis. A flex or table row that lacks even the least width wraps around it.
+ * Used by:        ./KeptName
+ * Spec:           docs/spec/02-game-guess-the-number.md §12.1
+ */
+.smg-kept-name {
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: min-content;
+  max-width: 100%;
+  vertical-align: bottom;
+}
+
+.smg-kept-name > span {
+  contain: inline-size;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.smg-kept-name::before,
+.smg-kept-name::after {
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.smg-kept-name::before {
+  content: attr(data-name);
+  word-break: break-all;
+}
+
+.smg-kept-name::after {
+  content: attr(data-keep);
+  white-space: nowrap;
+}
