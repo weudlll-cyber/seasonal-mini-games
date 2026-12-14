@@ -8,9 +8,10 @@
  *                 the headline over the left column, "Round history" (./resultLines.css) in the
  *                 head row's right cell (O186); left the game's winners and cards, then the
  *                 standings in as many columns as the width holds (O213 M6), taking the rest,
- *                 their head and first three places whole (K138), scrolling inside where they
- *                 still do not fit, under an opaque title with the kit's fade and
- *                 the viewer's row stuck to the foot (O207); right, 376 px, the next-round box.
+ *                 never lower than their head and first three places (K138, @smg/ui RoomPanel
+ *                 `floor`), scrolling inside where they do not fit, under their opaque head with
+ *                 the viewer's own line pinned while their row is out of sight (O229); right,
+ *                 376 px, the next-round box.
  *                 The phone's layout: ./resultOwnPhone.css. The viewer's row in amber, AA (T362).
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
@@ -21,9 +22,8 @@
   display: grid;
   /* The reference's right column: 340 px of content and its padding (T366). */
   grid-template-columns: minmax(0, 1fr) 376px;
-  /* The standings at least as tall as their head and the first three places whole (K138, O207), in
-     px: a floor in rem doubles at a 32 px root font and pushed the grid past its room (sweep). */
-  grid-template-rows: auto auto auto minmax(150px, 1fr);
+  /* The standings are never lower than their head and first three places (@smg/ui RoomPanel `floor`). */
+  grid-template-rows: auto auto auto minmax(min-content, 1fr);
   /* The screen's scale (`--fit`, ./useFit, O111): 1 where the grid has the room. */
   gap: calc(var(--fit, 1) * 14px) calc(var(--fit, 1) * 20px);
   /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
@@ -57,7 +57,12 @@
   grid-column: 1;
 }
 
-.round-result--own > .round-standings {
+/* The standings' wrapper is no box: it hears their floor move (./ResultScreen). */
+.round-own-standings {
+  display: contents;
+}
+
+.round-result--own > .round-own-standings > .round-standings {
   grid-row: 4;
   grid-column: 1;
 }
@@ -73,31 +78,14 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   contain: size;
 }
 
-/* The fit's fixed parts on a desktop (./ResultScreen): two hidden boxes, the rows of the reveal (the
-   headline, the winners, the cards) and the standings' floor under them, the grid's last row's floor (6.5 rem x the fit's scale, round 16). The standings and the next-round box scroll in their cells and are no part, so the kit
-   never counts their hidden rows. */
-/* The standings' floor: the head and about two rows (6.5 rem), in rem at the fit's scale so it shrinks with the screen (round 16, Q3),
-   and never under the head, one row and the strip (104 px: the text does not shrink with the fit, so at 1280 × 630 the box cut its
-   only row in half, round 22). In px, so a 32 px root font does not double the stop. */
-.round-result--own {
-  --own-floor: max(calc(6.5rem * var(--fit, 1)), 104px);
-}
-
-.round-own-rows,
-.round-own-floor {
+/* The fit's fixed parts on a desktop (./ResultScreen): a hidden box, the rows of the reveal (the headline,
+   the winners, the cards), and the standings, which state their floor in rows (@smg/ui RoomPanel `floor`): they
+   scroll in their cell, so the kit counts the floor and never the hidden rows. */
+.round-own-rows {
+  grid-row: 1 / 4;
   grid-column: 1;
   visibility: hidden;
   pointer-events: none;
-}
-
-.round-own-rows {
-  grid-row: 1 / 4;
-}
-
-.round-own-floor {
-  grid-row: 4;
-  align-self: start;
-  height: var(--own-floor);
 }
 
 /* The panels: the surface, a hairline, the reference's radius. */
@@ -147,12 +135,12 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   font-size: var(--sk-font-size-small);
 }
 
-/* As many columns of at least 15 rem as the box's width holds in the reference picture (O213 M6;
-   the same at every desktop size, N1), filled row by row, so the places read across; the rest
-   scrolls in the box. */
+/* As many columns as the box's width holds (O213 M6), each at least wide enough for a name of the longest
+   length whole beside its place and numbers (21 rem), filled row by row, so the places read across; the
+   rest scrolls in the box. */
 .round-standings-rows {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
   column-gap: 28px;
   margin: 0;
   padding: 0;
@@ -220,38 +208,14 @@ html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] .round-stan
   display: flex;
 }
 
-/* On the head's own line, so a low box keeps a row of the list in sight beside it (round 22); under
-   the head only where the width has no room. */
-html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] > .round-standings-pin {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--sk-space-2);
-}
-
-html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] .round-standings-head {
-  flex: 1 1 auto;
-  padding-bottom: 0;
-}
-
-html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] .round-standings-own {
-  flex: 1 1 14rem;
-  border-top: 0;
-  padding-block: 0;
-}
-
 /* "Round history", its button and list: ./resultLines.css. */
 
 /* A desktop (the reference composition, N1): the standings' rows 5 px above and below (T367), the
-   box's padding and floor 8 px less, so the grid fits above the strip (O207). */
-html[data-sk-view='desktop'] .round-result--own {
-  grid-template-rows: auto auto auto minmax(var(--own-floor), 1fr);
-}
-
+   box's padding 10 px (O207), both at the screen's scale like the rest of this grid (`--fit`, O221). */
 html[data-sk-view='desktop'] .round-standings {
-  padding-block: 10px;
+  padding-block: calc(var(--fit, 1) * 10px);
 }
 
 html[data-sk-view='desktop'] .round-standing {
-  padding-block: 5px;
+  padding-block: calc(var(--fit, 1) * 5px);
 }

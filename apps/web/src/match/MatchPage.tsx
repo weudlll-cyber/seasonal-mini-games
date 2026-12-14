@@ -134,6 +134,15 @@ function chatPlace(games: readonly GameInfoView[], gameId: string, phase: Phase)
   return { docked, ownAfter, bar: chatBarOf(games, gameId) };
 }
 
+// A result shows standings only from a match loaded after its round ended: the round's state
+// arrives before the match's, whose standings would be the ones from before the round.
+function standingsShown(
+  match: MatchDetailsView,
+  phase: ReturnType<typeof phaseOf>,
+): MatchDetailsView['standings'] {
+  return phase !== 'after' || DONE.has(match.round?.status ?? '') ? match.standings : [];
+}
+
 // The round view alone while a round runs, else the lobby with the last result and the
 // waiting area.
 function MatchView(p: {
@@ -168,7 +177,7 @@ function MatchView(p: {
       viewerKey={match.you}
       host={hosts(match) ? (close) => <HostConsole {...menu} close={close} /> : null}
       teamPoints={match.teamStandings}
-      standings={match.standings}
+      standings={standingsShown(match, phase)}
       // The chat is in the round view only while the round runs; after it, the waiting
       // area beside the result holds it (one room on the page at a time). Docked, it is
       // neither: ./DockedMatch holds it under both.

@@ -14,16 +14,16 @@
  *                 floor of one whole row, before the object itself would scroll (O209, E1; O236). Above
  *                 the strip only whole rows show (`wholeRows`, kit v0.62.0).
  * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), @smg/game-sdk
- *                 (GuessRow, formatNumber), ./studioParts, ./useRowsFloor
+ *                 (GuessRow, formatNumber), @smg/ui (useRowsFloor), ./studioParts
  * Used by:        ./Studio
  * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §12.1
  */
 import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 import { formatNumber, type GuessRow } from '@smg/game-sdk';
+import { useRowsFloor } from '@smg/ui';
 import type { ReactElement } from 'react';
 
 import { Answer, arrivingIn } from './studioParts.js';
-import { useRowsFloor } from './useRowsFloor.js';
 
 // How many of the newest guesses the studio shows.
 const JUST_IN = 4;

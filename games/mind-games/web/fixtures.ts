@@ -24,7 +24,7 @@ type Moves = Parameters<typeof playAll>[1];
 type Cfg = Parameters<typeof roundWith>[0];
 
 // The roster of a played round in the tests: the players its moves name.
-const rosterOf = (moves: Moves): number => new Set(moves.map(([p]) => p)).size;
+const rosterOf = (moves: Moves): string[] => [...new Set(moves.map(([p]) => p))];
 
 export const names = { anna: 'Anna', bo: 'Bo', cy: 'Cy', me: 'Me' };
 

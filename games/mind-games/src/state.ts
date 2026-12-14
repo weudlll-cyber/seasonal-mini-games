@@ -42,9 +42,11 @@ export interface Move {
 export interface MindState {
   readonly cfg: MindConfig;
   readonly moves: readonly Move[];
-  // The players in the round: the frozen roster, those who chose and those who did not (the
-  // result says "25 of 30 chose", 02e §9, O220).
+  // The match players at the round's creation: how many, those who chose and those who did not (the
+  // result says "25 of 30 chose", 02e §9, O220), and who, so that one who joins later and chooses is
+  // counted too (O240). A snapshot written before O240 has no list.
   readonly inRound: number;
+  readonly roster?: readonly string[];
 }
 
 type ChoiceMade = { readonly type: 'ChoiceMade' } & Omit<Move, 'at'> & {

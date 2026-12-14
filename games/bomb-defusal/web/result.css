@@ -37,14 +37,15 @@ html[data-sk-view='desktop'] .bd-result {
 
 /* The result room's object (O214 N5): the round's bomb, still, in a box of the reference picture's
    size (the drawing fits it, ./bombArt.css); exploded, grey smoke rises over it and the timer
-   reads 0:00 in red, defused, the timer is dark. */
+   reads 0:00 in red, defused, the timer is dark. It stops shrinking where the drawing does: a drawing
+   9.6rem wide with its tags' 4rem at each side, and as tall as that drawing's room and stripe are. */
 .bd-result-bomb {
   position: relative;
   display: flex;
   /* Written with the kit's `--fit`, so the bomb follows the result's scale (O221). */
-  width: calc(21rem * var(--fit, 1));
+  width: max(calc(21rem * var(--fit, 1)), calc(17.6 * var(--u, 1rem)));
   max-width: 100%;
-  height: calc(10rem * var(--fit, 1));
+  min-height: calc(10rem * var(--fit, 1));
 }
 
 .bd-result-bomb .bd-art-room {

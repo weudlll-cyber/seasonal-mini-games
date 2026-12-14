@@ -28,10 +28,16 @@
   vertical-align: bottom;
 }
 
-.player-named > .player-name {
+.player-label {
+  display: inline-flex;
+  align-items: center;
   min-width: 0;
 }
 
-.player-named > .sk-steps {
+.player-label > .player-name {
+  min-width: 0;
+}
+
+.player-label > .sk-steps {
   flex: none;
 }

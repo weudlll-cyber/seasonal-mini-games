@@ -147,6 +147,13 @@ describe('a player name', () => {
     expect(name.getAttribute('tabindex')).toBeNull();
   });
 
+  it('asked for one line, keeps its whole text and its first ten characters apart (O238)', () => {
+    render(<PlayerName name="bot-Bartholomew-Winterby" short />);
+    const name = screen.getAllByTitle('bot-Bartholomew-Winterby')[0] as HTMLElement;
+    expect(name.textContent).toBe('bot-Bartholomew-Winterby');
+    expect(name.querySelector('.smg-short-head')?.textContent).toBe('bot-Bartho');
+  });
+
   it('has the player’s bust before it, decorative, the same for the same key (O212 K2)', () => {
     const { container } = render(
       <>
@@ -156,7 +163,8 @@ describe('a player name', () => {
     );
     const busts = [...container.querySelectorAll<HTMLImageElement>('.player-named > .smg-bust')];
     expect(busts).toHaveLength(2);
-    expect(busts[0]?.nextElementSibling?.className).toBe('player-name');
+    expect(busts[0]?.nextElementSibling?.className).toBe('player-label');
+    expect(busts[0]?.nextElementSibling?.firstElementChild?.className).toBe('player-name');
     expect(busts[0]?.getAttribute('alt')).toBe('');
     // No code: the key's random figure, so it never changes for that player.
     expect(busts[0]?.getAttribute('src')).toBe(busts[1]?.getAttribute('src'));

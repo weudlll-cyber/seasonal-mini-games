@@ -59,11 +59,15 @@
 /* A desktop: the kit's placings column is 20 to 28 rem wide, so the number columns stay narrow
    (a 6.5 rem place column and two 5.25 rem ones left a name 48 px, T424): "–" and the two
    numbers need little, and a short name with its icon and "(you)" keeps its room. */
-html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-col-place {
+html[data-sk-view='desktop']
+  :is(.round-result, .sk-result)
+  .round-col-place:not(.round-result--room *) {
   width: 3.5rem;
 }
 
-html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-col-num {
+html[data-sk-view='desktop']
+  :is(.round-result, .sk-result)
+  .round-col-num:not(.round-result--room *) {
   width: 4.5rem;
 }
 
@@ -89,12 +93,12 @@ html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-table td:firs
 
 /* In the table's own text size (em): where the text keeps its floor (the kit's 14 px) a column in rem
    was narrower than "Guesses" and it ran into "Points" (1024 x 600, O214 N1); at the normal size the
-   widths are the same. */
-.round-col-place {
+   widths are the same. A result room's tables are laid out by their content instead (./roomResult.css). */
+.round-col-place:not(.round-result--room *) {
   width: 5.5em;
 }
 
-.round-col-num {
+.round-col-num:not(.round-result--room *) {
   width: 5em;
 }
 
@@ -111,16 +115,51 @@ html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-table td:firs
 }
 
 /* The name block starts on the icon's line (its narrowest), grows to its whole width where the
-   cell has it, and wraps its steps under the name where it does not. */
+   cell has it, and wraps its steps under the name where it does not; the bust stays beside them. */
 .round-player .player-named {
   flex: 1 1 min-content;
-  flex-wrap: wrap;
   max-width: max-content;
 }
 
-.round-player .player-named > .player-name {
+.round-player .player-label {
+  flex-wrap: wrap;
+}
+
+/* A name that wraps keeps its longest word whole. */
+.round-player .player-label > .player-name:not(:has(> .smg-short-name)) {
   min-width: auto;
   max-width: none;
+}
+
+/* A name on one line (@smg/ui ShortName, O238): the player column takes what the others leave. The rest past
+   the first 10 characters counts for nothing in the column's width, so it never widens the table, and fills
+   what the column has; the column is never narrower than the bust, the team's icon and those characters. */
+.round-table td:has(.smg-short-name) {
+  width: 100%;
+}
+
+.round-table .round-player:has(.smg-short-name) {
+  width: 100%;
+}
+
+.round-player
+  :is(.player-named, .player-label, .player-name, .smg-short-name):has(.smg-short-rest) {
+  flex: 1 1 auto;
+  max-width: none;
+}
+
+.round-player .player-label:has(.smg-short-name) {
+  flex-wrap: nowrap;
+}
+
+/* A block across the name's width, not shrunk to its first characters. */
+.round-player .player-name > .smg-short-name {
+  display: flex;
+}
+
+.round-player .smg-short-rest {
+  contain: inline-size;
+  flex: 1 1 0;
 }
 
 .round-you-mark {

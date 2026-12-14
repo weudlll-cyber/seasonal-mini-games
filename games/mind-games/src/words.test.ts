@@ -55,6 +55,15 @@ describe('Mind Games result line: who chose (O220)', () => {
   });
 });
 
+describe('Mind Games result line: a late joiner (O240)', () => {
+  it('counts a player who joined during the round and chose among those in it', () => {
+    // Two players at the round's creation; p2 and p3 joined later and chose.
+    const r = resultOf(['spring', 'winter', 'winter', 'winter'], {}, 2);
+    expect(r.inRound).toBe(4);
+    expect(resultLine(r)).toBe('Least chosen season · 4 of 4 chose · 0 made no choice');
+  });
+});
+
 describe('Mind Games winners panel title (MG-N8)', () => {
   it('titles the winners panel with the points', () => {
     expect(winnersTitle(resultOf(['summer', 'winter', 'winter'], { winnerPlace: 2 }))).toBe(

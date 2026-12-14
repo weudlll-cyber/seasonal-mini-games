@@ -10,8 +10,9 @@
  *                 wrapping where it has no room, O214 N4), this round's points ("+1", "0", "—"
  *                 for a player not in it) and the total; the viewer's row in amber, nothing in a
  *                 winner's colour. On a desktop the rows run in two columns in a panel that
- *                 scrolls inside itself when they do not fit (@smg/ui RoomPanel: the body scrolls and "More
- *                 below" is the kit's line, round 17), opening at its top with the head pinned and the viewer's own line
+ *                 is never lower than its head and first three places and scrolls inside itself when the rows
+ *                 do not fit (@smg/ui RoomPanel `floor`: the body scrolls and "More below" is the kit's line,
+ *                 round 17), opening at its top with the head pinned and the viewer's own line
  *                 under it while their row is out of sight (./resultOwn.css, round 20; it was stuck to the foot
  *                 and covered a row, O207). On a phone the panel is part of the page, without a
  *                 height or a scroll of its own, and starts with the viewer's own line ("You ·
@@ -29,6 +30,9 @@ import type { ReactElement } from 'react';
 
 import { PlayerName } from './PlayerName.js';
 import { RoomPanel } from '@smg/ui';
+
+// The places that are always whole (the owner's rule of 2026-12-03).
+const PLACES = 3;
 
 // This round's points as the reference writes them: "+1", "0", "—" when not in the round.
 const roundText = (points: number | undefined): string =>
@@ -92,6 +96,8 @@ export function RoundStandings(p: {
   readonly viewerKey: string | null;
   // The round just ended, by its number in the match; null outside a series.
   readonly round: number | null;
+  // In a box on a desktop: the head and the first three places are always whole (K138).
+  readonly boxed: boolean;
 }): ReactElement | null {
   // A desktop's panel opens at its top, the head and the viewer's own line pinned (./resultOwn.css), and the kit's
   // "More below" the box's own border (@smg/ui RoomPanel).
@@ -107,6 +113,8 @@ export function RoundStandings(p: {
       label="Standings"
       aria-labelledby="round-standings-title"
       data-testid="round-standings"
+      floor={p.boxed ? PLACES : undefined}
+      data-sk-fit-fixed={p.boxed ? '' : undefined}
     >
       <Pin
         title={title}

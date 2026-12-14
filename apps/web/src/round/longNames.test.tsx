@@ -95,7 +95,7 @@ describe('a 30-character name, in its cells', () => {
     for (const table of ['placings', 'match-standings']) {
       const [name] = expectWhole(screen.getByTestId(table));
       // The name with its bust before it is one element (O212 K2); "(you)" follows that.
-      const named = name?.parentElement;
+      const named = name?.closest('.player-named');
       expect(named?.firstElementChild?.classList.contains('smg-bust')).toBe(true);
       const mark = named?.nextElementSibling;
       expect(mark?.className).toBe('round-you-mark');

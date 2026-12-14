@@ -4,7 +4,8 @@
  * @brief  One round as the page shows it: the viewer's state, kept fresh, and the live feed.
  *
  * Responsibility: load `GET /rounds/:id/state` (the viewer's own view, 02 §11) and load it
- *                 again shortly after each frame of the round, at most four times a second;
+ *                 again shortly after each frame of the round, at most four times a second and
+ *                 never two loads at once (./oneAtATime);
  *                 keep the round's events as they arrive for the feed (the room's public
  *                 forms and the player's own events), newest first, at most 60, each shown
  *                 only once the loaded state holds it, so the list and the panels never
@@ -17,14 +18,15 @@
  *                 passes (T185: the intro stayed at "Opens in 0 s" when the load after the
  *                 opening's frame was refused). An answer for a round the page no longer shows
  *                 is dropped (T81). The client renders; the server decides.
- * Depends on:     react, @smg/contracts (shapes), ../shell/http, ./socket, ./retry
+ * Depends on:     react, @smg/contracts (shapes), ../shell/http, ./socket, ./retry, ./oneAtATime
  * Used by:        ../match/MatchPage, ../round/RoundScreen
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1, §4.4, §4.5
  */
 import type { RoundFrameView, RoundStateView } from '@smg/contracts';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { api } from '../shell/http.js';
+import { oneAtATime } from './oneAtATime.js';
 import { retryable, useRetry } from './retry.js';
 import { gameSocket } from './socket.js';
 
@@ -91,15 +93,19 @@ const itemsOf = (frame: RoundFrameView): FeedItem[] =>
 // passes or the round changes (T185).
 function useStateLoad(roundId: string | null, take: (next: RoundStateView) => boolean) {
   const { later, cancel } = useRetry();
-  const load = useCallback(async (): Promise<RoundStateView | null> => {
-    if (roundId === null) return null;
-    try {
-      const next = await api<RoundStateView>(`/rounds/${roundId}/state`);
-      return take(next) ? next : null;
-    } catch (error) {
-      if (retryable(error)) later(() => void load());
-      return null;
-    }
+  // One load at a time (./oneAtATime): a busy round's frames come faster than the server answers.
+  const load = useMemo(() => {
+    const once = oneAtATime(async (): Promise<RoundStateView | null> => {
+      if (roundId === null) return null;
+      try {
+        const next = await api<RoundStateView>(`/rounds/${roundId}/state`);
+        return take(next) ? next : null;
+      } catch (error) {
+        if (retryable(error)) later(() => void once());
+        return null;
+      }
+    });
+    return once;
   }, [roundId, take, later]);
   // A retry for the round shown before never runs for the next one.
   useEffect(() => cancel, [load, cancel]);

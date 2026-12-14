@@ -16,8 +16,10 @@
  *                 A head marked `data-pin="top"` inside the body stays at its top edge (./roomPanel.css), and the viewer's
  *                 row in it shows while their own row is out of sight (./useOwnPin; both round 20).
  *                 Above the strip only whole rows show (the kit's `useWholeRows`, v0.62.0, round 22).
- * Depends on:     react, @seasonal/kit/react (useScrollHint, useScrollTabStop, useWholeRows), ./roomPanel.css,
- *                 ./useOwnPin
+ *                 With `floor` the panel states its least height in rows, the first three (the kit's
+ *                 `./useRowsFloor`, K138; O179), for every result list alike.
+ * Depends on:     react, @seasonal/kit/react (useScrollHint, useScrollTabStop,
+ *                 useWholeRows), ./roomPanel.css, ./useOwnPin
  * Used by:        apps/web/round (RoomResult, RoundStandings), apps/web/match (WaitingArea),
  *                 games/mind-games/web/PrefsPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9
@@ -28,6 +30,7 @@ import { type ComponentPropsWithoutRef, type ReactElement, useCallback, useRef }
 import '@seasonal/kit/scroll-box.css';
 import './roomPanel.css';
 import { useOwnPin } from './useOwnPin.js';
+import { useRowsFloor } from './useRowsFloor.js';
 
 type PanelProps = ComponentPropsWithoutRef<'div'> & {
   readonly as?: 'div' | 'section';
@@ -35,6 +38,9 @@ type PanelProps = ComponentPropsWithoutRef<'div'> & {
   readonly label: string;
   // A class of the scrolling body, for a caller whose styles name the body (the waiting area's players).
   readonly bodyClassName?: string;
+  // The panel is never lower than this many first rows of its list (./roomPanel.css): for a list in a
+  // grid or a column whose height it does not set.
+  readonly floor?: number | undefined;
 };
 
 export function RoomPanel({
@@ -42,6 +48,7 @@ export function RoomPanel({
   bodyClassName,
   as: Tag = 'div',
   className,
+  floor,
   children,
   ...props
 }: PanelProps): ReactElement {
@@ -53,6 +60,8 @@ export function RoomPanel({
   useWholeRows(body);
   // The viewer's pinned row shows at the top edge while their own row is out of sight (./useOwnPin).
   useOwnPin(body);
+  // Where the floor's last row ends, written on the panel (`--smg-rows-floor`, ./useRowsFloor).
+  const rows = useRowsFloor(floor ?? 0);
   // The Tab stop's ref callback and the hint's ref object share the body.
   const attach = useCallback(
     (el: HTMLDivElement | null) => {
@@ -62,7 +71,12 @@ export function RoomPanel({
     [stop],
   );
   return (
-    <Tag {...props} className={`room-panel ${className ?? ''}`}>
+    <Tag
+      {...props}
+      ref={floor === undefined ? undefined : rows}
+      className={`room-panel ${className ?? ''}`}
+      data-floor={floor === undefined ? undefined : 'rows'}
+    >
       <div ref={attach} className={`room-panel-body sk-scroll-box ${bodyClassName ?? ''}`}>
         {children}
       </div>

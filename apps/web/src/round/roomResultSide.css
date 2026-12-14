@@ -7,13 +7,9 @@
  *                 team result stand in two panels at the right. Their own parts keep their
  *                 spacing in a lobby, so inside the room they are made close (the kit's `--fit` scales
  *                 the gaps, the figures, the team result in two columns): "Next round" shows its heading, its line and at least
- *                 one whole row of figures with their names under "Players" (a list game: it spans the three rows and the standings keep
- *                 a seam of their own, `--room-more`; a member is the figure over one line, or two where the name is long), the team result and the match
+ *                 one whole row of figures with their names under "Players" (a member is the figure over one line, or two where the name is long), the team result and the match
  *                 standings' heading, the viewer's row and the next row the
- *                 same; a longer list scrolls inside its box with the kit's "More below". The lists are not fixed
- *                 parts of the fit: the floor part `.room-result-floor` (a hidden box the height of their least
- *                 row, `--room-floor`, ./roomResult.css) stands for them, so the kit never counts their
- *                 hidden rows and the screen fits (O221).
+ *                 same; a longer list scrolls inside its box with the kit's "More below".
  *                 The viewer's own row in a ranking (the placings, the match standings) is one sticky row,
  *                 pinned to the edge it would leave by; the kit's "More below" is the box's own bottom border (@smg/ui RoomPanel).
  * Used by:        ./RoomResult
@@ -36,46 +32,15 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more > 
   margin-top: calc(var(--fit, 1) * 6px);
 }
 
-/* The right column's two panels share its height at a seam of their own: "Match standings" keeps what its heading, the
-   viewer's row and the next row need (`--room-more`, 9.75 rem: 122 to 125 px of content at 1024 x 600 and 1279 x 663),
-   and "Next round" takes the rest, down to the foot of the lists' row, where it used to end with the stage's row
-   (it had 160 px at 1024 x 600, which no whole row of figures fits, round 20, kit v0.60.5 finding 1). It spans the three rows and
-   ends above the standings by its margin; the standings sit in the third row's foot. The fit is unchanged: the rows are the
-   head's, the stage's and the lists' floor. */
-html[data-sk-view='desktop'] .round-result--room[data-layout='list'][data-next] {
-  --room-more: 9.75rem;
-}
-
-html[data-sk-view='desktop']
-  .round-result--room[data-layout='list'][data-next]
-  > .room-result-next {
-  grid-row: 1 / 4;
-  /* The standings' height, their air below (`--room-air`) and the gap between the two. */
-  margin-bottom: calc(var(--room-more) + var(--room-air) + var(--fit, 1) * 8px);
-}
-
-html[data-sk-view='desktop']
-  .round-result--room[data-layout='list'][data-next]
-  > .room-result-more {
-  align-self: end;
-  height: var(--room-more);
-}
-
 /* "Next round" fills its panel: its line and "Players" stand at the top in the kit's small fitted size (one line, at
    the text floor), and the figures' list takes the rest of the height and scrolls in its own body, so a figure
    shows its name whole under it and "More below" is the box's border under the last row (round 15, rules a, c). */
-html[data-sk-view='desktop']
-  .round-result--room[data-layout='list'][data-next]
-  .room-result-next
-  > .room-panel-body {
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next > .room-panel-body {
   display: flex;
   flex-direction: column;
 }
 
-html[data-sk-view='desktop']
-  .round-result--room[data-layout='list'][data-next]
-  .room-result-next
-  .match-side {
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-side {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -85,10 +50,7 @@ html[data-sk-view='desktop']
   gap: calc(var(--fit, 1) * 3px);
 }
 
-html[data-sk-view='desktop']
-  .round-result--room[data-layout='list'][data-next]
-  .room-result-next
-  .match-waiting {
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
@@ -98,18 +60,27 @@ html[data-sk-view='desktop']
   font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
 }
 
-html[data-sk-view='desktop']
-  .round-result--room[data-layout='list'][data-next]
-  .room-result-next
-  .match-waiting-main {
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting-main {
   flex: none;
 }
 
-html[data-sk-view='desktop']
-  .round-result--room[data-layout='list'][data-next]
-  .room-result-next
-  .match-waiting-panel {
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting-panel {
   flex: 1 1 auto;
+}
+
+/* A member here is one line: the figure beside the name, the team's icon and the connection, so the first
+   three players stand whole in the panel's least height (@smg/ui RoomPanel `floor`). */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .smg-member {
+  max-width: none;
+  flex-flow: row wrap;
+  align-items: center;
+  column-gap: 4px;
+  text-align: left;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .smg-member-figure {
+  width: max(1.5rem, calc(1.75rem * var(--fit, 1)));
+  margin-bottom: 0;
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting h2,
@@ -132,17 +103,6 @@ html[data-sk-view='desktop']
   .round-teams-result
   > li:nth-child(2) {
   border-top: 0;
-}
-
-/* The floor's fixed part: a box the height of the lists' least row, at the left under the stage; the lists
-   scroll in the row and so never count for the fit, the floor does (K127). */
-html[data-sk-view='desktop'] .room-result-floor {
-  grid-column: 1;
-  grid-row: 3;
-  align-self: start;
-  height: calc(var(--room-floor) + var(--room-air));
-  visibility: hidden;
-  pointer-events: none;
 }
 
 /* The viewer's own row is pinned at the box's top edge, the way the round rankings pin it above their rows (round 20, kit

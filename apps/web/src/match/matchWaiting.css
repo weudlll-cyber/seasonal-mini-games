@@ -27,7 +27,6 @@
 /* Under a player's figure (@smg/ui FigureGroups, O213 M3): the whole name, wrapping where it is
    longer than the figure's column (never an ellipsis), then the team's icon and the connection. */
 .match-waiting .smg-member .player-name {
-  flex-basis: 100%;
   overflow: visible;
   white-space: normal;
   text-overflow: clip;
@@ -35,7 +34,7 @@
 }
 
 /* A member's name and its Discord steps: the steps under the name, so the name keeps the width. */
-.match-waiting .smg-member .player-named {
+.match-waiting .smg-member .player-label {
   max-width: 100%;
   flex-wrap: wrap;
   justify-content: center;

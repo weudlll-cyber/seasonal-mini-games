@@ -10,18 +10,15 @@
  * Spec:           docs/spec/02d-game-seasonal-target.md §9
  */
 /* A board game: the board at the left and the placings at the right; under them "Closest to winning" at the
-   left and the team result and the standings at the right. Without a docked chat the room's lists scroll in their boxes (O221): the fixed
-   parts are the head, the stage and two floor parts (the placings' and the lower row's), so the kit's fit
-   scales the room to the screen and never counts a list's hidden rows. */
+   left and the team result and the standings at the right. Its lists scroll in their boxes on a desktop
+   (O221), each never lower than its first three rows (@smg/ui RoomPanel `floor`). */
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'] {
   grid-template-columns: minmax(0, 1fr) 23rem;
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'] {
-  --room-floor: calc(8.5rem + 5rem * var(--fit, 1));
-  --room-floor-lower: calc(6.5rem + 4rem * var(--fit, 1));
   min-height: 0;
-  grid-template-rows: max-content max-content minmax(var(--room-floor-lower), 1fr);
+  grid-template-rows: max-content max-content minmax(min-content, 1fr);
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage {
@@ -50,32 +47,11 @@ html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-resu
   grid-row: 3;
 }
 
-/* The lists scroll in their boxes and never set a row's height (size containment), as the docked room's. */
-html[data-sk-view='desktop']
-  .round-result--room[data-layout='board']
-  :is(.room-result-placings, .room-result-guesses, .room-result-more, .room-result-next) {
-  contain: size;
-  min-height: 0;
-}
-
-/* The floor parts stand under the placings (the right column) and under both lower lists. */
-html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-floor {
-  grid-column: 2;
-  grid-row: 2;
-}
-
-html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-floor--lower {
-  grid-column: 1 / -1;
-  grid-row: 3;
-  height: calc(var(--room-floor-lower) + var(--room-air));
-}
-
 /* With the waiting area (the chat is not docked, so "Next round" is a panel of the room like a list game's, round 15,
    rule e): three columns, the board at the left of the first; beside it the placings and "Next round", under them
    "Closest to winning" and the team result with the standings across two columns, each scrolling in its box. */
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] {
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: max-content max-content minmax(var(--room-floor-lower), 1fr);
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] .room-result-head {
@@ -84,7 +60,7 @@ html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next]
 
 html[data-sk-view='desktop']
   .round-result--room[data-layout='board'][data-next]
-  :is(.room-result-placings, .room-result-floor:not(.room-result-floor--lower)) {
+  .room-result-placings {
   grid-column: 2;
   grid-row: 2;
 }

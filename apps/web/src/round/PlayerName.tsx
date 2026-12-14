@@ -1,15 +1,17 @@
 /**
  * @file   apps/web/src/round/PlayerName.tsx
  * @module web/round
- * @brief  A player's name, always whole: a longer one wraps (O214 N4).
+ * @brief  A player's name, whole: a longer one wraps (O214 N4), or ends in an ellipsis where one line is asked for.
  *
  * Responsibility: a name is shown whole, wrapping to a second line where it is longer than
- *                 its room (./playerName.css); the full name is also its title.
+ *                 its room (./playerName.css); the full name is also its title. `short` keeps it on
+ *                 one line instead, shortened where it lacks room, never below 10 characters (@smg/ui
+ *                 ShortName, O238).
  *                 A website member's Discord steps follow it (the kit's StepBadges); the
  *                 player's figure as a small bust goes before it (@smg/ui Bust, O212 K2); name,
  *                 bust and steps are then one element, so a grid's columns stay as they are.
  * Depends on:     react, @seasonal/kit/react (StepBadges), @smg/contracts (PlayerStepView),
- *                 @smg/ui (Bust), ./playerName.css
+ *                 @smg/ui (Bust, ShortName), ./playerName.css
  * Used by:        ./ResultParts, ./MatchStandings, ./RoundStandings, ./RoundSide (the Players
  *                 panel), ./OthersLine (the others' line), ../match/WaitingArea,
  *                 ../chat/ChatRoom; figureOf by ./ResultParts, ./RoundSide
@@ -17,7 +19,7 @@
  */
 import { StepBadges } from '@seasonal/kit/react';
 import type { PlayerStepView } from '@smg/contracts';
-import { Bust } from '@smg/ui';
+import { Bust, ShortName } from '@smg/ui';
 import type { ReactElement } from 'react';
 
 import './playerName.css';
@@ -39,14 +41,16 @@ export function PlayerName({
   name,
   steps,
   figure,
+  short = false,
 }: {
   readonly name: string;
   readonly steps?: readonly PlayerStepView[] | undefined;
   readonly figure?: NameFigure | undefined;
+  readonly short?: boolean | undefined;
 }): ReactElement {
   const shown = (
     <span className="player-name" title={name}>
-      {name}
+      {short ? <ShortName name={name} /> : name}
     </span>
   );
   const stepped = steps !== undefined && steps.length > 0;
@@ -54,8 +58,12 @@ export function PlayerName({
   return (
     <span className="player-named">
       {figure === undefined ? null : <Bust code={figure.code} seed={figure.seed} />}
-      {shown}
-      {stepped ? <StepBadges steps={steps} /> : null}
+      {/* The name and its steps are one part beside the bust, so a narrow column wraps inside it
+          and never puts the bust on a line of its own. */}
+      <span className="player-label">
+        {shown}
+        {stepped ? <StepBadges steps={steps} /> : null}
+      </span>
     </span>
   );
 }

@@ -15,14 +15,16 @@
  *                 standings under it; without it they follow below.
  *                 A board game's object (`resultLayout: 'board'`) takes the free height instead
  *                 (./roomResult.css). Lists are plain, with busts and thin dividers. The
- *                 screen's scale (O111, O221): on a desktop with the chat docked the fixed parts
- *                 (`data-sk-fit-fixed`) are the head, the stage and a floor part standing for the lists'
- *                 least row; the lists scroll in their boxes, so the kit never counts their hidden rows.
- *                 Otherwise the placings are fixed too, and on a phone "Closest to winning". They fit the
+ *                 screen's scale (O111, O221): the fixed parts (`data-sk-fit-fixed`) are the head, the
+ *                 stage and the placings. On a desktop with lists in boxes each list panel states its floor
+ *                 in rows, three for the placings and one for the others (@smg/ui RoomPanel `floor`), and is
+ *                 a fixed part too: it scrolls in its box above that floor, so the kit counts the floor and
+ *                 never the hidden rows; a floor that moves fits the screen again (@smg/ui useFloorFits).
+ *                 On a phone "Closest to winning" is fixed too. They fit the
  *                 grid's own height on a desktop, and on a phone the area that scrolls around it; a board
  *                 game's first part is that area's height there already (the board gives way).
  * Depends on:     react, @seasonal/kit/react (useDockView, useFitScale), @smg-game/registry/web (types),
- *                 ./ResultPieces, ./ResultParts, ./ResultStage, @smg/ui (RoomPanel), ./MatchStandings,
+ *                 ./ResultPieces, ./ResultParts, ./ResultStage, @smg/ui (RoomPanel, useFloorFits), ./MatchStandings,
  *                 ./playerMarks, ./roomResult.css, ./roomResultBoard.css, ./roomResultFit.css, ./roomResultPhone.css, ./roomResultSide.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
@@ -44,7 +46,7 @@ import {
   type ResultProps,
 } from './ResultPieces.js';
 import { ResultStage } from './ResultStage.js';
-import { RoomPanel } from '@smg/ui';
+import { RoomPanel, useFloorFits } from '@smg/ui';
 import './roomResult.css';
 import './roomResultBoard.css';
 import './roomResultFit.css';
@@ -57,6 +59,11 @@ type RoomProps = ResultProps & { readonly game: GameWeb };
 function partOf(p: RoomProps, which: 'reveal' | 'history'): ReactElement {
   return <GamePart state={p.state} game={p.game} viewerKey={p.viewerKey} part={which} />;
 }
+
+// A list's floor in rows: the placings' first three places are always whole (the owner's rule of
+// 2026-12-03), the other lists keep one row. All grow with the room.
+const PLACES = 3;
+const ONE = 1;
 
 // The first part: the end in words with the proof, the stage, the placings.
 function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
@@ -77,7 +84,8 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
         className="room-result-placings"
         label="Placings"
         aria-labelledby="placings-title"
-        data-sk-fit-fixed={lists ? undefined : ''}
+        floor={lists ? PLACES : undefined}
+        data-sk-fit-fixed=""
       >
         <Placings
           state={state}
@@ -85,57 +93,56 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
           marks={roundMarks(state, game, viewerKey)}
           title={<h2 id="placings-title">Placings</h2>}
           foot={<TeamLine state={state} />}
+          short={p.lists}
         />
       </RoomPanel>
-      {/* The placings scroll in their box on a desktop with lists in boxes; the fixed part is their floor (./roomResultSide.css). */}
-      {lists ? (
-        <span className="room-result-floor" data-sk-fit-fixed="" aria-hidden="true" />
-      ) : null}
     </div>
   );
 }
 
 // The panels after the first part: "Closest to winning", the waiting area, the team result and the standings.
 function RoomLists(
-  p: RoomProps & { readonly phone: boolean; readonly lists: boolean; readonly board: boolean },
+  p: RoomProps & { readonly phone: boolean; readonly lists: boolean },
 ): ReactElement {
-  const { state, game, viewerKey, phone, lists, board } = p;
+  const { state, game, viewerKey, phone, lists } = p;
   const hasNext = p.next !== undefined;
   return (
     <>
-      {/* A fixed part of the scale on a phone only: on a desktop the list scrolls in its box by design. */}
+      {/* In a box on a desktop it is never lower than its first three rows; the kit fits those. */}
       <RoomPanel
         className="room-result-guesses"
         label="Closest to winning"
-        data-sk-fit-fixed={phone ? '' : undefined}
+        floor={lists ? ONE : undefined}
+        data-sk-fit-fixed={phone || lists ? '' : undefined}
       >
         <Guesses state={state} closest={closestOf(state, game)} history={partOf(p, 'history')} />
       </RoomPanel>
-      {!hasNext ? null : (
-        <RoomPanel className="room-result-next" label="Next round">
-          {p.next}
+      {/* One column at the right of a list game's docked result; elsewhere no box of its own. */}
+      <div className="room-result-side">
+        {!hasNext ? null : (
+          <RoomPanel
+            className="room-result-next"
+            label="Next round"
+            floor={lists ? ONE : undefined}
+            data-sk-fit-fixed={lists ? '' : undefined}
+          >
+            {p.next}
+          </RoomPanel>
+        )}
+        {/* Docked it scrolls inside its box, "More below" and a keyboard stop while it does. The standings come
+            first, so the viewer's pinned row sits whole at the box's foot at rest, and the team result under them
+            (O226, the owner's answer of 2026-12-11 to round 16, question 2). */}
+        <RoomPanel
+          className="room-result-more"
+          label="Match standings and team result"
+          floor={lists ? ONE : undefined}
+          data-sk-fit-fixed={lists ? '' : undefined}
+        >
+          <MatchStandings standings={p.standings} viewerKey={viewerKey} />
+          <Teams state={state} />
         </RoomPanel>
-      )}
-      {/* Docked it scrolls inside its box, "More below" and a keyboard stop while it does. The standings come
-          first, so the viewer's pinned row sits whole at the box's foot at rest, and the team result under them
-          (O226, the owner's answer of 2026-12-11 to round 16, question 2). */}
-      <RoomPanel className="room-result-more" label="Match standings and team result">
-        <MatchStandings standings={p.standings} viewerKey={viewerKey} />
-        <Teams state={state} />
-      </RoomPanel>
-      {lists && board ? <LowerFloor /> : null}
+      </div>
     </>
-  );
-}
-
-// The lower row's floor of a board game's result (the placings' is in the first part).
-function LowerFloor(): ReactElement {
-  return (
-    <span
-      className="room-result-floor room-result-floor--lower"
-      data-sk-fit-fixed=""
-      aria-hidden="true"
-    />
   );
 }
 
@@ -146,10 +153,11 @@ export function RoomResult(p: RoomProps): ReactElement {
   // The grid fills the height above the chat on a desktop; its scale (O111) follows the screen.
   // A phone's list result grows with its parts: they fit the area that scrolls around it.
   const phone = useDockView() === 'phone';
+  const [floors, floorsOf] = useFloorFits();
   const fit = useFitScale<HTMLElement>(
     'mini-games',
     // The scale is found again when the chat docks (the waiting area arrives): a different grid.
-    `${state.roundId}|room|${String(state.closest?.length)}|${String(hasNext)}`,
+    `${state.roundId}|room|${String(state.closest?.length)}|${String(hasNext)}|${String(floors)}`,
     board || !phone,
     AFTER_FONTS,
   );
@@ -160,12 +168,13 @@ export function RoomResult(p: RoomProps): ReactElement {
   return (
     <section ref={fit} className="round-result-fit" data-testid="result">
       <div
+        ref={floorsOf}
         className={`round-result round-result--room smg-room ${game.room ?? ''}`}
         data-layout={board ? 'board' : 'list'}
         data-next={hasNext ? 'true' : undefined}
       >
         <FirstPart {...p} lists={lists} />
-        <RoomLists {...p} phone={phone} lists={lists} board={board} />
+        <RoomLists {...p} phone={phone} lists={lists} />
       </div>
     </section>
   );
