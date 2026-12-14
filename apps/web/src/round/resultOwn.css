@@ -12,7 +12,9 @@
  *                 `floor`), scrolling inside where they do not fit, under their opaque head with
  *                 the viewer's own line pinned while their row is out of sight (O229); right,
  *                 376 px, the next-round box.
- *                 The phone's layout: ./resultOwnPhone.css. The viewer's row in amber, AA (T362).
+ *                 What both views share stands without a view; the desktop's under its view mark here,
+ *                 the phone's in ./resultOwnPhone.css, so neither undoes the other. The viewer's row in
+ *                 amber, AA (T362).
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
 .round-result--own {
@@ -20,6 +22,9 @@
   position: relative;
   min-height: 0;
   display: grid;
+}
+
+html[data-sk-view='desktop'] .round-result--own {
   /* The reference's right column: 340 px of content and its padding (T366). */
   grid-template-columns: minmax(0, 1fr) 376px;
   /* The standings are never lower than their head and first three places (@smg/ui RoomPanel `floor`). */
@@ -62,19 +67,16 @@
   display: contents;
 }
 
-.round-result--own > .round-own-standings > .round-standings {
+html[data-sk-view='desktop'] .round-result--own .round-standings {
   grid-row: 4;
   grid-column: 1;
-}
-
-.round-result--own > .next-round {
-  grid-row: 2 / 5;
-  grid-column: 2;
 }
 
 /* The next-round box fills its cells and never sets their height (size containment): the rows are the
    game's reveal's and the standings' floor, and its pre-picks scroll inside it (O221). */
 html[data-sk-view='desktop'] .round-result--own > .next-round {
+  grid-row: 2 / 5;
+  grid-column: 2;
   contain: size;
 }
 
@@ -98,10 +100,15 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
 }
 
 /* The panel (./RoundStandings, @smg/ui RoomPanel): the shell keeps the padding, its body scrolls with the head and the rows,
-   and the kit's "More below" is the box's own bottom border (kit v0.60.4). */
+   and the kit's "More below" is the box's own bottom border (kit v0.60.4). A desktop (the reference
+   composition, N1): 10 px above and below (O207), at the screen's scale like the rest of this grid
+   (`--fit`, O221). */
 .round-standings {
   position: relative;
-  padding: 14px 18px;
+}
+
+html[data-sk-view='desktop'] .round-standings {
+  padding: calc(var(--fit, 1) * 10px) 18px;
 }
 
 .round-standings > .room-panel-body {
@@ -114,16 +121,19 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
    viewer's own line joins it while their row is out of sight (round 20: the way the round rankings pin the viewer, above the
    rows, so it covers none; before, the row was stuck to the foot and covered the row above it where its place lay across
    the edge, O207). The ground is this panel's. */
-.round-standings > .room-panel-body > .round-standings-pin {
+html[data-sk-view='desktop'] .round-standings > .room-panel-body > .round-standings-pin {
   background: var(--sk-color-surface);
 }
 
 .round-standings-head {
-  padding: 0 0 6px;
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: var(--sk-space-2);
+}
+
+html[data-sk-view='desktop'] .round-standings-head {
+  padding: 0 0 6px;
 }
 
 .round-standings-head h2 {
@@ -135,16 +145,19 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   font-size: var(--sk-font-size-small);
 }
 
-/* As many columns as the box's width holds (O213 M6), each at least wide enough for a name of the longest
-   length whole beside its place and numbers (21 rem), filled row by row, so the places read across; the
-   rest scrolls in the box. */
 .round-standings-rows {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
   column-gap: 28px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* As many columns as the box's width holds (O213 M6), each at least wide enough for a name of the longest
+   length whole beside its place and numbers (21 rem), filled row by row, so the places read across; the
+   rest scrolls in the box. */
+html[data-sk-view='desktop'] .round-standings-rows {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
 }
 
 .round-standing,
@@ -154,9 +167,28 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   align-items: center;
   gap: 10px;
   margin: 0;
+}
+
+.round-standing {
+  border-top: 1px solid var(--sk-color-border);
+}
+
+/* The desktop's rows, 5 px above and below (T367) at the screen's scale; the pinned own line, shown only
+   while the viewer's row is out of sight, 7 px. */
+html[data-sk-view='desktop'] .round-standing {
+  padding: calc(var(--fit, 1) * 5px) 8px;
+  font-size: var(--sk-font-size-body);
+}
+
+html[data-sk-view='desktop'] .round-standings-own {
+  display: none;
   padding: 7px 8px;
   border-top: 1px solid var(--sk-color-border);
   font-size: var(--sk-font-size-body);
+}
+
+html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] .round-standings-own {
+  display: flex;
 }
 
 .round-standing-place {
@@ -175,16 +207,22 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
 
 .round-standing-round {
   flex: none;
-  width: 44px;
   color: var(--sk-color-text-muted);
   text-align: right;
 }
 
 .round-standing-total {
   flex: none;
-  width: 36px;
   font-weight: var(--sk-font-weight-strong);
   text-align: right;
+}
+
+html[data-sk-view='desktop'] .round-standing-round {
+  width: 44px;
+}
+
+html[data-sk-view='desktop'] .round-standing-total {
+  width: 36px;
 }
 
 /* The viewer: bold amber, the place and the round too. */
@@ -199,23 +237,4 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   color: inherit;
 }
 
-/* The own line is the phone's (below) and, on a desktop, the pinned row while the viewer's row is out of sight. */
-.round-standings-own {
-  display: none;
-}
-
-html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] .round-standings-own {
-  display: flex;
-}
-
 /* "Round history", its button and list: ./resultLines.css. */
-
-/* A desktop (the reference composition, N1): the standings' rows 5 px above and below (T367), the
-   box's padding 10 px (O207), both at the screen's scale like the rest of this grid (`--fit`, O221). */
-html[data-sk-view='desktop'] .round-standings {
-  padding-block: calc(var(--fit, 1) * 10px);
-}
-
-html[data-sk-view='desktop'] .round-standing {
-  padding-block: calc(var(--fit, 1) * 5px);
-}

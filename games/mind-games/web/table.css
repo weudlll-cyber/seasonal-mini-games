@@ -55,12 +55,11 @@
    the kit makes the box scroll as a whole where it cannot fit (K168). */
 .mg-scene {
   position: relative;
-  display: grid;
-  place-items: center;
 }
 
-.mg-stage[data-scene='phone'] .mg-scene {
-  padding: var(--sk-space-1);
+.mg-stage[data-scene='oval'] .mg-scene {
+  display: grid;
+  place-items: center;
 }
 
 /* The picture in its own unit (at the reference window 1280 × 720 the body below the website's header,
@@ -247,11 +246,14 @@
 }
 
 /* "Hide my switches": a small control on the frame, bottom left, on a veil, at its own size. */
-.mg-scene > .mg-hide {
+.mg-stage[data-scene='oval'] .mg-scene > .mg-hide {
   position: absolute;
   z-index: 2;
   left: var(--sk-space-1);
   bottom: var(--sk-space-1);
+}
+
+.mg-scene > .mg-hide {
   padding: 0 var(--sk-space-2);
   color: var(--game-on-stage);
   background: var(--game-veil);
@@ -259,15 +261,18 @@
   box-shadow: 0 0 0.6rem 0.3rem var(--game-veil);
 }
 
-/* A spectator's feed head: a line over the table's top. */
-:is(.mg-scene, .mg-composition) > .mg-feedhead {
+/* A spectator's feed head: in the desktop's picture a line over the table's top. */
+.mg-composition > .mg-feedhead {
   position: absolute;
   z-index: 2;
   top: calc(0.5 * var(--u, 1rem));
   left: 50%;
   max-width: 40%;
-  padding: calc(0.3 * var(--u, 1rem)) calc(0.75 * var(--u, 1rem));
   transform: translateX(-50%);
+}
+
+:is(.mg-scene, .mg-composition) > .mg-feedhead {
+  padding: calc(0.3 * var(--u, 1rem)) calc(0.75 * var(--u, 1rem));
   color: var(--game-on-stage);
   background: var(--game-veil);
   border-radius: var(--sk-radius-card);
