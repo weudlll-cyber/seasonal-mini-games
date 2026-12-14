@@ -120,6 +120,36 @@
   overflow-wrap: anywhere;
 }
 
+/* A standing's name: on one line, ending in an ellipsis where the row lacks room, the whole name its
+   title (the kit's name rule K177, O247). Its least width is its own first ten characters, which a
+   hidden copy of them states (the full name counts for nothing, `contain`): in a row without that
+   room the points go under the name. */
+.smg-scene-standings .smg-scene-row {
+  flex-wrap: wrap;
+}
+
+.smg-scene-standings .smg-scene-name {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: min-content;
+  max-width: 100%;
+}
+
+.smg-scene-standings .smg-scene-name > span {
+  contain: inline-size;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.smg-scene-standings .smg-scene-name::after {
+  content: attr(data-keep);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
 .smg-scene-points {
   flex: none;
   margin-inline-start: auto;
