@@ -64,13 +64,13 @@ describe('Mind Games phases in words (02e §4, §6, §11)', () => {
   });
 
   it('says what the feed shows: its countdown, every change a switch, the reveal', () => {
-    expect(feedNote(at(18_000), 0, true)).toBe('The first choices show in 12 s.');
+    expect(feedNote(at(18_000), 0, true)).toBe('The first choices show in 12\u00a0s.');
     expect(feedNote(at(40_000), 5, false)).toBeNull();
     expect(feedNote(at(91_000), 23, false)).toBe(
-      'Choices are closed. Revealing the last 30 s of play — the result follows in 34 s.',
+      'Choices are closed. Revealing the last 30\u00a0s of play — the result follows in 34\u00a0s.',
     );
     expect(feedNote(at(121_000), 23, false)).toBe(
-      'Choices are closed — the result follows in 4 s.',
+      'Choices are closed — the result follows in 4\u00a0s.',
     );
     // Journey 38's timings (60/10/30): the feed passes the join time at 40 s, before play ends.
     const short = { entryEndMs: 30_000, actionsEndMs: 50_000, endMs: 60_000, viewDelayMs: 10_000 };
@@ -95,7 +95,7 @@ describe('Mind Games countdowns against the platform’s rounding (O107)', () =>
           true,
         );
         expect(feedNote(t, 6, false)).toContain(
-          `the result follows in ${String(whole / 1_000)} s.`,
+          `the result follows in ${String(whole / 1_000)}\u00a0s.`,
         );
       }
   });

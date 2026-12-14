@@ -54,7 +54,7 @@ export const headText = (v: SpectatorView): string =>
 
 // Before the first choice reaches the feed (02e §6.1; the countdown needs the opening, OPEN).
 export const emptyText = (v: SpectatorView): string =>
-  `The first choices show ${String(delayS(v))} s after they are made.`;
+  `The first choices show ${String(delayS(v))}\u00a0s after they are made.`;
 
 export function lineText(l: FeedLineView): string {
   const to = CHOICE_NAMES[l.choice];

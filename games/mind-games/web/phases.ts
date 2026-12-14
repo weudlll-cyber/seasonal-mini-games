@@ -71,18 +71,19 @@ export function tableClock(t: PhasedTiming): string {
   return left(at < t.plan.actionsEndMs ? t.plan.endMs : resultMs(t), at);
 }
 
-// What the feed says beside its head, or null (02e §6.1, §6.2).
+// What the feed says beside its head, or null (02e §6.1, §6.2). A number and its "s" are held
+// together by a no-break space: a narrow column never breaks between them.
 export function feedNote(t: PhasedTiming, entrants: number, empty: boolean): string | null {
   const at = sinceOpening(t);
   const { entryEndMs, actionsEndMs, endMs, viewDelayMs } = t.plan;
   const delay = String(Math.round(viewDelayMs / 1_000));
   if (empty && at < viewDelayMs) {
-    return `The first choices show in ${secondsLeft(viewDelayMs, at)} s.`;
+    return `The first choices show in ${secondsLeft(viewDelayMs, at)}\u00a0s.`;
   }
-  const result = `the result follows in ${secondsLeft(resultMs(t), at)} s.`;
+  const result = `the result follows in ${secondsLeft(resultMs(t), at)}\u00a0s.`;
   if (at >= endMs) return `Choices are closed — ${result}`;
   if (at >= actionsEndMs)
-    return `Choices are closed. Revealing the last ${delay} s of play — ${result}`;
+    return `Choices are closed. Revealing the last ${delay}\u00a0s of play — ${result}`;
   if (at - viewDelayMs >= entryEndMs) {
     return `All ${String(entrants)} ${entrants === 1 ? 'player is' : 'players are'} in. Every change now is a switch.`;
   }

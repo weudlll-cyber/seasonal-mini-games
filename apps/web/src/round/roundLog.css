@@ -231,6 +231,11 @@ button.round-row-line {
   font-variant-numeric: tabular-nums;
 }
 
+/* A row's age stays in one piece ("· 32 s ago"). */
+.round-age {
+  white-space: nowrap;
+}
+
 /* An event: one quieter line. */
 .round-row--event {
   display: flex;

@@ -34,7 +34,7 @@ describe('Mind Games feed panels (02e §6.1, §10)', () => {
   it('says when the first choices show, then the feed’s time and players', () => {
     render(<MindPlayer {...inputProps(playerView(moves, 0))} />);
     expect(screen.getByTestId('feed-head').textContent).toBe(
-      'The first choices show 30 s after they are made.',
+      'The first choices show 30\u00a0s after they are made.',
     );
     cleanup();
     render(<MindLine {...panel} view={spectatorView(moves, 1_500)} />);
