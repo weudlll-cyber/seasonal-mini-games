@@ -56,6 +56,8 @@ interface FocusShellProps {
   readonly view: DockView;
   readonly style: CSSProperties;
   readonly layout: string;
+  // A scene game whose ranking follows under the first screen on a phone (./roundScene.css).
+  readonly phoneRanking?: 'below' | undefined;
   readonly viewerKey: string | null;
   // A game with player tags: every player's marker and tag (O62).
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
@@ -142,6 +144,7 @@ export function FocusShell(p: FocusShellProps): ReactElement {
           style={p.style}
           data-testid="round-view"
           data-layout={p.layout}
+          data-ranking={p.phoneRanking}
           // Desktop or phone (the kit's useDockView, T141): ./round.css lays the round out by it.
           data-view={p.view}
           data-status={p.state.status}

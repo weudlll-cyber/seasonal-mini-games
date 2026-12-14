@@ -54,7 +54,7 @@
 }
 
 /* The room the object leaves for the drawing, down to its floor: the fitted size (`--bd-room`, less
-   in a low window and on a phone), never less than a side's tags need (each side's are spread
+   in a low window; a phone sizes the drawing by its width, below), never less than a side's tags need (each side's are spread
    over 0.59 of the drawing's height, 1.6rem a tag: ./bombGeometry) nor than a drawing 9.6rem
    wide, whose timer digits keep 14 px inside their box (5.5rem high). Its sides keep the room a
    tag needs beyond the drawing's own margin (4rem; none on a phone, where a tag is its badge). */
@@ -182,8 +182,8 @@
   border-radius: calc(0.2 * var(--u, 1rem));
 }
 
-/* A phone: the same drawing, a little lower, so the object keeps its height above the input row
-   and the ranking's floor (390 × 844); a wire's name for screen readers and as a tooltip only, as
+/* A phone: the same drawing, as wide as the screen as Target's board is, at most 30 % of the window
+   high, so it is whole above the input and the ranking follows below (O239); a wire's name for screen readers and as a tooltip only, as
    the slots there (T193): the wire buttons right under it name every wire. A tag is its cut's
    badge alone, so the room needs no sides. */
 /* The stripe right under the drawing, whose cables leave a margin at its foot. */
@@ -192,9 +192,13 @@ html[data-sk-view='phone'] .bd-art {
 }
 
 html[data-sk-view='phone'] .bd-art-room {
-  --bd-room: calc(8 * var(--u, 1rem));
-
   padding-inline: 0;
+  container-type: inline-size;
+}
+
+/* The height follows the width (the room is measured across only). */
+html[data-sk-view='phone'] .bd-art-draw {
+  width: min(100cqw, 30dvh * 400 / 230);
 }
 
 html[data-sk-view='phone'] .bd-beacon {

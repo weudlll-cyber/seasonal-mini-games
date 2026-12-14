@@ -79,6 +79,10 @@ export interface GameWeb {
   // rows round the input row: the scene's part marked `data-scene-row="top"` above it, the one
   // marked "rest" below it (@smg/ui SceneFrame does both).
   readonly layout: 'board' | 'split' | 'scene';
+  // A scene game's running round on a phone: 'below' gives the object and the input the first
+  // screen, the ranking follows under them, reached by scrolling the round (O227, O239).
+  // Without it the ranking shares that screen with them.
+  readonly phoneRanking?: 'below';
   // 'board': the result's reveal is a board that gets the free height of the result's first
   // part, as a 'board' game's does, whatever the round's layout (a scene game's grid, O208).
   readonly resultLayout?: 'board';

@@ -14,11 +14,12 @@
  *                 `data-scene-row="top"` (the object, small) above the input, the part marked
  *                 "rest" (the viewer's own row and the ranking) below it, filling the height down
  *                 to the chat's bar (the ranking gives way to its floor first, then the object
- *                 shrinks, T394; where there is no docked chat, Seasonal Target's, the object keeps
- *                 its fit floor instead and the round scrolls as a whole when the window is too
- *                 low for it, O227); a sheet lies over that lower part only, so the input
- *                 row and the object stay in view. On a desktop the ranking's floor of rows yields
- *                 to the scene's height, so its list never runs past the scene's edge.
+ *                 shrinks, T394; where the game puts its ranking below, `data-ranking`, Seasonal
+ *                 Target's and Bomb Defusal's, the object keeps its fit floor instead and the round
+ *                 scrolls as a whole when the window is too low for it, O227, O239); a sheet
+ *                 lies over that lower part only, so the input row and the object stay in view.
+ *                 On a desktop the ranking's floor of rows yields to the scene's height, so its
+ *                 list never runs past the scene's edge.
  *                 Nothing here knows a game: the scene's own layout is @smg/ui's SceneFrame. The
  *                 rest of the round view is ./round.css.
  * Spec:           docs/spec/02-game-guess-the-number.md §12, §12.1
@@ -103,14 +104,15 @@
   overflow-y: auto;
 }
 
-/* A scene round without a docked chat (Seasonal Target's, the shell's one screen, O227, amends O208's one-screen rule and
-   T394 for it): the object's row keeps the least height of the object at the kit's fit floor (`min-content`, a row of a grid with a
-   fit root: kit v0.60.3, `data-sk-fit-grow`) and takes the rest of the screen above the input, and the ranking's row is its own
-   floor (the caption, the own row and the frame's floor of rows) under them. Where the object at its floor, the head and the input
-   fit the window, they are all in the first screen and the ranking follows under them; where they do not (a large text, a short
-   phone) the round view scrolls as a whole (`overflow-y: auto` above), nothing cut and no part 0 px high. */
-.match-live.one-screen
-  .round-live[data-view='phone'][data-layout='scene']:not(:has(> .sk-start-card)) {
+/* A scene round whose game puts the ranking below (`data-ranking='below'`, O227 and O239, amending O208's one-screen rule
+   and T394 for them): the object's row keeps the least height of the object at the kit's fit floor (`min-content`, a row of a
+   grid with a fit root: kit v0.60.3, `data-sk-fit-grow`) and takes the rest of the screen above the input, and the ranking's
+   row is its own floor (the caption, the own row and the frame's floor of rows) under them. Where the object at its floor, the
+   head and the input fit the window, they are all in the first screen and the ranking follows under them; where they do not (a
+   large text, a short phone) the round view scrolls as a whole (`overflow-y: auto` above), nothing cut and no part 0 px high. */
+.round-live[data-view='phone'][data-layout='scene'][data-ranking='below']:not(
+    :has(> .sk-start-card)
+  ) {
   grid-template-rows: auto auto minmax(min-content, 1fr) auto min-content;
 }
 
