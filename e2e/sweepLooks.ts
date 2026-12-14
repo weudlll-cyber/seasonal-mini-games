@@ -126,7 +126,12 @@ const OBJECT_WHOLE: VisibleFloor = {
   least: 2,
 };
 const IN_OBJECT: Readonly<Record<string, VisibleFloor>> = {
-  'guess-the-number': { ...WHOLE, selector: '[data-testid="just-in"] > li', least: 2 },
+  'guess-the-number': {
+    ...WHOLE,
+    decision: 'O247',
+    selector: '[data-testid="just-in"] > li',
+    least: 1,
+  },
 };
 
 // A scene's object whole, and the floor of the list inside it where the game has one.

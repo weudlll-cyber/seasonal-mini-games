@@ -4,7 +4,8 @@
  * @brief  The studio's rows (./Studio): "Just in" on the veil and the ranking's rows (./RankLine).
  *
  * Responsibility: 02 §12.1 (O208, O243). "Just in" (./JustIn): the newest four guesses on the
- *                 studio's dark veil, one line each, the viewer's own outlined; a ranking row's
+ *                 studio's dark veil, one line each, the viewer's own outlined, whole rows only and
+ *                 at least one (O247); a ranking row's
  *                 parts after the frame's
  *                 place: the name, the best guess with its answer, the tries, a solve and the
  *                 comment on a second line. Answers in their colours with their arrows and words
@@ -13,11 +14,15 @@
  *                 the object's fit, never under the kit's floors.
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
-/* "Just in": the newest four on the veil, the section as tall as its rows. */
+/* "Just in": the newest four on the veil, the section as tall as its rows. Where the studio lacks the
+   height it gives way down to its title and one row, and its list shows whole rows only (O247). */
 .gtn-justin {
   display: flex;
   flex-direction: column;
   gap: calc(0.2 * var(--u, 1rem));
+  min-height: calc(2lh + var(--fit, 1) * calc(0.8 * var(--u, 1rem)) + 0.2 * var(--u, 1rem));
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  line-height: 1.35;
   padding: calc(var(--fit, 1) * calc(0.4 * var(--u, 1rem))) calc(0.75 * var(--u, 1rem));
   color: var(--gtn-on-veil);
   background: var(--gtn-veil);
@@ -27,26 +32,30 @@
 .gtn-justin-title {
   margin: 0;
   color: var(--gtn-on-veil-dim);
-  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  font-size: inherit;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .gtn-justin-empty {
   margin: 0;
-  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
 .gtn-justin-rows {
   display: grid;
   /* One column as wide as the box: a row's parts give way inside it. */
   grid-template-columns: minmax(0, 1fr);
-  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
-  line-height: 1.35;
   gap: calc(0.1 * var(--u, 1rem));
   margin: 0;
   padding: 0;
   list-style: none;
+  /* It never scrolls: the rows that do not fit whole are cut at a row's end (the kit's whole rows,
+     ./JustIn), which it draws as the box's bottom border. No "More below" strip: nothing to reach. */
+  min-height: 0;
+  grid-auto-rows: max-content;
+  overflow: hidden;
+  --sk-scroll-fade-height: 0px;
+  border-bottom: var(--sk-scroll-cut) solid transparent;
 }
 
 /* One line (O243, the desktop guess row's rule, T150, O159): the comment gives way first, then the

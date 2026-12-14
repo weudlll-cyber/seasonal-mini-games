@@ -53,8 +53,8 @@
   --gtn-down: #ffb070;
 }
 
-/* The centre: the facts, the LED panel and "Just in" from top to bottom. It fills the object; every
-   part keeps its height ("Just in" is never hidden, O243), so the object's fit measures them all. */
+/* The centre: the facts, the LED panel and "Just in" from top to bottom. It fills the object; where
+   the height lacks, only "Just in" gives way (./studioLists.css, O247). */
 .gtn-stage {
   position: relative;
   flex: 1 1 auto;
@@ -68,7 +68,6 @@
 .gtn-stage > * {
   position: relative;
   z-index: 1;
-  flex: none;
   width: min(100%, calc(34 * var(--u, 1rem)));
 }
 
