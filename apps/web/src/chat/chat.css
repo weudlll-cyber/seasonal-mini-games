@@ -51,7 +51,7 @@
   color: var(--sk-color-text);
 }
 
-/* A long name gives way with an ellipsis, so the message still starts on its line (T202). */
+/* A long name wraps within its share of the line, so the message still starts beside it (T202, O214 N4). */
 .chat-author .player-name {
   max-width: 60%;
 }

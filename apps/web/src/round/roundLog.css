@@ -10,7 +10,7 @@
  *                 others' counts in a row of their own under it (T260). A guess row is one
  *                 line on both layouts: dot, name, the guess, the answer and on a desktop the
  *                 comment in small text; where the line is short the comment gives way first,
- *                 then the name (with an ellipsis), the guess and the answer never (T150); on
+ *                 then the name (it wraps, O214 N4), the guess and the answer never (T150); on
  *                 a phone the row is a button and an open comment a second line under the
  *                 name. The viewer's own rows on a tint of their own dot's colour (`--own`,
  *                 T75), its strength and base the theme's (`--own-tint`, T261); Frost's held

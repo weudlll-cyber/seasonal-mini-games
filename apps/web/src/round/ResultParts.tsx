@@ -9,8 +9,8 @@
  *                 time "timed out", O71), the top three until "All placings (N)" shows every
  *                 one (the viewer's own row after them for a low phone window to show, O210 F4; in
  *                 the result room the button shares the heading's line, round 11);
- *                 a name with the player's bust before it (O212 K2), cut with an ellipsis at
- *                 its end only, "(you)" beside it never
+ *                 a name with the player's bust before it (O212 K2), whole, a long one
+ *                 wrapping (O214 N4), "(you)" beside it never
  *                 cut; one team line in the first part, after the button (on its line with
  *                 "Closest to winning", O110) ("Team Spring wins the round (+1 team
  *                 point)", "No team wins this round."); the team result below, each team's

@@ -4,8 +4,8 @@
  * @brief  One room of the builtin chat: its messages, the text field, refusals in plain words.
  *
  * Responsibility: the room's messages oldest first, newest at the bottom, in a box that
- *                 scrolls inside itself and follows new messages; each line the author (one
- *                 line, cut with an ellipsis, ../round/PlayerName) and the text (or a
+ *                 scrolls inside itself and follows new messages; each line the author (a long
+ *                 name wraps, ../round/PlayerName) and the text (or a
  *                 system line, or "Message deleted") with its actions (./ModActions: Report,
  *                 and the moderators' actions with chat.moderate); a text field where Enter
  *                 sends, one message at a time, emptied only if it still holds the message

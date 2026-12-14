@@ -79,7 +79,7 @@ html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-table td:firs
 
 /* Words wrap whole inside the table (the panel's `anywhere` split "Place" into "Plac e").
    Fixed layout: the number columns keep their width and the player column takes the rest,
-   so all four fit at 390 px and a long name gives way with its ellipsis. */
+   so all four fit at 390 px and a long name wraps in its column. */
 .round-table {
   width: 100%;
   border-collapse: collapse;
