@@ -27,8 +27,6 @@ import { useCallback, type RefCallback } from 'react';
 
 // What counts as a row (as the kit's placings).
 const ROWS = '[data-sk-row], li, tbody tr, [role="row"]';
-// A floor that moves less than this, in px, is the same floor.
-const SAME_PX = 2;
 // Said by a part whose floor changed (./useFloorFits).
 export const FLOOR_EVENT = 'smg-floor';
 
@@ -74,7 +72,8 @@ function watchFloor(part: HTMLElement, rows: number): () => void {
       if (px === 0) part.style.removeProperty(name);
       else part.style.setProperty(name, `${String(value)}px`);
     }
-    if (Math.abs(px - written) <= SAME_PX) return;
+    // Every move counts, a pixel too: the screen's content grows by it (./useFloorFits caps the fits).
+    if (px === written) return;
     written = px;
     part.dispatchEvent(new CustomEvent(FLOOR_EVENT, { bubbles: true }));
   };

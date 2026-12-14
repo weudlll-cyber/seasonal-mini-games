@@ -8,7 +8,7 @@
  *                 sharing a place; in round 1 everyone at 0), each line the place, the player's
  *                 bust (the kit's player figure, O212 K2), the name and the points; the viewer's line is marked by a "you" tag and strong type besides its tint.
  *                 The list is a whole number of lines tall and scrolls where there are more, the first
- *                 three places in sight (./table.css; no box, a soft veil behind the words, O203). The
+ *                 three places in sight (./standings.css; no box, a soft veil behind the words, O203). The
  *                 viewer's line is pinned at the list's top edge only while their own line is out of
  *                 sight, so it covers no line and is there once (@smg/ui `useOwnPin`, O229); on a phone
  *                 it is compact lines (./phoneScene.css). The client ranks nothing; nothing is drawn

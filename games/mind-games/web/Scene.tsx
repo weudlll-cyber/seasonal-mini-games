@@ -50,7 +50,7 @@ interface SceneProps {
   // Null: a spectator, who watches without choosing.
   readonly choose: ((c: Choice) => void) | null;
   readonly canAct: boolean;
-  // Over the table's corner (a spectator's feed head), and under it (the controls).
+  // A spectator's feed head (in the picture's bottom left corner), and the controls under it.
   readonly head?: ReactNode;
   readonly below?: ReactNode;
 }
@@ -79,6 +79,19 @@ function tableOf(p: SceneProps, scene: SceneKind): ReactElement {
   );
 }
 
+// The picture's left edge: the standings, and under them a spectator's feed head in the corner a
+// player's "Hide my switches" takes; the standings take the height the head leaves (standings.css).
+function sideOf(p: SceneProps): ReactElement {
+  const standings = <Standings standings={p.standings} viewerKey={p.viewerKey} />;
+  if (p.head === undefined) return standings;
+  return (
+    <div className="mg-side">
+      <div className="mg-side-room">{standings}</div>
+      {p.head}
+    </div>
+  );
+}
+
 export function Scene(p: SceneProps): ReactElement {
   const scene = useScene();
   const options = optionsOf(p.view.rules.allOption).length;
@@ -94,8 +107,7 @@ export function Scene(p: SceneProps): ReactElement {
         {oval ? (
           <div className="mg-composition" data-composition="">
             <PictureBox />
-            <Standings standings={p.standings} viewerKey={p.viewerKey} />
-            {p.head}
+            {sideOf(p)}
             {table}
           </div>
         ) : (

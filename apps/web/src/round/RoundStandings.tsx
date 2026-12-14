@@ -6,8 +6,8 @@
  * Responsibility: the owner's reference of 2026-11-15 (MG-N8, O99): "Standings after round 3"
  *                 with the number of players beside it, then every player in the server's rank
  *                 and order (02 §9; the client ranks nothing), each row the place, the
- *                 player's bust (O212 K2), the name (whole,
- *                 wrapping where it has no room, O214 N4), this round's points ("+1", "0", "—"
+ *                 player's bust (O212 K2), the name (one line on a
+ *                 desktop, ./playerName.css, O241; on a phone whole, wrapping, O214 N4), this round's points ("+1", "0", "—"
  *                 for a player not in it) and the total; the viewer's row in amber, nothing in a
  *                 winner's colour. On a desktop the rows run in two columns in a panel that
  *                 is never lower than its head and first three places and scrolls inside itself when the rows

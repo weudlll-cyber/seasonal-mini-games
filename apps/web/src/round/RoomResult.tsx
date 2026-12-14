@@ -25,7 +25,8 @@
  *                 game's first part is that area's height there already (the board gives way).
  * Depends on:     react, @seasonal/kit/react (useDockView, useFitScale), @smg-game/registry/web (types),
  *                 ./ResultPieces, ./ResultParts, ./ResultTeams, ./ResultStage, @smg/ui (RoomPanel, useFloorFits), ./MatchStandings,
- *                 ./playerMarks, ./roomResult.css, ./roomResultBoard.css, ./roomResultFit.css, ./roomResultPhone.css, ./roomResultSide.css
+ *                 ./playerMarks, ./roomResult.css, ./roomResultTables.css, ./roomResultBoard.css, ./roomResultFit.css,
+ *                 ./roomResultPhone.css, ./roomResultSide.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -49,6 +50,7 @@ import {
 import { ResultStage } from './ResultStage.js';
 import { RoomPanel, useFloorFits } from '@smg/ui';
 import './roomResult.css';
+import './roomResultTables.css';
 import './roomResultBoard.css';
 import './roomResultFit.css';
 import './roomResultPhone.css';
@@ -175,6 +177,10 @@ export function RoomResult(p: RoomProps): ReactElement {
       >
         <FirstPart {...p} lists={lists} />
         <RoomLists {...p} phone={phone} lists={lists} />
+        {/* The grid's rows as one fixed part: they hold the lowest panels' margin, which no panel's box does. */}
+        {phone ? null : (
+          <span className="room-result-rows" data-sk-fit-fixed="" aria-hidden="true" />
+        )}
       </div>
     </section>
   );

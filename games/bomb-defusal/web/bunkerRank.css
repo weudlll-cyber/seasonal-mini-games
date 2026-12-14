@@ -106,6 +106,7 @@
    close together, so the scene above keeps its height. */
 html[data-sk-view='desktop'] .bd-input {
   grid-template-columns: minmax(0, 1fr) auto;
+  grid-auto-flow: row dense;
   gap: calc(0.25 * var(--u, 1rem)) var(--sk-space-2);
 }
 
@@ -117,8 +118,9 @@ html[data-sk-view='desktop'] .bd-input > .bd-slots {
   grid-column: 1;
 }
 
+/* Beside the slots, whatever row those are in (the help line above them comes and goes, O244): the
+   grid backfills the free cell of the slots' row. */
 html[data-sk-view='desktop'] .bd-input > .bd-actions {
-  grid-row: 2;
   grid-column: 2;
   flex-wrap: nowrap;
 }

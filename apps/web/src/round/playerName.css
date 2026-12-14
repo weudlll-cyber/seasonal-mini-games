@@ -2,7 +2,7 @@
  * @file   apps/web/src/round/playerName.css
  * @module web/round
  * @brief  A player's name, whole: wrapping to a second line (./PlayerName, O214 N4); only a
- *         desktop result's placings keep it on one line with an ellipsis (./roomResult.css).
+ *         desktop result's lists with a floor of places keep it on one line with an ellipsis (below).
  *
  * Responsibility: the name is always shown whole: a longer one wraps to a second line, and it
  *                 breaks inside a word only where the word alone is wider than its box. Moved out
@@ -41,4 +41,22 @@
 
 .player-label > .sk-steps {
   flex: none;
+}
+
+/* A desktop result's lists with a floor of places (the placings box, Mind Games' standings): a name
+   stands on one line and ends in an ellipsis where the column lacks room, its title the whole name,
+   so the first three places fit whole and the floor does not change with a line break (O241; the
+   kit's name rule K177). */
+html[data-sk-view='desktop'] :is(.room-result-placings, .round-standings) .player-label {
+  flex-wrap: nowrap;
+}
+
+html[data-sk-view='desktop']
+  :is(.room-result-placings, .round-standings)
+  .player-label
+  > .player-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }

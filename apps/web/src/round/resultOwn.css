@@ -197,7 +197,7 @@ html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] .round-stan
   color: var(--sk-color-text-muted);
 }
 
-/* The name whole, wrapping (O214 N4). */
+/* The name's room: whole, wrapping on a phone (O214 N4), one line on a desktop (./playerName.css). */
 .round-standing-name {
   flex: 1;
   min-width: 0;
