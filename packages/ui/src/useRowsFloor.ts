@@ -8,7 +8,8 @@
  *                 lines a row has), adds the part's own bottom padding and border and writes it on the
  *                 part as `--smg-rows-floor`, with the part's vertical padding and border, which it holds, as
  *                 `--smg-rows-frame`; the part's styles make it the least height and add the
- *                 kit's "More below" strip (./RoomPanel, O241). Fewer rows
+ *                 kit's "More below" strip (./RoomPanel, O241). The viewer's pinned line (./useOwnPin)
+ *                 counts as their own row's height below the floor's rows, shown or not (O247). Fewer rows
  *                 give the height of those there are; none removes the property. The rows are inside
  *                 the part's scroll box (`.sk-scroll-box`).
  *                 A floor that changes size is said by the event `smg-floor`, which bubbles: a screen's scale
@@ -45,6 +46,19 @@ function lastRow(part: HTMLElement, rows: number): Last | null {
   return row === undefined || box == null || !part.contains(box) ? null : { row, box };
 }
 
+// What the viewer's pinned line takes of the floor (./useOwnPin): the copy in the head is left out of
+// the rows' place, and their own row's height counted where that row lies below the floor's rows. So
+// the floor is the same whether the copy shows or not; one that counted the shown copy would show it
+// and hide it in turn (O247).
+function pinnedRoom(last: Last): number {
+  const own = last.box.querySelector('[data-own-row]');
+  const copy = last.box.querySelector('[data-own-pin]');
+  if (own === null || copy === null) return 0;
+  const row = own.getBoundingClientRect();
+  const below = row.top >= last.row.getBoundingClientRect().bottom - 0.5;
+  return (below ? row.height : 0) - copy.getBoundingClientRect().height;
+}
+
 // The part's height with only the rows up to `last` in its scroll box, and its frame: the part's own
 // vertical padding and border, which that height holds.
 function floorOf(part: HTMLElement, last: Last): { floor: number; frame: number } {
@@ -53,7 +67,8 @@ function floorOf(part: HTMLElement, last: Last): { floor: number; frame: number 
   const head = px(style.paddingTop) + px(style.borderTopWidth);
   const foot = px(style.paddingBottom) + px(style.borderBottomWidth);
   const top = part.getBoundingClientRect().top;
-  const floor = last.row.getBoundingClientRect().bottom + last.box.scrollTop - top + foot;
+  const rows = last.row.getBoundingClientRect().bottom + last.box.scrollTop - top;
+  const floor = rows + pinnedRoom(last) + foot;
   return { floor: Math.ceil(floor), frame: head + foot };
 }
 
@@ -94,13 +109,7 @@ function watchFloor(part: HTMLElement, rows: number): () => void {
   const size = new ResizeObserver(again);
   const content = new MutationObserver(again);
   size.observe(part);
-  // The pinned own line coming and going (./useOwnPin) moves the rows as well.
-  content.observe(part, {
-    childList: true,
-    subtree: true,
-    characterData: true,
-    attributeFilter: ['data-own-seen'],
-  });
+  content.observe(part, { childList: true, subtree: true, characterData: true });
   void document.fonts.ready.then(again);
   measure();
   return () => {
