@@ -41,6 +41,28 @@ Everything in this repository is English: code, comments, commit messages, docs,
 - Run commands one at a time. Do not chain them with `&&`, `;` or `|`; chained commands do not match the permission rules and make the owner approve them by hand.
 - A command guard enforces this (DECISIONS O180): the PreToolUse hook `.claude/hooks/command-guard.mjs`, registered in `.claude/settings.json`, blocks a Bash or PowerShell command that has `&&`, `||`, `;` or a pipe `|` outside quotes or more than one command line (a single heredoc is one command; redirections such as `> log.txt 2>&1` are fine), `git worktree`, a forced push (`--force`, `-f`, `--force-with-lease`, a `+refspec`), `git filter-branch`, `filter-repo` and `replace`, an agent started with isolation `worktree`, and a command it cannot parse (an unbalanced quote). It says in one line what to do instead. A session loads it at its start: restart the chat once after pulling it.
 
+## Working routine
+
+Since 2026-12-14 (DECISIONS O248). Where a line elsewhere in this file differs, this section holds.
+
+- A fault found during the work is fixed right away, not reported. Report only when no known fault is
+  left. A cosmetic fault is a fault and is fixed too.
+- When a fault appears, first check whether the last change caused it. If so, rework that change so
+  that the old fault stays fixed and the new one is gone; never a patch on top.
+- Before repairing a spot, look in the git history whether it was repaired before. If more than once,
+  rework it at its cause instead of repairing it again.
+- After each change, a small test of exactly what changed: the unit tests of the touched files, and
+  that screen at the three windows.
+- One larger test at the end, only when all small tests pass (and a kit release the task names is
+  adopted): every screen the task names, opened directly (demo state, scene or dev route) at the three
+  windows, with the longest names and full content, every picture looked at full size. No played
+  matches, no long runs; one game's test at a time on this machine, leaving cores free.
+- What needs the owner (whether something is meant, or a change to how a screen looks by design) does
+  not stop the work: leave that item, finish everything else, and list it at the end as a question
+  with a picture and a proposal.
+- The owner's windows: 1280x630 and 1279x663 at DPR 1.5, and 390x844. Items outside these windows
+  stay out.
+
 ## How we check
 
 The kit's handbook, "How we check" (kit K82, K110; taken with the move to v0.36.0, T445). Where it
@@ -74,7 +96,9 @@ sheet.
      proposal, new kit findings and the report's path.
   7. A rehearsal covers only what the change can have altered: first list what changed in those
      paths (the CHANGELOG and the diff, `file:line`), then rehearse those.
-- **A played match proves it** (kit K171, owner decisions 2026-12-12, O231, O233): a change that
+- **A played match proves it** (kit K171, owner decisions 2026-12-12, O231, O233; since 2026-12-14
+  the Working routine's direct screen check stands in its place and in O237's below, O248, and
+  `pnpm play` runs only where a task asks for it): a change that
   can alter a screen is proven by one played demo match watched all the way through and looked at,
   not by measurements of single screens at chosen moments: a fixed moment is a sample and can miss a
   fault that appears later. `pnpm play`: every game, animations on, lobby to final result, as host,
