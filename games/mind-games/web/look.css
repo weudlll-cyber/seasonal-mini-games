@@ -24,8 +24,9 @@
   --game-veil: var(--smg-veil);
   --game-on-stage: var(--smg-on-room);
   /* The feed's column at the picture's right edge, the table between it and the standings
-     (./table.css; O211, narrower for the table's room, O212 K1). */
-  --game-column-width: 11.5;
+     (./table.css; O211). Wide enough for its head, the list's head and a refusal at once at the
+     round's end, so it does not scroll there; the table's right inset follows it. */
+  --game-column-width: 13.5;
   --mg-card-light: linear-gradient(165deg, rgb(255 255 255 / 24%) 0%, transparent 50%);
   --mg-card-shadow: 0 0 10px rgb(0 0 0 / 20%), 0 8px 12px rgb(0 0 0 / 40%);
   --mg-glow: #fff;

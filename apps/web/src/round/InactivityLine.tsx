@@ -40,10 +40,11 @@ export function InactivityLine(p: {
   const announced = useAnnouncement(inactivity, due, text);
   return (
     <>
-      {/* Always in the page, so the one sentence is announced when it appears. */}
-      <p className="smg-visually-hidden" role="status" data-testid="inactivity-announcement">
+      {/* Always in the page, so the one sentence is announced when it appears. A span: a paragraph's
+          margins gave the dock 18 px of content where it shows nothing. */}
+      <span className="smg-visually-hidden" role="status" data-testid="inactivity-announcement">
         {announced}
-      </p>
+      </span>
       {due ? (
         <p className="round-inactivity" data-testid="inactivity-warning">
           {text}
