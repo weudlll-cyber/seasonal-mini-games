@@ -41,8 +41,6 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next > 
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-side {
-  flex: 1 1 auto;
-  min-height: 0;
   display: flex;
   flex-direction: column;
   /* Close: "Leave match" or "Join match" over "Next round" otherwise took the room of the one row
@@ -50,9 +48,23 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .m
   gap: calc(var(--fit, 1) * 3px);
 }
 
-html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting {
+/* The waiting area takes the box's height, its players scrolling in their own list. Not where the
+   chat stands under it (a result whose chat is not docked): the chat's fixed height would leave the
+   waiting area none, so both keep their own and the box scrolls over them (O246). */
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-next
+  .match-side:not(:has(> .round-chat)),
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-next
+  .match-side:not(:has(> .round-chat))
+  .match-waiting {
   flex: 1 1 auto;
   min-height: 0;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting {
   display: flex;
   flex-direction: column;
   gap: calc(var(--fit, 1) * 3px);
