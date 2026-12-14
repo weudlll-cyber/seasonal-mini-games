@@ -84,7 +84,9 @@ html[data-sk-view='desktop'] .round-result--room .round-table {
 
 /* A placings box narrower than its four headings and a name of 10 characters (O238) says "#", "Gs" and
    "Pts", as a phone does (./result.css); the long word stays for a screen reader. The box's own width
-   decides, not the window's. */
+   decides, not the window's. A member's steps are part of the name's room (O246), so a table with
+   them needs the wider box; else they stand on a line of their own and the first three places are
+   no longer whole. */
 html[data-sk-view='desktop'] .round-result--room .room-result-placings {
   container-type: inline-size;
 }
@@ -100,6 +102,21 @@ html[data-sk-view='desktop'] .round-result--room .room-result-placings {
   }
 
   .round-result--room .round-table .round-short {
+    display: inline;
+  }
+}
+
+@container (max-width: 28rem) {
+  .round-result--room .round-table:has(.sk-steps) .round-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .round-result--room .round-table:has(.sk-steps) .round-short {
     display: inline;
   }
 }
