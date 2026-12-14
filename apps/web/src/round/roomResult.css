@@ -121,11 +121,29 @@
   padding-block: calc(var(--fit, 1) * var(--sk-space-1));
 }
 
+/* Icon, name and "(you)" on one line; the row is its cell's width (./result.css), not its text's. */
 .round-result--room .round-table .round-player {
-  display: inline-flex;
   flex-wrap: nowrap;
-  align-items: center;
   gap: 4px;
+}
+
+/* A desktop's placings box: a name stands on one line and ends in an ellipsis where the column lacks
+   room, its title the whole name, so the first three places fit whole (the owner's rule of
+   2026-12-03; the kit's name rule K177). The player column takes what the others leave. */
+html[data-sk-view='desktop'] .room-result-placings .round-table td:has(.player-name) {
+  width: 100%;
+  max-width: 0;
+}
+
+html[data-sk-view='desktop'] .room-result-placings .player-label {
+  flex-wrap: nowrap;
+}
+
+html[data-sk-view='desktop'] .room-result-placings .player-label > .player-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* Plain lists: no bullets, thin dividers between the rows. */
@@ -157,9 +175,9 @@ html[data-sk-view] .round-result--room .round-closest-rows {
 
 /* The room's tables in a column narrower than their set widths (a board game's placings at
    1024 x 600, or names of 24 characters at 1279 x 663): laid out by their content, so "Guesses"
-   and "Points" keep their words' width and the player column gives way, its names wrapping whole
+   and "Points" keep their words' width and the player column gives way. Its names wrap whole
    (O214 N4): at a hyphen, and only a name wider than the column (a short one, "bot-15", never
-   breaks, round 15, rule d). */
+   breaks, round 15, rule d); a desktop's placings keep a name on one line instead (above). */
 .round-result--room .round-table {
   table-layout: auto;
 }

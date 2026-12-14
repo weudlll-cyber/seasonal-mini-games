@@ -1,7 +1,8 @@
 /**
  * @file   apps/web/src/round/playerName.css
  * @module web/round
- * @brief  A player's name, whole: wrapping to a second line, never cut (./PlayerName, O214 N4).
+ * @brief  A player's name, whole: wrapping to a second line (./PlayerName, O214 N4); only a
+ *         desktop result's placings keep it on one line with an ellipsis (./roomResult.css).
  *
  * Responsibility: the name is always shown whole: a longer one wraps to a second line, and it
  *                 breaks inside a word only where the word alone is wider than its box. Moved out
