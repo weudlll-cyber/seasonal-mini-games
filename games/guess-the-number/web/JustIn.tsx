@@ -63,7 +63,7 @@ export function JustIn(p: {
                 left={arrivingIn(r.at, p.frostMs, p.now)}
               />
               {r.comment === null ? null : (
-                <span className="gtn-comment" title={r.comment}>
+                <span className="gtn-comment smg-ellipsis" title={r.comment}>
                   {r.comment}
                 </span>
               )}

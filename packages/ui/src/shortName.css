@@ -16,7 +16,7 @@
   flex: none;
 }
 
-/* The least a rest keeps is room for its ellipsis. */
+/* The least a rest keeps is room for its ellipsis (whole with `smg-ellipsis`, ./base.css). */
 .smg-short-rest {
   flex: 0 1 auto;
   min-width: 1em;

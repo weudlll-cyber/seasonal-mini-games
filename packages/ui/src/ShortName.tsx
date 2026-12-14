@@ -27,7 +27,7 @@ export function ShortName(p: { readonly name: string }): ReactElement {
   return (
     <span className="smg-short-name" title={p.name}>
       <span className="smg-short-head">{characters.slice(0, NAME_KEPT).join('')}</span>
-      {rest === '' ? null : <span className="smg-short-rest">{rest}</span>}
+      {rest === '' ? null : <span className="smg-short-rest smg-ellipsis">{rest}</span>}
     </span>
   );
 }

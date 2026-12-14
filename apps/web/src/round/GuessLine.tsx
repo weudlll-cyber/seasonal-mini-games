@@ -219,7 +219,7 @@ export function GuessLine(p: RowProps): ReactElement {
       <span className="round-row-line">
         {parts}
         {comment === null ? null : (
-          <span className="round-comment" title={comment}>
+          <span className="round-comment smg-ellipsis" title={comment}>
             {comment}
           </span>
         )}
