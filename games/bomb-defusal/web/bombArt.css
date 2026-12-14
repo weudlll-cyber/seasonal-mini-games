@@ -182,10 +182,9 @@
   border-radius: calc(0.2 * var(--u, 1rem));
 }
 
-/* A phone: the same drawing, as wide as the screen as Target's board is, at most 30 % of the window
-   high, so it is whole above the input and the ranking follows below (O239); a wire's name for screen readers and as a tooltip only, as
-   the slots there (T193): the wire buttons right under it name every wire. A tag is its cut's
-   badge alone, so the room needs no sides. */
+/* A phone: the same drawing; a wire's name for screen readers and as a tooltip only, as the slots
+   there (T193): the wire buttons right under it name every wire. A tag is its cut's badge alone, so
+   the room needs no sides. */
 /* The stripe right under the drawing, whose cables leave a margin at its foot. */
 html[data-sk-view='phone'] .bd-art {
   gap: 0;
@@ -193,11 +192,17 @@ html[data-sk-view='phone'] .bd-art {
 
 html[data-sk-view='phone'] .bd-art-room {
   padding-inline: 0;
+}
+
+/* The round (its stage has no height of its own): the drawing as wide as the screen as Target's
+   board is, at most 30 % of the window high, whole above the input, the ranking below (O239). Its
+   height follows the width, so the room is measured across only. The result's drawing fits its box
+   (./result.css). */
+html[data-sk-view='phone'] .bd-stage .bd-art-room {
   container-type: inline-size;
 }
 
-/* The height follows the width (the room is measured across only). */
-html[data-sk-view='phone'] .bd-art-draw {
+html[data-sk-view='phone'] .bd-stage .bd-art-draw {
   width: min(100cqw, 30dvh * 400 / 230);
 }
 
