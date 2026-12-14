@@ -25,7 +25,8 @@
  *                 kept here, so the next round's form is prefilled whichever layout made them;
  *                 without them, the last round's season and halving (T209) and its inactivity
  *                 limit and warning (O75, `keptOf`).
- *                 A closed or aborted match shows its summary (./MatchSummary, O27).
+ *                 A closed or aborted match shows its summary (./MatchSummary, O27). The round is
+ *                 shown in step with the match (../live/useSteadyRound).
  * Depends on:     react, @seasonal/kit/react, @smg/contracts, ../chat/*, ../live/*, ../shell/*, ./HostMenu,
  *                 ./MatchSummary, ./ResultBar, ./WaitingArea, ../round/RoundChat, ../round/RoundScreen,
  *                 ../round/roundText, ../lobby/games, ./match.css, ./matchWaiting.css
@@ -40,6 +41,7 @@ import { useState, type ReactElement } from 'react';
 import { useRoomChat } from '../chat/useRoomChat.js';
 import { useMatch } from '../live/useMatch.js';
 import { useRound, type RoundLive } from '../live/useRound.js';
+import { useSteadyRound } from '../live/useSteadyRound.js';
 import { chatBarOf, docksChat, gameName, useGameList, useGames } from '../lobby/games.js';
 import { RoundScreen } from '../round/RoundScreen.js';
 import { DockedMatch } from './DockedMatch.js';
@@ -71,7 +73,7 @@ function phaseOf(match: MatchDetailsView, status: string | null): Phase {
 
 export function MatchPage({ code }: { readonly code: string }): ReactElement {
   const { match, missing, reload } = useMatch(code);
-  const live = useRound(match?.round?.id ?? null);
+  const live = useSteadyRound(match, useRound(match?.round?.id ?? null), reload);
   // Whether the game docks its chat decides the page's layout: shown only once that is known, so
   // the round view is not built a second time under a finger.
   const { settled } = useGameList();
@@ -134,15 +136,6 @@ function chatPlace(games: readonly GameInfoView[], gameId: string, phase: Phase)
   return { docked, ownAfter, bar: chatBarOf(games, gameId) };
 }
 
-// A result shows standings only from a match loaded after its round ended: the round's state
-// arrives before the match's, whose standings would be the ones from before the round.
-function standingsShown(
-  match: MatchDetailsView,
-  phase: ReturnType<typeof phaseOf>,
-): MatchDetailsView['standings'] {
-  return phase !== 'after' || DONE.has(match.round?.status ?? '') ? match.standings : [];
-}
-
 // The round view alone while a round runs, else the lobby with the last result and the
 // waiting area.
 function MatchView(p: {
@@ -177,7 +170,7 @@ function MatchView(p: {
       viewerKey={match.you}
       host={hosts(match) ? (close) => <HostConsole {...menu} close={close} /> : null}
       teamPoints={match.teamStandings}
-      standings={standingsShown(match, phase)}
+      standings={match.standings}
       // The chat is in the round view only while the round runs; after it, the waiting
       // area beside the result holds it (one room on the page at a time). Docked, it is
       // neither: ./DockedMatch holds it under both.
