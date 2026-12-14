@@ -61,44 +61,23 @@
   flex: none;
   /* A game sets `--smg-cheer-size` on the row (Mind Games: larger with the window's height). */
   --smg-fig-size: var(--smg-cheer-size, 2.6rem);
-  width: calc(var(--smg-fig-size) * 1.5);
+  /* One width for every winner, however many are drawn (a width that followed the number would
+     loop the row's measure); a game sets `--smg-cheer-width` where its row is narrow. */
+  width: var(--smg-cheer-width, 10rem);
   display: flex;
   flex-direction: column;
   align-items: center;
   animation: smg-jump 0.6s ease-out var(--smg-delay, 0ms) 1;
 }
 
-/* Names that wrap, three places or fewer: the row has room, so each is wide enough for a long name on
-   one line. */
-.smg-cheer[data-line='false'] > .smg-cheerer:first-child:nth-last-child(-n + 3),
-.smg-cheer[data-line='false'] > .smg-cheerer:first-child:nth-last-child(-n + 3) ~ .smg-cheerer {
-  width: calc(var(--smg-fig-size) * 3.2);
-}
-
-/* Names on one line (./CheerRow `oneLine`): each winner one width, however many are drawn (a width that
-   followed the number would loop the row's measure). */
-.smg-cheer[data-line='true'] > .smg-cheerer {
-  width: 10rem;
-}
-
 .smg-cheerer .smg-fig {
   width: var(--smg-fig-size);
 }
 
-/* The name whole under the figure, wrapping (O214 N4). */
+/* The name under the figure, on one line (../keptName.css). */
 .smg-cheer-name {
-  max-width: 100%;
-  white-space: normal;
-  /* Between words only, at hyphens where the slot is too narrow (./nameWords.css). */
   text-align: center;
   font-size: var(--sk-font-size-small);
-}
-
-/* One line with an ellipsis, the whole name as its title (the kit's name rule K177). */
-.smg-cheer[data-line='true'] .smg-cheer-name {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .smg-cheerer[data-own='true'] .smg-cheer-name {

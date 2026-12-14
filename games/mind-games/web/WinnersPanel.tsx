@@ -8,17 +8,16 @@
  *                 each", ../src/words `winnersTitle`), the winners as their own figures (the kit's
  *                 player figure, laughing and jumping, O212 K2) on a disc in their winning
  *                 season's colour, each with its name under it (the viewer's "You"
- *                 first, the name whole in its tooltip, cut with an ellipsis where it is long), one row,
+ *                 first, the name whole in its tooltip, on one line with its first ten characters kept), one row,
  *                 and for those that do not fit one button "+N more" (O203, O204, @smg/ui CheerRow),
  *                 which opens every winner as a list over the page, each with their bust (Escape or the button closes it; the
  *                 list stays in the page while hidden). The names are no longer repeated as chips
  *                 (O204). Without a winner the panel says "Nobody wins this round." in neutral colours.
- * Depends on:     react, @seasonal/kit/react (useDockView), @smg-game/mind-games (views, words), @smg/game-sdk (Figures),
+ * Depends on:     react, @smg-game/mind-games (views, words), @smg/game-sdk (Figures),
  *                 @smg/ui (Bust, CheerRow), ./seasons
  * Used by:        ./ResultPanel
  * Spec:           docs/spec/02e-game-mind-games.md §9
  */
-import { useDockView } from '@seasonal/kit/react';
 import { winnersTitle, type ResultView } from '@smg-game/mind-games';
 import type { Figures } from '@smg/game-sdk';
 import { Bust, CheerRow } from '@smg/ui';
@@ -59,8 +58,6 @@ export function WinnersPanel(p: {
   const nameOf = (key: string) => (key === p.viewerKey ? 'You' : (p.names[key] ?? key));
   const [open, setOpen] = useState(false);
   const listId = useId();
-  // A desktop keeps the table low: a name on one line (./winners.css).
-  const desktop = useDockView() !== 'phone';
   const title = winnersTitle(p.r);
   if (title === null) {
     return (
@@ -90,7 +87,6 @@ export function WinnersPanel(p: {
         }}
         moreExpanded={open}
         moreControls={listId}
-        oneLine={desktop}
       />
       {/* Every winner, over the page while open. */}
       <ol id={listId} className="mg-winners-all" aria-label="Every winner" hidden={!open}>

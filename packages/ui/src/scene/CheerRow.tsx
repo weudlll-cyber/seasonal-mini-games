@@ -5,7 +5,8 @@
  *
  * Responsibility: the shared table scene (DECISIONS O203, O212 K2; the result's cheering winners).
  *                 Each winner is their own figure (./Figure, the kit's, laughing) on a disc in the
- *                 colour the game gives (the winning season's), name beneath. They jump once, one
+ *                 colour the game gives (the winning season's), name beneath on one line
+ *                 (../KeptName, kit K177). They jump once, one
  *                 after the other (`--smg-delay`, ./figure.css); under reduced motion they stand
  *                 still. As many
  *                 as fit the row's width are drawn (a winner's measured width each, `CHEER_PX` before
@@ -14,15 +15,15 @@
  *                 players won, and in which colour, is the game's; nothing is computed here.
  *                 The figures are decoration for a screen reader (./Figure); the names are text, and "+N
  *                 more" is a button that a game can open its list of every winner with.
- * Depends on:     react, ./Figure, ./useBox, ./figure.css, ../movingMark
+ * Depends on:     react, ./Figure, ./useBox, ./figure.css, ../KeptName, ../movingMark
  * Used by:        games/mind-games/web/WinnersPanel
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 import { useLayoutEffect, useState, type CSSProperties, type ReactElement } from 'react';
 
 import { Figure } from './Figure.js';
-import { NameWords } from './NameWords.js';
 import { useBox } from './useBox.js';
+import { KeptName } from '../KeptName.js';
 import { stillAfterAnimation } from '../movingMark.js';
 
 export interface Cheerer {
@@ -52,18 +53,6 @@ export interface CheerRowProps {
   readonly onMore?: () => void;
   readonly moreExpanded?: boolean;
   readonly moreControls?: string;
-  // Each name on one line, ending in an ellipsis where it is longer than its winner's width (its
-  // title the whole name); otherwise it wraps whole.
-  readonly oneLine?: boolean;
-}
-
-// A winner's name under the figure: on one line, or whole and wrapping (./NameWords).
-function Name(p: { readonly name: string; readonly oneLine: boolean }): ReactElement {
-  return (
-    <span className={p.oneLine ? 'smg-cheer-name' : 'smg-cheer-name smg-name-fit'} title={p.name}>
-      {p.oneLine ? p.name : <NameWords name={p.name} />}
-    </span>
-  );
 }
 
 export function CheerRow(p: CheerRowProps): ReactElement {
@@ -79,7 +68,7 @@ export function CheerRow(p: CheerRowProps): ReactElement {
   const shown = p.winners.slice(0, n);
   const rest = p.winners.length - shown.length;
   return (
-    <div ref={ref} className="smg-cheer" data-line={p.oneLine === true} data-testid="cheer-row">
+    <div ref={ref} className="smg-cheer" data-testid="cheer-row">
       {shown.map((w, i) => (
         <span
           key={w.key}
@@ -90,7 +79,7 @@ export function CheerRow(p: CheerRowProps): ReactElement {
           style={{ '--smg-delay': `${String(i * STAGGER_MS)}ms` } as CSSProperties}
         >
           <Figure code={w.figure} seed={w.key} color={w.color} own={w.own} cheer />
-          <Name name={w.name} oneLine={p.oneLine === true} />
+          <KeptName name={w.name} className="smg-cheer-name" />
         </span>
       ))}
       {rest > 0 ? (
