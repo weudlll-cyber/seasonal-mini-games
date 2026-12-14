@@ -44,7 +44,7 @@ export function WireChip(p: { readonly wire: Wire; readonly harmless?: boolean }
     <span className="bd-chip" data-harmless={harmless}>
       <Swatch wire={p.wire} crossed={harmless} />
       <span className="bd-chip-name">{p.wire}</span>
-      {harmless ? <span className="smg-visually-hidden"> harmless</span> : null}
+      {harmless ? <span className="sk-visually-hidden"> harmless</span> : null}
     </span>
   );
 }
@@ -58,7 +58,7 @@ export function SequenceDots(p: { readonly sequence: Sequence }): ReactElement {
       {p.sequence.map((w, i) => (
         <Swatch key={i} wire={w} />
       ))}
-      <span className="smg-visually-hidden">{words}</span>
+      <span className="sk-visually-hidden">{words}</span>
     </span>
   );
 }

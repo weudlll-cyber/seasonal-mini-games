@@ -6,7 +6,7 @@
  * Responsibility: the Seasonal Entertainment website's look on the tokens of ./tokens.css:
  *                 the page background with its four token glows (the root's background, sized
  *                 to the whole page, so it covers every height), type, a visible accent focus
- *                 ring, muted and visually hidden text, the stack and row layouts. Buttons,
+ *                 ring, muted text, the stack and row layouts (hidden text is the kit's). Buttons,
  *                 panels, fields, selects, chips and the LIVE badge are the kit's
  *                 (@seasonal/kit/components.css, `.sk-…`, imported before this file; DECISIONS
  *                 T442). The game's own on them: the padlock mark of a field that cannot be
@@ -84,15 +84,6 @@ a {
 
 .smg-muted {
   color: var(--sk-color-text-muted);
-}
-
-.smg-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* A column no wider than its place: at 200 % text on a narrow phone a long button or field

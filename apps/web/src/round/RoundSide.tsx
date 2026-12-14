@@ -193,7 +193,7 @@ export function TeamTiles({
             <SeasonIcon season={team} size="1.1rem" />
             <span className="round-team-name">{teamName(team)}</span>
             <strong className="round-team-points">{formatNumber(score)}</strong>
-            <span className="smg-visually-hidden">
+            <span className="sk-visually-hidden">
               {score === 1 ? 'point' : 'points'}, {players} {players === 1 ? 'player' : 'players'}
             </span>
           </div>

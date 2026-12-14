@@ -70,7 +70,7 @@ function WireTag(p: {
       <span className="bd-art-swatch" aria-hidden="true" />
       <span className="bd-art-name">
         {drawn.wire}
-        <span className="smg-visually-hidden">{state}</span>
+        <span className="sk-visually-hidden">{state}</span>
       </span>
     </li>
   );

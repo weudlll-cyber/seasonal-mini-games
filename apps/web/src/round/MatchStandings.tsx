@@ -75,7 +75,7 @@ export function MatchStandings({
         wholeRows
       >
         <table className="round-table" data-testid="match-standings" data-sk-volatile>
-          <caption className="smg-visually-hidden">Match standings</caption>
+          <caption className="sk-visually-hidden">Match standings</caption>
           <thead data-pin="top">
             <tr>
               <th scope="col" className="round-col-place">

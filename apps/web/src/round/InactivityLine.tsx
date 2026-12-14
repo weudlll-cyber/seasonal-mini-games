@@ -42,7 +42,7 @@ export function InactivityLine(p: {
     <>
       {/* Always in the page, so the one sentence is announced when it appears. A span: a paragraph's
           margins gave the dock 18 px of content where it shows nothing. */}
-      <span className="smg-visually-hidden" role="status" data-testid="inactivity-announcement">
+      <span className="sk-visually-hidden" role="status" data-testid="inactivity-announcement">
         {announced}
       </span>
       {due ? (

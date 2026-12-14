@@ -31,7 +31,7 @@ export function ResultPanel({ view, names, viewerKey, part }: ResultPanelProps):
           <p className="gtn-led-line">Everyone had their own.</p>
         ) : (
           <p className="gtn-led-line gtn-secret">
-            <span className="smg-visually-hidden">The number was </span>
+            <span className="sk-visually-hidden">The number was </span>
             <strong className="gtn-led-number" data-testid="secret">
               {formatNumber(v.secret)}
             </strong>

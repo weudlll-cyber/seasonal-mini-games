@@ -153,7 +153,7 @@ describe('a ranking row', () => {
       'hit',
       'near',
     ]);
-    expect(el.querySelector('.smg-visually-hidden')?.textContent).toBe(': 2 right · 1 wrong place');
+    expect(el.querySelector('.sk-visually-hidden')?.textContent).toBe(': 2 right · 1 wrong place');
   });
 
   it('says a solve with its place, and the opened safe in words', () => {

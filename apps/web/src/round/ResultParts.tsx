@@ -61,7 +61,7 @@ function PlaceCell(p: { readonly state: RoundStateView; readonly r: Result }) {
   // axe's aria-prohibited-attr), the dash for the eye, the words again as its tooltip.
   return (
     <span title="took part">
-      <span className="smg-visually-hidden">took part</span>
+      <span className="sk-visually-hidden">took part</span>
       <span aria-hidden="true">–</span>
     </span>
   );
@@ -197,7 +197,7 @@ function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] })
         data-testid="placings"
         data-sk-volatile
       >
-        <caption className="smg-visually-hidden">Placings</caption>
+        <caption className="sk-visually-hidden">Placings</caption>
         <PlacingsHead phased={p.state.plan !== undefined}>
           {pinned === undefined ? null : (
             <PlacingRow state={p.state} r={pinned} you marks={p.marks} phone={phone} pinned />

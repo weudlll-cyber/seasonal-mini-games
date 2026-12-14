@@ -143,7 +143,7 @@ export function GuessValue({
 // The row's name: in a game with player tags the viewer's own row says "you" once, by its
 // tag, and "You" stays for a screen reader (T204).
 function Name(p: { readonly name: string; readonly tagged: boolean; readonly own: boolean }) {
-  if (p.tagged && p.own) return <span className="smg-visually-hidden">You</span>;
+  if (p.tagged && p.own) return <span className="sk-visually-hidden">You</span>;
   return (
     <span className="round-who" title={p.name}>
       {p.name}
