@@ -16,7 +16,7 @@
  *                 guess (O110, fitted with the first part, O111); then the team result and the
  *                 match standings (O54).
  * Depends on:     react, @seasonal/kit/react (ResultFrame, useFitScale), ./ResultPieces,
- *                 ./MatchStandings, ./ResultParts, ./RoomResult, ./RoundStandings, ./playerMarks,
+ *                 ./MatchStandings, ./ResultParts, ./ResultTeams, ./RoomResult, ./RoundStandings, ./playerMarks,
  *                 ./result.css, ./resultBoard.css, ./resultOwn.css, ./resultOwnPhone.css,
  *                 ./resultLines.css, ./resultClosest.css
  * Used by:        ./RoundScreen
@@ -29,7 +29,8 @@ import type { ReactElement } from 'react';
 
 import { MatchStandings } from './MatchStandings.js';
 import { roundMarks } from './playerMarks.js';
-import { Placings, TeamLine, Teams } from './ResultParts.js';
+import { Placings } from './ResultParts.js';
+import { TeamLine, Teams } from './ResultTeams.js';
 import {
   AFTER_FONTS,
   closestOf,

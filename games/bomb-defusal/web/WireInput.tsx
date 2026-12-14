@@ -4,8 +4,9 @@
  * @brief  The input row: sequence slots, wire buttons, and the ring with Undo, Clear and Cut.
  *         In the bunker scene it is the bar across the scene's foot (02c §11.1, O208).
  *
- * Responsibility: one help line above the picker, always in view ("Tap colours in cutting
- *                 order: they fill 1 → 6. …"); `cuts` numbered slots, a filled one with
+ * Responsibility: one help line above the picker ("Tap colours in cutting order: they fill 1 → 6.
+ *                 …"), in view unless the platform's inactivity line shows, which takes its
+ *                 place (O244); `cuts` numbered slots, a filled one with
  *                 swatch and name, a button that
  *                 empties just that slot; Spring Herald's colour locked in slot 1, outlined in
  *                 the season colour and named "hint: red in place 1" (O60); one button per wire in palette order (swatch and name, at least 44 px),
@@ -148,9 +149,11 @@ export function WireInput(props: PlayerPanelProps & { readonly ring?: ReactNode 
   const stale = s.slots.find((w): w is Wire => w !== null && view.harmless.includes(w));
   return (
     <div className="bd-input" onKeyDown={s.onKey} data-testid="bd-input">
-      <p className="bd-help" data-testid="bd-help">
-        {pickerHelp(view.cuts, s.locked)}
-      </p>
+      {props.inactivityShown === true ? null : (
+        <p className="bd-help" data-testid="bd-help">
+          {pickerHelp(view.cuts, s.locked)}
+        </p>
+      )}
       <Slots slots={s.slots} locked={s.locked} view={view} onEmpty={s.empty} />
       <WireButtons view={view} seq={s} />
       <div className="bd-actions">

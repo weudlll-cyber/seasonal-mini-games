@@ -24,7 +24,7 @@
  *                 grid's own height on a desktop, and on a phone the area that scrolls around it; a board
  *                 game's first part is that area's height there already (the board gives way).
  * Depends on:     react, @seasonal/kit/react (useDockView, useFitScale), @smg-game/registry/web (types),
- *                 ./ResultPieces, ./ResultParts, ./ResultStage, @smg/ui (RoomPanel, useFloorFits), ./MatchStandings,
+ *                 ./ResultPieces, ./ResultParts, ./ResultTeams, ./ResultStage, @smg/ui (RoomPanel, useFloorFits), ./MatchStandings,
  *                 ./playerMarks, ./roomResult.css, ./roomResultBoard.css, ./roomResultFit.css, ./roomResultPhone.css, ./roomResultSide.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
@@ -35,7 +35,8 @@ import type { ReactElement } from 'react';
 
 import { MatchStandings } from './MatchStandings.js';
 import { roundMarks } from './playerMarks.js';
-import { Placings, TeamLine, Teams } from './ResultParts.js';
+import { Placings } from './ResultParts.js';
+import { TeamLine, Teams } from './ResultTeams.js';
 import {
   AFTER_FONTS,
   closestOf,

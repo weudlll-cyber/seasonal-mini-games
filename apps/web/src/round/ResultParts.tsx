@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/round/ResultParts.tsx
  * @module web/round
- * @brief  The result's placings (the top three, "All placings"), its team line and team result.
+ * @brief  The result's placings: the top three, "All placings".
  *
  * Responsibility: the placings table in place order as the server gave the places, every
  *                 player without a place after them, more guesses first (the viewer by place
@@ -11,10 +11,8 @@
  *                 the result room the button shares the heading's line, round 11);
  *                 a name with the player's bust before it (O212 K2), whole, a long one
  *                 wrapping (O214 N4), "(you)" beside it never
- *                 cut; one team line in the first part, after the button (on its line with
- *                 "Closest to winning", O110) ("Team Spring wins the round (+1 team
- *                 point)", "No team wins this round."); the team result below, each team's
- *                 team points named as such, so they read apart from player points. A phased
+ *                 cut; after the button the foot the caller gives it (the team line,
+ *                 ./ResultTeams, on its line with "Closest to winning", O110). A phased
  *                 round's table has only Player and Points, its winners first, then the rest,
  *                 each in name order: nobody is placed, and no count of a player's choices is
  *                 shown, which would show their switches (02e §9, T343).
@@ -30,7 +28,6 @@ import { compareNames, formatNumber, type PlayerMark } from '@smg/game-sdk';
 import { useHighlightRow } from '@smg/ui';
 import { useState, type ReactElement, type ReactNode } from 'react';
 
-import { teamName } from '../season/season.js';
 import { figureOf, PlayerName } from './PlayerName.js';
 
 // The first part's placings: the top three.
@@ -82,9 +79,6 @@ const byWin = (results: readonly Result[], names: Readonly<Record<string, string
     (a, b) => Number(b.won === true) - Number(a.won === true) || compareNames(name(a), name(b)),
   );
 };
-
-const points = (n: number, what: string): string =>
-  `${formatNumber(n)} ${what}${n === 1 ? '' : 's'}`;
 
 // The viewer's own row carries a class and `data-own-row`. Where the table's head is pinned to its box's top edge (the
 // docked room, @smg/ui RoomPanel) the head also holds the viewer's row once more, `round-pinned` and `data-own-pin`
@@ -267,42 +261,5 @@ export function Placings(p: PlacingsProps): ReactElement {
         {p.foot}
       </div>
     </div>
-  );
-}
-
-// The first part's one team line, when teams played.
-function teamLine(state: RoundStateView): string | null {
-  const teams = state.teams ?? [];
-  if (teams.length === 0) return null;
-  const won = teams.find((t) => t.won);
-  if (won === undefined) return 'No team wins this round.';
-  return `${teamName(won.team)} wins the round (+${points(won.points, 'team point')})`;
-}
-
-export function TeamLine({ state }: { readonly state: RoundStateView }): ReactElement | null {
-  const line = teamLine(state);
-  return line === null ? null : (
-    <p className="round-team-line" data-testid="team-line">
-      {line}
-    </p>
-  );
-}
-
-export function Teams({ state }: { readonly state: RoundStateView }): ReactElement | null {
-  const teams = state.teams ?? [];
-  if (teams.length === 0) return null;
-  return (
-    <section aria-labelledby="teams-title">
-      <h2 id="teams-title">Team result</h2>
-      <ul className="round-teams-result" data-testid="team-result">
-        {teams.map((t) => (
-          <li key={t.team}>
-            <SeasonIcon season={t.team} size="1rem" /> {teamName(t.team)}:{' '}
-            {points(t.points, 'team point')}
-            {t.won ? ' — the winner’s team' : ''} ({points(t.members, 'player')})
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }
