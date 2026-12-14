@@ -101,13 +101,14 @@
   --mg-glyph: var(--mg-icon);
 }
 
-/* Five cards (All on): a little tighter, so every name stays whole beside its count (T365). */
+/* Five cards (All on): tighter, so every name stays whole beside a two-digit count at 1279 × 663
+   too (T365); a card whose count goes under its name would look different from the others. */
 .mg-options[data-count='5'] .mg-option {
-  padding-inline: 10px;
+  padding-inline: 8px;
 }
 
 .mg-options[data-count='5'] .mg-card-top {
-  gap: 6px;
+  gap: 4px;
 }
 
 .mg-options[data-count='5'] .mg-name {
