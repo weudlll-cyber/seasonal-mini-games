@@ -94,6 +94,13 @@ html[data-sk-view='desktop'] .round-result--own .mg-winners {
   gap: 4px;
 }
 
+/* Where the screen does not fit even at the fit's floor, the winners' table gives way (O247): the
+   standings mark each winner with "+1". The kit's fit says so (`data-sk-fit`); it fits again from
+   the start at every change, so the table is back wherever it fits. */
+html[data-sk-view='desktop'] .round-result--own:has(.mg-result)[data-sk-fit='scroll'] .mg-winners {
+  display: none;
+}
+
 html[data-sk-view='desktop'] .round-result--own .mg-winners .smg-cheer {
   /* At the result's scale (`--fit`, O221). */
   --smg-cheer-size: calc(2.4rem * var(--fit, 1));
