@@ -28,10 +28,6 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more h2
   line-height: 1.2;
 }
 
-html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more > * + * {
-  margin-top: calc(var(--fit, 1) * 6px);
-}
-
 /* "Next round": its line and "Players" stand at the top in the kit's small fitted size (one line, at the
    text floor), then the figures with their names, and under them the chat where it is not docked. Every
    part is as tall as its content, in one column that the panel's body scrolls, "More below" the box's
@@ -78,16 +74,20 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .m
   line-height: 1.2;
 }
 
-/* The team result in two columns (up to four teams, two rows), so with the standings' heading and
-   first row under it the panel is no taller than the placings beside it. */
-html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more .round-teams-result {
+/* A list game's column: the team result in two columns (up to four teams, two rows), so with the
+   standings' heading and first row under it the panel is no taller than the placings beside it. A board
+   game's panel is wide and holds it beside the standings (./roomResultBoard.css). */
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='list'][data-next]
+  .room-result-more
+  .round-teams-result {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--sk-space-3);
 }
 
 html[data-sk-view='desktop']
-  .round-result--room[data-next]
+  .round-result--room[data-layout='list'][data-next]
   .room-result-more
   .round-teams-result
   > li:nth-child(2) {

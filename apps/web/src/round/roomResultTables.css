@@ -40,10 +40,12 @@ html[data-sk-view='desktop'] .room-result-placings .round-table td:has(.player-n
   max-width: 0;
 }
 
-/* Plain lists: no bullets, thin dividers between the rows. */
+/* Plain lists: no bullets, thin dividers between the rows; the team result's rows stand close, so four
+   teams under their heading are no taller than a board game's lower row. */
 .round-result--room .round-teams-result {
   margin: 0;
   padding: 0;
+  gap: 0;
   list-style: none;
 }
 
