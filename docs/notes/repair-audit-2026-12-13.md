@@ -1,6 +1,6 @@
 # Repair audit 2026-12-13 (`fix/scene-faults`)
 
-Night 2026-12-14, piece 7. Read "For the owner" first: those places are left as they are.
+Night 2026-12-14, piece 7. The three places left for the owner there were done the same day.
 
 ## Scope and method
 
@@ -42,31 +42,17 @@ The one query on a container's height (apps/web/src/round/roundSplit.css:196) is
   (two ranking rows while a cut shows, to win the drawing height). Solved by O239.
 - **Seat names**: cc74e8b8, bd22e5eb, fcd495cc, 57d2995c (room for wrapped names). Solved by O238.
 
-## For the owner (left as they are)
+## For the owner: done on 2026-12-14 (scene faults)
 
-Ordered by what is seen first. Each would change what the owner sees, so none was changed.
+The owner's task of that day ordered the three places done, as the cause-based solutions of the
+faults found in the pictures.
 
-1. **The result rooms' least heights** (every game, desktop):
-   apps/web/src/round/roomResult.css:260, roomResultBoard.css:21, roomResultSide.css:137.
-   Chain: 4bfd87a4 (the rooms), 30977845, 058d7b2e, d5fac654, 050b75a7, 7d22be61, 316a44b8,
-   d479c049, 7a8a22de, 153d593b, 7f14f77c, d10b6969, 8010d048, 6232c3e6, 24ec06f7: the most
-   repaired rules of the period after Mind's table (up to 11 commits a rule).
-   Cause, as far as the code shows: the lists' rows have least heights written as
-   `calc(rem + rem * --fit)` for a hidden floor box, beside the kit's own whole-row floor, so every
-   new game, size or kit version needed the numbers again.
-   Proposal: let each list box state its floor in rows (kit) and drop `--room-floor` and the hidden
-   floor boxes; one game first, with the played match as proof. Risk: rows shown and card heights
-   change. Not proven: that one rule set serves all five games.
-2. **Two phone layouts written as overrides**: games/mind-games/web/phoneScene.css over table.css
-   (since 1ebd01d9) and apps/web/src/round/resultOwnPhone.css over resultOwn.css (b33af6fa
-   split them for the line limit). Cause: the desktop rules are not scoped to the desktop, so the
-   phone file has to undo them. Proposal: scope the desktop rules under `data-sk-view='desktop'` or
-   the oval scene and delete the undoing declarations. Risk: a missed declaration changes a phone
-   screen; needs its own played match. Not proven: which declarations only undo.
-3. **Two kinds of pinned own row**: packages/ui/src/scene/SceneRanking.tsx:72 (shown unless first,
-   O209) and packages/ui/src/useOwnPin.ts (shown only while the own row is out of sight, O229; the
-   result and Mind's standings). Proposal: one rule, O229's, for the round's ranking too. Risk:
-   during a round the own row is then not always above the list.
+1. **The result rooms' least heights:** every result list states its floor in rows (RoomPanel
+   `floor`, O241); `--room-floor`, `--own-floor` and the hidden floor boxes are gone.
+2. **Two phone layouts written as overrides:** the desktop's declarations of
+   apps/web/src/round/resultOwn.css and games/mind-games/web/table.css stand under the desktop view
+   or the oval scene; the phone files no longer undo them.
+3. **Two kinds of pinned own row:** one rule, O229's, for the round's ranking too (O242).
 
 ## Kit findings
 
