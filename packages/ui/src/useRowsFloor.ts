@@ -8,7 +8,7 @@
  *                 lines a row has), adds the part's own bottom padding and border and writes it on the
  *                 part as `--smg-rows-floor`, with the part's vertical padding and border, which it holds, as
  *                 `--smg-rows-frame`; the part's styles make it the least height and add the
- *                 kit's "More below" strip (@smg/ui RoomPanel; "Just in", 02 §12.1, O236). Fewer rows
+ *                 kit's "More below" strip (./RoomPanel, O241). Fewer rows
  *                 give the height of those there are; none removes the property. The rows are inside
  *                 the part's scroll box (`.sk-scroll-box`).
  *                 A floor that changes size is said by the event `smg-floor`, which bubbles: a screen's scale
@@ -20,8 +20,8 @@
  *                 The kit measures its own result's placings this way (usePlacingsFloor) but does not
  *                 export it from `@seasonal/kit/react`.
  * Depends on:     react
- * Used by:        ./RoomPanel, ./useFloorFits, games/guess-the-number/web/JustIn
- * Spec:           docs/spec/02-game-guess-the-number.md §12.1
+ * Used by:        ./RoomPanel, ./useFloorFits
+ * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
 import { useCallback, type RefCallback } from 'react';
 

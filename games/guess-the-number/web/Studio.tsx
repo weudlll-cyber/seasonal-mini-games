@@ -125,7 +125,8 @@ export function Studio(p: StudioProps): ReactElement {
       viewerKey={p.viewerKey}
       ranking={{ ...p.view.ranking, renderRow, signature: rankSignature, figures: p.figures }}
       fitKey={fitKey.join('|')}
-      // Lines of text: a phone too low for them hides "Just in" whole, not half of its heading.
+      // Lines of text: where the object lacks the room it scrolls by whole rows, never half a
+      // line or half a heading ("Just in" is never hidden, O243).
       objectWholeRows
     />
   );

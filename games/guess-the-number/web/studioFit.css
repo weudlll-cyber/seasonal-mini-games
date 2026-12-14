@@ -39,7 +39,7 @@
 }
 
 /* A phone (390 × 844): the same thin padding, and the heat bar beside the LED panel's title, so
-   "Just in" keeps its two rows there too. */
+   the object stays low enough for "Just in" there too. */
 html[data-sk-view='phone'] .gtn-facts,
 html[data-sk-view='phone'] .gtn-led,
 html[data-sk-view='phone'] .gtn-justin {

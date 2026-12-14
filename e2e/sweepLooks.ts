@@ -113,8 +113,8 @@ export const ROWS: Readonly<Record<string, Rows>> = {
 
 // O209 (E1): on every desktop size of the sweep down to 1024 × 600 and at 390 × 844 a scene's
 // object is whole in its box, its root and the root's last part, never scrolled; only 320 × 568
-// may let it scroll, so it and the phone edges are left out. A list in the object scrolls in its
-// own box instead, down to its floor (Guess The Number's "Just in").
+// may let it scroll, so it and the phone edges are left out. The rows in the object have their own
+// floor too (Guess The Number's "Just in", never hidden, O243).
 const WHOLE = {
   first: true,
   decision: 'O209',

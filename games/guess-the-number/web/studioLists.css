@@ -3,8 +3,9 @@
  * @module games/guess-the-number/web
  * @brief  The studio's rows (./Studio): "Just in" on the veil and the ranking's rows (./RankLine).
  *
- * Responsibility: 02 §12.1 (O208). "Just in" (./JustIn): the newest four guesses on the studio's
- *                 dark veil, the viewer's own outlined; a ranking row's parts after the frame's
+ * Responsibility: 02 §12.1 (O208, O243). "Just in" (./JustIn): the newest four guesses on the
+ *                 studio's dark veil, one line each, the viewer's own outlined; a ranking row's
+ *                 parts after the frame's
  *                 place: the name, the best guess with its answer, the tries, a solve and the
  *                 comment on a second line. Answers in their colours with their arrows and words
  *                 (green "higher", orange "lower"), the veil's and the panel's own shades from the
@@ -12,11 +13,8 @@
  *                 the object's fit, never under the kit's floors.
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
-/* "Just in": the newest four on the veil; the section yields its height to the stage (./studio.css). */
+/* "Just in": the newest four on the veil, the section as tall as its rows. */
 .gtn-justin {
-  /* The box's "More below" words are muted text: on the dark veil they take the veil's dim ink. */
-  --sk-color-text-muted: var(--gtn-on-veil-dim);
-
   display: flex;
   flex-direction: column;
   gap: calc(0.2 * var(--u, 1rem));
@@ -24,16 +22,6 @@
   color: var(--gtn-on-veil);
   background: var(--gtn-veil);
   border-radius: var(--sk-radius-card);
-}
-
-/* The rows' box (the kit's ScrollBox): where the stage is short it gives its rows first, down to
-   the section's floor of one whole row (./studio.css; O209, E1; O236); the kit's "More below" is the box's own bottom border. */
-.gtn-justin-box {
-  flex: 0 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
-  line-height: 1.35;
 }
 
 .gtn-justin-title {
@@ -51,20 +39,25 @@
 
 .gtn-justin-rows {
   display: grid;
+  /* One column as wide as the box: a row's parts give way inside it. */
+  grid-template-columns: minmax(0, 1fr);
+  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  line-height: 1.35;
   gap: calc(0.1 * var(--u, 1rem));
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
+/* One line (O243, the desktop guess row's rule, T150, O159): the comment gives way first, then the
+   name down to its first 10 characters (O238), never the guess or the answer. */
 .gtn-justin-row {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   gap: 0 calc(0.5 * var(--u, 1rem));
   padding: 0 calc(0.3 * var(--u, 1rem));
+  white-space: nowrap;
   border-radius: var(--sk-radius);
-  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
 
 .gtn-justin-row[data-own='true'] {
@@ -72,8 +65,21 @@
 }
 
 .gtn-justin-who {
+  flex: 0 1 auto;
+}
+
+.gtn-justin .gtn-value,
+.gtn-justin .gtn-answer,
+.gtn-justin .gtn-arriving {
+  flex: none;
+}
+
+/* The comment takes only the room that is left, cut with an ellipsis (its tooltip has it all). */
+.gtn-justin .gtn-comment {
+  flex: 1 1 0;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .gtn-justin .gtn-answer[data-feedback='higher'],
