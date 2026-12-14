@@ -32,9 +32,10 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more > 
   margin-top: calc(var(--fit, 1) * 6px);
 }
 
-/* "Next round" fills its panel: its line and "Players" stand at the top in the kit's small fitted size (one line, at
-   the text floor), and the figures' list takes the rest of the height and scrolls in its own body, so a figure
-   shows its name whole under it and "More below" is the box's border under the last row (round 15, rules a, c). */
+/* "Next round": its line and "Players" stand at the top in the kit's small fitted size (one line, at the
+   text floor), then the figures with their names, and under them the chat where it is not docked. Every
+   part is as tall as its content, in one column that the panel's body scrolls, "More below" the box's
+   border under it (round 15, rules a, c; O247). */
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next > .room-panel-body {
   display: flex;
   flex-direction: column;
@@ -48,36 +49,12 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .m
   gap: calc(var(--fit, 1) * 3px);
 }
 
-/* The waiting area takes the box's height, its players scrolling in their own list. Not where the
-   chat stands under it (a result whose chat is not docked): the chat's fixed height would leave the
-   waiting area none, so both keep their own and the box scrolls over them (O246). */
-html[data-sk-view='desktop']
-  .round-result--room[data-next]
-  .room-result-next
-  .match-side:not(:has(> .round-chat)),
-html[data-sk-view='desktop']
-  .round-result--room[data-next]
-  .room-result-next
-  .match-side:not(:has(> .round-chat))
-  .match-waiting {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting {
   display: flex;
   flex-direction: column;
   gap: calc(var(--fit, 1) * 3px);
   padding: 0;
   font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
-}
-
-html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting-main {
-  flex: none;
-}
-
-html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .match-waiting-panel {
-  flex: 1 1 auto;
 }
 
 /* A member here is one line: the figure beside the name, the team's icon and the connection, so the first
