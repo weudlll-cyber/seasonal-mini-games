@@ -2,13 +2,13 @@
  * @file   packages/ui/src/scene/SceneRanking.tsx
  * @module ui/scene
  * @brief  The scene's ranking: one row per player as the server ordered them, the viewer's own
- *         pinned on the gold tint above the list unless it is the list's first row.
+ *         pinned on the gold tint while it is out of sight.
  *
- * Responsibility: 02 §12.1 (O208, O209). Under a caption ("Ranking", the kit's `.sk-caption`) the
- *                 viewer's own row stands pinned on the gold tint, always in sight (under the game's
- *                 `legend`, its key to the rows' marks, where it has one); when it already is the
- *                 list's first row, the pinned copy is not shown (O209). The list below it
- *                 holds every row in the order given, the own row again at its place (gold too).
+ * Responsibility: 02 §12.1 (O208, O229). Under a caption ("Ranking", the kit's `.sk-caption`, and the
+ *                 game's `legend`, its key to the rows' marks, where it has one) the list holds every
+ *                 row in the order given, the viewer's own on the gold tint at its place. Its copy
+ *                 stands at the top edge of the list's box only while that row is out of sight
+ *                 (../useOwnPin, the one rule for every list's pinned row).
  *                 The frame draws each row's place and the player's bust (../Bust, the kit's
  *                 player figure from the view's `figures`, O212 K2) and hands the rest of the row
  *                 to the game (`renderRow`); it sorts nothing and ranks nothing. The list is the kit's dense
@@ -17,14 +17,16 @@
  *                 (`useScrollTabStop`), keeping a floor of rows in sight (./sceneFrame.css) and
  *                 showing whole rows only above the strip (`wholeRows`, kit v0.62.0). A
  *                 row whose content changed (the game's `signature`) flashes once (./useFlash).
- * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), ../Bust, ./useFlash
+ * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), ../Bust, ../useOwnPin,
+ *                 ./useFlash
  * Used by:        ./SceneFrame
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
 import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
-import type { ReactElement, ReactNode } from 'react';
+import { type ReactElement, type ReactNode, useCallback, useRef } from 'react';
 
 import { Bust } from '../Bust.js';
+import { useOwnPin } from '../useOwnPin.js';
 import { useFlash } from './useFlash.js';
 
 // What the frame needs of a row: whose it is and its place; the rest is the game's.
@@ -68,23 +70,34 @@ export function SceneRanking<R extends SceneRankRow>(p: SceneRankingProps<R>): R
   const scrolls = useScrollTabStop(undefined, 'Ranking');
   const flash = (r: R): 'true' | undefined => (lit.has(r.playerId) ? 'true' : undefined);
   const ownId = p.own?.playerId ?? null;
-  // The pinned copy only where the own row is not already the list's first row (O209).
-  const pinned = p.own !== null && p.rows[0]?.playerId !== ownId;
+  // The pinned copy shows while the own row is out of the box's sight (O229).
+  const box = useRef<HTMLElement | null>(null);
+  useOwnPin(box);
+  const attach = useCallback(
+    (el: HTMLElement | null) => {
+      box.current = el;
+      return scrolls(el);
+    },
+    [scrolls],
+  );
   return (
     <section className="smg-scene-ranking" aria-label="Ranking" data-scene-row="rest">
       <h2 className="sk-caption smg-scene-caption">Ranking</h2>
       {p.legend}
-      {p.own === null || !pinned ? null : (
-        <div
-          className="smg-scene-row smg-scene-own"
-          data-own="true"
-          data-flash={flash(p.own)}
-          data-testid="ranking-own"
-        >
-          <RowBody row={p.own} render={p.renderRow} figures={p.figures} />
-        </div>
-      )}
-      <ScrollBox className="smg-scene-rank-box" boxRef={scrolls} wholeRows>
+      <ScrollBox className="smg-scene-rank-box" boxRef={attach} wholeRows>
+        {p.own === null ? null : (
+          <div className="smg-scene-rank-head" data-pin="top">
+            <div
+              className="smg-scene-row smg-scene-own"
+              data-own="true"
+              data-own-pin=""
+              data-flash={flash(p.own)}
+              data-testid="ranking-own"
+            >
+              <RowBody row={p.own} render={p.renderRow} figures={p.figures} />
+            </div>
+          </div>
+        )}
         <ol
           className="sk-plain-list sk-plain-list--dense smg-scene-rank-rows"
           data-testid="ranking-rows"
@@ -95,6 +108,7 @@ export function SceneRanking<R extends SceneRankRow>(p: SceneRankingProps<R>): R
               key={r.playerId}
               className="smg-scene-row"
               data-own={r.playerId === ownId ? 'true' : undefined}
+              data-own-row={r.playerId === ownId ? '' : undefined}
               data-flash={flash(r)}
             >
               <RowBody row={r} render={p.renderRow} figures={p.figures} />

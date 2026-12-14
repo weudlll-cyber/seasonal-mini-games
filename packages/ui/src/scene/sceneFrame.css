@@ -142,12 +142,22 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* The viewer's row once more at the list's top edge, only while their own row is out of sight (O229,
+   ../useOwnPin marks the box `data-own-seen`): the rows scroll under it, none lies under it at rest. */
+.smg-scene-rank-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
 .smg-scene-own {
-  flex: none;
+  display: none;
+}
+
+.smg-scene-rank-box[data-own-seen='false'] .smg-scene-own {
   display: flex;
   align-items: center;
   gap: var(--sk-space-1);
-  margin-bottom: var(--sk-space-1);
 }
 
 /* The list's box: it fills what the caption and the own row leave, scrolls inside, and keeps a
@@ -194,16 +204,16 @@ html[data-sk-view='desktop'] .smg-scene-standings {
 }
 
 /* A row in the picture: the picture's 20 px text on a line of 1.2, so the ranking keeps its four
-   rows in sight at the reference with rows of two lines and an own row of three (journeys 24 to 26
-   on CI's wider Linux font). */
+   rows in sight at the reference with rows of two lines (journeys 24 to 26 on CI's wider Linux
+   font). */
 .smg-scene[data-composition] .smg-scene-row {
   padding: calc(0.1 * var(--u)) calc(0.35 * var(--u));
   font-size: var(--scene-text);
   line-height: 1.2;
 }
 
-/* The ranking's padding and the own row's margin thin in the picture, so the list keeps four rows
-   in Bomb Defusal's lower picture too (02c §11.1). */
+/* The ranking's padding thin in the picture, so the list keeps four rows in Bomb Defusal's lower
+   picture too (02c §11.1). */
 .smg-scene[data-composition] .smg-scene-ranking {
   padding: calc(0.25 * var(--u)) var(--sk-space-2);
 }
@@ -220,10 +230,6 @@ html[data-sk-view='desktop'] .smg-scene-standings {
 
 .smg-scene[data-composition] .smg-scene-standings .smg-scene-place {
   min-width: 1ch;
-}
-
-.smg-scene[data-composition] .smg-scene-own {
-  margin-bottom: calc(0.25 * var(--u));
 }
 
 .smg-scene[data-composition] .smg-scene-caption {
