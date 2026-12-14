@@ -430,6 +430,12 @@ One game or a few: set `SMG_PLAY_GAMES` (comma separated: `guess-the-number`, `s
 `bomb-defusal`, `seasonal-target`, `mind-games`) in the environment first. `SK_PLAY_SET=night` takes
 the night's 13 windows.
 
+- It stops before the first game with "the preview's server did not answer on 3965": start it again.
+  Seen once (2026-12-14); the preview then started alone on the same tree. Cause not found.
+- Until the push writes them out, the pictures are inside each game's `index.html` as data. To look
+  at one finding's picture earlier, take that `<article>`'s image out with a short script; the file is
+  about 90 MB, so do not open it as text.
+
 3. The pages are in this checkout's own folder, named by the checkout and the branch
    (`e2e/play/folder.ts`): `C:\Users\<you>\SeasonalPlay\seasonal-mini-games-fix-scene-faults\` here;
    `SK_PLAY_OUT` names another. `index.html` links one page a game,

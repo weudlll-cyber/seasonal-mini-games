@@ -77,7 +77,9 @@ Ordered by what is seen first. Each would change what the owner sees, so none wa
 
 ## Changes of this night
 
-Each: place (file:line) · earlier repairs removed · why it is at the cause.
+Each: place (file:line) · earlier repairs removed · why it is at the cause. Count: 11 places
+reworked at their cause, 13 earlier repairs removed (the version rows, the badge check and the
+comment row are not counted).
 
 | Place                                                                                                                                                                        | Earlier repairs removed                                                                            | Why at the cause                                                                           |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
