@@ -43,11 +43,6 @@
   min-height: 0;
 }
 
-/* Where the boxes stand one under the other, the area above the chat scrolls when it must. */
-.page-docked .sk-docked-main {
-  overflow-y: auto;
-}
-
 /* The waiting page's own column of parts: the head, then the waiting area. */
 .match-side-main {
   display: contents;

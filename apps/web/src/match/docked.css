@@ -141,12 +141,9 @@ html[data-sk-view='phone'] #root .shell-main.shell-main:has(.match-docked) {
   padding: 0;
 }
 
+/* It scrolls, with its "More below", by the kit's own rule (dock.css, since v0.64.0). */
 html[data-sk-view='phone'] .match-docked .sk-docked-main {
-  /* The containing block of what is placed inside (the visually hidden labels), so nothing
-     of the scrolled content reaches past the screen and scrolls the page. */
-  position: relative;
   padding: 12px 14px 16px;
-  overflow-y: auto;
 }
 
 html[data-sk-view='phone'] .sk-docked-main > .match-result-page,

@@ -23,7 +23,8 @@ beforeEach(() => {
   vi.stubGlobal('requestAnimationFrame', () => 1);
   vi.stubGlobal('cancelAnimationFrame', () => undefined);
   Object.defineProperty(document, 'fonts', {
-    value: { ready: Promise.resolve() },
+    // A font set is an event target: the kit listens for `loadingdone` (v0.64.0).
+    value: Object.assign(new EventTarget(), { ready: Promise.resolve() }),
     configurable: true,
   });
   vi.stubGlobal(
