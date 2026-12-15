@@ -9,9 +9,11 @@
  *                 newest; each the name ("You" for the viewer), the number (or "a guess" where
  *                 the viewer may not see it), the answer with its arrow and word, and the comment.
  *                 The whole list with the events stays in the platform's Log panel. The viewer's
- *                 own rows are marked (`data-own`) for their tint. Never hidden (O243), and never a
- *                 scrollbar: where the studio lacks the height, whole rows only and at least one
- *                 (O247, the kit's useScrollHint and useWholeRows). Each row is one line, the
+ *                 own rows are marked (`data-own`) for their tint. Never hidden (O243): where the
+ *                 studio lacks the height, whole rows only and at least one (O247, the kit's
+ *                 useScrollHint and useWholeRows), and the kit's "More below" under them, since a
+ *                 box with the kit's mark always carries its sign (the sweep's rule; the rest is a
+ *                 scroll away, its thin bar showing only while it moves). Each row is one line, the
  *                 desktop guess row's rule (T150, O159): the comment gives way first, then the name
  *                 with an ellipsis (its title has it whole; the kit's name rule K177), never the
  *                 guess or the answer (./studioLists.css).
@@ -41,14 +43,19 @@ interface Props {
   readonly now: () => number;
 }
 
-// The rows in a box of their own, which shows whole rows only where the studio lacks the height and
-// never scrolls (./studioLists.css): the kit's mark and its whole-row cut.
+// The rows in a box of their own, which shows whole rows only where the studio lacks the height
+// (./studioLists.css): the kit's mark, its whole-row cut and its sign.
 function JustInRows(p: Props): ReactElement {
   const box = useRef<HTMLOListElement | null>(null);
   useScrollHint(box);
   useWholeRows(box);
   return (
-    <ol ref={box} className="gtn-justin-rows" data-testid="just-in" aria-live="polite">
+    <ol
+      ref={box}
+      className="gtn-justin-rows sk-scroll-box"
+      data-testid="just-in"
+      aria-live="polite"
+    >
       {p.rows.map((r) => (
         <li key={r.key} className="gtn-justin-row" data-own={r.playerId === null}>
           <span

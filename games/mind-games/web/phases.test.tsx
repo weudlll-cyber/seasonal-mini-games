@@ -75,7 +75,7 @@ describe('Mind Games phases in words (02e §4, §6, §11)', () => {
     // Journey 38's timings (60/10/30): the feed passes the join time at 40 s, before play ends.
     const short = { entryEndMs: 30_000, actionsEndMs: 50_000, endMs: 60_000, viewDelayMs: 10_000 };
     const t45 = { opensAt: 0, plan: short, endsAt: 65_000, now: () => 45_000 };
-    expect(feedNote(t45, 23, false)).toBe('All 23 players are in. Every change now is a switch.');
+    expect(feedNote(t45, 23, false)).toBe('All 23 choices are in. Every change now is a switch.');
   });
 });
 

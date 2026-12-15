@@ -91,7 +91,12 @@ html[data-sk-view='desktop'] .match-summary {
   gap: var(--sk-space-2);
 }
 
-/* No round ended: no standings, so the rest stands under the heading, not off to the side. */
+/* No round ended: no standings, so the empty box is not drawn at all (a drawn one would lie under
+   the rest, which stands under the heading, not off to the side: the sweep's overlap). */
+.match-summary-standings:empty {
+  display: none;
+}
+
 html[data-sk-view='desktop'] .match-summary-standings:empty + .match-summary-side {
   grid-column: 1 / -1;
 }

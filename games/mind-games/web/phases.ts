@@ -85,7 +85,7 @@ export function feedNote(t: PhasedTiming, entrants: number, empty: boolean): str
   if (at >= actionsEndMs)
     return `Choices are closed. Revealing the last ${delay}\u00a0s of play — ${result}`;
   if (at - viewDelayMs >= entryEndMs) {
-    return `All ${String(entrants)} ${entrants === 1 ? 'player is' : 'players are'} in. Every change now is a switch.`;
+    return `All ${String(entrants)} ${entrants === 1 ? 'choice is' : 'choices are'} in. Every change now is a switch.`;
   }
   return null;
 }

@@ -126,8 +126,8 @@ function PlacingRow(p: {
             steps={p.state.steps?.[r.playerId]}
             figure={figureOf(p.state.figures, r.playerId)}
             kept
+            after={p.you ? <span className="round-you-mark"> (you)</span> : null}
           />
-          {p.you ? <span className="round-you-mark"> (you)</span> : null}
         </span>
       </td>
       {phased ? null : <td>{formatNumber(r.guesses)}</td>}
