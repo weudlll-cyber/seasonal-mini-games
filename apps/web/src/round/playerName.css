@@ -1,7 +1,8 @@
 /**
  * @file   apps/web/src/round/playerName.css
  * @module web/round
- * @brief  A player's name, whole: wrapping to a second line, never cut (./PlayerName, O214 N4).
+ * @brief  A player's name, whole: wrapping to a second line (./PlayerName, O214 N4). A result's
+ *         tables keep it on one line instead (@smg/ui KeptName).
  *
  * Responsibility: the name is always shown whole: a longer one wraps to a second line, and it
  *                 breaks inside a word only where the word alone is wider than its box. Moved out
@@ -28,10 +29,16 @@
   vertical-align: bottom;
 }
 
-.player-named > .player-name {
+.player-label {
+  display: inline-flex;
+  align-items: center;
   min-width: 0;
 }
 
-.player-named > .sk-steps {
+.player-label > .player-name {
+  min-width: 0;
+}
+
+.player-label > .sk-steps {
   flex: none;
 }

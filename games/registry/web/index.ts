@@ -79,6 +79,10 @@ export interface GameWeb {
   // rows round the input row: the scene's part marked `data-scene-row="top"` above it, the one
   // marked "rest" below it (@smg/ui SceneFrame does both).
   readonly layout: 'board' | 'split' | 'scene';
+  // A scene game's running round on a phone: 'below' gives the object and the input the first
+  // screen, the ranking follows under them, reached by scrolling the round (O227, O239).
+  // Without it the ranking shares that screen with them.
+  readonly phoneRanking?: 'below';
   // 'board': the result's reveal is a board that gets the free height of the result's first
   // part, as a 'board' game's does, whatever the round's layout (a scene game's grid, O208).
   readonly resultLayout?: 'board';
@@ -99,8 +103,8 @@ export interface GameWeb {
   // game's reveal as its object (O214 N5); without one the result is the kit's frame.
   readonly room?: string;
   // What stands behind the result's podium in the room (O213 M4): the game draws its own
-  // backdrop and places `podium` (the platform's, null where nobody placed) in it (Guess The
-  // Number's spotlights); without it the podium stands alone in the room.
+  // backdrop and places `podium` (the platform's) in it (Guess The Number's spotlights); it is
+  // drawn only where there is a podium; without it the podium stands alone in the room.
   readonly Stage?: ComponentType<ResultPanelProps & { readonly podium: ReactNode }>;
   // The game's own settings of the round just ended, from its result view, for the next round's
   // form (T338); without it the form keeps only the platform's.

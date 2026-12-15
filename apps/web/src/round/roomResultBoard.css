@@ -1,0 +1,104 @@
+/*
+ * @file   apps/web/src/round/roomResultBoard.css
+ * @module web/round
+ * @brief  The result room of a board game: the board at the left, the placings at the right, the waiting area under them.
+ *
+ * Responsibility: DECISIONS O214 N5, O221. The board (the game's object, `resultLayout: 'board'`) takes the
+ *                 grid's left column and the placings the right one (a desktop has no podium, ./ResultStage); "Closest to
+ *                 winning" and the team result with the standings stand below them. Split from ./roomResult.css.
+ * Used by:        ./RoomResult
+ * Spec:           docs/spec/02d-game-seasonal-target.md §9
+ */
+/* A board game: the board at the left and the placings at the right; under them "Closest to winning" at the
+   left and the team result and the standings at the right. Its lists scroll in their boxes on a desktop
+   (O221), each never lower than its first three rows (@smg/ui RoomPanel `floor`). */
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] {
+  grid-template-columns: minmax(0, 1fr) 23rem;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] {
+  min-height: 0;
+  grid-template-rows: max-content max-content minmax(min-content, 1fr);
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage {
+  display: contents;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .result-stage-reveal {
+  grid-column: 1;
+  grid-row: 2;
+  align-items: stretch;
+  height: calc(28rem * var(--fit, 1));
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-placings {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-guesses {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'] .room-result-more {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+/* With the waiting area (the chat is not docked, so "Next round" is a panel of the room like a list game's, round 15,
+   rule e): three columns, the board at the left of the first; beside it the placings and "Next round", under them
+   "Closest to winning" and the team result with the standings across two columns, each scrolling in its box. */
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] .room-result-head {
+  grid-column: 1 / -1;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='board'][data-next]
+  .room-result-placings {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] .room-result-next {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+html[data-sk-view='desktop'] .round-result--room[data-layout='board'][data-next] .room-result-more {
+  grid-column: 2 / -1;
+  grid-row: 3;
+}
+
+/* With teams it is never lower than their heading and four rows over "More below": the board above, the
+   one part of a size of its own, gives the room through the screen's scale. */
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='board'][data-next]
+  .room-result-more:has(.round-teams-result) {
+  min-height: 9.5rem;
+}
+
+/* That panel is two columns wide: the standings and the team result stand side by side in it, so the
+   teams are in sight without a scroll past every player's standing. */
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='board'][data-next]
+  .room-result-more
+  > .room-panel-body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sk-space-3);
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-layout='board'][data-next]
+  .room-result-more
+  > .room-panel-body
+  > section {
+  flex: 1 1 0;
+  min-width: 0;
+}

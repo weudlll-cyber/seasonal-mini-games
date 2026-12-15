@@ -10,7 +10,9 @@
  *                 someone joins or leaves), every player up to 30 at every window (O211 H3), from the
  *                 31st on the rest counted as "+N more" (a chip at the top middle with a free place
  *                 either side), every shown seat spread evenly so the rest glide together when the
- *                 number changes; the figures narrow as far as their number needs (`figureScale`).
+ *                 number changes; the figures narrow as far as their number needs (`figureScale`);
+ *                 where the leaning names would touch (`placesOf`: the rim over the least distance of
+ *                 two neighbours' names) fewer players sit and the chip counts the rest (round 11).
  *                 Pure: no clock, no DOM, no game knowledge.
  * Depends on:     (none)
  * Used by:        ./SeatRing, ./CheerRow (the fit is its own), games/mind-games/web/seats
@@ -76,16 +78,31 @@ export function seatOrder(previous: readonly string[], keys: readonly string[]):
   return [...kept, ...keys.filter((k) => !known.has(k))];
 }
 
-// The seats on the rim: the viewer's first, the rest in `ordered` order, up to MAX_SEATS of them (then
-// "+N more" for the rest). `unnamed` counts players the table knows of but has no seat spec for (a
-// roster the game gives only in part); they are only ever "+N more".
-export function ringOf(ordered: readonly SeatSpec[], unnamed = 0): Ring {
+// How many places the rim holds where the seats' leaning names must not touch: a rim `rim` px long
+// with `line` px (`Size.line`) the least distance between two neighbours; unlimited before the
+// distance is measured.
+export function placesOf(rim: number, line: number): number {
+  return line <= 0 ? Number.POSITIVE_INFINITY : Math.max(1, Math.floor(rim / line));
+}
+
+// The seats on the rim: the viewer's first, the rest in `ordered` order, up to MAX_SEATS of them and
+// up to `capacity` places (`placesOf`; the chip takes CHIP_PLACES of them), then "+N more" for the
+// rest: where the names do not fit at their size, fewer players sit and the chip takes the rest.
+// `unnamed` counts players the table knows of but has no seat spec for (a roster the game gives only
+// in part); they are only ever "+N more".
+export function ringOf(
+  ordered: readonly SeatSpec[],
+  unnamed = 0,
+  capacity = Number.POSITIVE_INFINITY,
+): Ring {
   const own = ordered.filter((s) => s.own);
   const others = ordered.filter((s) => !s.own);
   const all = [...own, ...others];
-  const folds = all.length + unnamed > MAX_SEATS;
-  // Up to MAX_SEATS everyone sits; past that, MAX_SEATS do and the chip counts the rest.
-  const slots = Math.max(own.length, folds ? MAX_SEATS : all.length);
+  const folds = all.length + unnamed > Math.min(MAX_SEATS, capacity);
+  // Up to MAX_SEATS everyone sits; past that, as many as the rim holds beside the chip do and the chip
+  // counts the rest.
+  const sitting = Math.min(MAX_SEATS, capacity - CHIP_PLACES);
+  const slots = Math.max(own.length, folds ? sitting : all.length);
   const shown = all.slice(0, Math.max(0, slots));
   const more = all.length + unnamed - shown.length;
   const gap = more > 0 ? CHIP_PLACES : 0;

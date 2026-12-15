@@ -136,10 +136,12 @@ describe('names in a table', () => {
       { playerKey: 'a', name: 'A very long display name indeed', rank: 1, points: 10, wins: 1 },
     ];
     render(<MatchStandings standings={standings as never} viewerKey="a" />);
-    const mark = screen.getByText('(you)', { exact: false });
-    expect(mark.className).toBe('round-you-mark');
+    // The natural row; the pinned copy in the head repeats it (O229).
+    const mark = document.querySelector('[data-own-row] .round-you-mark');
+    expect(mark).not.toBeNull();
+    if (!mark) return;
     // Before it the name with its bust, one element (O212 K2).
     expect(mark.previousElementSibling?.className).toBe('player-named');
-    expect(mark.previousElementSibling?.querySelector('.player-name')).not.toBeNull();
+    expect(mark.previousElementSibling?.querySelector('.smg-kept-name')).not.toBeNull();
   });
 });

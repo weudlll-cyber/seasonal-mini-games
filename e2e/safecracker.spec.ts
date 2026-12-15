@@ -60,7 +60,7 @@ test('journey 20: Seasonal Safecracker, shared through the lobby and individual'
     // words for a screen reader.
     const own = ownRankRow(p.page);
     await expect(own.getByTestId('rank-code')).toHaveText(sent, { timeout: 10_000 });
-    await expect(own.locator('.smg-visually-hidden')).toHaveText(
+    await expect(own.locator('.sk-visually-hidden')).toHaveText(
       /^: (\d right( · \d wrong places?)?|\d wrong places?|no digit right|correct — the safe is open)$/,
     );
     // The dial's disc turned to a digit typed.

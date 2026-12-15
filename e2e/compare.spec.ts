@@ -6,7 +6,7 @@
  * Responsibility: `pnpm exec sk-compare --game mini-games --run "<this test>"` runs it on the old
  *                 state and on the adoption branch; the kit's `captureScreens` takes each screen
  *                 the sweep declares (the player's pages, each game's screens; ./sweepScreens) at
- *                 1920 × 950 and 390 × 844 in light at a 16 px font and writes them under
+ *                 1920 × 950, 390 × 844, 1280 × 630 and 1279 × 663 in light at a 16 px font and writes them under
  *                 `SK_COMPARE_OUT`. Without that variable the test is skipped, so every other run
  *                 leaves it out. The screens' names carry their game, since a picture's file is
  *                 named by its screen. `sk-compare --capture` copies this file into the base
@@ -18,12 +18,15 @@
  * Spec:           docs/spec/09-testing-strategy.md §4; kit HANDBOOK "Before/after images" (K140)
  */
 import { test } from '@playwright/test';
-import { captureScreens, type SweepScreen } from '@seasonal/kit/testing';
+import { captureScreens, COMPARE_SIZES, type SweepScreen } from '@seasonal/kit/testing';
 
 import { abortMatch, closeAll, person, type Person } from './play.js';
 import { freshSession, gameScreens, PLAYER_PAGES } from './sweepScreens.js';
 
 const OUT = process.env['SK_COMPARE_OUT'];
+// The kit's two sizes and the owner's page (1920 x 1200 at Windows 150 %); run with SK_SWEEP_DPR=1.5 the
+// pictures are at the owner's pixel ratio on both sides (O221).
+const SIZES = [...COMPARE_SIZES, { width: 1280, height: 630 }, { width: 1279, height: 663 }];
 const GAMES = ['guess-the-number', 'safecracker', 'bomb-defusal', 'seasonal-target', 'mind-games'];
 
 // A screen with a new session before each window size, within the server's request limit, and
@@ -48,7 +51,7 @@ test('capture for sk-compare: the screens of the sweep', async ({ browser }) => 
       ...named(p, 'player', PLAYER_PAGES),
       ...GAMES.flatMap((game) => named(p, game, gameScreens(p, game, codes))),
     ];
-    await captureScreens(p.page, screens, { out: OUT ?? '' });
+    await captureScreens(p.page, screens, { out: OUT ?? '', sizes: SIZES });
   } finally {
     await freshSession(p);
     for (const code of codes) await abortMatch(p, code);

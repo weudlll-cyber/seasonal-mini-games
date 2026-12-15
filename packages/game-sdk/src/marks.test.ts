@@ -19,6 +19,7 @@ describe('player tags', () => {
     expect(tagOf('p12', 'p3')).toBe('p12');
     expect(tagOf('bot-07', null)).toBe('b7');
     expect(tagOf('bot-20', 'p1')).toBe('b20');
+    expect(tagOf('bot-Montgomery-Reed', null)).toBe('bMR');
   });
 });
 

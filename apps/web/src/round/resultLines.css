@@ -17,22 +17,20 @@
   right: 0;
 }
 
-@media (min-width: 900px) and (orientation: landscape) {
-  .round-result--own .round-result-first > * > :first-child {
-    grid-column: 1;
-  }
+html[data-sk-view='desktop'] .round-result--own .round-result-first > * > :first-child {
+  grid-column: 1;
+}
 
-  .round-result--own .round-result-first > .round-result-lines {
-    position: relative;
-    grid-row: 1;
-    grid-column: 2;
-    justify-self: end;
-    align-self: start;
-  }
+html[data-sk-view='desktop'] .round-result--own .round-result-first > .round-result-lines {
+  position: relative;
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: end;
+  align-self: start;
+}
 
-  .round-result-lines > summary {
-    margin-block: 0;
-  }
+html[data-sk-view='desktop'] .round-result-lines > summary {
+  margin-block: 0;
 }
 
 .round-result-lines > summary {
@@ -53,7 +51,7 @@
   z-index: 30;
   top: calc(100% + 0.4rem);
   right: 0;
-  width: min(24rem, calc(0.8 * var(--screen-width)));
+  width: min(24rem, calc(0.8 * 100vw));
   max-height: 16rem;
   overflow-y: auto;
   padding: var(--sk-space-2);
@@ -64,8 +62,6 @@
 }
 
 /* A phone: the button in the page's flow line. */
-@media (max-width: 899px), (orientation: portrait) {
-  .round-result-lines > summary {
-    margin-block: 0;
-  }
+html[data-sk-view='phone'] .round-result-lines > summary {
+  margin-block: 0;
 }

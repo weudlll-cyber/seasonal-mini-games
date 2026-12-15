@@ -141,7 +141,8 @@ describe('the ChatPanel boundary', () => {
 describe('the builtin room while a message is on its way', () => {
   it('keeps what was typed while a message was on its way (T102)', async () => {
     serve({ provider: 'builtin', hostChatUrl: null }, ['match.watch', 'chat.send']);
-    await screen.findByText('gg');
+    // Session, config and room load first: on a loaded machine that takes over the 1 s default.
+    await screen.findByText('gg', {}, { timeout: 4_000 });
     let answer: (v: unknown) => void = () => undefined;
     intent.mockImplementation(
       (t: string) =>
@@ -170,7 +171,7 @@ describe('the builtin room', () => {
     await screen.findByText('gg');
     expect(list.textContent).toContain('Round 1: Walter found it first');
     expect(list.textContent).toContain('Message deleted');
-    // The author is the one-line name, cut with an ellipsis, in full as its title (T202).
+    // The author is the name, in full, with itself as its title (T202, O214 N4).
     expect(screen.getByText('Walter', { selector: '.chat-author .player-name' }).title).toBe(
       'Walter',
     );

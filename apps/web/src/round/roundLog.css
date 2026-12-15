@@ -10,7 +10,7 @@
  *                 others' counts in a row of their own under it (T260). A guess row is one
  *                 line on both layouts: dot, name, the guess, the answer and on a desktop the
  *                 comment in small text; where the line is short the comment gives way first,
- *                 then the name (with an ellipsis), the guess and the answer never (T150); on
+ *                 then the name (it wraps, O214 N4), the guess and the answer never (T150); on
  *                 a phone the row is a button and an open comment a second line under the
  *                 name. The viewer's own rows on a tint of their own dot's colour (`--own`,
  *                 T75), its strength and base the theme's (`--own-tint`, T261); Frost's held
@@ -51,9 +51,19 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* A full target in its own height, never pulled into the line: under a page zoom below 1 the
-   target is larger in the picture and a pull lay over the line beside it (sweep, 1024x600,
-   O214 N1); the head is as high as "Log (M)" at every size (night-7 review). */
+/* A phone at a large text: the head wraps (the button goes under the title) instead of cutting the title to its
+   ellipsis (round 17). A desktop's head keeps its one line (the split layout's column has its own rule, ./roundSplit.css). */
+html[data-sk-view='phone'] .round-log-head {
+  flex-wrap: wrap;
+}
+
+html[data-sk-view='phone'] .round-log-title {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+
+/* A full target in its own height, never pulled into the line: a pull lay over the line beside it
+   (sweep, 1024x600, O214 N1); the head is as high as "Log (M)" at every size (night-7 review). */
 .round-log-all {
   flex: none;
   min-height: var(--sk-hit-target);
@@ -84,10 +94,22 @@
   overflow: hidden;
 }
 
-.round-log ol {
+/* The list's room, and in it the kit's scroll box (its thin scrollbar and "More below" strip). */
+.round-log-fit {
   flex: 1;
-  min-width: 0;
+  display: flex;
+  flex-direction: column;
   min-height: 0;
+}
+
+.round-log-box {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.round-log ol {
+  min-width: 0;
   /* One column no wider than the box: a long row is cut, never widening the list. */
   grid-template-columns: minmax(0, 1fr);
   margin: 0;
@@ -96,7 +118,6 @@
   display: grid;
   align-content: start;
   gap: 0.08rem;
-  overflow-y: auto;
 }
 
 .round-row {
@@ -210,6 +231,11 @@ button.round-row-line {
   font-variant-numeric: tabular-nums;
 }
 
+/* A row's age stays in one piece ("· 32 s ago"). */
+.round-age {
+  white-space: nowrap;
+}
+
 /* An event: one quieter line. */
 .round-row--event {
   display: flex;
@@ -279,12 +305,15 @@ button.round-row-line {
 }
 
 /* A phone: closer parts. */
-@media (max-width: 899px), (orientation: portrait) {
-  .round-row-line {
-    gap: 0 0.35rem;
-  }
+html[data-sk-view='phone'] .round-row-line {
+  gap: 0 0.35rem;
+}
 
-  .round-who {
-    min-width: 2rem;
-  }
+html[data-sk-view='phone'] .round-who {
+  min-width: 2rem;
+}
+
+/* No room for one whole row above the strip: no list here, "Log (N)" has it (./useOneRow). */
+.round-log-fit[data-room='none'] {
+  visibility: hidden;
 }

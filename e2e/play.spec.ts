@@ -1,0 +1,87 @@
+/**
+ * @file   e2e/play.spec.ts
+ * @module e2e
+ * @brief  The proof of a screen: every game's demo match played through and watched (sk-play).
+ *
+ * Responsibility: `pnpm play` (./play.config): for each game, the kit's `playMatch` in the day's
+ *                 windows (or `SK_PLAY_SET=night`'s), into a folder of its own; then one page that
+ *                 links the five and one summary, in this checkout's own folder (./play/folder);
+ *                 `SMG_PLAY_GAMES` (comma separated) plays only those. sk-play itself refuses a
+ *                 server of another game or commit (the kit's build stamp, K178). Reports every finding and
+ *                 fails only where the kit's run comparison names a NEW one (or a match did not
+ *                 run); each game's line says which.
+ * Depends on:     node:fs, node:path, @playwright/test, @seasonal/kit/testing, ./play/folder, ./play/script, ./play/stage
+ * Spec:           docs/spec/09-testing-strategy.md §7; DECISIONS O231, O237; docs/HOW-TO-CHECK.md §8
+ */
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { test, type Browser } from '@playwright/test';
+import { playMatch } from '@seasonal/kit/testing';
+
+import { PLAY_FOLDER as OUT } from './play/folder.js';
+import { demoScript } from './play/script.js';
+import { SITE } from './play/stage.js';
+
+const GAMES = [
+  'guess-the-number',
+  'safecracker',
+  'bomb-defusal',
+  'seasonal-target',
+  'mind-games',
+] as const;
+
+const chosen = process.env['SMG_PLAY_GAMES']?.split(',');
+
+async function playGame(browser: Browser, game: string): Promise<string> {
+  // The host's own page, beside the watched ones; its cookies are its own too.
+  const context = await browser.newContext({ viewport: { width: 1279, height: 663 } });
+  try {
+    const driver = await context.newPage();
+    const { findings } = await playMatch(browser, demoScript(game, driver), {
+      context: { baseURL: SITE },
+      out: join(OUT, game),
+    });
+    return `${String(findings.length)} findings`;
+  } finally {
+    await context.close();
+  }
+}
+
+// One page and one summary over the games' own.
+function writeIndex(results: ReadonlyMap<string, string>): void {
+  const lines = [...results].map(
+    ([game, said]) => `<li><a href="${game}/index.html">${game}</a>: ${said}</li>`,
+  );
+  writeFileSync(
+    join(OUT, 'index.html'),
+    `<!doctype html><meta charset="utf-8"><title>Mini Games: the played matches</title>` +
+      `<h1>The played matches</h1><ul>${lines.join('')}</ul>`,
+  );
+  const summaries = [...results.keys()].map((game) => {
+    const file = join(OUT, game, 'summary.md');
+    return existsSync(file) ? readFileSync(file, 'utf8') : `# ${game}\n\nno report`;
+  });
+  writeFileSync(join(OUT, 'summary.md'), summaries.join('\n\n'));
+}
+
+test('the demo matches', async ({ browser }) => {
+  test.setTimeout(3_000_000);
+  console.log('pictures in', OUT);
+  mkdirSync(OUT, { recursive: true });
+  const results = new Map<string, string>();
+  const failed: string[] = [];
+  for (const game of GAMES.filter((g) => chosen === undefined || chosen.includes(g))) {
+    try {
+      results.set(game, await playGame(browser, game));
+    } catch (error) {
+      // sk-play's own words: a NEW finding (its reports are written) or why the match did not run.
+      const said = error instanceof Error ? error.message : String(error);
+      results.set(game, said);
+      failed.push(`${game}: ${said}`);
+    }
+    console.log(game, results.get(game));
+    writeIndex(results);
+  }
+  if (failed.length > 0) throw new Error(failed.join('\n'));
+});

@@ -1,0 +1,26 @@
+# @file   .github/workflows/play.yml
+# @module ci
+# @brief  The played match's nightly run on master, and by hand: every game's demo match watched
+#         in the night's windows (kit K171, K172).
+#
+# Responsibility: calls the kit's reusable workflow, which installs, runs `pnpm play` (the local
+#                 preview, started by e2e/play.config.ts, with its own database in Docker) once
+#                 for each of the four parts of the night's windows, and keeps each part's picture
+#                 page as an artifact for one day. It reports and never fails for a finding; no
+#                 pull request runs it and no check requires it. The pictures hold made-up names
+#                 only.
+# Depends on:     e2e/play.spec.ts, package.json (script `play`)
+# Spec:           docs/spec/09-testing-strategy.md §7
+name: Played match
+
+on:
+  schedule:
+    - cron: '7 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@63b83b327a3b3fbbe9d7782c18cccd37b39b7d44 # v0.64.0

@@ -54,7 +54,7 @@
 }
 
 /* The room the object leaves for the drawing, down to its floor: the fitted size (`--bd-room`, less
-   in a low window and on a phone), never less than a side's tags need (each side's are spread
+   in a low window; a phone sizes the drawing by its width, below), never less than a side's tags need (each side's are spread
    over 0.59 of the drawing's height, 1.6rem a tag: ./bombGeometry) nor than a drawing 9.6rem
    wide, whose timer digits keep 14 px inside their box (5.5rem high). Its sides keep the room a
    tag needs beyond the drawing's own margin (4rem; none on a phone, where a tag is its badge). */
@@ -182,47 +182,54 @@
   border-radius: calc(0.2 * var(--u, 1rem));
 }
 
-/* A phone: the same drawing, a little lower, so the object keeps its height above the input row
-   and the ranking's floor (390 × 844); a wire's name for screen readers and as a tooltip only, as
-   the slots there (T193): the wire buttons right under it name every wire. A tag is its cut's
-   badge alone, so the room needs no sides. */
-@media (max-width: 899px), (orientation: portrait) {
-  /* The stripe right under the drawing, whose cables leave a margin at its foot. */
-  .bd-art {
-    gap: 0;
-  }
+/* A phone: the same drawing; a wire's name for screen readers and as a tooltip only, as the slots
+   there (T193): the wire buttons right under it name every wire. A tag is its cut's badge alone, so
+   the room needs no sides. */
+/* The stripe right under the drawing, whose cables leave a margin at its foot. */
+html[data-sk-view='phone'] .bd-art {
+  gap: 0;
+}
 
-  .bd-art-room {
-    --bd-room: calc(8 * var(--u, 1rem));
+html[data-sk-view='phone'] .bd-art-room {
+  padding-inline: 0;
+}
 
-    padding-inline: 0;
-  }
+/* The round (its stage has no height of its own): the drawing as wide as the screen as Target's
+   board is, at most 30 % of the window high, whole above the input, the ranking below (O239). Its
+   height follows the width, so the room is measured across only. The result's drawing fits its box
+   (./result.css). */
+html[data-sk-view='phone'] .bd-stage .bd-art-room {
+  container-type: inline-size;
+}
 
-  .bd-beacon {
-    width: calc(1 * var(--u, 1rem));
-    height: calc(1 * var(--u, 1rem));
-  }
+html[data-sk-view='phone'] .bd-stage .bd-art-draw {
+  width: min(100cqw, 30dvh * 400 / 230);
+}
 
-  .bd-art-wire {
-    padding: 0;
-    background: none;
-  }
+html[data-sk-view='phone'] .bd-beacon {
+  width: calc(1 * var(--u, 1rem));
+  height: calc(1 * var(--u, 1rem));
+}
 
-  .bd-art-wire[data-side] .bd-art-badge {
-    margin-inline: 0;
-  }
+html[data-sk-view='phone'] .bd-art-wire {
+  padding: 0;
+  background: none;
+}
 
-  .bd-art-swatch {
-    display: none;
-  }
+html[data-sk-view='phone'] .bd-art-wire[data-side] .bd-art-badge {
+  margin-inline: 0;
+}
 
-  /* The name's own box is the 1 px one, so nothing reads it as cut text. */
-  .bd-art-name {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+html[data-sk-view='phone'] .bd-art-swatch {
+  display: none;
+}
+
+/* The name's own box is the 1 px one, so nothing reads it as cut text. */
+html[data-sk-view='phone'] .bd-art-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

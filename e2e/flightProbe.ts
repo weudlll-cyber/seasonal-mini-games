@@ -80,16 +80,18 @@ function added(before: readonly string[], now: readonly string[]): string[] {
   return [...now];
 }
 
-// Nothing of a flight is left after its life: judged on the page's own timers, a task after
+// Nothing of a flight is left after its life: judged on the page's own timers, 0.2 s after
 // one due 0.2 s past it, so a page held up (by this probe's measuring among others) delays
-// the check just as it delays the band's own removal (measured unprobed: 2.40–2.44 s).
+// the check just as it delays the band's own removal (measured unprobed: 2.40–2.44 s). The
+// second wait is for React's render: a task of its own, which a zero timeout can overtake on a
+// loaded runner (it did, three flights of one wave).
 function overstay(p: Probe, f: Element): void {
   const life = own(f).standEnd + p.times.fade;
   window.setTimeout(() => {
     window.setTimeout(() => {
       if (f.isConnected)
         bad(p, 'leftover', `a flight still in the band after its ${String(life)} ms`);
-    }, 0);
+    }, 200);
   }, life + 200);
 }
 
@@ -144,7 +146,10 @@ function replaced(p: Probe, wave: readonly Element[], at: number): void {
   }
 }
 
-// The flights a render removed, none before its life's end; the flights it added.
+// The flights a render removed, none before its life's end; the flights it added. A flight's birth is
+// noted when the observer is called, which a loaded page delays (CI runs and a busy machine measured
+// 2337 to 2370 ms against a 2400 ms life), so "before its end" has 120 ms of room: a render that
+// replaces flights early removes them seconds early, far outside it.
 function removed(p: Probe, records: readonly MutationRecord[]): Element[] {
   const wave: Element[] = [];
   for (const r of records) {
@@ -154,7 +159,7 @@ function removed(p: Probe, records: readonly MutationRecord[]): Element[] {
     for (const n of r.removedNodes) {
       if (!(n instanceof Element) || !p.born.has(n)) continue;
       const lived = performance.now() - (p.born.get(n) ?? 0);
-      if (lived < own(n).standEnd + p.times.fade - 30)
+      if (lived < own(n).standEnd + p.times.fade - 120)
         bad(p, 'leftover', `a flight removed after ${String(Math.round(lived))} ms`);
       p.born.delete(n);
     }

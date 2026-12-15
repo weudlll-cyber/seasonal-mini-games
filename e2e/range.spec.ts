@@ -88,10 +88,13 @@ test('journey 10: a hidden range reaches no screen and a guess outside it is ans
 });
 
 // The Quick Test form, filled the way a person types: "-500" key by key into Lowest number
-// (a lone "-" used to turn into 0). Returns the code of the match it opened.
+// (a lone "-" used to turn into 0). A fixed seed, so the secret and the bot's guesses are the
+// same every run: by chance the bot once hit the number before the player's first guess and ended
+// the round. Returns the code of the match it opened.
 async function quickTestForm(page: Page): Promise<string> {
   await page.goto('./#/quick-test');
   const form = page.getByTestId('quick-test');
+  await form.getByLabel('Seed', { exact: true }).fill('acorn');
   await form.getByLabel('Bots', { exact: true }).fill('1');
   await form.getByLabel('Cooldown', { exact: true }).fill('3');
   const low = form.getByLabel('Lowest number', { exact: true });

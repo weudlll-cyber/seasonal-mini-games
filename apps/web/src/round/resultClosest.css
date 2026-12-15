@@ -67,23 +67,19 @@
 }
 
 /* A phone: the two buttons are full touch targets in the column too. */
-@media (max-width: 899px), (orientation: portrait) {
-  .sk-result:has([data-closest]) .round-all-placings,
-  .sk-result:has([data-closest]) .round-all-guesses {
-    min-height: var(--sk-hit-target);
-    margin-block: 0;
-  }
+html[data-sk-view='phone'] .sk-result:has([data-closest]) .round-all-placings,
+html[data-sk-view='phone'] .sk-result:has([data-closest]) .round-all-guesses {
+  min-height: var(--sk-hit-target);
+  margin-block: 0;
 }
 
 /* A desktop: the reveal in a narrow column beside the placings. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .sk-result:has([data-closest]) .sk-result-first {
-    column-gap: calc(var(--fit, 1) * var(--sk-space-3));
-    grid-template-columns: minmax(0, 15rem) minmax(18rem, 1fr);
-  }
+html[data-sk-view='desktop'] .sk-result:has([data-closest]) .sk-result-first {
+  column-gap: calc(var(--fit, 1) * var(--sk-space-3));
+  grid-template-columns: minmax(0, 15rem) minmax(18rem, 1fr);
+}
 
-  /* The headline and the proof's disclosure on one row: no closest-miss line under it (O111). */
-  .sk-result:has([data-closest]) .sk-result-head > .sk-result-proof {
-    grid-row: 1;
-  }
+/* The headline and the proof's disclosure on one row: no closest-miss line under it (O111). */
+html[data-sk-view='desktop'] .sk-result:has([data-closest]) .sk-result-head > .sk-result-proof {
+  grid-row: 1;
 }

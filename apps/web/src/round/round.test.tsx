@@ -156,7 +156,8 @@ describe('a player name', () => {
     );
     const busts = [...container.querySelectorAll<HTMLImageElement>('.player-named > .smg-bust')];
     expect(busts).toHaveLength(2);
-    expect(busts[0]?.nextElementSibling?.className).toBe('player-name');
+    expect(busts[0]?.nextElementSibling?.className).toBe('player-label');
+    expect(busts[0]?.nextElementSibling?.firstElementChild?.className).toBe('player-name');
     expect(busts[0]?.getAttribute('alt')).toBe('');
     // No code: the key's random figure, so it never changes for that player.
     expect(busts[0]?.getAttribute('src')).toBe(busts[1]?.getAttribute('src'));

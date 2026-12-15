@@ -47,12 +47,21 @@ export function useTileSize(columns: number): TileSize {
   const [px, setPx] = useState<number | null>(null);
   useEffect(() => {
     if (grid === null || typeof ResizeObserver === 'undefined') return undefined;
+    let frame = 0;
     const observer = new ResizeObserver((entries) => {
       const width = entries[0]?.contentRect.width ?? 0;
-      if (width > 0) setPx(tileWidth(width, columns));
+      // Written in the next frame, never inside the observer's own delivery (the kit's rule since
+      // v0.60.4: a size written there is a "ResizeObserver loop" notice).
+      cancelAnimationFrame(frame);
+      if (width > 0) {
+        frame = requestAnimationFrame(() => {
+          setPx(tileWidth(width, columns));
+        });
+      }
     });
     observer.observe(grid);
     return () => {
+      cancelAnimationFrame(frame);
       observer.disconnect();
     };
   }, [grid, columns]);

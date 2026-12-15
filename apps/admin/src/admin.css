@@ -6,7 +6,7 @@
  * Responsibility: colours only from @smg/ui tokens (light and dark follow the system); wide
  *                 tables scroll inside their panel, never the page; the confirm dialog over a
  *                 scrim; version history, recovery codes and moderation lists; multi-line
- *                 inputs (keys, role mappings); display names on one line with an ellipsis.
+ *                 inputs (keys, role mappings); display names whole, a long one wrapping.
  * Spec:           docs/spec/08-admin-settings.md §1; Bingo 11 §1
  */
 body {
@@ -94,7 +94,6 @@ body {
   max-width: 12rem;
   white-space: normal;
   overflow-wrap: break-word;
-  white-space: nowrap;
 }
 
 .admin-table ul {

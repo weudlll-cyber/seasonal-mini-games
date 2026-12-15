@@ -16,10 +16,17 @@ import { mindGames } from './module.js';
 import { DEFAULT_CONFIG, type MindConfig } from './settings.js';
 import type { MindChoice, MindEvent, MindState } from './state.js';
 
-export const roundWith = (cfg: Partial<MindConfig> = {}): MindState =>
+// `inRound`: the roster (the players who chose and those who did not), by its ids, or its size.
+export const roundWith = (
+  cfg: Partial<MindConfig> = {},
+  inRound: number | readonly string[] = 0,
+): MindState =>
   mindGames.createRound({
     roundId: 'r1',
-    roster: [],
+    roster: (typeof inRound === 'number'
+      ? Array.from({ length: inRound }, (_, i) => `p${String(i)}`)
+      : inRound
+    ).map((playerId) => ({ playerId, team: null })),
     secretMode: 'shared',
     season: 'winter',
     halving: false,

@@ -75,15 +75,26 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* The feed's sentence close under its head: the column's room is the lines' (O232). */
+.mg-note {
+  margin-block: var(--sk-space-1) 0;
+}
+
 .mg-line {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-/* The dock's line in the info column: the refusal's place, kept even when empty, so the dock
-   takes its own room in the column and the list above it gives way. */
-.mg-input {
+/* The phone's info line never cuts its words (../../../apps/web/src/round/roundDock.css, T150): at a large text the line wraps. */
+html[data-sk-view='phone'] .round-line-body .mg-line {
+  overflow: visible;
+  white-space: normal;
+}
+
+/* The dock's line: the refusal's place. A phone keeps it even when empty, so the dock holds its
+   room; in the desktop's info column the empty room would be the feed's (O232). */
+html[data-sk-view='phone'] .mg-input {
   min-height: 1.5em;
 }
 
@@ -166,7 +177,7 @@
   .mg-choices {
     --mg-card-w: calc(5.5 * var(--u));
     /* The counts' row: the number's line, the age's and the padding under them. */
-    --mg-counts-h: calc(1.575 * var(--u) + 1.05 * var(--scene-text) + 0.15 * var(--u));
+    --mg-counts-h: calc(1.575 * var(--u) + 1.05 * var(--scene-text) + 0.4 * var(--u));
     grid-row: 2;
     line-height: 1.05;
   }
@@ -215,8 +226,9 @@
     line-height: 1;
   }
 
+  /* The card's own air under "N s ago", so the line stays whole inside the card (O232). */
   .mg-count {
-    padding-bottom: calc(0.15 * var(--u));
+    padding-bottom: calc(0.4 * var(--u));
   }
 
   .mg-icons {
@@ -242,9 +254,14 @@
     line-height: 1.05;
   }
 
-  /* Under the whole card (its button, then the counts' row), on the felt. */
+  /* Under the whole card (its button, then the counts' row), on the felt; no wider than the card,
+     on two lines where it must, so it covers no seat beside the table (O232). */
   .mg-yours {
     position: absolute;
+    width: max-content;
+    max-width: var(--mg-card-w);
+    white-space: normal;
+    text-align: center;
     top: calc(100% + var(--mg-counts-h));
     left: 50%;
     padding: calc(0.1 * var(--u)) calc(0.6 * var(--u));

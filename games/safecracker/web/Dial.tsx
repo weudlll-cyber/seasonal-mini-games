@@ -10,10 +10,11 @@
  *                 on the ring (a thick line through it, muted, its name "7, fallen"), so the ring is
  *                 also the Leaf Fall panel (02b §10). The ring is a list named "Digits in use"; the
  *                 disc is a picture named for its digit. The turn's motion is ./vault.css's.
- * Depends on:     react
+ * Depends on:     react, @smg/ui (movingOnTransition: marked while it turns, kit K171)
  * Used by:        ./Vault
  * Spec:           docs/spec/02b-game-safecracker.md §10, §10.1
  */
+import { movingOnTransition } from '@smg/ui';
 import type { CSSProperties, ReactElement } from 'react';
 
 // The ring's numbers sit at this share of the dial's half-width from its centre.
@@ -62,6 +63,7 @@ export function Dial(p: {
         aria-label={p.digit === null ? 'Dial at rest' : `Dial at ${String(p.digit)}`}
         data-testid="dial-disc"
         data-digit={p.digit ?? undefined}
+        {...movingOnTransition}
       >
         <span className="sc-dial-pointer" />
         <span className="sc-dial-grip" />

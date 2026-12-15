@@ -21,7 +21,7 @@
  *                 match without teams, and its bots play by the seed's plans, some by pre-picks
  *                 (./phasedBots, 09 §4.2). Development builds only (the route exists only with
  *                 SMG_DEV=1).
- * Depends on:     node:crypto, @smg/game-sdk (crypto), ../match/*, ../round/liveRound (types), ./bots, ./phasedBots
+ * Depends on:     node:crypto, @smg/game-sdk (crypto), ../match/*, ../round/liveRound (types), ./bots, ./demoMatch, ./phasedBots
  * Used by:        ../http/routes/quickTest
  * Spec:           docs/spec/11-roadmap.md (phase 1 Quick Test); docs/spec/09-testing-strategy.md §1, §5
  */
@@ -34,6 +34,7 @@ import { currentRoundId, matchById, openMatch, type MatchRow } from '../match/ma
 import type { Play } from '../match/play.js';
 import type { LiveRound } from '../round/liveRound.js';
 import { runBots, seededDraws } from './bots.js';
+import { DEMO_NAMES } from './demoMatch.js';
 import { botPlan, botPrefs } from './phasedBots.js';
 
 const SEASONS: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
@@ -56,6 +57,8 @@ interface QuickTestInput {
   readonly halving: boolean;
   // Through the waiting area: the host starts the round (O24).
   readonly lobby: boolean;
+  // The demo match: its bots' long names (./demoMatch).
+  readonly demo: boolean;
   // A team match (O34): without it the bots join without a team.
   readonly teamMatch: boolean;
   // The round's countdown, the intro screen (O36).
@@ -188,10 +191,10 @@ export function quickTests(play: Play, pool: Parameters<typeof openMatch>[0]): Q
       showOnWebsite: false,
       quickTest: true,
     });
-    const bots = Array.from(
-      { length: input.bots },
-      (_, i) => `bot-${String(i + 1).padStart(2, '0')}`,
-    );
+    // The demo match's bots have long names (./demoMatch).
+    const bots = input.demo
+      ? DEMO_NAMES.slice(0, input.bots)
+      : Array.from({ length: input.bots }, (_, i) => `bot-${String(i + 1).padStart(2, '0')}`);
     botsOf.set(match.id, { keys: bots, delayMs: input.botDelayS * 1_000, seed });
     await play.join(match, { key: input.playerId, accountId: input.playerId });
     if (!input.lobby) {

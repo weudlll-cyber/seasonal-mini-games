@@ -5,8 +5,8 @@
  *
  * Responsibility: the winners' table (O204): the scene's green felt in a wooden rail, the winners cheering
  *                 on it as figures larger than the seated ones (growing with the window's height), each
- *                 with its name under it, and "+N more" (a button) whose list opens over the page. On a
- *                 phone the figures are smaller. The green and the dark text come from ./result.css
+ *                 with its name under it on one line, and "+N more" (a button) whose list opens over
+ *                 the page. On a phone the figures and their places are smaller. The green and the dark text come from ./result.css
  *                 (`--mg-win`, `--mg-win-ink`); the scene's tokens from @smg/ui scene.css.
  * Spec:           docs/spec/02e-game-mind-games.md §9
  */
@@ -87,31 +87,29 @@
 }
 
 /* A desktop (the reference composition, N1): the headline and the figures share one line, so the
-   standings under the cards keep their rows whole (O202, O207); the names stay under the figures.
-   The figures' size: ./resultScene.css. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .mg-winners {
-    flex-flow: row wrap;
-    align-items: center;
-    column-gap: 12px;
-    padding-block: 6px;
-  }
+   standings under the cards keep their rows whole (O202, O207). The figures' size:
+   ./resultScene.css. */
+html[data-sk-view='desktop'] .mg-winners {
+  flex-flow: row wrap;
+  align-items: center;
+  column-gap: 12px;
+  padding-block: 6px;
+}
 
-  .mg-winners .smg-cheer {
-    flex: 1 1 0;
-    min-width: 0;
-  }
+html[data-sk-view='desktop'] .mg-winners .smg-cheer {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 /* A phone (the platform's rule). */
-@media (max-width: 899px), (orientation: portrait) {
-  .mg-winners {
-    gap: 6px;
-    padding: 10px 12px;
-  }
+html[data-sk-view='phone'] .mg-winners {
+  gap: 6px;
+  padding: 10px 12px;
+}
 
-  .mg-winners .smg-cheer {
-    --smg-cheer-size: 2.6rem;
-    gap: 0.2rem;
-  }
+html[data-sk-view='phone'] .mg-winners .smg-cheer {
+  --smg-cheer-size: 2.6rem;
+  /* Two winners stand side by side on a 390 px phone. */
+  --smg-cheer-width: 7.4rem;
+  gap: 0.2rem;
 }

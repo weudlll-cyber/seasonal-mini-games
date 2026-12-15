@@ -6,7 +6,7 @@
  * Responsibility: the Seasonal Entertainment website's look on the tokens of ./tokens.css:
  *                 the page background with its four token glows (the root's background, sized
  *                 to the whole page, so it covers every height), type, a visible accent focus
- *                 ring, muted and visually hidden text, the stack and row layouts. Buttons,
+ *                 ring, muted text, the stack and row layouts (hidden text is the kit's). Buttons,
  *                 panels, fields, selects, chips and the LIVE badge are the kit's
  *                 (@seasonal/kit/components.css, `.sk-…`, imported before this file; DECISIONS
  *                 T442). The game's own on them: the padlock mark of a field that cannot be
@@ -84,15 +84,6 @@ a {
 
 .smg-muted {
   color: var(--sk-color-text-muted);
-}
-
-.smg-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }
 
 /* A column no wider than its place: at 200 % text on a narrow phone a long button or field
@@ -173,14 +164,21 @@ input[type='checkbox']:disabled {
 }
 
 /* A player's name in a game's own lists (a result's history): at most half the line, whole, a
-   longer one wrapping (T202, O214 N4); the full name is also the element's title. */
+   longer one wrapping inside that half and never over the text beside it (T202, O214 N4, round 22);
+   the full name is also the element's title. */
 .smg-one-line {
   display: inline-block;
   max-width: 50%;
   white-space: normal;
   overflow-wrap: break-word;
-  white-space: nowrap;
   vertical-align: bottom;
+}
+
+/* A part cut with an ellipsis in a row (a name's rest, a row's comment): a browser never swaps a
+   line's first character for the ellipsis, it clips the ellipsis instead, so a character of no
+   width stands first and the ellipsis is always whole. */
+.smg-ellipsis::before {
+  content: '\200B';
 }
 
 /* Spring Herald's hint in a game's short lines: the round's season colour (`--season`, set by

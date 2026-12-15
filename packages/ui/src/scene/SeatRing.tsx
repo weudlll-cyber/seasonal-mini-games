@@ -10,13 +10,14 @@
  *                 every player up to 30, from the 31st on one "+N more" button), so no
  *                 figure sits on the rail or the felt; the name is slanted above the figure (below it
  *                 along the table's lower side, leaning outward on both halves, so no name crosses the
- *                 table). Seats glide: when a player joins the others slide apart to make room and the
+ *                 table). A name stands on one line and ends in an ellipsis past its box, its title the whole
+ *                 name (the seats are decoration, the game's standings say the names whole). Seats glide: when a player joins the others slide apart to make room and the
  *                 newcomer fades in; when one leaves it fades where it sat and the rest close the gap
  *                 (400-700 ms, CSS transitions of the place; instant under reduced motion). A figure's
  *                 holder carries `data-seat` (the key), the point a game's flights start from. The
  *                 seats are decoration for a screen reader (a game's own list says the same in words);
  *                 "+N more" is a button.
- * Depends on:     react, ./Figure, ./ringMath, ./useBox, ./seats.css
+ * Depends on:     react, ./Figure, ./ringMath, ./useBox, ./seats.css, ../movingMark
  * Used by:        ./SceneTable, games/mind-games/web/Table
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
@@ -26,6 +27,7 @@ import { Figure } from './Figure.js';
 import {
   figureScale,
   placeOf,
+  placesOf,
   ringOf,
   rimLength,
   seatOrder,
@@ -33,6 +35,7 @@ import {
   type SeatSpec,
 } from './ringMath.js';
 import { useBox, type Size } from './useBox.js';
+import { movingOnTransition } from '../movingMark.js';
 import './seats.css';
 
 export interface SeatRingProps {
@@ -99,16 +102,19 @@ function Seat(p: {
     <span
       className="smg-seat"
       data-phase={p.phase}
+      data-sk-motion={p.phase === 'leave' ? '' : undefined}
       data-own={p.seat.own}
       data-v={at.y > 60 ? 'bottom' : 'top'}
       data-h={at.x < 49.5 ? 'left' : 'right'}
       data-end={onEnd(at, p.size)}
       style={style}
     >
-      <span className="smg-seat-fig" data-seat={p.seat.key}>
+      <span className="smg-seat-fig" data-seat={p.seat.key} {...movingOnTransition}>
         <Figure code={p.seat.figure} seed={p.seat.key} color={p.seat.color} own={p.seat.own} />
       </span>
-      <span className="smg-seat-name">{p.seat.name}</span>
+      <span className="smg-seat-name" title={p.seat.name}>
+        {p.seat.name}
+      </span>
     </span>
   );
 }
@@ -177,10 +183,11 @@ function useSettled(): boolean {
 export function SeatRing(p: SeatRingProps): ReactElement {
   const { ref, size } = useBox();
   const ordered = useStableSeats(p.seats);
-  const ring = ringOf(ordered, p.unnamed ?? 0);
+  const rim = rimLength(size.width, size.height);
+  const ring = ringOf(ordered, p.unnamed ?? 0, placesOf(rim, size.line));
   const shown = useShown(ring.seats);
   // Figures shrink as the seats grow in number so they all fit the rim without touching.
-  const k = figureScale(rimLength(size.width, size.height), ring.places, size.figPx, size.air);
+  const k = figureScale(rim, ring.places, size.figPx, size.air);
   const settled = useSettled();
   const leaving = useLeavers(shown);
   const fresh = useEntering(shown);
@@ -195,6 +202,7 @@ export function SeatRing(p: SeatRingProps): ReactElement {
       {/* As wide as a figure and as the air beside it: what the ring measures to size the figures. */}
       <span className="smg-probe" aria-hidden="true" />
       <span className="smg-probe-air" aria-hidden="true" />
+      <span className="smg-probe-line" aria-hidden="true" />
       <div className="smg-seats" aria-hidden="true">
         {shown.map((s) => (
           <Seat key={s.key} seat={s} size={size} phase={fresh.has(s.key) ? 'enter' : 'in'} />

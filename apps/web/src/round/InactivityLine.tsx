@@ -11,7 +11,7 @@
  *                 through a polite live region that keeps the first sentence while the visible
  *                 line counts on. Only a display: the server decides when the player is out.
  * Depends on:     react, @smg/contracts (InactivityView), ./roundText
- * Used by:        ./InputRow
+ * Used by:        ./InputRow (the line, and whether it shows for the game's input, O244)
  * Spec:           docs/spec/02-game-guess-the-number.md §5.3, §12
  */
 import type { InactivityView } from '@smg/contracts';
@@ -30,20 +30,25 @@ function useAnnouncement(inactivity: InactivityView | null, due: boolean, text: 
   return due && said !== null ? `${said.text}.` : '';
 }
 
+// Whether the line shows: the warning point of the viewer's own deadlines is reached.
+export const inactivityDue = (inactivity: InactivityView | null, now: number): boolean =>
+  inactivity !== null && now >= inactivity.warnAt;
+
 export function InactivityLine(p: {
   readonly inactivity: InactivityView | null;
   readonly now: number;
 }): ReactElement {
   const { inactivity } = p;
-  const due = inactivity !== null && p.now >= inactivity.warnAt;
+  const due = inactivityDue(inactivity, p.now);
   const text = inactivity === null ? '' : inactivityText(inactivity.outAt, p.now);
   const announced = useAnnouncement(inactivity, due, text);
   return (
     <>
-      {/* Always in the page, so the one sentence is announced when it appears. */}
-      <p className="smg-visually-hidden" role="status" data-testid="inactivity-announcement">
+      {/* Always in the page, so the one sentence is announced when it appears. A span: a paragraph's
+          margins gave the dock 18 px of content where it shows nothing. */}
+      <span className="sk-visually-hidden" role="status" data-testid="inactivity-announcement">
         {announced}
-      </p>
+      </span>
       {due ? (
         <p className="round-inactivity" data-testid="inactivity-warning">
           {text}

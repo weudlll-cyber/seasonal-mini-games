@@ -113,11 +113,11 @@ async function firstSolverSees(one: Person): Promise<void> {
   }
   await expect(theirs.locator(`${ANSWER}, ${COMMENT}`)).toHaveCount(0);
   // Player 1's own guesses stay theirs on screen: the LED panel's last guess and the own ranking
-  // row with the place ("Just in" holds the newest four of anyone's, O25, O208); first in the
-  // list, it has no pinned copy (O209).
+  // row with the place ("Just in" holds the newest four of anyone's, O25, O208); in sight at its
+  // place, its pinned copy is not shown (O229).
   await expect(one.page.getByTestId('led-number')).toBeVisible();
   await expect(ownRankRow(one.page)).toContainText('solved · place 1');
-  await expect(one.page.getByTestId('ranking-own')).toHaveCount(0);
+  await expect(one.page.getByTestId('ranking-own')).toBeHidden();
 }
 
 test('journey 2: an individual round places solvers in order and ends with time up', async ({

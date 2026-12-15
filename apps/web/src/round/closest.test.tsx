@@ -156,7 +156,8 @@ describe('closest to winning in the other games and its layout', () => {
 
   it('fills two columns of five on a desktop, down the left one first (the CSS)', () => {
     const css = readFileSync(path.join(HERE, 'closest.css'), 'utf8');
-    const desktop = css.slice(css.indexOf('@media (min-width: 900px)'));
+    // The kit's desktop mark on <html> (K167), no media query of our own (K155).
+    const desktop = css.slice(css.indexOf("html[data-sk-view='desktop'] .round-closest-rows"));
     expect(desktop).toMatch(/grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
     expect(desktop).toMatch(/grid-template-rows: repeat\(5, auto\)/);
     expect(desktop).toMatch(/grid-auto-flow: column/);

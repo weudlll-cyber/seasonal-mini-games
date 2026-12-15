@@ -25,7 +25,8 @@
  *                 kept here, so the next round's form is prefilled whichever layout made them;
  *                 without them, the last round's season and halving (T209) and its inactivity
  *                 limit and warning (O75, `keptOf`).
- *                 A closed or aborted match shows its summary (./MatchSummary, O27).
+ *                 A closed or aborted match shows its summary (./MatchSummary, O27). The round is
+ *                 shown in step with the match (../live/useSteadyRound).
  * Depends on:     react, @seasonal/kit/react, @smg/contracts, ../chat/*, ../live/*, ../shell/*, ./HostMenu,
  *                 ./MatchSummary, ./ResultBar, ./WaitingArea, ../round/RoundChat, ../round/RoundScreen,
  *                 ../round/roundText, ../lobby/games, ./match.css, ./matchWaiting.css
@@ -40,6 +41,7 @@ import { useState, type ReactElement } from 'react';
 import { useRoomChat } from '../chat/useRoomChat.js';
 import { useMatch } from '../live/useMatch.js';
 import { useRound, type RoundLive } from '../live/useRound.js';
+import { useSteadyRound } from '../live/useSteadyRound.js';
 import { chatBarOf, docksChat, gameName, useGameList, useGames } from '../lobby/games.js';
 import { RoundScreen } from '../round/RoundScreen.js';
 import { DockedMatch } from './DockedMatch.js';
@@ -71,7 +73,7 @@ function phaseOf(match: MatchDetailsView, status: string | null): Phase {
 
 export function MatchPage({ code }: { readonly code: string }): ReactElement {
   const { match, missing, reload } = useMatch(code);
-  const live = useRound(match?.round?.id ?? null);
+  const live = useSteadyRound(match, useRound(match?.round?.id ?? null), reload);
   // Whether the game docks its chat decides the page's layout: shown only once that is known, so
   // the round view is not built a second time under a finger.
   const { settled } = useGameList();
@@ -115,7 +117,7 @@ function afterNext(lobby: LobbyProps, live: RoundLive): ReactElement {
   return GAME_SCREENS[match.gameId]?.ownResult === true ? (
     nextBox(match, live, refresh)
   ) : (
-    <Side {...lobby} chat={null} after />
+    <Side {...lobby} after />
   );
 }
 
@@ -127,7 +129,10 @@ function afterNext(lobby: LobbyProps, live: RoundLive): ReactElement {
 function chatPlace(games: readonly GameInfoView[], gameId: string, phase: Phase) {
   const docked = docksChat(games, gameId) && phase !== 'waiting';
   const screens = GAME_SCREENS[gameId];
-  const ownAfter = docked && (screens?.ownResult === true || screens?.room !== undefined);
+  // A result room also holds the waiting area when the chat is not docked (Seasonal Target), so no part of the
+  // result lies outside the room (round 15, rule e); its chat stays in that area.
+  const room = screens?.room !== undefined;
+  const ownAfter = docked ? screens?.ownResult === true || room : room && phase === 'after';
   return { docked, ownAfter, bar: chatBarOf(games, gameId) };
 }
 

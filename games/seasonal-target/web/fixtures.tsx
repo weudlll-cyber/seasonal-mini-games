@@ -86,8 +86,14 @@ export function renderInput(view: PlayerView, canAct = true, waitS: number | nul
 export const faceOf = (tile: Element | null | undefined): string =>
   tile?.querySelector('.st-face')?.textContent ?? '';
 
-// A browser whose grids are drawn `px` wide, a phone's or not.
+// A browser whose grids are drawn `px` wide, a phone's or not. Its frames come at once: the size is
+// written in the next frame (./measure), which a test has no time to wait for.
 export function screenOf(px: number, phone: boolean): void {
+  vi.stubGlobal('requestAnimationFrame', (run: FrameRequestCallback): number => {
+    run(0);
+    return 0;
+  });
+  vi.stubGlobal('cancelAnimationFrame', () => undefined);
   vi.stubGlobal(
     'ResizeObserver',
     class {

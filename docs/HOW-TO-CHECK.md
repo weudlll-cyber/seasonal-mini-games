@@ -89,6 +89,11 @@ pnpm e2e --reporter=dot --project=chromium results.spec.ts
 - Output: dots; a failure prints the step and writes `test-results/<test>/` (trace, screenshot).
   Open the trace with `pnpm exec playwright show-trace test-results/<folder>/trace.zip`.
 - Not yet verified in this form (e2e/playwright.config.ts).
+- A timing journey (46, 44, 45 …, the list `TIMING` in the config) is in the project `chromium-timing`, which depends on every other project: run it as `pnpm e2e --reporter=line --project=chromium-timing --no-deps e2e/mindGamesLastMove.spec.ts` (the path with `e2e/`; without `--no-deps` the whole suite runs, without the folder "No tests found"). Verified 2026-12-09, 1.1 min.
+
+### What a round of the preview did, from its event log
+
+`smg.round_events` of `smg_preview` (type, `payload`; a player's choice is `game.ChoiceMade`, `payload.event` with `playerKey`, `choice`, `from`, `hidden`, `receivedAt`; who entered is `PlayerEntered` with `playerId`; the roster is `CountdownStarted` `payload.roster`), `smg.rounds` (`round_index`), `smg.match_player_prefs` (a bot's pre-picks); read with a throw-away script that uses `pg` from `apps/server` and `DATABASE_URL` from `dev.env` (`pnpm --filter @smg/server exec node --env-file=dev.env --import=tsx <script>`), counts only, never a dump. Round 16 searched for these names and found them only by reading the migrations.
 
 ### One journey to reproduce a CI failure
 
@@ -113,11 +118,33 @@ pnpm preview:website > logs/preview.log 2>&1
   and the kit's stand-in website on 127.0.0.1:4410. The build takes about a minute; the page
   answers when `http://127.0.0.1:4410/games/mini-games/api/v1/session` does.
 - Wait for it with one blocking command, for example a small script that polls that address
-  for up to three minutes (rounds have kept one as `logs/waitReady.mjs`).
+  for up to six minutes (rounds have kept one as `logs/waitReady.mjs`). Poll the address, not
+  the log: a script that waited for a line in an old log file returned at once and the next
+  command met "connection refused" (round 11). After every start, sign in once (the host's
+  address above, in a browser script) before the first Quick Test call: before it the session
+  answers with a text that is not JSON ("the game do…"). Verified 2026-12-09.
 - It serves a **build**: after a code change, stop it and start it again. The build badge shows
   `Mini Games · <commit> · <date>`, with `*` after the commit when the tree had uncommitted
   changes at the build. Restart from a clean tree when the badge must show the tip.
 - Verified 2026-12-09.
+
+### Whose server answers (before every measurement and played run)
+
+The ports and the folder are the game's own, in the root `package.json` (kit K178, HANDBOOK "Ports and
+folders of a game"): `"seasonalKit": { "game": "mini-games", "port": 4410, "folder":
+"SeasonalPlay/mini-games" }`. The preview site listens on 4410, its server on 3965. Another checkout or
+project on the same machine can hold them, and a measurement then runs against a foreign build.
+
+- Every built page carries `<meta name="sk-build">` with the game and the commit (`buildStamp` in
+  `apps/web/vite.config.ts`). `pnpm play` and `sk-compare` read it and stop, measuring nothing, where
+  it is not this game at this checkout's head.
+- Before a measurement by hand, read the same tag from `http://127.0.0.1:4410/games/mini-games/`, or
+  the badge in the page's corner: it must name this checkout's head.
+- Where it does not: stop your own preview (below) and start a new one. A server you did not start is
+  never stopped or measured: wait until its ports are free. A second session of this game works in a
+  clone with its own entry.
+- The kit's tag holds no sign of a changed tree (the corner badge does, a `*`): see section 8.
+- Verified 2026-12-14.
 
 ### Sign in
 
@@ -156,15 +183,30 @@ node --env-file=dev.env --import=tsx src/cli.ts promote-super --name Preview_Hos
 Stop the background task. The kit's preview and the server are child processes that can
 outlive it. Find what still holds 3965 and 4410 (`Get-NetTCPConnection -State Listen
 -LocalPort 3965,4410`, then each `OwningProcess`'s command line through `Get-CimInstance
-Win32_Process`, in a script file because a pipe is refused). Stop only the two whose command
-lines are `tools/previewWebsite.ts` and `src/main.ts`:
+Win32_Process`, in a script file because a pipe is refused; rounds kept it as
+`logs/portPidsOf.ps1`, which takes the ports as arguments: `& logs\portPidsOf.ps1 3965 4410`, and
+prints nothing without them, so a restart met "address already in use", round 14). Stop only the two
+whose command lines are `tools/previewWebsite.ts` and `src/main.ts`:
 
 ```
 Stop-Process -Id <id1>,<id2> -Confirm:$false
 ```
 
+**Where the preview's log is.** The task that started `pnpm preview:website` sends its output to the file
+the command names (`logs/preview-*.log`); the server prints only its start lines there, no request lines. A
+page error of the client (a crash, a script error, a rejected promise) is one `page error of the client` line
+with the stack, address and build, written by `POST /dev/client-error` (O219); search the log for
+`clientError`. The same record is in the browser console as `[page error] <kind>/<page|extension>`. Round 15
+searched for this and found nothing, because nothing wrote it before O219.
+
 A preview stopped with Ctrl+C drops `smg_preview` itself. One killed this way leaves it, and
 the next start recreates it. Verified 2026-12-09.
+
+Whole rows of a list on the preview (round 20): the kit's DELIVERY is not in the installed package; fetch it with
+`gh api -H "Accept: application/vnd.github.raw" "repos/weudlll-cyber/seasonal-kit/contents/docs/DELIVERY.md?ref=<tag>" > logs/<file>.md`.
+Quick-test result matches end with every player on 0 points, so the host is first and a pinned own row never shows; to see it,
+move the own row down the list in the DOM (the pin follows `data-own-seen`, set by `useOwnPin`). Counting whole rows per
+`.room-panel-body` and the "before" values with runtime CSS (`RULES`) both work through `logs/k60-look.mjs` (git-ignored).
 
 ## 3. Matches and the admin app on the preview
 
@@ -231,8 +273,19 @@ gh workflow run sweep.yml --ref feat/game-scenes
 gh workflow run sweep.yml --ref feat/game-scenes -f checks=probe,floors
 ```
 
-- The first is the full run (once, at the end of a big move). The second re-checks only what a
-  fix can change: `checks` is a comma list of `probe`, `floors`, `axe`, `contrast`.
+- The sweep is the nightly net on master, not the proof of a task (O233, section 8).
+- The first is the full run. The second re-checks only what a
+  fix can change: `checks` is a comma list of `probe`, `floors`, `axe`, `contrast`. The input
+  `-f dpr=1.5` runs every window at the owner's pixel ratio (Windows at 150 %), where a layout's
+  rounding differs.
+- The owner's two 150 % windows, `1280 x 630` and `1279 x 663` (`OWNER_WINDOWS`,
+  `e2e/sweepLooks.ts`), run only in the nightly sweep and in the one full sweep at the end of a
+  large rebuild or a kit adoption (O223): since O233 no task ends with a sweep; one is started by
+  hand only when the owner asks, with
+  `gh workflow run sweep.yml --ref <branch> -f owner_windows=true -f dpr=1.5`. Without
+  `owner_windows` (every other run by hand, every re-check) they are left out; no push or pull
+  request runs the sweep at all. sk-compare keeps its four sizes (below).
+  Verified 2026-12-10.
 - Find the run with `gh run list --workflow sweep.yml --limit 3` and wait for it with
   `gh run watch` (as above). It takes 30–50 minutes.
 - Findings: a red run's failing log lists each finding with its screen, size and check
@@ -256,10 +309,39 @@ element's `getBoundingClientRect()` and its parents', and print them.
   refused by the page's Content Security Policy (`style-src 'self'`).
 - The preview is website mode: its chat is the website's stand-in, with no `chat-input`. A finding
   in the game's own chat panel can only be reproduced by the sweep (standalone mode).
-- Under the page zoom (`--screen-zoom`, `@smg/ui` screenScale) a rect is in the window's pixels and
-  `clientWidth`, `offsetHeight` and CSS values are in the page's own. Divide or multiply by
-  `rect.width / el.offsetWidth` before comparing them.
+- There is no page zoom since O221: rects, `clientWidth` and CSS values are in the same px (the rule
+  of rounds 11 to 14, to divide by `rect.width / el.offsetWidth`, is gone).
 - Touches: the preview's database only (`smg_preview`). Time: 10–30 s a run. Verified 2026-12-09.
+- To try a CSS change before a rebuild (a build is two minutes): in the page, find a same-origin
+  sheet (`[...document.styleSheets].find(s => s.cssRules.length > 50)`) and call
+  `sheet.insertRule('<rule> !important', sheet.cssRules.length)`; the CSP allows it where
+  `addStyleTag` is refused. Measure a panel by `scrollHeight` against `clientHeight` (page px,
+  both): a panel that shows its content whole has them equal. Verified 2026-12-09 (round 11).
+- A grid row taller than its item (a stretched panel with empty space): hide a neighbour by a runtime
+  rule (`display: none`) and read the row's size again; a spanning item's least height is shared equally
+  over the auto rows it covers. Round 13 kept the script as `logs/r13-head.mjs` (rows, children, text
+  sizes, `RULES` the runtime rules). Verified 2026-12-09.
+- A result at a size, per game: fit and the docked lower panel's own row against the "More below" fade
+  (the fade's height is the pseudo-element's `height`; since the page zoom is gone, O221, rects and
+  `offsetHeight` are in the same px). Round 14 kept it
+  as `logs/r14-look.mjs` (`result|mind|lobby`, games, sizes; `SHOT=1`, `RULES=`; `DPR=1.5` for the owner's screen; round 15 reads no zoom). The standings can be
+  empty for a second after the result opens: wait 3 s. A rule that makes the lower panel's least height
+  larger drops the fit to its floor and the grid overflows the window (tried, round 14). Verified 2026-12-09.
+- Why a fitted screen scrolls (`data-sk-fit="scroll"`): the kit counts a fixed part's bottom plus the most
+  any clipping or scrolling box inside it hides (`fitMeasure.js` `hidden`), so a growing list inside a
+  fixed part never fits. Keep lists outside the marked parts and mark a hidden box the height of their
+  least row as a part instead (`.room-result-floor`, O221). A grid whose rows are 'auto' shrinks a
+  head whose 'min-height: 0' is explicit when a neighbouring row is fixed: give it 'min-height: auto'.
+  `DPR=1.5 node logs/k60-look.mjs result <games> 1279x663,1280x630` prints `fit@s` or `scroll@s` per
+  game; `logs/k60-struct.mjs <game> <size>` prints the grid's rows and children. Verified 2026-12-10.
+- Seat names: a probe over `.smg-seat-name` (the rotated boxes' corners from `offsetWidth`,
+  `offsetHeight`, the box's centre and the lean, then a separating-axis test between every two)
+  finds names that overlap, leave the picture's frame (`.mg-scene`) or break inside a word
+  (`Range.getClientRects()` lines). Rounds keep it as `logs/r11-seats.mjs`. Verified 2026-12-09.
+- Looking at all the pictures of a shots branch: extract them with `git show
+origin/shots/<night>:<file>` (in a node script) and lay four on a contact sheet by a page of
+  `<img src="file:///…">` shot with Playwright (`logs/r11-sheets.mjs`); one sheet is one look.
+  Verified 2026-12-09.
 
 ### Firefox and WebKit
 
@@ -269,7 +351,7 @@ failures go to OPEN's "Firefox/WebKit findings". Not yet verified by hand.
 ## 5. The before/after images (sk-compare, K140)
 
 ```
-pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium compare.spec.ts" --capture e2e/compare.spec.ts,e2e/sweepScreens.ts,e2e/sweepLooks.ts,e2e/playwright.config.ts
+pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium compare.spec.ts" --capture e2e/compare.spec.ts,e2e/sweepScreens.ts,e2e/sweepLooks.ts,e2e/playwright.config.ts,e2e/play.ts
 ```
 
 - When: once at the end of a big move and before a release (tier 4). It clones `origin/master`
@@ -278,6 +360,9 @@ pnpm exec sk-compare --game mini-games --run "pnpm exec playwright test -c e2e/p
   `C:\Users\weudl\SeasonalCompare\mini-games\<kit version>\index.md`, with the images.
 - Touches: the browser tests' stack and `smg_test` (twice), a temporary clone. It takes
   30–60 minutes. Do not change the tree while it runs: its "new" capture reads the working tree.
+- Since 2026-12-10 the capture also takes 1280 x 630 and 1279 x 663 (the owner's page); set the pixel
+  ratio for both sides with `SK_SWEEP_DPR=1.5` in the environment (`e2e/play.ts` must then be in
+  `--capture`, as above, or the base clone captures at 1).
 - Its summary line says how many screens changed, stayed the same, or could not be compared.
 - Keep the images until the merge; after it, run:
 
@@ -329,33 +414,74 @@ bash ops/test/installer-test.sh website > logs/installer.log 2>&1
 - The development drill: `bash ops/dev-drill.sh`, with the dev stack up (the owner's, by hand).
 - Not yet verified in this round.
 
-## 8. Screenshots for the owner
+## 8. A played match proves it (kit K171, O231, O233)
 
-- Take them from the running preview (section 2), signed in as the host, light mode, with
-  Playwright: `chromium.launch()`, a context with the viewport (phones:
-  `devices['iPhone 13']` with the viewport set), the screen opened as above, then
-  `page.screenshot({ path: 'reports/<name>/<nn>-<screen>-<W>x<H>.png' })`. Rounds keep the
-  script in `logs/` (round 10: `logs/shots10.mjs`). `reports/` images are git-ignored.
-- Look at every shot yourself, and fix what is wrong before the branch is pushed.
-- Write `reports/<name>/INDEX.md` (one line per shot: file, screen, size, what to look at) and
-  `play-through.txt` (the match codes and steps).
-- Push them to an orphan branch of their own, `shots/<night>`, without checking it out. A
-  worktree is refused, and a checkout would change the working tree. Use git plumbing:
-  `git hash-object -w <file>` for each file, `git mktree` with the lines
-  `100644 blob <id>\t<name>`, then `git commit-tree <tree> -m "<message>"` (in a node script
-  with `execFileSync`; rounds keep it as `logs/shotsCommit.mjs`). Then push the commit:
+A change that can alter a screen is proven by one played demo match, watched all the way through and
+looked at; the layout sweep (section 4) is only the nightly net. A change that cannot alter a screen
+needs no match; the report says why.
+
+1. Stop a running preview (section 2): the run starts its own, on a fresh `smg_preview`, and stops
+   when ports 4410 and 3965 are taken. Docker Desktop must be running.
+
+- **A played run counts only from a clean, committed and pushed tree.** Check it twice: `git status
+--short` prints nothing before the run starts, and the build badge in the pictures' corner shows the
+  tip with no `*`. A run whose pictures show a `*` is thrown away.
+
+2. Play, in the background (about 20 minutes, Mind Games the longest):
 
 ```
-git push origin <commit id>:refs/heads/shots/<night>
+pnpm play > logs/play.log 2>&1
 ```
 
-- The owner deletes the branch after the review (DECISIONS T146). Verified (rounds 9 and 10).
+One game or a few: set `SMG_PLAY_GAMES` (comma separated: `guess-the-number`, `safecracker`,
+`bomb-defusal`, `seasonal-target`, `mind-games`) in the environment first. `SK_PLAY_SET=night` takes
+the night's 13 windows.
 
-## 9. Where things are written down
+- It stops before the first game with "the preview's server did not answer on 3965": start it again.
+  Seen once (2026-12-14); the preview then started alone on the same tree. Cause not found.
+- Until the push writes them out, the pictures are inside each game's `index.html` as data. To look
+  at one finding's picture earlier, take that `<article>`'s image out with a short script; the file is
+  about 90 MB, so do not open it as text.
 
-- Rules: `CLAUDE.md`. Decisions: `docs/DECISIONS.md`. Open items: `docs/OPEN.md`, backlog
-  `docs/BACKLOG.md`. Behaviour: `docs/spec/` (09 testing, 10 repository and ports). Operating a
-  server: `docs/operator-guide.md`, `docs/GO-LIVE.md`, `docs/PROD-READINESS.md`. Each night's
-  report: `docs/NIGHT-<date>-<name>.md`.
-- The kit's handbook and its operations guide (the website-mode preview) are in the kit's
-  repository, not here: read-only, never changed from this repository.
+3. The pages are in this checkout's own folder, named by the checkout and the branch
+   (`e2e/play/folder.ts`): the folder of package.json's `"seasonalKit"` entry,
+   `C:\Users\<you>\SeasonalPlay\mini-games\` here (kit K178);
+   `SK_PLAY_OUT` names another. `index.html` links one page a game,
+   `summary.md` holds the findings, `<game>/findings.json` the same for a script. A game's page shows
+   the findings, then every phase's pictures by role and window.
+4. Look at every picture at full size and read the summary. Fix what they show at its cause, play
+   the affected games again, repeat.
+5. The comparison with the previous run (O237) is sk-play's own (kit v0.63.0): each game keeps its
+   last run of each branch in `<game>/history/<branch>.json`, writes `<game>/compare.md` (the counts
+   by kind, then NEW, GONE and STAYED with phase, role, window and match time) and, once all its
+   reports are written, fails on a NEW finding; `pnpm play` then ends red and says which games.
+
+- A new play folder has no history, so its first run compares nothing. The history of a pushed run
+  is on its shots branch (`<game>/history/`): copy it into the play folder before the run.
+- A fix in a shared part (`apps/web`, `packages/ui`, a part more than one game draws) replays every
+  game that draws it: for the result or the waiting area that is all five. Say in the report which
+  games were replayed and why.
+- A game replayed alone is compared with its own last run; say in the report which commit each game
+  played. A run replaces the history at once, so keep the `compare.md` of the run you report.
+- Every NEW finding: name the commit and the line that caused it (`git log -p <earlier>..<sha> --
+<file>`), and rework that change so that the old and the new fault are both fixed. No second patch
+  on top. Then play the affected games again.
+- Faults seen only in the pictures are listed in the night sheet (game, window, role, match time,
+  what) and compared with the earlier list by eye.
+
+6. Push the pictures and delete the earlier ones (O231), from the final tip:
+
+```
+pnpm --filter @smg/server exec node --import=tsx ../../e2e/play/push.ts 2026-12-13
+```
+
+It writes each picture of the pages to a file, builds an orphan commit of them with the summaries,
+the findings, the comparisons, the histories and `play-through.txt` (no checkout, no worktree), pushes it to `shots/<night>`, deletes every other `shots/*` branch on
+origin and locally, the older images under `reports/` and every sk-compare folder of Mini Games but
+the newest.
+
+By hand, the same match: in the preview (section 2) sign in as the host (`as=1001`), "Quick Test",
+choose a game, "Start the demo match", then "Start round" in the host menu.
+
+The nightly run on GitHub: `.github/workflows/play.yml` (01:07 UTC, four parts, artifacts for one
+day); by hand `gh workflow run play.yml --ref <branch>`. It reports and never fails for a finding.

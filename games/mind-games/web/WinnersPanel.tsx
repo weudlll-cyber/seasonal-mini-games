@@ -8,7 +8,7 @@
  *                 each", ../src/words `winnersTitle`), the winners as their own figures (the kit's
  *                 player figure, laughing and jumping, O212 K2) on a disc in their winning
  *                 season's colour, each with its name under it (the viewer's "You"
- *                 first, the name whole in its tooltip, cut with an ellipsis where it is long), one row,
+ *                 first, the name whole in its tooltip, on one line with its first ten characters kept), one row,
  *                 and for those that do not fit one button "+N more" (O203, O204, @smg/ui CheerRow),
  *                 which opens every winner as a list over the page, each with their bust (Escape or the button closes it; the
  *                 list stays in the page while hidden). The names are no longer repeated as chips

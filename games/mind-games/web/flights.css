@@ -178,12 +178,31 @@
   }
 }
 
+/* A label shows once its coin has left the seat (the first 30 % of mg-fly-via): on the seat it
+   would lie over the name of the player there, the viewer's own too. */
+.mg-flight > :is(.mg-flight-name, .mg-flight-count) {
+  animation: mg-label-show var(--mg-fly) linear both;
+}
+
+@keyframes mg-label-show {
+  0%,
+  29% {
+    opacity: 0;
+  }
+
+  30%,
+  100% {
+    opacity: 1;
+  }
+}
+
 /* Along the row below the cards the label goes under its coin (O211 fix 1): the felt there is
-   narrow, and a label over the coin would lie on the cards' last line ("30 s ago"). It stays under
-   from the start (the coin rises from a seat below the table) and moves back over the coin just
-   before it lands, where it is clear. */
+   narrow, and a label over the coin would lie on the cards' last line ("30 s ago"). It moves back
+   over the coin just before it lands, where it is clear. */
 .mg-flight[data-row='below'] > :is(.mg-flight-name, .mg-flight-count) {
-  animation: mg-label-under var(--mg-fly) linear both;
+  animation:
+    mg-label-show var(--mg-fly) linear both,
+    mg-label-under var(--mg-fly) linear both;
 }
 
 @keyframes mg-label-under {
@@ -277,10 +296,8 @@
 }
 
 /* The phone layout (./mind.css): a first choice rises into its card from below. */
-@media (max-width: 899px), (orientation: portrait) {
-  .mg-flight[data-first='true'] {
-    animation-name: mg-rise, mg-fade;
-  }
+html[data-sk-view='phone'] .mg-flight[data-first='true'] {
+  animation-name: mg-rise, mg-fade;
 }
 
 /* Gone: a newer coin landed beside it; after the phone's rule, so it wins there too. */

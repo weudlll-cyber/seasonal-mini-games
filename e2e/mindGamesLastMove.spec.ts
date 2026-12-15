@@ -13,7 +13,8 @@
  *                 comes 4–6.5 s after that line), and before the result it shows the last
  *                 accepted switch as the player's newest line, for at least 3 s of the hold,
  *                 with counts equal to the result's; that switch's coin flies in full
- *                 (1.6 s) and lands before the result.
+ *                 (1.6 s) and lands before the result. Every change of a card's number is at
+ *                 a coin's take-off from it or landing in it (O220).
  * Depends on:     @playwright/test, ./mindGames, ./play
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 46); docs/spec/02e-game-mind-games.md §11.1
  */
@@ -97,6 +98,39 @@ async function switchToTheEnd(page: Page): Promise<string> {
   return last;
 }
 
+// How far a number may be from its coin's take-off or landing: one render and one timer.
+const TOL_MS = 500;
+
+// The cards' numbers in a counts string ("spring 2, summer 0, …").
+const parse = (counts: string) =>
+  new Map(counts.split(', ').map((c) => [c.split(' ')[0] ?? '', Number(c.split(' ')[1])] as const));
+
+// Whether a coin took off from the card (a fall) or landed in it (a rise) near the moment `at`.
+const hasCoin = (w: Watch, card: string, change: number, at: number): boolean =>
+  w.flights.some((f) =>
+    change < 0
+      ? f.from === card && Math.abs(f.t - at) <= TOL_MS
+      : f.to === card && Math.abs(f.t + f.fly - at) <= TOL_MS,
+  );
+
+// The numbers follow the coins (02e §11.1, O220): every fall of a card's number is at the take-off of
+// a coin leaving that card, every rise at the landing of a coin into it, in every step the page
+// released. Returns the numbers that moved with no coin.
+function orphans(w: Watch, until: number): string[] {
+  const out: string[] = [];
+  const steps = w.seen.filter((s) => s.t < until);
+  for (let i = 1; i < steps.length; i += 1) {
+    const was = parse(steps[i - 1]?.counts ?? '');
+    const at = steps[i]?.t ?? 0;
+    for (const [card, n] of parse(steps[i]?.counts ?? '')) {
+      const change = n - (was.get(card) ?? n);
+      if (change !== 0 && !hasCoin(w, card, change, at))
+        out.push(`${card} ${String(change)} at ${String(Math.round(at))} ms with no coin`);
+    }
+  }
+  return out;
+}
+
 // The hold against the result, and the stage just before the result: the last switch's line,
 // how long it stood, the counts and the coin.
 function judge(w: Watch, last: string): void {
@@ -105,6 +139,7 @@ function judge(w: Watch, last: string): void {
   expect(w.hold, 'the status line says the hold').not.toBeNull();
   expect(held, 'the stage stands for the hold of 5 s').toBeGreaterThanOrEqual(4_000);
   expect(held, 'the stage stands for the hold of 5 s').toBeLessThanOrEqual(6_500);
+  expect(orphans(w, result.t), 'every change of a number has its coin').toEqual([]);
   const before = w.seen.filter((s) => s.t < result.t);
   const shown = before.at(-1);
   expect(shown?.own, 'the newest own line is the last switch').toMatch(

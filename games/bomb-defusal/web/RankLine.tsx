@@ -53,7 +53,7 @@ function Chip(p: { readonly wire: Wire; readonly mark: Mark }): ReactElement {
           {sign}
         </span>
       )}
-      <span className="smg-visually-hidden">
+      <span className="sk-visually-hidden">
         {p.wire}
         {words}
       </span>

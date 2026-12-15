@@ -1,36 +1,33 @@
 /**
  * @file   apps/web/src/round/ResultParts.tsx
  * @module web/round
- * @brief  The result's placings (the top three, "All placings"), its team line and team result.
+ * @brief  The result's placings: the top three, "All placings".
  *
  * Responsibility: the placings table in place order as the server gave the places, every
  *                 player without a place after them, more guesses first (the viewer by place
  *                 like everyone else, never first for being the viewer, T145; a player out of
  *                 time "timed out", O71), the top three until "All placings (N)" shows every
- *                 one (the viewer's own row after them for a low phone window to show, O210 F4);
- *                 a name with the player's bust before it (O212 K2), cut with an ellipsis at
- *                 its end only, "(you)" beside it never
- *                 cut; one team line in the first part, after the button (on its line with
- *                 "Closest to winning", O110) ("Team Spring wins the round (+1 team
- *                 point)", "No team wins this round."); the team result below, each team's
- *                 team points named as such, so they read apart from player points. A phased
+ *                 one (the viewer's own row after them for a low phone window to show, O210 F4; in
+ *                 the result room the button shares the heading's line, round 11);
+ *                 a name with the player's bust before it (O212 K2), whole, a long one
+ *                 wrapping (O214 N4), "(you)" beside it never
+ *                 cut; after the button the foot the caller gives it (the team line,
+ *                 ./ResultTeams, on its line with "Closest to winning", O110). A phased
  *                 round's table has only Player and Points, its winners first, then the rest,
  *                 each in name order: nobody is placed, and no count of a player's choices is
  *                 shown, which would show their switches (02e §9, T343).
  *                 Moved out of ./ResultScreen to keep each file under the size limit.
- * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), @smg/ui (highlight),
- *                 ../season/*, ../useMediaQuery, ./PlayerName
+ * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), @seasonal/kit/react (useDockView), @smg/ui (highlight),
+ *                 ../season/*, ./PlayerName
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon } from '@seasonal/kit/react';
+import { SeasonIcon, useDockView } from '@seasonal/kit/react';
 import type { RoundStateView } from '@smg/contracts';
 import { compareNames, formatNumber, type PlayerMark } from '@smg/game-sdk';
 import { useHighlightRow } from '@smg/ui';
 import { useState, type ReactElement, type ReactNode } from 'react';
 
-import { teamName } from '../season/season.js';
-import { PHONE, useMediaQuery } from '../useMediaQuery.js';
 import { figureOf, PlayerName } from './PlayerName.js';
 
 // The first part's placings: the top three.
@@ -61,7 +58,7 @@ function PlaceCell(p: { readonly state: RoundStateView; readonly r: Result }) {
   // axe's aria-prohibited-attr), the dash for the eye, the words again as its tooltip.
   return (
     <span title="took part">
-      <span className="smg-visually-hidden">took part</span>
+      <span className="sk-visually-hidden">took part</span>
       <span aria-hidden="true">–</span>
     </span>
   );
@@ -83,8 +80,15 @@ const byWin = (results: readonly Result[], names: Readonly<Record<string, string
   );
 };
 
-const points = (n: number, what: string): string =>
-  `${formatNumber(n)} ${what}${n === 1 ? '' : 's'}`;
+// The viewer's own row carries a class and `data-own-row`. Where the table's head is pinned to its box's top edge (the
+// docked room, @smg/ui RoomPanel) the head also holds the viewer's row once more, `round-pinned` and `data-own-pin`
+// (round 20: the way the round rankings pin it, above the rows, so it covers none): ./roomResultSide.css shows it
+// only there and only while the row in the list is out of sight (@smg/ui useOwnPin), and a screen reader hears one
+// row: the copy is hidden from it.
+export const rowAttrs = (you: boolean, pinned = false) =>
+  pinned
+    ? { className: 'round-you round-pinned', 'aria-hidden': true as const, 'data-own-pin': '' }
+    : { className: you ? 'round-you' : undefined, 'data-own-row': you ? '' : undefined };
 
 // One placing: the place, the team's icon, the name (cut at its end), "(you)" apart from it.
 // When teams play the icon has a slot of its own, so the names line up also beside a player
@@ -95,6 +99,8 @@ function PlacingRow(p: {
   readonly you: boolean;
   readonly marks: Readonly<Record<string, PlayerMark>> | undefined;
   readonly phone: boolean;
+  // The head's pinned copy of the viewer's row (`rowAttrs`).
+  readonly pinned?: boolean;
 }): ReactElement {
   const { r } = p;
   // A game with player tags: the row takes part in the grid's highlight (T211). It shows no
@@ -102,7 +108,7 @@ function PlacingRow(p: {
   const row = useHighlightRow(p.marks?.[r.playerId] === undefined ? null : r.playerId, p.phone);
   const phased = p.state.plan !== undefined;
   return (
-    <tr className={p.you ? 'round-you' : undefined} {...row}>
+    <tr {...rowAttrs(p.you, p.pinned)} {...row}>
       {phased ? null : (
         <td>
           <PlaceCell state={p.state} r={r} />
@@ -119,6 +125,7 @@ function PlacingRow(p: {
             name={p.state.names[r.playerId] ?? r.playerId}
             steps={p.state.steps?.[r.playerId]}
             figure={figureOf(p.state.figures, r.playerId)}
+            kept
           />
           {p.you ? <span className="round-you-mark"> (you)</span> : null}
         </span>
@@ -129,10 +136,16 @@ function PlacingRow(p: {
   );
 }
 
-// The table's head: a phased round's without Place and Guesses (T343).
-function PlacingsHead({ phased }: { readonly phased: boolean }): ReactElement {
+// The table's head: a phased round's without Place and Guesses (T343); the viewer's pinned copy after it.
+function PlacingsHead({
+  phased,
+  children,
+}: {
+  readonly phased: boolean;
+  readonly children?: ReactNode;
+}): ReactElement {
   return (
-    <thead>
+    <thead data-pin="top">
       <tr>
         {phased ? null : (
           <th scope="col" className="round-col-place">
@@ -149,6 +162,7 @@ function PlacingsHead({ phased }: { readonly phased: boolean }): ReactElement {
           <Shortened long="Points" short="Pts" />
         </th>
       </tr>
+      {children}
     </thead>
   );
 }
@@ -160,22 +174,30 @@ interface PlacingsProps {
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
   // After "All placings", on its line where the result has room (the team line, O110).
   readonly foot?: ReactNode;
+  // The room result's heading: "All placings" shares its line (round 11), instead of a line under the rows.
+  readonly title?: ReactNode;
 }
 
 // The table: the rows shown.
 function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] }): ReactElement {
   // A phone, where the table's long words give way to short ones (./result.css).
-  const phone = useMediaQuery(PHONE);
+  const phone = useDockView() === 'phone';
+  const pinned = p.shown.find((r) => r.playerId === p.viewerKey);
   return (
-    <div className="round-table-wrap">
+    // It scrolls sideways at a large text size: a keyboard reaches it (axe, as the match standings' wrapper).
+    <div className="round-table-wrap" role="region" aria-label="Placings" tabIndex={0}>
       <table
         className="round-table"
         data-mode={p.state.secretMode}
         data-testid="placings"
         data-sk-volatile
       >
-        <caption className="smg-visually-hidden">Placings</caption>
-        <PlacingsHead phased={p.state.plan !== undefined} />
+        <caption className="sk-visually-hidden">Placings</caption>
+        <PlacingsHead phased={p.state.plan !== undefined}>
+          {pinned === undefined ? null : (
+            <PlacingRow state={p.state} r={pinned} you marks={p.marks} phone={phone} pinned />
+          )}
+        </PlacingsHead>
         <tbody>
           {p.shown.map((r) => (
             <PlacingRow
@@ -198,62 +220,34 @@ export function Placings(p: PlacingsProps): ReactElement {
   const results = p.state.results ?? [];
   const rows = p.state.plan !== undefined ? byWin(results, p.state.names) : byPlace(results);
   const shown = all ? rows : rows.slice(0, TOP);
+  const button =
+    rows.length <= TOP ? null : (
+      <button
+        type="button"
+        className="sk-btn round-all-placings"
+        aria-expanded={all}
+        data-testid="all-placings"
+        onClick={() => {
+          setAll((was) => !was);
+        }}
+      >
+        {all ? 'Top 3 only' : `All placings (${String(rows.length)})`}
+      </button>
+    );
+  const titled = p.title !== undefined;
   return (
     <div className="round-placings">
+      {titled ? (
+        <div className="round-placings-head">
+          {p.title}
+          {button}
+        </div>
+      ) : null}
       <PlacingsTable {...p} shown={shown} />
       <div className="round-placings-foot">
-        {rows.length <= TOP ? null : (
-          <button
-            type="button"
-            className="sk-btn round-all-placings"
-            aria-expanded={all}
-            data-testid="all-placings"
-            onClick={() => {
-              setAll((was) => !was);
-            }}
-          >
-            {all ? 'Top 3 only' : `All placings (${String(rows.length)})`}
-          </button>
-        )}
+        {titled ? null : button}
         {p.foot}
       </div>
     </div>
-  );
-}
-
-// The first part's one team line, when teams played.
-function teamLine(state: RoundStateView): string | null {
-  const teams = state.teams ?? [];
-  if (teams.length === 0) return null;
-  const won = teams.find((t) => t.won);
-  if (won === undefined) return 'No team wins this round.';
-  return `${teamName(won.team)} wins the round (+${points(won.points, 'team point')})`;
-}
-
-export function TeamLine({ state }: { readonly state: RoundStateView }): ReactElement | null {
-  const line = teamLine(state);
-  return line === null ? null : (
-    <p className="round-team-line" data-testid="team-line">
-      {line}
-    </p>
-  );
-}
-
-export function Teams({ state }: { readonly state: RoundStateView }): ReactElement | null {
-  const teams = state.teams ?? [];
-  if (teams.length === 0) return null;
-  return (
-    <section aria-labelledby="teams-title">
-      <h2 id="teams-title">Team result</h2>
-      <ul className="round-teams-result" data-testid="team-result">
-        {teams.map((t) => (
-          <li key={t.team}>
-            <SeasonIcon season={t.team} size="1rem" /> {teamName(t.team)}:{' '}
-            {points(t.points, 'team point')}
-            {t.won ? ' — the winner’s team' : ''} ({points(t.members, 'player')})
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

@@ -14,9 +14,12 @@
  *                 `data-scene-row="top"` (the object, small) above the input, the part marked
  *                 "rest" (the viewer's own row and the ranking) below it, filling the height down
  *                 to the chat's bar (the ranking gives way to its floor first, then the object
- *                 shrinks, T394); a sheet lies over that lower part only, so the input
- *                 row and the object stay in view. On a desktop the ranking's floor of rows yields
- *                 to the scene's height, so its list never runs past the scene's edge.
+ *                 shrinks, T394; where the game puts its ranking below, `data-ranking`, Seasonal
+ *                 Target's and Bomb Defusal's, the object keeps its fit floor instead and the round
+ *                 scrolls as a whole when the window is too low for it, O227, O239); a sheet
+ *                 lies over that lower part only, so the input row and the object stay in view.
+ *                 On a desktop the ranking's floor of rows yields to the scene's height, so its
+ *                 list never runs past the scene's edge.
  *                 Nothing here knows a game: the scene's own layout is @smg/ui's SceneFrame. The
  *                 rest of the round view is ./round.css.
  * Spec:           docs/spec/02-game-guess-the-number.md §12, §12.1
@@ -42,6 +45,19 @@
 
 .round-live[data-view='desktop'][data-layout='scene'] > .round-input {
   grid-area: dock;
+}
+
+/* An open panel is the players' column beside the scene (O48), so the scene drops its own standings' column: its
+   picture is the game's narrower one (`--composition-width-dropped`, @smg/ui sceneFrame.css), and the kit's fit
+   finds a scale for the narrower frame without reaching its floor (round 16, Q1). */
+.round-live[data-view='desktop'][data-layout='scene'][data-panel] .smg-scene-standings {
+  display: none;
+}
+
+.round-live[data-view='desktop'][data-layout='scene'][data-panel] .smg-scene[data-composition] {
+  --composition-width: var(--composition-width-dropped);
+
+  grid-template-columns: minmax(0, 1fr) var(--smg-scene-ranking-width);
 }
 
 /* The head: one line where it has the room, the banner taking what the special leaves, "Log (N)" at
@@ -78,13 +94,26 @@
 /* A phone: the head, the object, the input row, then the viewer's own row and the ranking. On a
    short phone (375 × 667, or the keyboard open) the input row stays on screen: the ranking gives
    its rows first, down to its floor (its min-content: the caption, the own row and the frame's
-   floor of rows), then the object shrinks, fitted (T394, 02d §11). */
+   floor of rows), then the object shrinks, fitted (T394, 02d §11), down to its stop of 12 rem
+   (O235: with a 32 px root font it had no height left at all). */
 .round-live[data-view='phone'][data-layout='scene'] {
-  grid-template-rows: auto auto minmax(0, max-content) auto minmax(min-content, 1fr);
+  grid-template-rows: auto auto minmax(12rem, max-content) auto minmax(min-content, 1fr);
   grid-template-areas: 'bar' 'head' 'top' 'dock' 'rest';
   /* A phone too low even for that (844 × 480 with a tall input row): the view scrolls, so the own
      row stays within reach under the input instead of being cut at the chat's bar. */
   overflow-y: auto;
+}
+
+/* A scene round whose game puts the ranking below (`data-ranking='below'`, O227 and O239, amending O208's one-screen rule
+   and T394 for them): the object's row keeps the least height of the object at the kit's fit floor (`min-content`, a row of a
+   grid with a fit root: kit v0.60.3, `data-sk-fit-grow`) and takes the rest of the screen above the input, and the ranking's
+   row is its own floor (the caption, the own row and the frame's floor of rows) under them. Where the object at its floor, the
+   head and the input fit the window, they are all in the first screen and the ranking follows under them; where they do not (a
+   large text, a short phone) the round view scrolls as a whole (`overflow-y: auto` above), nothing cut and no part 0 px high. */
+.round-live[data-view='phone'][data-layout='scene'][data-ranking='below']:not(
+    :has(> .sk-start-card)
+  ) {
+  grid-template-rows: auto auto minmax(min-content, 1fr) auto min-content;
 }
 
 /* The countdown: the start card under the bar fills the view (./roundIntro.css), as in a list
@@ -117,10 +146,19 @@
   min-height: 0;
 }
 
-/* The input row lies over the stage's middle row, above the scene's ground. */
+/* The input row lies over the stage's middle row, above the scene's ground, inset from the room's
+   edges as the scene's own rows are. */
 .round-live[data-view='phone'][data-layout='scene'] > .round-input {
   z-index: 1;
   grid-area: dock;
+  padding-inline: var(--sk-space-2);
+}
+
+/* The input row lies on the game's room, which may be dark: the ready ring keeps its own ground,
+   so its track and check mark show (round 22). */
+.round-live[data-view='phone'][data-layout='scene'] > .round-input .round-ring {
+  background: var(--sk-color-surface);
+  border-radius: 50%;
 }
 
 /* A sheet on a phone covers the ranking's part only: the object and the input row stay in view,
@@ -131,6 +169,15 @@
   /* The sheet takes the ranking's row as it is and scrolls its body: its own content (a long
      Players list) never makes that row taller and pushes the object and the input away. */
   contain: size;
+}
+
+/* The ranking's row lies under the sheet while one is open, so nothing of it shows and nothing lies over its scroll box and
+   the kit's "More below" in it (the kit probe's `signOverlaps`, v0.60.4: the sheet's text lay over the box's strip). */
+.round-live[data-view='phone'][data-layout='scene'][data-panel]
+  > .round-stage
+  > *
+  > [data-scene-row='rest'] {
+  visibility: hidden;
 }
 
 /* A desktop: the scene has the stage's height, so the ranking's floor of rows yields to it and the

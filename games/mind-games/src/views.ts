@@ -71,6 +71,8 @@ const feed = z.object({
   rules,
   counts,
   entrants: z.number(),
+  // The players in the round, those who chose (`entrants`) and those who did not (O220).
+  inRound: z.number(),
   lines: z.array(line),
   seats: z.array(seat),
 });
@@ -79,6 +81,7 @@ const result = z.object({
   rules,
   counts,
   entrants: z.number(),
+  inRound: z.number(),
   places: z.object({
     spring: z.number().nullable(),
     summer: z.number().nullable(),
@@ -131,6 +134,12 @@ function seatsBefore(s: MindState, before: number): { playerKey: string; choice:
   return [...shown].slice(0, SEATS).map(([playerKey, choice]) => ({ playerKey, choice }));
 }
 
+// The players in the round: those there at its creation and every later joiner who chose (02e §1, O240).
+function playersIn(s: MindState, chose: Iterable<string>): number {
+  const late = [...chose].filter((id) => s.roster !== undefined && !s.roster.includes(id));
+  return s.inRound + late.length;
+}
+
 // What anyone may see at a cut: the counts, the players in the round and the newest lines.
 function feedAt(s: MindState, before: number, viewer: string | null): SpectatorView {
   const finals = finalsBefore(s.moves, before);
@@ -138,6 +147,7 @@ function feedAt(s: MindState, before: number, viewer: string | null): SpectatorV
     rules: rulesOf(s),
     counts: countsOf(finals.values()),
     entrants: finals.size,
+    inRound: playersIn(s, finals.keys()),
     lines: linesBefore(s, before, viewer).slice(0, FEED_LINES),
     seats: seatsBefore(s, before),
   };
@@ -169,6 +179,7 @@ function resultOf(s: MindState): ResultView {
     rules: rulesOf(s),
     counts: c,
     entrants: finals.size,
+    inRound: playersIn(s, finals.keys()),
     places: placesOf(c),
     winners: [...winners],
     players: [...finals].map(([playerKey, final]) => ({

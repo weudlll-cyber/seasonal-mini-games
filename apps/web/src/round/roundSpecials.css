@@ -71,7 +71,7 @@
   top: calc(100% + 0.25rem);
   left: 0;
   z-index: 25;
-  width: min(22rem, calc(var(--screen-width) - 2 * var(--sk-gutter)));
+  width: min(22rem, calc(100vw - 2 * var(--sk-gutter)));
   padding: var(--sk-space-2);
   border: 2px solid var(--season);
   border-radius: var(--sk-radius-card);
@@ -128,35 +128,33 @@
 }
 
 /* A phone: the pill smaller with the special's name read out (the note names it). */
-@media (max-width: 899px), (orientation: portrait) {
-  .round-season {
-    gap: 0.35rem;
-    padding: 0 0.5rem 0 0.25rem;
-    font-size: var(--sk-font-size-small);
-  }
+html[data-sk-view='phone'] .round-season {
+  gap: 0.35rem;
+  padding: 0 0.5rem 0 0.25rem;
+  font-size: var(--sk-font-size-small);
+}
 
-  .round-season-icon {
-    width: 1.75rem;
-    height: 1.75rem;
-  }
+html[data-sk-view='phone'] .round-season-icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
 
-  /* The pill is still the special's button (its name says so); the small "i" gives its width
-     to the bar's buttons, so the bar keeps one row at 390 px. */
-  .round-info-mark {
-    display: none;
-  }
+/* The pill is still the special's button (its name says so); the small "i" gives its width
+   to the bar's buttons, so the bar keeps one row at 390 px. */
+html[data-sk-view='phone'] .round-info-mark {
+  display: none;
+}
 
-  /* A halving round: the badge takes the season name's place (the icon still shows the
-     season, the name is read out), or the bar's buttons are pushed off a 390 px screen; the
-     words after "Halving" and the time are read out only. */
-  .round-season[data-halving='true'] .round-season-name,
-  .round-phone-hidden,
-  .round-special {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
+/* A halving round: the badge takes the season name's place (the icon still shows the
+   season, the name is read out), or the bar's buttons are pushed off a 390 px screen; the
+   words after "Halving" and the time are read out only. */
+html[data-sk-view='phone'] .round-season[data-halving='true'] .round-season-name,
+html[data-sk-view='phone'] .round-phone-hidden,
+html[data-sk-view='phone'] .round-special {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

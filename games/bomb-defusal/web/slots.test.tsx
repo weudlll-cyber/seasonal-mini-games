@@ -4,7 +4,8 @@
  * @module games/bomb-defusal/web
  * @brief  The slots: tapping a filled one empties it; Spring Herald's colour locked in slot 1.
  *
- * Responsibility: the help line names how the slots fill; a tapped slot empties just that
+ * Responsibility: the help line names how the slots fill and leaves while the inactivity line
+ *                 shows (O244); a tapped slot empties just that
  *                 slot and the next wire fills the first empty one; the hint's colour stands in slot 1 from the start, named "hint: red in
  *                 place 1", and no tap, Undo, Clear or Backspace empties it (O60); Cut sends
  *                 the whole sequence with it.
@@ -30,7 +31,7 @@ const view = {
   log: [],
 };
 
-function setup(hint: string | null) {
+function setup(hint: string | null, inactivityShown = false) {
   const send = vi.fn(() => Promise.resolve({ ok: true }));
   render(
     <WireInput
@@ -42,6 +43,7 @@ function setup(hint: string | null) {
       season="spring"
       specialOn
       waitS={null}
+      inactivityShown={inactivityShown}
       names={{}}
       colors={{}}
     />,
@@ -64,6 +66,12 @@ describe('the help line above the picker', () => {
     cleanup();
     setup('red');
     expect(screen.getByTestId('bd-help').textContent).toContain('they fill 2 → 4.');
+  });
+
+  it('gives its place to the inactivity line while that shows (O244)', () => {
+    setup(null, true);
+    expect(screen.queryByTestId('bd-help')).toBeNull();
+    expect(screen.getByTestId('cut-button')).toBeDefined();
   });
 });
 

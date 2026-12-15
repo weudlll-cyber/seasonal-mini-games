@@ -7,7 +7,8 @@
  *                 /ws, the development routes /dev, the embed loader and the handoff redirect to the
  *                 server on 3910 (a browser-test run passes its own port and server in
  *                 SMG_VITE_PORT and SMG_VITE_SERVER, 09 §1.1), write the build badge's values
- *                 into the page (./buildBadge), keep HMR local, and send
+ *                 into the page (./buildBadge), and the kit's build stamp (game and commit) for its
+ *                 measuring tools, keep HMR local, and send
  *                 the server's embed allowlist as `frame-ancestors`, as the server does in production. The build target is
  *                 modern browsers only (ES2023 lib); the kit's themeInit() serves the early
  *                 theme script; the built files carry no developer comments
@@ -19,7 +20,7 @@
  * Spec:           Bingo 08 §1.1
  */
 /// <reference types="vitest/config" />
-import { themeInit } from '@seasonal/kit/vite';
+import { buildStamp, themeInit } from '@seasonal/kit/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
@@ -71,6 +72,8 @@ export default defineConfig(({ command }) => ({
     themeInit(),
     frameAncestors(),
     buildBadge(command === 'serve'),
+    // The build's game and commit, which sk-play and sk-compare read before they measure.
+    buildStamp('mini-games'),
     productionFiles(),
   ],
   server: {

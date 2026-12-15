@@ -61,7 +61,7 @@ afterEach(() => {
 });
 
 describe('the ranking', () => {
-  it('keeps the order given, pins the own row above the list and marks it at its place', () => {
+  it('keeps the order given, holds the own row’s copy for the box’s head and marks the row at its place', () => {
     render(scene(rows, rows[1] ?? null));
     expect(listed()).toEqual(['1c:4', '2a:2', '3b:0']);
     const pinned = screen.getByTestId('ranking-own');
@@ -73,11 +73,13 @@ describe('the ranking', () => {
     expect(screen.getByTestId('scene').className).toBe('smg-scene test-look');
   });
 
-  it('shows no pinned copy when the own row is already the first row (O209)', () => {
+  it('puts the copy in the box’s pinned head, shown by the styles only while the row is out of sight (O229)', () => {
     render(scene(rows, rows[0] ?? null));
-    expect(screen.queryByTestId('ranking-own')).toBeNull();
+    const copy = screen.getByTestId('ranking-own');
+    expect(copy.hasAttribute('data-own-pin')).toBe(true);
+    expect(copy.parentElement?.getAttribute('data-pin')).toBe('top');
     const first = within(screen.getByTestId('ranking-rows')).getAllByRole('listitem')[0];
-    expect([first?.textContent, first?.dataset['own']]).toEqual(['1c:4', 'true']);
+    expect([first?.textContent, first?.hasAttribute('data-own-row')]).toEqual(['1c:4', true]);
   });
 
   it('has no pinned row for a spectator', () => {

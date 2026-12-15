@@ -78,8 +78,9 @@ const SESSION_STARTERS = new Set([
   HANDOFF,
   '/api/v1/dev/sign-in',
 ]);
-// Development only and outside any session: the load check's cleanup (no CSRF token).
-const DEV_UNSESSIONED = new Set(['/api/v1/dev/load-accounts']);
+// Development only and outside any session: the load check's cleanup and the client's page-error
+// record (a crashed page may have no session or token left; it only writes a log line, O219).
+const DEV_UNSESSIONED = new Set(['/api/v1/dev/load-accounts', '/api/v1/dev/client-error']);
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export async function registerSessions(

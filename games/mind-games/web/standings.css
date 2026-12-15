@@ -1,0 +1,128 @@
+/*
+ * @file   games/mind-games/web/standings.css
+ * @module games/mind-games/web
+ * @brief  The match standings at the left edge of the desktop's picture.
+ *
+ * Responsibility: 02e §11 (O203, O229, O232): text on the room, a veil behind the words, whole rows that
+ *                 scroll where there are more; a spectator's feed head under them, in the corner a
+ *                 player's "Hide my switches" takes. The picture's units are ./table.css's. Split from
+ *                 it (its line limit).
+ * Spec:           docs/spec/02e-game-mind-games.md §11
+ */
+/* The picture's left edge: the standings, text on the room, a veil behind the words, whole lines (the
+   list as tall as a whole number of lines fits) that scroll where there are more; its scrollbar shows
+   on hover, focus or while scrolling only. A spectator's (`.mg-side`) holds the feed head under them,
+   in the corner a player's "Hide my switches" takes. */
+.mg-composition > :is(.mg-standings, .mg-side) {
+  position: absolute;
+  z-index: 2;
+  top: calc(0.5 * var(--u));
+  left: calc(0.5 * var(--u));
+  width: var(--mg-standings-width);
+}
+
+/* A player's: the title's line and whole rows, ending above "Hide my switches", which keeps its own
+   size (a 44 px control and its margin) at every scale of the picture. */
+.mg-composition > .mg-standings {
+  max-height: calc(
+    2.5 * var(--mg-t) +
+      round(down, calc(100% - 3 * var(--u) - 2.75rem - var(--sk-space-1)), calc(2.5 * var(--mg-t)))
+  );
+}
+
+/* A spectator's: the head at the foot, whole; the title's line and whole rows in the height it
+   leaves. */
+.mg-side {
+  bottom: calc(0.5 * var(--u));
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: var(--u);
+}
+
+.mg-side-room {
+  min-height: 0;
+  container-type: size;
+}
+
+.mg-side-room > .mg-standings {
+  max-height: round(down, 100cqh, calc(2.5 * var(--mg-t)));
+}
+
+.mg-standings {
+  display: flex;
+  flex-direction: column;
+  padding: 0 calc(0.5 * var(--mg-t));
+  color: var(--game-on-stage);
+  background: var(--game-veil);
+  border-radius: var(--sk-radius-card);
+  box-shadow: 0 0 calc(0.8 * var(--u)) calc(0.5 * var(--u)) var(--game-veil);
+}
+
+.mg-standings-title {
+  flex: none;
+  margin: 0;
+  font-size: inherit;
+  line-height: calc(2.5 * var(--mg-t));
+}
+
+.mg-standings-rows {
+  flex: 0 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  /* The client's thin scrollbar, shown on hover (K141, apps/web/src/shell/frameless.css). */
+  overflow-y: auto;
+  list-style: none;
+}
+
+.mg-standing {
+  height: calc(2.5 * var(--mg-t));
+  display: grid;
+  grid-template-columns: calc(1.6 * var(--mg-t)) minmax(0, 1fr) auto;
+  align-items: center;
+  /* Small gaps, so the name has 100 px of room beside its bust and "you" (re-check 48065551769). */
+  gap: calc(0.2 * var(--mg-t));
+}
+
+/* The name gives way (@smg/ui KeptName: one line, its first ten characters kept), the "you" tag
+   beside it never does. */
+/* The bust, the name and "you" on one line, centred on it (O212 K2). */
+.mg-standing-name {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+}
+
+/* The line's gap is the bust's air here. */
+.mg-standing-name > .smg-bust {
+  margin-inline-end: 0;
+}
+
+.mg-standing-you {
+  flex: none;
+}
+
+/* The viewer's line: a tint, strong type and the word "you", never the tint alone, on the solid
+   surface (the veil is translucent). */
+.mg-standing[data-own='true'] {
+  font-weight: var(--sk-font-weight-strong);
+  background: color-mix(in srgb, var(--sk-color-accent) 22%, var(--sk-color-surface));
+  border-radius: var(--sk-radius-card);
+}
+
+/* Its copy at the list's top edge, only while the viewer's own line is out of sight (O229, the hook
+   marks the list `data-own-seen`): the lines scroll under it, none lies under it at rest. */
+.mg-standings-pin {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.mg-standings-pin > [data-own-pin] {
+  display: none;
+}
+
+.mg-standings-rows[data-own-seen='false'] [data-own-pin] {
+  display: grid;
+}

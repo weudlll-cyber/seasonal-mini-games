@@ -12,13 +12,12 @@
  *                 motion it simply stands in its new place. Which group a player is in is the
  *                 caller's; nothing is computed here. The figures are decoration for a screen
  *                 reader; the labels and titles are text.
- * Depends on:     react, ./Figure, ../screenScale, ./room.css
+ * Depends on:     react, ./Figure, ./room.css
  * Used by:        apps/web/src/match/WaitingArea
  * Spec:           docs/spec/02-game-guess-the-number.md §2
  */
 import { useLayoutEffect, useRef, type ReactElement, type ReactNode, type RefObject } from 'react';
 
-import { screenZoom } from '../screenScale.js';
 import { Figure } from './Figure.js';
 
 import './room.css';
@@ -77,15 +76,19 @@ function useWalk(root: RefObject<HTMLElement | null>): void {
       const before = last.current.get(key);
       if (still || before === undefined || before.group === spot.group) continue;
       const member = el.querySelector<HTMLElement>(`[data-member="${CSS.escape(key)}"]`);
-      // The places are in the window's px, the move in the page's (a zoomed page, ../screenScale).
-      const zoom = screenZoom();
-      const dx = (before.x - spot.x) / zoom;
-      const dy = (before.y - spot.y) / zoom;
+      const dx = before.x - spot.x;
+      const dy = before.y - spot.y;
       const from = `translate(${String(dx)}px, ${String(dy)}px)`;
-      member?.animate([{ transform: from }, { transform: 'none' }], {
+      if (member === null) continue;
+      // Marked while it walks (kit K171).
+      member.setAttribute('data-sk-motion', '');
+      const walk = member.animate([{ transform: from }, { transform: 'none' }], {
         duration: WALK_MS,
         easing: 'ease-in-out',
       });
+      walk.onfinish = walk.oncancel = () => {
+        member.removeAttribute('data-sk-motion');
+      };
     }
     last.current = now;
   });

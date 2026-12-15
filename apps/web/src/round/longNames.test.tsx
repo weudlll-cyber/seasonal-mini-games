@@ -5,8 +5,8 @@
  * @brief  A 30-character display name everywhere a screen of the platform shows it.
  *
  * Responsibility: in the waiting area ("Next round"), the Players panel, the placings and
- *                 the match standings a long name is the one-line ./PlayerName: its text and
- *                 its title are the full name (the ellipsis is the stylesheet's, checked here
+ *                 the match standings a long name is ./PlayerName: its text and
+ *                 its title are the full name (the wrapping is the stylesheet's, checked here
  *                 too, since jsdom lays nothing out), "(you)" stands apart from it so only the
  *                 name gives way; the waiting area's team and connection, and the Players
  *                 panel's team and guesses, sit in columns of their own on every row (T202).
@@ -48,9 +48,9 @@ afterEach(() => {
   cleanup();
 });
 
-// Every shown name with this text is the one-line name, titled with the full name.
+// Every shown name with this text is the player name, titled with the full name.
 function expectWhole(root: HTMLElement): HTMLElement[] {
-  const names = [...root.querySelectorAll<HTMLElement>('.player-name')].filter(
+  const names = [...root.querySelectorAll<HTMLElement>('.player-name, .smg-kept-name')].filter(
     (n) => n.textContent === LONG,
   );
   expect(names.length).toBeGreaterThan(0);
@@ -95,7 +95,7 @@ describe('a 30-character name, in its cells', () => {
     for (const table of ['placings', 'match-standings']) {
       const [name] = expectWhole(screen.getByTestId(table));
       // The name with its bust before it is one element (O212 K2); "(you)" follows that.
-      const named = name?.parentElement;
+      const named = name?.closest('.player-named');
       expect(named?.firstElementChild?.classList.contains('smg-bust')).toBe(true);
       const mark = named?.nextElementSibling;
       expect(mark?.className).toBe('round-you-mark');

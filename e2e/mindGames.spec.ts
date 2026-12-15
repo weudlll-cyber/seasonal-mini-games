@@ -119,7 +119,8 @@ async function axeClean(page: Page): Promise<void> {
 // The first 10 s: the feed counts down and shows no count; the own choice is pressed at once;
 // its line and the bots' named lines come only once they are 10 s old, each with its age.
 async function delayedFirstChoices(p: Person, opened: number): Promise<void> {
-  await expect(p.page.getByTestId('feed-note')).toHaveText(/^The first choices show in \d+ s\.$/);
+  // `\s`: the number and its s are joined by a no-break space.
+  await expect(p.page.getByTestId('feed-note')).toHaveText(/^The first choices show in \d+\ss\.$/);
   await expect(p.page.locator('.mg-count')).toHaveCount(0);
   await choice(p.page, 'Winter').click();
   await expect(choice(p.page, 'Winter')).toHaveAttribute('aria-checked', 'true');
@@ -169,7 +170,7 @@ async function lastPhases(p: Person, opened: number): Promise<void> {
   await expect.poll(() => Date.now() - opened, { timeout: 40_000 }).toBeGreaterThan(41_000);
   await expect(note).toHaveText(/^All \d+ players are in\. Every change now is a switch\.$/);
   await expect.poll(() => Date.now() - opened, { timeout: 40_000 }).toBeGreaterThan(51_000);
-  await expect(note).toHaveText(/^Choices are closed\. Revealing the last 10 s of play/);
+  await expect(note).toHaveText(/^Choices are closed\. Revealing the last 10\ss of play/);
   for (const r of await p.page.getByRole('radio').all()) await expect(r).toBeDisabled();
 }
 
@@ -188,7 +189,7 @@ async function result(p: Person): Promise<void> {
   await fitsScreen(p.page);
   await expect(p.page.getByTestId('result-title')).toHaveText(/ wins?!$/);
   await expect(p.page.getByTestId('result-line')).toHaveText(
-    /^Least chosen season · \d+ players?$/,
+    /^Least chosen season · \d+ of \d+ chose · \d+ made no choice$/,
   );
   // The winners in their own panel, the cards without names, no placings table (O97, O99).
   await expect(p.page.getByTestId('placings')).toHaveCount(0);

@@ -36,7 +36,6 @@ export interface LedGuess {
 function LedBody({ g }: { readonly g: LedGuess }): ReactElement {
   return (
     <div className="gtn-led-body">
-      {g.who === null ? null : <p className="gtn-led-who">{g.who}</p>}
       <p className="gtn-led-line">
         <span className="gtn-led-number" data-testid="led-number">
           {g.value === null ? '?' : formatNumber(g.value)}
@@ -58,8 +57,20 @@ export function LedPanel(p: {
   readonly guess: LedGuess | null;
 }): ReactElement {
   return (
-    <section className="gtn-led" aria-label={p.title} aria-live="polite" data-testid="led">
-      <h2 className="gtn-led-title">{p.title}</h2>
+    // One row for the object's whole-row cut (kit `data-sk-row`): the panel shows with its lower edge or not.
+    <section
+      className="gtn-led"
+      aria-label={p.title}
+      aria-live="polite"
+      data-testid="led"
+      data-sk-row
+    >
+      {/* A spectator's player stands beside the title, not on a line of its own: with it "Just in" reached
+          past the studio and lost its "More below". */}
+      <div className="gtn-led-head">
+        <h2 className="gtn-led-title">{p.title}</h2>
+        {p.guess?.who == null ? null : <p className="gtn-led-who">{p.guess.who}</p>}
+      </div>
       {p.guess === null ? (
         <p className="gtn-led-empty">No guess yet.</p>
       ) : (

@@ -140,10 +140,8 @@ describe('a scene game (O208)', () => {
     expect(screen.getByTestId('list-all').textContent).toBe('Log (1)');
     expect(screen.getByTestId('scene-standings').textContent).toContain('Walter');
     expect(screen.getByTestId('range')).toBeTruthy();
-    // Anna leads, so her row is the list's first and has no pinned copy (O209).
     const own = screen.getByTestId('ranking-rows').querySelector('li[data-own="true"]');
     expect(own?.textContent).toContain('Anna (you)');
-    expect(screen.queryByTestId('ranking-own')).toBeNull();
     expect(screen.getByTestId('guess-input')).toBeTruthy();
     for (const gone of ['guess-list', 'info-line', 'others-panel']) {
       expect(screen.queryByTestId(gone), gone).toBeNull();

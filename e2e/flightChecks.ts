@@ -117,7 +117,10 @@ export function label(p: Probe, f: Element, t: number): void {
   const text = `"${name.textContent}" at ${String(t)}`;
   // The coin shows whichever face is turned up: the old one in its first quarter.
   const seen = Math.max(...[...f.querySelectorAll('.mg-flight-from, .mg-flight-to')].map(opacity));
-  if (Math.abs(opacity(name) - seen) > 0.05) bad(p, 'label', `${text}: not as visible as its coin`);
+  // Hidden while its coin is on the seat (the first 30 %, flights.css, mg-label-show), so it lies
+  // over no name there.
+  if (Math.abs(opacity(name) - (t < 0.3 ? 0 : seen)) > 0.05)
+    bad(p, 'label', `${text}: ${t < 0.3 ? 'shown on the seat' : 'not as visible as its coin'}`);
   if (name.scrollWidth > name.clientWidth) bad(p, 'label', `${text}: cut`);
   const icon = f.querySelector('.mg-flight-to')?.getBoundingClientRect();
   const box = name.getBoundingClientRect();
@@ -138,11 +141,8 @@ export function overlap(a: DOMRect, b: DOMRect): number {
 export function inner(to: string): { left: number; right: number } | null {
   const frame = document.querySelector<HTMLElement>(`.mg-frame[data-choice="${to}"]`);
   if (frame === null) return null;
-  // The rect is in the window's pixels, the client sizes in the page's: the page zoom between.
-  const rect = frame.getBoundingClientRect();
-  const zoom = frame.offsetWidth > 0 ? rect.width / frame.offsetWidth : 1;
-  const left = rect.left + frame.clientLeft * zoom;
-  return { left, right: left + frame.clientWidth * zoom };
+  const left = frame.getBoundingClientRect().left + frame.clientLeft;
+  return { left, right: left + frame.clientWidth };
 }
 
 // A label (a name or a "×N") stands clear of the card's button and its "✓ Your choice" above

@@ -21,6 +21,14 @@
   }
 }
 
+/* The docked chat strip at every desktop window height: 116 px, within the kit's 100 to 190 px, where
+   the input and Send stay whole with the 32 px font too (O218 3, amending O216 P7), one value for every
+   screen, through the kit's own property (K159, K155). The CI sweep at 1024 x 600 with the 32 px root
+   font found 112 px overlapping the build badge (run 48344825881); 116 px was clean (round 12's sweep). */
+:root {
+  --sk-dock-strip-height: 116px;
+}
+
 .shell-main {
   width: 100%;
   max-width: var(--sk-content-width);
@@ -32,11 +40,11 @@
    the view in the whole of it (../round/round.css, ../match/summary.css), and no page
    scrollbar. On a phone the kit's docked screen sets the visible viewport's height
    (--sk-visible-height), so the chat bar stays above the on-screen keyboard (T364); the height is
-   `--screen-height`, in the scaled picture's px (@smg/ui screenScale.css, N1). */
+   that one, or the window's (O221). */
 #root:has(.one-screen) {
   display: flex;
   flex-direction: column;
-  height: var(--screen-height);
+  height: var(--sk-visible-height, 100dvh);
 }
 
 /* Such a view never scrolls the page, so no gutter is kept for a scrollbar (the empty strip

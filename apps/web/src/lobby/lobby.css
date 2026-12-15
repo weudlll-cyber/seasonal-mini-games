@@ -105,21 +105,19 @@
 }
 
 /* A desktop window: the boxes in columns, each long one scrolling inside itself. */
-@media (min-width: 900px) and (orientation: landscape) {
-  .lobby-page {
-    height: 100%;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-  }
+html[data-sk-view='desktop'] .lobby-page {
+  height: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
 
-  /* A host has the form that opens a match in a column of its own. */
-  .lobby-page--host {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+/* A host has the form that opens a match in a column of its own. */
+html[data-sk-view='desktop'] .lobby-page--host {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 
-  .lobby-column {
-    min-height: 0;
-    /* The list never gets less than a heading and one match whole. */
-    grid-template-rows: auto minmax(6rem, 1fr);
-  }
+html[data-sk-view='desktop'] .lobby-column {
+  min-height: 0;
+  /* The list never gets less than a heading and one match whole. */
+  grid-template-rows: auto minmax(6rem, 1fr);
 }

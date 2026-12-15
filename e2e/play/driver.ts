@@ -1,0 +1,116 @@
+/**
+ * @file   e2e/play/driver.ts
+ * @module e2e/play
+ * @brief  The demo match's moves, made beside the watched pages.
+ *
+ * Responsibility: the host's moves come from a page of its own, so that no watched page has the
+ *                 host menu over it: it presses the demo match's button on the Quick Test, starts
+ *                 the round, starts the next one and closes the match (Mind Games closes its own). The player (1002) guesses
+ *                 every 20 s, or picks its card in Mind Games, so that it is not timed out; the
+ *                 player who is timed out never guesses.
+ * Depends on:     @playwright/test, ./stage
+ * Used by:        ./script
+ * Spec:           docs/spec/09-testing-strategy.md §7; kit HANDBOOK "The played match"
+ */
+import type { Page } from '@playwright/test';
+
+import { call, gameUrl } from './stage.js';
+
+const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
+const turned = <T>(all: readonly T[], n: number): T[] => [...all.slice(n), ...all.slice(0, n)];
+
+// The player's n-th guess: unlikely to win, and never one already made.
+const GUESSES: Readonly<Record<string, (n: number) => unknown>> = {
+  'guess-the-number': (n) => 3 + n,
+  safecracker: (n) => turned(['0', '1', '2', '3', '4', '5'], n % 6).join(''),
+  'bomb-defusal': (n) => turned(WIRES, n % 8).slice(0, 6),
+  'seasonal-target': (n) => ({ x: 1 + n, y: 1 }),
+  'mind-games': () => ({ choice: 'spring', hide: false }),
+};
+const GUESS_EVERY_MS = 20_000;
+const RESULT_MS = 20_000;
+
+interface MatchState {
+  readonly round: { readonly id: string; readonly status: string } | null;
+  readonly series?: { readonly rounds: number; readonly played: number } | null;
+}
+
+// The demo match of a game, started by its button; its match code.
+export async function startDemo(host: Page, game: string): Promise<string> {
+  await host.goto(gameUrl('quick-test'));
+  await host.getByTestId('quick-game').selectOption(game);
+  await host.getByTestId('start-demo').click();
+  await host.getByTestId('waiting-area').waitFor();
+  return /#\/match\/(\w+)/.exec(host.url())?.[1] ?? '';
+}
+
+async function hostClicks(host: Page, control: string): Promise<void> {
+  if (!(await host.getByTestId('host-console').isVisible())) {
+    await host.getByTestId('host-menu').click();
+  }
+  await host.getByTestId('host-console').getByTestId(control).click();
+}
+
+// Guesses until `done` says the match is over; a refusal (no open round, a cooldown) is no fault.
+async function guessing(player: Page, code: string, game: string, done: () => boolean) {
+  let last = '';
+  let at = 0;
+  let made = 0;
+  while (!done()) {
+    const match = await call<MatchState>(player, `/matches/${code}`);
+    const round = match?.round;
+    const again = game !== 'mind-games' && Date.now() - at >= GUESS_EVERY_MS;
+    if (round !== null && round !== undefined && (round.id !== last || again)) {
+      const value = GUESSES[game]?.(made);
+      const sent = await call(player, `/rounds/${round.id}/guesses`, { value });
+      if (sent !== null) {
+        last = round.id;
+        at = Date.now();
+        made += 1;
+      }
+    }
+    await player.waitForTimeout(1_000);
+  }
+}
+
+// A guess game: its one round to the end, the next round's start, then the match closed.
+async function twoRounds(host: Page, code: string): Promise<void> {
+  await host.getByTestId('result').first().waitFor({ timeout: 300_000 });
+  await host.waitForTimeout(RESULT_MS);
+  await hostClicks(host, 'create-start');
+  await host.waitForTimeout(RESULT_MS);
+  await call(host, `/matches/${code}/close`, {});
+}
+
+// Mind Games: the series runs and closes its match by itself; this waits for its last round.
+async function series(host: Page, code: string): Promise<void> {
+  for (;;) {
+    const match = await call<MatchState>(host, `/matches/${code}`);
+    const s = match?.series;
+    if (s !== null && s !== undefined && s.played >= s.rounds) break;
+    await host.waitForTimeout(2_000);
+  }
+}
+
+// Starts the match and plays it beside the watching loop; a move that fails is said in the log,
+// and the loop then reports the phase that never came.
+export async function drive(
+  host: Page,
+  player: Page,
+  match: { readonly code: string; readonly game: string },
+): Promise<void> {
+  const { code, game } = match;
+  await host.goto(gameUrl(`match/${code}`));
+  await hostClicks(host, 'start-round');
+  await host.keyboard.press('Escape');
+  let over = false;
+  const moves = game === 'mind-games' ? series(host, code) : twoRounds(host, code);
+  void moves
+    .catch((error: unknown) => {
+      console.log(`${game}: ${String(error)}`);
+    })
+    .finally(() => {
+      over = true;
+    });
+  void guessing(player, code, game, () => over).catch(() => undefined);
+}

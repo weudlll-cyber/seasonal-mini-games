@@ -68,7 +68,8 @@ function modeOf(v: ResultView): 'closeness' | 'distance' {
   return answers.some((g) => g.feedback.kind === 'closeness') ? 'closeness' : 'distance';
 }
 
-// The grid with the target, every guess, the legend of the round's mode.
+// The legend of the round's mode over the grid with the target and every guess: under the grid it lay
+// on the room's floor band.
 function Reveal(props: ResultPanelProps): ReactElement {
   const { view, viewerKey } = props;
   const v = view as ResultView;
@@ -81,6 +82,7 @@ function Reveal(props: ResultPanelProps): ReactElement {
           Target: {cellWords(target)}
         </p>
       )}
+      <HeatLegend mode={modeOf(v)} />
       <div className="st-board">
         <TileGrid
           map={v.map}
@@ -97,7 +99,6 @@ function Reveal(props: ResultPanelProps): ReactElement {
           label="The grid with the target and every guess."
         />
       </div>
-      <HeatLegend mode={modeOf(v)} />
     </div>
   );
 }

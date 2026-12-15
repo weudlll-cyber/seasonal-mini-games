@@ -97,6 +97,8 @@ export const ROUTES: readonly RouteCase[] = [
   // Development only and outside any session: the load check's cleanup (no load account here).
   { method: 'DELETE', path: '/api/v1/dev/load-accounts', allow: ALL, dev: true },
   { method: 'POST', path: '/api/v1/dev/quicktest', body: { bots: 0 }, allow: ACCOUNTS, dev: true },
+  // A crashed page may have lost its session, so the record needs none (O219).
+  { method: 'POST', path: '/api/v1/dev/client-error', body: {}, allow: ALL, dev: true },
   { method: 'GET', path: '/api/v1/admin/settings', allow: ADMIN_VIEW },
   { method: 'GET', path: '/api/v1/admin/settings/:id', allow: ADMIN_VIEW },
   { method: 'PUT', path: '/api/v1/admin/settings/:id', body: {}, allow: ADMIN_VIEW },

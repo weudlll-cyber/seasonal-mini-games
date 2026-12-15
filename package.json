@@ -4,9 +4,14 @@
   "private": true,
   "license": "AGPL-3.0-or-later",
   "type": "module",
-  "packageManager": "pnpm@12.27.0",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": ">=22"
+  },
+  "seasonalKit": {
+    "game": "mini-games",
+    "port": 4410,
+    "folder": "SeasonalPlay/mini-games"
   },
   "scripts": {
     "dev": "pnpm --parallel --filter @smg/server --filter @smg/web --filter @smg/admin run dev",
@@ -20,6 +25,7 @@
     "test:unit": "vitest run --project @smg/game-sdk --project @smg/guess-engine --project @smg/domain --project @smg/application --project @smg/contracts --project @smg-game/*",
     "test:coverage": "vitest run packages/game-sdk packages/guess-engine packages/domain packages/application games/guess-the-number games/safecracker games/bomb-defusal games/seasonal-target games/mind-games games/registry --coverage --testTimeout=20000",
     "e2e": "playwright test -c e2e/playwright.config.ts",
+    "play": "playwright test -c e2e/play.config.ts",
     "sweep": "playwright test -c e2e/playwright.config.ts --project=chromium --workers=3 sweep.spec.ts",
     "drill:dev": "bash ops/dev-drill.sh",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"
@@ -28,18 +34,18 @@
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.65.2",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.57.1",
-    "@types/node": "22.20.7",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.64.0",
+    "@types/node": "22.20.8",
     "@vitest/coverage-v8": "5.1.2",
     "eslint": "10.16.0",
-    "eslint-config-prettier": "10.1.9",
+    "eslint-config-prettier": "10.2.0",
     "eslint-import-resolver-typescript": "4.4.6",
     "eslint-plugin-boundaries": "7.4.5",
-    "knip": "6.49.0",
-    "lefthook": "2.3.1",
+    "knip": "6.55.0",
+    "lefthook": "2.3.2",
     "prettier": "3.10.2",
     "typescript": "5.9.3",
-    "typescript-eslint": "8.74.0",
+    "typescript-eslint": "8.75.0",
     "vitest": "5.1.2"
   }
 }

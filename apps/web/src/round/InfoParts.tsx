@@ -124,7 +124,7 @@ export function PhoneLine(p: {
         <span className="round-line-body">{line}</span>
         <span className="round-line-more">
           <span aria-hidden="true">›</span>
-          <span className="smg-visually-hidden">Details</span>
+          <span className="sk-visually-hidden">Details</span>
         </span>
       </button>
       <FocusPanel

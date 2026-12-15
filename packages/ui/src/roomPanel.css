@@ -1,0 +1,55 @@
+/*
+ * @file   packages/ui/src/roomPanel.css
+ * @module ui
+ * @brief  The panel of ./RoomPanel: a shell and a body that scrolls, with the kit's "More below".
+ *
+ * Responsibility: round 15, rule a (K127, K135). The shell does not scroll; its body does, and the kit's sign
+ *                 (@seasonal/kit scroll-box.css, since v0.60.4 the box's own bottom border) says that more lies below.
+ *                 The panel has no strip, colour or guard of its own (rounds 15 to 18). A table's head marked
+ *                 `data-pin="top"` is pinned to the body's top edge, with the viewer's row in it while it is out of sight (round 20).
+ * Used by:        ./RoomPanel
+ * Spec:           docs/spec/02-game-guess-the-number.md §9
+ */
+.room-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.room-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* A floor in rows (`floor`, ./RoomPanel): on a desktop the panel's height comes from its cell, never
+   from its list, and it is never lower than the list's first rows the caller names and the "More below"
+   strip. A grid gives it that room with a `min-content` row. The measure holds the panel's padding and
+   border, its frame. */
+html[data-sk-view='desktop'] .room-panel[data-floor='rows'] {
+  contain: size;
+  /* Its height where nothing stretches it, as the kit measures a part for its fit: the content's, to
+     which the frame is added. */
+  contain-intrinsic-block-size: calc(
+    var(--smg-rows-floor, 0px) + var(--sk-scroll-fade-height) - var(--smg-rows-frame, 0px)
+  );
+  min-block-size: calc(var(--smg-rows-floor, 0px) + var(--sk-scroll-fade-height));
+}
+
+/* The containing block of what is placed inside (the visually hidden labels of a list): else one far down the list
+   stretches the screen around the panel, which then scrolls by empty space (round 22: the result room by 57 px).
+   On the body's children, not on the body itself: a positioned scroll box is hit under its bottom strip by the rows
+   it has clipped there. No specificity, so a sticky or absolute part keeps its own position. */
+:where(.room-panel-body) > * {
+  position: relative;
+}
+
+/* A head marked `data-pin="top"` (a table's, or the standings' head) stays at the body's top edge while the rows scroll
+   under it. A row the caller puts in the head (the viewer's own, `data-own-pin`, shown by the caller's styles while
+   `data-own-seen="false"`, ./useOwnPin; round 20) is pinned the way the scene ranking pins its own row: above the
+   rows, so it covers none. */
+.room-panel-body [data-pin='top'] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--smg-scene-panel, var(--sk-color-surface));
+}

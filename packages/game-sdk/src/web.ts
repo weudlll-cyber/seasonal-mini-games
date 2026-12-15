@@ -115,6 +115,9 @@ export interface PlayerPanelProps {
   // When the open round ends by its time limit (server time), else null: for a game that
   // draws the round's clock in its scene (Bomb Defusal's timer).
   readonly endsAt?: number | null | undefined;
+  // True while the platform's inactivity line shows over the input (O71): a game's help line
+  // leaves the line its place (O244).
+  readonly inactivityShown?: boolean | undefined;
 }
 
 export interface SpectatorPanelProps {

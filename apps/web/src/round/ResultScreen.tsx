@@ -16,19 +16,21 @@
  *                 guess (O110, fitted with the first part, O111); then the team result and the
  *                 match standings (O54).
  * Depends on:     react, @seasonal/kit/react (ResultFrame, useFitScale), ./ResultPieces,
- *                 ./MatchStandings, ./ResultParts, ./RoomResult, ./RoundStandings, ./playerMarks,
+ *                 ./MatchStandings, ./ResultParts, ./ResultTeams, ./RoomResult, ./RoundStandings, ./playerMarks,
  *                 ./result.css, ./resultBoard.css, ./resultOwn.css, ./resultOwnPhone.css,
  *                 ./resultLines.css, ./resultClosest.css
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §8, §9, §10; docs/spec/03-seasonal-specials.md §5
  */
-import { ResultFrame, useFitScale } from '@seasonal/kit/react';
+import { ResultFrame, useDockView, useFitScale } from '@seasonal/kit/react';
 import type { GameWeb } from '@smg-game/registry/web';
+import { useFloorFits } from '@smg/ui';
 import type { ReactElement } from 'react';
 
 import { MatchStandings } from './MatchStandings.js';
 import { roundMarks } from './playerMarks.js';
-import { Placings, TeamLine, Teams } from './ResultParts.js';
+import { Placings } from './ResultParts.js';
+import { TeamLine, Teams } from './ResultTeams.js';
 import {
   AFTER_FONTS,
   closestOf,
@@ -56,9 +58,18 @@ function OwnResult(p: ResultProps & { readonly game: GameWeb }): ReactElement {
   const part = (which: 'reveal' | 'history') => (
     <GamePart state={state} game={p.game} viewerKey={p.viewerKey} part={which} />
   );
-  // The grid fills the height above the chat; its next-round box (the fixed part) shows whole
-  // at the screen's scale (O111).
-  const fit = useFitScale<HTMLElement>('mini-games', `${state.roundId}|own`, true, AFTER_FONTS);
+  // The grid fills the height above the chat. On a desktop its fixed parts are a hidden box, the
+  // rows of the game's reveal (the headline, the winners, the cards), and the standings at their floor in
+  // rows (@smg/ui RoomPanel); the standings and the next-round box scroll in their boxes, so the kit
+  // never counts their hidden rows (O221). A floor that moves fits the screen again (useFloorFits). On a phone the next-round box is the fixed part (./NextRound).
+  const phone = useDockView() === 'phone';
+  const [floors, floorsOf] = useFloorFits();
+  const fit = useFitScale<HTMLElement>(
+    'mini-games',
+    `${state.roundId}|own|${String(floors)}`,
+    true,
+    AFTER_FONTS,
+  );
   return (
     <section
       ref={fit}
@@ -73,13 +84,17 @@ function OwnResult(p: ResultProps & { readonly game: GameWeb }): ReactElement {
           <div className="round-result-lines-body">{part('history')}</div>
         </details>
       </div>
-      <RoundStandings
-        standings={p.standings}
-        results={state.results ?? []}
-        viewerKey={p.viewerKey}
-        round={p.roundNo ?? null}
-      />
+      <div ref={floorsOf} className="round-own-standings">
+        <RoundStandings
+          standings={p.standings}
+          results={state.results ?? []}
+          viewerKey={p.viewerKey}
+          round={p.roundNo ?? null}
+          boxed={!phone}
+        />
+      </div>
       {p.next}
+      {phone ? null : <span className="round-own-rows" data-sk-fit-fixed="" aria-hidden="true" />}
     </section>
   );
 }

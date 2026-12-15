@@ -1,0 +1,38 @@
+/*
+ * @file   apps/web/src/round/roomResultFit.css
+ * @module web/round
+ * @brief  The result room's fitted root, one box round the room (kit K158, K168).
+ *
+ * Responsibility: DECISIONS O216 P1, O221. The result room is a fitted root of the kit (`useFitScale`):
+ *                 the box fills the height above the chat, the room inside it takes the box's width and
+ *                 height, and the kit's `--fit` (0.6 to 1.5) sizes what the room multiplies by it. There
+ *                 is no page zoom and no un-zoom here any more (the page zoom of N1 is gone, O221). A
+ *                 desktop's grid gives way to the height above the chat (the list scrolls inside its box);
+ *                 a phone's room is as tall as its content, so a box under it is never overlapped.
+ * Used by:        ./RoomResult
+ * Spec:           docs/spec/04-software-architecture.md §4.6
+ */
+.round-result-fit {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* The room fills the root's box (its last row takes what is left), so the kit would find the fixed
+   parts exactly as tall as the box and never fitting (it keeps 1 px back for rounding, K168): the
+   room stands 2 px short of the box's bottom, in the room's own margin (not the root's padding, which
+   the kit counts as content), so the fit decides by what the parts need, and a part that needs more
+   than the room has still reaches past it. */
+.round-result-fit > .round-result--room {
+  flex: 1 1 auto;
+  margin-bottom: 2px;
+}
+
+/* Only a desktop's grid gives way to the height above the chat (it scrolls inside); a phone's room is
+   as tall as its content, so a box under it (the waiting area) is never overlapped (sweep run
+   48302106309: the board result's head and "All placings" over "Next round" at 320 to 900 px). The
+   kit's view mark on <html> (K167), no media query of our own (K155). */
+html[data-sk-view='desktop'] .round-result-fit,
+html[data-sk-view='desktop'] .round-result-fit > .round-result--room {
+  min-height: 0;
+}

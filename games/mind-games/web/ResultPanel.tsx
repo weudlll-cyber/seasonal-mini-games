@@ -9,8 +9,8 @@
  *                 children the platform places (the headline row across the width, then two
  *                 parts in the left column, ../../../apps/web/src/round/resultOwn.css): the
  *                 headline ("Winter wins!", "Spring and Winter win!", "Nobody wins this round.")
- *                 with the place and the players beside it ("Least chosen season · 160
- *                 players"); every winner in a panel of their own (./WinnersPanel); the round's
+ *                 with the place and who chose beside it ("Least chosen season · 25 of 30 chose · 5 made no
+ *                 choice", O220); every winner in a panel of their own (./WinnersPanel); the round's
  *                 options as cards in one row, each with its icon, name and final count on one
  *                 line and under it "✓ WINNER" or its reason ("not least chosen", "not chosen"),
  *                 no player names (O99). A winning card lifts and glows in its season's colour
@@ -127,7 +127,7 @@ export function ResultPanel(p: ResultPanelProps): ReactElement {
     <div className="mg-result" data-testid="mind-result">
       <header className="mg-result-head">
         <h1 data-testid="result-title">{resultTitle(r)}</h1>
-        {line === null ? null : <p data-testid="result-line">{line}</p>}
+        <p data-testid="result-line">{line}</p>
       </header>
       <WinnersPanel r={r} names={p.names} figures={p.figures} viewerKey={p.viewerKey} />
       <ul

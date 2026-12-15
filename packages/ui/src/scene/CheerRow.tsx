@@ -5,15 +5,17 @@
  *
  * Responsibility: the shared table scene (DECISIONS O203, O212 K2; the result's cheering winners).
  *                 Each winner is their own figure (./Figure, the kit's, laughing) on a disc in the
- *                 colour the game gives (the winning season's), name beneath. They jump once, one
+ *                 colour the game gives (the winning season's), name beneath on one line
+ *                 (../KeptName, kit K177). They jump once, one
  *                 after the other (`--smg-delay`, ./figure.css); under reduced motion they stand
  *                 still. As many
  *                 as fit the row's width are drawn (a winner's measured width each, `CHEER_PX` before
- *                 the first is measured), the rest counted as "+N". Which
+ *                 the first is measured), the rest counted as "+N". A game's CSS
+ *                 must not make a winner's width follow the number drawn: the measure would loop. Which
  *                 players won, and in which colour, is the game's; nothing is computed here.
  *                 The figures are decoration for a screen reader (./Figure); the names are text, and "+N
  *                 more" is a button that a game can open its list of every winner with.
- * Depends on:     react, ./Figure, ./useBox, ./figure.css
+ * Depends on:     react, ./Figure, ./useBox, ./figure.css, ../KeptName, ../movingMark
  * Used by:        games/mind-games/web/WinnersPanel
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
@@ -21,6 +23,8 @@ import { useLayoutEffect, useState, type CSSProperties, type ReactElement } from
 
 import { Figure } from './Figure.js';
 import { useBox } from './useBox.js';
+import { KeptName } from '../KeptName.js';
+import { stillAfterAnimation } from '../movingMark.js';
 
 export interface Cheerer {
   readonly key: string;
@@ -70,12 +74,12 @@ export function CheerRow(p: CheerRowProps): ReactElement {
           key={w.key}
           className="smg-cheerer"
           data-own={w.own}
+          data-sk-motion=""
+          {...stillAfterAnimation}
           style={{ '--smg-delay': `${String(i * STAGGER_MS)}ms` } as CSSProperties}
         >
           <Figure code={w.figure} seed={w.key} color={w.color} own={w.own} cheer />
-          <span className="smg-cheer-name" title={w.name}>
-            {w.name}
-          </span>
+          <KeptName name={w.name} className="smg-cheer-name" />
         </span>
       ))}
       {rest > 0 ? (

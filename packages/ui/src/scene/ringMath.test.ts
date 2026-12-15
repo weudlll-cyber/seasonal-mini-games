@@ -16,7 +16,15 @@
 import { describe, expect, it } from 'vitest';
 
 import { cheerFit } from './CheerRow.js';
-import { figureScale, placeOf, ringOf, rimLength, seatOrder, type SeatSpec } from './ringMath.js';
+import {
+  figureScale,
+  placeOf,
+  placesOf,
+  ringOf,
+  rimLength,
+  seatOrder,
+  type SeatSpec,
+} from './ringMath.js';
 
 const seat = (key: string, own = false): SeatSpec => ({ key, name: key, color: null, own });
 
@@ -74,6 +82,21 @@ describe('the ring', () => {
     // The chip at the top middle with a free place either side (O207).
     expect(thirtyOne.places).toBe(33);
     expect(thirtyOne.moreAngle).toBeCloseTo(360 * (17 / 33));
+  });
+
+  it('seats fewer players where the names leave room for fewer, the chip taking the rest', () => {
+    const many = Array.from({ length: 30 }, (_, i) => seat(`p${String(i)}`, i === 0));
+    // A rim of 1300 px with 46 px least between seats holds 28 places: the chip's three and 25 seats.
+    const room = placesOf(1300, 46);
+    expect(room).toBe(28);
+    const ring = ringOf(many, 0, room);
+    expect(ring.seats).toHaveLength(25);
+    expect(ring.more).toBe(5);
+    expect(ring.places).toBe(28);
+    // Everyone sits where the rim holds them all, and always the viewer.
+    expect(ringOf(many.slice(0, 20), 0, room).more).toBe(0);
+    expect(ringOf(many, 0, 2).seats.map((s) => s.key)).toEqual(['p0']);
+    expect(placesOf(1300, 0)).toBe(Number.POSITIVE_INFINITY);
   });
 });
 

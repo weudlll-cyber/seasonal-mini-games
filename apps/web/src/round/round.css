@@ -60,7 +60,9 @@
 }
 
 .round-live[data-view='desktop'][data-panel] {
-  grid-template-columns: minmax(0, 1fr) 340px 360px;
+  /* The info column and the panel give way to 15 and 16 rem in a narrow window (1024 x 600), so the stage keeps the width its
+     object needs and does not scroll (round 15, piece 3); from about 1300 px they are 340 and 360 px as before. */
+  grid-template-columns: minmax(0, 1fr) clamp(15rem, 26%, 340px) clamp(16rem, 28%, 360px);
   grid-template-areas:
     'bar bar bar'
     'stage info panel';

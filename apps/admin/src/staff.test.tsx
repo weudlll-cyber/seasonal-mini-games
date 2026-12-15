@@ -14,7 +14,7 @@
  *                 ./settings/History
  * Spec:           Bingo 11 §1; docs/spec/08-admin-settings.md §1
  */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ConfirmDialog } from './ConfirmDialog.js';
@@ -111,8 +111,10 @@ describe('the step-up', () => {
       '/me/2fa/step-up',
       '/admin/settings/security',
     ]);
-    await flush();
-    expect(screen.queryByRole('dialog')).toBeNull();
+    // The dialog closes in an update outside act: waited for, not timed.
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
   });
 
   it('gives the refusal back when the step-up is cancelled', async () => {

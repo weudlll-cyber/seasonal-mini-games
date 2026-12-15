@@ -125,6 +125,9 @@ export function Studio(p: StudioProps): ReactElement {
       viewerKey={p.viewerKey}
       ranking={{ ...p.view.ranking, renderRow, signature: rankSignature, figures: p.figures }}
       fitKey={fitKey.join('|')}
+      // Lines of text: where the object lacks the room it scrolls by whole rows, never half a
+      // line or half a heading ("Just in" gives way inside itself first, O247).
+      objectWholeRows
     />
   );
 }

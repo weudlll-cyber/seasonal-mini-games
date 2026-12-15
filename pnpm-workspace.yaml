@@ -40,5 +40,5 @@ overrides:
   # GHSA-xw65-4hp5-5hc7); 4.7.10 is the patch release that fixes them.
   handlebars@4.7.9: 4.7.10
   # socket.io-adapter 2.5.8 and engine.io-client 6.6.x (~8.21.0, no release with a newer range
-  # yet) pull ws 8.21.3 (GHSA-37g9-w4hg-h9qr); 8.23.1, which engine.io already uses, fixes it.
-  ws@8.21.3: 8.23.1
+  # yet) pull ws 8.21.3 (GHSA-37g9-w4hg-h9qr); 8.23.2 fixes it.
+  ws@8.21.3: 8.23.2

@@ -1,0 +1,129 @@
+/*
+ * @file   apps/web/src/round/roomResultTables.css
+ * @module web/round
+ * @brief  The lists and tables inside a result room's panels.
+ *
+ * Responsibility: DECISIONS O214 N5: the placings' heading and table, the team result's and "Closest to
+ *                 winning"'s rows, their dividers and their sizes in a narrow column. Split from
+ *                 ./roomResult.css (its line limit); the panels and the screen's layout are there.
+ * Spec:           docs/spec/02-game-guess-the-number.md §9
+ */
+/* The placings' heading and "All placings (N)" on one line, as "Closest to winning" and "All guesses (N)": the
+   button no longer takes a line under the rows (round 11, K127: the panel shows its rows whole). */
+.room-result-placings .round-placings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sk-space-1);
+}
+
+.room-result-placings .round-placings-head h2 {
+  margin: 0;
+}
+
+/* The rows' air follows the screen's scale as the text does (O111), so a smaller screen shows the
+   same rows in less height. */
+.round-result--room .round-table :is(th, td) {
+  padding-block: calc(var(--fit, 1) * var(--sk-space-1));
+}
+
+/* Icon, name and "(you)" on one line; the row is its cell's width (./result.css), not its text's. */
+.round-result--room .round-table .round-player {
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+/* A desktop's placings box keeps a name on one line (@smg/ui KeptName): the player column takes what
+   the others leave. */
+html[data-sk-view='desktop'] .room-result-placings .round-table td:has(.smg-kept-name) {
+  width: 100%;
+  max-width: 0;
+}
+
+/* Plain lists: no bullets, thin dividers between the rows; the team result's rows stand close, so four
+   teams under their heading are no taller than a board game's lower row. */
+.round-result--room .round-teams-result {
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  list-style: none;
+}
+
+/* "Closest to winning" in its half of the row: one column, ranked down, a row wrapping its words
+   under the name where it has no room, rather than cutting them. `[data-sk-view]` so that it wins
+   over the desktop's two columns (./closest.css), in which a long name broke inside its word. */
+html[data-sk-view] .round-result--room .round-closest-rows {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
+  grid-auto-flow: row;
+}
+
+.round-result--room .round-closest-row {
+  flex-wrap: wrap;
+  white-space: normal;
+}
+
+/* Such a name takes a line of its own before it breaks: the list's 50 % and the phone's 60 %
+   (./roundLog.css, ./closest.css) would break it beside room that is free. */
+html[data-sk-view] .round-result--room .round-closest-row .round-who {
+  max-width: 100%;
+}
+
+.round-result--room .round-teams-result > li + li,
+.round-result--room .round-closest-row + .round-closest-row,
+.round-result--room .round-table tbody tr + tr > * {
+  border-top: 1px solid color-mix(in srgb, var(--smg-scene-ink) 18%, transparent);
+}
+
+/* The room's tables in a column narrower than their set widths (a board game's placings at
+   1024 x 600, or names of 24 characters at 1279 x 663): laid out by their content, so "Guesses"
+   and "Points" keep their words' width and the player column gives way, its names to their first
+   ten characters (@smg/ui KeptName). */
+.round-result--room .round-table {
+  table-layout: auto;
+}
+
+/* A desktop's tables in the kit's small fitted size, as a phone's: in the room's narrow columns (the placings
+   at 1280 x 759) a name no longer breaks into three lines, so the floor's three rows are whole (O179, K138). */
+html[data-sk-view='desktop'] .round-result--room .round-table {
+  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+}
+
+/* A placings box narrower than its four headings and a name of 10 characters (O238) says "#", "Gs" and
+   "Pts", as a phone does (./result.css); the long word stays for a screen reader. The box's own width
+   decides, not the window's. A member's steps are part of the name's room (O246), so a table with
+   them needs the wider box; else they stand on a line of their own and the first three places are
+   no longer whole. */
+html[data-sk-view='desktop'] .round-result--room .room-result-placings {
+  container-type: inline-size;
+}
+
+@container (max-width: 21rem) {
+  .round-result--room .round-table .round-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .round-result--room .round-table .round-short {
+    display: inline;
+  }
+}
+
+@container (max-width: 28rem) {
+  .round-result--room .round-table:has(.sk-steps) .round-long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .round-result--room .round-table:has(.sk-steps) .round-short {
+    display: inline;
+  }
+}

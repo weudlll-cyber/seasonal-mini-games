@@ -9,7 +9,7 @@
  *                 of the cooldown go to the game, so its button reads "Wait 6 s" (T125). A
  *                 board game also gets the stage, the box it draws its board into (O51). From
  *                 the inactivity warning point the countdown line above the input
- *                 (./InactivityLine, O71). Once the player solved (individual mode), a short
+ *                 (./InactivityLine, O71; the game's input is told while it shows, O244). Once the player solved (individual mode), a short
  *                 notice with their place instead (O25), or in the game's words for finding
  *                 ("You hit the target.", O136), and a board game's board stays in the stage,
  *                 read-only (`done`, T78, O136); once out of time, the notice that
@@ -33,7 +33,7 @@ import { useState, type ReactElement } from 'react';
 import { intent, serverNow } from '../live/socket.js';
 import { CooldownRing } from './CooldownRing.js';
 import { timingOf } from './InfoParts.js';
-import { InactivityLine } from './InactivityLine.js';
+import { InactivityLine, inactivityDue } from './InactivityLine.js';
 import { colorsOf } from './RoundSide.js';
 import { codeText, guessRefusal, solvedText } from './roundText.js';
 import { roundMarks } from './playerMarks.js';
@@ -144,6 +144,7 @@ export function InputRow({
     timing: timingOf(state),
     own,
     standings,
+    inactivityShown: inactivityDue(state.ownInactivity, now),
   };
   const notice = me === null ? null : noticeOf(me, game.text.found);
   if (notice !== null) {

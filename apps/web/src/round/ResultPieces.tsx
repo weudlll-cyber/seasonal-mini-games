@@ -24,7 +24,8 @@ import { roundMarks } from './playerMarks.js';
 import { colorsOf } from './RoundSide.js';
 import { endHeadline, marginText } from './roundText.js';
 
-// The kit fits again once web fonts have loaded (T404; a WebKit wrap that ran 32 px over).
+// The kit fits again once web fonts have loaded (T404; a WebKit wrap that ran 32 px over). The fit
+// grows above 1 as the kit's does (K158; no page zoom does it any more, O221).
 export const AFTER_FONTS = { afterFonts: true } as const;
 
 export interface ResultProps {

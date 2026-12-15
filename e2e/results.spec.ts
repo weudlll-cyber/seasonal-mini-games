@@ -79,9 +79,10 @@ async function closestDocked(page: Page, desktop: boolean): Promise<void> {
   await closest.getByTestId('all-guesses').click();
 }
 
-// The screen's scale (O111): at each size the first part and the whole of "Closest to winning"
-// (its head and every row) show inside the result's scroll box without scrolling, or, where
-// they cannot (a small phone), the scale stands at its floor; no closest-miss line.
+// The screen's scale (O111, O221): at each size the first part and the box of "Closest to winning"
+// (its head and a floor of rows, the rest scrolling in it on a desktop; every row on a phone) show
+// inside the result's scroll box without the page scrolling, or, where they cannot (a small phone),
+// the scale stands at its floor; no closest-miss line.
 const FIT_SIZES = [
   { width: 1536, height: 768 },
   { width: 1280, height: 720 },
@@ -105,7 +106,10 @@ async function closestInView(page: Page): Promise<void> {
         !/(auto|scroll|hidden)/.test(getComputedStyle(box).overflowY)
       )
         box = box.parentElement ?? document.documentElement;
-      const closest = res.querySelector('[data-testid="result-closest"]') as HTMLElement;
+      // The panel's box: on a desktop with the chat docked its rows scroll inside it past the floor of
+      // rows the fit keeps for it (O221), so the box is what must lie in view, on a phone the list is whole.
+      const closest = (res.querySelector('.room-result-guesses') ??
+        res.querySelector('[data-testid="result-closest"]')) as HTMLElement;
       return {
         scale: Number((res as HTMLElement).dataset['skFitScale']),
         left:

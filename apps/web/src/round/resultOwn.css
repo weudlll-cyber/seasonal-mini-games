@@ -8,10 +8,13 @@
  *                 the headline over the left column, "Round history" (./resultLines.css) in the
  *                 head row's right cell (O186); left the game's winners and cards, then the
  *                 standings in as many columns as the width holds (O213 M6), taking the rest,
- *                 their head and first three places whole (K138), scrolling inside where they
- *                 still do not fit, under an opaque title with the kit's fade and
- *                 the viewer's row stuck to the foot (O207); right, 376 px, the next-round box.
- *                 The phone's layout: ./resultOwnPhone.css. The viewer's row in amber, AA (T362).
+ *                 never lower than their head and first three places (K138, @smg/ui RoomPanel
+ *                 `floor`), scrolling inside where they do not fit, under their opaque head with
+ *                 the viewer's own line pinned while their row is out of sight (O229); right,
+ *                 376 px, the next-round box.
+ *                 What both views share stands without a view; the desktop's under its view mark here,
+ *                 the phone's in ./resultOwnPhone.css, so neither undoes the other. The viewer's row in
+ *                 amber, AA (T362).
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
 .round-result--own {
@@ -19,11 +22,13 @@
   position: relative;
   min-height: 0;
   display: grid;
+}
+
+html[data-sk-view='desktop'] .round-result--own {
   /* The reference's right column: 340 px of content and its padding (T366). */
   grid-template-columns: minmax(0, 1fr) 376px;
-  /* The standings at least as tall as their head and the first three places whole (K138, O207), in
-     px: a floor in rem doubles at a 32 px root font and pushed the grid past its room (sweep). */
-  grid-template-rows: auto auto auto minmax(150px, 1fr);
+  /* The standings are never lower than their head and first three places (@smg/ui RoomPanel `floor`). */
+  grid-template-rows: auto auto auto minmax(min-content, 1fr);
   /* The screen's scale (`--fit`, ./useFit, O111): 1 where the grid has the room. */
   gap: calc(var(--fit, 1) * 14px) calc(var(--fit, 1) * 20px);
   /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
@@ -57,14 +62,32 @@
   grid-column: 1;
 }
 
-.round-result--own > .round-standings {
+/* The standings' wrapper is no box: it hears their floor move (./ResultScreen). */
+.round-own-standings {
+  display: contents;
+}
+
+html[data-sk-view='desktop'] .round-result--own .round-standings {
   grid-row: 4;
   grid-column: 1;
 }
 
-.round-result--own > .next-round {
+/* The next-round box fills its cells and never sets their height (size containment): the rows are the
+   game's reveal's and the standings' floor, and its pre-picks scroll inside it (O221). */
+html[data-sk-view='desktop'] .round-result--own > .next-round {
   grid-row: 2 / 5;
   grid-column: 2;
+  contain: size;
+}
+
+/* The fit's fixed parts on a desktop (./ResultScreen): a hidden box, the rows of the reveal (the headline,
+   the winners, the cards), and the standings, which state their floor in rows (@smg/ui RoomPanel `floor`): they
+   scroll in their cell, so the kit counts the floor and never the hidden rows. */
+.round-own-rows {
+  grid-row: 1 / 4;
+  grid-column: 1;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 /* The panels: the surface, a hairline, the reference's radius. */
@@ -76,41 +99,41 @@
   background: color-mix(in srgb, var(--sk-color-surface) 72%, transparent);
 }
 
-/* The kit's scroll box (./RoundStandings): its "More below" fade ends in the panel's ground. */
+/* The panel (./RoundStandings, @smg/ui RoomPanel): the shell keeps the padding, its body scrolls with the head and the rows,
+   and the kit's "More below" is the box's own bottom border (kit v0.60.4). A desktop (the reference
+   composition, N1): 10 px above and below (O207), at the screen's scale like the rest of this grid
+   (`--fit`, O221). */
 .round-standings {
-  --sk-scroll-fade: var(--sk-color-surface);
-  /* A slim fade, so the box's floor (the head and the rows of the first three) stays small. */
-  --sk-scroll-fade-height: 1.25rem;
   position: relative;
+}
+
+html[data-sk-view='desktop'] .round-standings {
+  padding: calc(var(--fit, 1) * 10px) 18px;
+}
+
+.round-standings > .room-panel-body {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 14px 18px;
-  overflow-y: auto;
 }
 
-/* A desktop's viewer row stays in sight at the panel's foot, above the fade, on an opaque ground,
-   while the panel opens at its first three (K138, O207). */
-.round-standings-rows .round-standing[data-own='true'] {
-  position: sticky;
-  bottom: var(--sk-scroll-fade-height, 0px);
-  z-index: 1;
-  background: var(--sk-scroll-fade);
-  border-radius: 8px;
+/* The head stays at the box's top edge while the rows scroll under it (T366, `data-pin="top"`, @smg/ui RoomPanel), and the
+   viewer's own line joins it while their row is out of sight (round 20: the way the round rankings pin the viewer, above the
+   rows, so it covers none; before, the row was stuck to the foot and covered the row above it where its place lay across
+   the edge, O207). The ground is this panel's. */
+html[data-sk-view='desktop'] .round-standings > .room-panel-body > .round-standings-pin {
+  background: var(--sk-color-surface);
 }
 
 .round-standings-head {
-  /* The title stays in view while the rows scroll under it (T366). */
-  position: sticky;
-  z-index: 1;
-  top: -14px;
-  margin: -14px -18px 0;
-  padding: 14px 18px 6px;
-  background: var(--sk-color-surface);
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: var(--sk-space-2);
+}
+
+html[data-sk-view='desktop'] .round-standings-head {
+  padding: 0 0 6px;
 }
 
 .round-standings-head h2 {
@@ -122,16 +145,19 @@
   font-size: var(--sk-font-size-small);
 }
 
-/* As many columns of at least 15 rem as the box's width holds in the reference picture (O213 M6;
-   the same at every desktop size, N1), filled row by row, so the places read across; the rest
-   scrolls in the box. */
 .round-standings-rows {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   column-gap: 28px;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* As many columns as the box's width holds (O213 M6), each at least wide enough for a name of the longest
+   length whole beside its place and numbers (21 rem), filled row by row, so the places read across; the
+   rest scrolls in the box. */
+html[data-sk-view='desktop'] .round-standings-rows {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
 }
 
 .round-standing,
@@ -141,9 +167,28 @@
   align-items: center;
   gap: 10px;
   margin: 0;
+}
+
+.round-standing {
+  border-top: 1px solid var(--sk-color-border);
+}
+
+/* The desktop's rows, 5 px above and below (T367) at the screen's scale; the pinned own line, shown only
+   while the viewer's row is out of sight, 7 px. */
+html[data-sk-view='desktop'] .round-standing {
+  padding: calc(var(--fit, 1) * 5px) 8px;
+  font-size: var(--sk-font-size-body);
+}
+
+html[data-sk-view='desktop'] .round-standings-own {
+  display: none;
   padding: 7px 8px;
   border-top: 1px solid var(--sk-color-border);
   font-size: var(--sk-font-size-body);
+}
+
+html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] .round-standings-own {
+  display: flex;
 }
 
 .round-standing-place {
@@ -152,7 +197,7 @@
   color: var(--sk-color-text-muted);
 }
 
-/* The name whole, wrapping (O214 N4). */
+/* The name's room: whole, wrapping on a phone (O214 N4), one line on a desktop (./playerName.css). */
 .round-standing-name {
   flex: 1;
   min-width: 0;
@@ -162,16 +207,22 @@
 
 .round-standing-round {
   flex: none;
-  width: 44px;
   color: var(--sk-color-text-muted);
   text-align: right;
 }
 
 .round-standing-total {
   flex: none;
-  width: 36px;
   font-weight: var(--sk-font-weight-strong);
   text-align: right;
+}
+
+html[data-sk-view='desktop'] .round-standing-round {
+  width: 44px;
+}
+
+html[data-sk-view='desktop'] .round-standing-total {
+  width: 36px;
 }
 
 /* The viewer: bold amber, the place and the round too. */
@@ -186,31 +237,4 @@
   color: inherit;
 }
 
-/* The own line is the phone's (below). */
-.round-standings-own {
-  display: none;
-}
-
 /* "Round history", its button and list: ./resultLines.css. */
-
-/* A desktop (the reference composition, N1): the standings' rows 5 px above and below (T367), the
-   box's padding and floor 8 px less, so the grid fits above the strip (O207). */
-@media (min-width: 900px) and (orientation: landscape) {
-  .round-result--own {
-    grid-template-rows: auto auto auto minmax(142px, 1fr);
-  }
-
-  .round-standings {
-    padding-block: 10px;
-  }
-
-  .round-standings-head {
-    top: -10px;
-    margin-top: -10px;
-    padding-top: 10px;
-  }
-
-  .round-standing {
-    padding-block: 5px;
-  }
-}

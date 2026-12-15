@@ -31,10 +31,8 @@
   padding: var(--sk-space-1) var(--sk-gutter);
 }
 
-@media (max-width: 899px), (orientation: portrait) {
-  #root .shell-main:has(.focus-mode) {
-    padding: var(--sk-space-1) 0.5rem;
-  }
+html[data-sk-view='phone'] #root .shell-main:has(.focus-mode) {
+  padding: var(--sk-space-1) 0.5rem;
 }
 
 /* The kit's game bar (@seasonal/kit/bar.css) is the round view's `bar` area; its buttons are the
@@ -121,10 +119,8 @@
 }
 
 /* A phone: the pill is as high as the kit's 44 px buttons. */
-@media (max-width: 899px), (orientation: portrait) {
-  .sk-game-bar .round-season {
-    min-height: var(--sk-hit-target);
-  }
+html[data-sk-view='phone'] .sk-game-bar .round-season {
+  min-height: var(--sk-hit-target);
 }
 
 /* The phone layout (./useRoundView): a panel is a sheet from the row under the bar to the one

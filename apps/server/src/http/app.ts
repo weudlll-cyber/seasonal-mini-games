@@ -59,6 +59,7 @@ import { registerAdminRounds } from './routes/adminRounds.js';
 import { registerAdminSettings } from './routes/adminSettings.js';
 import { registerLeaderboardRoutes } from './routes/leaderboards.js';
 import { registerMatchRoutes } from './routes/matches.js';
+import { registerClientError } from './routes/clientError.js';
 import { registerQuickTest } from './routes/quickTest.js';
 import { registerRoundRoutes } from './routes/rounds.js';
 import { registerSeasonRoutes } from './routes/seasons.js';
@@ -269,6 +270,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   const integration = { ...deps, features, embeds, audit, cookie, sessionEnds, runtime };
   const webhooks = registerIntegration(fastify, integration);
   if (isDev) registerQuickTest(fastify, { play, pool: deps.pool, settings });
+  if (isDev) registerClientError(fastify);
   fastify.addHook('onClose', () => runtime.stop());
   return {
     fastify,

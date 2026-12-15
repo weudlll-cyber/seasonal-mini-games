@@ -7,10 +7,11 @@
  *                 defaults from the kit's: `--smg-scene-bg` (the backdrop), `--smg-scene-panel` and
  *                 `--smg-scene-ink` (the side parts' solid ground and its text, 4.5:1 or more),
  *                 `--smg-scene-gold` and `--smg-scene-gold-ink` (the viewer's own row), and
- *                 `--smg-scene-flash` (a changed row's glow). A desktop (a landscape window of
- *                 900 px or more, the platform's one switch, N1): the scene is one composition
- *                 (`[data-composition]`, O211 H5), the standings, the object and the ranking side
- *                 by side at the reference 1280 × 720, in `u` (the platform's composition.css),
+ *                 `--smg-scene-flash` (a changed row's glow). A desktop (the kit's view, its mark
+ *                 `data-sk-view` on <html>, K167; no media query of our own, K155): the scene is one
+ *                 composition (`[data-composition]`, O211 H5), the standings, the object and the
+ *                 ranking side by side at the design size 1280 × 720, in `u` (the platform's
+ *                 composition.css; the kit's fit scales it, O221),
  *                 with no layout switch per size; the ranking's own row is pinned above the list
  *                 unless it is the first row, the list scrolls in its box. A phone: the object,
  *                 then (under the platform's input row) the own row and the ranking filling the
@@ -85,6 +86,12 @@
   overflow: hidden auto;
 }
 
+/* Its "More below" lies on the game's room, often dark: the words take the room's own ink, not the
+   page's muted grey (round 22). */
+.smg-scene .smg-scene-object.smg-scene-object::after {
+  color: var(--smg-scene-on-bg, var(--sk-color-text-muted));
+}
+
 /* A row of the standings or the ranking: the place, then the rest in one line where it fits; a
    long part wraps, nothing is cut. */
 .smg-scene-row {
@@ -109,8 +116,12 @@
 
 .smg-scene-name {
   flex: 1 1 auto;
-  min-width: 0;
-  overflow-wrap: anywhere;
+}
+
+/* A standing's name keeps its first ten characters (../KeptName): in a row without that room the
+   points go under it. */
+.smg-scene-standings .smg-scene-row {
+  flex-wrap: wrap;
 }
 
 .smg-scene-points {
@@ -135,34 +146,42 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* The viewer's row once more at the list's top edge, only while their own row is out of sight (O229,
+   ../useOwnPin marks the box `data-own-seen`): the rows scroll under it, none lies under it at rest. */
+.smg-scene-rank-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
 .smg-scene-own {
-  flex: none;
+  display: none;
+}
+
+.smg-scene-rank-box[data-own-seen='false'] .smg-scene-own {
   display: flex;
   align-items: center;
   gap: var(--sk-space-1);
-  margin-bottom: var(--sk-space-1);
 }
 
 /* The list's box: it fills what the caption and the own row leave, scrolls inside, and keeps a
-   floor of rows in sight; the kit's fade ends in the panel's ground. */
+   floor of rows in sight; the kit's "More below" is the box's own bottom border (kit v0.60.4), so the floor counts it. */
 .smg-scene-rank-box {
-  --sk-scroll-fade: var(--smg-scene-panel);
-  --sk-scroll-gap: 2px;
-
   flex: 1 1 0;
-  min-height: calc(var(--smg-scene-floor-rows) * (var(--smg-scene-row) + 2px));
+  min-height: calc(
+    var(--smg-scene-floor-rows) * (var(--smg-scene-row) + 2px) + var(--sk-scroll-fade-height)
+  );
   overflow-y: auto;
 }
 
-/* A desktop: the scene's parts side by side in one row (their columns: the picture, below). */
-@media (min-width: 900px) and (orientation: landscape) {
-  .smg-scene {
-    grid-template-rows: minmax(0, 1fr);
-  }
+/* A desktop (the kit's view mark on <html>, K167): the scene's parts side by side in one row (their
+   columns: the picture, below). */
+html[data-sk-view='desktop'] .smg-scene {
+  grid-template-rows: minmax(0, 1fr);
+}
 
-  .smg-scene-standings {
-    align-self: start;
-  }
+html[data-sk-view='desktop'] .smg-scene-standings {
+  align-self: start;
 }
 
 /* A desktop: one picture (`data-composition`, O211), designed at 1280 × 720 (1224 × 410 px, the stage
@@ -172,6 +191,10 @@
    for CI's wider Linux font, the comment under it), the padding small, every text the picture's. */
 .smg-scene[data-composition] {
   --composition-width: 76.5;
+  /* The width without the standings' column (12 rem and its gap less): where the platform drops that column beside an
+     open panel, which shows the players (apps/web ./roundScene.css), the kit's fixed part is this narrow and the
+     picture fits the narrower frame at the kit's floor or above (round 16, Q1). */
+  --composition-width-dropped: 62;
   --composition-height: 25.625;
   --smg-scene-ranking-width: calc(26 * var(--u));
 
@@ -185,22 +208,32 @@
 }
 
 /* A row in the picture: the picture's 20 px text on a line of 1.2, so the ranking keeps its four
-   rows in sight at the reference with rows of two lines and an own row of three (journeys 24 to 26
-   on CI's wider Linux font). */
+   rows in sight at the reference with rows of two lines (journeys 24 to 26 on CI's wider Linux
+   font). */
 .smg-scene[data-composition] .smg-scene-row {
   padding: calc(0.1 * var(--u)) calc(0.35 * var(--u));
   font-size: var(--scene-text);
   line-height: 1.2;
 }
 
-/* The ranking's padding and the own row's margin thin in the picture, so the list keeps four rows
-   in Bomb Defusal's lower picture too (02c §11.1). */
+/* The ranking's padding thin in the picture, so the list keeps four rows in Bomb Defusal's lower
+   picture too (02c §11.1). */
 .smg-scene[data-composition] .smg-scene-ranking {
   padding: calc(0.25 * var(--u)) var(--sk-space-2);
 }
 
-.smg-scene[data-composition] .smg-scene-own {
-  margin-bottom: calc(0.25 * var(--u));
+/* The standings' column is narrow: thin sides, so a name has the room (round 22). */
+.smg-scene[data-composition] .smg-scene-standings {
+  padding-inline: var(--sk-space-1);
+}
+
+.smg-scene[data-composition] .smg-scene-standings .smg-scene-row {
+  gap: calc(0.3 * var(--u));
+  padding-inline: calc(0.2 * var(--u));
+}
+
+.smg-scene[data-composition] .smg-scene-standings .smg-scene-place {
+  min-width: 1ch;
 }
 
 .smg-scene[data-composition] .smg-scene-caption {
@@ -208,20 +241,20 @@
 }
 
 /* A phone: the platform makes the scene a subgrid round its input row; the object is small. */
-@media (max-width: 899px), (orientation: portrait) {
-  .smg-scene {
-    --smg-scene-floor-rows: 3;
+html[data-sk-view='phone'] .smg-scene {
+  --smg-scene-floor-rows: 3;
 
-    gap: var(--sk-space-1);
-    padding: var(--sk-space-1);
-  }
-
-  .smg-scene-standings {
-    display: none;
-  }
+  gap: var(--sk-space-1);
+  padding: var(--sk-space-1);
 }
 
-/* A changed row flashes once (./useFlash): a glow that fades; none under reduced motion. */
+html[data-sk-view='phone'] .smg-scene-standings {
+  display: none;
+}
+
+/* A changed row flashes once (./useFlash): a glow that fades; none under reduced motion. The glow
+   stays inside the row: an outer one of a row just out of the list's sight would show as a line
+   under the last row in sight. */
 @media (prefers-reduced-motion: no-preference) {
   .smg-scene-row[data-flash='true'] {
     animation: smg-scene-flash 1.2s ease-out;
@@ -232,7 +265,7 @@
   from {
     box-shadow:
       inset 0 0 0 2px var(--smg-scene-flash),
-      0 0 0.75rem var(--smg-scene-flash);
+      inset 0 0 0.75rem var(--smg-scene-flash);
   }
 
   to {

@@ -79,7 +79,7 @@ function Recent({ p }: { readonly p: PlayerProfileView }): ReactElement {
       ) : (
         <div className="round-table-wrap">
           <table className="round-table" data-testid="profile-recent">
-            <caption className="smg-visually-hidden">Last rounds</caption>
+            <caption className="sk-visually-hidden">Last rounds</caption>
             <thead>
               <tr>
                 <th scope="col">Match</th>

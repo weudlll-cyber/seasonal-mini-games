@@ -70,7 +70,7 @@ function WireTag(p: {
       <span className="bd-art-swatch" aria-hidden="true" />
       <span className="bd-art-name">
         {drawn.wire}
-        <span className="smg-visually-hidden">{state}</span>
+        <span className="sk-visually-hidden">{state}</span>
       </span>
     </li>
   );
@@ -86,7 +86,14 @@ function Digits(p: {
   const [min, sec] = (p.shown ?? running).split(':');
   const centre = shareOf({ x: DISPLAY.x + DISPLAY.w / 2, y: DISPLAY.y + DISPLAY.h / 2 });
   return (
-    <span className="bd-art-timer" style={centre} data-testid="bomb-timer" aria-hidden="true">
+    <span
+      className="bd-art-timer"
+      style={centre}
+      data-testid="bomb-timer"
+      // Marked while it counts down (kit K171).
+      data-sk-motion={p.shown === undefined && p.clock !== null ? '' : undefined}
+      aria-hidden="true"
+    >
       {min}
       <span className="bd-colon">:</span>
       {sec}

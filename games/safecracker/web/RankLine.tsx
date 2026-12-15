@@ -100,7 +100,7 @@ export function RankLine(p: {
           </span>
           <Pegs pegs={answer.pegs ?? []} />
           {/* The counts in words for a screen reader; the pegs say them to the eye. */}
-          <span className="smg-visually-hidden">: {answer.text}</span>
+          <span className="sk-visually-hidden">: {answer.text}</span>
         </span>
       )}
       <span className="sc-rank-tries">{triesText(p.row.tries)}</span>

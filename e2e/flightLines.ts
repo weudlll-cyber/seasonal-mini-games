@@ -9,7 +9,8 @@
  *                 nameless flight took first); a group "×N" has N such lines and no
  *                 name; a single flight is named only when its line is shown (a first choice,
  *                 or a switch with switches visible), never on the phone layout, and a lone one
- *                 whose name fits its card is named; one flight per from → to in a wave. Each
+ *                 (the only one into its card, with no "+N" slot beside it) whose name fits its
+ *                 card is named; one flight per from → to in a wave. Each
  *                 function is self-contained but for the others here and ./flightChecks', so
  *                 ./flightProbe can send them to the page as text.
  * Depends on:     ./flightChecks (types, bad, inner)
@@ -129,9 +130,19 @@ export function names(
   const seen = new Map<string, number>();
   const flights = wave.filter((f) => f.classList.contains('mg-flight'));
   const into = (to: string | null) => flights.filter((f) => f.getAttribute('data-to') === to);
+  // A card whose wave had more flights than it holds shows one flight and "+N" (`mg-more`): the
+  // flight shares the card with that slot, so it is not alone, whatever the flights alone say
+  // (journey 44's flake on master CI 48246996706: "winter>autumn flies alone without bot-11",
+  // a flight placed beside the "+N" slot whose name had no room there).
+  const crowded = new Set(
+    wave.filter((f) => f.classList.contains('mg-more')).map((f) => f.getAttribute('data-to')),
+  );
   // Single flights first, so a group never takes a named one's line.
   const ones = flights
-    .map((f) => ({ ...flightOf(f), lone: into(f.getAttribute('data-to')).length === 1 }))
+    .map((f) => {
+      const to = f.getAttribute('data-to');
+      return { ...flightOf(f), lone: into(to).length === 1 && !crowded.has(to) };
+    })
     .sort((a, b) => a.n - b.n);
   for (const one of ones) {
     p.out.flights += 1;

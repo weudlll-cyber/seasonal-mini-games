@@ -11,13 +11,14 @@
  *                 step. Equal places share the number. Which players placed is the caller's; nothing
  *                 is computed here. The figures are decoration for a screen reader; the list says
  *                 each place and name in words.
- * Depends on:     react, ./Figure, ./podium.css
+ * Depends on:     react, ./Figure, ./NameWords, ./podium.css
  * Used by:        apps/web/src/round/ResultStage
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
 import type { ReactElement } from 'react';
 
 import { Figure } from './Figure.js';
+import { NameWords } from './NameWords.js';
 
 import './podium.css';
 
@@ -49,8 +50,8 @@ export function Podium({ places }: { readonly places: readonly PodiumPlace[] }):
           <span className="smg-podium-figure">
             <Figure code={p.figure} seed={p.key} color={null} own={p.own} cheer />
           </span>
-          <span className="smg-podium-name" title={p.name}>
-            {p.name}
+          <span className="smg-podium-name smg-name-fit" title={p.name}>
+            <NameWords name={p.name} />
           </span>
           <span className="smg-podium-step">
             <span className="smg-podium-no">{p.place}</span>

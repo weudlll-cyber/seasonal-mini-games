@@ -90,7 +90,7 @@ export function GuessInput(props: GtnPlayerProps): ReactElement {
     <div className="gtn-input">
       <form className="gtn-guess" onSubmit={submit}>
         {props.ring}
-        <label className="smg-visually-hidden" htmlFor="gtn-value">
+        <label className="sk-visually-hidden" htmlFor="gtn-value">
           Your guess
         </label>
         <input
