@@ -99,7 +99,11 @@ export function AuditPage(): ReactElement {
         </button>
         {chain === null ? null : <span role="status">{chain}</span>}
       </div>
-      <AuditTable items={items} />
+      {items.length === 0 ? (
+        <p className="smg-muted">No entries to show.</p>
+      ) : (
+        <AuditTable items={items} />
+      )}
       {items.length >= 50 ? (
         <button type="button" className="sk-btn" onClick={() => void load(items.at(-1)?.id)}>
           Older

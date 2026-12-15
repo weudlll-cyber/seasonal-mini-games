@@ -51,7 +51,7 @@
    chat bar: about 24 rem): the page is then that high and scrolls, so the parts stand one under the other and
    the build badge after them, none over it (sweep run 49500075800: the chat bar over the badge at 320 x 568
    with a 32 px font). Where the screen has the room the rule is the one above. */
-html[data-sk-view='phone'] #root:has(.one-screen):has(.match-docked) {
+html[data-sk-view='phone'] #root:has(.one-screen):has(.sk-docked) {
   height: max(var(--sk-visible-height, 100dvh), 24rem);
 }
 

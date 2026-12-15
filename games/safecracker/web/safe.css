@@ -27,11 +27,11 @@ html[data-sk-view='desktop'] .sc-result {
 .sc-result-safe {
   /* The frame round the opening is a shadow, which takes no room of its own: the margin gives it
      that room, or the headline and the lists cut it. */
-  --sc-frame: 0.6rem;
+  --sc-frame: calc(0.6rem * var(--fit, 1));
 
   position: relative;
   /* Written with the kit's `--fit`, so the safe follows the result's scale (O221). */
-  width: calc(9.5rem * var(--fit, 1));
+  width: calc(8.5rem * var(--fit, 1));
   aspect-ratio: 1;
   /* At the right, room for the door swung open. */
   margin: var(--sc-frame) calc(2.25rem * var(--fit, 1)) var(--sc-frame) var(--sc-frame);

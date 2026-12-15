@@ -16,7 +16,9 @@
  */
 .round-result--own:has(.mg-result) {
   /* At the result's scale (`--fit`, O221): the room's edge gives way where the screen is tight. */
-  padding: calc(var(--fit, 1) * var(--sk-space-2));
+  /* It stops at 1 px at the kit's smallest scale (0.6), where the result still has to fit above a docked chat
+     at 1024 x 600 (sweep run 49512882156). */
+  padding: min(calc(var(--fit, 1) * var(--sk-space-2)), calc(1px + (var(--fit, 1) - 0.6) * 37.5px));
   color: var(--smg-on-room);
   background: var(--smg-room);
   box-shadow: var(--smg-room-shadow);
@@ -86,7 +88,7 @@ html[data-sk-view='desktop'] .round-result--own .mg-result-head {
    between the rows, so the standings keep their first three rows whole (K138) and the grid fits the
    page's room (O207); nothing is left out. */
 html[data-sk-view='desktop'] .round-result--own:has(.mg-result) {
-  row-gap: calc(var(--fit, 1) * 10px);
+  row-gap: min(calc(var(--fit, 1) * 10px), calc(2px + (var(--fit, 1) - 0.6) * 20px));
 }
 
 html[data-sk-view='desktop'] .round-result--own .mg-winners {
