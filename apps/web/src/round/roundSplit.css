@@ -57,7 +57,9 @@
    picture is fitted to the narrower frame (the game draws it without the room of the hidden info column,
    O211) and no name of its table runs under the panel (the kit's finding of 2026-12-15). */
 .round-live[data-view='desktop'][data-layout='split'][data-panel] {
-  grid-template-columns: minmax(0, 1fr) 360px;
+  /* 360 px where there is room, 30 % of a narrow window at least 16 rem: the picture keeps a frame at least
+     as wide as its smallest scale needs (1024 x 600, sweep run 49500075800). */
+  grid-template-columns: minmax(0, 1fr) clamp(16rem, 30%, 360px);
   grid-template-areas:
     'bar bar'
     'strip panel'

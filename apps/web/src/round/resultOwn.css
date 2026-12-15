@@ -30,7 +30,10 @@ html[data-sk-view='desktop'] .round-result--own {
   /* The standings are never lower than their head and first three places (@smg/ui RoomPanel `floor`). */
   grid-template-rows: auto auto auto minmax(min-content, 1fr);
   /* The screen's scale (`--fit`, ./useFit, O111): 1 where the grid has the room. */
-  gap: calc(var(--fit, 1) * 14px) calc(var(--fit, 1) * 20px);
+  /* The air between the rows gives way faster under 0.8 and stops at 2 px at the floor, so a result at the
+     smallest scale fits a 1024 x 600 window (sweep run 49500075800, as ./roomResult.css `--room-gap`). */
+  gap: min(calc(var(--fit, 1) * 14px), calc(2px + (var(--fit, 1) - 0.6) * 30px))
+    calc(var(--fit, 1) * 20px);
   /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
      cutting its standings or reaching over the chat (sweep 47745000137); at 16 px it fits. */
   /* Its scrollbar thin and shown on hover (K141, @smg/ui frameless.css). */

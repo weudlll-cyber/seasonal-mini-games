@@ -219,7 +219,7 @@ html[data-sk-view='desktop'] .smg-scene-standings {
 /* The ranking's padding thin in the picture, so the list keeps four rows in Bomb Defusal's lower
    picture too (02c §11.1). */
 .smg-scene[data-composition] .smg-scene-ranking {
-  padding: calc(0.25 * var(--u)) var(--sk-space-2);
+  padding: calc(0.25 * var(--u)) var(--sk-space-2) 0;
 }
 
 /* The standings' column is narrow: thin sides, so a name has the room (round 22). */
@@ -237,6 +237,11 @@ html[data-sk-view='desktop'] .smg-scene-standings {
 }
 
 .smg-scene[data-composition] .smg-scene-caption {
+  /* Little air under the caption and none under the list's box: with the viewer's pinned row at its top
+     (`.smg-scene-rank-head`) the box must still hold four whole rows at 1280 x 720 (the sweep's floor,
+     O239; the pinned row, O242: 7 px were short in sweep run 49500075800). */
+  --sk-caption-space-below: 2px;
+
   font-size: var(--scene-text);
 }
 

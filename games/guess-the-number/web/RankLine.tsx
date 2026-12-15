@@ -52,7 +52,11 @@ export function RankLine(p: {
           {best.tier === null ? null : <Heat tier={best.tier} small />}
         </span>
       )}
-      {words === null ? null : <span className="gtn-rank-comment">{words}</span>}
+      {words === null ? null : (
+        <span className="gtn-rank-comment" title={words}>
+          {words}
+        </span>
+      )}
       <span className="gtn-rank-tries">{triesText(p.row.tries)}</span>
       {p.row.solvedPlace === null ? null : (
         <span className="gtn-rank-solved">solved · place {formatNumber(p.row.solvedPlace)}</span>

@@ -100,11 +100,7 @@ body {
    (./AdminTable), so no list runs out of the screen sideways and no name breaks at a hyphen. */
 @media (max-width: 40rem) {
   .admin-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    display: none;
   }
 
   .admin-table,

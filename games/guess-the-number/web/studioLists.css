@@ -124,7 +124,7 @@
    viewer's "(you)" stands right after it and keeps its room. */
 .gtn-rank-name {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.25em;
   min-width: 0;
   max-width: 100%;
@@ -138,6 +138,16 @@
    (owner decision 2026-12-15). */
 html[data-sk-view='phone'] .smg-scene-row:has(.gtn-rank-name) {
   align-items: flex-start;
+}
+
+/* The comment shares the second line with the guess and the tries, cut with an ellipsis (its tooltip has
+   it all), so a row is two lines and the frame's three whole rows fit a phone's box (O208). */
+html[data-sk-view='phone'] .gtn-rank-comment {
+  order: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .gtn-rank-best {

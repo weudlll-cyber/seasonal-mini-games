@@ -103,13 +103,17 @@ html[data-sk-view='desktop'] .round-result--room {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: auto auto auto auto;
   align-content: start;
-  gap: calc(var(--fit, 1) * 8px) calc(var(--fit, 1) * 20px);
+  /* The air follows the scale, and gives way faster under 0.8 so a result at the kit's smallest scale
+     (0.6) still fits above a docked chat at 1024 x 600: 8 px x scale above, down to 2 px at the floor,
+     where it stops (sweep run 49500075800: the lists' row was 9 px too tall). */
+  --room-gap: min(calc(var(--fit, 1) * 8px), calc(2px + (var(--fit, 1) - 0.6) * 15px));
+  gap: var(--room-gap) calc(var(--fit, 1) * 20px);
   /* The air round and between the panels follows the screen's scale (O111), so a screen at its
      smallest scale gives the height to what is read (round 11, K127). */
-  padding: calc(var(--fit, 1) * 8px) 18px 0;
+  padding: var(--room-gap) 18px 0;
   /* The air under the lowest panels is their margin, not this padding: the fit does not see what a
      scrolling box hides, and counts it in the rows' fixed part (`.room-result-rows`, below). */
-  --room-air: calc(var(--fit, 1) * 8px);
+  --room-air: var(--room-gap);
   /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
      reaching over the chat; its scrollbar thin and on hover (K141). */
   overflow-y: auto;
