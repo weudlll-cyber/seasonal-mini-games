@@ -172,6 +172,14 @@ html[data-sk-view='phone'] .match-docked .match-live:has(.round-live[data-layout
   min-height: 0;
 }
 
+/* The countdown's start card fills the view under the bar, whatever the game's layout (the kit's
+   finding of 2026-12-15: Mind Games' card stood in the top third of a 390 x 844 screen): the round view takes
+   the page's height while the card is the one thing in it. */
+html[data-sk-view='phone'] .match-docked .match-live:has(.round-live > .sk-start-card) {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
 html[data-sk-view='phone'] .match-docked .round-live[data-layout='scene'] {
   flex: 1 1 0;
   min-height: 0;

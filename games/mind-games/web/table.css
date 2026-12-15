@@ -18,7 +18,7 @@
  *                 (../../../apps/web/src/round/roundSplit.css, `--game-column-width`); neither
  *                 overlay covers the table, a figure or a name. "Hide my switches" is a control on
  *                 the frame, at its own size, in the corner the standings leave free. An open panel
- *                 lies over the picture's right part. The phone scene (`data-scene="phone"`,
+ *                 takes the frame's right edge: the picture is drawn without the feed column's room and fitted to what is left. The phone scene (`data-scene="phone"`,
  *                 ./useScene) is ./phoneScene.css. No bordered boxes. Classes are prefixed `mg-`.
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
@@ -119,6 +119,14 @@
      (2:1, ./scene.css) in the room the seats leave, centred. The oval is the container the cards
      size from (./cardText.css). */
   container-type: size;
+}
+
+/* An open panel takes the scene's right edge and the info column is hidden under it (apps/web
+   ./roundSplit.css): the picture is then drawn without the feed column's room, in the frame the panel
+   leaves, so the picture scales to that frame as a whole and no seat's name runs under the panel. */
+.round-live[data-panel] .mg-composition {
+  --game-column-width: 0;
+  --composition-width: 70.05;
 }
 
 .mg-composition > .mg-table > .smg-oval {

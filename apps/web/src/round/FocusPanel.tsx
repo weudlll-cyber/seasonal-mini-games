@@ -41,7 +41,8 @@ export function FocusPanel(p: FocusPanelProps): ReactElement | null {
   const id = useId();
   const box = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (p.open) box.current?.focus();
+    // Without scrolling: a round view that scrolls as a whole (a phone) would carry the game out of sight.
+    if (p.open) box.current?.focus({ preventScroll: true });
   }, [p.open]);
   if (!p.open && p.keep !== true) return null;
   const onKeyDown = (e: KeyboardEvent): void => {
