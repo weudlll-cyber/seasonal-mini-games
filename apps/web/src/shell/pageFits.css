@@ -43,6 +43,20 @@
   min-height: 0;
 }
 
+/* A phone at a large font gives the page less than its parts need (the view's floors, the call strip and the
+   chat bar): the page keeps a height of its own, 12 rem (192 px at the usual font, 384 px at 32 px), and the
+   root is at least one screen high instead of exactly one, so it grows past the screen and scrolls, the parts
+   standing one under the other and the build badge after them, none over it (sweep run 49517933660: the chat
+   bar over the badge at 320 x 568 with a 32 px font). Where the screen has the room this changes nothing. */
+html[data-sk-view='phone'] #root:has(.shell-main .page-docked) {
+  height: auto;
+  min-height: var(--sk-visible-height, 100dvh);
+}
+
+html[data-sk-view='phone'] .page-docked {
+  min-height: 12rem;
+}
+
 /* The waiting page's own column of parts: the head, then the waiting area. */
 .match-side-main {
   display: contents;

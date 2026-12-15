@@ -73,8 +73,10 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: calc(var(--fit, 1) * 8px);
-  padding: calc(var(--fit, 1) * 14px) 16px;
+  /* Both give way faster under 0.8 and stop at 2 px at the kit's smallest scale (0.6), where the result still has to
+     fit above a docked chat at 1024 x 600 (sweep run 49517933660). */
+  gap: min(calc(var(--fit, 1) * 8px), calc(2px + (var(--fit, 1) - 0.6) * 15px));
+  padding: min(calc(var(--fit, 1) * 14px), calc(2px + (var(--fit, 1) - 0.6) * 30px)) 16px;
   border: 2px solid var(--sk-color-border);
   border-radius: 20px;
   background: color-mix(in srgb, var(--sk-color-surface) 45%, transparent);

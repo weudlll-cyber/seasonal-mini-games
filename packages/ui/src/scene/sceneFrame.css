@@ -240,9 +240,10 @@ html[data-sk-view='desktop'] .smg-scene-standings {
   /* Little air under the caption and none under the list's box: with the viewer's pinned row at its top
      (`.smg-scene-rank-head`) the box must still hold four whole rows at 1280 x 720 (the sweep's floor,
      O239; the pinned row, O242: 7 px were short in sweep run 49500075800). */
-  --sk-caption-space-below: 2px;
+  --sk-caption-space-below: 0;
 
   font-size: var(--scene-text);
+  line-height: 1.05;
 }
 
 /* A phone: the platform makes the scene a subgrid round its input row; the object is small. */
