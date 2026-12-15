@@ -215,18 +215,22 @@
 }
 
 .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-who {
-  /* A name whole: a name wider than the column wraps inside it, never cut (O214 N4). */
+  /* A name whole: a name wider than the column wraps inside it, never cut (O214 N4). Its box
+     leaves room for the dot and the gap after it, so the dot never stands alone on a line. */
   display: inline-block;
-  max-width: 100%;
-  vertical-align: bottom;
+  min-width: 0;
+  max-width: calc(100% - 0.7rem - 0.3 * var(--u) - 0.3em);
+  /* The dot stands by the name's first line. */
+  vertical-align: top;
   white-space: normal;
   overflow-wrap: break-word;
 }
 
+/* The gap follows its part, so a line that wraps starts at the edge. */
 .round-live[data-view='desktop'][data-layout='split']
   > .round-column
-  :is(.round-value, .round-answer, .round-age) {
-  margin-left: 0.3em;
+  :is(.round-who, .round-value, .round-answer) {
+  margin-right: 0.3em;
 }
 
 /* Parts of a split game's round sit on the scene, not in boxes: a panel keeps its place but loses

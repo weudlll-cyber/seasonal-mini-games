@@ -150,3 +150,10 @@ html[data-sk-view='desktop'] .match-lobby .match-waiting-players {
   grid-auto-rows: max-content;
   overflow-y: auto;
 }
+
+/* The player's part is a column, so a game's pre-picks give way inside it: their list scrolls,
+   over whole rows and with its own "More below", before anything of the part is cut. */
+html[data-sk-view='desktop'] .match-lobby .match-waiting-main {
+  display: flex;
+  flex-direction: column;
+}
