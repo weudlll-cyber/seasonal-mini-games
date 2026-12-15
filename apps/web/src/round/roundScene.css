@@ -146,10 +146,12 @@
   min-height: 0;
 }
 
-/* The input row lies over the stage's middle row, above the scene's ground. */
+/* The input row lies over the stage's middle row, above the scene's ground, inset from the room's
+   edges as the scene's own rows are. */
 .round-live[data-view='phone'][data-layout='scene'] > .round-input {
   z-index: 1;
   grid-area: dock;
+  padding-inline: var(--sk-space-2);
 }
 
 /* The input row lies on the game's room, which may be dark: the ready ring keeps its own ground,
