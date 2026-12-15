@@ -91,6 +91,11 @@ html[data-sk-view='desktop'] .match-summary {
   gap: var(--sk-space-2);
 }
 
+/* No round ended: no standings, so the rest stands under the heading, not off to the side. */
+html[data-sk-view='desktop'] .match-summary-standings:empty + .match-summary-side {
+  grid-column: 1 / -1;
+}
+
 /* The page under the slim bar: the bar, then the summary in the rest. */
 .match-summary-page {
   flex: 1;

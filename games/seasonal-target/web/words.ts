@@ -33,8 +33,9 @@ const n = formatNumber;
 export const cellText = (c: Cell): string => `(${n(c.x)}, ${n(c.y)})`;
 export const cellWords = (c: Cell): string => `column ${n(c.x)}, row ${n(c.y)}`;
 
+// A word joiner after the dash: a line never breaks inside a range.
 const span = (low: number, high: number): string =>
-  low === high ? n(low) : `${n(low)}–${n(high)}`;
+  low === high ? n(low) : `${n(low)}–\u2060${n(high)}`;
 
 export const areaText = (a: Area): string =>
   `columns ${span(a.left, a.right)}, rows ${span(a.top, a.bottom)}`;

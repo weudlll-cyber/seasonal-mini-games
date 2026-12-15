@@ -47,7 +47,7 @@ describe('answers', () => {
     expect(toneOf({ kind: 'correct' })).toBe('correct');
     expect(toneOf(ne)).toBe('far');
     expect(toneOf({ kind: 'closeness', tier: 'justMissed' })).toBe('far');
-    expect(areaText({ left: 5, right: 5, top: 1, bottom: 50 })).toBe('columns 5, rows 1–50');
+    expect(areaText({ left: 5, right: 5, top: 1, bottom: 50 })).toBe('columns 5, rows 1–\u206050');
   });
 });
 
@@ -115,7 +115,7 @@ describe('event lines and banners', () => {
     expect(stText.event({ type: 'HintGiven', playerId: null, quarter: null }, {})).toBeNull();
     const halved = { type: 'AreaHalved', index: 1, playerId: null, area, width: 25, height: 50 };
     expect(stText.event(halved, {})?.text).toBe(
-      'Halving: the target area is now columns 13–37, rows 1–50.',
+      'Halving: the target area is now columns 13–\u206037, rows 1–\u206050.',
     );
     expect(stText.event({ ...halved, playerId: 'a' }, {})?.text).toContain('your target area');
     expect(stText.event({ ...halved, area: null }, {})?.text).toBe(
@@ -130,7 +130,9 @@ describe('event lines and banners', () => {
       'Leaf Fall: 1 tile fell.',
     );
     const halved = { type: 'AreaHalved', index: 1, playerId: null, area, width: 25, height: 50 };
-    expect(stText.banner?.(halved)).toBe('Target area halved: columns 13–37, rows 1–50.');
+    expect(stText.banner?.(halved)).toBe(
+      'Target area halved: columns 13–\u206037, rows 1–\u206050.',
+    );
     expect(stText.banner?.({ ...halved, area: null })).toBe(
       'Target areas halved: now 25 × 50 tiles each.',
     );

@@ -160,10 +160,10 @@ describe('panels', () => {
     expect(plaque?.firstElementChild?.getAttribute('data-testid')).toBe('heat-legend');
     expect(screen.getByTestId('heat-legend').textContent).toBe('ColdHot');
     expect(screen.getByTestId('hint').textContent).toBe(
-      'Free hint: the target is in one of the two green quarters, north-west (columns 1–10, rows 1–10) or south-east (columns 11–20, rows 11–20).',
+      'Free hint: the target is in one of the two green quarters, north-west (columns 1–\u206010, rows 1–\u206010) or south-east (columns 11–\u206020, rows 11–\u206020).',
     );
     expect(screen.getByTestId('area-line').textContent).toBe(
-      'Target area: columns 6–15, rows 1–20',
+      'Target area: columns 6–\u206015, rows 1–\u206020',
     );
     expect(screen.getByTestId('fallen').textContent).toBe('Fallen (1)');
     fireEvent.click(screen.getByTestId('fallen-toggle'));

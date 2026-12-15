@@ -31,7 +31,7 @@ describe("the phone's info line", () => {
     const at = { ...roster, season: 'spring' as const, specialOn: true };
     const halved = { left: 6, right: 15, top: 1, bottom: 20 };
     render(<InfoLine view={playerView({ area: halved, hint: quarters })} {...at} />);
-    expect(line().textContent).toBe('Target area: columns 6–15, rows 1–20');
+    expect(line().textContent).toBe('Target area: columns 6–\u206015, rows 1–\u206020');
     cleanup();
     render(<InfoLine view={playerView({ hint: quarters })} {...at} />);
     expect(line().textContent).toBe('Hint: NE or SE');
