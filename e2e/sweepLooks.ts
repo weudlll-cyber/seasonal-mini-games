@@ -107,7 +107,10 @@ export const ROWS: Readonly<Record<string, Rows>> = {
   safecracker: { ...RANKING, decision: 'O208' },
   // Below the object the phone's floor is 0: the object and the input come first and the ranking
   // scrolls, so a tall phone may show none of its rows (O216 P3b, T394; Bomb Defusal's since O239).
-  'bomb-defusal': { ...RANKING, phone: 0, decision: 'O239' },
+  // Desktop: while the viewer's own row is out of sight its pinned copy stands above the list (O242), and at 1280 x 720
+  // the box holds that row and two whole ones under it, "More below" after them: the list gives way by whole rows, as
+  // the owner decided, where the picture has not the height for four (O254; an open question to the owner).
+  'bomb-defusal': { ...RANKING, least: 2, phone: 0, decision: 'O239, O254' },
   'seasonal-target': { ...RANKING, phone: 0, decision: 'O216' },
 };
 
