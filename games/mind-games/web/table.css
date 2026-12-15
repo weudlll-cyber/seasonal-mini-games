@@ -124,9 +124,16 @@
 /* An open panel takes the scene's right edge and the info column is hidden under it (apps/web
    ./roundSplit.css): the picture is then drawn without the feed column's room, in the frame the panel
    leaves, so the picture scales to that frame as a whole and no seat's name runs under the panel. */
+.round-live[data-panel] {
+  /* The picture's width without the column, in the picture's units, and what it keeps at the kit's smallest
+     scale (0.6): the room the panel's column (apps/web ./roundSplit.css) never takes. */
+  --mg-open-width: 70.05;
+  --game-picture-floor: calc(0.6 * var(--mg-open-width) * 1rem);
+}
+
 .round-live[data-panel] .mg-composition {
   --game-column-width: 0;
-  --composition-width: 70.05;
+  --composition-width: var(--mg-open-width);
 }
 
 .mg-composition > .mg-table > .smg-oval {

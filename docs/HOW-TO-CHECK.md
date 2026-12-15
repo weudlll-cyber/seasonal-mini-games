@@ -485,3 +485,21 @@ choose a game, "Start the demo match", then "Start round" in the host menu.
 
 The nightly run on GitHub: `.github/workflows/play.yml` (01:07 UTC, four parts, artifacts for one
 day); by hand `gh workflow run play.yml --ref <branch>`. It reports and never fails for a finding.
+
+## 9. The nightly runs and the start of every order (owner rule of 2026-12-15, O257)
+
+The nightly workflows, all on master, all with the kit version master uses: `play.yml` (Played match,
+01:07 UTC), `browsers.yml` (Firefox and WebKit, 02:30), `sweep.yml` (03:30), `knip.yml` (03:47),
+`ci.yml` (whole: verify, audit, gitleaks, the Chromium suite, the kit's scan, the image; 04:17) and
+`codeql.yml` (04:23). A change of kit version moves every workflow that names one
+(`weudlll-cyber/seasonal-kit/.github/workflows/<file>@<commit> # <tag>`) in the same change; Renovate
+keeps them and the package in one group.
+
+Every order starts with the last night's results, one command per workflow, before any other work:
+
+`gh run list --workflow <file> --branch master --limit 3`
+
+Anything red, or a finding a run lists (`gh run view <id> --log-failed > logs/<name>.log`, read the
+failing part only), goes on the order's fault list and is fixed under the working routine. A run that
+could not run at all (install, timeout, runner) is an obstacle and is removed. A workflow with no run at
+all is looked at too (`gh run list --workflow <file>`; by hand `gh workflow run <file> --ref <branch>`).

@@ -22,7 +22,9 @@
 #                 runs only `docs` (with the changed files' format check) and `security` (gitleaks
 #                 among it); the size-budget job `image` runs only when a Dockerfile, a compose
 #                 file or the lockfile changed. The kit's `scan` stays on every change that is not
-#                 docs only: the repository has no nightly CI to build and scan the image instead.
+#                 docs only. It also runs on master every night (04:17 UTC) and by hand, whole,
+#                 so the audit, the scans and the Chromium suite always check the current state
+#                 (owner rule of 2026-12-15, DECISIONS O257).
 # Depends on:     .github/actions/setup, Dockerfile, osv-scanner.toml, e2e/, the kit's scan.yml
 #                 and changes.yml
 # Spec:           Bingo 08 §3–§4, Bingo 03 §18
@@ -34,6 +36,13 @@ on:
     branches: [master]
   pull_request:
     branches: [master]
+  # The nightly check of the current state (owner rule of 2026-12-15, O257): the whole of this
+  # workflow (verify, the dependency audit, gitleaks, the Chromium suite, the kit's scan, the image)
+  # runs on master every night. The kit's change detection has no base on a schedule and so runs
+  # every job (it fails closed).
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -53,8 +62,8 @@ env:
 jobs:
   changes:
     # What the change touches (K150): `docs_only`, `image`, `files`. Markdown a test reads is code
-    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The tag v0.64.1, by its commit.
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@929842e33efeec109889f199eaf6daace595ff07 # v0.64.1
+    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The tag v0.64.2, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@6664a543df54d334c501201bb702e9c5a076269c # v0.64.2
     permissions:
       contents: read
     with:
@@ -241,8 +250,8 @@ jobs:
     # The kit's scan (K108), reporting into its job summary and artifact: Trivy over the image
     # and the lockfile, a ZAP baseline against the started app. Blocking (K113, since v0.47.0): a
     # high or critical finding, or a scan that could not run, fails the job; ZAP's lower alerts are
-    # warnings. The tag v0.64.1, by its commit.
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@929842e33efeec109889f199eaf6daace595ff07 # v0.64.1
+    # warnings. The tag v0.64.2, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@6664a543df54d334c501201bb702e9c5a076269c # v0.64.2
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     permissions:

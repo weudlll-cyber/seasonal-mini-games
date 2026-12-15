@@ -16,9 +16,12 @@
       "groupName": "minor and patch updates"
     },
     {
-      "description": "The shared kit moves only through the adoption tasks (a kit move changes the game's own files too), never through a Renovate group or pull request.",
-      "matchPackageNames": ["@seasonal/kit"],
-      "enabled": false
+      "description": "The kit's version and the kit's reusable-workflow pins (play.yml, ci.yml, release.yml) are one group, at any time: a nightly run must never name an older kit than the one master uses (owner rule of 2026-12-15, DECISIONS O257). The group's pull request is the signal; a kit move still changes the games' own files and the ops pin (ops/lib/kitops.sh), so it is adopted by an adoption task, which merges or replaces it.",
+      "matchPackageNames": ["@seasonal/kit", "weudlll-cyber/seasonal-kit"],
+      "groupName": "seasonal kit",
+      "schedule": ["at any time"],
+      "minimumReleaseAge": null,
+      "labels": ["kit"]
     },
     {
       "description": "Node.js stays on 22 (spec 04, the technology decisions): Node.js (.nvmrc, the Docker image, engines) and its types are never proposed beyond 22.x.",

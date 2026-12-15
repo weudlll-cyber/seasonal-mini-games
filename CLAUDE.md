@@ -60,6 +60,16 @@ Since 2026-12-14 (DECISIONS O248). Where a line elsewhere in this file differs, 
 - What needs the owner (whether something is meant, or a change to how a screen looks by design) does
   not stop the work: leave that item, finish everything else, and list it at the end as a question
   with a picture and a proposal.
+- Nightly runs always check the current state (owner rule of 2026-12-15, DECISIONS O257). Every
+  nightly workflow (the browser suite in every browser, the played match, the sweep, the security and
+  quality jobs) runs on master with the kit version master uses. When the kit version changes, every
+  workflow that names one (a `uses: weudlll-cyber/seasonal-kit/.github/workflows/<file>@<commit>`) moves
+  to it in the same change; Renovate keeps those pins and the package in one group.
+- Every order starts with the last nightly runs: before any other work, read the results of the last
+  night's scheduled workflows (`gh run list --workflow <file> --branch master`, per workflow,
+  docs/HOW-TO-CHECK.md §9). Anything red, or a finding a nightly run lists, goes on the order's fault
+  list and is fixed under this routine, not reported separately. A run that could not run at all
+  (install, timeout, runner) is an obstacle and is removed.
 - The owner's windows: 1280x630 and 1279x663 at DPR 1.5, and 390x844. Items outside these windows
   stay out.
 

@@ -13,8 +13,8 @@ on:
   pull_request:
     branches: [master]
   schedule:
-    # Mondays 04:23 UTC.
-    - cron: '23 4 * * 1'
+    # Every night, 04:23 UTC (owner rule of 2026-12-15: nightly runs check the current state).
+    - cron: '23 4 * * *'
 
 permissions:
   security-events: write

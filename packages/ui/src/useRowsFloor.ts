@@ -7,7 +7,9 @@
  *                 (the title, the gap and a table's head above the rows are in it, whatever number of
  *                 lines a row has), adds the part's own bottom padding and border and writes it on the
  *                 part as `--smg-rows-floor`, with the part's vertical padding and border, which it holds, as
- *                 `--smg-rows-frame`; the part's styles make it the least height and add the
+ *                 `--smg-rows-frame`, and the same with the first row only as `--smg-rows-first` (the
+ *                 floor of a screen fitted down to the kit's floor, `data-sk-fit-floor`, K185: the
+ *                 list gives way to its first row under "More below"); the part's styles make it the least height and add the
  *                 kit's "More below" strip (./RoomPanel, O241). The viewer's pinned line (./useOwnPin)
  *                 counts as their own row's height below the floor's rows, shown or not (O247). Fewer rows
  *                 give the height of those there are; none removes the property. The rows are inside
@@ -75,21 +77,25 @@ function floorOf(part: HTMLElement, last: Last): { floor: number; frame: number 
 // Watches the part and writes its floor until stopped.
 function watchFloor(part: HTMLElement, rows: number): () => void {
   let frame = 0;
-  let written = 0;
+  let written = '';
   const seen = new WeakSet<Element>();
   // Writes the floor and the frame and, where the floor moved, says so.
-  const write = (at: { floor: number; frame: number } | null): void => {
+  const write = (at: { floor: number; frame: number; first: number } | null): void => {
     const px = at?.floor ?? 0;
+    // The first row's floor is never above the floor (a part with one row has the same).
+    const first = at === null ? 0 : Math.min(at.first, px);
     for (const [name, value] of [
       ['--smg-rows-floor', px],
       ['--smg-rows-frame', at?.frame ?? 0],
+      ['--smg-rows-first', first],
     ] as const) {
-      if (px === 0) part.style.removeProperty(name);
+      if (value === 0) part.style.removeProperty(name);
       else part.style.setProperty(name, `${String(value)}px`);
     }
     // Every move counts, a pixel too: the screen's content grows by it (./useFloorFits caps the fits).
-    if (px === written) return;
-    written = px;
+    const key = `${String(px)}/${String(first)}`;
+    if (key === written) return;
+    written = key;
     part.dispatchEvent(new CustomEvent(FLOOR_EVENT, { bubbles: true }));
   };
   const measure = (): void => {
@@ -100,7 +106,12 @@ function watchFloor(part: HTMLElement, rows: number): () => void {
       seen.add(child);
       size.observe(child);
     }
-    write(last === null ? null : floorOf(part, last));
+    const first = last === null ? null : lastRow(part, 1);
+    write(
+      last === null || first === null
+        ? null
+        : { ...floorOf(part, last), first: floorOf(part, first).floor },
+    );
   };
   const again = (): void => {
     cancelAnimationFrame(frame);
