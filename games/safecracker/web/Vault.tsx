@@ -107,9 +107,11 @@ function VaultObject(p: { readonly view: VaultView }): ReactElement {
         {/* The steel's look, for the eye only: hinges, the lamp, the shimmer, a reaction's glow. */}
         <span className="sc-hinge sc-hinge--top" aria-hidden="true" />
         <span className="sc-hinge sc-hinge--bottom" aria-hidden="true" />
-        <span className="sc-lamp" aria-hidden="true" />
-        <span className="sc-shimmer" aria-hidden="true" />
-        {react ? <span key={answered} className="sc-door-react" aria-hidden="true" /> : null}
+        <span className="sc-lamp sk-after-fit" aria-hidden="true" />
+        <span className="sc-shimmer sk-after-fit" aria-hidden="true" />
+        {react ? (
+          <span key={answered} className="sc-door-react sk-after-fit" aria-hidden="true" />
+        ) : null}
         <Wheels length={v.length} hint={v.hint} />
         <Dial digits={v.digits} fallen={v.fallen} digit={typed ?? tried} />
         <Handle />

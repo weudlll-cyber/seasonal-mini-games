@@ -95,7 +95,7 @@ function Digits(p: {
       aria-hidden="true"
     >
       {min}
-      <span className="bd-colon">:</span>
+      <span className="bd-colon sk-after-fit">:</span>
       {sec}
     </span>
   );

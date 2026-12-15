@@ -61,7 +61,9 @@ export interface FxGuess {
 // The dart on its tile, placed by the tile's column and row on the layer.
 function Dart(p: { readonly at: Cell }): ReactElement {
   const style = { '--st-x': String(p.at.x - 1), '--st-y': String(p.at.y - 1) } as CSSProperties;
-  return <span className="st-dart" style={style} data-testid="st-dart" data-sk-motion="" />;
+  return (
+    <span className="st-dart sk-after-fit" style={style} data-testid="st-dart" data-sk-motion="" />
+  );
 }
 
 const placed = (g: FxGuess): g is FxGuess & { readonly value: Cell } => g.value !== null;

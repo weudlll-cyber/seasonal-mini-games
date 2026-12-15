@@ -53,8 +53,8 @@ env:
 jobs:
   changes:
     # What the change touches (K150): `docs_only`, `image`, `files`. Markdown a test reads is code
-    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The tag v0.64.0, by its commit.
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@63b83b327a3b3fbbe9d7782c18cccd37b39b7d44 # v0.64.0
+    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The tag v0.64.1, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@929842e33efeec109889f199eaf6daace595ff07 # v0.64.1
     permissions:
       contents: read
     with:
@@ -241,8 +241,8 @@ jobs:
     # The kit's scan (K108), reporting into its job summary and artifact: Trivy over the image
     # and the lockfile, a ZAP baseline against the started app. Blocking (K113, since v0.47.0): a
     # high or critical finding, or a scan that could not run, fails the job; ZAP's lower alerts are
-    # warnings. The tag v0.64.0, by its commit.
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@63b83b327a3b3fbbe9d7782c18cccd37b39b7d44 # v0.64.0
+    # warnings. The tag v0.64.1, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@929842e33efeec109889f199eaf6daace595ff07 # v0.64.1
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     permissions:
