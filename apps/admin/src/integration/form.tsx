@@ -13,6 +13,7 @@
  * Spec:           Bingo 01 §13 (forms); Bingo 11 §1
  */
 import type { ReactElement, ReactNode } from 'react';
+import { AdminTable } from '../AdminTable.js';
 
 interface Issue {
   readonly path: readonly PropertyKey[];
@@ -112,17 +113,15 @@ export function Table(p: {
   readonly children: ReactNode;
 }): ReactElement {
   return (
-    <div className="admin-table-wrap">
-      <table className="admin-table">
-        <thead>
-          <tr>
-            {p.head.map((h) => (
-              <th key={h}>{h}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>{p.children}</tbody>
-      </table>
-    </div>
+    <AdminTable>
+      <thead>
+        <tr>
+          {p.head.map((h) => (
+            <th key={h}>{h}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>{p.children}</tbody>
+    </AdminTable>
   );
 }

@@ -35,7 +35,9 @@ export function ResultPanel({ view, names, viewerKey, part }: ResultPanelProps):
       <div className="sc-result" data-testid="sc-result">
         <div className="sc-result-safe" aria-hidden="true">
           <span className="sc-result-opening">
-            <strong className="sc-result-code">{v.secret}</strong>
+            <strong className="sc-result-code" data-long={v.length > 4 ? 'true' : undefined}>
+              {v.secret}
+            </strong>
           </span>
           <span className="sc-result-door" />
         </div>

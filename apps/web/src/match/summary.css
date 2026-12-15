@@ -68,8 +68,13 @@ html[data-sk-view='desktop'] .match-summary {
 }
 
 .match-summary-standings .round-table-wrap {
-  min-height: 0;
   overflow-y: auto;
+}
+
+/* It shrinks, scrolling, as the screen needs, down to the kit's least (one row and its strip, `data-sk-floor`):
+   a box squeezed to its strip alone would be 27 px or 44 px high by whether the sign shows. */
+.match-summary-standings .round-table-wrap:not([data-sk-floor='true']) {
+  min-height: 0;
 }
 
 .match-summary .round-table th,
@@ -91,7 +96,12 @@ html[data-sk-view='desktop'] .match-summary {
   gap: var(--sk-space-2);
 }
 
-/* No round ended: no standings, so the rest stands under the heading, not off to the side. */
+/* No round ended: no standings, so the empty box is not drawn at all (a drawn one would lie under
+   the rest, which stands under the heading, not off to the side: the sweep's overlap). */
+.match-summary-standings:empty {
+  display: none;
+}
+
 html[data-sk-view='desktop'] .match-summary-standings:empty + .match-summary-side {
   grid-column: 1 / -1;
 }

@@ -90,7 +90,8 @@ function AddDay({ done }: { readonly done: () => Promise<void> }): ReactElement 
 }
 
 function HalvingDays(): ReactElement {
-  const [days, setDays] = useState<readonly HalvingDay[]>([]);
+  // null until the list is loaded: "None yet" is said only of a list that came back empty.
+  const [days, setDays] = useState<readonly HalvingDay[] | null>(null);
   const load = useCallback(async () => {
     setDays((await api<{ days: HalvingDay[] }>('/admin/halving-days')).days);
   }, []);
@@ -105,25 +106,29 @@ function HalvingDays(): ReactElement {
   return (
     <section className="sk-panel smg-stack" data-testid="halving-days">
       <h2>Halving days</h2>
+      {days === null ? <p className="smg-muted">Loading…</p> : null}
+      {days?.length === 0 ? <p className="smg-muted">None yet.</p> : null}
       {/* The kit's plain list: no markers, a divider between rows, the button at the row's end. */}
-      <ul className="sk-plain-list">
-        {days.map((d) => (
-          <li key={`${d.day}/${d.token}`}>
-            <span>
-              {d.day} · {d.token} <small className="smg-muted">({d.source})</small>
-            </span>
-            <button
-              type="button"
-              className="sk-btn"
-              onClick={() => {
-                remove(d);
-              }}
-            >
-              Remove
-            </button>
-          </li>
-        ))}
-      </ul>
+      {days === null || days.length === 0 ? null : (
+        <ul className="sk-plain-list">
+          {days.map((d) => (
+            <li key={`${d.day}/${d.token}`}>
+              <span>
+                {d.day} · {d.token} <small className="smg-muted">({d.source})</small>
+              </span>
+              <button
+                type="button"
+                className="sk-btn"
+                onClick={() => {
+                  remove(d);
+                }}
+              >
+                Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
       <AddDay done={load} />
     </section>
   );

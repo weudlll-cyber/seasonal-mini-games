@@ -173,7 +173,7 @@ function useWaves(
 
 function Coin(p: { readonly choice: Choice; readonly className: string }): ReactElement {
   return (
-    <span className={p.className} data-choice={p.choice}>
+    <span className={`${p.className} sk-after-fit`} data-choice={p.choice}>
       {seasonsOf(p.choice).map((s) => (
         <SeasonIcon key={s} season={s} size="var(--mg-glyph)" decorative />
       ))}
@@ -200,7 +200,7 @@ function Flying(p: {
   const label = labelOf(f, p.names);
   return (
     <span
-      className="mg-flight"
+      className="mg-flight sk-after-fit"
       data-first={f.from === null}
       data-from={f.from ?? ''}
       data-to={f.to}
@@ -258,7 +258,7 @@ function Airborne(p: {
       {wave.more.map(({ to, at, scale, n }) => (
         <span
           key={to}
-          className="mg-more"
+          className="mg-more sk-after-fit"
           data-to={to}
           data-sk-motion={wave.down ? undefined : ''}
           data-gone={wave.gone.includes(to)}

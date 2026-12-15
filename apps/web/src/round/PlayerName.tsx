@@ -9,6 +9,8 @@
  *                 A website member's Discord steps follow it (the kit's StepBadges); the
  *                 player's figure as a small bust goes before it (@smg/ui Bust, O212 K2); name,
  *                 bust and steps are then one element, so a grid's columns stay as they are.
+ *                 What follows the name directly (`after`, the viewer's "(you)") is part of that
+ *                 element, so it stands beside the name and the steps go under both.
  * Depends on:     react, @seasonal/kit/react (StepBadges), @smg/contracts (PlayerStepView),
  *                 @smg/ui (Bust, KeptName), ./playerName.css
  * Used by:        ./ResultParts, ./MatchStandings, ./RoundStandings, ./RoundSide (the Players
@@ -19,7 +21,7 @@
 import { StepBadges } from '@seasonal/kit/react';
 import type { PlayerStepView } from '@smg/contracts';
 import { Bust, KeptName } from '@smg/ui';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import './playerName.css';
 
@@ -41,11 +43,14 @@ export function PlayerName({
   steps,
   figure,
   kept,
+  after,
 }: {
   readonly name: string;
   readonly steps?: readonly PlayerStepView[] | undefined;
   readonly figure?: NameFigure | undefined;
   readonly kept?: boolean | undefined;
+  // What stands directly after the name, before the steps: the viewer's "(you)" (owner decision 2026-12-15).
+  readonly after?: ReactNode;
 }): ReactElement {
   const shown = kept ? (
     <KeptName name={name} />
@@ -55,7 +60,7 @@ export function PlayerName({
     </span>
   );
   const stepped = steps !== undefined && steps.length > 0;
-  if (!stepped && figure === undefined) return shown;
+  if (!stepped && figure === undefined && (after === undefined || after === null)) return shown;
   return (
     <span className="player-named">
       {figure === undefined ? null : <Bust code={figure.code} seed={figure.seed} />}
@@ -63,6 +68,7 @@ export function PlayerName({
           and never puts the bust on a line of its own. */}
       <span className="player-label">
         {shown}
+        {after}
         {stepped ? <StepBadges steps={steps} /> : null}
       </span>
     </span>

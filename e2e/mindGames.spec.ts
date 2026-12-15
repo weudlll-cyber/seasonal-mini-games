@@ -168,7 +168,7 @@ async function lateJoiner(late: Person, host: Person, code: string, opened: numb
 async function lastPhases(p: Person, opened: number): Promise<void> {
   const note = p.page.getByTestId('feed-note');
   await expect.poll(() => Date.now() - opened, { timeout: 40_000 }).toBeGreaterThan(41_000);
-  await expect(note).toHaveText(/^All \d+ players are in\. Every change now is a switch\.$/);
+  await expect(note).toHaveText(/^All \d+ choices are in\. Every change now is a switch\.$/);
   await expect.poll(() => Date.now() - opened, { timeout: 40_000 }).toBeGreaterThan(51_000);
   await expect(note).toHaveText(/^Choices are closed\. Revealing the last 10\ss of play/);
   for (const r of await p.page.getByRole('radio').all()) await expect(r).toBeDisabled();

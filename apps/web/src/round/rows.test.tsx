@@ -140,8 +140,8 @@ describe('names in a table', () => {
     const mark = document.querySelector('[data-own-row] .round-you-mark');
     expect(mark).not.toBeNull();
     if (!mark) return;
-    // Before it the name with its bust, one element (O212 K2).
-    expect(mark.previousElementSibling?.className).toBe('player-named');
-    expect(mark.previousElementSibling?.querySelector('.smg-kept-name')).not.toBeNull();
+    // Before it the name, and the name with its bust is one element (O212 K2).
+    expect(mark.previousElementSibling?.classList.contains('smg-kept-name')).toBe(true);
+    expect(mark.closest('.player-named')).not.toBeNull();
   });
 });

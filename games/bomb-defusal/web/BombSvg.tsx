@@ -192,7 +192,7 @@ function TimerBox(): ReactElement {
         rx={3}
       />
       <circle
-        className="bd-led"
+        className="bd-led sk-after-fit"
         cx={DISPLAY.x + DISPLAY.w + 13}
         cy={DISPLAY.y + DISPLAY.h / 2}
         r={5}

@@ -5,9 +5,8 @@
  *
  * Responsibility: 02 §12.1 (O208, O243). "Just in" (./JustIn): the newest four guesses on the
  *                 studio's dark veil, one line each, the viewer's own outlined, whole rows only and
- *                 at least one (O247); a ranking row's
- *                 parts after the frame's
- *                 place: the name, the best guess with its answer, the tries, a solve and the
+ *                 at least one (O247), the kit's "More below" under a cut list; a ranking row's
+ *                 parts after the frame's place: the name, the best guess with its answer, the tries, a solve and the
  *                 comment on a second line. Answers in their colours with their arrows and words
  *                 (green "higher", orange "lower"), the veil's and the panel's own shades from the
  *                 studio's tokens (./studio.css), 4.5:1 or more in light and dark. Sizes follow
@@ -20,7 +19,10 @@
   display: flex;
   flex-direction: column;
   gap: calc(0.2 * var(--u, 1rem));
-  min-height: calc(2lh + var(--fit, 1) * calc(0.8 * var(--u, 1rem)) + 0.2 * var(--u, 1rem));
+  min-height: calc(
+    2lh + var(--fit, 1) * calc(0.8 * var(--u, 1rem)) + 0.2 * var(--u, 1rem) +
+      var(--sk-scroll-fade-height)
+  );
   font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
   line-height: 1.35;
   padding: calc(var(--fit, 1) * calc(0.4 * var(--u, 1rem))) calc(0.75 * var(--u, 1rem));
@@ -49,13 +51,17 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  /* It never scrolls: the rows that do not fit whole are cut at a row's end (the kit's whole rows,
-     ./JustIn), which it draws as the box's bottom border. No "More below" strip: nothing to reach. */
+  /* The rows that do not fit whole are cut at a row's end (the kit's whole rows, ./JustIn) and the
+     kit's strip says so ("More below", the box's own class: the sign's rule is the kit's, no
+     box with the mark may lack its words); the rest is a scroll away, with the thin bar only while it moves. */
   min-height: 0;
   grid-auto-rows: max-content;
-  overflow: hidden;
-  --sk-scroll-fade-height: 0px;
-  border-bottom: var(--sk-scroll-cut) solid transparent;
+  overflow-y: auto;
+}
+
+/* The sign's words on the dark veil: the dim text of the veil, as readable as its title. */
+.gtn-justin .gtn-justin-rows.sk-scroll-box[data-sk-more='true']::after {
+  color: var(--gtn-on-veil-dim);
 }
 
 /* One line (O243, the desktop guess row's rule, T150, O159): the comment gives way first, then the
@@ -114,9 +120,34 @@
 }
 
 /* A ranking row's parts (after the frame's place). */
+/* The name keeps its first ten characters and ends in an ellipsis (the kit's name rule K177); the
+   viewer's "(you)" stands right after it and keeps its room. */
 .gtn-rank-name {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
   min-width: 0;
-  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.gtn-rank-you {
+  flex: none;
+}
+
+/* A phone: the place, the figure and the name stand on one line, the rest of the row under them
+   (owner decision 2026-12-15). */
+html[data-sk-view='phone'] .smg-scene-row:has(.gtn-rank-name) {
+  align-items: flex-start;
+}
+
+/* The comment shares the second line with the guess and the tries, cut with an ellipsis (its tooltip has
+   it all), so a row is two lines and the frame's three whole rows fit a phone's box (O208). */
+html[data-sk-view='phone'] .gtn-rank-comment {
+  order: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .gtn-rank-best {

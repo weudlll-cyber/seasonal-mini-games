@@ -44,8 +44,10 @@ function StandingRow(p: {
             steps={s.steps}
             figure={{ code: s.figure, seed: s.playerKey }}
             kept
+            after={
+              s.playerKey === viewerKey ? <span className="round-you-mark"> (you)</span> : null
+            }
           />
-          {s.playerKey === viewerKey ? <span className="round-you-mark"> (you)</span> : null}
         </span>
       </td>
       <td>{formatNumber(s.points)}</td>

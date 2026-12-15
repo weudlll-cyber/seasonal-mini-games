@@ -13,8 +13,8 @@
  *                 is part of it: it takes the picture's scale (`--fit`, ./useComposition), stands at
  *                 the picture's right edge (the ground beside it, `--composition-x` and `-y`), as
  *                 wide as the game gives (`--game-column-width`, in rem of the reference) and in the
- *                 picture's text. An open panel takes that edge (O204): it lies over the picture's
- *                 right part, the column hidden under it, and the picture keeps its scale. A feed
+ *                 picture's text. An open panel takes that edge (O204): the column is hidden and the
+ *                 picture, drawn without its room, is fitted to the frame the panel leaves. A feed
  *                 line reads as one unit: the name and the action on one line, the age after it or
  *                 under it. On a phone the stage at its own height under the bar, then the info
  *                 line, the list and the dock, all on the scene's backdrop. The scene's materials
@@ -53,22 +53,22 @@
     'stage';
 }
 
-/* An open panel takes the scene's right edge (O204): the strip gives it the width, the main part runs on
-   under it (its frame as wide as without the panel), so the picture keeps its scale and the panel lies
-   over its right part; the info column is hidden under it (O211). */
+/* An open panel takes the scene's right edge (O204): the strip and the main part give it the width, so the
+   picture is fitted to the narrower frame (the game draws it without the room of the hidden info column,
+   O211) and no name of its table runs under the panel (the kit's finding of 2026-12-15). */
 .round-live[data-view='desktop'][data-layout='split'][data-panel] {
-  grid-template-columns: minmax(0, 1fr) 360px;
+  /* 360 px where there is room, else what the picture leaves: the picture's width at the kit's smallest
+     scale (0.6 of 70.05 rem, `--composition-width` in ../../../../games/mind-games/web/table.css) and the gap
+     keep their room, and the panel never less than 16 rem. */
+  grid-template-columns: minmax(0, 1fr) clamp(
+      16rem,
+      calc(100% - 42.03rem - var(--sk-space-2)),
+      360px
+    );
   grid-template-areas:
     'bar bar'
     'strip panel'
     'stage panel';
-}
-
-.round-live[data-view='desktop'][data-layout='split'][data-panel]
-  > .round-stage
-  > *
-  > :nth-child(2) {
-  margin-right: calc(-360px - var(--sk-space-1));
 }
 
 .round-live[data-view='desktop'][data-layout='split'][data-panel] > .focus-panel {

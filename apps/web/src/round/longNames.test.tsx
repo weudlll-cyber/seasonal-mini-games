@@ -94,10 +94,10 @@ describe('a 30-character name, in its cells', () => {
     render(<ResultScreen state={state} game={null} viewerKey="w" standings={standings} />);
     for (const table of ['placings', 'match-standings']) {
       const [name] = expectWhole(screen.getByTestId(table));
-      // The name with its bust before it is one element (O212 K2); "(you)" follows that.
+      // The name with its bust before it is one element (O212 K2); "(you)" follows the name in it.
       const named = name?.closest('.player-named');
       expect(named?.firstElementChild?.classList.contains('smg-bust')).toBe(true);
-      const mark = named?.nextElementSibling;
+      const mark = name?.closest('.smg-kept-name')?.nextElementSibling;
       expect(mark?.className).toBe('round-you-mark');
       expect(mark?.textContent).toBe(' (you)');
     }

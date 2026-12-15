@@ -33,12 +33,13 @@
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon, useScrollTabStop } from '@seasonal/kit/react';
+import { SeasonIcon } from '@seasonal/kit/react';
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { MatchDetailsView, TeamName } from '@smg/contracts';
 import { FigureGroups, RoomPanel, type FigureGroup, type GroupMember } from '@smg/ui';
 import { useState, type CSSProperties, type ReactElement } from 'react';
 
+import { useScrollingBox } from '../components/useScrollingBox.js';
 import { intent } from '../live/socket.js';
 import { PlayerName } from '../round/PlayerName.js';
 import { codeText } from '../round/roundText.js';
@@ -181,7 +182,8 @@ const tellsTeams = (match: MatchDetailsView, after: boolean, choosing: boolean):
 export function WaitingArea(p: Props): ReactElement {
   const { match } = p;
   // Where a part scrolls inside its column (./waiting.css), it is a Tab stop.
-  const mainScrolls = useScrollTabStop();
+  // ... and says "More below" where its content continues.
+  const attachMain = useScrollingBox();
   // The team is chosen once, before the player's first round (O26), in a team match (O34).
   const choosing = match.teamMatch && match.youPlayer && !match.teamLocked;
   const room = roomOf(match, p.after);
@@ -194,7 +196,7 @@ export function WaitingArea(p: Props): ReactElement {
       <h2 id="waiting-title">{p.after ? 'Next round' : 'Before the round'}</h2>
       {/* Two parts a wide waiting page puts side by side (./waiting.css, O190); elsewhere they
           are transparent and the area is one column as before. */}
-      <div ref={mainScrolls} className="match-waiting-main">
+      <div ref={attachMain} className="match-waiting-main sk-scroll-box">
         <p data-testid="waiting-state">{stateText(match)}</p>
         <SeriesStatus match={match} />
         <GamePrefs match={match} />

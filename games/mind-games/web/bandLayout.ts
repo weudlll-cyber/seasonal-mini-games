@@ -19,13 +19,13 @@ import type { Choice } from '@smg-game/mind-games';
 import { measureOrigins, pageRect, type Rect } from './chipOrigins.js';
 import { ICON_PX, type Flight, type Layout } from './flights.js';
 
-// What a flight's label says, and its class.
+// What a flight's label says, and its class (it starts once the screen is fitted, the kit's sk-after-fit).
 export const labelOf = (f: Flight, names: Readonly<Record<string, string>>) =>
   f.count > 1
-    ? { text: `×${String(f.count)}`, className: 'mg-flight-count' }
+    ? { text: `×${String(f.count)}`, className: 'mg-flight-count sk-after-fit' }
     : f.player === null
       ? null
-      : { text: names[f.player] ?? f.player, className: 'mg-flight-name' };
+      : { text: names[f.player] ?? f.player, className: 'mg-flight-name sk-after-fit' };
 
 // Each flight's label width, measured once in the band in its own type.
 export function labelWidths(

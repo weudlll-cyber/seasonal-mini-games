@@ -21,6 +21,7 @@ import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { DisplayName } from '../DisplayName.js';
 import { api, failureText } from '../http.js';
 import { TextInput } from '../TextInput.js';
+import { AdminTable } from '../AdminTable.js';
 
 const DURATIONS = [
   { minutes: 5, label: '5 minutes' },
@@ -154,46 +155,44 @@ function Rows(p: {
 }): ReactElement {
   const { items, open } = p;
   return (
-    <div className="admin-table-wrap">
-      <table className="admin-table" data-testid="sanctions-table">
-        <thead>
-          <tr>
-            {['Player', 'Kind', 'Where', 'Reason', 'By', 'Until', 'Action'].map((h) => (
-              <th key={h} scope="col">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((s) => (
-            <tr key={s.id}>
-              <td>
-                <DisplayName name={s.displayName} />
-              </td>
-              <td>{s.kind}</td>
-              <td>{s.scope === 'global' ? 'every room' : s.scope}</td>
-              <td>{s.reason}</td>
-              <td>{s.by ?? '—'}</td>
-              <td>{until(s)}</td>
-              <td>
-                {s.liftedAt === null ? (
-                  <button
-                    type="button"
-                    className="sk-btn"
-                    onClick={() => {
-                      open(liftRequest(s));
-                    }}
-                  >
-                    Lift
-                  </button>
-                ) : null}
-              </td>
-            </tr>
+    <AdminTable data-testid="sanctions-table">
+      <thead>
+        <tr>
+          {['Player', 'Kind', 'Where', 'Reason', 'By', 'Until', 'Action'].map((h) => (
+            <th key={h} scope="col">
+              {h}
+            </th>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((s) => (
+          <tr key={s.id}>
+            <td>
+              <DisplayName name={s.displayName} />
+            </td>
+            <td>{s.kind}</td>
+            <td>{s.scope === 'global' ? 'every room' : s.scope}</td>
+            <td>{s.reason}</td>
+            <td>{s.by ?? '—'}</td>
+            <td>{until(s)}</td>
+            <td>
+              {s.liftedAt === null ? (
+                <button
+                  type="button"
+                  className="sk-btn"
+                  onClick={() => {
+                    open(liftRequest(s));
+                  }}
+                >
+                  Lift
+                </button>
+              ) : null}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </AdminTable>
   );
 }
 

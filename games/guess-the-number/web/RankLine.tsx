@@ -12,12 +12,13 @@
  *                 `rankSignature` is what makes a row flash once when it changes (@smg/ui
  *                 SceneFrame): the tries, the best guess and its answer, the solve.
  * Depends on:     react, @smg-game/guess-the-number (PlayerView), @smg/game-sdk (formatNumber),
- *                 ./studioParts
+ *                 @smg/ui (KeptName: the name keeps its first ten characters, K177), ./studioParts
  * Used by:        ./Studio
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
 import type { PlayerView } from '@smg-game/guess-the-number';
 import { formatNumber } from '@smg/game-sdk';
+import { KeptName } from '@smg/ui';
 import type { ReactElement } from 'react';
 
 import { Answer, Heat, tierWord } from './studioParts.js';
@@ -41,7 +42,7 @@ export function RankLine(p: {
   return (
     <>
       <span className="gtn-rank-name">
-        {p.name}
+        <KeptName name={p.name} />
         {p.you ? <b className="gtn-rank-you"> (you)</b> : null}
       </span>
       {best === null ? null : (
@@ -51,7 +52,11 @@ export function RankLine(p: {
           {best.tier === null ? null : <Heat tier={best.tier} small />}
         </span>
       )}
-      {words === null ? null : <span className="gtn-rank-comment">{words}</span>}
+      {words === null ? null : (
+        <span className="gtn-rank-comment" title={words}>
+          {words}
+        </span>
+      )}
       <span className="gtn-rank-tries">{triesText(p.row.tries)}</span>
       {p.row.solvedPlace === null ? null : (
         <span className="gtn-rank-solved">solved · place {formatNumber(p.row.solvedPlace)}</span>
