@@ -28,7 +28,7 @@
     "@smg/contracts": "workspace:*",
     "@smg/domain": "workspace:*",
     "@smg/game-sdk": "workspace:*",
-    "fastify": "5.12.8",
+    "fastify": "5.12.9",
     "pg": "8.23.1",
     "pino-pretty": "13.2.0",
     "prom-client": "15.1.3",
