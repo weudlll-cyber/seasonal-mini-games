@@ -108,9 +108,9 @@ export const ROWS: Readonly<Record<string, Rows>> = {
   // Below the object the phone's floor is 0: the object and the input come first and the ranking
   // scrolls, so a tall phone may show none of its rows (O216 P3b, T394; Bomb Defusal's since O239).
   // Desktop: while the viewer's own row is out of sight its pinned copy stands above the list (O242), and at 1280 x 720
-  // the box holds that row and two whole ones under it, "More below" after them: the list gives way by whole rows, as
-  // the owner decided, where the picture has not the height for four (O254; an open question to the owner).
-  'bomb-defusal': { ...RANKING, least: 2, phone: 0, decision: 'O239, O254' },
+  // the box holds that row and two whole ones under it, "More below" after them: the owner accepted it on 2026-12-15
+  // (O255 a), so the floor there is two.
+  'bomb-defusal': { ...RANKING, least: 2, phone: 0, decision: 'O239, O255' },
   'seasonal-target': { ...RANKING, phone: 0, decision: 'O216' },
 };
 

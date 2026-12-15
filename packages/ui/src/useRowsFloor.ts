@@ -7,9 +7,7 @@
  *                 (the title, the gap and a table's head above the rows are in it, whatever number of
  *                 lines a row has), adds the part's own bottom padding and border and writes it on the
  *                 part as `--smg-rows-floor`, with the part's vertical padding and border, which it holds, as
- *                 `--smg-rows-frame`, and the floor of its first row alone as `--smg-rows-least` (what a screen
- *                 at its smallest scale keeps where the rows' floor does not fit, ./roomPanel.css); the part's
- *                 styles make it the least height and add the
+ *                 `--smg-rows-frame`; the part's styles make it the least height and add the
  *                 kit's "More below" strip (./RoomPanel, O241). The viewer's pinned line (./useOwnPin)
  *                 counts as their own row's height below the floor's rows, shown or not (O247). Fewer rows
  *                 give the height of those there are; none removes the property. The rows are inside
@@ -80,21 +78,18 @@ function watchFloor(part: HTMLElement, rows: number): () => void {
   let written = 0;
   const seen = new WeakSet<Element>();
   // Writes the floor and the frame and, where the floor moved, says so.
-  const write = (at: { floor: number; frame: number; least: number } | null): void => {
+  const write = (at: { floor: number; frame: number } | null): void => {
     const px = at?.floor ?? 0;
     for (const [name, value] of [
       ['--smg-rows-floor', px],
-      ['--smg-rows-least', at?.least ?? 0],
       ['--smg-rows-frame', at?.frame ?? 0],
     ] as const) {
       if (px === 0) part.style.removeProperty(name);
       else part.style.setProperty(name, `${String(value)}px`);
     }
     // Every move counts, a pixel too: the screen's content grows by it (./useFloorFits caps the fits).
-    // The least floor moves the screen at its smallest scale, so it counts as a move of its own.
-    const key = px + (at?.least ?? 0) / 1e4;
-    if (key === written) return;
-    written = key;
+    if (px === written) return;
+    written = px;
     part.dispatchEvent(new CustomEvent(FLOOR_EVENT, { bubbles: true }));
   };
   const measure = (): void => {
@@ -105,12 +100,7 @@ function watchFloor(part: HTMLElement, rows: number): () => void {
       seen.add(child);
       size.observe(child);
     }
-    const first = last === null ? null : lastRow(part, 1);
-    write(
-      last === null || first === null
-        ? null
-        : { ...floorOf(part, last), least: floorOf(part, first).floor },
-    );
+    write(last === null ? null : floorOf(part, last));
   };
   const again = (): void => {
     cancelAnimationFrame(frame);
