@@ -17,7 +17,7 @@
  * Used by:        ./Lobby
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
  */
-import { useDisclosure, useScrollTabStop, type Disclosure } from '@seasonal/kit/react';
+import { useDisclosure, type Disclosure } from '@seasonal/kit/react';
 import type { MatchSummaryView } from '@smg/contracts';
 import {
   useEffect,
@@ -29,6 +29,7 @@ import {
 } from 'react';
 
 import { ChoiceField, NumberField, SwitchField, TextField } from '../components/fields.js';
+import { useScrollingBox } from '../components/useScrollingBox.js';
 import { FORM_HELP } from '../match/formHelp.js';
 import { codeText } from '../round/roundText.js';
 import { api, ApiError } from '../shell/http.js';
@@ -160,14 +161,15 @@ function useOpenForm(games: ReturnType<typeof useGames>) {
 export function OpenMatch(): ReactElement {
   const games = useGames();
   const { choice, switches, problem, open } = useOpenForm(games);
-  // The form is a Tab stop while it scrolls inside its column (../shell/pageFits.css).
-  const scrolls = useScrollTabStop();
+  // The form is a Tab stop while it scrolls inside its column (../shell/pageFits.css), and says
+  // "More below" where its content continues.
+  const attach = useScrollingBox();
   const fold = useDisclosure();
   const { panel, onInvalid } = useFoldFocus(fold, problem);
   return (
     <form
-      ref={scrolls}
-      className="sk-panel smg-stack lobby-open"
+      ref={attach}
+      className="sk-panel smg-stack lobby-open sk-scroll-box"
       onSubmit={open}
       onInvalidCapture={onInvalid}
       data-testid="open-match"

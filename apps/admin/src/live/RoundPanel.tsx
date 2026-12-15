@@ -19,6 +19,7 @@ import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { api } from '../http.js';
+import { AdminTable } from '../AdminTable.js';
 
 export interface Rights {
   readonly abort: boolean;
@@ -140,24 +141,22 @@ function Players({
 }): ReactElement {
   const keys = [...new Set([...view.roster.map((r) => r.playerKey), ...view.players])];
   return (
-    <div className="admin-table-wrap">
-      <table className="admin-table" data-testid="round-players">
-        <thead>
-          <tr>
-            {headings(view).map((h) => (
-              <th key={h} scope="col">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {keys.map((key) => (
-            <PlayerRow key={key} k={key} view={view} rights={rights} open={open} />
+    <AdminTable data-testid="round-players">
+      <thead>
+        <tr>
+          {headings(view).map((h) => (
+            <th key={h} scope="col">
+              {h}
+            </th>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </tr>
+      </thead>
+      <tbody>
+        {keys.map((key) => (
+          <PlayerRow key={key} k={key} view={view} rights={rights} open={open} />
+        ))}
+      </tbody>
+    </AdminTable>
   );
 }
 

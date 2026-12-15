@@ -120,9 +120,24 @@
 }
 
 /* A ranking row's parts (after the frame's place). */
+/* The name keeps its first ten characters and ends in an ellipsis (the kit's name rule K177); the
+   viewer's "(you)" stands right after it and keeps its room. */
 .gtn-rank-name {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25em;
   min-width: 0;
-  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.gtn-rank-you {
+  flex: none;
+}
+
+/* A phone: the place, the figure and the name stand on one line, the rest of the row under them
+   (owner decision 2026-12-15). */
+html[data-sk-view='phone'] .smg-scene-row:has(.gtn-rank-name) {
+  align-items: flex-start;
 }
 
 .gtn-rank-best {

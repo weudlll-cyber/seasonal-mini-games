@@ -86,6 +86,8 @@ export function PlayersPanelBody(p: {
   return (
     <div className="round-players" data-testid="players-panel">
       <TeamTiles state={state} points={p.points} />
+      {/* A phased round lists a player only once the feed shows their entry (04 §4.8): until then the panel says so. */}
+      {rows.length === 0 ? <p className="smg-muted">No players to show yet.</p> : null}
       <ul
         className="round-player-list"
         aria-label="Players in this round"

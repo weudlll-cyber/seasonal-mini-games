@@ -21,12 +21,13 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
  */
-import { DockedScreen, useScrollTabStop } from '@seasonal/kit/react';
+import { DockedScreen } from '@seasonal/kit/react';
 import type { MatchSummaryView } from '@smg/contracts';
 import { lazy, Suspense, useEffect, useState, type ReactElement } from 'react';
 
 import { SignInLink } from '../account/SignIn.js';
 import { useRoomChat } from '../chat/useRoomChat.js';
+import { useScrollingBox } from '../components/useScrollingBox.js';
 import { api } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
@@ -103,7 +104,7 @@ function Greeting(p: {
 // The open matches; a box that scrolls only when its list is longer than the room it has.
 function Matches(): ReactElement {
   // The list of matches is a Tab stop while it scrolls inside its box (./lobby.css).
-  const scrolls = useScrollTabStop();
+  const attach = useScrollingBox();
   const games = useGames();
   const [matches, setMatches] = useState<readonly MatchSummaryView[] | null>(null);
   useEffect(() => {
@@ -117,8 +118,8 @@ function Matches(): ReactElement {
   }, []);
   return (
     <section
-      ref={scrolls}
-      className="sk-panel smg-stack lobby-matches"
+      ref={attach}
+      className="sk-panel smg-stack lobby-matches sk-scroll-box"
       aria-labelledby="matches-title"
     >
       <h2 id="matches-title">Matches</h2>

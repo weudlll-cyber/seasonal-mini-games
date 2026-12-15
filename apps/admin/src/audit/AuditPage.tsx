@@ -16,41 +16,43 @@ import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { api } from '../http.js';
 import { TextInput } from '../TextInput.js';
+import { AdminTable } from '../AdminTable.js';
 
 function AuditTable({ items }: { readonly items: readonly AuditEntryView[] }): ReactElement {
   // Nothing in the table takes the focus, so the wrapper does: a keyboard can then scroll it
   // sideways on a narrow screen (WCAG 2.1.1, axe scrollable-region-focusable; audit B4).
   return (
-    <div className="admin-table-wrap" tabIndex={0} role="region" aria-label="Audit entries">
-      <table className="admin-table" data-testid="audit-table">
-        <thead>
-          <tr>
-            {['When', 'Who', 'Action', 'Target', 'Change'].map((h) => (
-              <th key={h} scope="col">
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((e) => (
-            <tr key={e.id}>
-              <td>{new Date(e.occurredAt).toLocaleString()}</td>
-              <td>
-                {e.actor ?? 'system'} <small className="smg-muted">{e.actorRoles.join(', ')}</small>
-              </td>
-              <td>{e.action}</td>
-              <td>
-                {e.targetType} {e.targetId ?? ''}
-              </td>
-              <td>
-                <code className="admin-diff">{JSON.stringify(e.diff)}</code>
-              </td>
-            </tr>
+    <AdminTable
+      wrap={{ tabIndex: 0, role: 'region', 'aria-label': 'Audit entries' }}
+      data-testid="audit-table"
+    >
+      <thead>
+        <tr>
+          {['When', 'Who', 'Action', 'Target', 'Change'].map((h) => (
+            <th key={h} scope="col">
+              {h}
+            </th>
           ))}
-        </tbody>
-      </table>
-    </div>
+        </tr>
+      </thead>
+      <tbody>
+        {items.map((e) => (
+          <tr key={e.id}>
+            <td>{new Date(e.occurredAt).toLocaleString()}</td>
+            <td>
+              {e.actor ?? 'system'} <small className="smg-muted">{e.actorRoles.join(', ')}</small>
+            </td>
+            <td>{e.action}</td>
+            <td>
+              {e.targetType} {e.targetId ?? ''}
+            </td>
+            <td>
+              <code className="admin-diff">{JSON.stringify(e.diff)}</code>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </AdminTable>
   );
 }
 

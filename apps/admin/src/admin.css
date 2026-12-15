@@ -96,6 +96,48 @@ body {
   overflow-wrap: break-word;
 }
 
+/* A phone: a row is a block and each cell shows its column's heading before its value
+   (./AdminTable), so no list runs out of the screen sideways and no name breaks at a hyphen. */
+@media (max-width: 40rem) {
+  .admin-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .admin-table,
+  .admin-table tbody,
+  .admin-table tr {
+    display: block;
+  }
+
+  .admin-table tr {
+    padding-block: var(--sk-space-1);
+    border-bottom: 1px solid var(--sk-color-border);
+  }
+
+  .admin-table td {
+    display: flex;
+    gap: var(--sk-space-2);
+    justify-content: space-between;
+    border-bottom: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-table td::before {
+    content: attr(data-label);
+    flex: none;
+    max-width: 40%;
+    font-weight: var(--sk-font-weight-strong);
+  }
+
+  .admin-table td:not([data-label])::before {
+    content: none;
+  }
+}
+
 .admin-table ul {
   margin: 0;
   padding-left: 1rem;

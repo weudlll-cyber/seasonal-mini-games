@@ -11,10 +11,11 @@
  *                 backdrop, so the game stays usable beside it. `keep` keeps a closed panel's content
  *                 mounted but hidden (the chat keeps its room and what was typed, 07 §2);
  *                 otherwise the content mounts only while the panel is open.
- * Depends on:     react, ./focus.css
+ * Depends on:     react, @seasonal/kit/react (ScrollBox), ./focus.css
  * Used by:        ./FocusShell, ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/07-integration.md §2
  */
+import { ScrollBox } from '@seasonal/kit/react';
 import {
   useEffect,
   useId,
@@ -24,6 +25,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import '@seasonal/kit/scroll-box.css';
 import './focus.css';
 
 interface FocusPanelProps {
@@ -65,10 +67,16 @@ export function FocusPanel(p: FocusPanelProps): ReactElement | null {
           Close
         </button>
       </header>
-      {/* It scrolls where its rows are longer: a keyboard reaches it (axe scrollable-region-focusable). */}
-      <div className="focus-panel-body" role="region" aria-labelledby={`${id}-title`} tabIndex={0}>
+      {/* It scrolls where its rows are longer, and says "More below" (the kit's scroll box); a keyboard
+          reaches it (axe scrollable-region-focusable). */}
+      <ScrollBox
+        className="focus-panel-body"
+        role="region"
+        aria-labelledby={`${id}-title`}
+        tabIndex={0}
+      >
         {p.children}
-      </div>
+      </ScrollBox>
     </section>
   );
 }

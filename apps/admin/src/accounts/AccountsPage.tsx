@@ -21,6 +21,7 @@ import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { DisplayName } from '../DisplayName.js';
 import { api } from '../http.js';
 import { TextInput } from '../TextInput.js';
+import { AdminTable } from '../AdminTable.js';
 
 // The roles of smg.roles a staff member may hand out (player is every account's own).
 const ROLES = ['organizer', 'moderator', 'game_admin', 'security_admin', 'super_admin'];
@@ -146,24 +147,22 @@ export function AccountsPage({ rights }: { readonly rights: AccountRights }): Re
       ) : items.length === 0 ? (
         <p>No account matches.</p>
       ) : (
-        <div className="admin-table-wrap">
-          <table className="admin-table" data-testid="accounts-table">
-            <thead>
-              <tr>
-                {columns.map((h) => (
-                  <th key={h} scope="col">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((a) => (
-                <Row key={a.id} a={a} rights={rights} open={open} />
+        <AdminTable data-testid="accounts-table">
+          <thead>
+            <tr>
+              {columns.map((h) => (
+                <th key={h} scope="col">
+                  {h}
+                </th>
               ))}
-            </tbody>
-          </table>
-        </div>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((a) => (
+              <Row key={a.id} a={a} rights={rights} open={open} />
+            ))}
+          </tbody>
+        </AdminTable>
       )}
       {dialog}
     </section>

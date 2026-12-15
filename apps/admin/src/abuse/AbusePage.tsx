@@ -17,6 +17,7 @@ import { useCallback, useEffect, useState, type ReactElement } from 'react';
 import { DisplayName } from '../DisplayName.js';
 import { api, isRefusal } from '../http.js';
 import { TextInput } from '../TextInput.js';
+import { AdminTable } from '../AdminTable.js';
 
 const KINDS: Readonly<Record<string, string>> = {
   loginFailed: 'failed sign-in',
@@ -80,43 +81,41 @@ export function AbusePage({ canSuspend }: { readonly canSuspend: boolean }): Rea
       ) : rows.length === 0 ? (
         <p>No signals in the last 7 days.</p>
       ) : (
-        <div className="admin-table-wrap">
-          <table className="admin-table" data-testid="abuse-table">
-            <thead>
-              <tr>
-                <th scope="col">Account</th>
-                <th scope="col">Score</th>
-                <th scope="col">Recent signals</th>
-                {canSuspend ? <th scope="col">Action</th> : null}
+        <AdminTable data-testid="abuse-table">
+          <thead>
+            <tr>
+              <th scope="col">Account</th>
+              <th scope="col">Score</th>
+              <th scope="col">Recent signals</th>
+              {canSuspend ? <th scope="col">Action</th> : null}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.accountId}>
+                <td>
+                  <DisplayName name={r.displayName} />
+                </td>
+                <td>{r.score}</td>
+                <td>
+                  <ul className="sk-plain-list sk-plain-list--dense">
+                    {r.recent.map((s) => (
+                      <li key={`${s.kind}${s.at}`}>
+                        {KINDS[s.kind] ?? s.kind} · {new Date(s.at).toLocaleString()}{' '}
+                        {s.detail === '' ? '' : `· ${s.detail}`}
+                      </li>
+                    ))}
+                  </ul>
+                </td>
+                {canSuspend ? (
+                  <td>
+                    <Suspend row={r} done={() => void load()} />
+                  </td>
+                ) : null}
               </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.accountId}>
-                  <td>
-                    <DisplayName name={r.displayName} />
-                  </td>
-                  <td>{r.score}</td>
-                  <td>
-                    <ul className="sk-plain-list sk-plain-list--dense">
-                      {r.recent.map((s) => (
-                        <li key={`${s.kind}${s.at}`}>
-                          {KINDS[s.kind] ?? s.kind} · {new Date(s.at).toLocaleString()}{' '}
-                          {s.detail === '' ? '' : `· ${s.detail}`}
-                        </li>
-                      ))}
-                    </ul>
-                  </td>
-                  {canSuspend ? (
-                    <td>
-                      <Suspend row={r} done={() => void load()} />
-                    </td>
-                  ) : null}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </AdminTable>
       )}
     </section>
   );
