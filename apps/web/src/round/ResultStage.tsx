@@ -8,7 +8,7 @@
  *                 laughing, no empty steps), drawn in the game's own backdrop where it has one
  *                 (`Stage`: Guess's spotlights), and beside it, large, the game's object (its
  *                 reveal: the LED panel with the number, the open safe with the code, the bomb, the
- *                 board with the target). Nobody placed: no podium. Who placed is the server's
+ *                 board with the target). Nobody placed: no podium and no backdrop. Who placed is the server's
  *                 result; nothing is computed here but the order the result already gives.
  *                 The podium and the object are fixed parts of the result's scale (O111): on a
  *                 board game's desktop the stage has no box of its own (./roomResult.css). The
@@ -61,9 +61,10 @@ export function ResultStage(p: {
   const leaner = board && desktop;
   const podium = places.length === 0 || leaner ? null : <Podium places={places} />;
   const Stage = game.Stage;
-  // The game's backdrop holds the podium; without one the podium stands alone, if anyone placed.
+  // The game's backdrop holds the podium; without one it stands alone. No podium, no stage: an
+  // empty backdrop would still take room beside the object and push it off centre.
   const left =
-    Stage === undefined || leaner ? (
+    podium === null || Stage === undefined ? (
       podium
     ) : (
       <Stage

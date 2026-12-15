@@ -63,6 +63,12 @@ html[data-sk-view] .round-result--room .round-closest-rows {
   white-space: normal;
 }
 
+/* Such a name takes a line of its own before it breaks: the list's 50 % and the phone's 60 %
+   (./roundLog.css, ./closest.css) would break it beside room that is free. */
+html[data-sk-view] .round-result--room .round-closest-row .round-who {
+  max-width: 100%;
+}
+
 .round-result--room .round-teams-result > li + li,
 .round-result--room .round-closest-row + .round-closest-row,
 .round-result--room .round-table tbody tr + tr > * {
