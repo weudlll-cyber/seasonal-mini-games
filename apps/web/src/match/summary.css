@@ -68,8 +68,13 @@ html[data-sk-view='desktop'] .match-summary {
 }
 
 .match-summary-standings .round-table-wrap {
-  min-height: 0;
   overflow-y: auto;
+}
+
+/* It shrinks, scrolling, as the screen needs, down to the kit's least (one row and its strip, `data-sk-floor`):
+   a box squeezed to its strip alone would be 27 px or 44 px high by whether the sign shows. */
+.match-summary-standings .round-table-wrap:not([data-sk-floor='true']) {
+  min-height: 0;
 }
 
 .match-summary .round-table th,
