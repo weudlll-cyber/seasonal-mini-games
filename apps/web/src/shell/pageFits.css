@@ -36,11 +36,16 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
+  /* A window that leaves the docked screen less than its dock needs (a phone at a 32 px font): the box
+     scrolls, and the screen keeps the kit's least height (`--sk-dock-need`, kit v0.64.2) instead of lying
+     over the build badge under it. */
+  overflow-y: auto;
 }
 
+/* No `min-height` of ours here: the kit's `.sk-docked` is never less high than its dock needs, and a
+   `min-height: 0` on it took that away (37 px against 108 px at 320 x 568 with a 32 px font). */
 .page-docked > .sk-docked {
   flex: 1;
-  min-height: 0;
 }
 
 /* The waiting page's own column of parts: the head, then the waiting area. */
