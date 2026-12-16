@@ -125,13 +125,39 @@ const stageOverlaps = (game: string) => stageOverlapsOf(game, game in ROWS);
 
 // O179, K138 (as amended by kit v0.50.1): every result keeps its first three placings wholly in
 // view at every size and font. No size list: the sweep measures where head, the reveal's 4 rem and
-// three real rows do not fit and accepts the result's own scroll exactly there.
+// three real rows do not fit and accepts the result's own scroll exactly there. Amended by the owner's
+// rule of 2026-12-14 (O254, O255, O257): at the kit's floor (1024 x 600, where the fit is at 0.6) the
+// lists give way to their first row under "More below", by the kit's `data-sk-fit-floor`
+// (@smg/ui roomPanel.css), so there the floor is one row; at every other size it stays three.
 const PLACINGS_FLOOR: VisibleFloor = {
   selector: '[data-testid="placings"] tbody tr',
   least: 3,
   first: true,
   decision: 'O179, K138',
 };
+const AT_THE_FIT_FLOOR = { width: 1024, height: 600 };
+const PLACINGS_FLOORS: readonly VisibleFloor[] = [
+  {
+    ...PLACINGS_FLOOR,
+    sizes: [
+      { width: 1920, height: 950 },
+      { width: 1280, height: 759 },
+      { width: 1280, height: 720 },
+      { width: 899, height: 700 },
+      { width: 900, height: 901 },
+      { width: 1280, height: 630 },
+      { width: 1279, height: 663 },
+      { width: 390, height: 844 },
+      { width: 320, height: 568 },
+    ],
+  },
+  {
+    ...PLACINGS_FLOOR,
+    least: 1,
+    sizes: [AT_THE_FIT_FLOOR],
+    decision: 'O179 as amended by O254, O255, O257',
+  },
+];
 
 // The running round with its floor, opened once its rows are there.
 function listRound(game: string, matches: Matches): SweepScreen {
@@ -242,7 +268,7 @@ export function gameScreens(p: Person, game: string, codes: string[]): readonly 
       name: 'result',
       intendedMotion: game === 'mind-games' ? [COUNTDOWN] : [],
       // Mind Games' result has no placings table (its own panel, ../games/mind-games/web).
-      floors: game === 'mind-games' ? [] : [PLACINGS_FLOOR],
+      floors: game === 'mind-games' ? [] : PLACINGS_FLOORS,
       open: result,
     },
     {
