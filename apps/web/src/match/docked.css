@@ -33,10 +33,10 @@
   flex-direction: column;
 }
 
-/* The kit's dock fills the page; without a chat the view alone does. */
+/* The kit's dock fills the page; without a chat the view alone does. No `min-height` of ours: the kit's
+   screen grows for its dock (the owner's decision of 2026-12-16, O264). */
 .match-docked > .sk-docked {
   flex: 1;
-  min-height: 0;
 }
 
 /* The bar's form 'field': the room's writer in the bar keeps one row (the open sheet has none:
