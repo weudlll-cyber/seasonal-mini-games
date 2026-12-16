@@ -12,7 +12,9 @@
  */
 .smg-kept-name {
   display: inline-grid;
-  grid-template-columns: minmax(0, 1fr);
+  /* The column's least is its content's least (the `keep` copy): WebKit sizes a `minmax(0, 1fr)`
+     column's min-content as 0, so the name was 0 px wide there and showed nothing. */
+  grid-template-columns: minmax(min-content, 1fr);
   min-width: min-content;
   max-width: 100%;
   vertical-align: bottom;
