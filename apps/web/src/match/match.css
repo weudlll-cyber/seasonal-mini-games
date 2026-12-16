@@ -47,8 +47,7 @@
 .match-teams .sk-btn {
   position: relative;
   min-width: 0;
-  /* A kit button is a block: this one stacks its season's icon over the name (kit v0.64.3). */
-  display: inline-flex;
+  /* The kit's button that holds elements is a flex row: this one stacks its season's icon over the name. */
   flex-direction: column;
   gap: 0.15rem;
   padding: var(--sk-space-1) 0.25rem;

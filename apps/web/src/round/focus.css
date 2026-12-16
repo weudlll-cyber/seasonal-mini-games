@@ -44,13 +44,6 @@ html[data-sk-view='phone'] #root .shell-main:has(.focus-mode) {
   grid-area: bar;
 }
 
-/* Its buttons also carry `sk-btn` (./FocusBar), a block since kit v0.64.3: flex again, so the icon
-   stands beside its word with the gap between (the kit's DELIVERY: a game rule that relies on flex
-   says so). Two classes: the kit's `.sk-btn`, loaded after its bar.css, would win with one. */
-.sk-game-bar .sk-bar-button {
-  display: inline-flex;
-}
-
 .sk-game-bar .round-season {
   min-height: 36px;
 }
