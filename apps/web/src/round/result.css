@@ -127,6 +127,8 @@ html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-table td:firs
    high as its tallest box. */
 .round-player .player-label {
   display: block;
+  /* The cell's `nowrap` would keep the steps beside the name over the next column; a name keeps its own. */
+  white-space: normal;
 }
 
 .round-player .player-label > * {
