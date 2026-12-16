@@ -10,7 +10,7 @@
 # Used by:        ops/test/installer-test.sh
 # Spec:           docs/spec/10-repository-structure.md §6; Bingo 09 §3
 
-FROM ubuntu:24.04@sha256:24737cef17f4e22b1977df7d9a05e77c4e28b7da5b8911f8d8ccda136bf3573c
+FROM mirror.gcr.io/library/ubuntu:24.04@sha256:24737cef17f4e22b1977df7d9a05e77c4e28b7da5b8911f8d8ccda136bf3573c
 ENV container=docker DEBIAN_FRONTEND=noninteractive
 # systemd and what a provider's base image usually has (git to clone the source, curl).
 RUN apt-get update -q \

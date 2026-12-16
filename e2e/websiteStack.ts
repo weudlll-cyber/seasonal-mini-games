@@ -46,7 +46,7 @@ const DATABASE = 'smg_e2e_website';
 const CONTAINER = 'smg-e2e-website';
 // nginx 1.31.8 (alpine), pinned by digest as the CI images are.
 const NGINX_IMAGE =
-  'nginx:1.31.8-alpine@sha256:785835ea65db4bba6f021acc0f3be91b0fef76a53fe41f8588c6698d2aed0606';
+  'mirror.gcr.io/library/nginx:1.31.8-alpine@sha256:785835ea65db4bba6f021acc0f3be91b0fef76a53fe41f8588c6698d2aed0606';
 const SITE_PORT = Number(new URL(WEBSITE_URL).port);
 
 export interface WebsiteStack {

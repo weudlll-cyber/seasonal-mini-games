@@ -57,7 +57,7 @@ concurrency:
 env:
   OSV_SCANNER_IMAGE: ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-  LYCHEE_IMAGE: lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
+  LYCHEE_IMAGE: mirror.gcr.io/lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
 
 jobs:
   changes:
@@ -265,7 +265,7 @@ jobs:
       start: |
         db=$(openssl rand -hex 16)
         docker run -d --name smg-scan-db --network host -e POSTGRES_USER=smg -e POSTGRES_DB=smg \
-          -e POSTGRES_PASSWORD="$db" postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+          -e POSTGRES_PASSWORD="$db" mirror.gcr.io/library/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
         for i in $(seq 1 60); do docker exec smg-scan-db pg_isready -h 127.0.0.1 -U smg -d smg && break; sleep 1; done
         docker run -d --name sk-scan-app --network host -e DATABASE_URL="postgres://smg:$db@127.0.0.1:5432/smg" \
           -e SMG_ROUND_KEY="$(openssl rand -hex 32)" -e SMG_RECOVERY_KEY="$(openssl rand -hex 32)" smg:scan

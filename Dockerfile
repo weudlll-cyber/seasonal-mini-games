@@ -14,7 +14,7 @@
 # Spec:           docs/spec/10-repository-structure.md §4, §5 (app port 3100); Bingo 08 §4, Bingo 03 §18
 
 # Base pinned by digest; Renovate keeps tag and digest current.
-FROM node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS base
+FROM mirror.gcr.io/library/node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS base
 WORKDIR /app
 # CI=true keeps pnpm non-interactive and makes lefthook skip installing git hooks.
 ENV CI=true
@@ -47,7 +47,7 @@ RUN pnpm --filter @smg/server deploy --prod --legacy /out \
   && cp -r apps/admin/dist /out/admin
 
 # runtime: production files only, owned by root and therefore read-only for the app user.
-FROM node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS runtime
+FROM mirror.gcr.io/library/node:22.24.0-alpine@sha256:2dcba0c1231f6aeb65339ab6c76a46f4c1e5f697de5a48243abdcbf50edbc498 AS runtime
 ENV NODE_ENV=production \
     SMG_WEB_DIR=/app/web \
     SMG_ADMIN_DIR=/app/admin \

@@ -5,7 +5,7 @@ Two ways to install, chosen by the installer's first question:
 - **Standalone** — the games on their own domain (e.g. `games.example.org`) with their own HTTPS.
 - **Website** — the games inside the Seasonal Entertainment website on the same server, at `https://<website domain>/games/mini-games/`, behind the website's own proxy.
 
-The server builds nothing: it takes the app as the **signed release image** of a version tag from GitHub's container registry (`ghcr.io/weudlll-cyber/seasonal-mini-games`), checks the signature before it pulls, and refuses an image that was not signed by the release for that very commit. Only a released version can be installed; **no version has been released yet** (section 8). Commands in grey boxes are typed exactly as shown; `<…>` is replaced by your value.
+The server builds nothing: it takes the app as the **signed release image** of a version tag from GitHub's container registry (`ghcr.io/weudlll-cyber/seasonal-mini-games`), checks the signature before it pulls, and refuses an image that was not signed by the release for that very commit. The database and web server images (PostgreSQL, Caddy) come from Google's public mirror of Docker Hub, `mirror.gcr.io`, pinned by digest, so the server must reach it too. Only a released version can be installed; **no version has been released yet** (section 8). Commands in grey boxes are typed exactly as shown; `<…>` is replaced by your value.
 
 ## 1. What to prepare
 

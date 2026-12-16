@@ -29,6 +29,10 @@ import { aheadClock } from '../src/round/guessLimits.js';
 // 10 s to do while other files started or stopped theirs (DECISIONS T206).
 vi.setConfig({ testTimeout: 20_000, hookTimeout: 60_000 });
 
+// Testcontainers' own images (its clean-up container) come from the mirror too: Docker Hub limits
+// GitHub's runners (DECISIONS O266). It reads this when it first starts a container.
+process.env['TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX'] ??= 'mirror.gcr.io/';
+
 // Starting Postgres can be slow on a cold cache, so give each suite a generous ceiling.
 export const SUITE_TIMEOUT_MS = 180_000;
 
@@ -84,7 +88,9 @@ export async function startHarness(
   games?: readonly InstalledGame[],
   limitsNow?: () => number,
 ): Promise<Harness> {
-  const container = await new PostgreSqlContainer('postgres:17-alpine').start();
+  const container = await new PostgreSqlContainer(
+    'mirror.gcr.io/library/postgres:17-alpine',
+  ).start();
   const pool = createPool(container.getConnectionUri());
   const applied = await migrate(pool);
   const extra = {
