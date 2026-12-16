@@ -241,6 +241,13 @@ html[data-sk-view='phone'] .bd-wires[data-count='8'] {
   --bd-cols: 4;
 }
 
+/* Four buttons in a phone's row: tight enough that dot and name stand side by side; the kit's button
+   that holds elements wraps them when they do not fit (kit v0.64.4, a large font). */
+html[data-sk-view='phone'] .bd-wire {
+  gap: calc(0.2 * var(--u, 1rem));
+  padding: 0 calc(0.1 * var(--u, 1rem));
+}
+
 html[data-sk-view='phone'] .bd-bomb-title {
   font-size: var(--sk-font-size-body);
 }
