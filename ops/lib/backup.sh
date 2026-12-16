@@ -24,7 +24,8 @@
 #                 (PG_IMAGE)
 # Spec:           docs/spec/10-repository-structure.md §6; Bingo 09 §6; Bingo 03 §15
 
-PG_IMAGE=mirror.gcr.io/library/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
+# Docker Hub unless IMAGE_REGISTRY names another registry (DECISIONS O266).
+PG_IMAGE=${IMAGE_REGISTRY:-docker.io}/library/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
 BACKUP_GROUP=smg-backup
 KIT_BACKUP=${KIT_BACKUP:-$SMG_ROOT/kit/ops/backup.sh}
 # A folder of its own: a restore puts the secret files there and makes it root's alone.

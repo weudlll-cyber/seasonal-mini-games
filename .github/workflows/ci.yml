@@ -53,8 +53,10 @@ concurrency:
   # Every merge commit on master must get its own finished run.
   cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
-# Scanner images pinned by digest, like the actions by commit SHA.
+# Scanner images pinned by digest, like the actions by commit SHA. IMAGE_REGISTRY: the runners
+# read the production stack's images from Docker Hub's public mirror (DECISIONS O266).
 env:
+  IMAGE_REGISTRY: mirror.gcr.io
   OSV_SCANNER_IMAGE: ghcr.io/google/osv-scanner:v2.7.0@sha256:4f3b7e2c64b9d38a5febc5a7e4a3dfef1d1362f726dea7a2ef4762b46469fcd0
   GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
   LYCHEE_IMAGE: mirror.gcr.io/lycheeverse/lychee:0.24.2@sha256:e2d19e57cf6ab037026f20b8e449a1f30d9d7f81eef4194763aab2eab20bd28d
@@ -62,8 +64,8 @@ env:
 jobs:
   changes:
     # What the change touches (K150): `docs_only`, `image`, `files`. Markdown a test reads is code
-    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The tag v0.64.4, by its commit.
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@fcc6415b47ac0d746d67740343f3b231f8612c36 # v0.64.4
+    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The tag v0.64.5, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@b86fd08d24fd153a3ab6c22656747808fa4459a4 # v0.64.5
     permissions:
       contents: read
     with:
@@ -250,8 +252,8 @@ jobs:
     # The kit's scan (K108), reporting into its job summary and artifact: Trivy over the image
     # and the lockfile, a ZAP baseline against the started app. Blocking (K113, since v0.47.0): a
     # high or critical finding, or a scan that could not run, fails the job; ZAP's lower alerts are
-    # warnings. The tag v0.64.4, by its commit.
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@fcc6415b47ac0d746d67740343f3b231f8612c36 # v0.64.4
+    # warnings. The tag v0.64.5, by its commit.
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@b86fd08d24fd153a3ab6c22656747808fa4459a4 # v0.64.5
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     permissions:

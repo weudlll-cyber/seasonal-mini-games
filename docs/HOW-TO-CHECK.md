@@ -403,10 +403,12 @@ pnpm exec vitest run --reporter=dot --project @smg/server test/websiteSignIn.int
   be running. The website integration: `websiteSignIn`, `websiteSessions`, `websiteFeed`,
   `websiteHealth`, `websiteIdle`, `websiteSecurity`, `handoff` and `superPromotion`. Run only
   the files the change touches; CI runs them all in `verify`.
-- Every image comes through `mirror.gcr.io`, not Docker Hub (O266): a new image in a workflow,
-  compose file, Dockerfile or script is named `mirror.gcr.io/library/<name>` (or
-  `mirror.gcr.io/<owner>/<name>`), with its digest. A CI job that fails with "429 Too Many Requests"
-  from `auth.docker.io` pulled from Docker Hub: find that name.
+- What GitHub's runners pull comes through `mirror.gcr.io`, not Docker Hub (O266): an image in a
+  workflow, the development compose file, a Dockerfile or a test is named
+  `mirror.gcr.io/library/<name>` (or `mirror.gcr.io/<owner>/<name>`), with its digest. The files the
+  server uses (`ops/compose.yml`, `ops/lib/backup.sh`) name `${IMAGE_REGISTRY:-docker.io}/…`; a
+  workflow that uses them sets `IMAGE_REGISTRY: mirror.gcr.io` (ci.yml does). A CI job that fails
+  with "429 Too Many Requests" from `auth.docker.io` pulled from Docker Hub: find that name.
 - Time: 20–60 s a file (the container's start). Not yet verified in this form.
 
 ## 7. Ops and the installer
