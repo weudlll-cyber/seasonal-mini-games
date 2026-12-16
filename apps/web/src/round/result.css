@@ -121,8 +121,25 @@ html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-table td:firs
   max-width: max-content;
 }
 
+/* The name, "(you)" and the steps flow as inline boxes, which wrap where the cell is narrow: a wrapping
+   flex container's max-content is the widest item in WebKit (the sum in Chromium), so the label shrank to
+   the name and the steps always went to a line of their own there (journey 19). `top` keeps the line as
+   high as its tallest box. */
 .round-player .player-label {
-  flex-wrap: wrap;
+  display: block;
+}
+
+.round-player .player-label > * {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+.round-player .player-label > .smg-kept-name {
+  display: inline-grid;
+}
+
+.round-player .player-label > .sk-steps {
+  vertical-align: middle;
 }
 
 /* A name that wraps keeps its longest word whole. */
