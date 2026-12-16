@@ -29,9 +29,9 @@
 #                 (node_modules of this checkout, for the stand-in image)
 # Spec:           docs/spec/10-repository-structure.md §6; Bingo ops/test/website-vps.sh
 
-PY_IMAGE=python:3.12-alpine@sha256:e6dae589c1c05976188fd3bd019afd091445fc533ed2ea29001beddc7368a9c8
+PY_IMAGE=mirror.gcr.io/library/python:3.12-alpine@sha256:e6dae589c1c05976188fd3bd019afd091445fc533ed2ea29001beddc7368a9c8
 # The website's own pinned Caddy (its deploy/site/docker-compose.yml).
-SITE_CADDY_IMAGE=caddy:2.11.7-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f
+SITE_CADDY_IMAGE=mirror.gcr.io/library/caddy:2.11.7-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f
 SITE=/root/website/deploy/site
 H='-H Host:example.org'
 URL=http://127.0.0.1/games/mini-games

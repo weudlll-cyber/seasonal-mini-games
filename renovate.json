@@ -9,6 +9,9 @@
   ],
   "minimumReleaseAge": "3 days",
   "rangeStrategy": "pin",
+  "registryAliases": {
+    "mirror.gcr.io": "index.docker.io"
+  },
   "packageRules": [
     {
       "description": "One weekly PR for all non-major updates.",
@@ -25,7 +28,13 @@
     },
     {
       "description": "Node.js stays on 22 (spec 04, the technology decisions): Node.js (.nvmrc, the Docker image, engines) and its types are never proposed beyond 22.x.",
-      "matchPackageNames": ["node", "@types/node"],
+      "matchPackageNames": [
+        "node",
+        "@types/node",
+        "mirror.gcr.io/library/node",
+        "index.docker.io/library/node",
+        "library/node"
+      ],
       "allowedVersions": "<23"
     },
     {
