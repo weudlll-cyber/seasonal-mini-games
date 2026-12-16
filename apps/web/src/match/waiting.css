@@ -103,6 +103,15 @@ html[data-sk-view='desktop'] .match-lobby .match-waiting {
   align-content: start;
 }
 
+/* Where the players' list scrolls, the area ends with it: the kit cuts the list to whole rows of figures,
+   and the rest of a row's height stayed as empty room under "More below" (order of 2026-12-16). By
+   `data-sk-scrolls`, which stays while the list is scrolled to its end, so nothing jumps. */
+html[data-sk-view='desktop']
+  .match-lobby
+  .match-waiting:has(.match-waiting-players[data-sk-scrolls='true']) {
+  flex: 0 1 auto;
+}
+
 /* In the room the figures take the wide column, what the player does the narrow one (O213 M3). */
 html[data-sk-view='desktop'] .match-lobby .match-waiting.smg-room {
   grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
