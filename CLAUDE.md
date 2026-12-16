@@ -52,11 +52,11 @@ Since 2026-12-14 (DECISIONS O248). Where a line elsewhere in this file differs, 
 - Before repairing a spot, look in the git history whether it was repaired before. If more than once,
   rework it at its cause instead of repairing it again.
 - After each change, a small test of exactly what changed: the unit tests of the touched files, and
-  that screen at the three windows.
-- One larger test at the end, only when all small tests pass (and a kit release the task names is
-  adopted): every screen the task names, opened directly (demo state, scene or dev route) at the three
-  windows, with the longest names and full content, every picture looked at full size. No played
-  matches, no long runs; one game's test at a time on this machine, leaving cores free.
+  the changed part on one screen in one window ("How we check", O263).
+- One final test at the end, only when all small tests pass (and a kit release the task names is
+  adopted): the screens the task touched, opened directly (demo state, scene or dev route) at the
+  three windows, with the longest names and full content, every picture looked at full size. No
+  played matches, no long runs; one game's test at a time on this machine, leaving cores free.
 - What needs the owner (whether something is meant, or a change to how a screen looks by design) does
   not stop the work: leave that item, finish everything else, and list it at the end as a question
   with a picture and a proposal.
@@ -138,6 +138,20 @@ sheet.
 - **The sweep:** a game server's request limit is met with the screen's `setup` (a fresh sign-in),
   never by loosening the limit; an owner's floor of visible items is declared as `floors`.
 - Never re-run a check on an unchanged tree. Wait for CI with one blocking command.
+- **An order's checks** (owner rule of 2026-12-16, DECISIONS O263, replacing O262; it holds over
+  every other line here and in an order's own check steps):
+  1. After each change only a small test of exactly what changed: the unit tests of the touched
+     files, and the changed part on one screen in one window. No pass over all screens, windows or
+     browsers between changes. "Check every … at the three windows" in an order means the one final
+     test.
+  2. Once, at the very end, the final test of the screens the order touched: 1280x630 and 1279x663
+     at DPR 1.5 and 390x844, in Chromium, every picture looked at full size. No sweep and no browsers
+     run belong to an order: other sizes and browsers are the nightly runs', and what they find goes
+     into the next order. A fault an order names at another size or in another browser is checked
+     once, there, at the end, and nothing around it.
+  3. A merge is approved when the draft PR's CI is green and no known fault at the three windows is
+     left (a kit cause is listed in docs/OPEN.md with the kit's file:line).
+  4. Where a solution seems to need a break of this rule, the report says so; it is not done.
 - Until Mini Games' own way to the server, the browser suite without the sweep stays on pull
   requests (O160, amended by O170).
 
