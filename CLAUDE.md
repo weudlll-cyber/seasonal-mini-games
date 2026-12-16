@@ -138,6 +138,13 @@ sheet.
 - **The sweep:** a game server's request limit is met with the screen's `setup` (a fresh sign-in),
   never by loosening the limit; an owner's floor of visible items is declared as `floors`.
 - Never re-run a check on an unchanged tree. Wait for CI with one blocking command.
+- **The two long runs, once an order** (owner rule of 2026-12-16, DECISIONS O262): the full sweep
+  (`sweep.yml`) and the full browser suite (`browsers.yml`) run exactly once per order, at its very
+  end, after every other piece is done and every small test has passed: not after a batch of fixes,
+  not to learn what is left, not before a kit version that is still expected. After that one run a fix
+  is re-checked only by the one journey or spec it can change, by hand. A second full run of either
+  needs a reason written in the report; "to see what is left" is no reason. The nightly schedules are
+  not touched by this.
 - Until Mini Games' own way to the server, the browser suite without the sweep stays on pull
   requests (O160, amended by O170).
 

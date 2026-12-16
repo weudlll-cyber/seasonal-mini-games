@@ -265,6 +265,12 @@ Then search `logs/ci-failed.log` for `Error`, `✘` or `failed`. Verified (round
 
 ### The full sweep and a narrowed re-check
 
+**Once an order** (owner rule of 2026-12-16, O262): the full sweep and the full Firefox/WebKit run are
+each started once, at the order's very end, after every other piece and every small test. A fix made
+after them is re-checked by the one journey or spec it can change, by hand; a second full run needs a
+reason in the report. The commands below (the narrowed `checks` input too) are for that one run, or
+for a run the owner asks for.
+
 ```
 gh workflow run sweep.yml --ref feat/game-scenes
 ```
