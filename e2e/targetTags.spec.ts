@@ -70,10 +70,10 @@ test('journey 34: Seasonal Target with 20 players, the result shows and highligh
     await expect.poll(() => guessed.count()).toBeGreaterThanOrEqual(15);
     // Hovering a guessed tile lights its first guesser's tiles only.
     const first = guessed.first();
-    // A tile under 20 px draws no tag: read it only where there is one (a wait for a missing
-    // tag ran the journey into its timeout).
-    const firstTag = first.locator('.smg-mark-tag');
-    const tag = (await firstTag.count()) > 0 ? await firstTag.textContent() : null;
+    // A tile under 20 px draws no tag, and the board may still be settling on its size: read
+    // what is there in one step, which never waits for a tag (counting first and reading after
+    // ran the journey into its timeout when the tag went in between).
+    const [tag = null] = await first.locator('.smg-mark-tag').allTextContents();
     await first.hover();
     const on = page.locator('[data-testid="tile"][data-hl="on"]');
     await expect(on.first()).toBeVisible();

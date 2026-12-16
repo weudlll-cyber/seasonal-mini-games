@@ -114,15 +114,34 @@ html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-table td:firs
   white-space: nowrap;
 }
 
-/* The name block starts on the icon's line (its narrowest), grows to its whole width where the
-   cell has it, and wraps its steps under the name where it does not; the bust stays beside them. */
+/* The name block starts on the icon's line (its narrowest) and grows to the cell's width, and wraps
+   its steps under the name where that is not enough; the bust stays beside them. No `max-width:
+   max-content`: WebKit takes the widest item for it (journey 19). */
 .round-player .player-named {
   flex: 1 1 min-content;
-  max-width: max-content;
 }
 
+/* The name, "(you)" and the steps flow as inline boxes, which wrap where the cell is narrow: a wrapping
+   flex container's max-content is the widest item in WebKit (the sum in Chromium), so the label shrank to
+   the name and the steps always went to a line of their own there (journey 19). `top` keeps the line as
+   high as its tallest box. */
 .round-player .player-label {
-  flex-wrap: wrap;
+  display: block;
+  /* The cell's `nowrap` would keep the steps beside the name over the next column; a name keeps its own. */
+  white-space: normal;
+}
+
+.round-player .player-label > * {
+  display: inline-flex;
+  vertical-align: top;
+}
+
+.round-player .player-label > .smg-kept-name {
+  display: inline-grid;
+}
+
+.round-player .player-label > .sk-steps {
+  vertical-align: middle;
 }
 
 /* A name that wraps keeps its longest word whole. */

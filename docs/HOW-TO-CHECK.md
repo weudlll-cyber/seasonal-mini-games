@@ -345,8 +345,9 @@ origin/shots/<night>:<file>` (in a node script) and lay four on a contact sheet 
 
 ### Firefox and WebKit
 
-`gh workflow run browsers.yml --ref <branch>`: nightly on master. Nobody waits for it, and its
-failures go to OPEN's "Firefox/WebKit findings". Not yet verified by hand.
+`gh workflow run browsers.yml --ref <branch>` tests that branch (until 2026-12-16 it checked out
+master whatever the ref); the night's run tests master. Its failures go to OPEN's "Firefox/WebKit
+findings". The checkout step's `git log -1` in the log names the commit tested.
 
 ## 5. The before/after images (sk-compare, K140)
 
