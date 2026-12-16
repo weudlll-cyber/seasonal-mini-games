@@ -349,6 +349,14 @@ origin/shots/<night>:<file>` (in a node script) and lay four on a contact sheet 
 master whatever the ref); the night's run tests master. Its failures go to OPEN's "Firefox/WebKit
 findings". The checkout step's `git log -1` in the log names the commit tested.
 
+### Every button of every screen (after a kit change to the buttons)
+
+A temporary spec under `e2e/`, never committed, that walks the sweep's screen openers (`e2e/sweepScreens.ts`,
+`sweepAdmin.ts`, `sweepMatches.ts`) at the three windows with `SK_SWEEP_DPR=1.5`, in the projects
+`chromium` and `firefox`. In each page it measures every button (a word on two lines, text outside the
+button, an icon against its text) and crops each button row at full size; the crops are packed onto
+sheets to look at. One run takes about 70 minutes. Verified 2026-12-16.
+
 ## 5. The before/after images (sk-compare, K140)
 
 ```
