@@ -1,12 +1,12 @@
 # @file   .github/workflows/browsers.yml
 # @module ci
-# @brief  The Playwright suite in Firefox and WebKit on master, every night and on demand.
+# @brief  The Playwright suite in Firefox and WebKit: master every night, a branch on demand.
 #
 # Responsibility: the merge gate and every push to master run the browser tests in Chromium
 #                 only (./ci.yml, job `e2e`); Firefox and WebKit (at a phone's viewport) run here,
 #                 on master, at 02:30 UTC every night (03:30 in Vienna in winter, 04:30 in
-#                 summer, outside 06:00–09:00) and when started by hand (owner decision O103,
-#                 amending O69). Their specs first, then the timing specs one browser after the
+#                 summer, outside 06:00–09:00) and when started by hand, then on the ref it was
+#                 started on (owner decision O103, amending O69). Their specs first, then the timing specs one browser after the
 #                 other: some change platform-wide settings, so two browsers never run them at
 #                 once. A failure is listed in OPEN's "Firefox/WebKit findings"; nothing waits
 #                 for this run.
@@ -32,9 +32,8 @@ jobs:
     # Three times the longest green run seen (58.6 minutes): Firefox and WebKit, every spec and the timing specs, in one job.
     timeout-minutes: 180
     steps:
+      # The ref the run was started on: master for the night's schedule, a branch by hand.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: master
       - uses: ./.github/actions/setup
       - name: Playwright browsers (Firefox, WebKit)
         run: pnpm exec playwright install --with-deps firefox webkit
