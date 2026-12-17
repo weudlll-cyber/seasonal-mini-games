@@ -23,7 +23,7 @@
  *                 on a row shows or hides its own. `logSize`: the whole list's count, for the
  *                 head of a scene game, which has no list (./SceneHead, O208).
  * Depends on:     react, @smg/contracts, @smg/game-sdk (rows), @smg-game/registry/web (types),
- *                 @seasonal/kit/react (ScrollBox, useScrollTabStop),../live/useRound, ./GuessLine, ./OthersLine, ./SpecialBanner, ./roundText, ./roundLog.css
+ *                 @seasonal/kit/react (ScrollBox, useScrollTabStop),../live/useRound, ./GuessLine, ./OthersLine, ./SpecialBanner, ./roundText, ./roundLog.css, ./roundRows.css
  * Used by:        ./RoundBody, ./SceneHead
  * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §6.3, §12, §12.1; docs/spec/03-seasonal-specials.md §2.4;
  *                 docs/spec/07-integration.md §7
@@ -41,6 +41,7 @@ import { roundMarks } from './playerMarks.js';
 import { SpecialBanner } from './SpecialBanner.js';
 import { actionCount, actionWords, platformLine } from './roundText.js';
 import './roundLog.css';
+import './roundRows.css';
 
 type Row =
   | { readonly kind: 'guess'; readonly key: string; readonly at: number; readonly guess: GuessRow }

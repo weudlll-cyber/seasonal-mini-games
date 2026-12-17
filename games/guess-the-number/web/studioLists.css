@@ -92,14 +92,6 @@
   flex: none;
 }
 
-/* The comment takes only the room that is left, cut with an ellipsis (its tooltip has it all). */
-.gtn-justin .gtn-comment {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .gtn-justin .gtn-answer[data-feedback='higher'],
 .gtn-justin .gtn-answer[data-feedback='correct'] {
   color: var(--gtn-on-veil-up);
@@ -140,38 +132,36 @@ html[data-sk-view='phone'] .smg-scene-row:has(.gtn-rank-name) {
   align-items: flex-start;
 }
 
-/* A phone, "Just in" and the ranking alike (./studioParts `Comment`): the comment takes the room left on
-   its line, cut with an ellipsis (its tooltip has it all). Where fewer than about eight of its characters
-   fit, a longer comment is left out rather than shown as a stub (owner decisions of 2026-12-17, O270 and
-   O273); the name keeps its own rule (K177). */
-html[data-sk-view='phone'] :is(.gtn-rank-comment, .gtn-justin .gtn-comment) {
-  container-type: inline-size;
-}
-
-/* The ranking's comment shares the second line with the guess and the tries, so a row is two lines and
-   the frame's three whole rows fit a phone's box (O208). */
-html[data-sk-view='phone'] .gtn-rank-comment {
-  order: 0;
-  flex: 1 1 0;
-}
-
-/* The text inside does the cutting, so what is left out leaves no ellipsis behind. `.smg-ellipsis`'s first
-   character would take a line of its own before it. */
-html[data-sk-view='phone'] .gtn-justin .gtn-comment::before {
-  content: none;
-}
-
-html[data-sk-view='phone'] :is(.gtn-rank-comment, .gtn-justin .gtn-comment) > span {
-  display: block;
+/* A comment is shown whole or not at all, "Just in" and the ranking alike, phone and desktop
+   (./studioParts `Comment`; owner decision of 2026-12-17, O279): it takes the room left on its line. Its
+   box is one line high and wraps: the text stands beside a zero-width strut where it fits whole, else
+   it wraps below the box, which clips it. Its tooltip has it all. */
+:is(.gtn-rank-comment, .gtn-justin .gtn-comment) {
+  display: flex;
+  flex-wrap: wrap;
+  min-width: 0;
+  height: 1lh;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+:is(.gtn-rank-comment, .gtn-justin .gtn-comment)::before {
+  content: '\200b';
+  width: 0;
+}
+
+:is(.gtn-rank-comment, .gtn-justin .gtn-comment) > span {
   white-space: nowrap;
 }
 
-@container (width < 8ch) {
-  html[data-sk-view='phone'] :is(.gtn-rank-comment, .gtn-justin .gtn-comment) > span[data-long] {
-    visibility: hidden;
-  }
+.gtn-justin .gtn-comment {
+  flex: 1 1 0;
+}
+
+/* The ranking's comment shares a phone's second line with the guess and the tries, so a row is two lines
+   and the box keeps its whole rows (O208, O279). */
+html[data-sk-view='phone'] .gtn-rank-comment {
+  order: 0;
+  flex: 1 1 0;
 }
 
 .gtn-rank-best {
@@ -193,7 +183,6 @@ html[data-sk-view='phone'] :is(.gtn-rank-comment, .gtn-justin .gtn-comment) > sp
 .gtn-rank-comment {
   order: 1;
   flex: 1 1 100%;
-  min-width: 0;
   font-style: italic;
 }
 

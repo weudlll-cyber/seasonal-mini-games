@@ -11,7 +11,7 @@
  *                 (jsdom has no layout: the rule itself is checked); the ring's ready state is
  *                 a check mark named "Ready"; "(you)" stands apart from the name it follows.
  * Depends on:     vitest, @testing-library/react, @smg/contracts, ./fakes, ./CooldownRing,
- *                 ./MatchStandings, ./RoundLog, ./roundLog.css (read as text)
+ *                 ./MatchStandings, ./RoundLog, ./roundRows.css (read as text)
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/09-testing-strategy.md §2
  */
 import { readFileSync } from 'node:fs';
@@ -29,7 +29,7 @@ import { RoundLog, type LogProps } from './RoundLog.js';
 // The list's styles as text (jsdom computes no layout, so the rules themselves are checked).
 // (The test file's folder as noFixedColours.test.ts finds it: jsdom's import.meta.url is no file URL.)
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
-const logCss = readFileSync(path.join(HERE, 'roundLog.css'), 'utf8');
+const logCss = readFileSync(path.join(HERE, 'roundRows.css'), 'utf8');
 
 afterEach(() => {
   cleanup();
@@ -94,7 +94,7 @@ describe('Frost', () => {
 });
 
 describe('the order in which a row gives way', () => {
-  // The rule for a selector, as written in ./roundLog.css.
+  // The rule for a selector, as written in ./roundRows.css.
   const rule = (selector: string) => {
     const at = logCss.indexOf(`${selector} {`);
     return logCss.slice(at, logCss.indexOf('}', at));

@@ -119,15 +119,13 @@ describe('a ranking row', () => {
     );
   });
 
-  it('marks only a comment longer than eight characters, which a narrow phone leaves out (O270)', () => {
+  it("keeps a comment's whole text as its own span and tooltip (O279)", () => {
     render(
       <p>
         <RankLine row={row} name="Ben" you={false} comment="Far too high" />
-        <RankLine row={row} name="Ada" you={false} comment="Mild." />
       </p>,
     );
-    expect(screen.getByText('Far too high').dataset['long']).toBe('true');
-    expect(screen.getByText('Mild.').dataset['long']).toBeUndefined();
+    expect(screen.getByText('Far too high').parentElement?.title).toBe('Far too high');
   });
 
   it('shows the name and the tries only where the best guess is hidden', () => {

@@ -57,12 +57,11 @@ export function Answer(p: {
   );
 }
 
-// A guess's comment, its whole text the tooltip. One longer than eight characters is marked: a phone
-// leaves it out where fewer of them fit (./studioLists.css, O270).
+// A guess's comment, its whole text the tooltip; shown whole or not at all (./studioLists.css, O279).
 export function Comment(p: { readonly className: string; readonly words: string }): ReactElement {
   return (
     <span className={p.className} title={p.words}>
-      <span data-long={p.words.length > 8 ? 'true' : undefined}>{p.words}</span>
+      <span>{p.words}</span>
     </span>
   );
 }

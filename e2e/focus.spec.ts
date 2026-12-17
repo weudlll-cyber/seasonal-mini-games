@@ -134,8 +134,8 @@ async function focusJourney(
 test('journey 24: Guess The Number in focus mode', async ({ browser }) => {
   test.setTimeout(120_000);
   // The studio scene (O208): its ranking keeps the frame's floor of rows in sight, 4 at
-  // 1280 × 720 with the chat docked under the round, 3 on a phone (the guess list's 26 and 18
-  // before, O109).
+  // 1280 × 720 with the chat docked under the round, 2 on a phone under the viewer's own (O280; the
+  // guess list's 26 and 18 before, O109).
   await focusJourney(
     browser,
     'guess-the-number',
@@ -143,7 +143,7 @@ test('journey 24: Guess The Number in focus mode', async ({ browser }) => {
       await page.getByTestId('guess-input').fill(n === 0 ? '40' : '60');
       await page.getByTestId('guess-button').click();
     },
-    { targets: { ranking: [4, 3] } },
+    { targets: { ranking: [4, 2] } },
   );
 });
 

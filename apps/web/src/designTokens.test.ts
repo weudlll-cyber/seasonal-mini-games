@@ -42,7 +42,7 @@ const TEXTS = [
 ];
 // The text of a row: names and comments, Frost's held answer, "higher", "lower" and "Boom!".
 const ROW_TEXT = [...TEXTS, '--sk-color-danger'];
-// A season's own-row tint as round/players.css and round/roundLog.css mix it.
+// A season's own-row tint as round/players.css and round/roundRows.css mix it.
 const ownTint = (season: string): string =>
   `color-mix(in srgb, var(--sk-color-${season}) var(--own-tint), var(--color-own-base))`;
 
