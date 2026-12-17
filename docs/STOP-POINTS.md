@@ -40,6 +40,6 @@ A change that adds such a rule adds its line here.
 | A flying coin's size on a card               | `games/mind-games/web/flights.ts`                    | `min(1, …)`: shrinks with the number of coins on a card, no least size |
 | Bomb Defusal's drawing                       | `games/bomb-defusal/web/bombArt.css`                 | the largest 400:230 box that fits, however small                       |
 | Seasonal Target's board and its tiles' faces | `games/seasonal-target/web/tiles.css`, `boardFx.css` | the largest square that fits; a tile's face follows at 48 %            |
-| Seasonal Target's board on a phone           | `games/seasonal-target/web/room.css`                 | round: never under 16 units; the result's is 9 units high              |
+| Seasonal Target's board on a phone           | `games/seasonal-target/web/room.css`                 | round: never under 16 units; the result's is 16 units high             |
 | A board game's square stage on a desktop     | `apps/web/src/round/round.css` (`--board-side`)      | the window's height or the width left of the columns, however small    |
 | The round's players and log boxes            | `apps/web/src/round/players.css`, `round.css`        | a share of their column's height (40 %, 45 %), no least height         |

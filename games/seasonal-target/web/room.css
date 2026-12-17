@@ -130,11 +130,10 @@
   padding: calc(0.6 * var(--u, 1rem));
 }
 
-/* A phone's result: a height of its own, the placings under it in the first screen (O271). */
+/* A phone's result: the round board's 16 units, so the guesses on it can be told apart; the result scrolls (O271). */
 html[data-sk-view='phone'] .st-result .st-board {
   flex: none;
-  height: calc(9 * var(--u, 1rem));
-  min-height: 0;
+  height: calc(16 * var(--u, 1rem));
 }
 
 /* The input's grid lands in the slot; the slot itself takes no box. */
