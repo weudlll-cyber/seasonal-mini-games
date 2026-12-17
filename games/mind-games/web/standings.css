@@ -107,6 +107,10 @@
    surface (the veil is translucent). */
 .mg-standing[data-own='true'] {
   font-weight: var(--sk-font-weight-strong);
-  background: color-mix(in srgb, var(--sk-color-accent) 22%, var(--sk-color-surface));
+  /* An image, so the kit's pinned copy keeps the tint over its own ground (v0.65.2). */
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--sk-color-accent) 22%, var(--sk-color-surface)),
+    color-mix(in srgb, var(--sk-color-accent) 22%, var(--sk-color-surface))
+  );
   border-radius: var(--sk-radius-card);
 }

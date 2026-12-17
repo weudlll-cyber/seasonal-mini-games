@@ -4,7 +4,8 @@
  * @brief  The players seated behind a table's rail: figures with slanted names, "+N more".
  *
  * Responsibility: the shared table scene (DECISIONS O203, O204). Fills the table's box grown by the
- *                 distance to a figure's middle (./seats.css; the ring measures that box) with one
+ *                 distance to a figure's middle (./seats.css; that box is the kit's drawing box,
+ *                 `useDrawingBox`, v0.66.0, and the three probes are read on each new one) with one
  *                 figure per seat (./Figure: the kit's player figure, O212 K2) at its place on a racetrack just outside the rail
  *                 (./ringMath: the viewer first at the front, the others in the order first seen,
  *                 every player up to 30, from the 31st on one "+N more" button), so no
@@ -17,11 +18,20 @@
  *                 holder carries `data-seat` (the key), the point a game's flights start from. The
  *                 seats are decoration for a screen reader (a game's own list says the same in words);
  *                 "+N more" is a button.
- * Depends on:     react, ./Figure, ./ringMath, ./useBox, ./seats.css, ../movingMark
+ * Depends on:     react, @seasonal/kit/react (useDrawingBox), ./Figure, ./ringMath, ./seats.css,
+ *                 ../movingMark
  * Used by:        ./SceneTable, games/mind-games/web/Table
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
-import { useEffect, useRef, useState, type CSSProperties, type ReactElement } from 'react';
+import { useDrawingBox } from '@seasonal/kit/react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactElement,
+} from 'react';
 
 import { Figure } from './Figure.js';
 import {
@@ -34,7 +44,6 @@ import {
   type PlacedSeat,
   type SeatSpec,
 } from './ringMath.js';
-import { useBox, type Size } from './useBox.js';
 import { movingOnTransition } from '../movingMark.js';
 import './seats.css';
 
@@ -43,6 +52,42 @@ export interface SeatRingProps {
   // Players the game knows of but gives no seat for; they only count in "+N more".
   readonly unnamed?: number;
   readonly onMore?: () => void;
+}
+
+interface Size {
+  readonly width: number;
+  readonly height: number;
+  // A full-size figure's width in px (the ring's `.smg-probe`) and the air beside a seated figure
+  // (`.smg-probe-air`); 0 before they are measured.
+  readonly figPx: number;
+  readonly air: number;
+  // The least distance between two seats on a straight side where their names do not touch
+  // (`.smg-probe-line`), in px; 0 before it is measured.
+  readonly line: number;
+}
+
+// Before the first measure (a test's layout has no size): a 5:2 box.
+const UNMEASURED: Size = { width: 500, height: 200, figPx: 0, air: 0, line: 0 };
+
+// The ring's box, the kit's, and the probes in it: all in the scene's own sizes, so in a scaled picture
+// they scale together (O211).
+function useRingSize() {
+  const { ref, box } = useDrawingBox();
+  const fig = useRef<HTMLSpanElement>(null);
+  const air = useRef<HTMLSpanElement>(null);
+  const line = useRef<HTMLSpanElement>(null);
+  const [size, setSize] = useState(UNMEASURED);
+  useLayoutEffect(() => {
+    if (box === null || box.height <= 0) return;
+    setSize({
+      width: box.width,
+      height: box.height,
+      figPx: fig.current?.offsetWidth ?? 0,
+      air: air.current?.offsetWidth ?? 0,
+      line: line.current?.offsetWidth ?? 0,
+    });
+  }, [box]);
+  return { ref, size, probes: { fig, air, line } };
 }
 
 // How long a leaver stays in the picture, fading (a little over the glide's longest).
@@ -181,7 +226,7 @@ function useSettled(): boolean {
 }
 
 export function SeatRing(p: SeatRingProps): ReactElement {
-  const { ref, size } = useBox();
+  const { ref, size, probes } = useRingSize();
   const ordered = useStableSeats(p.seats);
   const rim = rimLength(size.width, size.height);
   const ring = ringOf(ordered, p.unnamed ?? 0, placesOf(rim, size.line));
@@ -200,9 +245,9 @@ export function SeatRing(p: SeatRingProps): ReactElement {
       style={{ '--smg-seat-k': k } as CSSProperties}
     >
       {/* As wide as a figure and as the air beside it: what the ring measures to size the figures. */}
-      <span className="smg-probe" aria-hidden="true" />
-      <span className="smg-probe-air" aria-hidden="true" />
-      <span className="smg-probe-line" aria-hidden="true" />
+      <span ref={probes.fig} className="smg-probe" aria-hidden="true" />
+      <span ref={probes.air} className="smg-probe-air" aria-hidden="true" />
+      <span ref={probes.line} className="smg-probe-line" aria-hidden="true" />
       <div className="smg-seats" aria-hidden="true">
         {shown.map((s) => (
           <Seat key={s.key} seat={s} size={size} phase={fresh.has(s.key) ? 'enter' : 'in'} />

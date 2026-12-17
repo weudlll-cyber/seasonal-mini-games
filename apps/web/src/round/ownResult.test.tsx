@@ -129,7 +129,7 @@ describe('the standings of 160 players (MG-N8)', () => {
     const panel = screen.getByTestId('round-standings');
     expect(panel.querySelectorAll('.round-standing')).toHaveLength(160);
     expect(panel.querySelector('.round-standing[data-own="true"]')?.textContent).toContain('You');
-    // The viewer's row sticks to the body's foot (resultOwn.css); the body does not scroll to it.
+    // The body does not scroll to the viewer's row; the pinned copy stands for it.
     const body = panel.querySelector('.room-panel-body');
     expect(body?.classList.contains('sk-scroll-box')).toBe(true);
     expect(body?.scrollTop).toBe(0);
@@ -139,10 +139,10 @@ describe('the standings of 160 players (MG-N8)', () => {
     at(300, 300);
     show();
     const panel = screen.getByTestId('round-standings');
-    // The pinned head and own line (the head, then the own line), then every row.
+    // The head above the body; in the body the own line first (the kit's copy is a child of the box), then every row.
     const body = panel.querySelector('.room-panel-body');
-    expect(body?.children[0]?.className).toBe('round-standings-pin');
-    expect(body?.children[0]?.children[1]?.textContent).toBe('37You · place 37—0');
+    expect(body?.previousElementSibling?.className).toBe('round-standings-head');
+    expect(body?.children[0]?.textContent).toBe('37You · place 37—0');
     expect(body?.scrollTop).toBe(0);
   });
 });

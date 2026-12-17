@@ -80,19 +80,12 @@ const byWin = (results: readonly Result[], names: Readonly<Record<string, string
   );
 };
 
-// The viewer's own row carries a class and `data-sk-own`. Where the table's head is pinned to its box's top edge (the
-// docked room, @smg/ui RoomPanel) the head also holds the viewer's row once more, `round-pinned` and `data-sk-own-pin`
-// (round 20: the way the round rankings pin it, above the rows, so it covers none): ./roomResultSide.css shows it
-// only there, the kit only while the row in the list is out of sight (v0.65.0), and a screen reader hears one
-// row: the copy is hidden from it.
-export const rowAttrs = (you: boolean, pinned = false) =>
-  pinned
-    ? {
-        className: 'round-you round-pinned',
-        'aria-hidden': true as const,
-        'data-sk-own-pin': 'top',
-      }
-    : { className: you ? 'round-you' : undefined, 'data-sk-own': you ? '' : undefined };
+// The viewer's own row carries a class and `data-sk-own`. A table has no pinned copy of it: the kit answers only for a
+// copy that is a child of its scroll box (v0.65.2), which a table's row cannot be (O282).
+export const rowAttrs = (you: boolean) => ({
+  className: you ? 'round-you' : undefined,
+  'data-sk-own': you ? '' : undefined,
+});
 
 // One placing: the place, the team's icon, the name (cut at its end), "(you)" apart from it.
 // When teams play the icon has a slot of its own, so the names line up also beside a player
@@ -103,8 +96,6 @@ function PlacingRow(p: {
   readonly you: boolean;
   readonly marks: Readonly<Record<string, PlayerMark>> | undefined;
   readonly phone: boolean;
-  // The head's pinned copy of the viewer's row (`rowAttrs`).
-  readonly pinned?: boolean;
 }): ReactElement {
   const { r } = p;
   // A game with player tags: the row takes part in the grid's highlight (T211). It shows no
@@ -112,7 +103,7 @@ function PlacingRow(p: {
   const row = useHighlightRow(p.marks?.[r.playerId] === undefined ? null : r.playerId, p.phone);
   const phased = p.state.plan !== undefined;
   return (
-    <tr {...rowAttrs(p.you, p.pinned)} {...row}>
+    <tr {...rowAttrs(p.you)} {...row}>
       {phased ? null : (
         <td>
           <PlaceCell state={p.state} r={r} />
@@ -140,14 +131,8 @@ function PlacingRow(p: {
   );
 }
 
-// The table's head: a phased round's without Place and Guesses (T343); the viewer's pinned copy after it.
-function PlacingsHead({
-  phased,
-  children,
-}: {
-  readonly phased: boolean;
-  readonly children?: ReactNode;
-}): ReactElement {
+// The table's head: a phased round's without Place and Guesses (T343).
+function PlacingsHead({ phased }: { readonly phased: boolean }): ReactElement {
   return (
     <thead data-pin="top">
       <tr>
@@ -166,7 +151,6 @@ function PlacingsHead({
           <Shortened long="Points" short="Pts" />
         </th>
       </tr>
-      {children}
     </thead>
   );
 }
@@ -186,7 +170,6 @@ interface PlacingsProps {
 function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] }): ReactElement {
   // A phone, where the table's long words give way to short ones (./result.css).
   const phone = useDockView() === 'phone';
-  const pinned = p.shown.find((r) => r.playerId === p.viewerKey);
   return (
     // It scrolls sideways at a large text size: a keyboard reaches it (axe, as the match standings' wrapper).
     <div className="round-table-wrap" role="region" aria-label="Placings" tabIndex={0}>
@@ -197,11 +180,7 @@ function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] })
         data-sk-volatile
       >
         <caption className="sk-visually-hidden">Placings</caption>
-        <PlacingsHead phased={p.state.plan !== undefined}>
-          {pinned === undefined ? null : (
-            <PlacingRow state={p.state} r={pinned} you marks={p.marks} phone={phone} pinned />
-          )}
-        </PlacingsHead>
+        <PlacingsHead phased={p.state.plan !== undefined} />
         <tbody>
           {p.shown.map((r) => (
             <PlacingRow
