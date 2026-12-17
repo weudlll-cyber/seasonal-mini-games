@@ -6,7 +6,9 @@
  * Responsibility: put the game's parts (meta, settings, the cell input, the uniform target,
  *                 state, rules, comment lines, its own events, views and specials) together
  *                 through `guessModule` (04 §4.7), so the platform runs it behind the contract
- *                 of 04 §4 without knowing anything else about it.
+ *                 of 04 §4 without knowing anything else about it. Its match chat is docked under the
+ *                 round view and the result, with a one-line bar on a phone (`chatDock` 'below',
+ *                 `chatBar` 'line', owner decision of 2026-12-17, O271).
  * Depends on:     zod, @smg/game-sdk (GameModule), @smg/guess-engine (guessModule),
  *                 ./commentLines, ./rules, ./secrets, ./settings, ./specials, ./state, ./views
  * Used by:        ./index, ./fakes, games/registry
@@ -36,6 +38,10 @@ export const seasonalTarget: GameModule<StState, GuessAction, StEvent, StConfig,
       timing: 'cooldown',
       secretModes: ['shared', 'individual'],
       teams: true,
+      // The match chat docked as in the other games (owner decision of 2026-12-17, O271): the
+      // kit's dock also carries the website's shared call.
+      chatDock: 'below',
+      chatBar: 'line',
     },
     settings: stSettings,
     valueSchema: z.object({ x: coordinate, y: coordinate }).strict(),

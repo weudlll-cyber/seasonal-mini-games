@@ -150,8 +150,10 @@ html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-table td:firs
   max-width: none;
 }
 
+/* In the name's flex box (./PlayerName) a leading space would collapse: the mark keeps its own. */
 .round-you-mark {
   flex: none;
+  white-space: pre;
 }
 
 /* The team icon's slot: one width on every row, so the names start in one column. */

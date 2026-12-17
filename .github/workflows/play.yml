@@ -23,4 +23,4 @@ permissions:
 
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@175fe7ae596241bb44f9654a59edce82052695a1 # v0.64.3
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@b543770e66325978ff01b818cbeed9f5fcf4757e # v0.64.6

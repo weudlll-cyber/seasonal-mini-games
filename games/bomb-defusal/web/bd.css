@@ -193,11 +193,11 @@ html[data-sk-view='phone'] .bd-help {
   --bd-cols: 8;
 }
 
+/* A button that holds elements: the kit lays its parts out in a row that wraps (@seasonal/kit
+   components.css), dot and name side by side and under each other where they do not fit. */
 .bd-wire {
   min-height: var(--sk-hit-target);
   min-width: 0;
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
   gap: calc(0.3 * var(--u, 1rem));
   padding: 0 calc(0.4 * var(--u, 1rem));
@@ -239,6 +239,13 @@ html[data-sk-view='phone'] .bd-wires[data-count='4'],
 html[data-sk-view='phone'] .bd-wires[data-count='7'],
 html[data-sk-view='phone'] .bd-wires[data-count='8'] {
   --bd-cols: 4;
+}
+
+/* Four buttons in a phone's row: tight enough that dot and name stand side by side; the kit's button
+   that holds elements wraps them when they do not fit (kit v0.64.4, a large font). */
+html[data-sk-view='phone'] .bd-wire {
+  gap: calc(0.2 * var(--u, 1rem));
+  padding: 0 calc(0.1 * var(--u, 1rem));
 }
 
 html[data-sk-view='phone'] .bd-bomb-title {

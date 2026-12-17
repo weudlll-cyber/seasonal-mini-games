@@ -208,15 +208,11 @@ test('journey 22: Seasonal Target, warm/cold only (the default) and distance onl
     await expect(own).not.toHaveText(/\d/);
     await fitsBoth(p.page);
 
-    // The distance in the answer and on the tile.
+    // The distance in the answer and on the tile. A tile of the docked room is under the 20 px that
+    // show a number (`NUMBER_MIN_PX`, 02d §11, O271): its tooltip says the distance.
     await missedRound(p, codes);
-    // The Log panel closed: its column beside the scene narrows the board's tiles under the
-    // 20 px that show a number (`NUMBER_MIN_PX`, 02d §11).
-    const log = p.page.getByRole('dialog', { name: 'Guesses and events' });
-    await log.getByRole('button', { name: 'Close' }).click();
-    await expect(log).toBeHidden();
     await expect(own).toHaveAttribute('data-step', /^([1-5]|k[1-7]|correct)$/);
-    await expect(own).toHaveText(/\d/);
+    await expect(own).toHaveAttribute('title', /away|found/i);
     await fitsBoth(p.page);
     await smallPhone(p.page);
   } finally {

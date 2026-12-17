@@ -6,7 +6,8 @@
  * Responsibility: 02 §12.1 (O208). The name ("(you)" after the viewer's own), then where the viewer
  *                 may see it the hottest number with its arrow and word, a small heat bar and the
  *                 comment (the guess's own comment where the view still holds the guess, else the
- *                 tier's word), the number of tries, and "solved · place 2" once the player found
+ *                 tier's word; a phone leaves a longer one out where fewer than about eight of its
+ *                 characters fit, O270), the number of tries, and "solved · place 2" once the player found
  *                 their number. Where the answers are hidden the server sends no best guess, and
  *                 the row shows the name, the tries and a solve only (02 §12.1 "Visibility").
  *                 `rankSignature` is what makes a row flash once when it changes (@smg/ui
@@ -54,7 +55,8 @@ export function RankLine(p: {
       )}
       {words === null ? null : (
         <span className="gtn-rank-comment" title={words}>
-          {words}
+          {/* Longer than eight characters, a phone leaves it out where fewer of them fit. */}
+          <span data-long={words.length > 8 ? 'true' : undefined}>{words}</span>
         </span>
       )}
       <span className="gtn-rank-tries">{triesText(p.row.tries)}</span>

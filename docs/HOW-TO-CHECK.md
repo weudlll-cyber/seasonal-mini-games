@@ -105,6 +105,10 @@ pnpm e2e --reporter=line --project=chromium results.spec.ts -g "closest to winni
   CI's log prints it. Run it once; a test that fails on a lucky outcome is a test defect.
 - Same stack, time and output as above. Not yet verified in this form.
 
+**One journey of a timing project** (focus.spec.ts and the other timing specs):
+`pnpm exec playwright test -c e2e/playwright.config.ts --project=chromium-timing --no-deps focus.spec.ts --grep "journey 27"`.
+Without `--no-deps` the whole Chromium suite runs first. `pnpm e2e ... -g` loses the filter, so call playwright directly.
+
 ## 2. The local website-mode preview
 
 ### Start
