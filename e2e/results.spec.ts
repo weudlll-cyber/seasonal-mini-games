@@ -89,6 +89,29 @@ const FIT_SIZES = [
   { width: 375, height: 667 },
 ];
 
+// The result's scale and how far "Closest to winning" ends above the foot of the result's scroll box.
+async function closestRoom(page: Page): Promise<{ scale: number; left: number; page: number }> {
+  return page.getByTestId('result').evaluate((res) => {
+    // The result's scroll box: the nearest ancestor that scrolls or clips, at most the root.
+    let box = res.parentElement ?? document.documentElement;
+    while (
+      box !== document.documentElement &&
+      !/(auto|scroll|hidden)/.test(getComputedStyle(box).overflowY)
+    )
+      box = box.parentElement ?? document.documentElement;
+    // The panel's box: on a desktop with the chat docked its rows scroll inside it past the floor of
+    // rows the fit keeps for it (O221), so the box is what must lie in view, on a phone the list is whole.
+    const closest = (res.querySelector('.room-result-guesses') ??
+      res.querySelector('[data-testid="result-closest"]')) as HTMLElement;
+    return {
+      scale: Number((res as HTMLElement).dataset['skFitScale']),
+      left:
+        box.getBoundingClientRect().top + box.clientHeight - closest.getBoundingClientRect().bottom,
+      page: document.documentElement.scrollHeight - window.innerHeight,
+    };
+  });
+}
+
 async function closestInView(page: Page): Promise<void> {
   for (const size of FIT_SIZES) {
     await page.setViewportSize(size);
@@ -98,30 +121,19 @@ async function closestInView(page: Page): Promise<void> {
     await expect(page.getByTestId('chat-dock')).toBeVisible({ timeout: 15_000 });
     await expect(page.getByTestId('result')).toHaveAttribute('data-sk-fit-scale', /\d/);
     await expect(page.getByTestId('result-closest').locator('li').first()).toBeVisible();
-    const m = await page.getByTestId('result').evaluate((res) => {
-      // The result's scroll box: the nearest ancestor that scrolls or clips, at most the root.
-      let box = res.parentElement ?? document.documentElement;
-      while (
-        box !== document.documentElement &&
-        !/(auto|scroll|hidden)/.test(getComputedStyle(box).overflowY)
-      )
-        box = box.parentElement ?? document.documentElement;
-      // The panel's box: on a desktop with the chat docked its rows scroll inside it past the floor of
-      // rows the fit keeps for it (O221), so the box is what must lie in view, on a phone the list is whole.
-      const closest = (res.querySelector('.room-result-guesses') ??
-        res.querySelector('[data-testid="result-closest"]')) as HTMLElement;
-      return {
-        scale: Number((res as HTMLElement).dataset['skFitScale']),
-        left:
-          box.getBoundingClientRect().top +
-          box.clientHeight -
-          closest.getBoundingClientRect().bottom,
-        page: document.documentElement.scrollHeight - window.innerHeight,
-      };
-    });
     const at = `${String(size.width)} × ${String(size.height)}`;
-    expect(m.page, `${at}: the page never scrolls`).toBeLessThanOrEqual(0);
-    if (m.scale > 0.6) expect(m.left, `${at}: all of it in view`).toBeGreaterThanOrEqual(-1);
+    // Of the settled screen: the standings, the waiting area and the chat's lines arrive after the
+    // first row, and the fit works again on each (a single early reading was 13 px short).
+    await expect
+      .poll(
+        async () => {
+          const m = await closestRoom(page);
+          return m.scale > 0.6 ? m.left : 0;
+        },
+        { message: `${at}: all of it in view` },
+      )
+      .toBeGreaterThanOrEqual(-1);
+    expect((await closestRoom(page)).page, `${at}: the page never scrolls`).toBeLessThanOrEqual(0);
     await expect(page.getByTestId('closest-miss')).toHaveCount(0);
   }
 }
