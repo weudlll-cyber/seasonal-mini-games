@@ -119,6 +119,17 @@ describe('a ranking row', () => {
     );
   });
 
+  it('marks only a comment longer than eight characters, which a narrow phone leaves out (O270)', () => {
+    render(
+      <p>
+        <RankLine row={row} name="Ben" you={false} comment="Far too high" />
+        <RankLine row={row} name="Ada" you={false} comment="Mild." />
+      </p>,
+    );
+    expect(screen.getByText('Far too high').dataset['long']).toBe('true');
+    expect(screen.getByText('Mild.').dataset['long']).toBeUndefined();
+  });
+
   it('shows the name and the tries only where the best guess is hidden', () => {
     render(
       <p data-testid="row">
