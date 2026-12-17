@@ -155,6 +155,12 @@ html[data-sk-view='phone'] .gtn-rank-comment {
   flex: 1 1 0;
 }
 
+/* The text inside does the cutting, so what is left out leaves no ellipsis behind. `.smg-ellipsis`'s first
+   character would take a line of its own before it. */
+html[data-sk-view='phone'] .gtn-justin .gtn-comment::before {
+  content: none;
+}
+
 html[data-sk-view='phone'] :is(.gtn-rank-comment, .gtn-justin .gtn-comment) > span {
   display: block;
   overflow: hidden;
