@@ -62,6 +62,21 @@ type LoupeState = ReturnType<typeof useLoupe>;
 
 type GridParts = Pick<TileGridProps, 'map' | 'area' | 'quarters' | 'fallen' | 'tiles' | 'marks'>;
 
+// The loupe goes to the top layer (./loupe.css) with its lower edge on the grid's, put there again
+// at each render, as the grid moves up when a line appears under it.
+function standOnGrid(el: HTMLElement | null): void {
+  // Past the room's slot, which has no box of its own.
+  const board = el?.closest('.st-board');
+  if (el && board) {
+    // A popover only where the browser can open one (jsdom cannot, and would hide it).
+    if ('showPopover' in el && !el.hasAttribute('popover')) {
+      el.setAttribute('popover', 'manual');
+      el.showPopover();
+    }
+    el.style.bottom = `${String(window.innerHeight - board.getBoundingClientRect().bottom)}px`;
+  }
+}
+
 export function Loupe(p: {
   readonly loupe: LoupeState;
   readonly grid: GridParts;
@@ -72,6 +87,9 @@ export function Loupe(p: {
   if (!sheet.open) return null;
   return (
     <div
+      ref={(el) => {
+        standOnGrid(el);
+      }}
       id={sheet.panelId}
       className="st-loupe"
       role="dialog"

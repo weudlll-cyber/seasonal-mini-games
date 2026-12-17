@@ -3,22 +3,24 @@
  * @module games/seasonal-target/web
  * @brief  Styles of the phone's loupe over the tile grid.
  *
- * Responsibility: the loupe's box over the grid's lower edge (its grid of 44 px tiles is a
+ * Responsibility: the loupe's box on the grid's lower edge (its grid of 44 px tiles is a
  *                 variant in ./tiles.css), Column, Row and Close on its first row and the arrows
  *                 on the second. Moved out of ./tiles.css to keep each file under the size limit.
  *                 Colours only from @smg/ui tokens. Classes are prefixed `st-`.
  * Spec:           docs/spec/02d-game-seasonal-target.md §11
  */
 /* The phone's loupe: over the grid, its tiles at least 44 px. It stands on the grid's lower
-   edge and may reach up over the list above it, so its Close button is never scrolled out of
-   sight in a box no taller than the grid (screenshot review). */
+   edge (`bottom`, set by ./Loupe) and reaches up over what lies above. It lies in the browser's top
+   layer (a popover): the scene's boxes scroll, clip and hold fixed children, and with the
+   countdown's warning up they are lower than the loupe, whose top tiles then could not be tapped. */
 .st-loupe {
-  position: absolute;
-  z-index: 20;
-  bottom: 0;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  color: inherit;
   left: 50%;
   transform: translateX(-50%);
-  width: min(100%, 17rem);
+  width: min(100% - 2 * var(--sk-space-2), 16rem);
   display: grid;
   gap: var(--sk-space-1);
   padding: var(--sk-space-1);
@@ -36,6 +38,10 @@
 }
 
 /* Column, Row and Close on the first row, the arrows on the second. */
+.st-loupe-row .st-steer {
+  display: contents;
+}
+
 .st-loupe-close {
   order: 1;
   min-height: var(--sk-hit-target);
