@@ -79,9 +79,7 @@ function JustInRows(p: Props): ReactElement {
             pending={r.pending}
             left={arrivingIn(r.at, p.frostMs, p.now)}
           />
-          {r.comment === null ? null : (
-            <Comment className="gtn-comment smg-ellipsis" words={r.comment} />
-          )}
+          {r.comment === null ? null : <Comment className="gtn-comment" words={r.comment} />}
         </li>
       ))}
     </ol>

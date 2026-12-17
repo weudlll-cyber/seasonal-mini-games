@@ -103,7 +103,8 @@ type Rows = Pick<VisibleFloor, 'selector' | 'least' | 'decision'> & { readonly p
 // The list's own rows only, not the lists inside a row (Bomb Defusal's chips).
 const RANKING = { selector: '[data-testid="ranking-rows"] > li', least: 4, phone: 3 };
 export const ROWS: Readonly<Record<string, Rows>> = {
-  'guess-the-number': { ...RANKING, decision: 'O208' },
+  // A phone: two rows under the viewer's pinned own row (O280).
+  'guess-the-number': { ...RANKING, phone: 2, decision: 'O208, O280' },
   safecracker: { ...RANKING, decision: 'O208' },
   // Below the object the phone's floor is 0: the object and the input come first and the ranking
   // scrolls, so a tall phone may show none of its rows (O216 P3b, T394; Bomb Defusal's since O239).

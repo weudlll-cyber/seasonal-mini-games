@@ -16,8 +16,10 @@
  *                 "More below" fade in the panel's colour), a Tab stop while it scrolls
  *                 (`useScrollTabStop`), keeping a floor of rows in sight (./sceneFrame.css) and
  *                 showing whole rows only above the strip (`wholeRows`, kit v0.62.0). A
- *                 row whose content changed (the game's `signature`) flashes once (./useFlash).
- * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), ../Bust, ./useFlash
+ *                 row whose content changed (the game's `signature`) flashes once (./useFlash). A game
+ *                 may set a phone's least rows (`phoneRows`, the kit's `leastRows`).
+ * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), ../Bust, ./useFlash,
+ *                 ./useSceneView
  * Used by:        ./SceneFrame
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
@@ -26,6 +28,7 @@ import { type ReactElement, type ReactNode } from 'react';
 
 import { Bust } from '../Bust.js';
 import { useFlash } from './useFlash.js';
+import { useSceneView } from './useSceneView.js';
 
 // What the frame needs of a row: whose it is and its place; the rest is the game's.
 export interface SceneRankRow {
@@ -41,6 +44,9 @@ export interface SceneRankingProps<R extends SceneRankRow> {
   readonly renderRow: (row: R) => ReactNode;
   // The row's content in short: when it changes, the row flashes once.
   readonly signature: (row: R) => string;
+  // A phone's least rows in sight where the game's differ from the frame's floor (./sceneFrame.css):
+  // the kit counts them, the viewer's pinned copy above them with them.
+  readonly phoneRows?: number;
   // The game's key to its rows' marks (Safecracker's pegs), right under the caption.
   readonly legend?: ReactNode;
   // Every player's figure code by key (the round view's `figures`, O212 K2): each row's bust.
@@ -68,11 +74,13 @@ export function SceneRanking<R extends SceneRankRow>(p: SceneRankingProps<R>): R
   const scrolls = useScrollTabStop(undefined, 'Ranking');
   const flash = (r: R): 'true' | undefined => (lit.has(r.playerId) ? 'true' : undefined);
   const ownId = p.own?.playerId ?? null;
+  const { picture } = useSceneView();
+  const least = picture || p.phoneRows === undefined ? {} : { leastRows: p.phoneRows };
   return (
     <section className="smg-scene-ranking" aria-label="Ranking" data-scene-row="rest">
       <h2 className="sk-caption smg-scene-caption">Ranking</h2>
       {p.legend}
-      <ScrollBox className="smg-scene-rank-box" boxRef={scrolls} wholeRows>
+      <ScrollBox className="smg-scene-rank-box" boxRef={scrolls} wholeRows {...least}>
         {/* The viewer's row once more, shown by the kit only while theirs is out of sight (O229). */}
         {p.own === null ? null : (
           <div
