@@ -142,7 +142,8 @@
 /* The viewer's own row, pinned and at its place: the gold tint, strong type. */
 .smg-scene-row[data-own='true'] {
   color: var(--smg-scene-gold-ink);
-  background: var(--smg-scene-gold);
+  /* An image, so the kit's pinned copy keeps the tint over its own ground (v0.65.2). */
+  background-image: linear-gradient(var(--smg-scene-gold), var(--smg-scene-gold));
   font-weight: var(--sk-font-weight-strong);
 }
 

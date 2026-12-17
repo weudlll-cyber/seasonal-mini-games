@@ -144,6 +144,8 @@ export function Vault(p: VaultProps): ReactElement {
         signature: rankSignature,
         legend: <PegLegend />,
         figures: p.figures,
+        // A phone: one whole row under the viewer's pinned own row; more would push the safe under the input (O283).
+        phoneRows: 1,
       }}
       fitKey={fitKey.join('|')}
     />

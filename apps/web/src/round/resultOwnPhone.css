@@ -31,13 +31,6 @@ html[data-sk-view='phone'] .round-standings > .room-panel-body {
   overflow: visible;
 }
 
-/* Part of the page on a phone: nothing sticks (the own line above the rows says where the
-   viewer is). */
-html[data-sk-view='phone'] .round-standings-pin {
-  position: static;
-  background: none;
-}
-
 html[data-sk-view='phone'] .round-standings-rows {
   grid-template-columns: minmax(0, 1fr);
 }

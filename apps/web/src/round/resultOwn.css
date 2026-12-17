@@ -99,7 +99,7 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   background: color-mix(in srgb, var(--sk-color-surface) 72%, transparent);
 }
 
-/* The panel (./RoundStandings, @smg/ui RoomPanel): the shell keeps the padding, its body scrolls with the head and the rows,
+/* The panel (./RoundStandings, @smg/ui RoomPanel): the shell keeps the padding and the head, its body scrolls with the rows,
    and the kit's "More below" is the box's own bottom border (kit v0.60.4). A desktop (the reference
    composition, N1): 10 px above and below (O207), at the screen's scale like the rest of this grid
    (`--fit`, O221). */
@@ -115,14 +115,6 @@ html[data-sk-view='desktop'] .round-standings {
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-/* The head stays at the box's top edge while the rows scroll under it (T366, `data-pin="top"`, @smg/ui RoomPanel), and the
-   viewer's own line joins it while their row is out of sight (round 20: the way the round rankings pin the viewer, above the
-   rows, so it covers none; before, the row was stuck to the foot and covered the row above it where its place lay across
-   the edge, O207). The ground is this panel's. */
-html[data-sk-view='desktop'] .round-standings > .room-panel-body > .round-standings-pin {
-  background: var(--sk-color-surface);
 }
 
 .round-standings-head {
@@ -181,6 +173,8 @@ html[data-sk-view='desktop'] .round-standing {
 }
 
 html[data-sk-view='desktop'] .round-standings-own {
+  /* The pinned copy on this panel's ground: an image replaces the kit's wash (v0.65.2). */
+  background-image: linear-gradient(var(--sk-color-surface), var(--sk-color-surface));
   padding: 7px 8px;
   border-top: 1px solid var(--sk-color-border);
   font-size: var(--sk-font-size-body);

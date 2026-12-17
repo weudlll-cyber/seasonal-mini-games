@@ -56,7 +56,7 @@ export interface CheerRowProps {
 }
 
 export function CheerRow(p: CheerRowProps): ReactElement {
-  const { ref, size } = useBox();
+  const { ref, width } = useBox();
   // A winner's real width (and the gap), so a game that draws them smaller fits more of them.
   const [slot, setSlot] = useState(CHEER_PX);
   useLayoutEffect(() => {
@@ -64,7 +64,7 @@ export function CheerRow(p: CheerRowProps): ReactElement {
     if (one !== null && one !== undefined)
       setSlot((s) => (s === one.offsetWidth + 4 ? s : one.offsetWidth + 4));
   });
-  const n = cheerFit(p.winners.length, size.width, slot);
+  const n = cheerFit(p.winners.length, width, slot);
   const shown = p.winners.slice(0, n);
   const rest = p.winners.length - shown.length;
   return (

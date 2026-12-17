@@ -150,7 +150,7 @@ test('journey 24: Guess The Number in focus mode', async ({ browser }) => {
 test('journey 25: Safecracker in focus mode', async ({ browser }) => {
   test.setTimeout(120_000);
   // The vault scene (O208, 02b §10.1): its ranking keeps 4 rows in sight at 1280 × 720 with the
-  // chat docked under the round, 3 on a phone (the guess list's 20 and 10 before, O109).
+  // chat docked under the round, 1 on a phone, under the viewer's pinned own row (O283).
   await focusJourney(
     browser,
     'safecracker',
@@ -159,7 +159,7 @@ test('journey 25: Safecracker in focus mode', async ({ browser }) => {
       await page.keyboard.type(n === 0 ? '0123' : '4567');
       await page.getByTestId('guess-button').click();
     },
-    { targets: { ranking: [4, 3] } },
+    { targets: { ranking: [4, 1] } },
   );
 });
 

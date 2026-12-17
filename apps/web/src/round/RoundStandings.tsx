@@ -12,8 +12,8 @@
  *                 winner's colour. On a desktop the rows run in two columns in a panel that
  *                 is never lower than its head and first three places and scrolls inside itself when the rows
  *                 do not fit (@smg/ui RoomPanel `floor`: the body scrolls and "More below" is the kit's line,
- *                 round 17), opening at its top with the head pinned and the viewer's own line
- *                 under it while their row is out of sight (./resultOwn.css, round 20; it was stuck to the foot
+ *                 round 17), opening at its top with the head above the scrolling body and the viewer's own
+ *                 line under it while their row is out of sight (round 20, kit v0.65.2; it was stuck to the foot
  *                 and covered a row, O207). On a phone the panel is part of the page, without a
  *                 height or a scroll of its own, and starts with the viewer's own line ("You ·
  *                 place 37", T361) above every row. The full table with wins stays on the match
@@ -61,39 +61,38 @@ function Row(p: {
   );
 }
 
-// The head and the viewer's own line: the head pinned at the box's top edge on a desktop, the line with it while the
-// viewer's row is out of sight (@smg/ui RoomPanel; the way the round rankings pin it, above the rows, so it covers
-// none); the phone's own line is above every row (T361).
-function Pin(p: {
-  readonly title: string;
-  readonly count: number;
-  readonly own: MatchStandingView | undefined;
+// The panel's head, above the scrolling body.
+function Head(p: { readonly title: string; readonly count: number }): ReactElement {
+  return (
+    <header className="round-standings-head">
+      <h2 id="round-standings-title">{p.title}</h2>
+      <span className="smg-muted">
+        {formatNumber(p.count)} {p.count === 1 ? 'player' : 'players'}
+      </span>
+    </header>
+  );
+}
+
+// The viewer's own line, a child of the scrolling body (the kit answers for no deeper one): in a box on a desktop the
+// kit's pinned copy, at the body's top edge under the head while the viewer's row is out of sight, so it covers no line
+// above it; a phone always shows it, above every row (T361).
+function OwnLine(p: {
+  readonly own: MatchStandingView;
   readonly round: number | undefined;
-  // In a box on a desktop the own line is the kit's pinned copy; a phone always shows it.
   readonly boxed: boolean;
 }): ReactElement {
   const { own } = p;
   return (
-    <div className="round-standings-pin" data-pin="top">
-      <header className="round-standings-head">
-        <h2 id="round-standings-title">{p.title}</h2>
-        <span className="smg-muted">
-          {formatNumber(p.count)} {p.count === 1 ? 'player' : 'players'}
-        </span>
-      </header>
-      {own === undefined ? null : (
-        <p
-          className="round-standings-own"
-          data-testid="own-standing"
-          data-sk-own-pin={p.boxed ? 'top' : undefined}
-        >
-          <span className="round-standing-place">{formatNumber(own.rank)}</span>
-          <span className="round-standing-name">You · place {formatNumber(own.rank)}</span>
-          <span className="round-standing-round">{roundText(p.round)}</span>
-          <span className="round-standing-total">{formatNumber(own.points)}</span>
-        </p>
-      )}
-    </div>
+    <p
+      className="round-standings-own"
+      data-testid="own-standing"
+      data-sk-own-pin={p.boxed ? 'top' : undefined}
+    >
+      <span className="round-standing-place">{formatNumber(own.rank)}</span>
+      <span className="round-standing-name">You · place {formatNumber(own.rank)}</span>
+      <span className="round-standing-round">{roundText(p.round)}</span>
+      <span className="round-standing-total">{formatNumber(own.points)}</span>
+    </p>
   );
 }
 
@@ -106,7 +105,7 @@ export function RoundStandings(p: {
   // In a box on a desktop: the head and the first three places are always whole (K138).
   readonly boxed: boolean;
 }): ReactElement | null {
-  // A desktop's panel opens at its top, the head and the viewer's own line pinned (./resultOwn.css), and the kit's
+  // A desktop's panel opens at its top, the head above the scrolling body and the viewer's own line pinned under it, and the kit's
   // "More below" the box's own border (@smg/ui RoomPanel).
   if (p.standings.length === 0) return null;
   const round = new Map(p.results.map((r) => [r.playerId, r.points]));
@@ -122,14 +121,11 @@ export function RoundStandings(p: {
       data-testid="round-standings"
       floor={p.boxed ? PLACES : undefined}
       data-sk-fit-fixed={p.boxed ? '' : undefined}
+      head={<Head title={title} count={n} />}
     >
-      <Pin
-        title={title}
-        boxed={p.boxed}
-        count={n}
-        own={own}
-        round={own === undefined ? undefined : round.get(own.playerKey)}
-      />
+      {own === undefined ? null : (
+        <OwnLine own={own} round={round.get(own.playerKey)} boxed={p.boxed} />
+      )}
       <ol
         className="round-standings-rows"
         aria-label={title}

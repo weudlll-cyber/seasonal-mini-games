@@ -8,10 +8,8 @@
  *                 line highlighted like the placings, with the
  *                 placings' fixed columns so it fits a 390 px phone; nothing before the match
  *                 has a standing. The match summary shows the same table (../match/MatchSummary).
- *                 The viewer's own row stands in its place; where the head is pinned to the box's top edge (the docked
- *                 room, @smg/ui RoomPanel) the head holds a hidden-from-readers copy of it, shown while the row in the
- *                 list is out of sight: the way the round rankings pin it above the rows (../round/roomResultSide.css,
- *                 round 20). Where the table's wrapper is the part that scrolls, as in the match summary, it is the
+ *                 The viewer's own row stands in its place, with no pinned copy: the kit answers only for a copy that is
+ *                 a child of its scroll box (v0.65.2), which a table's row cannot be (O282). Where the table's wrapper is the part that scrolls, as in the match summary, it is the
  *                 kit's scroll box with whole rows (round 22) and says "More below".
  * Depends on:     react, @seasonal/kit/react (ScrollBox), @smg/contracts (MatchStandingView),
  *                 @smg/game-sdk (formatNumber), ./PlayerName
@@ -30,12 +28,10 @@ import { rowAttrs } from './ResultParts.js';
 function StandingRow(p: {
   readonly s: MatchStandingView;
   readonly viewerKey: string | null;
-  // The head's pinned copy of the viewer's row (`rowAttrs`).
-  readonly pinned?: boolean;
 }): ReactElement {
   const { s, viewerKey } = p;
   return (
-    <tr {...rowAttrs(s.playerKey === viewerKey, p.pinned)}>
+    <tr {...rowAttrs(s.playerKey === viewerKey)}>
       <td>{formatNumber(s.rank)}</td>
       <td>
         <span className="round-player">
@@ -57,7 +53,7 @@ function StandingRow(p: {
 }
 
 // The table's wrapper: the scroll box where it is the part that scrolls; inside a panel that
-// scrolls (@smg/ui RoomPanel) a plain box, so the panel is the one box that pins the viewer's row.
+// scrolls (@smg/ui RoomPanel) a plain box, so the panel is the one box that scrolls.
 function Wrap(p: { readonly inPanel: boolean; readonly children: ReactNode }): ReactElement {
   const attrs = {
     className: 'round-table-wrap',
@@ -85,7 +81,6 @@ export function MatchStandings({
   readonly inPanel?: boolean;
 }): ReactElement | null {
   if (standings.length === 0) return null;
-  const pinned = standings.find((s) => s.playerKey === viewerKey);
   return (
     <section aria-labelledby="standings-title">
       <h2 id="standings-title">Match standings</h2>
@@ -105,7 +100,6 @@ export function MatchStandings({
                 Wins
               </th>
             </tr>
-            {pinned === undefined ? null : <StandingRow s={pinned} viewerKey={viewerKey} pinned />}
           </thead>
           <tbody>
             {standings.map((s) => (

@@ -9,7 +9,9 @@
  *                 boxes of a fixed height in a grid or a column. The panel is a shell that does not scroll:
  *                 inside it the body is the kit's `ScrollBox` with whole rows (v0.62.0): its "↓ More below" in the
  *                 box's own bottom border (v0.60.4), and the viewer's pinned row (`data-sk-own`, its copy
- *                 `data-sk-own-pin`, v0.65.0). The body is a named, focusable region while it scrolls
+ *                 `data-sk-own-pin`, v0.65.0; the kit answers only for a copy that is a child of the
+ *                 body itself, v0.65.2, so a head that must stand above that copy is given as `head` and
+ *                 stays outside the body). The body is a named, focusable region while it scrolls
  *                 (`useScrollTabStop`), so a keyboard reaches the rest. One component for every
  *                 list box (round 16, Q5: moved here from apps/web so a game can use it): the fix is shared, not per game.
  *                 A head marked `data-pin="top"` inside the body stays at its top edge (./roomPanel.css).
@@ -21,7 +23,7 @@
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
 import { ScrollBox, useLeastRows, useScrollTabStop } from '@seasonal/kit/react';
-import { type ComponentPropsWithoutRef, type ReactElement } from 'react';
+import { type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from 'react';
 
 import '@seasonal/kit/scroll-box.css';
 import './roomPanel.css';
@@ -35,6 +37,8 @@ type PanelProps = ComponentPropsWithoutRef<'div'> & {
   // The panel is never lower than this many first rows of its list: for a list in a
   // grid or a column whose height it does not set.
   readonly floor?: number | undefined;
+  // Stays above the scrolling body.
+  readonly head?: ReactNode;
 };
 
 export function RoomPanel({
@@ -43,6 +47,7 @@ export function RoomPanel({
   as: Tag = 'div',
   className,
   floor,
+  head,
   children,
   ...props
 }: PanelProps): ReactElement {
@@ -55,6 +60,7 @@ export function RoomPanel({
       className={`room-panel ${className ?? ''}`}
       data-floor={floor === undefined ? undefined : 'rows'}
     >
+      {head}
       <ScrollBox boxRef={stop} wholeRows className={`room-panel-body ${bodyClassName ?? ''}`}>
         {children}
       </ScrollBox>
