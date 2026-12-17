@@ -6,18 +6,17 @@
  * Responsibility: in a round whose special is Leaf Fall, the heading "Fallen numbers (N)" and
  *                 the fallen numbers as plain chips, ascending as the view holds them, right in
  *                 the panel without opening anything. On a desktop the list keeps three rows;
- *                 as many numbers as fit there show, then "+N more" opens every one as a sheet
+ *                 as many numbers as fit there show (the kit's `useWholeItems`), then "+N more" opens every one as a sheet
  *                 (closed by Close, the button again or Escape), at every size in the studio
  *                 (O208). With the range hidden it is, with the guess rows, where the fallen
  *                 numbers are named (T54).
  * Depends on:     react, @smg/game-sdk (formatNumber, Season), @seasonal/kit/react
- *                 (useDisclosure), @smg/ui (useFit)
+ *                 (useDisclosure, useWholeItems)
  * Used by:        ./Studio
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §2.3
  */
-import { useDisclosure } from '@seasonal/kit/react';
+import { useDisclosure, useWholeItems } from '@seasonal/kit/react';
 import { formatNumber, type Season } from '@smg/game-sdk';
-import { useFit } from '@smg/ui';
 import type { ReactElement } from 'react';
 
 // The panel belongs to rounds where Leaf Fall is active: autumn with its special on.
@@ -25,15 +24,24 @@ export const leafFallOn = (p: { readonly season: Season; readonly specialOn: boo
   p.season === 'autumn' && p.specialOn;
 
 // The numbers as chips: readable digits with thousands separators, nothing struck through.
-function Chips({ removed }: { readonly removed: readonly number[] }) {
-  return removed.map((v) => <li key={v}>{formatNumber(v)}</li>);
+function Chips({
+  removed,
+  as: Tag,
+}: {
+  readonly removed: readonly number[];
+  readonly as: 'li' | 'span';
+}) {
+  return removed.map((v) => (
+    <Tag key={v} className="gtn-fallen-chip">
+      {formatNumber(v)}
+    </Tag>
+  ));
 }
 
 export function FallenNumbers({ removed }: { readonly removed: readonly number[] }): ReactElement {
   const sheet = useDisclosure();
-  const { ref, fit } = useFit<HTMLUListElement>(removed.length);
+  const ref = useWholeItems();
   const n = removed.length;
-  const more = n - fit;
   return (
     <section
       className="gtn-fallen"
@@ -48,23 +56,27 @@ export function FallenNumbers({ removed }: { readonly removed: readonly number[]
       {n === 0 ? (
         <p className="gtn-range-note">None yet.</p>
       ) : (
-        // The view's fallen numbers are ascending already (the state keeps them sorted).
-        <ul ref={ref} className="gtn-fallen-list" data-testid="fallen-list">
-          <Chips removed={removed} />
-        </ul>
-      )}
-      {more <= 0 ? null : (
-        <button
-          ref={sheet.button}
-          type="button"
-          className="sk-btn gtn-fallen-more"
-          aria-expanded={sheet.open}
-          aria-controls={sheet.panelId}
-          onClick={sheet.toggle}
-          data-testid="fallen-more"
+        // The view's fallen numbers are ascending already (the state keeps them sorted). The box
+        // holds the chips and its "+N more", which the kit writes and shows only where chips are hidden.
+        <div
+          ref={ref}
+          className="gtn-fallen-list"
+          role="group"
+          aria-label="Fallen numbers"
+          data-testid="fallen-list"
         >
-          +{formatNumber(more)} more
-        </button>
+          <Chips removed={removed} as="span" />
+          <button
+            ref={sheet.button}
+            type="button"
+            className="sk-btn gtn-fallen-more"
+            aria-expanded={sheet.open}
+            aria-controls={sheet.panelId}
+            onClick={sheet.toggle}
+            data-testid="fallen-more"
+            data-sk-more-line="+{n} more"
+          />
+        </div>
       )}
       <div id={sheet.panelId} className="gtn-fallen-body" hidden={!sheet.open}>
         <div className="gtn-fallen-head">
@@ -74,7 +86,7 @@ export function FallenNumbers({ removed }: { readonly removed: readonly number[]
           </button>
         </div>
         <ul className="gtn-fallen-list gtn-fallen-list--all" data-testid="fallen-all">
-          <Chips removed={removed} />
+          <Chips removed={removed} as="li" />
         </ul>
       </div>
     </section>

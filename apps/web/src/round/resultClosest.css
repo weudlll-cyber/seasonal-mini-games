@@ -12,7 +12,7 @@
  *                 chat; on a phone the kit's one column (head, reveal, placings; K138), the proof's
  *                 disclosure under the headline. Where the screen has not the room, the
  *                 type, the cells and the spacing shrink with the screen's scale (`--fit`,
- *                 ./useFit, O111), each with its floor. Colours only from @smg/ui tokens.
+ *                 the kit's `useFitScale`, O111), each with its floor. Colours only from @smg/ui tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12
  */
 .round-placings-foot {
@@ -30,7 +30,7 @@
   gap: var(--sk-space-1) var(--sk-space-2);
 }
 
-/* The screen's scale (`--fit`, ./useFit, O111): the type of the whole result follows it from
+/* The screen's scale (`--fit`, the kit's `useFitScale`, O111): the type of the whole result follows it from
    here (14 px at the least), and the sizes below that are not the text's own; at 1 every size
    is as without it. */
 .sk-result:has([data-closest]) {

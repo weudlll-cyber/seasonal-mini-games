@@ -5,7 +5,7 @@
  *         the form that opens a match, and the kit's docked chat under them.
  *
  * Responsibility: the page's box, as high as the window leaves it, and the docked chat are
- *                 ../shell/pageFits.css (`.page-docked`). On a desktop (the one layout switch,
+ *                 the kit's docked page (`.page-docked`, ../shell/useDockedPage). On a desktop (the one layout switch,
  *                 N1) the page has one column, for a host two:
  *                 the welcome over the matches, and the form beside them; each long box scrolls
  *                 inside itself, and only when its content does not fit (`overflow: auto`, never
@@ -120,4 +120,15 @@ html[data-sk-view='desktop'] .lobby-column {
   min-height: 0;
   /* The list never gets less than a heading and one match whole. */
   grid-template-rows: auto minmax(6rem, 1fr);
+}
+
+/* The waiting page's own column of parts: the head, then the waiting area. */
+.match-side-main {
+  display: contents;
+}
+
+/* A desktop's docked page (the lobby and a match's waiting page): the room above and under it, by the
+   kit's view mark (K167), no media query of our own (K155). */
+html[data-sk-view='desktop'] .shell-main:has(.page-docked) {
+  padding-block: var(--sk-space-2) var(--sk-space-1);
 }

@@ -93,7 +93,8 @@ html[data-sk-view='desktop']
 /* The viewer's own row is pinned at the box's top edge, the way the round rankings pin it above their rows (round 20, kit
    v0.60.5 finding 2; it was stuck to the foot and covered the row above it where its place lay across the edge). The table's
    head (`data-pin='top'`, @smg/ui RoomPanel) stays at the top and holds one more row, `round-pinned`, the viewer's, shown
-   only while the viewer's row in the list is out of sight (`data-own-seen='false'`, @smg/ui useOwnPin), so it is pinned
+   only while the viewer's row in the list is out of sight (the kit's pinned own row, v0.65.0; the selector weighs
+   nothing, so the kit's own hiding wins), so it is pinned
    once; it lies above the rows, so it covers none, and a screen reader hears the row once (the copy is hidden from it).
    Elsewhere (a phone, the match summary) the copy is not shown (./result.css). The table's wrapper does not clip (it would
    be the sticky head's scroll box). */
@@ -104,10 +105,11 @@ html[data-sk-view='desktop']
   overflow: visible;
 }
 
-html[data-sk-view='desktop']
-  .round-result--room[data-next]
-  :is(.room-result-placings, .room-result-more)
-  .room-panel-body[data-own-seen='false']
+:where(
+    html[data-sk-view='desktop']
+      .round-result--room[data-next]
+      :is(.room-result-placings, .room-result-more)
+  )
   tr.round-pinned {
   display: table-row;
 }

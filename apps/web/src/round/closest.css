@@ -9,7 +9,7 @@
  *                 solve on the season's tint. A desktop: two columns of five, 1–5 down the left
  *                 one, 6–10 down the right, 28 px apart; a phone: one column. Every guess in full opens in the same
  *                 box, wrapping, never cut. Its sizes follow the screen's scale (`--fit`,
- *                 ./useFit, O111), rows 22 px and text 14 px at the least; "All guesses (N)" is
+ *                 the kit's `useFitScale`, O111), rows 22 px and text 14 px at the least; "All guesses (N)" is
  *                 the size of the round list's "Log (N)". Colours only from @smg/ui tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */

@@ -154,10 +154,10 @@ describe('the phone’s others’ line (O141)', () => {
     } as unknown as RoundStateView;
     render(<OthersLine state={state} viewerKey="a" />);
     const line = screen.getByTestId('others-line');
-    expect(line.textContent).toBe('Others: bot-01: 2 guesses · bot-02: 3');
+    expect(line.textContent.trim()).toBe('Others: bot-01: 2 guesses · bot-02: 3');
     // Each player is one unbreakable span; the separator stands between them.
-    const players = [...line.querySelectorAll('[data-fit]')].map((e) => e.textContent);
-    expect(players).toEqual(['bot-01: 2 guesses', 'bot-02: 3']);
+    const players = [...line.querySelectorAll('.round-log-other')].map((e) => e.textContent);
+    expect(players).toEqual(['bot-01: 2 guesses', '· bot-02: 3']);
   });
 
   it('keeps one line of it under the head beside a board', () => {

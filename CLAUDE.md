@@ -154,6 +154,12 @@ sheet.
   4. Where a solution seems to need a break of this rule, the report says so; it is not done.
 - Until Mini Games' own way to the server, the browser suite without the sweep stays on pull
   requests (O160, amended by O170).
+- **Fixed data and nightly cases** (owner decisions of 2026-12-17, DECISIONS O277): comparisons
+  after a change use fixed, hardest test data (the longest names, the most players, the largest
+  numbers). The nightly runs play one random case per game a night; a case they find goes into the
+  fixed data; the fixed set stays small; a nightly run stays within about one hour.
+- **What the kit lacks** (O275): report it to the kit planner before building; build nothing of the
+  game's own for it.
 
 ### Check tiers
 

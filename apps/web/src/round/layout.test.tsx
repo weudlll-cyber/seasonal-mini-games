@@ -101,7 +101,7 @@ describe('a board-layout game on a desktop', () => {
 
   it('lists the other players in individual mode under the panel, the phone in one line', () => {
     show({ ...openBoard, secretMode: 'individual' });
-    const rows = [...screen.getByTestId('others-panel').querySelectorAll('li')];
+    const rows = [...screen.getByTestId('others-panel').querySelectorAll('.round-player-row')];
     // Walter only (the viewer is Anna), with the server's count and its solved flag.
     expect(rows.map((r) => r.textContent)).toEqual(['Walter9 guessessolved']);
     expect(screen.queryByTestId('others-line')).toBeNull();
@@ -109,7 +109,7 @@ describe('a board-layout game on a desktop', () => {
       viewport(390, 844);
     });
     expect(screen.queryByTestId('others-panel')).toBeNull();
-    expect(screen.getByTestId('others-line').textContent).toBe('Others: Walter: 9 guesses');
+    expect(screen.getByTestId('others-line').textContent.trim()).toBe('Others: Walter: 9 guesses');
   });
 
   it('has no Others panel in shared mode', () => {

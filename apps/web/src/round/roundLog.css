@@ -312,8 +312,3 @@ html[data-sk-view='phone'] .round-row-line {
 html[data-sk-view='phone'] .round-who {
   min-width: 2rem;
 }
-
-/* No room for one whole row above the strip: no list here, "Log (N)" has it (./useOneRow). */
-.round-log-fit[data-room='none'] {
-  visibility: hidden;
-}

@@ -77,7 +77,9 @@ describe('the player lists (T210)', () => {
     expect(ruleOf(listCss.players, list)).toContain(
       'grid-template-columns: auto minmax(0, 1fr) max-content max-content',
     );
-    expect(ruleOf(listCss.players, `${list} li`)).toMatch(/grid-template-columns:\s*subgrid/);
+    expect(ruleOf(listCss.players, `${list} :is(li, .round-player-row)`)).toMatch(
+      /grid-template-columns:\s*subgrid/,
+    );
   });
 
   it('in the waiting area, under a figure, show the whole name, wrapping (O213 M3)', () => {

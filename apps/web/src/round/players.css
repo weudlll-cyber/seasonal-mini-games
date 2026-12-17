@@ -55,7 +55,7 @@
   gap: 0.15rem 0.5rem;
 }
 
-.round-player-list li {
+.round-player-list :is(li, .round-player-row) {
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: subgrid;
@@ -88,7 +88,7 @@
 
 /* Individual mode on a desktop (T260): the other players under the game's panel; at most 40 %
    of the column, so a board game's list beside it keeps its room. The rows that fit whole,
-   then "+N more" (./useFit, O110): the list never scrolls and never cuts a row. The four
+   then "+N more" (the kit's `useWholeItems`, O110): the list never scrolls and never cuts a row. The four
    columns are the list's own: marker, name, guesses, "solved". */
 .round-others {
   flex: 0 1 auto;
@@ -108,6 +108,7 @@
 
 .round-others-more {
   grid-column: 1 / -1;
+  justify-self: start;
 }
 
 /* "+N more" of the others (here and the phone's line, ./OthersLine): a link-like button

@@ -209,7 +209,7 @@ the next start recreates it. Verified 2026-12-09.
 Whole rows of a list on the preview (round 20): the kit's DELIVERY is not in the installed package; fetch it with
 `gh api -H "Accept: application/vnd.github.raw" "repos/weudlll-cyber/seasonal-kit/contents/docs/DELIVERY.md?ref=<tag>" > logs/<file>.md`.
 Quick-test result matches end with every player on 0 points, so the host is first and a pinned own row never shows; to see it,
-move the own row down the list in the DOM (the pin follows `data-own-seen`, set by `useOwnPin`). Counting whole rows per
+move the own row down the list in the DOM (the pin follows the kit's `data-sk-own-seen`). Counting whole rows per
 `.room-panel-body` and the "before" values with runtime CSS (`RULES`) both work through `logs/k60-look.mjs` (git-ignored).
 
 ## 3. Matches and the admin app on the preview
@@ -511,6 +511,8 @@ choose a game, "Start the demo match", then "Start round" in the host menu.
 
 The nightly run on GitHub: `.github/workflows/play.yml` (01:07 UTC, four parts, artifacts for one
 day); by hand `gh workflow run play.yml --ref <branch>`. It reports and never fails for a finding.
+
+A nightly run (`SK_PLAY_SET=night`) plays the day's case: the demo match's hard data with the seed `night-<date>`, printed in the log (O277). `SMG_PLAY_SEED=<seed> pnpm play` replays it; a case that finds a fault goes into the fixed data.
 
 ## 9. The nightly runs and the start of every order (owner rule of 2026-12-15, O257)
 

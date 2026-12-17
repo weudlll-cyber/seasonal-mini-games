@@ -6,7 +6,7 @@
  * Responsibility: round 15, rule a (K127, K135). The shell does not scroll; its body does, and the kit's sign
  *                 (@seasonal/kit scroll-box.css, since v0.60.4 the box's own bottom border) says that more lies below.
  *                 The panel has no strip, colour or guard of its own (rounds 15 to 18). A table's head marked
- *                 `data-pin="top"` is pinned to the body's top edge, with the viewer's row in it while it is out of sight (round 20).
+ *                 `data-pin="top"` is pinned to the body's top edge, the viewer's pinned row in it (the kit's `data-sk-own-pin`).
  * Used by:        ./RoomPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -22,27 +22,10 @@
 }
 
 /* A floor in rows (`floor`, ./RoomPanel): on a desktop the panel's height comes from its cell, never
-   from its list, and it is never lower than the list's first rows the caller names and the "More below"
-   strip. A grid gives it that room with a `min-content` row. The measure holds the panel's padding and
-   border, its frame. */
+   from its list; its least height, its first rows, is the kit's (`useLeastRows`, v0.65.0). A grid gives it
+   that room with a `min-content` row. */
 html[data-sk-view='desktop'] .room-panel[data-floor='rows'] {
   contain: size;
-  /* Its height where nothing stretches it, as the kit measures a part for its fit: the content's, to
-     which the frame is added. */
-  contain-intrinsic-block-size: calc(
-    var(--smg-rows-floor, 0px) + var(--sk-scroll-fade-height) - var(--smg-rows-frame, 0px)
-  );
-  min-block-size: calc(var(--smg-rows-floor, 0px) + var(--sk-scroll-fade-height));
-}
-
-/* A screen fitted down to the kit's floor (`data-sk-fit-floor` on its fitted root, since kit v0.64.2) cannot
-   shrink more: its lists give way to their first row under "More below" (the owner's decision of 2026-12-14,
-   O254 as corrected by O255), by this mark and not by a rule on a scale number. */
-html[data-sk-view='desktop'] [data-sk-fit-floor] .room-panel[data-floor='rows'] {
-  contain-intrinsic-block-size: calc(
-    var(--smg-rows-first, 0px) + var(--sk-scroll-fade-height) - var(--smg-rows-frame, 0px)
-  );
-  min-block-size: calc(var(--smg-rows-first, 0px) + var(--sk-scroll-fade-height));
 }
 
 /* The containing block of what is placed inside (the visually hidden labels of a list): else one far down the list
@@ -54,8 +37,7 @@ html[data-sk-view='desktop'] [data-sk-fit-floor] .room-panel[data-floor='rows'] 
 }
 
 /* A head marked `data-pin="top"` (a table's, or the standings' head) stays at the body's top edge while the rows scroll
-   under it. A row the caller puts in the head (the viewer's own, `data-own-pin`, shown by the caller's styles while
-   `data-own-seen="false"`, ./useOwnPin; round 20) is pinned the way the scene ranking pins its own row: above the
+   under it. A row the caller puts in the head (the viewer's own, `data-sk-own-pin`, the kit's) lies above the
    rows, so it covers none. */
 .room-panel-body [data-pin='top'] {
   position: sticky;

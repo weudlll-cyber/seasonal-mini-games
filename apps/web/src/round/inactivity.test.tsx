@@ -129,7 +129,7 @@ describe('"timed out" for the others and in the result', () => {
 
   it('in the Others panel and the phone Others line', () => {
     render(<OthersPanel state={state} viewerKey="v" />);
-    const rows = screen.getByTestId('others-panel').querySelectorAll('li');
+    const rows = screen.getByTestId('others-panel').querySelectorAll('.round-player-row');
     expect(rows[0]?.textContent).toBe('bot-018 guesses');
     expect(rows[1]?.textContent).toBe('bot-020 guessestimed out');
     expect(othersLine(state, 'v')).toBe('Others: bot-01: 8 guesses · bot-02: 0, timed out');

@@ -37,12 +37,12 @@ describe('the standings column (02e §11)', () => {
 
   it("holds a hidden copy of the viewer's line for the pin, none for a spectator (O229)", () => {
     const { container } = render(<Standings standings={rows} viewerKey="cy" />);
-    const copy = container.querySelectorAll('[data-own-pin]');
+    const copy = container.querySelectorAll('[data-sk-own-pin]');
     expect(copy).toHaveLength(1);
     expect(copy[0]?.textContent).toBe('2Cy you3');
     expect(copy[0]?.closest('[aria-hidden="true"]')).not.toBeNull();
     const spectator = render(<Standings standings={rows} viewerKey={null} />);
-    expect(spectator.container.querySelector('[data-own-pin]')).toBeNull();
+    expect(spectator.container.querySelector('[data-sk-own-pin]')).toBeNull();
   });
 
   it('draws nothing without standings', () => {

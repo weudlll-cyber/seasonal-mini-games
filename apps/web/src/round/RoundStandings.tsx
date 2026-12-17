@@ -44,7 +44,7 @@ function Row(p: {
   readonly you: boolean;
 }): ReactElement {
   return (
-    <li className="round-standing" data-own={p.you} data-own-row={p.you ? '' : undefined}>
+    <li className="round-standing" data-own={p.you} data-sk-own={p.you ? '' : undefined}>
       <span className="round-standing-place">{formatNumber(p.s.rank)}</span>
       <span className="round-standing-name" title={p.s.name}>
         {/* The viewer's own row says "You" without steps; every row has its bust (O212 K2). */}
@@ -69,6 +69,8 @@ function Pin(p: {
   readonly count: number;
   readonly own: MatchStandingView | undefined;
   readonly round: number | undefined;
+  // In a box on a desktop the own line is the kit's pinned copy; a phone always shows it.
+  readonly boxed: boolean;
 }): ReactElement {
   const { own } = p;
   return (
@@ -80,7 +82,11 @@ function Pin(p: {
         </span>
       </header>
       {own === undefined ? null : (
-        <p className="round-standings-own" data-testid="own-standing" data-own-pin="">
+        <p
+          className="round-standings-own"
+          data-testid="own-standing"
+          data-sk-own-pin={p.boxed ? 'top' : undefined}
+        >
           <span className="round-standing-place">{formatNumber(own.rank)}</span>
           <span className="round-standing-name">You · place {formatNumber(own.rank)}</span>
           <span className="round-standing-round">{roundText(p.round)}</span>
@@ -119,6 +125,7 @@ export function RoundStandings(p: {
     >
       <Pin
         title={title}
+        boxed={p.boxed}
         count={n}
         own={own}
         round={own === undefined ? undefined : round.get(own.playerKey)}

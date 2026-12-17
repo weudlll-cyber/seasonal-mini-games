@@ -42,19 +42,23 @@ const who = { waitS: null, names: {}, colors: {} };
 const base = { act: vi.fn(), canAct: false, frostDelayMs: null, now: () => 0, ...who };
 const fallen = { ...view, removed: [7, 1_500, 250_000], newest: [250_000, 7, 1_500] };
 
-// A laid-out list: three rows of 24 px, four chips a row, so 12 of 20 show whole.
+// A laid-out box: 80 px high, rows of 28 px, four items a row, so the items of the first three
+// rows fit: eleven chips and the count line.
 function layOut(): void {
   vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (
     this: HTMLElement,
   ) {
-    return this.tagName === 'UL' ? 80 : 0;
+    return this.getAttribute('data-testid') === 'fallen-list' ? 80 : 0;
   });
-  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(24);
-  vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
     this: HTMLElement,
   ) {
-    const i = Array.from(this.parentElement?.children ?? []).indexOf(this);
-    return Math.floor(i / 4) * 28;
+    const shown = Array.from(this.parentElement?.children ?? []).filter(
+      (c) => (c as HTMLElement).style.display !== 'none',
+    );
+    const top = Math.floor(Math.max(0, shown.indexOf(this)) / 4) * 28;
+    const inBox = this.parentElement?.getAttribute('data-testid') === 'fallen-list';
+    return new DOMRect(0, inBox ? top : 0, 10, inBox ? 24 : 0);
   });
 }
 
@@ -63,13 +67,13 @@ describe('the fallen numbers in the panel (O58)', () => {
     render(<PlayerPanel {...base} view={fallen} season="autumn" specialOn />);
     expect(screen.getByTestId('fallen').textContent).toBe('Fallen numbers (3)');
     const list = screen.getByTestId('fallen-list');
-    expect(
-      within(list)
-        .getAllByRole('listitem')
-        .map((li) => li.textContent),
-    ).toEqual(['7', '1,500', '250,000']);
-    // Nothing to open: every number fits, so there is no "+N more".
-    expect(screen.queryByTestId('fallen-more')).toBeNull();
+    expect(Array.from(list.querySelectorAll('.gtn-fallen-chip'), (c) => c.textContent)).toEqual([
+      '7',
+      '1,500',
+      '250,000',
+    ]);
+    // Nothing to open: every number fits, so "+N more" is not shown.
+    expect(screen.getByTestId('fallen-more').style.display).toBe('none');
     expect(screen.queryByTestId('fallen-toggle')).toBeNull();
     cleanup();
     render(<PlayerPanel {...base} view={fallen} season="autumn" specialOn={false} />);
@@ -92,7 +96,7 @@ describe('the fallen numbers in the panel (O58)', () => {
       />,
     );
     const more = screen.getByTestId('fallen-more');
-    expect(more.textContent).toBe('+8 more');
+    expect(more.textContent).toBe('+9 more');
     const panel = screen.getByTestId('fallen-panel');
     fireEvent.click(more);
     expect(panel.dataset['open']).toBe('true');

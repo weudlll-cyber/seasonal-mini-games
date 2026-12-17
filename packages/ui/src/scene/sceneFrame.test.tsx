@@ -73,13 +73,12 @@ describe('the ranking', () => {
     expect(screen.getByTestId('scene').className).toBe('smg-scene test-look');
   });
 
-  it('puts the copy in the box’s pinned head, shown by the styles only while the row is out of sight (O229)', () => {
+  it('puts the copy first in the box, pinned to its top, and marks the own row for the kit (O229)', () => {
     render(scene(rows, rows[0] ?? null));
     const copy = screen.getByTestId('ranking-own');
-    expect(copy.hasAttribute('data-own-pin')).toBe(true);
-    expect(copy.parentElement?.getAttribute('data-pin')).toBe('top');
+    expect(copy.getAttribute('data-sk-own-pin')).toBe('top');
     const first = within(screen.getByTestId('ranking-rows')).getAllByRole('listitem')[0];
-    expect([first?.textContent, first?.hasAttribute('data-own-row')]).toEqual(['1c:4', true]);
+    expect([first?.textContent, first?.hasAttribute('data-sk-own')]).toEqual(['1c:4', true]);
   });
 
   it('has no pinned row for a spectator', () => {

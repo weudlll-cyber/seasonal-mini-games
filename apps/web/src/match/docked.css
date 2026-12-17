@@ -4,8 +4,9 @@
  * @brief  The docked match page (./DockedMatch, O97): the view above, the chat under it.
  *
  * Responsibility: the owner's reference of 2026-11-15 (MG-N8). The dock itself, its strip,
- *                 phone bar and sheet, is the kit's (@seasonal/kit/dock.css, `.sk-docked`); this
- *                 file holds the page around it and inside its main part. A desktop: one screen
+ *                 phone bar and sheet, is the kit's (@seasonal/kit/dock.css, `.sk-docked`), and so is
+ *                 the page's size around it (`sk-docked-page`, ../shell/useDockedPage, kit v0.65.0); this
+ *                 file holds the page's room and what lies inside its main part. A desktop: one screen
  *                 without a page scrollbar, padding 20 × 28 px, the kit's 16 px between the view
  *                 above and the chat under it; the result fills exactly the height left (its own
  *                 grid shares it out, ../round/resultOwn.css); the platform's longer result with
@@ -26,19 +27,6 @@
  *                 Colours only from the tokens.
  * Spec:           docs/spec/02e-game-mind-games.md §11; docs/spec/02-game-guess-the-number.md §12
  */
-.match-docked {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-/* The kit's dock fills the page; without a chat the view alone does. No `min-height` of ours: the kit's
-   screen grows for its dock (the owner's decision of 2026-12-16, O264). */
-.match-docked > .sk-docked {
-  flex: 1;
-}
-
 /* The bar's form 'field': the room's writer in the bar keeps one row (the open sheet has none:
    the room hides its own, ../chat/ChatRoom). */
 .sk-chat-dock-row > .chat-writer .chat-form {

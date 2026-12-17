@@ -47,7 +47,7 @@ import {
   type ResultProps,
 } from './ResultPieces.js';
 import { ResultStage } from './ResultStage.js';
-import { RoomPanel, useFloorFits } from '@smg/ui';
+import { RoomPanel } from '@smg/ui';
 import './roomResult.css';
 import './roomResultTables.css';
 import './roomResultBoard.css';
@@ -103,7 +103,7 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
 
 // The panels after the first part: "Closest to winning", the waiting area, the team result and the standings.
 function RoomLists(
-  p: RoomProps & { readonly phone: boolean; readonly lists: boolean },
+  p: RoomProps & { readonly phone: boolean; readonly lists: boolean; readonly board: boolean },
 ): ReactElement {
   const { state, game, viewerKey, phone, lists } = p;
   const hasNext = p.next !== undefined;
@@ -124,7 +124,9 @@ function RoomLists(
           <RoomPanel
             className="room-result-next"
             label="Next round"
-            floor={lists ? ONE : undefined}
+            // A board's "Next round" stands over the standings (./roomResultBoard.css): a floor of one
+            // row of figures, with all above it, has no room there (O208).
+            floor={lists && !p.board ? ONE : undefined}
             data-sk-fit-fixed={lists ? '' : undefined}
           >
             {p.next}
@@ -139,7 +141,7 @@ function RoomLists(
           floor={lists ? ONE : undefined}
           data-sk-fit-fixed={lists ? '' : undefined}
         >
-          <MatchStandings standings={p.standings} viewerKey={viewerKey} />
+          <MatchStandings standings={p.standings} viewerKey={viewerKey} inPanel />
           <Teams state={state} />
         </RoomPanel>
       </div>
@@ -154,11 +156,10 @@ export function RoomResult(p: RoomProps): ReactElement {
   // The grid fills the height above the chat on a desktop; its scale (O111) follows the screen.
   // A phone's result is as tall as its parts and the page scrolls: it is not fitted.
   const phone = useDockView() === 'phone';
-  const [floors, floorsOf] = useFloorFits();
   const fit = useFitScale<HTMLElement>(
     'mini-games',
     // The scale is found again when the chat docks (the waiting area arrives): a different grid.
-    `${state.roundId}|room|${String(state.closest?.length)}|${String(hasNext)}|${String(floors)}`,
+    `${state.roundId}|room|${String(state.closest?.length)}|${String(hasNext)}`,
     !phone,
     AFTER_FONTS,
   );
@@ -169,13 +170,12 @@ export function RoomResult(p: RoomProps): ReactElement {
   return (
     <section ref={fit} className="round-result-fit" data-testid="result">
       <div
-        ref={floorsOf}
         className={`round-result round-result--room smg-room ${game.room ?? ''}`}
         data-layout={board ? 'board' : 'list'}
         data-next={hasNext ? 'true' : undefined}
       >
         <FirstPart {...p} lists={lists} />
-        <RoomLists {...p} phone={phone} lists={lists} />
+        <RoomLists {...p} phone={phone} lists={lists} board={board} />
         {/* The grid's rows as one fixed part: they hold the lowest panels' margin, which no panel's box does. */}
         {phone ? null : (
           <span className="room-result-rows" data-sk-fit-fixed="" aria-hidden="true" />

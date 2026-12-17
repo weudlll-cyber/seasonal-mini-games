@@ -10,16 +10,19 @@
  *                 The list is a whole number of lines tall and scrolls where there are more, the first
  *                 three places in sight (./standings.css; no box, a soft veil behind the words, O203). The
  *                 viewer's line is pinned at the list's top edge only while their own line is out of
- *                 sight, so it covers no line and is there once (@smg/ui `useOwnPin`, O229); on a phone
+ *                 sight, so it covers no line and is there once (the kit's `useOwnPin`, O229); on a phone
  *                 it is compact lines (./phoneScene.css). The client ranks nothing; nothing is drawn
  *                 for a match without standings.
- * Depends on:     react, @smg/game-sdk (StandingRow), @smg/ui (Bust, KeptName: a name keeps its first ten characters, useOwnPin)
+ * Depends on:     react, @seasonal/kit (useOwnPin, scroll-box.css), @smg/game-sdk (StandingRow), @smg/ui (Bust, KeptName)
  * Used by:        ./MindInput, ./FeedPanels
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
+import { useOwnPin } from '@seasonal/kit/react';
 import type { StandingRow } from '@smg/game-sdk';
-import { Bust, KeptName, useOwnPin } from '@smg/ui';
-import { useRef, type ReactElement } from 'react';
+import { Bust, KeptName } from '@smg/ui';
+import { type ReactElement } from 'react';
+
+import '@seasonal/kit/scroll-box.css';
 
 interface Props {
   readonly standings: readonly StandingRow[] | undefined;
@@ -47,20 +50,17 @@ function Lines(p: {
   readonly rows: readonly StandingRow[];
   readonly viewerKey: string | null;
 }): ReactElement {
-  const box = useRef<HTMLOListElement | null>(null);
-  useOwnPin(box);
+  const box = useOwnPin();
   const own = p.rows.find((s) => s.playerKey === p.viewerKey);
   return (
     // Focusable, so the keyboard can scroll the list where it overflows (axe: scrollable-region-focusable).
-    <ol ref={box} className="mg-standings-rows" data-sk-volatile tabIndex={0}>
+    <ol ref={box} className="mg-standings-rows sk-scroll-box" data-sk-volatile tabIndex={0}>
       {/* The viewer's line again, at the top edge while theirs is out of sight; hidden from readers. */}
-      <li className="mg-standings-pin" data-pin="top" aria-hidden="true">
-        {own === undefined ? null : (
-          <div className="mg-standing" data-own="true" data-own-pin="">
-            <Parts row={own} you />
-          </div>
-        )}
-      </li>
+      {own === undefined ? null : (
+        <li className="mg-standing" data-own="true" data-sk-own-pin="top" aria-hidden="true">
+          <Parts row={own} you />
+        </li>
+      )}
       {p.rows.map((s) => {
         const you = s.playerKey === p.viewerKey;
         return (
@@ -68,7 +68,7 @@ function Lines(p: {
             key={s.playerKey}
             className="mg-standing"
             data-own={you}
-            data-own-row={you ? '' : undefined}
+            data-sk-own={you ? '' : undefined}
             data-testid="mind-standing"
           >
             <Parts row={s} you={you} />

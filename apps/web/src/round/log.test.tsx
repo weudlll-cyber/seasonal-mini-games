@@ -79,7 +79,7 @@ describe('the main list', () => {
     show({ state: { ...open, secretMode: 'individual' }, phone: true });
     expect(values('guess-list')).toEqual(['30', '10']);
     expect(screen.getByTestId('list-title').textContent).toBe('2 guesses');
-    expect(screen.getByTestId('others-line').textContent).toBe('Others: Walter: 9 guesses');
+    expect(screen.getByTestId('others-line').textContent.trim()).toBe('Others: Walter: 9 guesses');
     cleanup();
     // A desktop has the info column's Others panel instead (T260).
     show({ state: { ...open, secretMode: 'individual' } });

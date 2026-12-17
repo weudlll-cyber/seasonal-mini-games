@@ -24,7 +24,6 @@
  */
 import { ResultFrame, useDockView, useFitScale } from '@seasonal/kit/react';
 import type { GameWeb } from '@smg-game/registry/web';
-import { useFloorFits } from '@smg/ui';
 import type { ReactElement } from 'react';
 
 import { MatchStandings } from './MatchStandings.js';
@@ -61,15 +60,9 @@ function OwnResult(p: ResultProps & { readonly game: GameWeb }): ReactElement {
   // The grid fills the height above the chat. On a desktop its fixed parts are a hidden box, the
   // rows of the game's reveal (the headline, the winners, the cards), and the standings at their floor in
   // rows (@smg/ui RoomPanel); the standings and the next-round box scroll in their boxes, so the kit
-  // never counts their hidden rows (O221). A floor that moves fits the screen again (useFloorFits). On a phone the next-round box is the fixed part (./NextRound).
+  // never counts their hidden rows (O221). On a phone the next-round box is the fixed part (./NextRound).
   const phone = useDockView() === 'phone';
-  const [floors, floorsOf] = useFloorFits();
-  const fit = useFitScale<HTMLElement>(
-    'mini-games',
-    `${state.roundId}|own|${String(floors)}`,
-    true,
-    AFTER_FONTS,
-  );
+  const fit = useFitScale<HTMLElement>('mini-games', `${state.roundId}|own`, true, AFTER_FONTS);
   return (
     <section
       ref={fit}
@@ -84,7 +77,7 @@ function OwnResult(p: ResultProps & { readonly game: GameWeb }): ReactElement {
           <div className="round-result-lines-body">{part('history')}</div>
         </details>
       </div>
-      <div ref={floorsOf} className="round-own-standings">
+      <div className="round-own-standings">
         <RoundStandings
           standings={p.standings}
           results={state.results ?? []}

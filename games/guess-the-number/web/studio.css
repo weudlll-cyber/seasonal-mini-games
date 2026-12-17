@@ -123,7 +123,7 @@
 
 /* The hint and the fallen chips keep their own light ground: the page's text on them. */
 .gtn-facts .gtn-hint,
-.gtn-facts .gtn-fallen-list li {
+.gtn-facts .gtn-fallen-chip {
   color: var(--sk-color-text);
   font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
 }
@@ -236,6 +236,11 @@
 /* A phone: the object small, "Just in" in one compact block. */
 html[data-sk-view='phone'] .gtn-stage {
   gap: var(--sk-space-1);
+}
+
+/* Stops at its row, so under the countdown's warning "Just in" gives way by whole rows (O247). */
+html[data-sk-view='phone'] .gtn-studio > [data-scene-row='top'] {
+  max-height: 100%;
 }
 
 /* Slimmer sides, so "1 and 1,000,000" stays on its line at 320 px with large text. */
