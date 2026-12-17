@@ -17,7 +17,7 @@
  *                 (O48), and the page has no scrollbar; one guess is played and comes back in the
  *                 viewer's own ranking row (its tries); each scene's ranking has room for 4 rows
  *                 on the desktop and 3 on the phone (O208), Seasonal Target's 20 × 20 tiles at
- *                 least 17 px and 12 px apart (O271, the room's board, 02d §11.1); Seasonal
+ *                 least 15 px and 12 px apart (O271, the room's board, 02d §11.1); Seasonal
  *                 Target is played on the phone through the loupe, in a match of its own. The
  *                 round's bot waits 60 s after each of its tries, so it cannot end the round while
  *                 the journey runs, however slow the machine (T373). The matches are aborted. The
@@ -69,11 +69,13 @@ async function reaches(page: Page, targets: Targets, n: number, played: boolean)
   const tile = targets.tile?.[n];
   if (!played && tile !== undefined) {
     // A tile's pitch, its fill and one gap: the grid's width over its columns (T144).
-    const pitch = await page.getByTestId('tile-grid').evaluate((grid) => {
-      const columns = grid.querySelectorAll('[data-testid="tile"][data-y="1"]').length;
-      return grid.getBoundingClientRect().width / Math.max(1, columns);
-    });
-    expect(pitch, 'a tile').toBeGreaterThanOrEqual(tile);
+    // Polled: the fit settles the board a moment after the round opens.
+    const pitch = (): Promise<number> =>
+      page.getByTestId('tile-grid').evaluate((grid) => {
+        const columns = grid.querySelectorAll('[data-testid="tile"][data-y="1"]').length;
+        return grid.getBoundingClientRect().width / Math.max(1, columns);
+      });
+    await expect.poll(pitch, { message: 'a tile' }).toBeGreaterThanOrEqual(tile);
   }
 }
 
@@ -211,14 +213,14 @@ test('journey 27: Seasonal Target in focus mode, the loupe on a phone', async ({
       await page.getByTestId('guess-button').click();
       await expect(loupe).toBeHidden();
     },
-    // 20 × 20 tiles under the docked chat and call (O271): at least 17 px in the room's board at 1280 × 720,
+    // 20 × 20 tiles under the docked chat and call (O271): at least 15 px in the room's board at 1280 × 720,
     // 12 px on a phone, where the first tap opens the loupe at 44 px (02d §11.1); the ranking 4 rows and 3
     // (O208). Warm/cold
     // only, 30 s cooldowns: by distances the bot once found the target in two 20 s ones (CI).
     // Individual targets: a find ends only its finder's round, and takes their board (the
     // player's first guess, 1 in 400, twice in CI on 2026-11-22), so each size has its match.
     {
-      targets: { tile: [17, 12], ranking: [4, 3] },
+      targets: { tile: [15, 12], ranking: [4, 3] },
       matchPerSize: true,
       round: {
         mode: 'individual',

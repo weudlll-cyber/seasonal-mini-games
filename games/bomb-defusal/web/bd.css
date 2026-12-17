@@ -193,11 +193,11 @@ html[data-sk-view='phone'] .bd-help {
   --bd-cols: 8;
 }
 
+/* A button that holds elements: the kit lays its parts out in a row that wraps (@seasonal/kit
+   components.css), dot and name side by side and under each other where they do not fit. */
 .bd-wire {
   min-height: var(--sk-hit-target);
   min-width: 0;
-  display: inline-flex;
-  align-items: center;
   justify-content: center;
   gap: calc(0.3 * var(--u, 1rem));
   padding: 0 calc(0.4 * var(--u, 1rem));

@@ -7,8 +7,8 @@
  *                 while it is open (the action button visible and enabled or waiting, the panel
  *                 over no part of the game on a desktop and not over the input row on a phone,
  *                 O48, no page scroll), then closes it with Escape (the focus back on its button)
- *                 and with Close; `dockedChat` checks the list games' chat docked under the round
- *                 (O109): on a desktop the dock with its field, on a phone the one-line bar whose
+ *                 and with Close; `dockedChat` checks each game's chat docked under the round
+ *                 (O109, O271): on a desktop the dock with its field, on a phone the one-line bar whose
  *                 sheet opens above it.
  * Depends on:     @playwright/test, ./guessGames, ./play
  * Used by:        ./focus.spec
@@ -79,7 +79,7 @@ async function chatSheet(page: Page, barTop: number): Promise<void> {
   await expect(sheet).toBeHidden();
 }
 
-// The list games' chat, docked under the round (O109): no Chat button; on a desktop the dock
+// A game's chat, docked under the round (O109, O271): no Chat button; on a desktop the dock
 // with its field under the round view; on a phone the bar under the input row, nothing behind
 // it (./chatSheet).
 export async function dockedChat(page: Page, size: Size): Promise<void> {
