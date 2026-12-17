@@ -17,7 +17,7 @@
  *                 phone's others' line breaks between players, never inside one, and beside a
  *                 board keeps one line's room, the rest "+N more" (O141).
  * Depends on:     vitest, @testing-library/react, @smg/contracts, ./fakes, ./InputRow,
- *                 ./OthersLine, ./roundText, ./roundLog.css and ./round.css (read as text)
+ *                 ./OthersLine, ./roundText, ./roundRows.css and ./round.css (read as text)
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12; docs/spec/02d-game-seasonal-target.md §9, §11
  */
 import { readFileSync } from 'node:fs';
@@ -33,7 +33,7 @@ import { OthersLine } from './OthersLine.js';
 import { codeText, endHeadline, guessRefusal, marginText, platformLine } from './roundText.js';
 
 const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
-const logCss = readFileSync(path.join(HERE, 'roundLog.css'), 'utf8');
+const logCss = readFileSync(path.join(HERE, 'roundRows.css'), 'utf8');
 const roundCss = readFileSync(path.join(HERE, 'round.css'), 'utf8');
 
 afterEach(() => {

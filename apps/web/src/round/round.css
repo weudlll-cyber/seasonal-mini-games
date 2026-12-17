@@ -21,7 +21,7 @@
  *                 line are ./roundDock.css (moved out to keep this file under the size limit; the
  *                 order of the rules is unchanged, it is imported right after this one). The season
  *                 pill in its token colour (./SeasonPill). The Players panel is
- *                 ./players.css, the list's rows ./roundLog.css, the banner ./roundSpecials.css,
+ *                 ./players.css, the list ./roundLog.css, its rows ./roundRows.css, the banner ./roundSpecials.css,
  *                 the intro ./roundIntro.css, the cooldown ring ./cooldownRing.css. Colours only
  *                 from @smg/ui tokens, so light and dark both work (Bingo 01 §13). The result is
  *                 ./result.css, the match head ../match/match.css and the host menu
