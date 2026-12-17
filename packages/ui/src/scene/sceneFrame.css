@@ -238,6 +238,12 @@ html[data-sk-view='phone'] .smg-scene {
   padding: var(--sk-space-1);
 }
 
+/* A player's list holds the pinned copy of their own row over one row's place (O229): the floor counts
+   it, so the first three rows stay in sight beside it (O208). */
+html[data-sk-view='phone'] .smg-scene-rank-box:has(> .smg-scene-own) {
+  --smg-scene-floor-rows: 4;
+}
+
 html[data-sk-view='phone'] .smg-scene-standings {
   display: none;
 }

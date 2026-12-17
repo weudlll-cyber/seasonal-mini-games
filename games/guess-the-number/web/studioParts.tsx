@@ -8,7 +8,8 @@
  *                 it, "answer arriving… 2 s" (02 §12, T150). A heat bar is filled to the tier the
  *                 server gave (the ladder's place of the tier, from way off to found; the client
  *                 computes no tier), drawn for the eye only: the tier's word stands beside it
- *                 where the bar is large. Colours are ./studio.css.
+ *                 where the bar is large. `Comment` is a guess's comment in "Just in" and the ranking.
+ *                 Colours are ./studio.css.
  * Depends on:     react, @smg-game/guess-the-number (TIERS, TIER_WORDS)
  * Used by:        ./LedPanel, ./JustIn, ./RankLine
  * Spec:           docs/spec/02-game-guess-the-number.md §12, §12.1
@@ -52,6 +53,16 @@ export function Answer(p: {
   return (
     <span className="gtn-answer" data-feedback={p.feedback}>
       <span aria-hidden="true">{arrow}</span> {word}
+    </span>
+  );
+}
+
+// A guess's comment, its whole text the tooltip. One longer than eight characters is marked: a phone
+// leaves it out where fewer of them fit (./studioLists.css, O270).
+export function Comment(p: { readonly className: string; readonly words: string }): ReactElement {
+  return (
+    <span className={p.className} title={p.words}>
+      <span data-long={p.words.length > 8 ? 'true' : undefined}>{p.words}</span>
     </span>
   );
 }

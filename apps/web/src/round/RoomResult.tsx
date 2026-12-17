@@ -103,7 +103,7 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
 
 // The panels after the first part: "Closest to winning", the waiting area, the team result and the standings.
 function RoomLists(
-  p: RoomProps & { readonly phone: boolean; readonly lists: boolean },
+  p: RoomProps & { readonly phone: boolean; readonly lists: boolean; readonly board: boolean },
 ): ReactElement {
   const { state, game, viewerKey, phone, lists } = p;
   const hasNext = p.next !== undefined;
@@ -124,7 +124,9 @@ function RoomLists(
           <RoomPanel
             className="room-result-next"
             label="Next round"
-            floor={lists ? ONE : undefined}
+            // A board's "Next round" stands over the standings (./roomResultBoard.css): a floor of one
+            // row of figures, with all above it, has no room there (O208).
+            floor={lists && !p.board ? ONE : undefined}
             data-sk-fit-fixed={lists ? '' : undefined}
           >
             {p.next}
@@ -173,7 +175,7 @@ export function RoomResult(p: RoomProps): ReactElement {
         data-next={hasNext ? 'true' : undefined}
       >
         <FirstPart {...p} lists={lists} />
-        <RoomLists {...p} phone={phone} lists={lists} />
+        <RoomLists {...p} phone={phone} lists={lists} board={board} />
         {/* The grid's rows as one fixed part: they hold the lowest panels' margin, which no panel's box does. */}
         {phone ? null : (
           <span className="room-result-rows" data-sk-fit-fixed="" aria-hidden="true" />

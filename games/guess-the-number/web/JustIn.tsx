@@ -25,7 +25,7 @@ import { useScrollHint, useScrollTabStop, useWholeRows } from '@seasonal/kit/rea
 import { formatNumber, type GuessRow } from '@smg/game-sdk';
 import { useCallback, useRef, type ReactElement } from 'react';
 
-import { Answer, arrivingIn } from './studioParts.js';
+import { Answer, arrivingIn, Comment } from './studioParts.js';
 
 // How many of the newest guesses the studio shows.
 const JUST_IN = 4;
@@ -80,9 +80,7 @@ function JustInRows(p: Props): ReactElement {
             left={arrivingIn(r.at, p.frostMs, p.now)}
           />
           {r.comment === null ? null : (
-            <span className="gtn-comment smg-ellipsis" title={r.comment}>
-              {r.comment}
-            </span>
+            <Comment className="gtn-comment smg-ellipsis" words={r.comment} />
           )}
         </li>
       ))}
