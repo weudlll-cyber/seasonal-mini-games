@@ -74,20 +74,16 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .m
   line-height: 1.2;
 }
 
-/* A list game's column: the team result in two columns (up to four teams, two rows), so with the
-   standings' heading and first row under it the panel is no taller than the placings beside it. A board
-   game's panel is wide and holds it beside the standings (./roomResultBoard.css). */
-html[data-sk-view='desktop']
-  .round-result--room[data-layout='list'][data-next]
-  .room-result-more
-  .round-teams-result {
+/* The team result in two columns (up to four teams, two rows), so with the standings' heading and first
+   row under it the panel is no taller than the placings beside it. */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more .round-teams-result {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--sk-space-3);
 }
 
 html[data-sk-view='desktop']
-  .round-result--room[data-layout='list'][data-next]
+  .round-result--room[data-next]
   .room-result-more
   .round-teams-result
   > li:nth-child(2) {

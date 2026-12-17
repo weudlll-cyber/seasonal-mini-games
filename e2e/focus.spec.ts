@@ -6,11 +6,10 @@
  * Responsibility: for Guess The Number (24), Safecracker (25), Bomb Defusal (26) and Seasonal
  *                 Target (27), a shared summer round started at once: at each size the app
  *                 header is hidden and the round's bar is one slim row without a waiting time
- *                 (44 px on a desktop, 52 px on a phone, O47); the list games' chat is docked
- *                 under the round without a Chat button (on a desktop the dock with its field
- *                 under the round view, on a phone the one-line bar under the input row whose
- *                 tap opens the chat with its field above it, O109), Seasonal Target's is a
- *                 panel; Chat (Target), Players and the whole list ("All") open as panels (a
+ *                 (44 px on a desktop, 52 px on a phone, O47); every game's chat is docked under the
+ *                 round without a Chat button (on a desktop the dock with its field under the round
+ *                 view, on a phone the one-line bar under the input row whose tap opens the chat with
+ *                 its field above it, O109, Seasonal Target too, O271); Players and the whole list ("All") open as panels (a
  *                 scene game has no info line on a phone, O208) and close with Escape (the focus
  *                 back on their button) and with Close; while each is open the game's action
  *                 button (Guess, Cut, Try) is visible and enabled or waiting, the panel covers
@@ -18,7 +17,7 @@
  *                 (O48), and the page has no scrollbar; one guess is played and comes back in the
  *                 viewer's own ranking row (its tries); each scene's ranking has room for 4 rows
  *                 on the desktop and 3 on the phone (O208), Seasonal Target's 20 × 20 tiles at
- *                 least 20 px and 18 px apart (T144, the room's board, 02d §11.1); Seasonal
+ *                 least 17 px and 12 px apart (O271, the room's board, 02d §11.1); Seasonal
  *                 Target is played on the phone through the loupe, in a match of its own. The
  *                 round's bot waits 60 s after each of its tries, so it cannot end the round while
  *                 the journey runs, however slow the machine (T373). The matches are aborted. The
@@ -82,12 +81,10 @@ async function focusJourney(
   browser: Browser,
   gameId: string,
   play: Play,
-  // The sizes to reach, the round's own settings, where the chat is (a list game's docked
-  // under the round, O109; Seasonal Target's a panel from the bar), a match for each size.
+  // The sizes to reach, the round's own settings, a match for each size.
   opts: {
     readonly targets: Targets;
     readonly round?: Readonly<Record<string, unknown>>;
-    readonly chat: 'dock' | 'panel';
     readonly matchPerSize?: boolean;
   },
 ): Promise<void> {
@@ -105,8 +102,7 @@ async function focusJourney(
       await p.page.reload();
       await roundOpen(p.page);
       await slimBar(p.page, size);
-      if (opts.chat === 'dock') await dockedChat(p.page, size);
-      else await panel(p.page, 'focus-chat', 'Chat', size);
+      await dockedChat(p.page, size);
       await panel(p.page, 'focus-players', 'Players', size);
       await panel(p.page, 'list-all', 'Guesses and events', size);
       // A scene game has no info line on a phone (O208).
@@ -145,7 +141,7 @@ test('journey 24: Guess The Number in focus mode', async ({ browser }) => {
       await page.getByTestId('guess-input').fill(n === 0 ? '40' : '60');
       await page.getByTestId('guess-button').click();
     },
-    { targets: { ranking: [4, 3] }, chat: 'dock' },
+    { targets: { ranking: [4, 3] } },
   );
 });
 
@@ -161,7 +157,7 @@ test('journey 25: Safecracker in focus mode', async ({ browser }) => {
       await page.keyboard.type(n === 0 ? '0123' : '4567');
       await page.getByTestId('guess-button').click();
     },
-    { targets: { ranking: [4, 3] }, chat: 'dock' },
+    { targets: { ranking: [4, 3] } },
   );
 });
 
@@ -183,7 +179,6 @@ test('journey 26: Bomb Defusal in focus mode', async ({ browser }) => {
     {
       targets: { ranking: [4, 3] },
       round: { settings: { 'bomb.wires': 8, 'bomb.cuts': 6 } },
-      chat: 'dock',
     },
   );
 });
@@ -216,14 +211,14 @@ test('journey 27: Seasonal Target in focus mode, the loupe on a phone', async ({
       await page.getByTestId('guess-button').click();
       await expect(loupe).toBeHidden();
     },
-    // 20 × 20 tiles: at least 20 px in the room's board at 1280 × 720 (02d §11.1), 18 px on a
-    // phone (T144); the ranking 4 rows and 3 (O208). Warm/cold
+    // 20 × 20 tiles under the docked chat and call (O271): at least 17 px in the room's board at 1280 × 720,
+    // 12 px on a phone, where the first tap opens the loupe at 44 px (02d §11.1); the ranking 4 rows and 3
+    // (O208). Warm/cold
     // only, 30 s cooldowns: by distances the bot once found the target in two 20 s ones (CI).
     // Individual targets: a find ends only its finder's round, and takes their board (the
     // player's first guess, 1 in 400, twice in CI on 2026-11-22), so each size has its match.
     {
-      targets: { tile: [20, 18], ranking: [4, 3] },
-      chat: 'panel',
+      targets: { tile: [17, 12], ranking: [4, 3] },
       matchPerSize: true,
       round: {
         mode: 'individual',

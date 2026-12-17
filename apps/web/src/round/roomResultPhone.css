@@ -1,44 +1,21 @@
 /*
  * @file   apps/web/src/round/roomResultPhone.css
  * @module web/round
- * @brief  The result room on a phone (./RoomResult): one column; a board game's first part fills the area.
+ * @brief  The result room on a phone (./RoomResult): one column; a board game's board at a height of its own.
  *
  * Responsibility: DECISIONS O214 N5, N7. Split from ./roomResult.css (its line limit, round 11). A phone
- *                 (the kit's switch): one column. A board game's first part is at least the height of
- *                 the area under the bar, the board taking what the head, the podium and the placings
- *                 leave (02d §11).
+ *                 (the kit's switch): one column. A board game's board has a height of its own (O271).
  * Spec:           docs/spec/02d-game-seasonal-target.md §11
  */
-/* A phone: one column. A board game's first part is at least the height of the area under the bar (its
-   size container: the area's height is the page's grid row, so containment changes nothing), the
-   board taking what the head, the podium and the placings leave (02d §11, O214 N7). */
-html[data-sk-view='phone'] .match-after:has(.round-result--room[data-layout='board']) {
-  container-type: size;
-}
-
-html[data-sk-view='phone'] .round-result--room[data-layout='board'] .room-result-first {
-  min-height: calc(100cqh - 2 * var(--sk-space-1));
-}
-
-/* Only the board gives way: the head (with the fairness proof) and the placings keep their own
-   height, so neither is drawn over the stage nor cut (sweep, 320x568); the board keeps a third
-   of the area and the area scrolls where even that does not fit (a 32 px root font). */
-html[data-sk-view='phone']
-  .round-result--room[data-layout='board']
-  .room-result-first
-  > :not(.result-stage) {
-  flex: none;
-}
-
+/* A phone: one column. A board game's part is as tall as its content (the game gives its board a height of its
+   own there), so the first three placings stand in the first screen above the chat's dock (O271); the page
+   scrolls on to the rest. */
 html[data-sk-view='phone'] .round-result--room[data-layout='board'] .result-stage {
-  flex: 1 1 auto;
-  min-height: 0;
   flex-flow: column nowrap;
   align-items: stretch;
 }
 
 html[data-sk-view='phone'] .round-result--room[data-layout='board'] .result-stage-reveal {
-  flex: 1 1 auto;
-  min-height: 33cqh;
+  flex: none;
   align-items: stretch;
 }

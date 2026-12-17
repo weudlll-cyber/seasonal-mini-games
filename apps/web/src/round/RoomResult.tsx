@@ -20,9 +20,8 @@
  *                 in rows, three for the placings and one for the others (@smg/ui RoomPanel `floor`), and is
  *                 a fixed part too: it scrolls in its box above that floor, so the kit counts the floor and
  *                 never the hidden rows; a floor that moves fits the screen again (@smg/ui useFloorFits).
- *                 On a phone "Closest to winning" is fixed too. They fit the
- *                 grid's own height on a desktop, and on a phone the area that scrolls around it; a board
- *                 game's first part is that area's height there already (the board gives way).
+ *                 A desktop's result fits the grid's own height. A phone's is not fitted: it is as tall as
+ *                 its parts above the chat's dock and the page scrolls on to the rest (O271).
  * Depends on:     react, @seasonal/kit/react (useDockView, useFitScale), @smg-game/registry/web (types),
  *                 ./ResultPieces, ./ResultParts, ./ResultTeams, ./ResultStage, @smg/ui (RoomPanel, useFloorFits), ./MatchStandings,
  *                 ./playerMarks, ./roomResult.css, ./roomResultTables.css, ./roomResultBoard.css, ./roomResultFit.css,
@@ -153,14 +152,14 @@ export function RoomResult(p: RoomProps): ReactElement {
   const hasNext = p.next !== undefined;
   const board = game.layout === 'board' || game.resultLayout === 'board';
   // The grid fills the height above the chat on a desktop; its scale (O111) follows the screen.
-  // A phone's list result grows with its parts: they fit the area that scrolls around it.
+  // A phone's result is as tall as its parts and the page scrolls: it is not fitted.
   const phone = useDockView() === 'phone';
   const [floors, floorsOf] = useFloorFits();
   const fit = useFitScale<HTMLElement>(
     'mini-games',
     // The scale is found again when the chat docks (the waiting area arrives): a different grid.
     `${state.roundId}|room|${String(state.closest?.length)}|${String(hasNext)}|${String(floors)}`,
-    board || !phone,
+    !phone,
     AFTER_FONTS,
   );
   // A desktop keeps its lists in boxes that scroll: with the chat docked, and a board game's result (its

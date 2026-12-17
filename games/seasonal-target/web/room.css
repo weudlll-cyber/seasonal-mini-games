@@ -12,8 +12,8 @@
  *                 inside the board's padding, so nothing of it is cut), as large as the centre
  *                 allows: on a desktop the plaque stands beside the board (the hint card as wide as
  *                 the plaque, the plaque at least as wide as the legend); on a phone the plaque on
- *                 top and the board a square as wide as the screen,
- *                 which may shrink with its row (T394; ./tiles.css keeps the grid square inside).
+ *                 top and the board in the height the plaque and the input leave, at most as wide as the
+ *                 screen (O271; ./tiles.css keeps the grid square inside).
  *                 The dart and the pops (./BoardFx) are ./boardFx.css; the lamp's soft glow runs
  *                 only under `prefers-reduced-motion: no-preference`. Text keeps the
  *                 kit's 14 px floor. Classes are prefixed `st-`.
@@ -45,15 +45,6 @@
    under the content, never a band behind names or the "More below" sign. */
 .smg-room.st-room {
   --st-floor-at: calc(100% - var(--sk-space-2));
-}
-
-/* The picture's reference size (O211 H5): Target keeps its chat as a button, so its scene at
-   1280 × 720 is 1216 × 530 px; designed at that size, the board's tiles stay above the 20 px a
-   tag needs. */
-.smg-scene.st-room[data-composition] {
-  --composition-width: 76;
-  --composition-width-dropped: 62;
-  --composition-height: 33.125;
 }
 
 :root[data-theme='dark'] :is(.smg-scene, .smg-room).st-room {
@@ -134,6 +125,18 @@
   padding: calc(0.75 * var(--u, 1rem));
 }
 
+/* The result's board hangs in the same frame: its box holds it, so the frame is not cut at the room's edge. */
+.st-result .st-board {
+  padding: calc(0.6 * var(--u, 1rem));
+}
+
+/* A phone's result: a height of its own, the placings under it in the first screen (O271). */
+html[data-sk-view='phone'] .st-result .st-board {
+  flex: none;
+  height: calc(9 * var(--u, 1rem));
+  min-height: 0;
+}
+
 /* The input's grid lands in the slot; the slot itself takes no box. */
 .st-slot {
   display: contents;
@@ -178,11 +181,14 @@ html[data-sk-view='phone'] .st-room .smg-scene-object {
   margin-inline: calc(-1 * var(--sk-space-1));
 }
 
+/* The board takes the height the plaque and the input leave, at most the screen's width (the grid is square in it,
+   ./tiles.css), and stops at 16 units: with the chat's dock under the round (O271) a full-width square left the Guess
+   button below the screen (O227: board and input together in the first screen). */
 html[data-sk-view='phone'] .st-board.st-room-board {
-  flex: 0 1 auto;
+  flex: 1 1 0;
   width: 100%;
-  aspect-ratio: 1;
-  min-height: 0;
+  max-height: 100cqw;
+  min-height: calc(16 * var(--u, 1rem));
   padding: 3px;
 }
 
