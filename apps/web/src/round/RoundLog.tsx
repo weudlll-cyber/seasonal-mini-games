@@ -23,7 +23,7 @@
  *                 on a row shows or hides its own. `logSize`: the whole list's count, for the
  *                 head of a scene game, which has no list (./SceneHead, O208).
  * Depends on:     react, @smg/contracts, @smg/game-sdk (rows), @smg-game/registry/web (types),
- *                 @seasonal/kit/react (ScrollBox, useScrollTabStop),../live/useRound, ./GuessLine, ./OthersLine, ./SpecialBanner, ./roundText, ./useOneRow, ./roundLog.css
+ *                 @seasonal/kit/react (ScrollBox, useScrollTabStop),../live/useRound, ./GuessLine, ./OthersLine, ./SpecialBanner, ./roundText, ./roundLog.css
  * Used by:        ./RoundBody, ./SceneHead
  * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §6.3, §12, §12.1; docs/spec/03-seasonal-specials.md §2.4;
  *                 docs/spec/07-integration.md §7
@@ -40,7 +40,6 @@ import { OthersLine } from './OthersLine.js';
 import { roundMarks } from './playerMarks.js';
 import { SpecialBanner } from './SpecialBanner.js';
 import { actionCount, actionWords, platformLine } from './roundText.js';
-import { useOneRow } from './useOneRow.js';
 import './roundLog.css';
 
 type Row =
@@ -152,7 +151,6 @@ export function RoundLog(p: LogProps): ReactElement {
   const comments = useComments();
   // The list is a Tab stop while it scrolls (WCAG 2.1.1).
   const scrolls = useScrollTabStop();
-  const room = useOneRow();
   const shown = guessesOf(p);
   const events = eventsOf(p);
   const rows = (p.kind === 'all' ? [...shown, ...events] : shown).sort((a, b) => b.at - a.at);
@@ -171,9 +169,9 @@ export function RoundLog(p: LogProps): ReactElement {
       {rows.length === 0 ? (
         <p className="smg-muted round-log-empty">No {actionWords(p.state).many} yet.</p>
       ) : (
-        // The list's room and the kit's scroll box: whole rows, at least one (./useOneRow).
-        <div ref={room} className="round-log-fit">
-          <ScrollBox className="round-log-box" boxRef={scrolls} wholeRows>
+        // The list's room and the kit's scroll box: whole rows, at least one (`leastRows`).
+        <div className="round-log-fit">
+          <ScrollBox className="round-log-box" boxRef={scrolls} wholeRows leastRows={1}>
             <ol
               // A component's list, not a list in prose: the kit's plain.css leaves it unmarked.
               className="round-log-rows"

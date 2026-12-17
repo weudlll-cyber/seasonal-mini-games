@@ -72,7 +72,7 @@ describe('individual mode', () => {
   it('keeps the others’ counts in their own row while a banner shows', () => {
     show({ state: individual, banner: 'Leaf Fall: 10 numbers fell.', phone: true });
     expect(screen.getByTestId('special-banner').textContent).toBe('Leaf Fall: 10 numbers fell.');
-    expect(screen.getByTestId('others-line').textContent).toBe('Others: Walter: 9 guesses');
+    expect(screen.getByTestId('others-line').textContent.trim()).toBe('Others: Walter: 9 guesses');
   });
 });
 
@@ -137,7 +137,7 @@ describe('names in a table', () => {
     ];
     render(<MatchStandings standings={standings as never} viewerKey="a" />);
     // The natural row; the pinned copy in the head repeats it (O229).
-    const mark = document.querySelector('[data-own-row] .round-you-mark');
+    const mark = document.querySelector('[data-sk-own] .round-you-mark');
     expect(mark).not.toBeNull();
     if (!mark) return;
     // Before it the name, and the name with its bust is one element (O212 K2).

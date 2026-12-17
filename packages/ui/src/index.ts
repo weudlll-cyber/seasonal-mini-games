@@ -4,8 +4,7 @@
  * @brief  Public entry point of @smg/ui.
  *
  * Responsibility: shared React components and design tokens for web, admin and the game
- *                 screens: the ± sign toggle (./SignToggle), how many of a clipped list's
- *                 items show (./useFit), a player's marker and tag (./PlayerMark), a player's bust
+ *                 screens: the ± sign toggle (./SignToggle), a player's marker and tag (./PlayerMark), a player's bust
  *                 before the name in a list (./Bust, the kit's player figure, O212) and the one
  *                 highlighted player (./highlight), the CSS files beside it. Website mode's sign-in
  *                 helpers and the open-and-close hook of menus and panels are the kit's
@@ -17,9 +16,8 @@
  *                 a scene is the desktop's one picture, scaled by the kit's fit (./scene/useSceneView,
  *                 O211, O221).
  *                 One list box (./RoomPanel, round 16): a panel whose body scrolls and says so on a line of its own.
- *                 The screen's fit run again where a list's floor in rows moved (./useFloorFits).
  *                 The mark on a part while it moves (./movingMark, kit K171).
- * Depends on:     ./SignToggle, ./useFit, ./PlayerMark, ./Bust, ./highlight, ./RoomPanel, ./movingMark, ./useFloorFits, ./scene/*
+ * Depends on:     ./SignToggle, ./PlayerMark, ./Bust, ./highlight, ./RoomPanel, ./movingMark, ./scene/*
  * Used by:        ./index.test, apps/web, apps/admin, games/guess-the-number/web,
  *                 games/mind-games/web
  * Spec:           docs/spec/10-repository-structure.md §1
@@ -29,14 +27,11 @@
 export const PACKAGE_NAME = '@smg/ui';
 
 export { flipSign, SignToggle } from './SignToggle.js';
-export { fitCount, useFit } from './useFit.js';
 export { flashHighlight, lit, setHighlight, useHighlight, useHighlightRow } from './highlight.js';
 export { PlayerMark, type MarkView } from './PlayerMark.js';
 export { Bust } from './Bust.js';
 export { KeptName } from './KeptName.js';
 export { RoomPanel } from './RoomPanel.js';
-export { useOwnPin } from './useOwnPin.js';
-export { useFloorFits } from './useFloorFits.js';
 export { movingOnTransition, stillAfterAnimation } from './movingMark.js';
 export { CheerRow, type Cheerer } from './scene/CheerRow.js';
 export { Figure, type FigureProps } from './scene/Figure.js';

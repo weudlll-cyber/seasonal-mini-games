@@ -4,7 +4,7 @@
  * @brief  The match's waiting page (kit K126, K127; O189, O190): the head over the waiting area,
  *         the match chat docked under them.
  *
- * Responsibility: the page is the kit's `DockedScreen` in `.page-docked` (../shell/pageFits.css), so
+ * Responsibility: the page is the kit's `DockedScreen` in `.page-docked` (the kit's docked page), so
  *                 the chat is the strip under it, as under the round, the result and the lobby, and
  *                 no column of its own. On a desktop (the one layout switch, N1) the
  *                 waiting area takes the whole width in two columns, what the player does (state,
@@ -93,23 +93,16 @@ html[data-sk-view='desktop'] .match-lobby .match-side-main {
   gap: var(--sk-space-1);
 }
 
+/* The area ends with its player list (O265, O269): it is as high as its content and gives way
+   inside the window, so under "More below" no empty room of its own is left. */
 html[data-sk-view='desktop'] .match-lobby .match-waiting {
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
   grid-template-rows: auto minmax(0, 1fr);
   column-gap: var(--sk-space-3);
   align-content: start;
-}
-
-/* Where the players' list scrolls, the area ends with it: the kit cuts the list to whole rows of figures,
-   and the rest of a row's height stayed as empty room under "More below" (order of 2026-12-16). By
-   `data-sk-scrolls`, which stays while the list is scrolled to its end, so nothing jumps. */
-html[data-sk-view='desktop']
-  .match-lobby
-  .match-waiting:has(.match-waiting-players[data-sk-scrolls='true']) {
-  flex: 0 1 auto;
 }
 
 /* In the room the figures take the wide column, what the player does the narrow one (O213 M3). */

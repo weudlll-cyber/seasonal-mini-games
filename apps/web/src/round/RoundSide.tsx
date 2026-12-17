@@ -19,15 +19,15 @@
  *                 found their own secret or "timed out" once out of the round for inactivity
  *                 (O71), all from the roster the server sends (O54: this
  *                 round only), the rows that fit whole, then "+N more", which opens the
- *                 Players panel (./useFit, O110); a phone keeps the one "Others" line
+ *                 Players panel (the kit's `useWholeItems`, O110); a phone keeps the one "Others" line
  *                 (./OthersLine).
  * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), ../season/* (teamName, TeamIcon),
- *                 ./PlayerName, ./useFit, ./players.css
+ *                 ./PlayerName, ./players.css, @seasonal/kit/react
  * Used by:        ./RoundScreen, ./RoundBody, ./FocusShell, ./GuessLine, ./InfoParts,
  *                 ./InputRow, ./OthersLine, ./ResultScreen, ./ClosestToWinning
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon } from '@seasonal/kit/react';
+import { SeasonIcon, useWholeItems } from '@seasonal/kit/react';
 import type { RoundStateView, TeamName } from '@smg/contracts';
 import { formatNumber, type PlayerMark } from '@smg/game-sdk';
 import { PlayerMark as PlayerMarkView } from '@smg/ui';
@@ -36,7 +36,6 @@ import type { CSSProperties, ReactElement } from 'react';
 import { SEASONS, seasonColor, teamName } from '../season/season.js';
 import { TeamIcon } from '../season/TeamIcon.js';
 import { figureOf, PlayerName } from './PlayerName.js';
-import { useFit } from './useFit.js';
 import './players.css';
 
 // A player's colour: their team's when teams play, else a season colour by roster order.
@@ -138,16 +137,16 @@ export function OthersPanel(p: {
 }): ReactElement | null {
   const { state } = p;
   const others = state.roster.filter((r) => r.playerKey !== p.viewerKey);
-  const signature = others.map((r) => `${r.playerKey}:${String(r.guesses)}`).join();
-  const fit = useFit<HTMLUListElement>(others.length, signature);
+  const fit = useWholeItems();
   if (others.length === 0) return null;
-  const rest = others.length - fit.shown;
   return (
     <section className="sk-panel round-others" aria-label="Other players">
       <h2 className="round-others-title">Other players</h2>
-      <ul ref={fit.ref} className="round-player-list" data-testid="others-panel">
-        {others.slice(0, fit.shown).map((r) => (
-          <li key={r.playerKey} data-fit="">
+      {/* Rows that show whole, then "+N more" (the kit's `useWholeItems`); no list element, as the
+          count line is a button of the box. */}
+      <div ref={fit} className="round-player-list" data-testid="others-panel">
+        {others.map((r) => (
+          <div key={r.playerKey} className="round-player-row">
             <Marker state={state} playerKey={r.playerKey} mark={p.marks?.[r.playerKey]} />
             <PlayerName
               name={state.names[r.playerKey] ?? r.playerKey}
@@ -159,16 +158,15 @@ export function OthersPanel(p: {
             <span className="round-player-solved">
               {r.solved ? 'solved' : r.timedOut ? 'timed out' : null}
             </span>
-          </li>
+          </div>
         ))}
-        {rest === 0 ? null : (
-          <li className="round-others-more">
-            <button type="button" className="round-log-more" onClick={p.onMore}>
-              +{rest} more
-            </button>
-          </li>
-        )}
-      </ul>
+        <button
+          type="button"
+          className="round-log-more round-others-more"
+          onClick={p.onMore}
+          data-sk-more-line="+{n} more"
+        />
+      </div>
     </section>
   );
 }

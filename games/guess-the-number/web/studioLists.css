@@ -60,8 +60,8 @@
 }
 
 /* The sign's words on the dark veil: the dim text of the veil, as readable as its title. */
-.gtn-justin .gtn-justin-rows.sk-scroll-box[data-sk-more='true']::after {
-  color: var(--gtn-on-veil-dim);
+.gtn-justin .gtn-justin-rows {
+  --sk-color-text-muted: var(--gtn-on-veil-dim);
 }
 
 /* One line (O243, the desktop guess row's rule, T150, O159): the comment gives way first, then the

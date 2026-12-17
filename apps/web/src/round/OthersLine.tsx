@@ -7,20 +7,20 @@
  *                 unit, "timed out" beside a player out of time (O71), each name through
  *                 ./PlayerName with its Discord steps (07 §7); at most two lines, never cut: the
  *                 players that fit whole, then "+N more", which opens the Players panel with
- *                 every player and their count (./useFit, O110); a line breaks between two
+ *                 every player and their count (the kit's `useWholeItems`, O110); a line breaks between two
  *                 players, never inside one, and on a short phone screen beside a board the
  *                 line has one line's room (../round.css, O141). The whole line is its title.
  *                 Moved out of ./RoundLog to keep each file under the size limit.
- * Depends on:     react, @smg/contracts, ./PlayerName, ./RoundSide (guessCount), ./useFit
+ * Depends on:     react, @seasonal/kit/react, @smg/contracts, ./PlayerName, ./RoundSide (guessCount)
  * Used by:        ./RoundLog
  * Spec:           docs/spec/02-game-guess-the-number.md §12
  */
+import { useWholeItems } from '@seasonal/kit/react';
 import type { RoundStateView } from '@smg/contracts';
 import { Fragment, type ReactElement } from 'react';
 
 import { PlayerName } from './PlayerName.js';
 import { guessCount } from './RoundSide.js';
-import { useFit } from './useFit.js';
 
 // Individual mode: the other players and their guess counts, the first with its unit
 // ("8 guesses", then "5"), and "timed out" for a player out of the round (O71); empty when
@@ -50,31 +50,29 @@ export function OthersLine(p: {
 }): ReactElement | null {
   const title = othersLine(p.state, p.viewerKey);
   const others = othersOf(p.state, p.viewerKey);
-  const fit = useFit<HTMLParagraphElement>(others.length, title ?? '');
+  const fit = useWholeItems();
   if (title === null) return null;
-  const rest = others.length - fit.shown;
   return (
-    <p ref={fit.ref} className="round-log-others" data-testid="others-line" title={title}>
+    <p ref={fit} className="round-log-others" data-testid="others-line" title={title}>
       Others:{' '}
-      {/* The separator stands outside a player's unbreakable span, so the line can break
-          between two players and never inside one (O141). */}
-      {others.slice(0, fit.shown).map((o, i) => (
+      {/* A player is one unbreakable span, its separator in it, so a hidden player takes it along;
+          the line breaks at the space between two players and never inside one (O141). */}
+      {others.map((o, i) => (
         <Fragment key={o.key}>
-          {i === 0 ? null : ' · '}
-          <span className="round-log-other" data-fit="">
+          {i === 0 ? null : ' '}
+          <span className="round-log-other">
+            {i === 0 ? null : '· '}
             <PlayerName name={o.name} steps={p.state.steps?.[o.key]} />
             {`: ${o.count}`}
           </span>
         </Fragment>
-      ))}
-      {rest === 0 ? null : (
-        <>
-          {fit.shown === 0 ? null : ' · '}
-          <button type="button" className="round-log-more" onClick={p.onMore}>
-            +{rest} more
-          </button>
-        </>
-      )}
+      ))}{' '}
+      <button
+        type="button"
+        className="round-log-more"
+        onClick={p.onMore}
+        data-sk-more-line="+{n} more"
+      />
     </p>
   );
 }

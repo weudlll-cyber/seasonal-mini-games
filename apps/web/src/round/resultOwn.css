@@ -29,7 +29,7 @@ html[data-sk-view='desktop'] .round-result--own {
   grid-template-columns: minmax(0, 1fr) 376px;
   /* The standings are never lower than their head and first three places (@smg/ui RoomPanel `floor`). */
   grid-template-rows: auto auto auto minmax(min-content, 1fr);
-  /* The screen's scale (`--fit`, ./useFit, O111): 1 where the grid has the room. */
+  /* The screen's scale (`--fit`, the kit's `useFitScale`, O111): 1 where the grid has the room. */
   gap: calc(var(--fit, 1) * 14px) calc(var(--fit, 1) * 20px);
   /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
      cutting its standings or reaching over the chat (sweep 47745000137); at 16 px it fits. */
@@ -181,14 +181,9 @@ html[data-sk-view='desktop'] .round-standing {
 }
 
 html[data-sk-view='desktop'] .round-standings-own {
-  display: none;
   padding: 7px 8px;
   border-top: 1px solid var(--sk-color-border);
   font-size: var(--sk-font-size-body);
-}
-
-html[data-sk-view='desktop'] .room-panel-body[data-own-seen='false'] .round-standings-own {
-  display: flex;
 }
 
 .round-standing-place {

@@ -31,6 +31,7 @@ import { useScrollingBox } from '../components/useScrollingBox.js';
 import { api } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
+import { useDockedPage } from '../shell/useDockedPage.js';
 import { gameName, useGames } from './games.js';
 import { OpenMatch } from './OpenMatch.js';
 import '@seasonal/kit/dock.css';
@@ -168,6 +169,7 @@ function Intro({ dev, host }: { readonly dev: boolean; readonly host: boolean })
 export function Lobby({ dev }: { readonly dev: boolean }): ReactElement {
   const { can } = useSession();
   const chat = useRoomChat(LOBBY);
+  useDockedPage();
   // Opening a match, and the Quick Test that opens one, are for hosts (`match.create`).
   const host = can('match.create');
   // Without a chat (the provider `none`) there is no dock; the page still follows the keyboard.

@@ -110,19 +110,3 @@
   background: color-mix(in srgb, var(--sk-color-accent) 22%, var(--sk-color-surface));
   border-radius: var(--sk-radius-card);
 }
-
-/* Its copy at the list's top edge, only while the viewer's own line is out of sight (O229, the hook
-   marks the list `data-own-seen`): the lines scroll under it, none lies under it at rest. */
-.mg-standings-pin {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-}
-
-.mg-standings-pin > [data-own-pin] {
-  display: none;
-}
-
-.mg-standings-rows[data-own-seen='false'] [data-own-pin] {
-  display: grid;
-}

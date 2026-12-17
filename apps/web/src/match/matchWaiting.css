@@ -94,7 +94,8 @@ html[data-sk-view='desktop'] .match-side .round-chat {
   top: calc(100% + 0.4rem);
   z-index: 20;
   width: min(42rem, calc(100vw - 2 * var(--sk-gutter)));
-  max-height: min(36rem, calc(var(--sk-visible-height, 100dvh) - 8rem));
+  /* Under the game bar by the kit's `--sk-bar-bottom` (v0.65.0); under the app header 8 rem. */
+  max-height: min(36rem, calc(var(--sk-visible-height, 100dvh) - var(--sk-bar-bottom, 8rem)));
   overflow-y: auto;
   padding: var(--sk-space-3);
   border-radius: var(--sk-radius-card);

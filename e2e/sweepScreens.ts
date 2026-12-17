@@ -113,10 +113,7 @@ const opening =
 // T150, at 100 % text: a desktop row's comment gives way first, with an ellipsis, its whole
 // text in its tooltip; never the guess or the answer.
 const COMMENT = 'cut text: [guess-list] span.round-comment';
-// O58: Guess The Number's fallen numbers keep three rows on a desktop; those past them are not
-// shown there ("+N more" has every one).
-const PAST_ROWS = { finding: 'cut text: [fallen-list] li', onlyNotVisible: true as const };
-const ROUND = [COMMENT, PAST_ROWS];
+const ROUND = [COMMENT];
 // O99 (the owner's reference): in a series' pause the bar under "Round 3 in 0:11" runs down to
 // the next round, a step a second, so it is meant to keep moving.
 const COUNTDOWN: IntendedMotion = { selector: '.next-round-fill', decision: 'O99' };
@@ -128,7 +125,7 @@ const stageOverlaps = (game: string) => stageOverlapsOf(game, game in ROWS);
 // three real rows do not fit and accepts the result's own scroll exactly there. Amended by the owner's
 // rule of 2026-12-14 (O254, O255, O257): at the kit's floor (1024 x 600, where the fit is at 0.6) the
 // lists give way to their first row under "More below", by the kit's `data-sk-fit-floor`
-// (@smg/ui roomPanel.css), so there the floor is one row; at every other size it stays three.
+// so there the floor is one row; at every other size it stays three.
 const PLACINGS_FLOOR: VisibleFloor = {
   selector: '[data-testid="placings"] tbody tr',
   least: 3,

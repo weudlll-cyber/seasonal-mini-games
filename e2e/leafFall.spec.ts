@@ -69,7 +69,7 @@ function candidates(s: State) {
 
 // The panel's chips as numbers.
 async function panelNumbers(page: Page): Promise<number[]> {
-  const chips = await page.getByTestId('fallen-list').locator('li').allTextContents();
+  const chips = await page.getByTestId('fallen-list').locator('.gtn-fallen-chip').allTextContents();
   return chips.map((t) => Number(t.replaceAll(',', '')));
 }
 
@@ -101,10 +101,10 @@ async function phoneFallen(p: Person): Promise<void> {
   await p.page.reload();
   await roundOpen(p.page);
   await expect(p.page.getByTestId('fallen')).toContainText(/Fallen numbers \([\d,]+\)/);
-  await expect(p.page.getByTestId('fallen-list').locator('li').first()).toBeVisible();
+  await expect(p.page.getByTestId('fallen-list').locator('.gtn-fallen-chip').first()).toBeVisible();
   await fitsScreen(p.page);
   const more = p.page.getByTestId('fallen-more');
-  if ((await more.count()) === 0) return;
+  if (!(await more.isVisible())) return;
   await more.click();
   const all = p.page.getByTestId('fallen-all');
   await expect(all).toBeVisible();
@@ -127,14 +127,14 @@ async function panelInView(p: Person, roundId: string): Promise<readonly number[
     .toBe(true);
   const removed = (await read(p, roundId)).game.removed;
   // In view without opening anything, plain readable numbers (O58).
-  const first = p.page.getByTestId('fallen-list').locator('li').first();
+  const first = p.page.getByTestId('fallen-list').locator('.gtn-fallen-chip').first();
   await expect(first).toBeVisible();
   expect(await first.textContent()).toMatch(/^\d{1,3}(,\d{3})*$/);
   const more = p.page.getByTestId('fallen-more');
-  if ((await more.count()) > 0) {
+  if (await more.isVisible()) {
     await more.click();
     await expect(p.page.getByTestId('fallen-all').locator('li')).toHaveCount(
-      await p.page.getByTestId('fallen-list').locator('li').count(),
+      await p.page.getByTestId('fallen-list').locator('.gtn-fallen-chip').count(),
     );
     await p.page.keyboard.press('Escape');
   }

@@ -60,19 +60,18 @@
 }
 
 .gtn-fallen-list {
-  /* The items' offset parent, so ./useFit can tell which rows show (@smg/ui). */
-  position: relative;
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: calc(0.25 * var(--u, 1rem));
   overflow: hidden;
   max-height: calc(3 * calc(1.5 * var(--u, 1rem)) + 2 * calc(0.25 * var(--u, 1rem)));
 }
 
-.gtn-fallen-list li {
+.gtn-fallen-chip {
   padding: 0 calc(0.45 * var(--u, 1rem));
   line-height: calc(calc(1.5 * var(--u, 1rem)) - 2px);
   border-radius: var(--sk-radius-pill);

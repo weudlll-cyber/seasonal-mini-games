@@ -47,7 +47,7 @@ import {
   type ResultProps,
 } from './ResultPieces.js';
 import { ResultStage } from './ResultStage.js';
-import { RoomPanel, useFloorFits } from '@smg/ui';
+import { RoomPanel } from '@smg/ui';
 import './roomResult.css';
 import './roomResultTables.css';
 import './roomResultBoard.css';
@@ -139,7 +139,7 @@ function RoomLists(
           floor={lists ? ONE : undefined}
           data-sk-fit-fixed={lists ? '' : undefined}
         >
-          <MatchStandings standings={p.standings} viewerKey={viewerKey} />
+          <MatchStandings standings={p.standings} viewerKey={viewerKey} inPanel />
           <Teams state={state} />
         </RoomPanel>
       </div>
@@ -154,11 +154,10 @@ export function RoomResult(p: RoomProps): ReactElement {
   // The grid fills the height above the chat on a desktop; its scale (O111) follows the screen.
   // A phone's result is as tall as its parts and the page scrolls: it is not fitted.
   const phone = useDockView() === 'phone';
-  const [floors, floorsOf] = useFloorFits();
   const fit = useFitScale<HTMLElement>(
     'mini-games',
     // The scale is found again when the chat docks (the waiting area arrives): a different grid.
-    `${state.roundId}|room|${String(state.closest?.length)}|${String(hasNext)}|${String(floors)}`,
+    `${state.roundId}|room|${String(state.closest?.length)}|${String(hasNext)}`,
     !phone,
     AFTER_FONTS,
   );
@@ -169,7 +168,6 @@ export function RoomResult(p: RoomProps): ReactElement {
   return (
     <section ref={fit} className="round-result-fit" data-testid="result">
       <div
-        ref={floorsOf}
         className={`round-result round-result--room smg-room ${game.room ?? ''}`}
         data-layout={board ? 'board' : 'list'}
         data-next={hasNext ? 'true' : undefined}

@@ -6,7 +6,7 @@
  *
  * Responsibility: before the first round and while the next is set up (`phase` 'waiting', O189) the
  *                 same dock under the waiting page, which keeps the app header (the page box
- *                 `.page-docked` of ../shell/pageFits.css, not the focus mode), so the chat is
+ *                 `.page-docked`, not the focus mode), so the chat is
  *                 one mounted room from the waiting page into the round. From the countdown through the result and the pause to the next round, one
  *                 box in focus mode (the app header hidden, ../round/focus.css) a screen high:
  *                 what the match page shows now (the round view, "Loading the round…", the
@@ -25,7 +25,7 @@
  *                 the dock's call place holds the website's one shared call while it is live (the
  *                 kit's `onSharedCall`, K77; its id to ./ResultBar through ./sharedCall);
  *                 standalone nothing is framed.
- * Depends on:     react, @seasonal/kit/react (DockedScreen), @seasonal/kit (dock.css, call.css),
+ * Depends on:     react, @seasonal/kit/react (DockedScreen), @seasonal/kit (dock.css, call.css), ../shell/useDockedPage,
  *                 ../chat/chatArrivals (ChatComposerSlot), ../chat/ChatRoom (Writer),
  *                 ../shell/session (useWebsiteMode), ./sharedCall, ./docked.css
  * Used by:        ./MatchPage
@@ -38,6 +38,7 @@ import { useState, type ReactElement, type ReactNode } from 'react';
 import { ChatComposerSlot, type ChatComposer } from '../chat/chatArrivals.js';
 import { Writer } from '../chat/ChatRoom.js';
 import { useWebsiteMode } from '../shell/session.js';
+import { useDockedPage } from '../shell/useDockedPage.js';
 import { SharedCallContext } from './sharedCall.js';
 import '@seasonal/kit/dock.css';
 import '@seasonal/kit/call.css';
@@ -53,6 +54,7 @@ export function DockedMatch(p: {
 }): ReactElement {
   // The room's writing part, for the phone bar's own field (T363).
   const [composer, setComposer] = useState<ChatComposer | null>(null);
+  useDockedPage();
   // The website's shared call, if one is live (website mode only: standalone there is no
   // website to frame).
   const website = useWebsiteMode();
