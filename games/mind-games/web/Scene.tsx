@@ -17,7 +17,8 @@
  *                 fitted root of the kit (useFitScale, `self`), and "Hide my switches", a
  *                 control, stays outside the picture at its own size. On a phone the body is the
  *                 fitted root of the table: where the window is short its sizes follow `--fit`
- *                 down to the kit's floor.
+ *                 down to the kit's floor. A phone draws no feed head here: the platform's info line says it
+ *                 (`game.Line`, ./FeedPanels).
  *                 Which scene (the oval or the phone's felt surface) is ./useScene's.
  * Depends on:     react, @seasonal/kit/react (useFitScale), @smg-game/mind-games, @smg/game-sdk,
  *                 ./ChoiceButtons, ./PhaseStrip, ./Standings, ./Table, ./useScene
@@ -50,7 +51,7 @@ interface SceneProps {
   // Null: a spectator, who watches without choosing.
   readonly choose: ((c: Choice) => void) | null;
   readonly canAct: boolean;
-  // A spectator's feed head (in the picture's bottom left corner), and the controls under it.
+  // A spectator's feed head (in the picture's bottom left corner; none on a phone), and the controls under it.
   readonly head?: ReactNode;
   readonly below?: ReactNode;
 }
@@ -111,10 +112,7 @@ export function Scene(p: SceneProps): ReactElement {
             {table}
           </div>
         ) : (
-          <>
-            {p.head}
-            {table}
-          </>
+          table
         )}
         {p.below}
       </div>

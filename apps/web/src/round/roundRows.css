@@ -5,7 +5,7 @@
  *
  * Responsibility: a guess row is one line on both layouts: dot, name, the guess, the answer and on
  *                 a desktop the comment in small text; where the line is short the comment gives way
- *                 first, then the name (it wraps, O214 N4), the guess and the answer never (T150); on
+ *                 first, then the name (it wraps, O214 N4; a phone ends it in an ellipsis, K177), the guess and the answer never (T150); on
  *                 a phone the row is a button and an open comment a second line under the
  *                 name. The viewer's own rows on a tint of their own dot's colour (`--own`,
  *                 T75), its strength and base the theme's (`--own-tint`, T261); Frost's held
@@ -205,4 +205,11 @@ html[data-sk-view='phone'] .round-row-line {
 
 html[data-sk-view='phone'] .round-who {
   min-width: 2rem;
+}
+
+/* A phone's log: the name on one line, never under its first ten characters (@smg/ui KeptName, K177). */
+html[data-sk-view='phone'] .round-who.smg-kept-name {
+  min-width: min-content;
+  /* Its first baseline is a hidden copy's: at the row's foot it stands with the words beside it. */
+  align-self: flex-end;
 }

@@ -178,7 +178,7 @@
 }
 
 /* A spectator's feed head, on the veil: under the standings in the desktop's picture. */
-:is(.mg-scene, .mg-side) > .mg-feedhead {
+.mg-side > .mg-feedhead {
   padding: calc(0.3 * var(--u, 1rem)) calc(0.75 * var(--u, 1rem));
   color: var(--game-on-stage);
   background: var(--game-veil);

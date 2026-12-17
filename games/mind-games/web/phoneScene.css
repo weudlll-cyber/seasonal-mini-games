@@ -50,6 +50,16 @@
   width: 100%;
 }
 
+/* A table that stands alone (a spectator's) keeps the room under it as its own margin: the kit's fit
+   counts a box only as high as its fixed part as full, and would draw the table at its floor. */
+.mg-stage[data-scene='phone'] .mg-scene:has(> .mg-table:only-child) {
+  padding-bottom: 0;
+}
+
+.mg-stage[data-scene='phone'] .mg-table:only-child {
+  margin-bottom: var(--sk-space-1);
+}
+
 .mg-stage[data-scene='phone'] .mg-scene > .mg-hide {
   align-self: center;
 }
