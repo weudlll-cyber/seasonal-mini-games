@@ -105,8 +105,8 @@ const RANKING = { selector: '[data-testid="ranking-rows"] > li', least: 4, phone
 export const ROWS: Readonly<Record<string, Rows>> = {
   // A phone: two rows under the viewer's pinned own row (O280).
   'guess-the-number': { ...RANKING, phone: 2, decision: 'O208, O280' },
-  // A phone: one row under the viewer's pinned own row (O283).
-  safecracker: { ...RANKING, phone: 1, decision: 'O208, O283' },
+  // A phone: one row under the viewer's pinned own row (O283, O285).
+  safecracker: { ...RANKING, phone: 1, decision: 'O208, O283, O285' },
   // Below the object the phone's floor is 0: the object and the input come first and the ranking
   // scrolls, so a tall phone may show none of its rows (O216 P3b, T394; Bomb Defusal's since O239).
   // Desktop: while the viewer's own row is out of sight its pinned copy stands above the list (O242), and at 1280 x 720
