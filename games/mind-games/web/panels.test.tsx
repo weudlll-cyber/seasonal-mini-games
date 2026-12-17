@@ -50,6 +50,22 @@ describe('Mind Games feed panels (02e §6.1, §10)', () => {
     );
     expect(screen.queryByLabelText('Hide my switches')).toBeNull();
   });
+
+  it('draws the head in the desktop’s picture only: a phone has it on its info line', () => {
+    const view = spectatorView(moves, 1_500);
+    // The kit reads the view from the window's size (viewMarks), not from its mark on the page.
+    const size = { width: window.innerWidth, height: window.innerHeight };
+    for (const [width, height, heads] of [
+      [1280, 720, 1],
+      [390, 844, 0],
+    ] as const) {
+      Object.assign(window, { innerWidth: width, innerHeight: height });
+      render(<MindSpectator {...panel} view={view} />);
+      expect(screen.queryAllByTestId('feed-head'), String(width)).toHaveLength(heads);
+      cleanup();
+    }
+    Object.assign(window, { innerWidth: size.width, innerHeight: size.height });
+  });
 });
 
 describe('Mind Games text (02e §2, §5.2, §6.1)', () => {

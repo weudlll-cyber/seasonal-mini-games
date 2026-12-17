@@ -34,8 +34,11 @@ html[data-sk-view='desktop'] .st-input {
   gap: var(--sk-space-1) var(--sk-space-2);
 }
 
+/* The ring and Guess ask for little before the line breaks, so a narrow column (1024 x 600 beside an open
+   panel) keeps the toggle on their line; where there is room they are as wide as before. */
 html[data-sk-view='desktop'] .st-input > .st-row {
-  flex: 0 1 calc(18 * var(--u, 1rem));
+  flex: 1 1 calc(10 * var(--u, 1rem));
+  max-width: calc(18 * var(--u, 1rem));
 }
 
 html[data-sk-view='desktop'] .st-input > .st-message {

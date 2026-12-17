@@ -11,9 +11,9 @@
  *                 is that head (the lines are the round's list below it, ./text); a phone's info
  *                 line is the feed's sentence, else its head, in one line. A spectator (a guest, a
  *                 match player outside the round, an admin) watches on the stage, the table
- *                 scene (./Scene) with the head over its corner and the cards with the feed's
- *                 counts, without choosing (02e §10). Everything here comes from the delayed view and the round's public
- *                 timing; nothing is counted on the client.
+ *                 scene (./Scene) on a desktop with the head over its corner and the cards with
+ *                 the feed's counts, without choosing (02e §10). Everything here comes from the
+ *                 delayed view and the round's public timing; nothing is counted on the client.
  * Depends on:     react, @smg/game-sdk (panel props), @smg-game/mind-games (views),
  *                 ./Scene, ./phases, ./text
  * Used by:        ./index
