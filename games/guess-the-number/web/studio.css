@@ -238,9 +238,7 @@ html[data-sk-view='phone'] .gtn-stage {
   gap: var(--sk-space-1);
 }
 
-/* The studio's object stops at its row, so "Just in" gives way by whole rows (O247): with the
-   countdown's warning under the input row the row is lower than what stands in it, and the warning
-   lay over "Just in". */
+/* Stops at its row, so under the countdown's warning "Just in" gives way by whole rows (O247). */
 html[data-sk-view='phone'] .gtn-studio > [data-scene-row='top'] {
   max-height: 100%;
 }
