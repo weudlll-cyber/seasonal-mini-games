@@ -7,7 +7,7 @@
  *                 host menu over it: it presses the demo match's button on the Quick Test, starts
  *                 the round, starts the next one and closes the match (Mind Games closes its own). The player (1002) guesses
  *                 every 20 s, or picks its card in Mind Games, so that it is not timed out; the
- *                 player who is timed out never guesses.
+ *                 player who is timed out never guesses. A nightly run plays the day's case (O277).
  * Depends on:     @playwright/test, ./stage
  * Used by:        ./script
  * Spec:           docs/spec/09-testing-strategy.md §7; kit HANDBOOK "The played match"
@@ -35,11 +35,30 @@ interface MatchState {
   readonly series?: { readonly rounds: number; readonly played: number } | null;
 }
 
-// The demo match of a game, started by its button; its match code.
+// The day's case of a nightly run (O277): the hardest data stays, only the seed is the day's.
+// `SMG_PLAY_SEED` replays one. Null elsewhere: the demo match's own fixed seed.
+export function caseSeed(): string | null {
+  const given = process.env['SMG_PLAY_SEED'];
+  if (given !== undefined && given !== '') return given;
+  if (process.env['SK_PLAY_SET'] !== 'night') return null;
+  return `night-${new Date().toISOString().slice(0, 10)}`;
+}
+
+// The demo match of a game, started by its button (with a case's seed, by the button's call); its
+// match code.
 export async function startDemo(host: Page, game: string): Promise<string> {
+  const seedText = caseSeed();
   await host.goto(gameUrl('quick-test'));
-  await host.getByTestId('quick-game').selectOption(game);
-  await host.getByTestId('start-demo').click();
+  if (seedText === null) {
+    await host.getByTestId('quick-game').selectOption(game);
+    await host.getByTestId('start-demo').click();
+  } else {
+    console.log(game, 'seed', seedText);
+    const body = { gameId: game, demo: true, seedText };
+    const made = await call<{ matchCode: string }>(host, '/dev/quicktest', body);
+    if (made === null) throw new Error(`${game}: no match for seed ${seedText}`);
+    await host.goto(gameUrl(`match/${made.matchCode}`));
+  }
   await host.getByTestId('waiting-area').waitFor();
   return /#\/match\/(\w+)/.exec(host.url())?.[1] ?? '';
 }
