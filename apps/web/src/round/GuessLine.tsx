@@ -9,8 +9,8 @@
  *                 higher or lower in colour or a game's answer in words with its pegs (T119),
  *                 and on a desktop the closeness comment on the same line, cut with an
  *                 ellipsis, its whole text in the tooltip. Where the line is short the comment
- *                 gives way first, then the name (on a phone one line, at least its first ten characters,
- *                 K177); the guess and the answer never (T150). On a
+ *                 gives way first, then the name (always one line, at least its first ten characters,
+ *                 then an ellipsis: K177, O292); the guess and the answer never (T150). On a
  *                 phone the comment is a second line, shown for the newest row; a tap on a row
  *                 shows or hides its own (the list keeps which, ./RoundLog). The viewer's own
  *                 rows have their own colour behind them (their dot's, `--own`). `solo` (every
@@ -142,20 +142,11 @@ export function GuessValue({
 }
 
 // The row's name: in a game with player tags the viewer's own row says "you" once, by its
-// tag, and "You" stays for a screen reader (T204). A phone keeps it on one line (K177).
-function Name(p: {
-  readonly name: string;
-  readonly tagged: boolean;
-  readonly own: boolean;
-  readonly phone: boolean;
-}) {
+// tag, and "You" stays for a screen reader (T204). It stands on one line with at least its first ten characters,
+// then an ellipsis (@smg/ui KeptName, K177, O292), in every view.
+function Name(p: { readonly name: string; readonly tagged: boolean; readonly own: boolean }) {
   if (p.tagged && p.own) return <span className="sk-visually-hidden">You</span>;
-  if (p.phone) return <KeptName name={p.name} className="round-who" />;
-  return (
-    <span className="round-who" title={p.name}>
-      {p.name}
-    </span>
-  );
+  return <KeptName name={p.name} className="round-who" />;
 }
 
 const stepsOf = (state: RoundStateView, key: string | null) =>
@@ -176,7 +167,7 @@ function Who(p: RowProps): ReactElement | null {
       ) : (
         <PlayerMark mark={mark} />
       )}
-      <Name name={name} tagged={mark !== undefined} own={own} phone={p.phone} />
+      <Name name={name} tagged={mark !== undefined} own={own} />
       {/* Another player's Discord steps beside the name (07 §7); "You" shows none. */}
       {own ? null : <StepBadges steps={stepsOf(p.state, key)} />}
     </>

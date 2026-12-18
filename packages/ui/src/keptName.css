@@ -12,7 +12,9 @@
  */
 .smg-kept-name {
   display: inline-grid;
-  grid-template-columns: minmax(0, 1fr);
+  /* The column's least is its content's least, the hidden copy of the first ten characters: with `minmax(0, 1fr)` the
+     box's min-content was 0, and a table cell or a flex item took a name down to a few letters (O291). */
+  grid-template-columns: minmax(min-content, 1fr);
   min-width: min-content;
   max-width: 100%;
   vertical-align: bottom;

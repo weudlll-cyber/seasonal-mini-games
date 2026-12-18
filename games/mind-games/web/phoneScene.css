@@ -21,6 +21,12 @@
   padding: var(--sk-space-1) 0;
 }
 
+/* The scene takes the height the stage is given, and the kit's fit scales its table into it: where the main area needs the
+   room (the log's three whole rows, O293) the table is drawn smaller, at most at its largest. */
+.mg-stage[data-scene='phone'] > .mg-scene {
+  flex: 1 1 auto;
+}
+
 /* The table first (the player's choice is what the screen is for). */
 .mg-stage[data-scene='phone'] .mg-table {
   order: -1;

@@ -57,8 +57,8 @@ button.round-row-line {
   box-shadow: inset 4px 0 0 var(--own, var(--season));
 }
 
-/* The name whole, at most half the line: a longer one wraps to a second line, never cut (T202,
-   O214 N4). The title holds the full name; not ../PlayerName: on a phone the row is a button. */
+/* The name, at most half the line (T202). The log's is KeptName, one line (below); the plain span of "Closest to winning"
+   (./ClosestToWinning) wraps whole, its title holds the full name. Not ../PlayerName: on a phone the row is a button. */
 .round-who {
   flex: 0 1 auto;
   min-width: 2.5rem;
@@ -207,8 +207,9 @@ html[data-sk-view='phone'] .round-who {
   min-width: 2rem;
 }
 
-/* A phone's log: the name on one line, never under its first ten characters (@smg/ui KeptName, K177). */
-html[data-sk-view='phone'] .round-who.smg-kept-name {
+/* The log's name, in every view: one line, never under its first ten characters, then an ellipsis (@smg/ui KeptName,
+   K177, O292). */
+.round-who.smg-kept-name {
   min-width: min-content;
   /* Its first baseline is a hidden copy's: at the row's foot it stands with the words beside it. */
   align-self: flex-end;

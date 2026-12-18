@@ -35,11 +35,11 @@
   gap: 4px;
 }
 
-/* A desktop's placings box keeps a name on one line (@smg/ui KeptName): the player column takes what
-   the others leave. */
+/* A desktop's placings box keeps a name on one line (@smg/ui KeptName): the player column takes what the others leave and
+   never less than the name's least width (its first ten characters, K177, O291); a box narrower than that is for the
+   kit's fit to answer, with a smaller scale (v0.66.2). */
 html[data-sk-view='desktop'] .room-result-placings .round-table td:has(.smg-kept-name) {
   width: 100%;
-  max-width: 0;
 }
 
 /* Plain lists: no bullets, thin dividers between the rows; the team result's rows stand close, so four

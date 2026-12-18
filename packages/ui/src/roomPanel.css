@@ -21,6 +21,11 @@
   overflow-y: auto;
 }
 
+/* An area that ends with a list (`area`, ./RoomPanel): the body is not a scroller, the list inside it (`rest`) is. */
+.room-panel-body.sk-list-area {
+  overflow: visible;
+}
+
 /* A floor in rows (`floor`, ./RoomPanel): on a desktop the panel's height comes from its cell, never
    from its list; its least height, its first rows, is the kit's (`useLeastRows`, v0.65.0). A grid gives it
    that room with a `min-content` row. */

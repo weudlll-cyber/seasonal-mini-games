@@ -53,6 +53,21 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .m
   font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
 }
 
+/* The panel is never lower than what stands above its list and the list's least rows (the kit's list area, v0.66.2; the
+   panel rule above gives panels a least height of 0, which let the heading and its line run over the panel under it, O295). */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next {
+  min-height: min-content;
+}
+
+/* The players' list at the end of the column is the kit's list rest (v0.66.2): a box of its own that takes what the parts above it leave and
+   scrolls, where the waiting page's one-column rule made its body transparent (O295). */
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-next
+  .match-waiting-players.sk-list-rest {
+  display: block;
+}
+
 /* A member here is one line: the figure beside the name, the team's icon and the connection, so the first
    three players stand whole in the panel's least height (@smg/ui RoomPanel `floor`). */
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .smg-member {

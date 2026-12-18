@@ -217,7 +217,11 @@ export function RoundBody(p: BodyProps): ReactElement {
   }
   const mainBox = (
     <section
-      className="sk-panel round-main"
+      className={
+        p.phone && p.game?.layout === 'split'
+          ? 'sk-panel round-main sk-list-area'
+          : 'sk-panel round-main'
+      }
       aria-label={`This round's ${actionWords(p.state).many}`}
     >
       {main}

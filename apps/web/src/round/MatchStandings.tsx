@@ -8,9 +8,10 @@
  *                 line highlighted like the placings, with the
  *                 placings' fixed columns so it fits a 390 px phone; nothing before the match
  *                 has a standing. The match summary shows the same table (../match/MatchSummary).
- *                 The viewer's own row stands in its place, with no pinned copy: the kit answers only for a copy that is
- *                 a child of its scroll box (v0.65.2), which a table's row cannot be (O282). Where the table's wrapper is the part that scrolls, as in the match summary, it is the
- *                 kit's scroll box with whole rows (round 22) and says "More below".
+ *                 The viewer's own row stands in its place and, as the body's first row, has the kit's pinned copy (`data-sk-own-pin`,
+ *                 v0.66.2, O290): at the scroll box's top edge under the head while the row is out of sight. The wrapper is the
+ *                 panel's body (a result room) or, where the table is the part that scrolls, as in the match summary, the kit's
+ *                 scroll box with whole rows (round 22), which says "More below".
  * Depends on:     react, @seasonal/kit/react (ScrollBox), @smg/contracts (MatchStandingView),
  *                 @smg/game-sdk (formatNumber), ./PlayerName
  * Used by:        ./ResultScreen
@@ -23,15 +24,17 @@ import type { ReactElement, ReactNode } from 'react';
 
 import '@seasonal/kit/scroll-box.css';
 import { PlayerName } from './PlayerName.js';
-import { rowAttrs } from './ResultParts.js';
+import { pinAttrs, rowAttrs } from './ResultParts.js';
 
 function StandingRow(p: {
   readonly s: MatchStandingView;
   readonly viewerKey: string | null;
+  // The kit's pinned copy of the viewer's row (./ResultParts pinAttrs).
+  readonly copy?: boolean;
 }): ReactElement {
   const { s, viewerKey } = p;
   return (
-    <tr {...rowAttrs(s.playerKey === viewerKey)}>
+    <tr {...(p.copy === true ? pinAttrs : rowAttrs(s.playerKey === viewerKey))}>
       <td>{formatNumber(s.rank)}</td>
       <td>
         <span className="round-player">
@@ -81,6 +84,8 @@ export function MatchStandings({
   readonly inPanel?: boolean;
 }): ReactElement | null {
   if (standings.length === 0) return null;
+  // Every wrapper is a scroll box (the panel's body or the kit's ScrollBox): the viewer's row has its pinned copy.
+  const own = standings.find((s) => s.playerKey === viewerKey);
   return (
     <section aria-labelledby="standings-title">
       <h2 id="standings-title">Match standings</h2>
@@ -102,6 +107,9 @@ export function MatchStandings({
             </tr>
           </thead>
           <tbody>
+            {own === undefined ? null : (
+              <StandingRow key="pin" s={own} viewerKey={viewerKey} copy />
+            )}
             {standings.map((s) => (
               <StandingRow key={s.playerKey} s={s} viewerKey={viewerKey} />
             ))}

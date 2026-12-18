@@ -16,7 +16,10 @@
  *                 list box (round 16, Q5: moved here from apps/web so a game can use it): the fix is shared, not per game.
  *                 A head marked `data-pin="top"` inside the body stays at its top edge (./roomPanel.css).
  *                 With `floor` the panel is at least as high as that many first rows of its list (the kit's
- *                 `useLeastRows`, v0.65.0; K138, O179), for every result list alike.
+ *                 `useLeastRows`, v0.65.0; K138, O179), for every result list alike. A column that ends with a
+ *                 list (the result's "Next round": its heading, its line, then the players) is an `area`, and the
+ *                 list panel at its end `rest`: the kit's `sk-list-area` and `sk-list-rest` (v0.66.2), so the parts
+ *                 above the list stand whole and the list takes what is left, at least `floor` rows (O295).
  * Depends on:     react, @seasonal/kit/react (ScrollBox, useLeastRows, useScrollTabStop), ./roomPanel.css
  * Used by:        apps/web/round (RoomResult, RoundStandings), apps/web/match (WaitingArea),
  *                 games/mind-games/web/PrefsPanel
@@ -39,6 +42,12 @@ type PanelProps = ComponentPropsWithoutRef<'div'> & {
   readonly floor?: number | undefined;
   // Stays above the scrolling body.
   readonly head?: ReactNode;
+  // The panel is an area that ends with a scrolling list (the kit's `sk-list-area`, v0.66.2): its body is the area, not a
+  // scroller, and a panel inside it with `rest` is the list that takes what is left of it.
+  readonly area?: boolean | undefined;
+  // The panel is the list at the end of an area: its body scrolls in what the area leaves it (`sk-list-rest`), at least
+  // `floor` whole rows, which the kit's scroll box keeps (`leastRows`).
+  readonly rest?: boolean | undefined;
 };
 
 export function RoomPanel({
@@ -48,22 +57,33 @@ export function RoomPanel({
   className,
   floor,
   head,
+  area,
+  rest,
   children,
   ...props
 }: PanelProps): ReactElement {
   const stop = useScrollTabStop(undefined, label);
-  const least = useLeastRows(floor);
+  const least = useLeastRows(rest === true ? undefined : floor);
   return (
     <Tag
       {...props}
       ref={least}
-      className={`room-panel ${className ?? ''}`}
-      data-floor={floor === undefined ? undefined : 'rows'}
+      className={`room-panel ${rest === true ? 'sk-list-area ' : ''}${className ?? ''}`}
+      data-floor={floor === undefined || rest === true ? undefined : 'rows'}
     >
       {head}
-      <ScrollBox boxRef={stop} wholeRows className={`room-panel-body ${bodyClassName ?? ''}`}>
-        {children}
-      </ScrollBox>
+      {area === true ? (
+        <div className={`room-panel-body sk-list-area ${bodyClassName ?? ''}`}>{children}</div>
+      ) : (
+        <ScrollBox
+          boxRef={stop}
+          wholeRows
+          {...(rest === true && floor !== undefined ? { leastRows: floor } : {})}
+          className={`room-panel-body ${rest === true ? 'sk-list-rest ' : ''}${bodyClassName ?? ''}`}
+        >
+          {children}
+        </ScrollBox>
+      )}
     </Tag>
   );
 }
