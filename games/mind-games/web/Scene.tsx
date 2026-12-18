@@ -114,7 +114,15 @@ export function Scene(p: SceneProps): ReactElement {
         ) : (
           table
         )}
-        {p.below}
+        {/* On a phone the caller's small controls are fixed parts of the fit too: the root is the box the stage gives it, and a
+            part the fit does not count is cut at its edge. */}
+        {p.below === undefined || oval ? (
+          p.below
+        ) : (
+          <div className="mg-below" data-sk-fit-fixed="">
+            {p.below}
+          </div>
+        )}
       </div>
     </div>
   );

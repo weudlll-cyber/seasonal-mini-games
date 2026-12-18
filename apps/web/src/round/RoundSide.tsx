@@ -9,8 +9,8 @@
  *                 per season team with its match points and its players in this round, shown
  *                 only when teams play (03 §5), each named "Team Spring" (O52). The focus
  *                 mode's Players panel (O46) holds the tiles and the round's players with
- *                 colour, bust (the player's figure, O212 K2), name (whole, wrapping where
- *                 too narrow, ./PlayerName, with another player's Discord steps, 07 §7),
+ *                 colour, bust (the player's figure, O212 K2), name (one line, at least its first
+ *                 ten characters, then an ellipsis: K177, O292; ./PlayerName `kept`, with another player's Discord steps, 07 §7),
  *                 team under the heading "Team" as its icon alone (its name the accessible name
  *                 and tooltip, ../season/TeamIcon, T212) and number of guesses; in a game with player
  *                 tags the player's marker and tag in place of the dot (O62). In individual
@@ -109,6 +109,7 @@ export function PlayersPanelBody(p: {
                 name={state.names[r.playerKey] ?? r.playerKey}
                 steps={state.steps?.[r.playerKey]}
                 figure={figureOf(state.figures, r.playerKey)}
+                kept
               />
             )}
             {state.teamsOn ? (
@@ -151,6 +152,7 @@ export function OthersPanel(p: {
             <PlayerName
               name={state.names[r.playerKey] ?? r.playerKey}
               steps={state.steps?.[r.playerKey]}
+              kept
             />
             <span className="round-player-guesses">{guessCount(r.guesses)}</span>
             {/* The server's word that this player found their secret or is out of time (the

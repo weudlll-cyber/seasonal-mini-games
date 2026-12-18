@@ -205,6 +205,19 @@ function SceneBody(p: {
   );
 }
 
+// The round's main part: on a phone a split game's is the kit's list area (its log ends it, O293).
+function MainBox(p: BodyProps & { readonly children: ReactNode }): ReactElement {
+  const area = p.phone && p.game?.layout === 'split';
+  return (
+    <section
+      className={area ? 'sk-panel round-main sk-list-area' : 'sk-panel round-main'}
+      aria-label={`This round's ${actionWords(p.state).many}`}
+    >
+      {p.children}
+    </section>
+  );
+}
+
 export function RoundBody(p: BodyProps): ReactElement {
   const { stage, panel, stageBox, dock, all, main, onOthers, head } = useParts(p);
   // The info column and its panel are Tab stops while they scroll (WCAG 2.1.1).
@@ -215,14 +228,7 @@ export function RoundBody(p: BodyProps): ReactElement {
   if (p.game?.layout === 'scene') {
     return <SceneBody head={head} stage={stageBox} dock={dock} all={all} />;
   }
-  const mainBox = (
-    <section
-      className="sk-panel round-main"
-      aria-label={`This round's ${actionWords(p.state).many}`}
-    >
-      {main}
-    </section>
-  );
+  const mainBox = <MainBox {...p}>{main}</MainBox>;
   if (p.phone) {
     return (
       <>

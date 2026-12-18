@@ -75,7 +75,7 @@ describe('the player lists (T210)', () => {
     // their widest entry, the same on every row; the name all the rest.
     const list = '.round-player-list';
     expect(ruleOf(listCss.players, list)).toContain(
-      'grid-template-columns: auto minmax(0, 1fr) max-content max-content',
+      'grid-template-columns: auto minmax(min-content, 1fr) max-content max-content',
     );
     expect(ruleOf(listCss.players, `${list} :is(li, .round-player-row)`)).toMatch(
       /grid-template-columns:\s*subgrid/,

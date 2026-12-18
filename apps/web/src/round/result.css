@@ -81,14 +81,14 @@ html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-table td:firs
   overflow-x: auto;
 }
 
-/* Words wrap whole inside the table (the panel's `anywhere` split "Place" into "Plac e").
-   Fixed layout: the number columns keep their width and the player column takes the rest,
-   so all four fit at 390 px and a long name wraps in its column. */
+/* Words wrap whole inside the table (the panel's `anywhere` split "Place" into "Plac e"). Automatic layout: the number columns
+   keep their width, the player column takes the rest and never less than its least width, the name's own (@smg/ui KeptName:
+   its first 10 characters, one line; kit K177, O291), so all four fit at 390 px and a table wider than its box is for the
+   kit's fit to answer (v0.66.2: a smaller scale, at the floor the screen scrolls). One rule for every result table. */
 .round-table {
   width: 100%;
   border-collapse: collapse;
   overflow-wrap: normal;
-  table-layout: fixed;
 }
 
 /* In the table's own text size (em): where the text keeps its floor (the kit's 14 px) a column in rem

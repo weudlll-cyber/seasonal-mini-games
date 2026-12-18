@@ -52,6 +52,8 @@ interface Props {
   readonly match: MatchDetailsView;
   // Under the last round's result: the area is about the next round.
   readonly after: boolean;
+  // In the result room's docked column: the area ends with its player list (the kit's list area, O295).
+  readonly area?: boolean | undefined;
   // The signed-in viewer's player key, to mark their team.
   readonly viewerKey: string | null;
   readonly reload: () => void;
@@ -189,7 +191,7 @@ export function WaitingArea(p: Props): ReactElement {
   const room = roomOf(match, p.after);
   return (
     <section
-      className={`sk-panel sk-panel--bare smg-stack match-waiting${room}`}
+      className={`sk-panel sk-panel--bare smg-stack match-waiting${room}${p.area === true ? ' sk-list-area' : ''}`}
       aria-labelledby="waiting-title"
       data-testid="waiting-area"
     >
@@ -214,6 +216,8 @@ export function WaitingArea(p: Props): ReactElement {
         className="match-waiting-panel"
         bodyClassName="match-waiting-players"
         label="Players"
+        rest={p.area}
+        floor={p.area === true ? 1 : undefined}
       >
         {/* Over the team groups; a match without teams has one group, its title "Players". */}
         {match.teamMatch ? <h3 className="match-players-title">Players</h3> : null}

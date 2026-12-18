@@ -98,7 +98,9 @@ async function endMatch(p: Person): Promise<void> {
   await expect(summary).toBeVisible();
   await expect(summary.getByTestId('match-end')).toHaveText('The host ended the match.');
   await expect(summary).toContainText('2 rounds played.');
-  await expect(summary.getByTestId('match-standings').locator('tbody tr')).toHaveCount(4);
+  await expect(
+    summary.getByTestId('match-standings').locator('tbody tr:not([data-sk-own-pin])'),
+  ).toHaveCount(4);
   await expect(summary.getByRole('link', { name: 'Back to Play' })).toBeVisible();
   await summaryFits(p.page);
   // The closed match stays readable at its address.
@@ -187,7 +189,7 @@ test('journey 19: the summary of a 12-player match fits one screen', async ({ br
     await hostMenu(p);
     await p.page.getByTestId('end-match').click();
     await p.page.getByTestId('end-match-yes').click();
-    const rows = p.page.getByTestId('match-standings').locator('tbody tr');
+    const rows = p.page.getByTestId('match-standings').locator('tbody tr:not([data-sk-own-pin])');
     await expect(rows).toHaveCount(12);
     await summaryFits(p.page);
     await p.page.setViewportSize(WIDE);

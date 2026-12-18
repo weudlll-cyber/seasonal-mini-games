@@ -210,15 +210,14 @@
 }
 
 .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-who {
-  /* A name whole: a name wider than the column wraps inside it, never cut (O214 N4). Its box
-     leaves room for the dot and the gap after it, so the dot never stands alone on a line. */
-  display: inline-block;
-  min-width: 0;
+  /* A name on one line with at least its first ten characters, then an ellipsis (@smg/ui KeptName, K177, O292): it
+     stands inline in the running line, after the dot, and the action follows it, wrapping. Its box leaves room for the
+     dot and the gap after it, so the dot never stands alone on a line. */
+  display: inline-grid;
+  min-width: min-content;
   max-width: calc(100% - 0.7rem - 0.3 * var(--u) - 0.3em);
-  /* The dot stands by the name's first line. */
+  /* The dot stands by the name's line. */
   vertical-align: top;
-  white-space: normal;
-  overflow-wrap: break-word;
 }
 
 /* The gap follows its part, so a line that wraps starts at the edge. */
@@ -236,11 +235,12 @@
   box-shadow: none;
 }
 
-/* A split game on a phone: the stage at its own height under the bar, then the info line
-   (the game's head of the list), the list filling the rest, the dock (T351). Each part of the
-   info is a glass area on the backdrop. */
+/* A split game on a phone: the stage under the bar at the height it can have (at most its own: the fit scales its table
+   down where the main area needs the room), then the info line (the game's head of the list), the main area (its head and
+   at least three whole rows of the log, the rest of the height to the list), the dock (T351, O293). Each part of the info is
+   a glass area on the backdrop. */
 .round-live[data-view='phone'][data-layout='split'] {
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, max-content) auto minmax(min-content, 1fr) auto;
   grid-template-areas: 'bar' 'stage' 'line' 'main' 'dock';
 }
 

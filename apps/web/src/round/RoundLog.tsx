@@ -101,6 +101,12 @@ export function logSize(p: Omit<LogProps, 'kind' | 'phone'>): number {
   return guessesOf(all).length + eventsOf(all).length;
 }
 
+// The rows a split game's phone log always shows whole (owner decision of 2026-12-18, O293): a spectator's three; a
+// player's none of its own: the scene (the table, its line, "Hide my switches") keeps the room it needs at the kit's
+// fit floor, and the log shows the whole rows that are left (a floor of one row made the screen scroll when the newest
+// row, a long name with its steps, took two lines).
+const leastRows = (role: RoundStateView['role']): number => (role === 'player' ? 0 : 3);
+
 const LIST_IDS = { main: 'guess-list', all: 'all-list' } as const;
 
 // The others' line shows in individual mode on a phone only; a desktop's info column has
@@ -148,6 +154,49 @@ function useComments() {
   return { isOpen: (key: string, newest: boolean) => newest !== flipped.has(key), toggle };
 }
 
+// The rows of the list, newest first (a guess or an event).
+function LogRows(
+  p: LogProps & {
+    readonly rows: readonly Row[];
+    readonly comments: ReturnType<typeof useComments>;
+    readonly marks: ReturnType<typeof roundMarks>;
+    readonly newest: string | null;
+    readonly solo: boolean;
+  },
+): ReactElement {
+  const { comments } = p;
+  return (
+    <ol
+      // A component's list, not a list in prose: the kit's plain.css leaves it unmarked.
+      className="round-log-rows"
+      data-testid={LIST_IDS[p.kind]}
+      aria-live="polite"
+      data-sk-volatile
+    >
+      {p.rows.map((row) =>
+        row.kind === 'guess' ? (
+          <GuessLine
+            key={row.key}
+            guess={row.guess}
+            state={p.state}
+            viewerKey={p.viewerKey}
+            now={p.now}
+            phone={p.phone}
+            solo={p.solo}
+            marks={p.marks}
+            open={comments.isOpen(row.key, row.key === p.newest)}
+            toggle={() => {
+              comments.toggle(row.key);
+            }}
+          />
+        ) : (
+          <EventLine key={row.key} line={row.line} state={p.state} />
+        ),
+      )}
+    </ol>
+  );
+}
+
 export function RoundLog(p: LogProps): ReactElement {
   const comments = useComments();
   // The list is a Tab stop while it scrolls (WCAG 2.1.1).
@@ -159,8 +208,12 @@ export function RoundLog(p: LogProps): ReactElement {
   const solo = p.state.secretMode === 'individual';
   // A game with player tags: every row names its player by tag and marker (O62).
   const marks = roundMarks(p.state, p.game, p.viewerKey);
+  // A split game on a phone: the log ends the main area, the kit's "area that ends with a scrolling list" (v0.66.2): the area
+  // is as high as its head and `leastRows` whole rows, the list scrolls in what the area is given (O293).
+  const area = p.kind === 'main' && p.phone && p.game?.layout === 'split';
+  const part = (name: string): string => (area ? `${name} sk-list-area` : name);
   return (
-    <section className="round-log" aria-label={actionWords(p.state).Many}>
+    <section className={part('round-log')} aria-label={actionWords(p.state).Many}>
       {p.kind === 'all' ? null : (
         <Head {...p} count={shown.length} all={shown.length + events.length} />
       )}
@@ -171,36 +224,21 @@ export function RoundLog(p: LogProps): ReactElement {
         <p className="smg-muted round-log-empty">No {actionWords(p.state).many} yet.</p>
       ) : (
         // The list's room and the kit's scroll box: whole rows, at least one (`leastRows`).
-        <div className="round-log-fit">
-          <ScrollBox className="round-log-box" boxRef={scrolls} wholeRows leastRows={1}>
-            <ol
-              // A component's list, not a list in prose: the kit's plain.css leaves it unmarked.
-              className="round-log-rows"
-              data-testid={LIST_IDS[p.kind]}
-              aria-live="polite"
-              data-sk-volatile
-            >
-              {rows.map((row) =>
-                row.kind === 'guess' ? (
-                  <GuessLine
-                    key={row.key}
-                    guess={row.guess}
-                    state={p.state}
-                    viewerKey={p.viewerKey}
-                    now={p.now}
-                    phone={p.phone}
-                    solo={solo}
-                    marks={marks}
-                    open={comments.isOpen(row.key, row.key === newest)}
-                    toggle={() => {
-                      comments.toggle(row.key);
-                    }}
-                  />
-                ) : (
-                  <EventLine key={row.key} line={row.line} state={p.state} />
-                ),
-              )}
-            </ol>
+        <div className={part('round-log-fit')}>
+          <ScrollBox
+            className={area ? 'round-log-box sk-list-rest' : 'round-log-box'}
+            boxRef={scrolls}
+            wholeRows
+            leastRows={area ? leastRows(p.state.role) : 1}
+          >
+            <LogRows
+              {...p}
+              rows={rows}
+              comments={comments}
+              marks={marks}
+              newest={newest}
+              solo={solo}
+            />
           </ScrollBox>
         </div>
       )}

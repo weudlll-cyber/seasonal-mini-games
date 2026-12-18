@@ -21,6 +21,12 @@
   padding: var(--sk-space-1) 0;
 }
 
+/* The scene takes the height the stage is given, and the kit's fit scales its table into it: where the main area needs the
+   room (the log's three whole rows, O293) the table is drawn smaller, at most at its largest. */
+.mg-stage[data-scene='phone'] > .mg-scene {
+  flex: 1 1 auto;
+}
+
 /* The table first (the player's choice is what the screen is for). */
 .mg-stage[data-scene='phone'] .mg-table {
   order: -1;
@@ -50,17 +56,13 @@
   width: 100%;
 }
 
-/* A table that stands alone (a spectator's) keeps the room under it as its own margin: the kit's fit
-   counts a box only as high as its fixed part as full, and would draw the table at its floor. */
-.mg-stage[data-scene='phone'] .mg-scene:has(> .mg-table:only-child) {
-  padding-bottom: 0;
+.mg-stage[data-scene='phone'] .mg-below {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-1);
 }
 
-.mg-stage[data-scene='phone'] .mg-table:only-child {
-  margin-bottom: var(--sk-space-1);
-}
-
-.mg-stage[data-scene='phone'] .mg-scene > .mg-hide {
+.mg-stage[data-scene='phone'] .mg-below > .mg-hide {
   align-self: center;
 }
 

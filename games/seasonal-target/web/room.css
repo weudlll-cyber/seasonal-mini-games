@@ -156,9 +156,11 @@ html[data-sk-view='desktop'] .st-room-wall {
 
 /* One column as wide as the plaque (a quarter of the centre at the reference), and the plaque never
    narrower than its widest part (the legend's one line), so the hint card fills it and stays
-   within it: one box. */
+   within it: one box. The hint's text keeps the kit's 14 px floor while the unit shrinks with the fit, so the column has a
+   least width in the text's own unit (13 rem, about 25 characters a line): below it the hint grew taller than the board and
+   the round scrolled beside an open panel (O294). */
 html[data-sk-view='desktop'] .st-plaque {
-  flex: 0 0 calc(12.6 * var(--u, 1rem));
+  flex: 0 0 max(calc(12.6 * var(--u, 1rem)), 13rem);
   flex-flow: column nowrap;
   align-items: stretch;
   align-self: flex-start;

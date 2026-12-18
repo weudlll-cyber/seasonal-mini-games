@@ -45,14 +45,21 @@
 }
 
 /* The list holds the columns and every row takes them (subgrid): the marker, the name taking
-   all the room the team and the guesses (each as wide as its widest entry) leave (T210). */
+   all the room the team and the guesses (each as wide as its widest entry) leave, never less than its least width: the first ten
+   characters of a name, one line (K177, O292; T210). */
 .round-player-list {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) max-content max-content;
+  grid-template-columns: auto minmax(min-content, 1fr) max-content max-content;
   gap: 0.15rem 0.5rem;
+}
+
+/* In the Players panel the steps drop under the name where the column is too narrow for both, so the column's least
+   width is the name's (K177, O292), not the name plus its steps. (A table keeps them beside it: its rows stay low.) */
+.round-player-list .player-label {
+  flex-wrap: wrap;
 }
 
 .round-player-list :is(li, .round-player-row) {
@@ -65,7 +72,7 @@
 }
 
 .round-player-list[data-teams='false'] {
-  grid-template-columns: auto minmax(0, 1fr) max-content;
+  grid-template-columns: auto minmax(min-content, 1fr) max-content;
 }
 
 .round-player-list li[data-own='true'] {

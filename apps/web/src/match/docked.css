@@ -174,29 +174,26 @@ html[data-sk-view='phone'] .match-docked .round-live[data-layout='scene'] {
   overflow-y: auto;
 }
 
-/* A split game's spectator on a phone (no input row) is one screen too: the stage at its own height,
-   the list in the room left, scrolling in its own box, so the kit's whole rows hold (owner order of
-   2026-12-18; a list grown to its full length had a row cut at the dock). At least 9 rem, its head
-   and a row (docs/STOP-POINTS.md); where even that does not fit, the round scrolls inside itself. */
+/* A split game's round on a phone, player or spectator, is one screen too: at the height above the dock, the stage in what
+   the main area leaves it (its table gives way, ./roundSplit.css), the log in the room left, scrolling in its own box
+   (the kit's list area, v0.66.2), so its whole rows hold and none lies under the dock (owner decisions of 2026-12-18,
+   O289, O293). At least three whole rows (docs/STOP-POINTS.md); where even that does not fit, the round scrolls inside
+   itself. */
 html[data-sk-view='phone']
   .match-docked
-  .match-live:not(:has(.round-input, .sk-start-card)):has(.round-live[data-layout='split']) {
+  .match-live:not(:has(.sk-start-card)):has(.round-live[data-layout='split']) {
   flex: 1 1 0;
   min-height: 0;
 }
 
 html[data-sk-view='phone']
   .match-docked
-  .round-live[data-layout='split']:not(:has(> .round-input, > .sk-start-card)) {
+  .round-live[data-layout='split']:not(:has(> .sk-start-card)) {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
-  grid-template-rows: auto max-content auto minmax(9rem, 1fr) auto;
 }
 
-html[data-sk-view='phone']
-  .match-docked
-  .round-live[data-layout='split']:not(:has(> .round-input))
-  .round-log-box {
+html[data-sk-view='phone'] .match-docked .round-live[data-layout='split'] .round-log-box {
   overflow-y: auto;
 }

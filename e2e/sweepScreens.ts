@@ -127,7 +127,7 @@ const stageOverlaps = (game: string) => stageOverlapsOf(game, game in ROWS);
 // lists give way to their first row under "More below", by the kit's `data-sk-fit-floor`
 // so there the floor is one row; at every other size it stays three.
 const PLACINGS_FLOOR: VisibleFloor = {
-  selector: '[data-testid="placings"] tbody tr',
+  selector: '[data-testid="placings"] tbody tr:not([data-sk-own-pin])',
   least: 3,
   first: true,
   decision: 'O179, K138',

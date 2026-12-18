@@ -31,7 +31,7 @@
  */
 import { useDockView, useFitScale } from '@seasonal/kit/react';
 import type { GameWeb } from '@smg-game/registry/web';
-import type { ReactElement } from 'react';
+import { cloneElement, isValidElement, type ReactElement } from 'react';
 
 import { MatchStandings } from './MatchStandings.js';
 import { roundMarks } from './playerMarks.js';
@@ -90,6 +90,7 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
         data-sk-fit-fixed=""
       >
         <Placings
+          pinned
           state={state}
           viewerKey={viewerKey}
           marks={roundMarks(state, game, viewerKey)}
@@ -124,12 +125,14 @@ function RoomLists(
           <RoomPanel
             className="room-result-next"
             label="Next round"
-            // A board's "Next round" stands over the standings (./roomResultBoard.css): a floor of one
-            // row of figures, with all above it, has no room there (O208).
-            floor={lists && !p.board ? ONE : undefined}
+            // The column ends with its players: an area, the players' list its rest, with a floor of one row of
+            // figures (the kit's list area, v0.66.2, O295); the next block above it stands whole.
+            area={lists}
             data-sk-fit-fixed={lists ? '' : undefined}
           >
-            {p.next}
+            {lists && isValidElement<{ area?: boolean }>(p.next)
+              ? cloneElement(p.next, { area: true })
+              : p.next}
           </RoomPanel>
         )}
         {/* Docked it scrolls inside its box, "More below" and a keyboard stop while it does. The standings come
@@ -176,10 +179,6 @@ export function RoomResult(p: RoomProps): ReactElement {
       >
         <FirstPart {...p} lists={lists} />
         <RoomLists {...p} phone={phone} lists={lists} board={board} />
-        {/* The grid's rows as one fixed part: they hold the lowest panels' margin, which no panel's box does. */}
-        {phone ? null : (
-          <span className="room-result-rows" data-sk-fit-fixed="" aria-hidden="true" />
-        )}
       </div>
     </section>
   );
