@@ -540,7 +540,7 @@ the screens that use a changed kit part at the owner's three windows. It never w
 The kit's DELIVERY section then reports `checked in mini-games at <branch> <commit>: screens ..., no fault`
 or gives a note.
 
-**Current working branch: `master`**
+**Current working branch: `fix/kit-0665`**
 
 Whenever a task opens a working branch, the same task changes this line to the branch's name in its
 first commit, and changes it back to `master` in its last commit, the one that is merged (CLAUDE.md,
