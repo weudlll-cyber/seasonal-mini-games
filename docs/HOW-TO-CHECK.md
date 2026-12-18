@@ -573,7 +573,13 @@ pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder
   `--sk-dock-strip-height` and `--sk-dock-need` and the height of each stand-in frame (`e2e/review/measure.ts`).
   Read the numbers from this file, not off a picture (a picture at 1.5 shows 1.5 times the CSS px).
 - The run prints the preview's log, and the preview's scheduler complains once the run's teardown has dropped
-  its database; that is the end of the run, not a fault. Send the output to a file in `logs/`.
+  its database; that is the end of the run, not a fault. Send the output to a file in `logs/`. The command ends
+  only when the run's two ports are quiet again, so a second run may follow at once. The run's pages go to its own
+  `--port` (never to the owner's 4410): the build badge in a picture names the commit the clone is on, which is
+  how a picture is told from one of another preview.
+- A round that a bot ended before it was seen open (Bomb Defusal, whose first success ends it) stops a run that
+  asks for that game's `round` screen; for its other screens the run goes on, says so, and the player has no
+  row of their own in the result.
 
 What it does, in order: `pnpm install` (frozen lockfile; with `--kit` not frozen, scripts off), Chromium,
 then `e2e/review.config.ts` (a Playwright run of `e2e/review.spec.ts`): `pnpm preview:website` builds both

@@ -13,12 +13,16 @@
  *                 the windows (default: the owner's three), one `<screen>-<window>.png` each in
  *                 `--out`. The bots have the demo button's long names (`--names long`, the default) or the Quick
  *                 Test's short ones. It never reads or writes a `.env` file and never touches the development
- *                 database; everything it starts is stopped by its own run and the database dropped.
- * Depends on:     node:child_process, node:fs, node:path, pnpm, Docker (the development PostgreSQL)
+ *                 database; everything it starts is stopped by its own run and the database dropped, and the
+ *                 command ends only when the preview's two ports are quiet again (a run started at once after
+ *                 another would find its database dropped by the one before).
+ * Depends on:     node:child_process, node:fs, node:net, node:path, node:timers/promises, pnpm, Docker (the development PostgreSQL)
  * Used by:        package.json script `review:pictures`
  * Spec:           docs/HOW-TO-CHECK.md §10
  */
 import { spawnSync } from 'node:child_process';
+import { connect } from 'node:net';
+import { setTimeout as sleep } from 'node:timers/promises';
 import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,7 +57,34 @@ function pnpm(params, env = {}) {
     env: { ...process.env, ...env },
     shell: named && process.platform === 'win32',
   });
-  if (run.status !== 0) process.exit(run.status ?? 1);
+  return run.status ?? 1;
+}
+
+// A step that must succeed.
+function need(params, env) {
+  const status = pnpm(params, env);
+  if (status !== 0) process.exit(status);
+}
+
+// Whether something still listens on the port.
+const listening = (port) =>
+  new Promise((answer) => {
+    const probe = connect({ port, host: '127.0.0.1' });
+    probe.once('connect', () => {
+      probe.destroy();
+      answer(true);
+    });
+    probe.once('error', () => answer(false));
+  });
+
+// The preview stops after the run and drops its database as it does: a run started at once would find
+// its database dropped under it. Wait until both ports are quiet, then a moment for that last step.
+async function untilStopped(site) {
+  const end = Date.now() + 60_000;
+  while (Date.now() < end && ((await listening(site)) || (await listening(site + 1)))) {
+    await sleep(500);
+  }
+  await sleep(3_000);
 }
 
 // The kit build to put in: a tarball (`file:`) or a folder (`link:`), by one `overrides` line.
@@ -69,12 +100,14 @@ const given = args(process.argv.slice(2));
 if (!given.out || !given.port) throw new Error('--out <folder> and --port <free port> are needed');
 if (!['long', 'short'].includes(given.names)) throw new Error('--names is long or short');
 if (given.kit) useKit(given.kit);
-pnpm(['install', given.kit ? '--no-frozen-lockfile' : '--frozen-lockfile', '--ignore-scripts']);
-pnpm(['exec', 'playwright', 'install', 'chromium']);
-pnpm(['exec', 'playwright', 'test', '-c', 'e2e/review.config.ts'], {
+need(['install', given.kit ? '--no-frozen-lockfile' : '--frozen-lockfile', '--ignore-scripts']);
+need(['exec', 'playwright', 'install', 'chromium']);
+const tested = pnpm(['exec', 'playwright', 'test', '-c', 'e2e/review.config.ts'], {
   SMG_REVIEW_PORT: given.port,
   SMG_REVIEW_OUT: resolve(given.out),
   SMG_REVIEW_SCREENS: given.screens,
   SMG_REVIEW_WINDOWS: given.windows,
   SMG_REVIEW_NAMES: given.names,
 });
+await untilStopped(Number(given.port));
+process.exit(tested);
