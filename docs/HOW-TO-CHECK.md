@@ -540,7 +540,7 @@ the screens that use a changed kit part at the owner's three windows. It never w
 The kit's DELIVERY section then reports `checked in mini-games at <branch> <commit>: screens ..., no fault`
 or gives a note.
 
-**Current working branch: `docs/kit-review-pictures`**
+**Current working branch: `master`**
 
 Whenever a task opens a working branch, the same task changes this line to the branch's name in its
 first commit, and changes it back to `master` in its last commit, the one that is merged (CLAUDE.md,
@@ -599,4 +599,9 @@ rounds (a series' clock) and the start card's countdown: each needs the clock or
 no fast fixed setup reaches them (the sweep's `card` waits up to 30 s). A kit change that touches only those
 is looked at by the sweep or the played match, not by this command.
 
-Verified 2026-12-18 (see the DECISIONS entry O296): two screens, one window.
+The bots carry the Quick Test's short names (`bot-01`); the demo button's long names are not in these
+states yet (the longest names are looked at by `pnpm play` and the sweep).
+
+Verified 2026-12-18 (O296), from a fresh clone with the installed kit v0.66.4 packed as a tarball:
+`seasonal-target-result` and `guess-the-number-round` at `1279x663@1.5`, port 4520, both with the docked
+chat strip; the run stopped everything it started and left its ports free.
