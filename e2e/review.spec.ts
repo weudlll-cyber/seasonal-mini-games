@@ -8,13 +8,14 @@
  *                 ./sweepMatches `quickBody`): its waiting area, then, in one match, the round started by the
  *                 host, its result ended by the host and the match closed, each moment looked at by one
  *                 page per role and window (SMG_REVIEW_WINDOWS) in website mode with the docked chat strip.
- *                 Writes `<screen>-<window>.png` into SMG_REVIEW_OUT. No match is played: every state
+ *                 Writes `<screen>-<window>.png` into SMG_REVIEW_OUT, and `measures.json` beside them: each
+ *                 shot's fit scale and docked strip (./review/measure). No match is played: every state
  *                 is reached by the host's own buttons in seconds. A state that does not appear stops the run.
  * Depends on:     node:fs, node:path, @playwright/test, ./play/driver, ./play/stage, ./review/screens,
- *                 ./sweepMatches
+ *                 ./review/measure, ./sweepMatches
  * Spec:           docs/HOW-TO-CHECK.md §10
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { test, type Browser, type BrowserContext, type Page } from '@playwright/test';
@@ -32,6 +33,7 @@ import {
   type Screen,
   type Win,
 } from './review/screens.js';
+import { measureOf, type Measure } from './review/measure.js';
 import { quickBody } from './sweepMatches.js';
 
 const OUT = process.env['SMG_REVIEW_OUT'] ?? '';
@@ -94,10 +96,17 @@ async function viewsOf(
   return views;
 }
 
+// Each shot's numbers (the result's scale, the strip), read from the same page just before its picture.
+const measures: Record<string, Measure> = {};
+
 async function shoot(views: readonly View[], moment: Moment): Promise<void> {
   const shown = views.filter((v) => v.screen.moment === moment);
   await Promise.all(
-    shown.map((v) => v.page.screenshot({ path: join(OUT, `${v.screen.name}-${v.win.label}.png`) })),
+    shown.map(async (v) => {
+      const name = `${v.screen.name}-${v.win.label}`;
+      measures[name] = await measureOf(v.page);
+      await v.page.screenshot({ path: join(OUT, `${name}.png`) });
+    }),
   );
 }
 
@@ -165,6 +174,7 @@ test('the review pictures', async ({ browser }) => {
       if (rest.length > 0) await played(browser, driver, game, rest);
     }
   } finally {
+    writeFileSync(join(OUT, 'measures.json'), `${JSON.stringify(measures, null, 2)}\n`);
     await context.close();
   }
 });

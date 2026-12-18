@@ -564,7 +564,14 @@ pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder
   prints the names.
 - `--windows`: default `1280x630@1.5,1279x663@1.5,390x844` (the owner's three; a width and height, and
   a pixel ratio, 1 where none is given).
-- Output: `<screen>-<window>.png` in `--out`, for example `seasonal-target-result-1279x663@1.5.png`.
+- Output: `<screen>-<window>.png` in `--out`, for example `seasonal-target-result-1279x663@1.5.png`, and
+  `measures.json` beside them: per picture the result's fit scale (`data-sk-fit-scale` on
+  `[data-testid="result"]`; a phone's result is not fitted and the attribute is of no use there), the docked
+  chat dock's height (`[data-testid="chat-dock"]`, `getBoundingClientRect().height`, CSS px), the kit's tokens
+  `--sk-dock-strip-height` and `--sk-dock-need` and the height of each stand-in frame (`e2e/review/measure.ts`).
+  Read the numbers from this file, not off a picture (a picture at 1.5 shows 1.5 times the CSS px).
+- The run prints the preview's log, and the preview's scheduler complains once the run's teardown has dropped
+  its database; that is the end of the run, not a fault. Send the output to a file in `logs/`.
 
 What it does, in order: `pnpm install` (frozen lockfile; with `--kit` not frozen, scripts off), Chromium,
 then `e2e/review.config.ts` (a Playwright run of `e2e/review.spec.ts`): `pnpm preview:website` builds both
