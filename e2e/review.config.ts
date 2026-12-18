@@ -24,6 +24,10 @@ if (!Number.isInteger(SITE_PORT) || SITE_PORT < 1024 || SITE_PORT > 65_534) {
 }
 const SERVER_PORT = SITE_PORT + 1;
 const DATABASE = 'smg_review';
+// The spec's pages (./play/stage) read the site's port from this variable and, without it, go to the owner's
+// preview on 4410: set here, in the runner's own process, so the test workers inherit it (the web server's
+// copy is in `webServer.env` below).
+process.env['SMG_PREVIEW_PORT'] = String(SITE_PORT);
 
 export default defineConfig({
   testDir: '.',
