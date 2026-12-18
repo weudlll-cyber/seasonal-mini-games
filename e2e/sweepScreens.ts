@@ -113,7 +113,13 @@ const opening =
 // T150, at 100 % text: a desktop row's comment gives way first, with an ellipsis, its whole
 // text in its tooltip; never the guess or the answer.
 const COMMENT = 'cut text: [guess-list] span.round-comment';
-const ROUND = [COMMENT];
+// O279: Guess The Number's comment, in "Just in" and in the ranking, is shown whole or not at all; where
+// it does not fit it wraps below its one-line box, which clips it, so it is left out and nothing shows cut.
+const COMMENT_WHOLE = [
+  'cut by [just-in] span.gtn-comment',
+  'cut by [ranking-rows] span.gtn-rank-comment',
+];
+const ROUND = [COMMENT, ...COMMENT_WHOLE];
 // O99 (the owner's reference): in a series' pause the bar under "Round 3 in 0:11" runs down to
 // the next round, a step a second, so it is meant to keep moving.
 const COUNTDOWN: IntendedMotion = { selector: '.next-round-fill', decision: 'O99' };
