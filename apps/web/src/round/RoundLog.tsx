@@ -152,6 +152,49 @@ function useComments() {
   return { isOpen: (key: string, newest: boolean) => newest !== flipped.has(key), toggle };
 }
 
+// The rows of the list, newest first (a guess or an event).
+function LogRows(
+  p: LogProps & {
+    readonly rows: readonly Row[];
+    readonly comments: ReturnType<typeof useComments>;
+    readonly marks: ReturnType<typeof roundMarks>;
+    readonly newest: string | null;
+    readonly solo: boolean;
+  },
+): ReactElement {
+  const { comments } = p;
+  return (
+    <ol
+      // A component's list, not a list in prose: the kit's plain.css leaves it unmarked.
+      className="round-log-rows"
+      data-testid={LIST_IDS[p.kind]}
+      aria-live="polite"
+      data-sk-volatile
+    >
+      {p.rows.map((row) =>
+        row.kind === 'guess' ? (
+          <GuessLine
+            key={row.key}
+            guess={row.guess}
+            state={p.state}
+            viewerKey={p.viewerKey}
+            now={p.now}
+            phone={p.phone}
+            solo={p.solo}
+            marks={p.marks}
+            open={comments.isOpen(row.key, row.key === p.newest)}
+            toggle={() => {
+              comments.toggle(row.key);
+            }}
+          />
+        ) : (
+          <EventLine key={row.key} line={row.line} state={p.state} />
+        ),
+      )}
+    </ol>
+  );
+}
+
 export function RoundLog(p: LogProps): ReactElement {
   const comments = useComments();
   // The list is a Tab stop while it scrolls (WCAG 2.1.1).
@@ -186,34 +229,14 @@ export function RoundLog(p: LogProps): ReactElement {
             wholeRows
             leastRows={area ? leastRows(p.state.role) : 1}
           >
-            <ol
-              // A component's list, not a list in prose: the kit's plain.css leaves it unmarked.
-              className="round-log-rows"
-              data-testid={LIST_IDS[p.kind]}
-              aria-live="polite"
-              data-sk-volatile
-            >
-              {rows.map((row) =>
-                row.kind === 'guess' ? (
-                  <GuessLine
-                    key={row.key}
-                    guess={row.guess}
-                    state={p.state}
-                    viewerKey={p.viewerKey}
-                    now={p.now}
-                    phone={p.phone}
-                    solo={solo}
-                    marks={marks}
-                    open={comments.isOpen(row.key, row.key === newest)}
-                    toggle={() => {
-                      comments.toggle(row.key);
-                    }}
-                  />
-                ) : (
-                  <EventLine key={row.key} line={row.line} state={p.state} />
-                ),
-              )}
-            </ol>
+            <LogRows
+              {...p}
+              rows={rows}
+              comments={comments}
+              marks={marks}
+              newest={newest}
+              solo={solo}
+            />
           </ScrollBox>
         </div>
       )}

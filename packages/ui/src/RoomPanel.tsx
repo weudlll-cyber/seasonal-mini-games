@@ -50,6 +50,31 @@ type PanelProps = ComponentPropsWithoutRef<'div'> & {
   readonly rest?: boolean | undefined;
 };
 
+// The body: the area itself, or the kit's scroll box (the list that takes what an area leaves it when `rest`).
+function Body(p: {
+  readonly area: boolean | undefined;
+  readonly rest: boolean | undefined;
+  readonly floor: number | undefined;
+  readonly stop: ReturnType<typeof useScrollTabStop>;
+  readonly bodyClassName: string | undefined;
+  readonly children: ReactNode;
+}): ReactElement {
+  const extra = p.bodyClassName ?? '';
+  if (p.area === true) {
+    return <div className={`room-panel-body sk-list-area ${extra}`}>{p.children}</div>;
+  }
+  return (
+    <ScrollBox
+      boxRef={p.stop}
+      wholeRows
+      {...(p.rest === true && p.floor !== undefined ? { leastRows: p.floor } : {})}
+      className={`room-panel-body ${p.rest === true ? 'sk-list-rest ' : ''}${extra}`}
+    >
+      {p.children}
+    </ScrollBox>
+  );
+}
+
 export function RoomPanel({
   label,
   bodyClassName,
@@ -72,18 +97,9 @@ export function RoomPanel({
       data-floor={floor === undefined || rest === true ? undefined : 'rows'}
     >
       {head}
-      {area === true ? (
-        <div className={`room-panel-body sk-list-area ${bodyClassName ?? ''}`}>{children}</div>
-      ) : (
-        <ScrollBox
-          boxRef={stop}
-          wholeRows
-          {...(rest === true && floor !== undefined ? { leastRows: floor } : {})}
-          className={`room-panel-body ${rest === true ? 'sk-list-rest ' : ''}${bodyClassName ?? ''}`}
-        >
-          {children}
-        </ScrollBox>
-      )}
+      <Body area={area} rest={rest} floor={floor} stop={stop} bodyClassName={bodyClassName}>
+        {children}
+      </Body>
     </Tag>
   );
 }
