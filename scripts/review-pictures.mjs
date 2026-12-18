@@ -36,15 +36,21 @@ function args(argv) {
   return out;
 }
 
-// pnpm, as the script was started (its own JS file), else by name.
+// pnpm, as the script was started (`npm_execpath`: its JS file run by node, or its own binary), else by
+// name (a shell on Windows, where the name is a .cmd file).
 function pnpm(params, env = {}) {
   const exec = process.env['npm_execpath'];
-  const [file, head] = exec && /pnpm/.test(exec) ? [process.execPath, [exec]] : ['pnpm', []];
+  const named = exec === undefined || !/pnpm/.test(exec);
+  const [file, head] = named
+    ? ['pnpm', []]
+    : /\.[cm]?js$/.test(exec)
+      ? [process.execPath, [exec]]
+      : [exec, []];
   const run = spawnSync(file, [...head, ...params], {
     cwd: ROOT,
     stdio: 'inherit',
     env: { ...process.env, ...env },
-    shell: file === 'pnpm' && process.platform === 'win32',
+    shell: named && process.platform === 'win32',
   });
   if (run.status !== 0) process.exit(run.status ?? 1);
 }
