@@ -66,7 +66,13 @@
   margin-bottom: var(--sk-space-1);
 }
 
-.mg-stage[data-scene='phone'] .mg-scene > .mg-hide {
+.mg-stage[data-scene='phone'] .mg-below {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sk-space-1);
+}
+
+.mg-stage[data-scene='phone'] .mg-below > .mg-hide {
   align-self: center;
 }
 

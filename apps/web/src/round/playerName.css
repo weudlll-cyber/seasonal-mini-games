@@ -29,8 +29,11 @@
   vertical-align: bottom;
 }
 
+/* The steps drop under the name where the column is too narrow for both, so the column's least width is
+   the name's (K177, O292), not the name plus its steps. */
 .player-label {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   min-width: 0;
 }

@@ -169,7 +169,8 @@
   bottom: var(--sk-space-1);
 }
 
-.mg-scene > .mg-hide {
+.mg-scene > .mg-hide,
+.mg-below > .mg-hide {
   padding: 0 var(--sk-space-2);
   color: var(--game-on-stage);
   background: var(--game-veil);
