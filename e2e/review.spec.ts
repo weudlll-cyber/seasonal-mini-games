@@ -81,7 +81,15 @@ async function makeMatch(
     // `demo` gives the bots the demo button's long names (the server's DEMO_NAMES); the rest of the body is ours.
     quickBody(game, { seedText: 'look', bots: 29, lobby: true, demo: LONG_NAMES, ...body }),
   );
-  if (made === null) throw new Error(`${game}: the Quick Test made no match`);
+  if (made === null) {
+    // The refusal's status, from the browser's own record of its last request.
+    const status = await driver.evaluate(
+      () =>
+        (performance.getEntriesByType('resource').at(-1) as PerformanceResourceTiming | undefined)
+          ?.responseStatus,
+    );
+    throw new Error(`${game}: the Quick Test made no match (status ${String(status)})`);
+  }
   return made.matchCode;
 }
 
@@ -133,30 +141,10 @@ async function firstGuess(browser: Browser, code: string, game: string): Promise
   await page.context().close();
 }
 
-// A bot can end a round of a game that a first success ends (Bomb Defusal) before the round is seen open.
-class RoundOverEarly extends Error {}
-const ATTEMPTS = 4;
-
-// One match again, new, when a bot ended the round before it was seen (the bots' first moves are seconds
-// after the opening and their arrival is timed, so a seed does not hold it back every time).
+// The round, its result and the closed match, in one match, by the host's own buttons. A bot can end a round of
+// a game that a first success ends (Bomb Defusal) before it is seen open: the round's screens then cannot be
+// made and stop the run; the result's go on without the player's own row (said on the console).
 async function played(browser: Browser, driver: Page, game: string, screens: readonly Screen[]) {
-  for (let attempt = 1; ; attempt += 1) {
-    try {
-      await playedOnce(browser, driver, game, screens);
-      return;
-    } catch (error) {
-      if (!(error instanceof RoundOverEarly) || attempt === ATTEMPTS) throw error;
-    }
-  }
-}
-
-// The round, its result and the closed match, in one match, by the host's own buttons.
-async function playedOnce(
-  browser: Browser,
-  driver: Page,
-  game: string,
-  screens: readonly Screen[],
-) {
   const code = await makeMatch(driver, game, { countdownS: 3 });
   const views = await viewsOf(browser, code, screens);
   try {
@@ -164,12 +152,19 @@ async function playedOnce(
     await hostClicks(driver, 'start-round');
     await driver.keyboard.press('Escape');
     await driver.locator(`${OPEN_ROUND}, ${RESULT}`).first().waitFor({ timeout: 120_000 });
-    if ((await driver.locator(OPEN_ROUND).count()) === 0) throw new RoundOverEarly(game);
-    await firstGuess(browser, code, game);
-    await settle(driver, 2_000);
-    await shoot(views, 'round');
-    await hostClicks(driver, 'end-round');
-    await driver.keyboard.press('Escape');
+    if ((await driver.locator(OPEN_ROUND).count()) > 0) {
+      await firstGuess(browser, code, game);
+      await settle(driver, 2_000);
+      await shoot(views, 'round');
+      await hostClicks(driver, 'end-round');
+      await driver.keyboard.press('Escape');
+    } else if (views.some((v) => v.screen.moment === 'round')) {
+      throw new Error(`${game}: a bot ended the round before it was seen`);
+    } else {
+      console.warn(
+        `${game}: a bot ended the round before it was seen; the player has no row of their own`,
+      );
+    }
     await driver.locator(RESULT).first().waitFor({ timeout: 60_000 });
     await settle(driver, 5_000);
     await shoot(views, 'result');
@@ -181,9 +176,7 @@ async function playedOnce(
     await shoot(views, 'match-over');
   } catch (error) {
     // A state that does not appear stops the run; the host's page then shows where it stands.
-    if (!(error instanceof RoundOverEarly)) {
-      await driver.screenshot({ path: join(OUT, `failed-${game}.png`) });
-    }
+    await driver.screenshot({ path: join(OUT, `failed-${game}.png`) });
     throw error;
   } finally {
     await call(driver, `/matches/${code}/close`, {}).catch(() => null);
