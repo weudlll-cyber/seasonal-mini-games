@@ -4,14 +4,15 @@
  * @brief  The kit's review pictures: one command that makes named screens of this game as PNG files.
  *
  * Responsibility: `pnpm review:pictures --out <folder> --port <port> [--kit <path>] [--screens a,b|all]
- *                 [--windows 1280x630@1.5,...]`, run in a fresh clone of the working branch
+ *                 [--windows 1280x630@1.5,...] [--names long|short]`, run in a fresh clone of the working branch
  *                 (docs/HOW-TO-CHECK.md §10). It installs (with `--kit`, the kit from that tarball or
  *                 folder instead of the version in package.json: the clone's pnpm-workspace.yaml gets
  *                 one `overrides` line, which is why it belongs in a scratch clone), then runs
  *                 e2e/review.config.ts: the preview in website mode on `--port` and the next one,
  *                 on its own throwaway database `smg_review`, the screens of e2e/review/screens.ts at
  *                 the windows (default: the owner's three), one `<screen>-<window>.png` each in
- *                 `--out`. It never reads or writes a `.env` file and never touches the development
+ *                 `--out`. The bots have the demo button's long names (`--names long`, the default) or the Quick
+ *                 Test's short ones. It never reads or writes a `.env` file and never touches the development
  *                 database; everything it starts is stopped by its own run and the database dropped.
  * Depends on:     node:child_process, node:fs, node:path, pnpm, Docker (the development PostgreSQL)
  * Used by:        package.json script `review:pictures`
@@ -26,10 +27,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const OWNER_WINDOWS = '1280x630@1.5,1279x663@1.5,390x844';
 
 function args(argv) {
-  const out = { screens: 'all', windows: OWNER_WINDOWS };
+  const out = { screens: 'all', windows: OWNER_WINDOWS, names: 'long' };
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i];
-    if (['--out', '--port', '--kit', '--screens', '--windows'].includes(flag)) {
+    if (['--out', '--port', '--kit', '--screens', '--windows', '--names'].includes(flag)) {
       out[flag.slice(2)] = argv[(i += 1)];
     } else throw new Error(`unknown argument ${flag}`);
   }
@@ -66,6 +67,7 @@ function useKit(kit) {
 
 const given = args(process.argv.slice(2));
 if (!given.out || !given.port) throw new Error('--out <folder> and --port <free port> are needed');
+if (!['long', 'short'].includes(given.names)) throw new Error('--names is long or short');
 if (given.kit) useKit(given.kit);
 pnpm(['install', given.kit ? '--no-frozen-lockfile' : '--frozen-lockfile', '--ignore-scripts']);
 pnpm(['exec', 'playwright', 'install', 'chromium']);
@@ -74,4 +76,5 @@ pnpm(['exec', 'playwright', 'test', '-c', 'e2e/review.config.ts'], {
   SMG_REVIEW_OUT: resolve(given.out),
   SMG_REVIEW_SCREENS: given.screens,
   SMG_REVIEW_WINDOWS: given.windows,
+  SMG_REVIEW_NAMES: given.names,
 });

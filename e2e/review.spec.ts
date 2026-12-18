@@ -4,7 +4,8 @@
  * @brief  The review pictures: named screens of the fixed hardest states, one PNG per screen and window.
  *
  * Responsibility: for each game that has a screen asked for (SMG_REVIEW_SCREENS, names from ./review/screens),
- *                 one Quick Test match with 29 bots on seed "look" (the sweep's quiet bots,
+ *                 one Quick Test match with 29 bots (SMG_REVIEW_NAMES: the demo button's long names, or `bot-01`...)
+ *                 on seed "look" (the sweep's quiet bots,
  *                 ./sweepMatches `quickBody`): its waiting area, then, in one match, the round started by the
  *                 host, its result ended by the host and the match closed, each moment looked at by one
  *                 page per role and window (SMG_REVIEW_WINDOWS) in website mode with the docked chat strip.
@@ -39,6 +40,7 @@ import { quickBody } from './sweepMatches.js';
 const OUT = process.env['SMG_REVIEW_OUT'] ?? '';
 const SCREENS = pick(process.env['SMG_REVIEW_SCREENS'] ?? 'all');
 const WINDOWS = parseWindows(process.env['SMG_REVIEW_WINDOWS'] ?? OWNER_WINDOWS);
+const LONG_NAMES = (process.env['SMG_REVIEW_NAMES'] ?? 'long') === 'long';
 const IN_THE_MATCH = '[data-testid="waiting-area"], [data-testid="round-view"]';
 const RESULT = '[data-testid="mind-result"], [data-testid="result"]';
 const OPEN_ROUND = '[data-testid="round-view"][data-status="open"]';
@@ -76,7 +78,8 @@ async function makeMatch(
   const made = await call<{ matchCode: string }>(
     driver,
     '/dev/quicktest',
-    quickBody(game, { seedText: 'look', bots: 29, lobby: true, ...body }),
+    // `demo` gives the bots the demo button's long names (the server's DEMO_NAMES); the rest of the body is ours.
+    quickBody(game, { seedText: 'look', bots: 29, lobby: true, demo: LONG_NAMES, ...body }),
   );
   if (made === null) throw new Error(`${game}: the Quick Test made no match`);
   return made.matchCode;
