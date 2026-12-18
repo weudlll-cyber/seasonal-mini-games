@@ -56,6 +56,12 @@
   gap: 0.15rem 0.5rem;
 }
 
+/* In the Players panel the steps drop under the name where the column is too narrow for both, so the column's least
+   width is the name's (K177, O292), not the name plus its steps. (A table keeps them beside it: its rows stay low.) */
+.round-player-list .player-label {
+  flex-wrap: wrap;
+}
+
 .round-player-list :is(li, .round-player-row) {
   grid-column: 1 / -1;
   display: grid;

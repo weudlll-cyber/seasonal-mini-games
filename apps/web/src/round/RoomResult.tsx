@@ -179,10 +179,6 @@ export function RoomResult(p: RoomProps): ReactElement {
       >
         <FirstPart {...p} lists={lists} />
         <RoomLists {...p} phone={phone} lists={lists} board={board} />
-        {/* The grid's rows as one fixed part: they hold the lowest panels' margin, which no panel's box does. */}
-        {phone ? null : (
-          <span className="room-result-rows" data-sk-fit-fixed="" aria-hidden="true" />
-        )}
       </div>
     </section>
   );

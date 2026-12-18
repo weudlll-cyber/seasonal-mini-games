@@ -56,18 +56,6 @@
   width: 100%;
 }
 
-/* A table that stands alone (a spectator's) keeps the room under it as its own margin: the kit's fit
-   counts a box only as high as its fixed part as full, and would draw the table at its floor (measured
-   on kit v0.66.2: fit 0.6 at 390 x 844 without it). A named exception to the rule against workarounds,
-   kept until the kit's fix of `dist/fitMeasure.js:133` (docs/OPEN.md, "finding A"); then it goes. */
-.mg-stage[data-scene='phone'] .mg-scene:has(> .mg-table:only-child) {
-  padding-bottom: 0;
-}
-
-.mg-stage[data-scene='phone'] .mg-table:only-child {
-  margin-bottom: var(--sk-space-1);
-}
-
 .mg-stage[data-scene='phone'] .mg-below {
   display: flex;
   flex-direction: column;

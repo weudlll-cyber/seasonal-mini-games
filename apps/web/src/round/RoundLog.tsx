@@ -101,9 +101,11 @@ export function logSize(p: Omit<LogProps, 'kind' | 'phone'>): number {
   return guessesOf(all).length + eventsOf(all).length;
 }
 
-// The rows a split game's phone log always shows whole (owner decision of 2026-12-18, O293): a spectator's three, a
-// player's one, whose scene (the table, its line, "Hide my switches") keeps the room it needs at the kit's fit floor.
-const leastRows = (role: RoundStateView['role']): number => (role === 'player' ? 1 : 3);
+// The rows a split game's phone log always shows whole (owner decision of 2026-12-18, O293): a spectator's three; a
+// player's none of its own: the scene (the table, its line, "Hide my switches") keeps the room it needs at the kit's
+// fit floor, and the log shows the whole rows that are left (a floor of one row made the screen scroll when the newest
+// row, a long name with its steps, took two lines).
+const leastRows = (role: RoundStateView['role']): number => (role === 'player' ? 0 : 3);
 
 const LIST_IDS = { main: 'guess-list', all: 'all-list' } as const;
 
