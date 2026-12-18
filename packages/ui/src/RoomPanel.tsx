@@ -42,6 +42,9 @@ type PanelProps = ComponentPropsWithoutRef<'div'> & {
   readonly floor?: number | undefined;
   // Stays above the scrolling body.
   readonly head?: ReactNode;
+  // Stays under the scrolling body: a line that is not one of the list's rows (the placings' team line), so the kit's
+  // least height, measured from the rows, is not followed by content that makes the body scroll and hide a row.
+  readonly foot?: ReactNode;
   // The panel is an area that ends with a scrolling list (the kit's `sk-list-area`, v0.66.2): its body is the area, not a
   // scroller, and a panel inside it with `rest` is the list that takes what is left of it.
   readonly area?: boolean | undefined;
@@ -82,6 +85,7 @@ export function RoomPanel({
   className,
   floor,
   head,
+  foot,
   area,
   rest,
   children,
@@ -100,6 +104,7 @@ export function RoomPanel({
       <Body area={area} rest={rest} floor={floor} stop={stop} bodyClassName={bodyClassName}>
         {children}
       </Body>
+      {foot}
     </Tag>
   );
 }

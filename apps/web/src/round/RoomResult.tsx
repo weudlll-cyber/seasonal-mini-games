@@ -67,10 +67,20 @@ function partOf(p: RoomProps, which: 'reveal' | 'history'): ReactElement {
 const PLACES = 3;
 const ONE = 1;
 
+// A board game's result (Seasonal Target): the board stands beside the panels.
+const isBoard = (game: GameWeb): boolean =>
+  game.layout === 'board' || game.resultLayout === 'board';
+
 // The first part: the end in words with the proof, the stage, the placings.
 function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
   const { state, game, viewerKey, lists } = p;
   const { headline, lines } = headlineOf(state, game);
+  // A list game's team line stands under the scrolling rows, not in the box: in the box it makes the box scroll, and
+  // the kit's strip (its least height does not count one after the last row) then hides the third place (O179). A
+  // board game's column has not the room for the line as part of the panel's least height (Target's result at
+  // 1280 x 630 fell to the fit floor), so there it stays in the box.
+  const line = <TeamLine state={state} />;
+  const underRows = !isBoard(game);
   return (
     <div className="room-result-first" data-testid="result-first">
       <header className="room-result-head" data-sk-fit-fixed="">
@@ -87,6 +97,7 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
         label="Placings"
         aria-labelledby="placings-title"
         floor={lists ? PLACES : undefined}
+        foot={underRows ? line : undefined}
         data-sk-fit-fixed=""
       >
         <Placings
@@ -95,7 +106,7 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
           viewerKey={viewerKey}
           marks={roundMarks(state, game, viewerKey)}
           title={<h2 id="placings-title">Placings</h2>}
-          foot={<TeamLine state={state} />}
+          foot={underRows ? undefined : line}
         />
       </RoomPanel>
     </div>
@@ -155,7 +166,7 @@ function RoomLists(
 export function RoomResult(p: RoomProps): ReactElement {
   const { state, game } = p;
   const hasNext = p.next !== undefined;
-  const board = game.layout === 'board' || game.resultLayout === 'board';
+  const board = isBoard(game);
   // The grid fills the height above the chat on a desktop; its scale (O111) follows the screen.
   // A phone's result is as tall as its parts and the page scrolls: it is not fitted.
   const phone = useDockView() === 'phone';
