@@ -1,0 +1,77 @@
+/**
+ * @file   scripts/review-pictures.mjs
+ * @module scripts
+ * @brief  The kit's review pictures: one command that makes named screens of this game as PNG files.
+ *
+ * Responsibility: `pnpm review:pictures --out <folder> --port <port> [--kit <path>] [--screens a,b|all]
+ *                 [--windows 1280x630@1.5,...]`, run in a fresh clone of the working branch
+ *                 (docs/HOW-TO-CHECK.md §10). It installs (with `--kit`, the kit from that tarball or
+ *                 folder instead of the version in package.json: the clone's pnpm-workspace.yaml gets
+ *                 one `overrides` line, which is why it belongs in a scratch clone), then runs
+ *                 e2e/review.config.ts: the preview in website mode on `--port` and the next one,
+ *                 on its own throwaway database `smg_review`, the screens of e2e/review/screens.ts at
+ *                 the windows (default: the owner's three), one `<screen>-<window>.png` each in
+ *                 `--out`. It never reads or writes a `.env` file and never touches the development
+ *                 database; everything it starts is stopped by its own run and the database dropped.
+ * Depends on:     node:child_process, node:fs, node:path, pnpm, Docker (the development PostgreSQL)
+ * Used by:        package.json script `review:pictures`
+ * Spec:           docs/HOW-TO-CHECK.md §10
+ */
+import { spawnSync } from 'node:child_process';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const OWNER_WINDOWS = '1280x630@1.5,1279x663@1.5,390x844';
+
+function args(argv) {
+  const out = { screens: 'all', windows: OWNER_WINDOWS };
+  for (let i = 0; i < argv.length; i += 1) {
+    const flag = argv[i];
+    if (['--out', '--port', '--kit', '--screens', '--windows'].includes(flag)) {
+      out[flag.slice(2)] = argv[(i += 1)];
+    } else throw new Error(`unknown argument ${flag}`);
+  }
+  return out;
+}
+
+// pnpm, as the script was started (`npm_execpath`: its JS file run by node, or its own binary), else by
+// name (a shell on Windows, where the name is a .cmd file).
+function pnpm(params, env = {}) {
+  const exec = process.env['npm_execpath'];
+  const named = exec === undefined || !/pnpm/.test(exec);
+  const [file, head] = named
+    ? ['pnpm', []]
+    : /\.[cm]?js$/.test(exec)
+      ? [process.execPath, [exec]]
+      : [exec, []];
+  const run = spawnSync(file, [...head, ...params], {
+    cwd: ROOT,
+    stdio: 'inherit',
+    env: { ...process.env, ...env },
+    shell: named && process.platform === 'win32',
+  });
+  if (run.status !== 0) process.exit(run.status ?? 1);
+}
+
+// The kit build to put in: a tarball (`file:`) or a folder (`link:`), by one `overrides` line.
+function useKit(kit) {
+  const path = resolve(kit).replaceAll('\\', '/');
+  const spec = `${statSync(kit).isDirectory() ? 'link' : 'file'}:${path}`;
+  const file = resolve(ROOT, 'pnpm-workspace.yaml');
+  const text = readFileSync(file, 'utf8');
+  writeFileSync(file, text.replace(/^overrides:\n/m, `overrides:\n  '@seasonal/kit': '${spec}'\n`));
+}
+
+const given = args(process.argv.slice(2));
+if (!given.out || !given.port) throw new Error('--out <folder> and --port <free port> are needed');
+if (given.kit) useKit(given.kit);
+pnpm(['install', given.kit ? '--no-frozen-lockfile' : '--frozen-lockfile', '--ignore-scripts']);
+pnpm(['exec', 'playwright', 'install', 'chromium']);
+pnpm(['exec', 'playwright', 'test', '-c', 'e2e/review.config.ts'], {
+  SMG_REVIEW_PORT: given.port,
+  SMG_REVIEW_OUT: resolve(given.out),
+  SMG_REVIEW_SCREENS: given.screens,
+  SMG_REVIEW_WINDOWS: given.windows,
+});

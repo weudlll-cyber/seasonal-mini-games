@@ -11,7 +11,8 @@
  */
 import type { Page } from '@playwright/test';
 
-export const SITE = 'http://127.0.0.1:4410';
+// The owner's preview port; the review pictures' run names its own (SMG_PREVIEW_PORT, ../review.config).
+export const SITE = `http://127.0.0.1:${process.env['SMG_PREVIEW_PORT'] ?? '4410'}`;
 const API = `${SITE}/games/mini-games/api/v1`;
 
 export const gameUrl = (route: string): string => `${SITE}/games/mini-games/#/${route}`;

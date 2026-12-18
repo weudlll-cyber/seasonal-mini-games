@@ -47,8 +47,8 @@ export function localDatabase(url: string): LocalDatabase {
   return { url, name, port: parsed.port };
 }
 
-// The automated runs' databases (09 §1.1): Playwright's, journey 36's and the load check's.
-const TEST_DATABASES = new Set(['smg_test', 'smg_e2e_website', 'smg_load']);
+// The automated runs' databases (09 §1.1): Playwright's, journey 36's, the load check's and the review pictures'.
+const TEST_DATABASES = new Set(['smg_test', 'smg_e2e_website', 'smg_load', 'smg_review']);
 
 export function testDatabase(url: string): LocalDatabase {
   const db = localDatabase(url);

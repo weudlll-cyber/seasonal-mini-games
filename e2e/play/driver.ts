@@ -9,7 +9,7 @@
  *                 every 20 s, or picks its card in Mind Games, so that it is not timed out; the
  *                 player who is timed out never guesses. A nightly run plays the day's case (O277).
  * Depends on:     @playwright/test, ./stage
- * Used by:        ./script
+ * Used by:        ./script, ../review.spec (`GUESSES`, `hostClicks`)
  * Spec:           docs/spec/09-testing-strategy.md §7; kit HANDBOOK "The played match"
  */
 import type { Page } from '@playwright/test';
@@ -20,7 +20,7 @@ const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'pu
 const turned = <T>(all: readonly T[], n: number): T[] => [...all.slice(n), ...all.slice(0, n)];
 
 // The player's n-th guess: unlikely to win, and never one already made.
-const GUESSES: Readonly<Record<string, (n: number) => unknown>> = {
+export const GUESSES: Readonly<Record<string, (n: number) => unknown>> = {
   'guess-the-number': (n) => 3 + n,
   safecracker: (n) => turned(['0', '1', '2', '3', '4', '5'], n % 6).join(''),
   'bomb-defusal': (n) => turned(WIRES, n % 8).slice(0, 6),
@@ -63,7 +63,7 @@ export async function startDemo(host: Page, game: string): Promise<string> {
   return /#\/match\/(\w+)/.exec(host.url())?.[1] ?? '';
 }
 
-async function hostClicks(host: Page, control: string): Promise<void> {
+export async function hostClicks(host: Page, control: string): Promise<void> {
   if (!(await host.getByTestId('host-console').isVisible())) {
     await host.getByTestId('host-menu').click();
   }

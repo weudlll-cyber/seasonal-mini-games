@@ -11,7 +11,7 @@
  *                 still open are listed for the caller to abort. The lobby's one open match is
  *                 `withOpenMatch`.
  * Depends on:     ./play
- * Used by:        ./sweepScreens
+ * Used by:        ./sweepScreens, ./review.spec (`quickBody`)
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47)
  */
 import type { Browser } from '@playwright/test';
@@ -33,26 +33,37 @@ interface Maker {
   readonly end: (code: string) => Promise<void>;
 }
 
+// The Quick Test's body for a match that stays as it is while someone looks (the sweep's, and the
+// review pictures', ./review.spec); `body` overrides it.
+export function quickBody(game: string, body: Body = {}): Body {
+  return {
+    gameId: game,
+    seedText: 'acorn',
+    bots: 3,
+    rangeHigh: 1_000_000,
+    botDelayS: 120,
+    fast: false,
+    // A round that stays: nobody timed out while the sweep looks.
+    settings: {
+      'round.inactivityLimitS': 0,
+      // A series of long rounds, so a result always has a pause and a next round after it.
+      ...(game === 'mind-games'
+        ? { 'mind.totalS': 600, 'mind.rounds': 10, 'mind.pauseS': 120 }
+        : {}),
+    },
+    ...body,
+  };
+}
+
 function makerOf(p: Person, game: string, codes: string[]): Maker {
   return {
     make: async (body) => {
-      const started = await call<{ matchCode: string }>(p, 'POST', '/dev/quicktest', {
-        gameId: game,
-        seedText: 'acorn',
-        bots: 3,
-        rangeHigh: 1_000_000,
-        botDelayS: 120,
-        fast: false,
-        // A round that stays: nobody timed out while the sweep looks.
-        settings: {
-          'round.inactivityLimitS': 0,
-          // A series of long rounds, so a result always has a pause and a next round after it.
-          ...(game === 'mind-games'
-            ? { 'mind.totalS': 600, 'mind.rounds': 10, 'mind.pauseS': 120 }
-            : {}),
-        },
-        ...body,
-      });
+      const started = await call<{ matchCode: string }>(
+        p,
+        'POST',
+        '/dev/quicktest',
+        quickBody(game, body),
+      );
       codes.push(started.matchCode);
       return started.matchCode;
     },
