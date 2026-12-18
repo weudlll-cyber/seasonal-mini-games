@@ -1,0 +1,170 @@
+/**
+ * @file   e2e/review.spec.ts
+ * @module e2e
+ * @brief  The review pictures: named screens of the fixed hardest states, one PNG per screen and window.
+ *
+ * Responsibility: for each game that has a screen asked for (SMG_REVIEW_SCREENS, names from ./review/screens),
+ *                 one Quick Test match with 29 bots on seed "look" (the sweep's quiet bots,
+ *                 ./sweepMatches `quickBody`): its waiting area, then, in one match, the round started by the
+ *                 host, its result ended by the host and the match closed, each moment looked at by one
+ *                 page per role and window (SMG_REVIEW_WINDOWS) in website mode with the docked chat strip.
+ *                 Writes `<screen>-<window>.png` into SMG_REVIEW_OUT. No match is played: every state
+ *                 is reached by the host's own buttons in seconds. A state that does not appear stops the run.
+ * Depends on:     node:fs, node:path, @playwright/test, ./play/driver, ./play/stage, ./review/screens,
+ *                 ./sweepMatches
+ * Spec:           docs/HOW-TO-CHECK.md §10
+ */
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+
+import { GUESSES, hostClicks } from './play/driver.js';
+import { call, gameUrl, signIn } from './play/stage.js';
+import {
+  GAMES,
+  MEMBERS,
+  OWNER_WINDOWS,
+  parseWindows,
+  pick,
+  type Moment,
+  type Role,
+  type Screen,
+  type Win,
+} from './review/screens.js';
+import { quickBody } from './sweepMatches.js';
+
+const OUT = process.env['SMG_REVIEW_OUT'] ?? '';
+const SCREENS = pick(process.env['SMG_REVIEW_SCREENS'] ?? 'all');
+const WINDOWS = parseWindows(process.env['SMG_REVIEW_WINDOWS'] ?? OWNER_WINDOWS);
+const IN_THE_MATCH = '[data-testid="waiting-area"], [data-testid="round-view"]';
+const RESULT = '[data-testid="mind-result"], [data-testid="result"]';
+const OPEN_ROUND = '[data-testid="round-view"][data-status="open"]';
+
+interface View {
+  readonly screen: Screen;
+  readonly win: Win;
+  readonly page: Page;
+}
+
+// A signed-in page of one member at one window, on the match; a player joins first.
+async function openPage(browser: Browser, role: Role, win: Win, code: string): Promise<Page> {
+  const context: BrowserContext = await browser.newContext({
+    viewport: { width: win.width, height: win.height },
+    deviceScaleFactor: win.dpr,
+    colorScheme: 'light',
+  });
+  const page = await context.newPage();
+  await signIn(page, MEMBERS[role]);
+  await page.goto(gameUrl(`match/${code}`));
+  await page.locator(IN_THE_MATCH).first().waitFor();
+  const join = page.getByTestId('join');
+  if (role === 'player' && (await join.isVisible())) {
+    await join.click();
+    await join.waitFor({ state: 'detached' });
+  }
+  return page;
+}
+
+async function makeMatch(
+  driver: Page,
+  game: string,
+  body: Record<string, unknown>,
+): Promise<string> {
+  const made = await call<{ matchCode: string }>(
+    driver,
+    '/dev/quicktest',
+    quickBody(game, { seedText: 'look', bots: 29, lobby: true, ...body }),
+  );
+  if (made === null) throw new Error(`${game}: the Quick Test made no match`);
+  return made.matchCode;
+}
+
+async function viewsOf(
+  browser: Browser,
+  code: string,
+  screens: readonly Screen[],
+): Promise<readonly View[]> {
+  const views: View[] = [];
+  for (const screen of screens) {
+    for (const win of WINDOWS) {
+      views.push({ screen, win, page: await openPage(browser, screen.role, win, code) });
+    }
+  }
+  return views;
+}
+
+async function shoot(views: readonly View[], moment: Moment): Promise<void> {
+  const shown = views.filter((v) => v.screen.moment === moment);
+  await Promise.all(
+    shown.map((v) => v.page.screenshot({ path: join(OUT, `${v.screen.name}-${v.win.label}.png`) })),
+  );
+}
+
+const settle = (page: Page, ms: number): Promise<void> => page.waitForTimeout(ms);
+
+// The waiting area, before any round.
+async function waiting(browser: Browser, driver: Page, game: string, screens: readonly Screen[]) {
+  const code = await makeMatch(driver, game, {});
+  const views = await viewsOf(browser, code, screens);
+  await settle(driver, 2_000);
+  await shoot(views, 'waiting');
+  await call(driver, `/matches/${code}/close`, {});
+  await Promise.all(views.map((v) => v.page.context().close()));
+}
+
+// One player's first guess, so the match has its own row (the viewer's pinned row).
+async function firstGuess(browser: Browser, code: string, game: string): Promise<void> {
+  const page = await openPage(browser, 'player', WINDOWS[0] as Win, code);
+  const round = (await call<{ round: { id: string } | null }>(page, `/matches/${code}`))?.round;
+  if (round) await call(page, `/rounds/${round.id}/guesses`, { value: GUESSES[game]?.(0) });
+  await page.context().close();
+}
+
+// The round, its result and the closed match, in one match, by the host's own buttons.
+async function played(browser: Browser, driver: Page, game: string, screens: readonly Screen[]) {
+  const code = await makeMatch(driver, game, { countdownS: 3 });
+  const views = await viewsOf(browser, code, screens);
+  try {
+    await driver.goto(gameUrl(`match/${code}`));
+    await hostClicks(driver, 'start-round');
+    await driver.keyboard.press('Escape');
+    await driver.locator(OPEN_ROUND).first().waitFor({ timeout: 120_000 });
+    await firstGuess(browser, code, game);
+    await settle(driver, 2_000);
+    await shoot(views, 'round');
+    await hostClicks(driver, 'end-round');
+    await driver.keyboard.press('Escape');
+    await driver.locator(RESULT).first().waitFor({ timeout: 60_000 });
+    await settle(driver, 5_000);
+    await shoot(views, 'result');
+    await call(driver, `/matches/${code}/close`, {});
+    for (const v of views.filter((x) => x.screen.moment === 'match-over')) {
+      await v.page.getByTestId('match-summary').waitFor({ timeout: 30_000 });
+    }
+    await settle(driver, 3_000);
+    await shoot(views, 'match-over');
+  } finally {
+    await call(driver, `/matches/${code}/close`, {}).catch(() => null);
+    await Promise.all(views.map((v) => v.page.context().close()));
+  }
+}
+
+test('the review pictures', async ({ browser }) => {
+  test.setTimeout(1_800_000);
+  mkdirSync(OUT, { recursive: true });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 630 } });
+  try {
+    const driver = await context.newPage();
+    await signIn(driver, MEMBERS.host);
+    for (const game of GAMES) {
+      const own = SCREENS.filter((s) => s.game === game);
+      const first = own.filter((s) => s.moment === 'waiting');
+      const rest = own.filter((s) => s.moment !== 'waiting');
+      if (first.length > 0) await waiting(browser, driver, game, first);
+      if (rest.length > 0) await played(browser, driver, game, rest);
+    }
+  } finally {
+    await context.close();
+  }
+});

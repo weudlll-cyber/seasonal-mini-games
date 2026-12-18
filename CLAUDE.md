@@ -53,8 +53,8 @@ Since 2026-12-14 (DECISIONS O248). Where a line elsewhere in this file differs, 
   rework it at its cause instead of repairing it again.
 - After each change, a small test of exactly what changed: the unit tests of the touched files, and
   the changed part on one screen in one window ("How we check", O263).
-- One final test at the end, only when all small tests pass (and a kit release the task names is
-  adopted): the screens the task touched, opened directly (demo state, scene or dev route) at the
+- One final test at the end, only when all small tests pass (a kit adoption is no reason for one, "How we
+  check", O296): the screens the task touched, opened directly (demo state, scene or dev route) at the
   three windows, with the longest names and full content, every picture looked at full size. No
   played matches, no long runs; one game's test at a time on this machine, leaving cores free.
 - What needs the owner (whether something is meant, or a change to how a screen looks by design) does
@@ -87,7 +87,7 @@ sheet.
 - **"Done" for a piece means built, pushed and quick-checked.**
 - **A small task:** check tiers 1 and 2 below. Do not wait for CI between the pieces of a chain,
   look at the latest run once at its end and before a merge, and fix a red run on the same branch.
-- **A big move** (a kit adoption, a migration, many known changes):
+- **A big move** (a migration, many known changes; a kit adoption is none, below):
   1. Build all changes first; between them only the typecheck, the lint of the touched files and
      the unit tests of the touched package. Then one round of the real checks, each once: the
      browser specs that cover the changes, the played match, a rehearsal where ops
@@ -106,6 +106,21 @@ sheet.
      proposal, new kit findings and the report's path.
   7. A rehearsal covers only what the change can have altered: first list what changed in those
      paths (the CHANGELOG and the diff, `file:line`), then rehearse those.
+- **A kit adoption** (owner rule of 2026-12-18, O296; it replaces every earlier line that makes a kit adoption
+  a big move or a task with its own final test): take the new kit version (the Renovate PR, or bump it on
+  the working branch), let CI run, and go on. Build and check nothing by hand for the adoption itself; if a
+  final test is running only because of a kit adoption, do not start another one for it. We test only where
+  we change our own code, for example deleting an own solution that a kit part now covers, or acting on a
+  note the kit gave us: a small test of exactly that spot, then once at the end the owner's three windows
+  for that spot only. Other sizes and browsers stay the nightly runs' job.
+- **A kit finding** names the screen from the list in HOW-TO-CHECK §10, the window, and our branch and
+  commit, so that the kit reproduces it with `pnpm review:pictures` before it fixes anything. We build
+  nothing around a kit fault in our own code.
+- **Review pictures for the kit** ([docs/HOW-TO-CHECK.md §10](docs/HOW-TO-CHECK.md)): from kit v0.66.5 on
+  the kit clones this repository on the working branch named there and produces our pictures at the
+  owner's three windows. Whenever a task opens a working branch, the same task changes that line to the
+  branch's name in its first commit, and changes it back to `master` in its last commit, the one that is
+  merged.
 - **A played match proves it** (kit K171, owner decisions 2026-12-12, O231, O233; since 2026-12-14
   the Working routine's direct screen check stands in its place and in O237's below, O248, and
   `pnpm play` runs only where a task asks for it): a change that
@@ -206,7 +221,7 @@ T450).
 | Browser journeys use fixed seeds and handle every outcome chance can give. A test that fails on a lucky outcome is a test defect, not a flaky run to repeat.                                             | A run repeated until it passes hides the defect and costs a run each time; the same seed shows the same screen to whoever reads the failure.         |
 | A website-mode part is looked at in the local preview before a merge (docs/HOW-TO-CHECK.md §2, "The local website-mode preview"); the real shared call only on the website.                              | The back link, the step badges, the header and the call's slot appear in website mode only, and the preview's call is a stand-in.                    |
 
-Here: the runs' databases are `smg_test`, `smg_e2e_website` and `smg_load`, dropped at each run's
+Here: the runs' databases are `smg_test`, `smg_e2e_website`, `smg_load` and `smg_review`, dropped at each run's
 end (docs/spec/09-testing-strategy.md §1.1); a measurement by hand runs against such a stack, never
 against `pnpm dev`; the preview is `pnpm preview:website`.
 

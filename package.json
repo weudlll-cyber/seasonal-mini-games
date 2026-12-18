@@ -26,6 +26,7 @@
     "test:coverage": "vitest run packages/game-sdk packages/guess-engine packages/domain packages/application games/guess-the-number games/safecracker games/bomb-defusal games/seasonal-target games/mind-games games/registry --coverage --testTimeout=20000",
     "e2e": "playwright test -c e2e/playwright.config.ts",
     "play": "playwright test -c e2e/play.config.ts",
+    "review:pictures": "node scripts/review-pictures.mjs",
     "sweep": "playwright test -c e2e/playwright.config.ts --project=chromium --workers=3 sweep.spec.ts",
     "drill:dev": "bash ops/dev-drill.sh",
     "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"

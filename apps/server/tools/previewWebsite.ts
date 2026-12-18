@@ -4,7 +4,8 @@
  * @brief  Development only: the game in website mode on this computer, behind the kit's local
  *         preview of the website (`pnpm preview:website`, kit K124).
  *
- * Responsibility: recreate the preview's own database (smg_preview, never the dev database `smg`),
+ * Responsibility: recreate the preview's own database (smg_preview, or the one SMG_PREVIEW_DB names; never
+ *                 the dev database `smg`; SMG_PREVIEW_PORT and SMG_PREVIEW_SERVER_PORT move its two ports),
  *                 build the player client and the admin app as production does (the admin app
  *                 under /admin/, SMG_ADMIN_DIR), start a server in website mode on
  *                 127.0.0.1:3965 (refused where the port is taken) under /games/mini-games/ with a proxy secret made for this run
@@ -44,9 +45,12 @@ import {
 const SERVER_DIR = fileURLToPath(new URL('..', import.meta.url));
 const WEB_DIR = fileURLToPath(new URL('../../web', import.meta.url));
 const ADMIN_DIR = fileURLToPath(new URL('../../admin', import.meta.url));
-const SERVER_PORT = 3965;
+// The owner's preview keeps these ports and its database; the review pictures' run (e2e/review.config)
+// names its own three, so it never meets the owner's preview (docs/HOW-TO-CHECK.md §10).
+const SERVER_PORT = Number(process.env['SMG_PREVIEW_SERVER_PORT'] ?? 3965);
 // Not the kit's default 4400, which another game's preview on this computer may hold.
-const SITE = 'http://127.0.0.1:4410';
+const SITE = `http://127.0.0.1:${process.env['SMG_PREVIEW_PORT'] ?? '4410'}`;
+const DATABASE_NAME = process.env['SMG_PREVIEW_DB'] ?? 'smg_preview';
 const SECRET_NAME = 'SMG_WEBSITE_PROXY_SECRET';
 
 // The preview's database: the development PostgreSQL's, under a name of its own.
@@ -55,7 +59,7 @@ function previewDatabase() {
     throw new Error('refused: run through `pnpm preview:website` (the development settings)');
   }
   const url = new URL(process.env['DATABASE_URL'] ?? '');
-  url.pathname = '/smg_preview';
+  url.pathname = `/${DATABASE_NAME}`;
   return localDatabase(url.toString());
 }
 

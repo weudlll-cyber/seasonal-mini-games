@@ -130,7 +130,12 @@ export default defineConfig(
   },
   {
     // The server's build script and its stub, and the Claude Code hooks: plain JavaScript run by Node, outside the TS projects.
-    files: ['apps/server/build.mjs', 'apps/server/devStub.mjs', '.claude/hooks/*.mjs'],
+    files: [
+      'apps/server/build.mjs',
+      'apps/server/devStub.mjs',
+      '.claude/hooks/*.mjs',
+      'scripts/review-pictures.mjs',
+    ],
     ...tseslint.configs.disableTypeChecked,
     languageOptions: {
       parserOptions: { projectService: false, project: false, program: null },
@@ -157,6 +162,7 @@ export default defineConfig(
       '**/*.config.js',
       '**/*.config.ts',
       'e2e/globalTeardown.ts',
+      'e2e/review/teardown.ts',
     ],
     rules: { 'no-restricted-syntax': 'off' },
   },

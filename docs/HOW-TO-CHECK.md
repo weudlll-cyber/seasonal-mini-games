@@ -291,7 +291,7 @@ gh workflow run sweep.yml --ref feat/game-scenes -f checks=probe,floors
   rounding differs.
 - The owner's two 150 % windows, `1280 x 630` and `1279 x 663` (`OWNER_WINDOWS`,
   `e2e/sweepLooks.ts`), run only in the nightly sweep and in the one full sweep at the end of a
-  large rebuild or a kit adoption (O223): since O233 no task ends with a sweep; one is started by
+  large rebuild (O223; a kit adoption is none since O296): since O233 no task ends with a sweep; one is started by
   hand only when the owner asks, with
   `gh workflow run sweep.yml --ref <branch> -f owner_windows=true -f dpr=1.5`. Without
   `owner_windows` (every other run by hand, every re-check) they are left out; no push or pull
@@ -531,3 +531,72 @@ Anything red, or a finding a run lists (`gh run view <id> --log-failed > logs/<n
 failing part only), goes on the order's fault list and is fixed under the working routine. A run that
 could not run at all (install, timeout, runner) is an obstacle and is removed. A workflow with no run at
 all is looked at too (`gh run list --workflow <file>`; by hand `gh workflow run <file> --ref <branch>`).
+
+## 10. Review pictures for the kit (owner rule of 2026-12-18, O296)
+
+From kit v0.66.5 on, the kit checks every release in its users: it clones this repository on the working
+branch named below into its own scratch folder, puts the new kit build in, and produces the pictures of
+the screens that use a changed kit part at the owner's three windows. It never writes to this repository.
+The kit's DELIVERY section then reports `checked in mini-games at <branch> <commit>: screens ..., no fault`
+or gives a note.
+
+**Current working branch: `docs/kit-review-pictures`**
+
+Whenever a task opens a working branch, the same task changes this line to the branch's name in its
+first commit, and changes it back to `master` in its last commit, the one that is merged (CLAUDE.md,
+"How we check").
+
+### The command
+
+In a fresh clone of that branch, with Docker running (the development PostgreSQL) and a free port:
+
+```
+pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder>] [--screens <names|all>] [--windows <WxH[@dpr],...>]
+```
+
+- `--kit`: a packed kit (`.tgz`, `file:`) or a built kit folder (`link:`) instead of the version in
+  package.json. The clone's `pnpm-workspace.yaml` gets one `overrides` line for it (the way pnpm replaces a
+  dependency; this repository has no local-kit link of its own, and the kit's `play.yml` calls this
+  repository's `pnpm play` with the version in package.json). Without it the lockfile's kit is used.
+- `--port`: the preview's site port; the next one is the game's server. The owner's preview (4410, 3965) is
+  never used.
+- `--screens`: names from the list below, comma separated; default `all`. An unknown name stops the run and
+  prints the names.
+- `--windows`: default `1280x630@1.5,1279x663@1.5,390x844` (the owner's three; a width and height, and
+  a pixel ratio, 1 where none is given).
+- Output: `<screen>-<window>.png` in `--out`, for example `seasonal-target-result-1279x663@1.5.png`.
+
+What it does, in order: `pnpm install` (frozen lockfile; with `--kit` not frozen, scripts off), Chromium,
+then `e2e/review.config.ts` (a Playwright run of `e2e/review.spec.ts`): `pnpm preview:website` builds both
+clients and starts the game in website mode (the docked chat strip is the preview's stand-in) with the kit's
+preview of the website on the port, on the throwaway database `smg_review` (recreated fresh, dropped at the
+end, like `smg_e2e_website`). For each game with a screen asked for, the Quick Test makes one match with 29
+bots on seed "look" (the sweep's quiet bots, `quickBody` in `e2e/sweepMatches.ts`) and the host's own buttons
+move it: the waiting area, then start-round, the player's first guess, end-round and the match's close. No match
+is played; a game takes under a minute. It reads and writes no `.env` file (the preview reads the tracked
+`apps/server/dev.env`), never touches the development database `smg` or the owner's `smg_preview`, and
+stops what it started (the preview, and the database dropped again by the run's teardown).
+
+### The screens
+
+Per game `<game>` in `guess-the-number`, `safecracker`, `bomb-defusal`, `seasonal-target`, `mind-games`
+(the sweep's own names, `e2e/sweepScreens.ts`, where they exist):
+
+| Name                      | State                                                                       | Role      |
+| ------------------------- | --------------------------------------------------------------------------- | --------- |
+| `<game>-waiting`          | the waiting area (the sweep's "waiting")                                    | host      |
+| `<game>-round`            | the running round, the player's first guess made (the sweep's round)        | player    |
+| `<game>-result`           | the result, with its "Next round" panel (waiting for the host)              | player    |
+| `<game>-result-spectator` | the same result, no row of one's own                                        | spectator |
+| `<game>-next-round`       | the same result as the host sees it: the "Next round" panel with its button | host      |
+| `<game>-match-over`       | the closed match's summary (the sweep's "match over")                       | player    |
+
+That is 30 names, `guess-the-number-waiting` to `mind-games-match-over`. The windows and the 29 bots are the
+fixed hardest states agreed on 2026-12-17 (O277).
+
+**Not producible (left out):** the second round running after "start next round", Mind Games' pause between
+rounds (a series' clock) and the start card's countdown: each needs the clock or a second round to run, and
+no fast fixed setup reaches them (the sweep's `card` waits up to 30 s). A kit change that touches only those
+is looked at by the sweep or the played match, not by this command.
+
+Verified 2026-12-18 (see the DECISIONS entry O296): two screens, one window.
