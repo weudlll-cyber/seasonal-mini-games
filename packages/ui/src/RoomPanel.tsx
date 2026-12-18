@@ -19,7 +19,8 @@
  *                 `useLeastRows`, v0.65.0; K138, O179), for every result list alike. A column that ends with a
  *                 list (the result's "Next round": its heading, its line, then the players) is an `area`, and the
  *                 list panel at its end `rest`: the kit's `sk-list-area` and `sk-list-rest` (v0.66.2), so the parts
- *                 above the list stand whole and the list takes what is left, at least `floor` rows (O295).
+ *                 above the list stand whole and the list takes what is left, at least `floor` rows (O295). A `foot`
+ *                 stands under the body, outside it: a line that is not a row of the list (the placings' team line).
  * Depends on:     react, @seasonal/kit/react (ScrollBox, useLeastRows, useScrollTabStop), ./roomPanel.css
  * Used by:        apps/web/round (RoomResult, RoundStandings), apps/web/match (WaitingArea),
  *                 games/mind-games/web/PrefsPanel
