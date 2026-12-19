@@ -540,7 +540,7 @@ the screens that use a changed kit part at the owner's three windows. It never w
 The kit's DELIVERY section then reports `checked in mini-games at <branch> <commit>: screens ..., no fault`
 or gives a note.
 
-**Current working branch: `master`**
+**Current working branch: `fix/kit-0665`**
 
 Whenever a task opens a working branch, the same task changes this line to the branch's name in its
 first commit, and changes it back to `master` in its last commit, the one that is merged (CLAUDE.md,
@@ -551,7 +551,7 @@ first commit, and changes it back to `master` in its last commit, the one that i
 In a fresh clone of that branch, with Docker running (the development PostgreSQL) and a free port:
 
 ```
-pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder>] [--screens <names|all>] [--windows <WxH[@dpr],...>]
+pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder>] [--screens <names|all>] [--windows <WxH[@dpr],...>] [--names long|short]
 ```
 
 - `--kit`: a packed kit (`.tgz`, `file:`) or a built kit folder (`link:`) instead of the version in
@@ -564,7 +564,28 @@ pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder
   prints the names.
 - `--windows`: default `1280x630@1.5,1279x663@1.5,390x844` (the owner's three; a width and height, and
   a pixel ratio, 1 where none is given).
-- Output: `<screen>-<window>.png` in `--out`, for example `seasonal-target-result-1279x663@1.5.png`.
+- `--names`: `long` (default) gives the 29 bots the demo button's long names; `short` the Quick Test's `bot-01` to
+  `bot-29`.
+- Output: `<screen>-<window>.png` in `--out`, for example `seasonal-target-result-1279x663@1.5.png`, and
+  `measures.json` beside them: per picture the result's fit scale (`data-sk-fit-scale` on
+  `[data-testid="result"]`; a phone's result is not fitted and the attribute is of no use there), the docked
+  chat dock's height (`[data-testid="chat-dock"]`, `getBoundingClientRect().height`, CSS px), the kit's tokens
+  `--sk-dock-strip-height` and `--sk-dock-need` and the height of each stand-in frame (`e2e/review/measure.ts`).
+  Read the numbers from this file, not off a picture (a picture at 1.5 shows 1.5 times the CSS px).
+- The run prints the preview's log, and the preview's scheduler complains once the run's teardown has dropped
+  its database; that is the end of the run, not a fault. Send the output to a file in `logs/`. The command ends
+  only when the run's two ports are quiet again, so a second run may follow at once. The run's pages go to its own
+  `--port` (never to the owner's 4410): the build badge in a picture names the commit the clone is on, which is
+  how a picture is told from one of another preview. Before its first sign-in or picture the spec reads the
+  page's `<meta name="sk-build">` on that port with the kit's `checkServerBuild` (the check `pnpm play` and
+  `sk-compare` use, "Whose server answers", §2) and stops, printing what the port serves and what was expected
+  (`mini-games` at the clone's HEAD), where it is another game or commit: another server on the port, or an
+  older build. The spec also refuses to start without `SMG_PREVIEW_PORT`, so it never falls back to 4410
+  (`e2e/play/stage.ts` keeps that fallback for `pnpm play`). The kit's testing barrel does not export the check;
+  the spec imports its file (`node_modules/@seasonal/kit/dist/testing/serverBuild.js`), a kit finding.
+- A round that a bot ended before it was seen open (Bomb Defusal, whose first success ends it) stops a run that
+  asks for that game's `round` screen; for its other screens the run goes on, says so, and the player has no
+  row of their own in the result.
 
 What it does, in order: `pnpm install` (frozen lockfile; with `--kit` not frozen, scripts off), Chromium,
 then `e2e/review.config.ts` (a Playwright run of `e2e/review.spec.ts`): `pnpm preview:website` builds both
@@ -599,8 +620,9 @@ rounds (a series' clock) and the start card's countdown: each needs the clock or
 no fast fixed setup reaches them (the sweep's `card` waits up to 30 s). A kit change that touches only those
 is looked at by the sweep or the played match, not by this command.
 
-The bots carry the Quick Test's short names (`bot-01`); the demo button's long names are not in these
-states yet (the longest names are looked at by `pnpm play` and the sweep).
+The bots carry the demo button's long names by default (`--names long`: the Quick Test body's `demo: true`,
+the server's `DEMO_NAMES`, up to 24 characters, the hardest case for K177); `--names short` keeps the Quick Test's
+`bot-01` names.
 
 Verified 2026-12-18 (O296), from a fresh clone with the installed kit v0.66.4 packed as a tarball:
 `seasonal-target-result` and `guess-the-number-round` at `1279x663@1.5`, port 4520, both with the docked
