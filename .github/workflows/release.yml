@@ -64,7 +64,7 @@ jobs:
     needs: check
     if: github.event_name == 'push'
     # The kit's tag v0.66.4, by its commit.
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@f19be23d295ad44c799bc492e5379bbdbafc39be # v0.66.4
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@b21ded0f039c238db0251b38819585ac5e4bad10 # v0.66.6
     permissions:
       contents: read
       packages: write # push to the container registry
@@ -78,7 +78,7 @@ jobs:
   # called job asks for them.
   dry-run:
     if: github.event_name != 'push'
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@f19be23d295ad44c799bc492e5379bbdbafc39be # v0.66.4
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@b21ded0f039c238db0251b38819585ac5e4bad10 # v0.66.6
     permissions:
       contents: read
       packages: write
