@@ -576,7 +576,13 @@ pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder
   its database; that is the end of the run, not a fault. Send the output to a file in `logs/`. The command ends
   only when the run's two ports are quiet again, so a second run may follow at once. The run's pages go to its own
   `--port` (never to the owner's 4410): the build badge in a picture names the commit the clone is on, which is
-  how a picture is told from one of another preview.
+  how a picture is told from one of another preview. Before its first sign-in or picture the spec reads the
+  page's `<meta name="sk-build">` on that port with the kit's `checkServerBuild` (the check `pnpm play` and
+  `sk-compare` use, "Whose server answers", §2) and stops, printing what the port serves and what was expected
+  (`mini-games` at the clone's HEAD), where it is another game or commit: another server on the port, or an
+  older build. The spec also refuses to start without `SMG_PREVIEW_PORT`, so it never falls back to 4410
+  (`e2e/play/stage.ts` keeps that fallback for `pnpm play`). The kit's testing barrel does not export the check;
+  the spec imports its file (`node_modules/@seasonal/kit/dist/testing/serverBuild.js`), a kit finding.
 - A round that a bot ended before it was seen open (Bomb Defusal, whose first success ends it) stops a run that
   asks for that game's `round` screen; for its other screens the run goes on, says so, and the player has no
   row of their own in the result.

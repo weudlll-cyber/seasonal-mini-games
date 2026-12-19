@@ -12,8 +12,10 @@
  *                 Writes `<screen>-<window>.png` into SMG_REVIEW_OUT, and `measures.json` beside them: each
  *                 shot's fit scale and docked strip (./review/measure). No match is played: every state
  *                 is reached by the host's own buttons in seconds. A state that does not appear stops the run.
- * Depends on:     node:fs, node:path, @playwright/test, ./play/driver, ./play/stage, ./review/screens,
- *                 ./review/measure, ./sweepMatches
+ *                 Before anything else it reads the page's `<meta name="sk-build">` on its port with the kit's
+ *                 `checkServerBuild`: another game or commit than this clone's HEAD stops the run, naming both.
+ * Depends on:     node:fs, node:path, @playwright/test, the kit's testing/serverBuild, ./play/driver,
+ *                 ./play/stage, ./review/screens, ./review/measure, ./sweepMatches, ./testStack
  * Spec:           docs/HOW-TO-CHECK.md §10
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -22,7 +24,13 @@ import { join } from 'node:path';
 import { test, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
 import { GUESSES, hostClicks } from './play/driver.js';
-import { call, gameUrl, signIn } from './play/stage.js';
+// The kit's own check (`pnpm play` and `sk-compare` use it); the kit's testing barrel does not export it, so it is
+// read by its file (a kit finding, docs/HOW-TO-CHECK.md §10).
+import {
+  checkServerBuild,
+  headCommit,
+} from '../node_modules/@seasonal/kit/dist/testing/serverBuild.js';
+import { SITE, call, gameUrl, signIn } from './play/stage.js';
 import {
   GAMES,
   MEMBERS,
@@ -36,7 +44,13 @@ import {
 } from './review/screens.js';
 import { measureOf, type Measure } from './review/measure.js';
 import { quickBody } from './sweepMatches.js';
+import { REPO_ROOT } from './testStack.js';
 
+// ./play/stage falls back to the owner's preview (4410) without this variable, which the run's config sets
+// to its own port: without it this run never starts, so it can never reach 4410 by that way.
+if (process.env['SMG_PREVIEW_PORT'] === undefined) {
+  throw new Error('SMG_PREVIEW_PORT is not set: run this through `pnpm review:pictures`');
+}
 const OUT = process.env['SMG_REVIEW_OUT'] ?? '';
 const SCREENS = pick(process.env['SMG_REVIEW_SCREENS'] ?? 'all');
 const WINDOWS = parseWindows(process.env['SMG_REVIEW_WINDOWS'] ?? OWNER_WINDOWS);
@@ -190,6 +204,10 @@ test('the review pictures', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 630 } });
   try {
     const driver = await context.newPage();
+    // Whose server answers: before any sign-in or picture, the page on the run's port must be this game at this
+    // clone's HEAD; the kit's message names what it found and what was expected, and the run stops.
+    await driver.goto(`${SITE}/games/mini-games/`);
+    await checkServerBuild(driver, { game: 'mini-games', commit: headCommit(REPO_ROOT) });
     await signIn(driver, MEMBERS.host);
     for (const game of GAMES) {
       const own = SCREENS.filter((s) => s.game === game);
