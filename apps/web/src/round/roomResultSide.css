@@ -7,7 +7,7 @@
  *                 team result stand in two panels at the right. Their own parts keep their
  *                 spacing in a lobby, so inside the room they are made close (the kit's `--fit` scales
  *                 the gaps, the figures, the team result in two columns): "Next round" shows its heading, its line and at least
- *                 one whole row of figures with their names under "Players" (a member is the figure over one line, or two where the name is long), the team result and the match
+ *                 one whole row of figures with their names under "Players" (a member is the figure beside one line: a long name gives way with an ellipsis, K177, and the team's icon and the connection keep their place), the team result and the match
  *                 standings' heading, the viewer's row and the next row the
  *                 same; a longer list scrolls inside its box with the kit's "More below".
  *                 The viewer's own row in a ranking (the placings, the match standings) is one sticky row,
@@ -69,13 +69,39 @@ html[data-sk-view='desktop']
 }
 
 /* A member here is one line: the figure beside the name, the team's icon and the connection, so the first
-   three players stand whole in the panel's least height (@smg/ui RoomPanel `floor`). */
+   three players stand whole in the panel's least height (@smg/ui RoomPanel `floor`). It stayed two lines for a long
+   name until the row was made `nowrap` below (O299): the connection fell under the name and the panel's least height
+   with it. */
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .smg-member {
   max-width: none;
-  flex-flow: row wrap;
+  flex-flow: row nowrap;
   align-items: center;
   column-gap: 4px;
   text-align: left;
+}
+
+/* One line also for a long name: the name gives way (K177, O292: one line, at least its first ten characters, then an
+   ellipsis) and the team's icon and the connection keep their place at the end; a wrapped row was two lines tall and
+   the column's least height with it. */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .smg-member > * {
+  flex: none;
+}
+
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-next
+  .smg-member
+  > .player-name,
+html[data-sk-view='desktop']
+  .round-result--room[data-next]
+  .room-result-next
+  .smg-member
+  > .player-named {
+  flex: 0 1 auto;
+  min-width: 10ch;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-next .smg-member-figure {
