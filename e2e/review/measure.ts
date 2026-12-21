@@ -40,13 +40,13 @@ export interface Measure {
 
 export function measureOf(page: Page): Promise<Measure> {
   return page.evaluate(() => {
-    const fits = [...document.querySelectorAll('[data-sk-fit-scale]')].map((e) => ({
-      selector:
-        e.getAttribute('data-testid') === null
-          ? e.tagName.toLowerCase()
-          : `[data-testid="${e.getAttribute('data-testid')}"]`,
-      scale: e.getAttribute('data-sk-fit-scale') ?? '',
-    }));
+    const fits = [...document.querySelectorAll('[data-sk-fit-scale]')].map((e) => {
+      const id = e.getAttribute('data-testid');
+      return {
+        selector: id === null ? e.tagName.toLowerCase() : `[data-testid="${id}"]`,
+        scale: e.getAttribute('data-sk-fit-scale') ?? '',
+      };
+    });
     const result = document.querySelector('[data-testid="result"], [data-testid="mind-result"]');
     const frames = [...document.querySelectorAll('iframe')].map((f) => ({
       selector: `iframe${f.title === '' ? '' : `[title="${f.title}"]`}${f.name === '' ? '' : `[name="${f.name}"]`}`,
