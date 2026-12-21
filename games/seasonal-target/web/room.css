@@ -41,10 +41,27 @@
   --st-dart: #b3261e;
 }
 
-/* The waiting room grows with its list (a phone's is many screens high), so its floor is a strip
-   under the content, never a band behind names or the "More below" sign. */
+/* The room's floor as a colour, for the waiting room's own border below. */
+:is(.smg-scene, .smg-room).st-room {
+  --st-floor: #8a6a45;
+}
+
+:root[data-theme='dark'] :is(.smg-scene, .smg-room).st-room {
+  --st-floor: #0c1129;
+}
+
 .smg-room.st-room {
   --st-floor-at: calc(100% - var(--sk-space-2));
+}
+
+/* The waiting room grows with its list (a phone's is many screens high), so its floor is a strip
+   under the content, never a band behind names or the "More below" sign: the room's bottom border, outside its
+   padding (the strip was a gradient stop inside the box, and the kit's whole rows halve the room's padding to
+   give a row its room, so the list's "More below" stood 4 px on the strip at 1280 x 630). */
+.match-waiting.smg-room.st-room {
+  --st-floor-at: 100%;
+  padding-bottom: 0;
+  border-bottom: var(--sk-space-1) solid var(--st-floor);
 }
 
 :root[data-theme='dark'] :is(.smg-scene, .smg-room).st-room {
