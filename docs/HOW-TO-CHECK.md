@@ -567,8 +567,10 @@ pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder
 - `--names`: `long` (default) gives the 29 bots the demo button's long names; `short` the Quick Test's `bot-01` to
   `bot-29`.
 - Output: `<screen>-<window>.png` in `--out`, for example `seasonal-target-result-1279x663@1.5.png`, and
-  `measures.json` beside them: per picture the result's fit scale (`data-sk-fit-scale` on
-  `[data-testid="result"]`; a phone's result is not fitted and the attribute is of no use there), the docked
+  `measures.json` beside them: per picture the screen's fit scale (`scale`:
+  `data-sk-fit-scale` on `[data-testid="result"]`, or on the first fitted root where a screen has no result, the
+  round) and every fitted root of the page in `fits` (`null` and an empty list where nothing is fitted: the
+  waiting area, the closed match); a phone's result is not fitted and the attribute is of no use there), the docked
   chat dock's height (`[data-testid="chat-dock"]`, `getBoundingClientRect().height`, CSS px), the kit's tokens
   `--sk-dock-strip-height` and `--sk-dock-need` and the height of each stand-in frame (`e2e/review/measure.ts`).
   Read the numbers from this file, not off a picture (a picture at 1.5 shows 1.5 times the CSS px).
@@ -612,10 +614,13 @@ Per game `<game>` in `guess-the-number`, `safecracker`, `bomb-defusal`, `seasona
 | `<game>-next-round`       | the same result as the host sees it: the "Next round" panel with its button | host      |
 | `<game>-match-over`       | the closed match's summary (the sweep's "match over")                       | player    |
 
-That is 30 names, `guess-the-number-waiting` to `mind-games-match-over`. The windows and the 29 bots are the
-fixed hardest states agreed on 2026-12-17 (O277).
+That is 30 names, `guess-the-number-waiting` to `mind-games-match-over`; 29 of them are made (`all` leaves out
+`bomb-defusal-round`, and asking for it by name stops the run with its reason). The windows and the 29 bots are
+the fixed hardest states agreed on 2026-12-17 (O277).
 
-**Not producible (left out):** the second round running after "start next round", Mind Games' pause between
+**Not producible (left out):** `bomb-defusal-round` (with 29 bots a first success ends the round within 1.5 s of
+its opening, `apps/server/src/dev/bots.ts:30-31`, before any page is on it; its result screens are made, without
+the player's own row), the second round running after "start next round", Mind Games' pause between
 rounds (a series' clock) and the start card's countdown: each needs the clock or a second round to run, and
 no fast fixed setup reaches them (the sweep's `card` waits up to 30 s). A kit change that touches only those
 is looked at by the sweep or the played match, not by this command.
