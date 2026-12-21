@@ -45,7 +45,7 @@ const SCREENS_OF_A_GAME: readonly (readonly [string, Moment, Role])[] = [
   ['match-over', 'match-over', 'player'],
 ];
 
-export const SCREENS: readonly Screen[] = GAMES.flatMap((game) =>
+const SCREENS: readonly Screen[] = GAMES.flatMap((game) =>
   SCREENS_OF_A_GAME.map(([suffix, moment, role]) => ({
     name: `${game}-${suffix}`,
     game,

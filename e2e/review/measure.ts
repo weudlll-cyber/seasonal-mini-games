@@ -15,7 +15,7 @@
  */
 import type { Page } from '@playwright/test';
 
-export interface Frame {
+interface Frame {
   readonly selector: string;
   readonly height: number;
 }

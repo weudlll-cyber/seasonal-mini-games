@@ -14,7 +14,7 @@
  *                 is reached by the host's own buttons in seconds. A state that does not appear stops the run.
  *                 Before anything else it reads the page's `<meta name="sk-build">` on its port with the kit's
  *                 `checkServerBuild`: another game or commit than this clone's HEAD stops the run, naming both.
- * Depends on:     node:fs, node:path, @playwright/test, the kit's testing/serverBuild, ./play/driver,
+ * Depends on:     node:fs, node:path, @playwright/test, @seasonal/kit/testing, ./play/driver,
  *                 ./play/stage, ./review/screens, ./review/measure, ./sweepMatches, ./testStack
  * Spec:           docs/HOW-TO-CHECK.md §10
  */
@@ -22,14 +22,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { checkServerBuild, headCommit } from '@seasonal/kit/testing';
 
 import { GUESSES, hostClicks } from './play/driver.js';
-// The kit's own check (`pnpm play` and `sk-compare` use it); the kit's testing barrel does not export it, so it is
-// read by its file (a kit finding, docs/HOW-TO-CHECK.md §10).
-import {
-  checkServerBuild,
-  headCommit,
-} from '../node_modules/@seasonal/kit/dist/testing/serverBuild.js';
 import { SITE, call, gameUrl, signIn } from './play/stage.js';
 import {
   GAMES,

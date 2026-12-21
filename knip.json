@@ -2,10 +2,14 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["e2e/**/*.config.ts", "e2e/**/global{Setup,Teardown,-setup,-teardown}.ts"],
+      "entry": [
+        "e2e/**/*.config.ts",
+        "e2e/**/global{Setup,Teardown,-setup,-teardown}.ts",
+        "e2e/review/teardown.ts"
+      ],
       "project": ["**/*.{ts,tsx,mjs}"],
       "playwright": {
-        "config": ["e2e/**/*.config.ts"]
+        "config": ["e2e/**/*.config.ts", "!e2e/review.config.ts"]
       }
     },
     "apps/*": {

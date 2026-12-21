@@ -581,8 +581,8 @@ pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder
   `sk-compare` use, "Whose server answers", §2) and stops, printing what the port serves and what was expected
   (`mini-games` at the clone's HEAD), where it is another game or commit: another server on the port, or an
   older build. The spec also refuses to start without `SMG_PREVIEW_PORT`, so it never falls back to 4410
-  (`e2e/play/stage.ts` keeps that fallback for `pnpm play`). The kit's testing barrel does not export the check;
-  the spec imports its file (`node_modules/@seasonal/kit/dist/testing/serverBuild.js`), a kit finding.
+  (`e2e/play/stage.ts` keeps that fallback for `pnpm play`). `checkServerBuild` and `headCommit` come from
+  `@seasonal/kit/testing` (exported since kit v0.66.8).
 - A round that a bot ended before it was seen open (Bomb Defusal, whose first success ends it) stops a run that
   asks for that game's `round` screen; for its other screens the run goes on, says so, and the player has no
   row of their own in the result.
