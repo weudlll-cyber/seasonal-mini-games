@@ -150,6 +150,7 @@ export default defineConfig({
         SMG_ALLOWED_ORIGINS: ORIGINS,
         SMG_LOG_LEVEL: 'warn',
         SMG_DEV: '1',
+        SMG_AUTH_MODE: 'local',
         // The run's end asks the server to stop by this file, before its database is dropped.
         SMG_TEST_STOP_FILE: STOP_FILE,
       },

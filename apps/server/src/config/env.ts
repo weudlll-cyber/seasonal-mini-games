@@ -112,6 +112,7 @@ const envSchema = z.object({
   SMG_DEV_LOBBY_IDLE_CLOSE_MIN: z.coerce.number().int().min(1).max(1_440).optional(),
   // How players sign in (O66, Bingo D37): the game's own accounts (standalone), or only through
   // the website's login, whose proxy passes the visitor as headers to GET <base>auth/website.
+  // Production must set it (O307, `checkAuthModeGiven`); elsewhere `local` is the default.
   SMG_AUTH_MODE: z.enum(['local', 'website']).default('local'),
   // The identity headers' names (07 §7); the defaults are the website's.
   SMG_WEBSITE_HEADER_ID: headerName('X-Acting-User-Id'),
@@ -190,9 +191,20 @@ function checkWebsiteMode(env: Env): Env {
   return env;
 }
 
+// A production start must say how players sign in (standalone `local` or embedded `website`,
+// O307): a missing value would choose one by accident. Outside production `local` is the default.
+function checkAuthModeGiven(env: Env, source: NodeJS.ProcessEnv): Env {
+  if (env.NODE_ENV === 'production' && (source['SMG_AUTH_MODE'] ?? '') === '') {
+    throw new Error('SMG_AUTH_MODE must be set in production: local (standalone) or website');
+  }
+  return env;
+}
+
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   const parsed = envSchema.safeParse(source);
-  if (parsed.success) return checkWebsiteMode(checkDevSafe(parsed.data));
+  if (parsed.success) {
+    return checkWebsiteMode(checkDevSafe(checkAuthModeGiven(parsed.data, source)));
+  }
   // Keep the message compact — users running `pnpm dev` without a .env file need the hint,
   // not a wall of zod issues.
   const issues = parsed.error.issues
