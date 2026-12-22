@@ -484,6 +484,15 @@ the night's 13 windows.
 
 - A new play folder has no history, so its first run compares nothing. The history of a pushed run
   is on its shots branch (`<game>/history/`): copy it into the play folder before the run.
+- A branch with no history of its own compares against nothing. Seed it before the run: copy a game's
+  newest `history/*.json` to `history/<branch, "/" as "_">.json` (`fix/kit-0665` is `fix_kit-0665.json`).
+  The compare then reads against that older run (2026-12-15 on 2026-12-22): its NEW and GONE pairs are
+  mostly a renamed selector (`div.room-panel-body.sk-scroll-box` became `div.sk-scroll-box.room-panel-body`)
+  and other capture moments, so read the kinds (cut, overlap, sign, fitScrolls, coveredParts), not the count.
+- Looking at a run's pictures before the push: they are inside each game's `index.html` as base64
+  (`<h2>phase</h2><h3>role</h3>` then `<figure><figcaption>window · change|end · time</figcaption><img src>`);
+  a throwaway script that matches that markup and writes the JPEGs out is enough (about 130 pictures a
+  game for host and player). The finding pictures are already files in `<game>/compare/`.
 - A fix in a shared part (`apps/web`, `packages/ui`, a part more than one game draws) replays every
   game that draws it: for the result or the waiting area that is all five. Say in the report which
   games were replayed and why.
