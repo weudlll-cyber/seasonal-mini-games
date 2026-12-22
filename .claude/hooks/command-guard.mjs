@@ -15,7 +15,10 @@
  *                 unterminated heredoc) is blocked. The script of `bash -c`, `pwsh -Command`
  *                 and `cmd /c` is checked the same way, and so is the text of a command
  *                 substitution, `$(...)` or (bash) a pair of backticks, also inside double quotes
- *                 (kit v0.53.0, 2026-12-06). All else passes (exit 0).
+ *                 (kit v0.53.0, 2026-12-06). Exception (O305, 2026-12-22): a command that joins
+ *                 only reading programs (git status/log/diff/show/grep, ls, cat, rg, wc, gh views
+ *                 and the like, no redirection to a file) passes; anything that changes state
+ *                 keeps the one-command rule. All else passes (exit 0).
  * Depends on:     node:process, node:url
  * Used by:        .claude/settings.json (PreToolUse: Bash, PowerShell, Agent, Task, EnterWorktree)
  * Spec:           CLAUDE.md "Git"; docs/DECISIONS.md O180
@@ -23,17 +26,24 @@
 import { pathToFileURL } from 'node:url';
 
 // A scanner state: position, the word being built, the words, the command lines, pending heredocs.
-function newState(src, shell) {
+function newState(src, shell, split = false) {
   const esc = shell === 'powershell' ? '`' : '\\';
   return {
     src, shell, esc, i: 0, word: null, words: [], onLine: false, lines: 0, heredocs: [],
-    substitutions: [],
+    substitutions: [], split, commands: [],
   };
 }
 
 function endWord(st) {
   if (st.word !== null) st.words.push(st.word);
   st.word = null;
+}
+
+// With `split`, a separator or a new line ends a command instead of ending the scan (O305).
+function endCommand(st) {
+  endWord(st);
+  if (st.words.length > 0) st.commands.push(st.words);
+  st.words = [];
 }
 
 function addToWord(st, text) {
@@ -157,6 +167,7 @@ const SEPARATORS = ['&&', '||', ';', '|'];
 // A newline outside quotes ends a command line; a heredoc's body follows it.
 function newline(st, c) {
   if (c !== LF) return undefined;
+  if (st.split) endCommand(st);
   endWord(st);
   if (st.onLine) st.lines += 1;
   st.onLine = false;
@@ -230,7 +241,11 @@ function lessThan(st, c) {
 function separator(st, c) {
   const two = st.src.slice(st.i, st.i + 2);
   const found = SEPARATORS.find((s) => (s.length === 2 ? two === s : c === s));
-  return found === undefined ? undefined : { kind: 'separator', text: found };
+  if (found === undefined) return undefined;
+  if (!st.split) return { kind: 'separator', text: found };
+  endCommand(st);
+  st.i += found.length;
+  return null;
 }
 
 const HANDLERS = [
@@ -249,17 +264,18 @@ function step(st) {
 }
 
 // The words of a command, or the first thing that makes it more than one command or unreadable.
-export function scan(command, shell) {
-  const st = newState(command, shell);
+export function scan(command, shell, split = false) {
+  const st = newState(command, shell, split);
   while (st.i < st.src.length) {
     const problem = step(st);
     if (problem !== null) return { problem, words: [], substitutions: [] };
   }
-  endWord(st);
+  endCommand(st);
   if (st.onLine) st.lines += 1;
   return {
-    problem: st.lines > 1 ? { kind: 'lines' } : null,
-    words: st.words,
+    problem: !split && st.lines > 1 ? { kind: 'lines' } : null,
+    words: split ? [] : (st.commands[0] ?? []),
+    commands: st.commands,
     substitutions: st.substitutions,
   };
 }
@@ -313,10 +329,68 @@ function separatorMessage(text) {
     : `Run one command per tool call: "${text}" outside quotes joins commands; call them one after the other.`;
 }
 
+// Programs that only read (owner decision O305): commands made of these alone may be chained with
+// `&&`, `||`, `;`, a pipe or on several lines. Everything that changes state keeps one command per call.
+const READ_ONLY = new Set([
+  'cd', 'ls', 'cat', 'rg', 'wc', 'head', 'tail', 'grep', 'pwd', 'echo', 'printf', 'stat', 'file', 'which',
+  'diff', 'uniq', 'cut', 'tr', 'date', 'basename', 'dirname', 'realpath', 'du', 'df', 'whoami',
+  'get-content', 'get-childitem', 'select-string', 'measure-object', 'test-path', 'get-item',
+  'select-object', 'sort-object', 'get-location', 'get-date', 'write-output', 'gc', 'gci', 'sls',
+]);
+const GIT_READS = new Set([
+  'status', 'log', 'diff', 'show', 'grep', 'ls-files', 'ls-remote', 'rev-parse', 'rev-list', 'blame',
+  'describe', 'cat-file', 'merge-base', 'shortlog', 'diff-tree', 'name-rev', 'show-ref', 'count-objects',
+]);
+// git subcommands that read only with these flags, and nothing else.
+const GIT_LISTS = {
+  branch: /^(-a|-r|-v|-vv|--all|--remotes|--list|--show-current|--merged|--no-merged|--contains)$/,
+  tag: /^(-l|--list)$/,
+  remote: /^(-v|--verbose)$/,
+};
+const GH_NOUNS = new Set(['pr', 'run', 'issue', 'release', 'workflow']);
+const GH_VERBS = new Set(['view', 'list', 'checks', 'diff', 'watch', 'status']);
+// A redirection to the null device or the other stream writes nothing worth keeping.
+const QUIET_REDIRECT = /^(\d?>\/dev\/null|\d?>\$null|\d?>&\d|&>\/dev\/null)$/;
+
+function gitReads(args) {
+  const { sub, rest } = gitCommand(args);
+  if (rest.some((a) => a.startsWith('--output') || a === '-o')) return false;
+  if (GIT_READS.has(sub)) return true;
+  if (sub === 'config') return rest.length > 0 && rest.every((a) => /^(--get|--get-all|--list|-l)$/.test(a) || !a.startsWith('-'));
+  const lists = GIT_LISTS[sub];
+  return lists !== undefined && rest.every((a) => lists.test(a));
+}
+
+// One command of a chain: does it only read?
+function segmentReads(words) {
+  if (words.some((w) => w.includes('>') && !QUIET_REDIRECT.test(w))) return false;
+  const args = programWords(words);
+  const program = baseName(args[0] ?? '');
+  const rest = args.slice(1).map((a) => a.toLowerCase());
+  if (program === 'git') return gitReads(args);
+  if (program === 'gh') return GH_NOUNS.has(rest[0]) && GH_VERBS.has(rest[1]);
+  if (program === 'find') return !rest.some((a) => /^-(exec|execdir|ok|okdir|delete|fprint|fprintf|fls)/.test(a));
+  if (program === 'sort') return !rest.some((a) => a === '-o' || a.startsWith('--output'));
+  if (program === 'rg') return !rest.some((a) => a.startsWith('--pre'));
+  return READ_ONLY.has(program);
+}
+
+// Is the whole command a chain of reading commands, with reading substitutions inside?
+function onlyReads(command, shell, depth) {
+  const { problem, commands, substitutions } = scan(command, shell, true);
+  if (problem !== null || commands.length === 0 || !commands.every(segmentReads)) return false;
+  // What a substitution runs must read as well; the nesting is bounded like everywhere else.
+  return depth < 3 && substitutions.every((s) => onlyReads(s, shell, depth + 1));
+}
+
 // The reason a shell command is blocked, or null. `depth` bounds `bash -c "bash -c ..."`.
 export function commandReason(command, shell, depth = 0) {
   const { problem, words, substitutions } = scan(command, shell);
-  if (problem !== null) return problem.kind === 'separator' ? separatorMessage(problem.text) : MESSAGES[problem.kind];
+  if (problem !== null) {
+    const refused = problem.kind === 'separator' ? separatorMessage(problem.text) : MESSAGES[problem.kind];
+    // Commands that only read may be chained (O305); anything else keeps the refusal.
+    return problem.kind === 'unparsable' || !onlyReads(command, shell, depth) ? refused : null;
+  }
   // What a `$(...)` or a pair of backticks runs is a command line too (kit v0.53.0).
   for (const inner of depth >= 3 ? [] : substitutions) {
     const reason = commandReason(inner, shell, depth + 1);

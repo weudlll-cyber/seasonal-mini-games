@@ -61,15 +61,28 @@ const ALLOWED: readonly (readonly [string, string])[] = [
   ['a plain substitution', 'echo "$(git rev-parse HEAD)"'],
   ['a substitution with a ) in a quote', `echo "$(echo 'a)b')"`],
   ['backticks around one command', 'echo `date`'],
+  // Chains of commands that only read (O305).
+  ['a chain of git reads', 'git status && git log --oneline -3'],
+  ['a pipe between readers', 'cat file | wc -l'],
+  ['a semicolon between readers', 'cd x; ls'],
+  ['two reading lines', `git status${NL}git diff`],
+  ['a quiet redirect in a chain', 'ls 2>/dev/null && git branch --show-current'],
+  ['gh views and lists', 'gh pr view 1 && gh run list --limit 3'],
+  ['a reader in a substitution of a chain', 'echo $(git rev-parse HEAD) && ls'],
 ];
 
 const BLOCKED: readonly (readonly [string, string])[] = [
   ['&&', 'git add . && git commit -m x'],
   ['||', 'pnpm test || echo failed'],
-  ['a semicolon', 'cd x; ls'],
-  ['a pipe', 'cat file | wc -l'],
-  ['two lines', `git status${NL}git diff`],
-  ['a heredoc and another command', `cat <<'EOF'${NL}a${NL}EOF${NL}ls`],
+  ['a semicolon with a writer', 'cd x; rm file'],
+  ['a pipe into a writer', 'cat file | tee out.txt'],
+  ['a reader and a writer on two lines', `git status${NL}git add .`],
+  ['a chain with a redirect to a file', 'cat a && cat b > c'],
+  ['a chain with git branch -D', 'git status && git branch -D x'],
+  ['a chain with find -delete', 'ls && find . -name x -delete'],
+  ['a chain with sed -i', 'cat a && sed -i s/a/b/ c'],
+  ['a chain with a writer in a substitution', 'echo $(rm x) && ls'],
+  ['a heredoc and another command', `cat <<'EOF'${NL}a${NL}EOF${NL}git add .`],
   ['an unbalanced double quote', 'echo "abc'],
   ['an unbalanced single quote', "echo 'abc"],
   ['an unterminated heredoc', `cat <<'EOF'${NL}a`],
@@ -115,7 +128,8 @@ describe('the command guard', () => {
     expect(powershell("git commit -m @'" + NL + 'a; b | c' + NL + "'@").code).toBe(0);
     expect(powershell('Write-Output "a;b" *> logs/out.txt').code).toBe(0);
     expect(powershell("echo 'it''s; fine'").code).toBe(0);
-    expect(powershell('Get-Item x | Select-Object Name').code).toBe(2);
+    expect(powershell('Get-Item x | Select-Object Name').code).toBe(0);
+    expect(powershell('Get-Item x | Remove-Item').code).toBe(2);
     expect(powershell('a; b').code).toBe(2);
     expect(powershell('git push --force').code).toBe(2);
     expect(powershell("echo 'abc").code).toBe(2);
