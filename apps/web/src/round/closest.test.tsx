@@ -95,11 +95,13 @@ describe('closest to winning', () => {
     expect(rows()).toHaveLength(2);
   });
 
-  it('puts the team line under the placings’ scrolling body, not in it', () => {
+  it('puts the team line in the placings’ foot, after "All placings"', () => {
     show('guess-the-number', { ...ended, game: gtnView, closest: gtnRows });
-    const panel = screen.getByTestId('placings').closest('.room-result-placings');
-    expect(panel?.querySelector(':scope > [data-testid="team-line"]')).not.toBeNull();
-    expect(panel?.querySelector('.room-panel-body [data-testid="team-line"]')).toBeNull();
+    const foot = screen
+      .getByTestId('placings')
+      .closest('.round-placings')
+      ?.querySelector('.round-placings-foot');
+    expect(foot?.querySelector('[data-testid="team-line"]')).not.toBeNull();
     expect(screen.getByTestId('result').querySelector('[data-closest]')).not.toBeNull();
   });
 

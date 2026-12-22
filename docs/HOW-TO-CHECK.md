@@ -484,6 +484,15 @@ the night's 13 windows.
 
 - A new play folder has no history, so its first run compares nothing. The history of a pushed run
   is on its shots branch (`<game>/history/`): copy it into the play folder before the run.
+- A branch with no history of its own compares against nothing. Seed it before the run: copy a game's
+  newest `history/*.json` to `history/<branch, "/" as "_">.json` (`fix/kit-0665` is `fix_kit-0665.json`).
+  The compare then reads against that older run (2026-12-15 on 2026-12-22): its NEW and GONE pairs are
+  mostly a renamed selector (`div.room-panel-body.sk-scroll-box` became `div.sk-scroll-box.room-panel-body`)
+  and other capture moments, so read the kinds (cut, overlap, sign, fitScrolls, coveredParts), not the count.
+- Looking at a run's pictures before the push: they are inside each game's `index.html` as base64
+  (`<h2>phase</h2><h3>role</h3>` then `<figure><figcaption>window · change|end · time</figcaption><img src>`);
+  a throwaway script that matches that markup and writes the JPEGs out is enough (about 130 pictures a
+  game for host and player). The finding pictures are already files in `<game>/compare/`.
 - A fix in a shared part (`apps/web`, `packages/ui`, a part more than one game draws) replays every
   game that draws it: for the result or the waiting area that is all five. Say in the report which
   games were replayed and why.
@@ -551,7 +560,7 @@ first commit, and changes it back to `master` in its last commit, the one that i
 In a fresh clone of that branch, with Docker running (the development PostgreSQL) and a free port:
 
 ```
-pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder>] [--screens <names|all>] [--windows <WxH[@dpr],...>]
+pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder>] [--screens <names|all>] [--windows <WxH[@dpr],...>] [--names long|short]
 ```
 
 - `--kit`: a packed kit (`.tgz`, `file:`) or a built kit folder (`link:`) instead of the version in
@@ -564,7 +573,30 @@ pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder
   prints the names.
 - `--windows`: default `1280x630@1.5,1279x663@1.5,390x844` (the owner's three; a width and height, and
   a pixel ratio, 1 where none is given).
-- Output: `<screen>-<window>.png` in `--out`, for example `seasonal-target-result-1279x663@1.5.png`.
+- `--names`: `long` (default) gives the 29 bots the demo button's long names; `short` the Quick Test's `bot-01` to
+  `bot-29`.
+- Output: `<screen>-<window>.png` in `--out`, for example `seasonal-target-result-1279x663@1.5.png`, and
+  `measures.json` beside them: per picture the screen's fit scale (`scale`:
+  `data-sk-fit-scale` on `[data-testid="result"]`, or on the first fitted root where a screen has no result, the
+  round) and every fitted root of the page in `fits` (`null` and an empty list where nothing is fitted: the
+  waiting area, the closed match); a phone's result is not fitted and the attribute is of no use there), the docked
+  chat dock's height (`[data-testid="chat-dock"]`, `getBoundingClientRect().height`, CSS px), the kit's tokens
+  `--sk-dock-strip-height` and `--sk-dock-need` and the height of each stand-in frame (`e2e/review/measure.ts`).
+  Read the numbers from this file, not off a picture (a picture at 1.5 shows 1.5 times the CSS px).
+- The run prints the preview's log, and the preview's scheduler complains once the run's teardown has dropped
+  its database; that is the end of the run, not a fault. Send the output to a file in `logs/`. The command ends
+  only when the run's two ports are quiet again, so a second run may follow at once. The run's pages go to its own
+  `--port` (never to the owner's 4410): the build badge in a picture names the commit the clone is on, which is
+  how a picture is told from one of another preview. Before its first sign-in or picture the spec reads the
+  page's `<meta name="sk-build">` on that port with the kit's `checkServerBuild` (the check `pnpm play` and
+  `sk-compare` use, "Whose server answers", §2) and stops, printing what the port serves and what was expected
+  (`mini-games` at the clone's HEAD), where it is another game or commit: another server on the port, or an
+  older build. The spec also refuses to start without `SMG_PREVIEW_PORT`, so it never falls back to 4410
+  (`e2e/play/stage.ts` keeps that fallback for `pnpm play`). `checkServerBuild` and `headCommit` come from
+  `@seasonal/kit/testing` (exported since kit v0.66.8).
+- A round that a bot ended before it was seen open (Bomb Defusal, whose first success ends it) stops a run that
+  asks for that game's `round` screen; for its other screens the run goes on, says so, and the player has no
+  row of their own in the result.
 
 What it does, in order: `pnpm install` (frozen lockfile; with `--kit` not frozen, scripts off), Chromium,
 then `e2e/review.config.ts` (a Playwright run of `e2e/review.spec.ts`): `pnpm preview:website` builds both
@@ -591,16 +623,29 @@ Per game `<game>` in `guess-the-number`, `safecracker`, `bomb-defusal`, `seasona
 | `<game>-next-round`       | the same result as the host sees it: the "Next round" panel with its button | host      |
 | `<game>-match-over`       | the closed match's summary (the sweep's "match over")                       | player    |
 
-That is 30 names, `guess-the-number-waiting` to `mind-games-match-over`. The windows and the 29 bots are the
-fixed hardest states agreed on 2026-12-17 (O277).
+That is 30 names, `guess-the-number-waiting` to `mind-games-match-over`; 29 of them are made (`all` leaves out
+`bomb-defusal-round`, and asking for it by name stops the run with its reason). The windows and the 29 bots are
+the fixed hardest states agreed on 2026-12-17 (O277).
 
-**Not producible (left out):** the second round running after "start next round", Mind Games' pause between
+**Not producible (left out):** `bomb-defusal-round` (with 29 bots a first success ends the round within 1.5 s of
+its opening, `apps/server/src/dev/bots.ts:30-31`, before any page is on it; its result screens are made, without
+the player's own row), the second round running after "start next round", Mind Games' pause between
 rounds (a series' clock) and the start card's countdown: each needs the clock or a second round to run, and
 no fast fixed setup reaches them (the sweep's `card` waits up to 30 s). A kit change that touches only those
 is looked at by the sweep or the played match, not by this command.
 
-The bots carry the Quick Test's short names (`bot-01`); the demo button's long names are not in these
-states yet (the longest names are looked at by `pnpm play` and the sweep).
+**Reading the kit's own measure for a screen held at its floor** (found 2026-12-22, Mind Games' result): a fit
+scale at 0.6 says nothing about what holds it. Bundle the kit's reading with `node
+node_modules/.pnpm/esbuild@<version>/node_modules/esbuild/bin/esbuild node_modules/@seasonal/kit/dist/fitMeasure.js
+--bundle --format=iife --global-name=KitFit --outfile=logs/kitfit.js`, open the review pages with
+`bypassCSP: true` (the page's CSP blocks an injected script otherwise), `addScriptTag({ path })` it, and call
+`KitFit.measure(root, box)` after setting `--fit` on the root: it returns `used` and `room`, the numbers the
+search compares. Read it with the floor mark on and off (`removeAttribute('data-sk-fit-floor')`): the search
+reads every scale without the mark. Both edits (CSP, injected script) are throwaway and never committed.
+
+The bots carry the demo button's long names by default (`--names long`: the Quick Test body's `demo: true`,
+the server's `DEMO_NAMES`, up to 24 characters, the hardest case for K177); `--names short` keeps the Quick Test's
+`bot-01` names.
 
 Verified 2026-12-18 (O296), from a fresh clone with the installed kit v0.66.4 packed as a tarball:
 `seasonal-target-result` and `guess-the-number-round` at `1279x663@1.5`, port 4520, both with the docked

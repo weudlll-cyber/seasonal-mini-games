@@ -93,10 +93,11 @@ html[data-sk-view='desktop'] .round-result--own .mg-winners {
   gap: 4px;
 }
 
-/* Where the screen is fitted down to the fit's floor, the winners' table gives way (O247): the
-   standings mark each winner with "+1". The kit's floor mark says so (`data-sk-fit-floor`, its hook for
-   games); it is off again wherever the scale is above the floor, so the table is back there. */
-html[data-sk-view='desktop'] .round-result--own:has(.mg-result)[data-sk-fit-floor] .mg-winners {
+/* The winners' table is not shown in the desktop view (O247 amended 2026-12-22, an interim until the kit
+   has a fitted part that gives way before the fit scales below 1): the headline, the cards (WINNER) and
+   the standings ("+1") name each winner, and the rest of the result stands large. The phone keeps it.
+   The two rules above and the figures' size below stay for the table's return where there is room. */
+html[data-sk-view='desktop'] .round-result--own .mg-winners {
   display: none;
 }
 

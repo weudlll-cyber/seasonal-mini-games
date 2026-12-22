@@ -19,8 +19,7 @@
  *                 `useLeastRows`, v0.65.0; K138, O179), for every result list alike. A column that ends with a
  *                 list (the result's "Next round": its heading, its line, then the players) is an `area`, and the
  *                 list panel at its end `rest`: the kit's `sk-list-area` and `sk-list-rest` (v0.66.2), so the parts
- *                 above the list stand whole and the list takes what is left, at least `floor` rows (O295). A `foot`
- *                 stands under the body, outside it: a line that is not a row of the list (the placings' team line).
+ *                 above the list stand whole and the list takes what is left, at least `floor` rows (O295).
  * Depends on:     react, @seasonal/kit/react (ScrollBox, useLeastRows, useScrollTabStop), ./roomPanel.css
  * Used by:        apps/web/round (RoomResult, RoundStandings), apps/web/match (WaitingArea),
  *                 games/mind-games/web/PrefsPanel
@@ -43,9 +42,6 @@ type PanelProps = ComponentPropsWithoutRef<'div'> & {
   readonly floor?: number | undefined;
   // Stays above the scrolling body.
   readonly head?: ReactNode;
-  // Stays under the scrolling body: a line that is not one of the list's rows (the placings' team line), so the kit's
-  // least height, measured from the rows, is not followed by content that makes the body scroll and hide a row.
-  readonly foot?: ReactNode;
   // The panel is an area that ends with a scrolling list (the kit's `sk-list-area`, v0.66.2): its body is the area, not a
   // scroller, and a panel inside it with `rest` is the list that takes what is left of it.
   readonly area?: boolean | undefined;
@@ -86,7 +82,6 @@ export function RoomPanel({
   className,
   floor,
   head,
-  foot,
   area,
   rest,
   children,
@@ -105,7 +100,6 @@ export function RoomPanel({
       <Body area={area} rest={rest} floor={floor} stop={stop} bodyClassName={bodyClassName}>
         {children}
       </Body>
-      {foot}
     </Tag>
   );
 }

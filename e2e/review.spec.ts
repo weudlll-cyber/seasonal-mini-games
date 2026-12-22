@@ -4,23 +4,28 @@
  * @brief  The review pictures: named screens of the fixed hardest states, one PNG per screen and window.
  *
  * Responsibility: for each game that has a screen asked for (SMG_REVIEW_SCREENS, names from ./review/screens),
- *                 one Quick Test match with 29 bots on seed "look" (the sweep's quiet bots,
+ *                 one Quick Test match with 29 bots (SMG_REVIEW_NAMES: the demo button's long names, or `bot-01`...)
+ *                 on seed "look" (the sweep's quiet bots,
  *                 ./sweepMatches `quickBody`): its waiting area, then, in one match, the round started by the
  *                 host, its result ended by the host and the match closed, each moment looked at by one
  *                 page per role and window (SMG_REVIEW_WINDOWS) in website mode with the docked chat strip.
- *                 Writes `<screen>-<window>.png` into SMG_REVIEW_OUT. No match is played: every state
+ *                 Writes `<screen>-<window>.png` into SMG_REVIEW_OUT, and `measures.json` beside them: each
+ *                 shot's fit scale and docked strip (./review/measure). No match is played: every state
  *                 is reached by the host's own buttons in seconds. A state that does not appear stops the run.
- * Depends on:     node:fs, node:path, @playwright/test, ./play/driver, ./play/stage, ./review/screens,
- *                 ./sweepMatches
+ *                 Before anything else it reads the page's `<meta name="sk-build">` on its port with the kit's
+ *                 `checkServerBuild`: another game or commit than this clone's HEAD stops the run, naming both.
+ * Depends on:     node:fs, node:path, @playwright/test, @seasonal/kit/testing, ./play/driver,
+ *                 ./play/stage, ./review/screens, ./review/measure, ./sweepMatches, ./testStack
  * Spec:           docs/HOW-TO-CHECK.md §10
  */
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { checkServerBuild, headCommit } from '@seasonal/kit/testing';
 
 import { GUESSES, hostClicks } from './play/driver.js';
-import { call, gameUrl, signIn } from './play/stage.js';
+import { SITE, call, gameUrl, signIn } from './play/stage.js';
 import {
   GAMES,
   MEMBERS,
@@ -32,11 +37,19 @@ import {
   type Screen,
   type Win,
 } from './review/screens.js';
+import { measureOf, type Measure } from './review/measure.js';
 import { quickBody } from './sweepMatches.js';
+import { REPO_ROOT } from './testStack.js';
 
+// ./play/stage falls back to the owner's preview (4410) without this variable, which the run's config sets
+// to its own port: without it this run never starts, so it can never reach 4410 by that way.
+if (process.env['SMG_PREVIEW_PORT'] === undefined) {
+  throw new Error('SMG_PREVIEW_PORT is not set: run this through `pnpm review:pictures`');
+}
 const OUT = process.env['SMG_REVIEW_OUT'] ?? '';
 const SCREENS = pick(process.env['SMG_REVIEW_SCREENS'] ?? 'all');
 const WINDOWS = parseWindows(process.env['SMG_REVIEW_WINDOWS'] ?? OWNER_WINDOWS);
+const LONG_NAMES = (process.env['SMG_REVIEW_NAMES'] ?? 'long') === 'long';
 const IN_THE_MATCH = '[data-testid="waiting-area"], [data-testid="round-view"]';
 const RESULT = '[data-testid="mind-result"], [data-testid="result"]';
 const OPEN_ROUND = '[data-testid="round-view"][data-status="open"]';
@@ -74,9 +87,18 @@ async function makeMatch(
   const made = await call<{ matchCode: string }>(
     driver,
     '/dev/quicktest',
-    quickBody(game, { seedText: 'look', bots: 29, lobby: true, ...body }),
+    // `demo` gives the bots the demo button's long names (the server's DEMO_NAMES); the rest of the body is ours.
+    quickBody(game, { seedText: 'look', bots: 29, lobby: true, demo: LONG_NAMES, ...body }),
   );
-  if (made === null) throw new Error(`${game}: the Quick Test made no match`);
+  if (made === null) {
+    // The refusal's status, from the browser's own record of its last request.
+    const status = await driver.evaluate(
+      () =>
+        (performance.getEntriesByType('resource').at(-1) as PerformanceResourceTiming | undefined)
+          ?.responseStatus,
+    );
+    throw new Error(`${game}: the Quick Test made no match (status ${String(status)})`);
+  }
   return made.matchCode;
 }
 
@@ -94,10 +116,17 @@ async function viewsOf(
   return views;
 }
 
+// Each shot's numbers (the result's scale, the strip), read from the same page just before its picture.
+const measures: Record<string, Measure> = {};
+
 async function shoot(views: readonly View[], moment: Moment): Promise<void> {
   const shown = views.filter((v) => v.screen.moment === moment);
   await Promise.all(
-    shown.map((v) => v.page.screenshot({ path: join(OUT, `${v.screen.name}-${v.win.label}.png`) })),
+    shown.map(async (v) => {
+      const name = `${v.screen.name}-${v.win.label}`;
+      measures[name] = await measureOf(v.page);
+      await v.page.screenshot({ path: join(OUT, `${name}.png`) });
+    }),
   );
 }
 
@@ -121,7 +150,9 @@ async function firstGuess(browser: Browser, code: string, game: string): Promise
   await page.context().close();
 }
 
-// The round, its result and the closed match, in one match, by the host's own buttons.
+// The round, its result and the closed match, in one match, by the host's own buttons. A bot can end a round of
+// a game that a first success ends (Bomb Defusal) before it is seen open: the round's screens then cannot be
+// made and stop the run; the result's go on without the player's own row (said on the console).
 async function played(browser: Browser, driver: Page, game: string, screens: readonly Screen[]) {
   const code = await makeMatch(driver, game, { countdownS: 3 });
   const views = await viewsOf(browser, code, screens);
@@ -129,12 +160,20 @@ async function played(browser: Browser, driver: Page, game: string, screens: rea
     await driver.goto(gameUrl(`match/${code}`));
     await hostClicks(driver, 'start-round');
     await driver.keyboard.press('Escape');
-    await driver.locator(OPEN_ROUND).first().waitFor({ timeout: 120_000 });
-    await firstGuess(browser, code, game);
-    await settle(driver, 2_000);
-    await shoot(views, 'round');
-    await hostClicks(driver, 'end-round');
-    await driver.keyboard.press('Escape');
+    await driver.locator(`${OPEN_ROUND}, ${RESULT}`).first().waitFor({ timeout: 120_000 });
+    if ((await driver.locator(OPEN_ROUND).count()) > 0) {
+      await firstGuess(browser, code, game);
+      await settle(driver, 2_000);
+      await shoot(views, 'round');
+      await hostClicks(driver, 'end-round');
+      await driver.keyboard.press('Escape');
+    } else if (views.some((v) => v.screen.moment === 'round')) {
+      throw new Error(`${game}: a bot ended the round before it was seen`);
+    } else {
+      console.warn(
+        `${game}: a bot ended the round before it was seen; the player has no row of their own`,
+      );
+    }
     await driver.locator(RESULT).first().waitFor({ timeout: 60_000 });
     await settle(driver, 5_000);
     await shoot(views, 'result');
@@ -144,6 +183,10 @@ async function played(browser: Browser, driver: Page, game: string, screens: rea
     }
     await settle(driver, 3_000);
     await shoot(views, 'match-over');
+  } catch (error) {
+    // A state that does not appear stops the run; the host's page then shows where it stands.
+    await driver.screenshot({ path: join(OUT, `failed-${game}.png`) });
+    throw error;
   } finally {
     await call(driver, `/matches/${code}/close`, {}).catch(() => null);
     await Promise.all(views.map((v) => v.page.context().close()));
@@ -156,6 +199,10 @@ test('the review pictures', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 630 } });
   try {
     const driver = await context.newPage();
+    // Whose server answers: before any sign-in or picture, the page on the run's port must be this game at this
+    // clone's HEAD; the kit's message names what it found and what was expected, and the run stops.
+    await driver.goto(`${SITE}/games/mini-games/`);
+    await checkServerBuild(driver, { game: 'mini-games', commit: headCommit(REPO_ROOT) });
     await signIn(driver, MEMBERS.host);
     for (const game of GAMES) {
       const own = SCREENS.filter((s) => s.game === game);
@@ -165,6 +212,7 @@ test('the review pictures', async ({ browser }) => {
       if (rest.length > 0) await played(browser, driver, game, rest);
     }
   } finally {
+    writeFileSync(join(OUT, 'measures.json'), `${JSON.stringify(measures, null, 2)}\n`);
     await context.close();
   }
 });
