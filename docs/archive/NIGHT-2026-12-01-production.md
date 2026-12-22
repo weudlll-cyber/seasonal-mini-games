@@ -4,11 +4,11 @@ Branch `feat/production` from `7215be6` (the head of `feat/kit-0.22`), draft PR 
 
 ## Done
 
-1. **Privacy data list (K107):** [PRIVACY-DATA.md](PRIVACY-DATA.md) from the kit's template, `apps/server/src/privacyData.test.ts`. The test finds no unanswered cell. What writing it showed is under "Needs the owner".
+1. **Privacy data list (K107):** [PRIVACY-DATA.md](../PRIVACY-DATA.md) from the kit's template, `apps/server/src/privacyData.test.ts`. The test finds no unanswered cell. What writing it showed is under "Needs the owner".
 2. **Security scan (K108, T453):** job `scan` in `ci.yml` calls the kit's `scan.yml`, report-only as Bingo's `master` calls it.
 3. **Signed release images (K109, T454):** `release.yml`; `ops/lib/release.sh` (the server pulls the verified release image and builds nothing); `SK_ROUTE_TRUSTED`; the operator guide, README, spec 10.
 4. **Database pool:** a lost idle connection is logged; one unit test.
-5. **Review:** [PROD-READINESS.md](PROD-READINESS.md).
+5. **Review:** [PROD-READINESS.md](../PROD-READINESS.md).
 
 ## Running
 
@@ -29,7 +29,7 @@ Branch `feat/production` from `7215be6` (the head of `feat/kit-0.22`), draft PR 
 
 ## CI and the first scan
 
-[Run 46538855845](https://github.com/weudlll-cyber/seasonal-mini-games/actions/runs/46538855845) on `db60aa7`, the one run of this branch: green in all 9 jobs, 13 minutes. Job `scan`: the image built, Trivy over the image and the lockfile **clean**, ZAP baseline over 6 addresses: no high or medium alert, one low (`Cross-Origin-Embedder-Policy` missing, accepted as a false positive in [security-pass.md](security-pass.md)) and three informational. The commit after it changes documents only.
+[Run 46538855845](https://github.com/weudlll-cyber/seasonal-mini-games/actions/runs/46538855845) on `db60aa7`, the one run of this branch: green in all 9 jobs, 13 minutes. Job `scan`: the image built, Trivy over the image and the lockfile **clean**, ZAP baseline over 6 addresses: no high or medium alert, one low (`Cross-Origin-Embedder-Policy` missing, accepted as a false positive in [security-pass.md](../security-pass.md)) and three informational. The commit after it changes documents only.
 
 ## Forks taken (today's behaviour kept)
 
@@ -55,7 +55,7 @@ Each with a proposal; none was acted on.
 5. **No age limit** on `webhook_deliveries` (players' names). Proposal: a daily purge after 30 days.
 6. **No data export** (`/me/export`), which the kit's rules ask for. Proposal: a task of its own before production.
 7. **A first release** is needed before the server rehearsal. Proposal: tag a release candidate after this branch and the kit branch are on `master`; the package is then set to public by hand (operator guide §8).
-8. The other open lines of [PROD-READINESS.md](PROD-READINESS.md), each with its proposal there.
+8. The other open lines of [PROD-READINESS.md](../PROD-READINESS.md), each with its proposal there.
 
 ## Noticed and left alone
 
