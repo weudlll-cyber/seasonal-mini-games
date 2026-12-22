@@ -28,10 +28,9 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const OWNER_WINDOWS = '1280x630@1.5,1279x663@1.5,390x844';
 
 function args(argv) {
-  const out = { screens: 'all', windows: OWNER_WINDOWS, names: 'long' };
+  const out = { screens: 'all', windows: '', names: 'long' };
   for (let i = 0; i < argv.length; i += 1) {
     const flag = argv[i];
     if (['--out', '--port', '--kit', '--screens', '--windows', '--names'].includes(flag)) {
@@ -106,7 +105,8 @@ const tested = pnpm(['exec', 'playwright', 'test', '-c', 'e2e/review.config.ts']
   SMG_REVIEW_PORT: given.port,
   SMG_REVIEW_OUT: resolve(given.out),
   SMG_REVIEW_SCREENS: given.screens,
-  SMG_REVIEW_WINDOWS: given.windows,
+  // Left out, the review spec takes the owner's three windows (e2e/ownerWindows.ts).
+  ...(given.windows ? { SMG_REVIEW_WINDOWS: given.windows } : {}),
   SMG_REVIEW_NAMES: given.names,
 });
 await untilStopped(Number(given.port));

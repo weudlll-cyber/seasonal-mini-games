@@ -118,7 +118,7 @@ export function longAnswer(f: Feedback): string {
 export const heatWord = (heat: Heat): string =>
   heat === 'correct' ? 'Found' : (TIER_WORDS[heat] ?? heat);
 
-export const tierWord = (f: Feedback): string => heatWord(heatOf(f));
+const tierWord = (f: Feedback): string => heatWord(heatOf(f));
 
 // "9 away, NE ↗", "9 away" or the tier's word ("Just missed") for the list.
 export function shortAnswer(f: Feedback): string {

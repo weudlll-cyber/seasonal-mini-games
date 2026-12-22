@@ -60,7 +60,7 @@ export function sticksOf(n: number): readonly Stick[] {
 }
 
 // Terminal i's point on the timer's underside, evenly spread.
-export const terminalOf = (i: number, n: number): Pt => ({
+const terminalOf = (i: number, n: number): Pt => ({
   x: TERMINALS.left + ((i + 0.5) * TERMINALS.span) / n,
   y: TIMER.y + TIMER.h,
 });

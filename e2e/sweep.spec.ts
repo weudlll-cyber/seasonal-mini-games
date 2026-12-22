@@ -30,7 +30,7 @@ import { test } from '@playwright/test';
 import { axeFinder, sweep, type SweepOptions, type SweepScreen } from '@seasonal/kit/testing';
 
 import { abortMatch, closeAll, DPR, person, type Person } from './play.js';
-import { DECLARED, EDGES, OWNER_WINDOWS } from './sweepLooks.js';
+import { DECLARED, EDGES, OWNER_EDGES } from './sweepLooks.js';
 import { adminScreens, signInAdmin } from './sweepAdmin.js';
 import { withOpenMatch } from './sweepMatches.js';
 import { freshSession, gameScreens, HOST_PAGES, PLAYER_PAGES, SIGNED_OUT } from './sweepScreens.js';
@@ -46,7 +46,7 @@ const NARROWED: Partial<SweepOptions> = CHECKS.length > 0 ? { checks: CHECKS } :
 // The admin app's layout has no switch of its own; the player's app is also seen at its edges.
 const ADMIN_LOOKS: SweepOptions = { axe: axeFinder(AxeBuilder), ...DECLARED, ...NARROWED };
 // The owner's two 150 % windows only where the run asks for them: the nightly and the final sweep (O223).
-const OWNER = process.env['SK_SWEEP_OWNER_WINDOWS'] === '1' ? OWNER_WINDOWS : [];
+const OWNER = process.env['SK_SWEEP_OWNER_WINDOWS'] === '1' ? OWNER_EDGES : [];
 const LOOKS: SweepOptions = { ...ADMIN_LOOKS, edges: [...EDGES, ...OWNER] };
 
 // The screens with a new session before each window size's looks (the sweep's `setup` per

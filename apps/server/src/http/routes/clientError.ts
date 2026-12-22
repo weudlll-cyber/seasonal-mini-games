@@ -16,7 +16,7 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 
-export const clientErrorBody = z
+const clientErrorBody = z
   .object({
     kind: z.enum(['render', 'script', 'promise']),
     source: z.enum(['page', 'extension']),

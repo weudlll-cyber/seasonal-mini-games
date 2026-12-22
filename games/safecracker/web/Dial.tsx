@@ -29,7 +29,7 @@ export function ringSpot(digit: number, digits: number): { left: string; top: st
 }
 
 // The inner disc's turn to point at a digit, in degrees (0 before any digit).
-export const dialTurn = (digit: number | null, digits: number): number =>
+const dialTurn = (digit: number | null, digits: number): number =>
   digit === null ? 0 : (360 * digit) / digits;
 
 export function Dial(p: {
