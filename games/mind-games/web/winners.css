@@ -28,7 +28,7 @@
   box-shadow:
     0 0 0 2px var(--smg-rim-edge),
     var(--smg-table-shadow),
-    inset 0 0 2rem rgb(0 0 0 / 40%);
+    inset 0 0 2rem var(--art-rgb-0-0-0-40);
 }
 
 .mg-winners > strong {

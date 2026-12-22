@@ -86,7 +86,7 @@
 /* The own choice: a thick light outline (All's in the text colour) and a slow glow, with the pill,
    never colour alone. */
 .mg-frame[data-own='true'] {
-  border-color: #fff;
+  border-color: var(--art-ffffff);
   border-width: 5px;
   box-shadow:
     0 0 0 2px var(--sk-color-on-season),
@@ -188,7 +188,7 @@
   padding: 6px;
   background: var(--sk-color-surface);
   border-radius: 50%;
-  box-shadow: 0 2px 5px rgb(0 0 0 / 25%);
+  box-shadow: 0 2px 5px var(--art-rgb-0-0-0-25);
 }
 
 /* All's four icons in a square of the same size. */

@@ -12,44 +12,44 @@
  */
 /* The dynamite: shaded sticks (the gradient), darker caps, brass contacts, black tape. */
 .bd-cap {
-  fill: #5a0f0a;
+  fill: var(--art-5a0f0a);
 }
 
 .bd-brass,
 .bd-terminal {
-  fill: #d4af37;
-  stroke: #6f5714;
+  fill: var(--art-d4af37);
+  stroke: var(--art-6f5714);
   stroke-width: 0.7;
 }
 
 .bd-tape {
-  fill: #141414;
+  fill: var(--art-141414);
 }
 
 .bd-tape-shine {
-  fill: rgb(255 255 255 / 18%);
+  fill: var(--art-rgb-255-255-255-18);
 }
 
 /* The timer box: a steel housing with screws, the dark display, the red LED. */
 .bd-housing {
-  fill: #2b2e33;
-  stroke: #8a9099;
+  fill: var(--art-2b2e33);
+  stroke: var(--art-8a9099);
   stroke-width: 1.5;
 }
 
 .bd-screw {
-  fill: #9aa0a8;
+  fill: var(--art-9aa0a8);
 }
 
 .bd-display {
-  fill: #070808;
-  stroke: #4b5057;
+  fill: var(--art-070808);
+  stroke: var(--art-4b5057);
   stroke-width: 1.2;
 }
 
 .bd-led {
-  fill: #ff2a1a;
-  filter: drop-shadow(0 0 3px #ff2a1a);
+  fill: var(--art-ff2a1a);
+  filter: drop-shadow(0 0 3px var(--art-ff2a1a));
 }
 
 /* A cable: the light edge on the wall, the wire's colour, a thin highlight. */
@@ -59,7 +59,7 @@
 }
 
 .bd-cable-edge {
-  stroke: #aab0b8;
+  stroke: var(--art-aab0b8);
   stroke-width: 7;
 }
 
@@ -69,7 +69,7 @@
 }
 
 .bd-cable-shine {
-  stroke: rgb(255 255 255 / 45%);
+  stroke: var(--art-rgb-255-255-255-45);
   stroke-width: 1.2;
 }
 
@@ -84,17 +84,17 @@
 
 /* A cut: the copper at both ends, the sparks in the gap. */
 .bd-cable-copper {
-  fill: #d0843c;
-  stroke: #7a4a1a;
+  fill: var(--art-d0843c);
+  stroke: var(--art-7a4a1a);
   stroke-width: 0.8;
 }
 
 .bd-sparks line {
-  stroke: #ffd54a;
+  stroke: var(--art-ffd54a);
   stroke-width: 1.5;
   stroke-linecap: round;
 }
 
 .bd-sparks circle {
-  fill: #fff3b0;
+  fill: var(--art-fff3b0);
 }

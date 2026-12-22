@@ -215,10 +215,10 @@ export function BombSvg(p: { readonly wires: readonly DrawnWire[] }): ReactEleme
     >
       <defs>
         <linearGradient id={shade} x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stopColor="#7d1710" />
-          <stop offset="0.45" stopColor="#e0483a" />
-          <stop offset="0.6" stopColor="#c6352a" />
-          <stop offset="1" stopColor="#6a120c" />
+          <stop offset="0" stopColor="var(--art-7d1710)" />
+          <stop offset="0.45" stopColor="var(--art-e0483a)" />
+          <stop offset="0.6" stopColor="var(--art-c6352a)" />
+          <stop offset="1" stopColor="var(--art-6a120c)" />
         </linearGradient>
       </defs>
       <Bundle n={p.wires.length} shade={shade} />

@@ -18,32 +18,32 @@
 /* On the scene's root and the lobby's room (O213 M3): these win over the defaults in any order. */
 :is(.smg-scene, .smg-room).bd-bunker {
   --smg-scene-bg:
-    radial-gradient(60% 45% at 50% 0%, rgb(255 80 60 / 18%) 0%, transparent 70%),
+    radial-gradient(60% 45% at 50% 0%, var(--art-rgb-255-80-60-18) 0%, transparent 70%),
     repeating-linear-gradient(
       0deg,
-      rgb(0 0 0 / 14%) 0 2px,
+      var(--art-rgb-0-0-0-14) 0 2px,
       transparent 2px calc(3.2 * var(--u, 1rem))
     ),
-    linear-gradient(175deg, #555a60 0%, #3d4146 60%, #2c2f33 100%);
-  --smg-scene-panel: #f3f1ec;
+    linear-gradient(175deg, var(--art-555a60) 0%, var(--art-3d4146) 60%, var(--art-2c2f33) 100%);
+  --smg-scene-panel: var(--art-f3f1ec);
   /* The ground as one colour, where a scroll box's fade on it ends (the lobby's players). */
   --smg-scene-ground: var(--bd-veil);
-  --smg-scene-ink: #1d1f22;
-  --smg-scene-muted: #4a4f57;
+  --smg-scene-ink: var(--art-1d1f22);
+  --smg-scene-muted: var(--art-4a4f57);
   /* A ranking row is two lines (the name, the score and the tries, then the chips, ./bunkerRank.css):
      the frame's floor counts them so. */
   --smg-scene-row: max(
     var(--sk-floor-row, 22px),
     2 * 1.3 * var(--sk-font-size-small) + calc(0.35 * var(--u, 1rem))
   );
-  --bd-veil: #17191c;
-  --bd-on-veil: #eef0f2;
+  --bd-veil: var(--art-17191c);
+  --bd-on-veil: var(--art-eef0f2);
   /* Text on the bunker's ground without a box (O214 N6), both themes: its bg is dark in both. */
   --smg-scene-on-bg: var(--bd-on-veil);
-  --bd-on-veil-dim: #c4c9d1;
-  --bd-badge: #17692f;
-  --bd-ok: #17692f;
-  --bd-bad: #b3261e;
+  --bd-on-veil-dim: var(--art-c4c9d1);
+  --bd-badge: var(--art-17692f);
+  --bd-ok: var(--art-17692f);
+  --bd-bad: var(--art-b3261e);
 }
 
 /* The picture's reference height (O211 H5): the stage over Bomb's two input rows at 1280 × 720 is
@@ -55,11 +55,11 @@
 }
 
 :root[data-theme='dark'] :is(.smg-scene, .smg-room).bd-bunker {
-  --smg-scene-panel: #1f2126;
-  --smg-scene-ink: #eceef1;
-  --smg-scene-muted: #b9bec7;
-  --bd-ok: #74e39a;
-  --bd-bad: #ff8a80;
+  --smg-scene-panel: var(--art-1f2126);
+  --smg-scene-ink: var(--art-eceef1);
+  --smg-scene-muted: var(--art-b9bec7);
+  --bd-ok: var(--art-74e39a);
+  --bd-bad: var(--art-ff8a80);
 }
 
 /* The centre: the facts on top, the drawn bomb filling the rest. It never shrinks below its parts,

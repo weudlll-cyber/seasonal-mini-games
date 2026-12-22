@@ -53,7 +53,7 @@ html[data-sk-view='desktop'] .bd-result {
 }
 
 .bd-art[data-end='defused'] .bd-art-timer {
-  color: #4a4d52;
+  color: var(--art-4a4d52);
   text-shadow: none;
 }
 
@@ -75,7 +75,11 @@ html[data-sk-view='desktop'] .bd-result {
   width: 45%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(circle, rgb(150 150 150 / 80%) 0%, rgb(110 110 110 / 0%) 70%);
+  background: radial-gradient(
+    circle,
+    var(--art-rgb-150-150-150-80) 0%,
+    var(--art-rgb-110-110-110-0) 70%
+  );
 }
 
 .bd-result-smoke > span:nth-child(1) {

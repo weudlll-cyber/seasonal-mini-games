@@ -27,9 +27,9 @@
   --smg-scene-panel: var(--sk-color-card);
   --smg-scene-ink: var(--sk-color-text);
   --smg-scene-muted: var(--sk-color-text-muted);
-  --smg-scene-gold: #fff0c2;
-  --smg-scene-gold-ink: #2a1f05;
-  --smg-scene-flash: #f2b705;
+  --smg-scene-gold: var(--art-fff0c2);
+  --smg-scene-gold-ink: var(--art-2a1f05);
+  --smg-scene-flash: var(--art-f2b705);
   /* A ranking row's height and the floor of rows the list keeps in sight. */
   --smg-scene-row: max(var(--sk-floor-row, 22px), calc(1.6 * var(--u, 1rem)));
   --smg-scene-floor-rows: 4;
@@ -48,8 +48,8 @@
 
 /* Dark: the own row's gold deep, its text light. */
 :root[data-theme='dark'] .smg-scene {
-  --smg-scene-gold: #4d3d0a;
-  --smg-scene-gold-ink: #fff3cf;
+  --smg-scene-gold: var(--art-4d3d0a);
+  --smg-scene-gold-ink: var(--art-fff3cf);
 }
 
 /* The side parts: a solid panel on the room, a caption over its plain list. */

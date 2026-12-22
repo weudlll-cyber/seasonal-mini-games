@@ -107,14 +107,14 @@ const rightText = (k: number): string =>
 // A wire's fill, the one source for the swatches (./swatch.css draws the ring) and the list's
 // colour dots (T143).
 export const WIRE_COLORS: Readonly<Record<Wire, string>> = {
-  red: '#d32f2f',
-  blue: '#1e5bd6',
-  yellow: '#f5c518',
-  green: '#2e9e48',
-  white: '#ffffff',
-  black: '#111111',
-  orange: '#f57c00',
-  purple: '#7b3fbf',
+  red: 'var(--art-d32f2f)',
+  blue: 'var(--art-1e5bd6)',
+  yellow: 'var(--art-f5c518)',
+  green: 'var(--art-2e9e48)',
+  white: 'var(--art-ffffff)',
+  black: 'var(--art-111111)',
+  orange: 'var(--art-f57c00)',
+  purple: 'var(--art-7b3fbf)',
 };
 
 // The answer in words with its tone (T119): the explosion with its waiting time ("💥 Boom! +5 s",
