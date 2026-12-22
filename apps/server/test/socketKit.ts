@@ -71,12 +71,7 @@ async function secretsFrom(harness: Harness, roundId: string): Promise<Secrets> 
   if (created === undefined || countdown === undefined) throw new Error('round not started');
   const input = roundInput(initialRound(created), countdown.roster);
   if (GTN === undefined) throw new Error('Guess The Number is not installed');
-  const secrets = GTN.use((e) =>
-    e.module.deriveSecrets(
-      input as Parameters<typeof e.module.deriveSecrets>[0],
-      roundRng(loaded.seed),
-    ),
-  );
+  const secrets = GTN.use((e) => e.module.deriveSecrets(input, roundRng(loaded.seed)));
   return secrets as Secrets;
 }
 

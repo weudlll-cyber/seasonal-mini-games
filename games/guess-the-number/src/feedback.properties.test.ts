@@ -43,7 +43,7 @@ describe('feedback and accepted guesses', () => {
           const want = value < secret ? 'higher' : value > secret ? 'lower' : 'correct';
           expect(feedbackFor(value, secret)).toBe(want);
           expect(d.events[0]?.event).toMatchObject({ value, feedback: want });
-          const keys = d.events.flatMap((e) => Object.keys(e.event as object));
+          const keys = d.events.flatMap((e) => Object.keys(e.event));
           expect(keys.some((k) => /band|range/i.test(k))).toBe(false);
         }
       }),

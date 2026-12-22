@@ -20,8 +20,8 @@
     "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.66.11",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
-    "@types/react": "19.3.3",
-    "jsdom": "31.2.0",
+    "@types/react": "19.3.4",
+    "jsdom": "31.3.0",
     "react-dom": "19.3.1"
   }
 }
