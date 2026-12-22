@@ -625,6 +625,15 @@ rounds (a series' clock) and the start card's countdown: each needs the clock or
 no fast fixed setup reaches them (the sweep's `card` waits up to 30 s). A kit change that touches only those
 is looked at by the sweep or the played match, not by this command.
 
+**Reading the kit's own measure for a screen held at its floor** (found 2026-12-22, Mind Games' result): a fit
+scale at 0.6 says nothing about what holds it. Bundle the kit's reading with `node
+node_modules/.pnpm/esbuild@<version>/node_modules/esbuild/bin/esbuild node_modules/@seasonal/kit/dist/fitMeasure.js
+--bundle --format=iife --global-name=KitFit --outfile=logs/kitfit.js`, open the review pages with
+`bypassCSP: true` (the page's CSP blocks an injected script otherwise), `addScriptTag({ path })` it, and call
+`KitFit.measure(root, box)` after setting `--fit` on the root: it returns `used` and `room`, the numbers the
+search compares. Read it with the floor mark on and off (`removeAttribute('data-sk-fit-floor')`): the search
+reads every scale without the mark. Both edits (CSP, injected script) are throwaway and never committed.
+
 The bots carry the demo button's long names by default (`--names long`: the Quick Test body's `demo: true`,
 the server's `DEMO_NAMES`, up to 24 characters, the hardest case for K177); `--names short` keeps the Quick Test's
 `bot-01` names.

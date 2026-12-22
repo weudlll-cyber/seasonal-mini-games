@@ -57,10 +57,11 @@
 /* The waiting room grows with its list (a phone's is many screens high), so its floor is a strip
    under the content, never a band behind names or the "More below" sign: the room's bottom border, outside its
    padding (the strip was a gradient stop inside the box, and the kit's whole rows halve the room's padding to
-   give a row its room, so the list's "More below" stood 4 px on the strip at 1280 x 630). */
+   give a row its room, so the list's "More below" stood 4 px on the strip at 1280 x 630). The padding is left
+   to the room and to the kit: the kit halves it in place (`closeFrames`, wholeRowsRoom.js), which a padding
+   of 0 here would take away (O300). */
 .match-waiting.smg-room.st-room {
   --st-floor-at: 100%;
-  padding-bottom: 0;
   border-bottom: var(--sk-space-1) solid var(--st-floor);
 }
 
