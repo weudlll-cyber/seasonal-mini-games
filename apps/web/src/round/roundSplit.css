@@ -97,9 +97,8 @@
 
 /* The info column (the game's note, the round's head and list): text straight on the room at the
    scene's right edge, from under the strip to the scene's foot, no box and no border: a soft halo
-   behind the words only. The list is the kit's scroll box, whole text lines high with "More below"
-   under them, so no line is ever half shown; the rest is in the log too ("Log (N)"). The head above
-   the list is shown whole (O204); the list gives way. */
+   behind the words only. The list is the kit's scroll box with "More below" over its foot; the rest
+   is in the log too ("Log (N)"). The head above the list is shown whole (O204); the list gives way. */
 .round-live[data-view='desktop'][data-layout='split'] > .round-column {
   /* The picture's unit (./composition.css), at its scale; 1 rem without a picture. */
   --u: calc(var(--fit, 1) * 1rem);
@@ -165,16 +164,9 @@
   overflow: visible;
 }
 
-/* The list's box is as high as whole text lines and the strip: every row's line is one line height, with
-   no air between the rows, so what shows above "More below" is whole lines (O232). */
-.round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log-fit {
-  container-type: size;
-}
-
+/* The list's box takes what the column leaves it: the kit keeps its least rows whole and shows whatever
+   fits below them under "More below" (v0.67.0; no row is moved to end the box on a whole one). */
 .round-live[data-view='desktop'][data-layout='split'] > .round-column .round-log-box {
-  max-height: calc(
-    round(down, 100cqh - var(--sk-scroll-fade-height), 1lh) + var(--sk-scroll-fade-height)
-  );
   line-height: 1.25;
 }
 

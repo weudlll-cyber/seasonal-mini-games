@@ -2,14 +2,12 @@
 
 The one open list. Closed items, old night sheets and earlier versions of this list are in [archive/](archive/) (the last full lists: [BACKLOG-2026-12-22.md](archive/BACKLOG-2026-12-22.md), [OPEN-2026-12-22.md](archive/OPEN-2026-12-22.md)). Decisions: [DECISIONS.md](DECISIONS.md).
 
-## Kit v0.67.0 (waits for the tag; DECISIONS O301, O308)
+## Kit v0.67.0 adopted (DECISIONS O301, O308): what is left
 
-- Replace the copied rule sections of CLAUDE.md and HOW-TO-CHECK with the pointer to the kit HANDBOOK.
-- Remove own measuring and overrides the kit then covers: the `min-height: 0` lines, the kit-class overrides, `packages/ui/src/scene/useBox.ts`, `games/seasonal-target/web/measure.ts`, `apps/web/src/round/useComposition.ts`, `FlightBand.tsx`, `e2e/review/measure.ts`.
-- Mind Games' winners' board: adopt `data-sk-gives-way` (ends O247 amended; the board returns where there is room).
-- Seasonal Target's player result at 1280 x 630: "Match standings" cut at fit 0.6 (kit v0.66.9 `footCut`/`bandFits`).
-- Mind Games' log column into the fitted root; the round log row half cut after "Joining this round has closed" (host and player out, 1280 x 630 and 1279 x 663).
-- The inactivity line ("N s left for your next guess") makes the round scroll at 1280 x 630 in Seasonal Target and Safecracker.
+- Seasonal Target's player result at 1280 x 630 (fit 0.60, v0.67.0 run): the right column ("Leave match" row, "Next round", "Players" with its team line, then "Match standings" at its floor) is about 42 px taller than the window leaves, so the page's own scroller says "More below" under "Match standings". Cause: the column's least height (`.room-result-next` `min-height: min-content` plus the standings' floor of one row, `apps/web/src/round/roomResultSide.css`). Proposal: "Leave match" on the "Next round" heading's row (`match/NextRound.tsx`, `match/WaitingArea.tsx`), which gives back one row of the column.
+- Mind Games' round log column is outside the fitted root (`round-column` is a sibling of the stage in `RoundBody.tsx`); moving it inside means the stage box and the column share one fitted parent. The half-cut row after "Joining this round has closed" is the kit's (v0.67.0 lists end in a half row under the sign by decision K213), so it is no longer a fault.
+- The inactivity line ("N s left for your next guess") makes the round scroll at 1280 x 630 in Seasonal Target and Safecracker (not reproduced in the review pictures, which do not wait for the line; the line is drawn only after a wait).
+- Own measuring the kit does not cover (checked against DELIVERY "v0.67.0" and the kit's hooks): `packages/ui/src/scene/useBox.ts` (the cheering row's width; the kit's `useDrawingBox` needs a height the caller sets), `games/seasonal-target/web/measure.ts` (`useTileSize`; as high as its tiles), `apps/web/src/round/useComposition.ts` (reads the kit's scale, places a part over the picture's edge), `games/mind-games/web/FlightBand.tsx` (reads where elements stand), `e2e/review/measure.ts` (the kit has no per-picture measure). The `min-height: 0` lines and the kit-class selectors stay until a picture check shows a rule the kit now covers.
 
 ## Seen at the owner's windows, not closed
 
