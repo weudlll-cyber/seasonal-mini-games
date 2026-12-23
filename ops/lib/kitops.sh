@@ -21,9 +21,9 @@
 # Spec:           docs/spec/10-repository-structure.md §6; kit docs/OPERATIONS.md "The ops bundle"
 
 # The pin (the kit's v0.67.3 release; the same 64 digits come from its release asset and from
-# scripts/ops-bundle.sh on a checkout of the tag; unchanged since v0.55.0).
+# scripts/ops-bundle.sh on a checkout of the tag; changed in v0.67.3 after v0.55.0).
 SK_OPS_TAG=v0.67.3
-SK_OPS_SHA256=69701f77ede947ac8abf251d75068841908654f351726e5e27a36b4d8f753dc8
+SK_OPS_SHA256=fc98f62204ca5e9e0e97db7a2a1809a4ba96c64c7adfb1a0bf34202f16616d16
 
 # fetch_kit_ops: the kit's image functions, or the installer stops with one sentence.
 fetch_kit_ops() {
