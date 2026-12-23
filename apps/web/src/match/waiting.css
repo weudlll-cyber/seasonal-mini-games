@@ -72,12 +72,10 @@
 .match-waiting.smg-room .match-waiting-players {
   /* The sign's words are muted text, so on the dark ground they take the ground's own ink. */
   --sk-color-text-muted: var(--smg-scene-on-bg);
-  --sk-scroll-ground: var(--smg-scene-ground);
 }
 
 .match-waiting.smg-room .match-waiting-panel {
   --sk-color-text-muted: var(--smg-scene-on-bg);
-  --sk-scroll-ground: var(--smg-scene-ground);
 }
 
 html[data-sk-view='desktop'] .match-lobby {

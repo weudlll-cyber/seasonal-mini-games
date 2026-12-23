@@ -1,6 +1,6 @@
 # CLAUDE.md — Working rules for this repository
 
-The rules that hold for every Seasonal project (language, branches and merges, CI, faults, reports, security, hygiene) are the kit's [HANDBOOK](https://github.com/weudlll-cyber/seasonal-kit/blob/v0.67.0/docs/HANDBOOK.md) (`docs/HANDBOOK.md`, read it from the pinned kit tag; DECISIONS O301). This file keeps only what is Mini Games' own.
+The rules that hold for every Seasonal project (language, branches and merges, CI, faults, reports, security, hygiene) are the kit's [HANDBOOK](https://github.com/weudlll-cyber/seasonal-kit/blob/v0.67.1/docs/HANDBOOK.md) (`docs/HANDBOOK.md`, read it from the pinned kit tag; DECISIONS O301). This file keeps only what is Mini Games' own.
 
 ## Sources
 
@@ -19,7 +19,7 @@ The rules that hold for every Seasonal project (language, branches and merges, C
 
 ## Game versus kit
 
-- The kit owns layout, fit, scroll boxes, strips and their data attributes. Our code does not write, remove or override kit state (`data-sk-*`, `--sk-*`, `.sk-*`; a game may only set what the kit documents for it, such as `data-sk-gives-way` and `--sk-scroll-ground`), and builds nothing around a kit fault: it is reported with the screen (HOW-TO-CHECK "Review pictures for the kit"), the window, our branch and commit.
+- The kit owns layout, fit, scroll boxes, strips and their data attributes. Our code does not write, remove or override kit state (`data-sk-*`, `--sk-*`, `.sk-*`; a game may only set what the kit documents for it, such as `data-sk-gives-way`), and builds nothing around a kit fault: it is reported with the screen (HOW-TO-CHECK "Review pictures for the kit"), the window, our branch and commit.
 - The reference project `seasonal-bingo-royale` and every other repository are read-only from here.
 
 ## Git and tests

@@ -62,7 +62,6 @@
 /* The sign's words on the dark veil: the dim text of the veil, as readable as its title. */
 .gtn-justin .gtn-justin-rows {
   --sk-color-text-muted: var(--gtn-on-veil-dim);
-  --sk-scroll-ground: var(--gtn-veil);
 }
 
 /* One line (O243, the desktop guess row's rule, T150, O159): the comment gives way first, then the
