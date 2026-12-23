@@ -19,12 +19,14 @@
  */
 import type { MatchDetailsView } from '@smg/contracts';
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { SessionProvider } from '../shell/session.js';
 import { WaitingArea } from './WaitingArea.js';
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 const match: MatchDetailsView = {
@@ -57,8 +59,18 @@ const match: MatchDetailsView = {
   ended: null,
 };
 
-const show = (m: MatchDetailsView, viewerKey: string | null, after = false) =>
-  render(<WaitingArea match={m} viewerKey={viewerKey} after={after} reload={() => undefined} />);
+// Beside a result the heading's row holds ./JoinLeave, which reads the session (nobody signed in: no button).
+const show = (m: MatchDetailsView, viewerKey: string | null, after = false) => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.resolve(new Response(JSON.stringify({ signedIn: false })))),
+  );
+  return render(
+    <SessionProvider>
+      <WaitingArea match={m} viewerKey={viewerKey} after={after} reload={() => undefined} />
+    </SessionProvider>,
+  );
+};
 
 const teamButtons = () => screen.queryAllByRole('button');
 

@@ -46,6 +46,7 @@ import { codeText } from '../round/roundText.js';
 import { SEASON_NAMES, SEASONS, seasonColor, teamName } from '../season/season.js';
 import { TeamIcon } from '../season/TeamIcon.js';
 import { GamePrefs } from './GamePrefs.js';
+import { JoinLeave } from './JoinLeave.js';
 import { SeriesStatus } from './SeriesStatus.js';
 
 interface Props {
@@ -195,7 +196,11 @@ export function WaitingArea(p: Props): ReactElement {
       aria-labelledby="waiting-title"
       data-testid="waiting-area"
     >
-      <h2 id="waiting-title">{p.after ? 'Next round' : 'Before the round'}</h2>
+      {/* Beside a result "Leave match" or "Join match" ends the heading's row (O309). */}
+      <div className="match-waiting-head">
+        <h2 id="waiting-title">{p.after ? 'Next round' : 'Before the round'}</h2>
+        {p.after ? <JoinLeave match={match} reload={p.reload} /> : null}
+      </div>
       {/* Two parts a wide waiting page puts side by side (./waiting.css, O190); elsewhere they
           are transparent and the area is one column as before. */}
       <div ref={attachMain} className="match-waiting-main sk-scroll-box">

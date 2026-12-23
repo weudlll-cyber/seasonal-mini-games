@@ -42,8 +42,7 @@ export function Side(
   return (
     <div className={p.area === true ? 'match-side sk-list-area' : 'match-side'}>
       <div className="match-side-main">
-        {/* Beside a result the button is the column's first row; on the waiting page the head has it. */}
-        {p.after ? <JoinLeave match={p.match} reload={p.refresh} /> : null}
+        {/* Beside a result the button ends the "Next round" heading's row (O309); on the waiting page the head has it. */}
         <WaitingArea
           match={p.match}
           viewerKey={p.viewerKey}

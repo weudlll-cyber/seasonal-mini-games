@@ -27,7 +27,8 @@ export const MEMBERS = { host: 1001, player: 1002, spectator: 1004 } as const;
 export type Role = keyof typeof MEMBERS;
 
 // The moment of a match a screen shows: before the round, the round running, its result, the closed match.
-export type Moment = 'waiting' | 'round' | 'result' | 'match-over';
+// `idle` is a running round whose player has not guessed until "N s left for your next guess" shows.
+export type Moment = 'waiting' | 'round' | 'idle' | 'result' | 'match-over';
 
 export interface Screen {
   readonly name: string;
@@ -45,8 +46,14 @@ const SCREENS_OF_A_GAME: readonly (readonly [string, Moment, Role])[] = [
   ['match-over', 'match-over', 'player'],
 ];
 
+// The games whose round view carries the inactivity line at the input row that has been seen to scroll (BACKLOG).
+const IDLE_GAMES: readonly (typeof GAMES)[number][] = ['seasonal-target', 'safecracker'];
+
 const SCREENS: readonly Screen[] = GAMES.flatMap((game) =>
-  SCREENS_OF_A_GAME.map(([suffix, moment, role]) => ({
+  [
+    ...SCREENS_OF_A_GAME,
+    ...(IDLE_GAMES.includes(game) ? [['round-idle', 'idle', 'player'] as const] : []),
+  ].map(([suffix, moment, role]) => ({
     name: `${game}-${suffix}`,
     game,
     moment,

@@ -9,6 +9,8 @@
  *                 ./sweepMatches `quickBody`): its waiting area, then, in one match, the round started by the
  *                 host, its result ended by the host and the match closed, each moment looked at by one
  *                 page per role and window (SMG_REVIEW_WINDOWS) in website mode with the docked chat strip.
+ *                 The `round-idle` screens (Seasonal Target, Safecracker) wait in a match of their own until the
+ *                 player's "N s left for your next guess" shows.
  *                 Writes `<screen>-<window>.png` into SMG_REVIEW_OUT, and `measures.json` beside them: each
  *                 shot's fit scale and docked strip (./review/measure). No match is played: every state
  *                 is reached by the host's own buttons in seconds. A state that does not appear stops the run.
@@ -193,6 +195,30 @@ async function played(browser: Browser, driver: Page, game: string, screens: rea
   }
 }
 
+// A round whose player never guesses, looked at once "N s left for your next guess" shows. The wait is shortened by
+// the Quick Test's own settings (the limit, and the point where the line shows, O71), not by another server path.
+async function idle(browser: Browser, driver: Page, game: string, screens: readonly Screen[]) {
+  const settings = { 'round.inactivityLimitS': 60, 'round.inactivityWarnS': 30 };
+  const code = await makeMatch(driver, game, { countdownS: 3, settings });
+  const views = await viewsOf(browser, code, screens);
+  try {
+    await driver.goto(gameUrl(`match/${code}`));
+    await hostClicks(driver, 'start-round');
+    await driver.keyboard.press('Escape');
+    await driver.locator(OPEN_ROUND).first().waitFor({ timeout: 120_000 });
+    for (const v of views)
+      await v.page.getByTestId('inactivity-warning').waitFor({ timeout: 90_000 });
+    await settle(driver, 1_500);
+    await shoot(views, 'idle');
+  } catch (error) {
+    await driver.screenshot({ path: join(OUT, `failed-${game}-idle.png`) });
+    throw error;
+  } finally {
+    await call(driver, `/matches/${code}/close`, {}).catch(() => null);
+    await Promise.all(views.map((v) => v.page.context().close()));
+  }
+}
+
 test('the review pictures', async ({ browser }) => {
   test.setTimeout(1_800_000);
   mkdirSync(OUT, { recursive: true });
@@ -207,9 +233,11 @@ test('the review pictures', async ({ browser }) => {
     for (const game of GAMES) {
       const own = SCREENS.filter((s) => s.game === game);
       const first = own.filter((s) => s.moment === 'waiting');
-      const rest = own.filter((s) => s.moment !== 'waiting');
+      const rest = own.filter((s) => s.moment !== 'waiting' && s.moment !== 'idle');
+      const quiet = own.filter((s) => s.moment === 'idle');
       if (first.length > 0) await waiting(browser, driver, game, first);
       if (rest.length > 0) await played(browser, driver, game, rest);
+      if (quiet.length > 0) await idle(browser, driver, game, quiet);
     }
   } finally {
     writeFileSync(join(OUT, 'measures.json'), `${JSON.stringify(measures, null, 2)}\n`);

@@ -19,9 +19,10 @@ import path from 'node:path';
 
 import type { MatchDetailsView, RoundStateView } from '@smg/contracts';
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { WaitingArea } from '../match/WaitingArea.js';
+import { SessionProvider } from '../shell/session.js';
 import { ended } from './fakes.js';
 import { ResultScreen } from './ResultScreen.js';
 import { PlayersPanelBody } from './RoundSide.js';
@@ -46,6 +47,7 @@ ${selector} {`);
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 // Every shown name with this text is the player name, titled with the full name.
@@ -131,7 +133,16 @@ describe('a 30-character name, in its cells', () => {
       ],
       connected: ['w'],
     } as unknown as MatchDetailsView;
-    render(<WaitingArea match={match} after viewerKey="w" reload={() => undefined} />);
+    // The heading's row holds "Leave match" (./JoinLeave), which reads the session.
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify({ signedIn: false })))),
+    );
+    render(
+      <SessionProvider>
+        <WaitingArea match={match} after viewerKey="w" reload={() => undefined} />
+      </SessionProvider>,
+    );
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Next round');
     const [name] = expectWhole(screen.getByTestId('match-players'));
     const parts = [...(name?.closest('li')?.children ?? [])].map((c) => c.className);
