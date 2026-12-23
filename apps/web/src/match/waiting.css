@@ -70,7 +70,8 @@
 /* The players' box lies on the room's ground, not on a panel: its fade ends in the ground's colour
    where "More below" shows (a light band over the dark room was the owner's 2026-12-09 observation). */
 .match-waiting.smg-room .match-waiting-players {
-  /* The sign's words are muted text, so on the dark ground they take the ground's own ink. */
+  /* Muted marks (the offline dot's ring) on the dark room take the ground's own ink: the kit's light
+     muted grey on this ground is 1.46:1 (checked 2026-12-23, kit finding; the sign no longer needs it). */
   --sk-color-text-muted: var(--smg-scene-on-bg);
 }
 
