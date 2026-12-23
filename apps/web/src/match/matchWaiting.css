@@ -24,6 +24,15 @@
   margin: 0;
 }
 
+/* The heading's row: "Leave match" or "Join match" at its right end (O309). */
+.match-waiting-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sk-space-2);
+}
+
 /* Under a player's figure (@smg/ui FigureGroups, O213 M3): the whole name, wrapping where it is
    longer than the figure's column (never an ellipsis), then the team's icon and the connection. */
 .match-waiting .smg-member .player-name {

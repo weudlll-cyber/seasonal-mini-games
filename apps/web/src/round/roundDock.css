@@ -116,6 +116,20 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
+/* A desktop: the countdown stands at the right end of the input's own row, so it adds no height to the
+   round's least height (a row of its own took the fit from 0.71 to the floor at 1280 x 630). It wraps to a row of
+   its own only where the input leaves it no width. */
+html[data-sk-view='desktop'] .round-input {
+  flex-flow: row wrap;
+  align-items: center;
+  column-gap: var(--sk-space-3);
+}
+
+html[data-sk-view='desktop'] .round-input > .round-inactivity {
+  order: 1;
+  margin-inline-start: auto;
+}
+
 /* A phone: the panels tighter. */
 html[data-sk-view='phone'] .round-main,
 html[data-sk-view='phone'] .round-panel {
