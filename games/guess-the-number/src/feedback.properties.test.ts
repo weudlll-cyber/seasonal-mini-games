@@ -10,7 +10,7 @@
  * Depends on:     vitest, fast-check, ./fakes, ./feedback
  * Spec:           docs/spec/09-testing-strategy.md §3 G5, G6; docs/spec/02-game-guess-the-number.md §6.1
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 
 import { input, Table } from './fakes.js';
@@ -30,8 +30,8 @@ const round = fc.record({
 });
 
 describe('feedback and accepted guesses', () => {
-  it('G5: answers follow 02 §6.1 and carry nothing narrowed', () => {
-    fc.assert(
+  it('G5: answers follow 02 §6.1 and carry nothing narrowed', async () => {
+    await fc.assert(
       fc.property(round, fc.boolean(), ({ secret, guesses }, rangeVisible) => {
         const t = new Table(
           { mode: 'shared', value: secret },
@@ -51,8 +51,8 @@ describe('feedback and accepted guesses', () => {
     );
   });
 
-  it('G6: accepted guesses are whole, in a shown range, not removed and not repeated', () => {
-    fc.assert(
+  it('G6: accepted guesses are whole, in a shown range, not removed and not repeated', async () => {
+    await fc.assert(
       fc.property(round, fc.boolean(), ({ secret, removed, guesses }, rangeVisible) => {
         const t = new Table(
           { mode: 'shared', value: secret },

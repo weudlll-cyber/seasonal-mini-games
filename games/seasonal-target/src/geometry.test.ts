@@ -15,7 +15,7 @@
  * Depends on:     vitest, fast-check, ./geometry
  * Spec:           docs/spec/09-testing-strategy.md §4.1; docs/spec/02d-game-seasonal-target.md §5, §7
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -43,8 +43,8 @@ describe('distance and direction', () => {
     }
   });
 
-  it('takes exact integer square roots', () => {
-    fc.assert(
+  it('takes exact integer square roots', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 100_000_000 }), (n) => {
         const k = isqrt(n);
         expect(k * k <= n && (k + 1) * (k + 1) > n).toBe(true);

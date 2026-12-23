@@ -17,7 +17,7 @@
  * Spec:           docs/spec/02c-game-bomb-defusal.md §5.2, §6, §9, §10; docs/spec/05-security-threat-model.md §3.1
  */
 import type { Secrets } from '@smg/guess-engine';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { bombDefusalConformance as kit } from './conformance.js';
@@ -102,8 +102,8 @@ describe('sentinels: no secret in a running round (05 §3.1, P2)', () => {
     maxLength: 30,
   });
   for (const mode of ['shared', 'individual'] as const) {
-    it(`holds in ${mode} mode for views, room events and rejections`, () => {
-      fc.assert(
+    it(`holds in ${mode} mode for views, room events and rejections`, async () => {
+      await fc.assert(
         fc.property(
           stream,
           fc.constantFrom('own' as const, 'numbers' as const, 'full' as const),

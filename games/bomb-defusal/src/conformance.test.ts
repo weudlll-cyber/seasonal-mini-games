@@ -10,7 +10,7 @@
  * Depends on:     vitest, fast-check, ./conformance, ./devBot, ./fakes, ./module
  * Spec:           docs/spec/09-testing-strategy.md §3 P2, §4.1
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { bombDefusalConformance as kit } from './conformance.js';
@@ -21,12 +21,12 @@ import { bombDefusal } from './module.js';
 const PLAYERS = ['p1', 'p2', 'p3'];
 
 describe('the conformance kit', () => {
-  it('sends only valid sequences that hit no sentinel', () => {
+  it('sends only valid sequences that hit no sentinel', async () => {
     const inp = kit.input('individual', PLAYERS);
     const { secrets, marks } = kit.sentinels(inp);
     expect(new Set(marks).size).toBe(PLAYERS.length);
     const state = bombDefusal.createRound(inp);
-    fc.assert(
+    await fc.assert(
       fc.property(fc.integer(), (n) => {
         const action = kit.action(n);
         expect(bombDefusal.validate(state, 'p1', action)).toBeNull();

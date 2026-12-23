@@ -16,7 +16,7 @@
  * Depends on:     vitest, fast-check, ./choices, ./fakes, ./module, ./state, ./views
  * Spec:           docs/spec/09-testing-strategy.md §3 (MG2, MG3, MG5), §4.2
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { CHOICES, countsOf, pointsOf, winnersOf, type Choice } from './choices.js';
@@ -68,8 +68,8 @@ const fedOf = (events: readonly MindEvent[]) =>
   events.find((e): e is ChoiceFed => e.type === 'ChoiceFed');
 
 describe('Mind Games properties (09 §3, §4.2)', () => {
-  it('MG2: every step’s counts are the recomputed final choices and add up to its entrants', () => {
-    fc.assert(
+  it('MG2: every step’s counts are the recomputed final choices and add up to its entrants', async () => {
+    await fc.assert(
       fc.property(round, moves, (cfg, list) => {
         const { state, steps } = playOut(cfg, list);
         const finals = new Map<string, Choice>();
@@ -87,8 +87,8 @@ describe('Mind Games properties (09 §3, §4.2)', () => {
     );
   });
 
-  it('MG3: one named first choice per player, a switch line exactly where it is named', () => {
-    fc.assert(
+  it('MG3: one named first choice per player, a switch line exactly where it is named', async () => {
+    await fc.assert(
       fc.property(round, moves, (cfg, list) => {
         const { state, steps } = playOut(cfg, list);
         const lines = (mindGames.views.result(state, null) as ResultView).lines;
@@ -110,8 +110,8 @@ describe('Mind Games properties (09 §3, §4.2)', () => {
 });
 
 describe('Mind Games points (09 §3 MG5)', () => {
-  it('MG5: rows score 1 or 2 exactly for winning final choices; replay equals live', () => {
-    fc.assert(
+  it('MG5: rows score 1 or 2 exactly for winning final choices; replay equals live', async () => {
+    await fc.assert(
       fc.property(round, moves, (cfg, list) => {
         const { state, steps } = playOut(cfg, list);
         const finals = new Map(steps.map((s) => [s.move.playerKey, s.move.choice]));

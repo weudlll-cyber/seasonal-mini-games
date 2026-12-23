@@ -13,7 +13,7 @@
  * Spec:           docs/spec/03-seasonal-specials.md §2.1, §2.3, §4; docs/spec/09-testing-strategy.md §3 P6, S1, S3, S5
  */
 import { roundRng } from '@smg/game-sdk/crypto';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 
 import { input } from './fakes.js';
@@ -67,8 +67,8 @@ function hintHolds(
 }
 
 describe('Spring Herald (S1)', () => {
-  it('gives every player exactly one true hint of one type', () => {
-    fc.assert(
+  it('gives every player exactly one true hint of one type', async () => {
+    await fc.assert(
       fc.property(round, (r) => {
         const { state, secrets, ctx } = setUp(r);
         const events = hooks?.springHerald?.(state, ctx) ?? [];
@@ -94,8 +94,8 @@ function allSecrets(s: Secrets): number[] {
 }
 
 describe('Leaf Fall (S3)', () => {
-  it('never removes a secret, removes one set for all, and stops at minRemaining', () => {
-    fc.assert(
+  it('never removes a secret, removes one set for all, and stops at minRemaining', async () => {
+    await fc.assert(
       fc.property(round, fc.integer({ min: 1, max: 60 }), (r, count) => {
         const { state, secrets, ctx } = setUp(r);
         let s = state;
@@ -164,8 +164,8 @@ function checkWindows(s: GtnState, secrets: Secrets, r: Round, size: number): vo
 }
 
 describe('halving (S5)', () => {
-  it('keeps every secret in a window of half the size, the same size for all', () => {
-    fc.assert(
+  it('keeps every secret in a window of half the size, the same size for all', async () => {
+    await fc.assert(
       fc.property(round, (r) => {
         const { state, secrets, ctx } = setUp(r);
         let s = state;

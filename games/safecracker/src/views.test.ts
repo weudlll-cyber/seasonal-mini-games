@@ -13,7 +13,7 @@
  * Depends on:     vitest, fast-check, ./fakes, ./module, ./views
  * Spec:           docs/spec/02b-game-safecracker.md §5.2, §8, §9; docs/spec/09-testing-strategy.md §4.1
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { individual, input, shared, Table } from './fakes.js';
@@ -90,8 +90,8 @@ const OWN = { a: '987555', b: '987556', c: '987557' };
 const guess = fc.tuple(fc.constantFrom('a', 'b', 'c'), fc.stringMatching(/^[0-4]{6}$/));
 
 describe('the sentinel test', () => {
-  it('keeps every secret out of the views and events of a running round', () => {
-    fc.assert(
+  it('keeps every secret out of the views and events of a running round', async () => {
+    await fc.assert(
       fc.property(
         fc.constantFrom('shared', 'individual'),
         fc.array(guess, { maxLength: 20 }),

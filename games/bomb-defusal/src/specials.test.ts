@@ -17,7 +17,7 @@
 import type { Emitted } from '@smg/game-sdk';
 import { roundRng } from '@smg/game-sdk/crypto';
 import { allSecrets } from '@smg/guess-engine';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { input, Table } from './fakes.js';
@@ -49,8 +49,8 @@ describe('Spring Herald (02c §8.1)', () => {
     expect(t.state.hint).toBe('blue');
   });
 
-  it('names each player their own first wire, to that player only', () => {
-    fc.assert(
+  it('names each player their own first wire, to that player only', async () => {
+    await fc.assert(
       fc.property(fc.uint8Array({ minLength: 32, maxLength: 32 }), (seed) => {
         const inp = input('individual', PLAYERS);
         const secrets = bombDefusal.deriveSecrets(inp, roundRng(seed));
@@ -172,8 +172,8 @@ function fallsOf(t: Table): Wire[] {
 }
 
 describe('Leaf Fall: properties (O42)', () => {
-  it('marks every wire outside the sequences, one per fall, the same from the same seed', () => {
-    fc.assert(
+  it('marks every wire outside the sequences, one per fall, the same from the same seed', async () => {
+    await fc.assert(
       fc.property(round, (r) => {
         fc.pre(r.cuts <= r.wires);
         const marks = fallsOf(setUp(r));

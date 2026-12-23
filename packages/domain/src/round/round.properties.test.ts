@@ -14,7 +14,7 @@
  * Spec:           docs/spec/09-testing-strategy.md §3 (P1, P4, P5, G1–G4)
  */
 import { roundRng } from '@smg/game-sdk/crypto';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { replayRound } from './evolve.js';
@@ -70,8 +70,8 @@ function play(i: Input) {
 const accepted = (d: PickDriver) => d.log.filter((e) => e.type === 'GuessAccepted');
 
 describe('round invariants', () => {
-  it('G1: accepted guesses are numbered 1, 2, 3 … in order', () => {
-    fc.assert(
+  it('G1: accepted guesses are numbered 1, 2, 3 … in order', async () => {
+    await fc.assert(
       fc.property(input, (i) => {
         const seqs = accepted(play(i).d).map((e) => e.receiveSeq);
         expect(seqs).toEqual(seqs.map((_, k) => k + 1));
@@ -80,8 +80,8 @@ describe('round invariants', () => {
     );
   });
 
-  it('G2: a shared round has at most one winner, the first correct guess, and nothing after', () => {
-    fc.assert(
+  it('G2: a shared round has at most one winner, the first correct guess, and nothing after', async () => {
+    await fc.assert(
       fc.property(input, (i) => {
         const { d } = play({ ...i, mode: 'shared' });
         const solves = d.log.filter((e) => e.type === 'PlayerSolved');
@@ -97,8 +97,8 @@ describe('round invariants', () => {
 });
 
 describe('round invariants over time and replay', () => {
-  it('G3: accepted guesses of a player are at least the cooldown apart; refusals are right', () => {
-    fc.assert(
+  it('G3: accepted guesses of a player are at least the cooldown apart; refusals are right', async () => {
+    await fc.assert(
       fc.property(input, (i) => {
         const { d, replies } = play(i);
         const last = new Map<string, number>();
@@ -121,8 +121,8 @@ describe('round invariants over time and replay', () => {
     );
   });
 
-  it('G4: individual places are 1..k without gaps, in solve order', () => {
-    fc.assert(
+  it('G4: individual places are 1..k without gaps, in solve order', async () => {
+    await fc.assert(
       fc.property(input, (i) => {
         const { d } = play({ ...i, mode: 'individual' });
         const solves = d.log.filter((e) => e.type === 'PlayerSolved');
@@ -135,8 +135,8 @@ describe('round invariants over time and replay', () => {
     );
   });
 
-  it('P1 and P5: the same inputs give the same log, and replaying it gives the live state', () => {
-    fc.assert(
+  it('P1 and P5: the same inputs give the same log, and replaying it gives the live state', async () => {
+    await fc.assert(
       fc.property(input, (i) => {
         const a = play(i).d;
         expect(play(i).d.log).toEqual(a.log);

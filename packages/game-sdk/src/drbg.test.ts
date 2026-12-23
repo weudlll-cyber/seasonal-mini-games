@@ -9,7 +9,7 @@
  * Depends on:     vitest, fast-check, ./drbg
  * Spec:           docs/spec/05-security-threat-model.md §4; docs/spec/09-testing-strategy.md §3 G7
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { createDrbg, roundRng, SEED_BYTES } from './drbg.js';
@@ -26,8 +26,8 @@ describe('DRBG', () => {
     expect(Array.from({ length: 20 }, () => c.nextUint32())).not.toEqual(sa);
   });
 
-  it('keeps intBetween inside its bounds, both inclusive', () => {
-    fc.assert(
+  it('keeps intBetween inside its bounds, both inclusive', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 0, max: 255 }), fc.integer(), fc.nat(10_000), (s, lo, span) => {
         const low = lo % 1_000_000;
         const v = createDrbg(seed(s), 'b').intBetween(low, low + span);

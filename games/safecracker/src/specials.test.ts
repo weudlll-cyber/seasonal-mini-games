@@ -13,7 +13,7 @@
  * Depends on:     vitest, fast-check, ./fakes, ./leafFall
  * Spec:           docs/spec/02b-game-safecracker.md §7.1, §7.3; docs/spec/09-testing-strategy.md §4.1
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { individual, input, shared, Table } from './fakes.js';
@@ -113,8 +113,8 @@ function playRound(r: Round) {
 }
 
 describe('Leaf Fall properties', () => {
-  it('never drops a secret digit and only drops candidates', () => {
-    fc.assert(
+  it('never drops a secret digit and only drops candidates', async () => {
+    await fc.assert(
       fc.property(round, (r) => {
         const { t, before, fell, secrets } = playRound(r);
         expect(fell.length).toBe(Math.min(r.perFall, before.length));
@@ -137,8 +137,8 @@ describe('Leaf Fall properties', () => {
     );
   });
 
-  it('gives the same falls for the same seed and guesses', () => {
-    fc.assert(
+  it('gives the same falls for the same seed and guesses', async () => {
+    await fc.assert(
       fc.property(round, (r) => {
         expect(playRound(r).fell).toEqual(playRound(r).fell);
       }),

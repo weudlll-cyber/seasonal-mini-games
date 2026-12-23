@@ -11,7 +11,7 @@
  * Depends on:     vitest, fast-check, ./feedback
  * Spec:           docs/spec/02b-game-safecracker.md §5.1, §6; docs/spec/09-testing-strategy.md §4.1
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { feedbackFor, tierOf } from './feedback.js';
@@ -69,8 +69,8 @@ describe('the feedback rule', () => {
     expect(answer('0033', '3300')).toEqual([0, 4]);
   });
 
-  it('agrees with the brute-force reference and its properties', () => {
-    fc.assert(
+  it('agrees with the brute-force reference and its properties', async () => {
+    await fc.assert(
       fc.property(pair, ([g, s]) => {
         const f = feedbackFor(g, s);
         expect([f.exact, f.near]).toEqual(reference(g, s));

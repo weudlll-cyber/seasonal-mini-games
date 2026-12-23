@@ -8,7 +8,7 @@
  * Depends on:     vitest, fast-check, ./range
  * Spec:           docs/spec/09-testing-strategy.md §2
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { inRange, rangeSize, type Range } from './range.js';
@@ -25,8 +25,8 @@ describe('ranges', () => {
     expect(inRange({ low: 1, high: 10 }, 2.5)).toBe(false);
   });
 
-  it('holds a value exactly when it is a whole number between both ends', () => {
-    fc.assert(
+  it('holds a value exactly when it is a whole number between both ends', async () => {
+    await fc.assert(
       fc.property(range, fc.integer({ min: -60, max: 110 }), (r, v) => {
         expect(inRange(r, v)).toBe(v >= r.low && v <= r.high);
         expect(inRange(r, v + 0.5)).toBe(false);

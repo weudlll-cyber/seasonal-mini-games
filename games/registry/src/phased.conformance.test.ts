@@ -16,7 +16,7 @@
  */
 import type { GameEntry } from '@smg/game-sdk';
 import { roundRng } from '@smg/game-sdk/crypto';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { GAMES, type InstalledGame } from './index.js';
@@ -128,8 +128,8 @@ function delayHolds<S, A, E, Cfg, Sec>(entry: GameEntry<S, A, E, Cfg, Sec>) {
 
 function phasedConformance<S, A, E, Cfg, Sec>(entry: GameEntry<S, A, E, Cfg, Sec>) {
   const { module } = entry;
-  it(`P1, P3–P5 hold for ${module.meta.id}`, () => {
-    fc.assert(
+  it(`P1, P3–P5 hold for ${module.meta.id}`, async () => {
+    await fc.assert(
       fc.property(actions, (timed) => {
         const live = playOut(entry, timed);
         expect(playOut(entry, timed).events).toEqual(live.events);
@@ -158,8 +158,8 @@ function phasedConformance<S, A, E, Cfg, Sec>(entry: GameEntry<S, A, E, Cfg, Sec
       { numRuns: 100 },
     );
   });
-  it(`P7 Delay holds for ${module.meta.id}`, () => {
-    fc.assert(delayHolds(entry), { numRuns: 200 });
+  it(`P7 Delay holds for ${module.meta.id}`, async () => {
+    await fc.assert(delayHolds(entry), { numRuns: 200 });
   });
 }
 
@@ -174,7 +174,7 @@ describe('phased game module conformance (04 §4.8 rule 9)', () => {
     });
   }
 
-  it('P7 catches a spectator view that shows one live count', () => {
+  it('P7 catches a spectator view that shows one live count', async () => {
     // The sabotage: the spectator's counts taken live, from every pick so far.
     const leaky: typeof sidesEntry = {
       ...sidesEntry,
@@ -189,6 +189,6 @@ describe('phased game module conformance (04 §4.8 rule 9)', () => {
         },
       },
     };
-    expect(fc.check(delayHolds(leaky), { numRuns: 200 }).failed).toBe(true);
+    await expect(fc.assert(delayHolds(leaky), { numRuns: 200 })).rejects.toThrow();
   });
 });
