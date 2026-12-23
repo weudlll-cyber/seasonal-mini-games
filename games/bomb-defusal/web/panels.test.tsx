@@ -218,6 +218,7 @@ describe('the game text: results, intro and entry', () => {
       'Player',
       'Result',
       'Spectator',
+      'darkRoom',
       'layout',
       'phoneRanking',
       'room',
