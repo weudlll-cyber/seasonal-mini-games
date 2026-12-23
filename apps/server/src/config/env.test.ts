@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
 import { loadEnv } from './env.js';
 import { recoveryKeyFrom, roundKeyFrom } from './roundKey.js';
 
-const DB = { DATABASE_URL: 'postgres://u:p@localhost:5432/db' };
+const DB = { DATABASE_URL: 'postgres://u:p@localhost:5432/db', SMG_AUTH_MODE: 'local' };
 
 describe('the settings (audit S1)', () => {
   it('run as production without development features by default', () => {
@@ -66,7 +66,11 @@ describe('website mode (O66)', () => {
     SMG_WEBSITE_SYNC_TOKEN: 'a'.repeat(32),
   };
 
-  it('is off by default', () => {
+  it('is off by default outside production, and production must state its mode (O307)', () => {
+    const { SMG_AUTH_MODE: _mode, ...bare } = DB;
+    expect(loadEnv({ ...bare, NODE_ENV: 'development' }).SMG_AUTH_MODE).toBe('local');
+    expect(() => loadEnv(bare)).toThrow(/SMG_AUTH_MODE must be set in production/);
+    expect(() => loadEnv({ ...bare, SMG_AUTH_MODE: '' })).toThrow(/SMG_AUTH_MODE/);
     expect(loadEnv(DB).SMG_AUTH_MODE).toBe('local');
   });
 

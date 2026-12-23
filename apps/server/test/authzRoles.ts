@@ -36,7 +36,6 @@ export const ROLES: readonly Role[] = [
   'securityAdmin',
 ];
 const not = (...out: Role[]) => ROLES.filter((r) => !out.includes(r));
-export const ALL = ROLES;
 export const SESSION = not('anonymous');
 export const ACCOUNTS = not('anonymous', 'guest');
 // The security admin is staff only (no player role): it holds neither match.join nor match.watch.

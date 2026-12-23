@@ -61,9 +61,6 @@ export interface Win {
   readonly dpr: number;
 }
 
-// The owner's three windows (CLAUDE.md "The owner's windows").
-export const OWNER_WINDOWS = '1280x630@1.5,1279x663@1.5,390x844';
-
 export function parseWindows(text: string): readonly Win[] {
   return text.split(',').map((part) => {
     const found = /^(\d+)x(\d+)(?:@(\d+(?:\.\d+)?))?$/.exec(part.trim());

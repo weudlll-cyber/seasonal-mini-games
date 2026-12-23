@@ -22,32 +22,32 @@
 /* On the scene's root and the lobby's room (O213 M3): these win over the defaults in any order. */
 :is(.smg-scene, .smg-room).st-room {
   --smg-scene-bg:
-    radial-gradient(60% 45% at 50% 0%, rgb(255 236 190 / 45%) 0%, transparent 70%),
-    repeating-linear-gradient(90deg, rgb(120 90 50 / 6%) 0 2px, transparent 2px 28px),
+    radial-gradient(60% 45% at 50% 0%, var(--art-rgb-255-236-190-45) 0%, transparent 70%),
+    repeating-linear-gradient(90deg, var(--art-rgb-120-90-50-6) 0 2px, transparent 2px 28px),
     linear-gradient(
       180deg,
-      #eadcc2 0%,
-      #dfcdab var(--st-floor-at, 82%),
-      #8a6a45 var(--st-floor-at, 82%),
-      #6e5235 100%
+      var(--art-eadcc2) 0%,
+      var(--art-dfcdab) var(--st-floor-at, 82%),
+      var(--art-8a6a45) var(--st-floor-at, 82%),
+      var(--art-6e5235) 100%
     );
-  --smg-scene-panel: #fffdf7;
+  --smg-scene-panel: var(--art-fffdf7);
   /* The ground as one colour, where a scroll box's fade on it ends (the lobby's players). */
-  --smg-scene-ground: #dfcdab;
-  --smg-scene-ink: #1f1a12;
-  --smg-scene-muted: #574d3d;
-  --st-frame: #7a5230;
-  --st-frame-edge: #3d2814;
-  --st-dart: #b3261e;
+  --smg-scene-ground: var(--art-dfcdab);
+  --smg-scene-ink: var(--art-1f1a12);
+  --smg-scene-muted: var(--art-574d3d);
+  --st-frame: var(--art-7a5230);
+  --st-frame-edge: var(--art-3d2814);
+  --st-dart: var(--art-b3261e);
 }
 
 /* The room's floor as a colour, for the waiting room's own border below. */
 :is(.smg-scene, .smg-room).st-room {
-  --st-floor: #8a6a45;
+  --st-floor: var(--art-8a6a45);
 }
 
 :root[data-theme='dark'] :is(.smg-scene, .smg-room).st-room {
-  --st-floor: #0c1129;
+  --st-floor: var(--art-0c1129);
 }
 
 .smg-room.st-room {
@@ -67,22 +67,22 @@
 
 :root[data-theme='dark'] :is(.smg-scene, .smg-room).st-room {
   --smg-scene-bg:
-    radial-gradient(60% 45% at 50% 0%, rgb(150 170 255 / 22%) 0%, transparent 70%),
-    repeating-linear-gradient(90deg, rgb(255 255 255 / 3%) 0 2px, transparent 2px 28px),
+    radial-gradient(60% 45% at 50% 0%, var(--art-rgb-150-170-255-22) 0%, transparent 70%),
+    repeating-linear-gradient(90deg, var(--art-rgb-255-255-255-3) 0 2px, transparent 2px 28px),
     linear-gradient(
       180deg,
-      #1f2850 0%,
-      #172042 var(--st-floor-at, 82%),
-      #0c1129 var(--st-floor-at, 82%),
-      #080c1e 100%
+      var(--art-1f2850) 0%,
+      var(--art-172042) var(--st-floor-at, 82%),
+      var(--art-0c1129) var(--st-floor-at, 82%),
+      var(--art-080c1e) 100%
     );
-  --smg-scene-panel: #121a38;
-  --smg-scene-ground: #172042;
-  --smg-scene-ink: #eef1f8;
-  --smg-scene-muted: #bcc5dc;
-  --st-frame: #5a3c22;
-  --st-frame-edge: #c8a16b;
-  --st-dart: #ff8a80;
+  --smg-scene-panel: var(--art-121a38);
+  --smg-scene-ground: var(--art-172042);
+  --smg-scene-ink: var(--art-eef1f8);
+  --smg-scene-muted: var(--art-bcc5dc);
+  --st-frame: var(--art-5a3c22);
+  --st-frame-edge: var(--art-c8a16b);
+  --st-dart: var(--art-ff8a80);
 }
 
 /* The wall: the plaque and the board, the lamp's glow behind them. */
@@ -101,7 +101,7 @@
   position: absolute;
   inset: calc(-0.5 * var(--u, 1rem)) 20% auto;
   height: 55%;
-  background: radial-gradient(50% 60% at 50% 0%, rgb(255 240 200 / 30%) 0%, transparent 75%);
+  background: radial-gradient(50% 60% at 50% 0%, var(--art-rgb-255-240-200-30) 0%, transparent 75%);
   pointer-events: none;
 }
 
@@ -164,7 +164,7 @@ html[data-sk-view='phone'] .st-result .st-board {
     0 0 0 calc(0.4 * var(--u, 1rem)) var(--st-frame),
     0 0 0 calc(0.5 * var(--u, 1rem)) var(--st-frame-edge),
     0 calc(0.5 * var(--u, 1rem)) calc(1.2 * var(--u, 1rem)) calc(0.4 * var(--u, 1rem))
-      rgb(0 0 0 / 35%);
+      var(--art-rgb-0-0-0-35);
 }
 
 /* A desktop: the plaque beside the board (the reference composition's wide centre, N1). */

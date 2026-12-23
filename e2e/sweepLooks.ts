@@ -7,7 +7,7 @@
  * Responsibility: besides the kit's five windows (K128), one size just below each width or
  *                 height where the layout switches (`EDGES`: the kit's desktop or phone switch
  *                 and its low strip, the only ones left, O214 N2, K129, K155) and, where asked
- *                 for, the owner's two 150 % windows (`OWNER_WINDOWS`, O223); the texts whose size follows their component and the control under
+ *                 for, the owner's two 150 % windows (`OWNER_EDGES`, O223); the texts whose size follows their component and the control under
  *                 44 px, each with its decision's number (`DECLARED`), for the whole sweep; the
  *                 round's intended overlaps, each with its decision (`stageOverlapsOf`, `SHEET`);
  *                 a scene game's floors: its ranking rows, its object whole and the list inside
@@ -22,6 +22,7 @@ import {
   type SweepOptions,
   type VisibleFloor,
 } from '@seasonal/kit/testing';
+import { OWNER_DESKTOP } from './ownerWindows.js';
 
 const at = (width: number, height: number) => ({ width, height });
 
@@ -42,7 +43,9 @@ export const EDGES: NonNullable<SweepOptions['edges']> = [
 // large rebuild or a kit adoption look at them (SK_SWEEP_OWNER_WINDOWS, sweep.yml's input of the
 // name), no push, pull request or narrowed re-check does. Run with SK_SWEEP_DPR=1.5 (the input dpr)
 // the rounding of that screen is seen too (O221).
-export const OWNER_WINDOWS: NonNullable<SweepOptions['edges']> = [at(1280, 630), at(1279, 663)];
+export const OWNER_EDGES: NonNullable<SweepOptions['edges']> = OWNER_DESKTOP.map((s) =>
+  at(s.width, s.height),
+);
 
 export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets'> = {
   intendedTextSizes: [
@@ -61,7 +64,7 @@ export const DECLARED: Pick<SweepOptions, 'intendedTextSizes' | 'intendedTargets
     // A round scene is one picture scaled as a whole by the kit's fit (O211, O221), above 1 where
     // the window is larger than its design size: its text and its info column's follow its scale,
     // never under 14 px.
-    { selector: '[data-composition], .round-column[data-sk-fit-scale]', decision: 'O211' },
+    { selector: '[data-composition], .round-column[data-smg-scale]', decision: 'O211' },
   ],
   // A phone's guess row, a button, is 24 px high (WCAG 2.5.8; O109's rows).
   intendedTargets: [

@@ -18,7 +18,7 @@
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
 .round-result--own {
-  --own-amber: #8a5a00;
+  --own-amber: var(--art-8a5a00);
   position: relative;
   min-height: 0;
   display: grid;
@@ -38,7 +38,7 @@ html[data-sk-view='desktop'] .round-result--own {
 }
 
 :root[data-theme='dark'] .round-result--own {
-  --own-amber: #ffd27a;
+  --own-amber: var(--art-ffd27a);
 }
 
 /* The game's part is no box of its own: its children are this grid's items. */

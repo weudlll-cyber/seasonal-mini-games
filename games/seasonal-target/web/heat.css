@@ -18,54 +18,54 @@
  * Spec:           docs/spec/02d-game-seasonal-target.md §6, §11
  */
 :root {
-  --st-step-1: #2d5fa8;
-  --st-step-2: #1c7680;
-  --st-step-3: #8a6400;
-  --st-step-4: #c2410c;
-  --st-step-5: #a3122a;
-  --st-on-step: #ffffff;
-  --st-correct: #14171c;
-  --st-on-correct: #ffffff;
+  --st-step-1: var(--art-2d5fa8);
+  --st-step-2: var(--art-1c7680);
+  --st-step-3: var(--art-8a6400);
+  --st-step-4: var(--art-c2410c);
+  --st-step-5: var(--art-a3122a);
+  --st-on-step: var(--art-ffffff);
+  --st-correct: var(--art-14171c);
+  --st-on-correct: var(--art-ffffff);
   /* The steps as text on the list's rows: 5.4:1 or more on the card and on every season's
      own-row tint. */
-  --st-text-1: #28559a;
-  --st-text-2: #155e66;
-  --st-text-3: #6b4e00;
-  --st-text-4: #9c3409;
-  --st-text-5: #a3122a;
+  --st-text-1: var(--art-28559a);
+  --st-text-2: var(--art-155e66);
+  --st-text-3: var(--art-6b4e00);
+  --st-text-4: var(--art-9c3409);
+  --st-text-5: var(--art-a3122a);
   /* Closeness mode, way off … just missed: 5:1 or more on the empty tile and the card. */
-  --st-k-1: #4a5468;
-  --st-k-2: #1f5fbf;
-  --st-k-3: #0f7466;
-  --st-k-4: #7a5a00;
-  --st-k-5: #b23c0a;
-  --st-k-6: #a3122a;
-  --st-k-7: #8a1a78;
+  --st-k-1: var(--art-4a5468);
+  --st-k-2: var(--art-1f5fbf);
+  --st-k-3: var(--art-0f7466);
+  --st-k-4: var(--art-7a5a00);
+  --st-k-5: var(--art-b23c0a);
+  --st-k-6: var(--art-a3122a);
+  --st-k-7: var(--art-8a1a78);
 }
 
 :root[data-theme='dark'] {
-  --st-step-1: #7fb0ff;
-  --st-step-2: #5fd4c8;
-  --st-step-3: #f2c94c;
-  --st-step-4: #ff9a52;
-  --st-step-5: #ff6b7a;
-  --st-on-step: #0a1233;
-  --st-correct: #f1f4fa;
-  --st-on-correct: #0a1233;
+  --st-step-1: var(--art-7fb0ff);
+  --st-step-2: var(--art-5fd4c8);
+  --st-step-3: var(--art-f2c94c);
+  --st-step-4: var(--art-ff9a52);
+  --st-step-5: var(--art-ff6b7a);
+  --st-on-step: var(--art-0a1233);
+  --st-correct: var(--art-f1f4fa);
+  --st-on-correct: var(--art-0a1233);
   /* 5.1:1 or more on the dark card and every season's own-row tint. */
-  --st-text-1: #8cbaff;
-  --st-text-2: #5fd4c8;
-  --st-text-3: #f2c94c;
-  --st-text-4: #ff9a52;
-  --st-text-5: #ff8e99;
+  --st-text-1: var(--art-8cbaff);
+  --st-text-2: var(--art-5fd4c8);
+  --st-text-3: var(--art-f2c94c);
+  --st-text-4: var(--art-ff9a52);
+  --st-text-5: var(--art-ff8e99);
   /* 5.7:1 or more on the dark empty tile and the dark card. */
-  --st-k-1: #a9b3c8;
-  --st-k-2: #6fb0ff;
-  --st-k-3: #4fd1b8;
-  --st-k-4: #f2c94c;
-  --st-k-5: #ff9a52;
-  --st-k-6: #ff7182;
-  --st-k-7: #f08ae0;
+  --st-k-1: var(--art-a9b3c8);
+  --st-k-2: var(--art-6fb0ff);
+  --st-k-3: var(--art-4fd1b8);
+  --st-k-4: var(--art-f2c94c);
+  --st-k-5: var(--art-ff9a52);
+  --st-k-6: var(--art-ff7182);
+  --st-k-7: var(--art-f08ae0);
 }
 
 .st-tile[data-step='1'],

@@ -21,29 +21,29 @@
 /* On the scene's root and the lobby's room (O213 M3): these win over the defaults in any order. */
 :is(.smg-scene, .smg-room).sc-vault-room {
   --smg-scene-bg:
-    radial-gradient(60% 50% at 50% 5%, rgb(140 180 220 / 28%) 0%, transparent 70%),
-    linear-gradient(165deg, #203040 0%, #142029 55%, #0b1218 100%);
-  --smg-scene-panel: #eef3f7;
+    radial-gradient(60% 50% at 50% 5%, var(--art-rgb-140-180-220-28) 0%, transparent 70%),
+    linear-gradient(165deg, var(--art-203040) 0%, var(--art-142029) 55%, var(--art-0b1218) 100%);
+  --smg-scene-panel: var(--art-eef3f7);
   /* The ground as one colour, where a scroll box's fade on it ends (the lobby's players). */
   --smg-scene-ground: var(--sc-veil);
-  --smg-scene-ink: #12202b;
-  --smg-scene-muted: #3f5161;
-  --sc-veil: #0e171f;
-  --sc-on-veil: #eef4f9;
+  --smg-scene-ink: var(--art-12202b);
+  --smg-scene-muted: var(--art-3f5161);
+  --sc-veil: var(--art-0e171f);
+  --sc-on-veil: var(--art-eef4f9);
   /* Text on the vault's ground without a box (O214 N6), both themes: its bg is dark in both. */
   --smg-scene-on-bg: var(--sc-on-veil);
-  --sc-steel-edge: #2e3943;
+  --sc-steel-edge: var(--art-2e3943);
   /* The pegs on the panel's ground and on the gold own row: 3:1 or more (non-text). */
-  --sc-peg-hit: #17692f;
-  --sc-peg-near: #8a6100;
+  --sc-peg-hit: var(--art-17692f);
+  --sc-peg-near: var(--art-8a6100);
 }
 
 :root[data-theme='dark'] :is(.smg-scene, .smg-room).sc-vault-room {
-  --smg-scene-panel: #16212b;
-  --smg-scene-ink: #e8f0f6;
-  --smg-scene-muted: #b4c3d0;
-  --sc-peg-hit: #5fd88a;
-  --sc-peg-near: #f5c542;
+  --smg-scene-panel: var(--art-16212b);
+  --smg-scene-ink: var(--art-e8f0f6);
+  --smg-scene-muted: var(--art-b4c3d0);
+  --sc-peg-hit: var(--art-5fd88a);
+  --sc-peg-near: var(--art-f5c542);
 }
 
 /* The centre: the facts over the door. It never shrinks below its parts, and centres them only
@@ -95,12 +95,17 @@
   max-width: 100%;
   padding: calc(var(--fit, 1) * calc(1 * var(--u, 1rem)))
     calc(var(--fit, 1) * calc(1.75 * var(--u, 1rem)));
-  background: linear-gradient(145deg, #b3bec8 0%, #75838f 55%, #5a6773 100%);
+  background: linear-gradient(
+    145deg,
+    var(--art-b3bec8) 0%,
+    var(--art-75838f) 55%,
+    var(--art-5a6773) 100%
+  );
   border: calc(0.35 * var(--u, 1rem)) solid var(--sc-steel-edge);
   border-radius: calc(1 * var(--u, 1rem));
   box-shadow:
-    0 calc(0.6 * var(--u, 1rem)) calc(1.6 * var(--u, 1rem)) rgb(0 0 0 / 45%),
-    inset 0 0 0 calc(0.25 * var(--u, 1rem)) rgb(255 255 255 / 12%);
+    0 calc(0.6 * var(--u, 1rem)) calc(1.6 * var(--u, 1rem)) var(--art-rgb-0-0-0-45),
+    inset 0 0 0 calc(0.25 * var(--u, 1rem)) var(--art-rgb-255-255-255-12);
 }
 
 /* The door's parts above its steel and the shimmer. */
@@ -116,7 +121,7 @@
   left: calc(-0.75 * var(--u, 1rem));
   width: calc(0.7 * var(--u, 1rem));
   height: 18%;
-  background: linear-gradient(90deg, #4f5c68, #c4ced7 50%, #4f5c68);
+  background: linear-gradient(90deg, var(--art-4f5c68), var(--art-c4ced7) 50%, var(--art-4f5c68));
   border-radius: calc(0.25 * var(--u, 1rem));
 }
 
@@ -135,16 +140,26 @@
   z-index: 1;
   width: calc(0.8 * var(--u, 1rem));
   height: calc(0.8 * var(--u, 1rem));
-  background: radial-gradient(circle at 35% 35%, #ff8a80, #e0241b 60%, #8f120c);
+  background: radial-gradient(
+    circle at 35% 35%,
+    var(--art-ff8a80),
+    var(--art-e0241b) 60%,
+    var(--art-8f120c)
+  );
   border-radius: 50%;
-  box-shadow: 0 0 calc(0.5 * var(--u, 1rem)) #ff3b30;
+  box-shadow: 0 0 calc(0.5 * var(--u, 1rem)) var(--art-ff3b30);
 }
 
 /* A band of light across the steel, behind the door's parts. */
 .sc-shimmer {
   position: absolute;
   inset: 0;
-  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 22%) 50%, transparent 65%);
+  background: linear-gradient(
+    110deg,
+    transparent 35%,
+    var(--art-rgb-255-255-255-22) 50%,
+    transparent 65%
+  );
   background-position: 100% 0;
   background-size: 250% 100%;
   border-radius: inherit;
@@ -158,8 +173,8 @@
   border-radius: inherit;
   opacity: 0;
   box-shadow:
-    0 0 0 calc(0.2 * var(--u, 1rem)) #f2b705,
-    0 0 calc(1.2 * var(--u, 1rem)) #f2b705;
+    0 0 0 calc(0.2 * var(--u, 1rem)) var(--art-f2b705),
+    0 0 calc(1.2 * var(--u, 1rem)) var(--art-f2b705);
   pointer-events: none;
 }
 
@@ -176,7 +191,7 @@
   left: 44%;
   width: 12%;
   height: 48%;
-  background: linear-gradient(90deg, #3e4a55, #d3dbe2 50%, #3e4a55);
+  background: linear-gradient(90deg, var(--art-3e4a55), var(--art-d3dbe2) 50%, var(--art-3e4a55));
   border-radius: 999px;
   transform-origin: 50% 100%;
 }
@@ -188,7 +203,7 @@
   width: 180%;
   aspect-ratio: 1;
   content: '';
-  background: radial-gradient(circle at 35% 35%, #eef2f5, #6c7884);
+  background: radial-gradient(circle at 35% 35%, var(--art-eef2f5), var(--art-6c7884));
   border-radius: 50%;
   transform: translateX(-50%);
 }
@@ -204,7 +219,12 @@
 .sc-hub {
   position: absolute;
   inset: 32%;
-  background: radial-gradient(circle at 35% 30%, #e3e9ee, #7d8a96 60%, #4a5662);
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--art-e3e9ee),
+    var(--art-7d8a96) 60%,
+    var(--art-4a5662)
+  );
   border: 2px solid var(--sc-steel-edge);
   border-radius: 50%;
 }

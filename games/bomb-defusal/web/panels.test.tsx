@@ -157,10 +157,10 @@ describe('the game text', () => {
     ]);
     // The sequence as colour dots in order, each named (T143); none where it is hidden.
     expect(rows[0]?.swatches).toEqual([
-      { name: 'blue', color: '#1e5bd6' },
-      { name: 'red', color: '#d32f2f' },
-      { name: 'yellow', color: '#f5c518' },
-      { name: 'white', color: '#ffffff' },
+      { name: 'blue', color: 'var(--art-1e5bd6)' },
+      { name: 'red', color: 'var(--art-d32f2f)' },
+      { name: 'yellow', color: 'var(--art-f5c518)' },
+      { name: 'white', color: 'var(--art-ffffff)' },
     ]);
     expect(rows[3]?.swatches).toBeNull();
   });

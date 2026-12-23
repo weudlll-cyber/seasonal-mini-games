@@ -20,13 +20,14 @@
 import { test } from '@playwright/test';
 import { captureScreens, COMPARE_SIZES, type SweepScreen } from '@seasonal/kit/testing';
 
+import { OWNER_DESKTOP } from './ownerWindows.js';
 import { abortMatch, closeAll, person, type Person } from './play.js';
 import { freshSession, gameScreens, PLAYER_PAGES } from './sweepScreens.js';
 
 const OUT = process.env['SK_COMPARE_OUT'];
 // The kit's two sizes and the owner's page (1920 x 1200 at Windows 150 %); run with SK_SWEEP_DPR=1.5 the
 // pictures are at the owner's pixel ratio on both sides (O221).
-const SIZES = [...COMPARE_SIZES, { width: 1280, height: 630 }, { width: 1279, height: 663 }];
+const SIZES = [...COMPARE_SIZES, ...OWNER_DESKTOP.map(({ width, height }) => ({ width, height }))];
 const GAMES = ['guess-the-number', 'safecracker', 'bomb-defusal', 'seasonal-target', 'mind-games'];
 
 // A screen with a new session before each window size, within the server's request limit, and

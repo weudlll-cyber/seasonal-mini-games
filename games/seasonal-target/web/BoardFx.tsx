@@ -21,12 +21,12 @@ import { useMotion } from './measure.js';
 import './boardFx.css';
 
 // How long a dart stays drawn: a little past its animation (./boardFx.css).
-export const FX_MS = 900;
+const FX_MS = 900;
 
 const NONE: ReadonlySet<number> = new Set();
 
 // The receive numbers new since the last render, for `ms`; none on the first render.
-export function useFresh(seqs: readonly number[], ms = FX_MS): ReadonlySet<number> {
+function useFresh(seqs: readonly number[], ms = FX_MS): ReadonlySet<number> {
   const seen = useRef<ReadonlySet<number> | null>(null);
   const [fresh, setFresh] = useState<ReadonlySet<number>>(NONE);
   // One string for the effect's dependency.

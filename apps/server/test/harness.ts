@@ -57,6 +57,8 @@ export async function buildOn(
     // The suites use the development features (quick sign-in, bots); production tests
     // pass SMG_DEV: '0'.
     SMG_DEV: '1',
+    // Production tests (NODE_ENV in `overrides`) must state the sign-in mode too (O307).
+    SMG_AUTH_MODE: 'local',
     SMG_HOST: '127.0.0.1',
     SMG_PORT: '0',
     SMG_LOG_LEVEL: 'warn',

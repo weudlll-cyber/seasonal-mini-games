@@ -19,6 +19,7 @@ import { join } from 'node:path';
 import { test, type Browser } from '@playwright/test';
 import { playMatch } from '@seasonal/kit/testing';
 
+import { OWNER_SIZES } from './ownerWindows.js';
 import { PLAY_FOLDER as OUT } from './play/folder.js';
 import { demoScript } from './play/script.js';
 import { SITE } from './play/stage.js';
@@ -35,7 +36,8 @@ const chosen = process.env['SMG_PLAY_GAMES']?.split(',');
 
 async function playGame(browser: Browser, game: string): Promise<string> {
   // The host's own page, beside the watched ones; its cookies are its own too.
-  const context = await browser.newContext({ viewport: { width: 1279, height: 663 } });
+  const { width, height } = OWNER_SIZES[1];
+  const context = await browser.newContext({ viewport: { width, height } });
   try {
     const driver = await context.newPage();
     const { findings } = await playMatch(browser, demoScript(game, driver), {

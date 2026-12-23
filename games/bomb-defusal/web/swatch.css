@@ -19,7 +19,7 @@
   block-size: calc(0.9 * var(--u, 1rem));
   border-radius: 50%;
   /* Not the text colour: that ring made white look hollow in light and solid in dark. */
-  border: 2px solid #7a808c;
+  border: 2px solid var(--art-7a808c);
 }
 
 /* A harmless wire's swatch: its colour dimmed towards the card, crossed out in the text

@@ -125,13 +125,13 @@
 /* Beside a picture (the column carries its scale): every line of the column in the picture's text,
    the platform's list and the game's head alike. Without one (a large text size) each keeps its own
    token. */
-.round-live[data-view='desktop'][data-layout='split'] > .round-column[data-sk-fit-scale] {
+.round-live[data-view='desktop'][data-layout='split'] > .round-column[data-smg-scale] {
   --scene-text: max(var(--sk-floor-text), calc(1.25 * var(--u)));
 
   font-size: var(--scene-text);
 }
 
-.round-live[data-view='desktop'][data-layout='split'] > .round-column[data-sk-fit-scale] * {
+.round-live[data-view='desktop'][data-layout='split'] > .round-column[data-smg-scale] * {
   font-size: inherit;
 }
 
