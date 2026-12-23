@@ -45,6 +45,19 @@ ${selector} {`);
   return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
 };
 
+// The heading's row holds "Leave match" (../match/JoinLeave), which reads the session.
+function showWaiting(match: MatchDetailsView): void {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => Promise.resolve(new Response(JSON.stringify({ signedIn: false })))),
+  );
+  render(
+    <SessionProvider>
+      <WaitingArea match={match} after viewerKey="w" reload={() => undefined} />
+    </SessionProvider>,
+  );
+}
+
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
@@ -133,16 +146,7 @@ describe('a 30-character name, in its cells', () => {
       ],
       connected: ['w'],
     } as unknown as MatchDetailsView;
-    // The heading's row holds "Leave match" (./JoinLeave), which reads the session.
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => Promise.resolve(new Response(JSON.stringify({ signedIn: false })))),
-    );
-    render(
-      <SessionProvider>
-        <WaitingArea match={match} after viewerKey="w" reload={() => undefined} />
-      </SessionProvider>,
-    );
+    showWaiting(match);
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Next round');
     const [name] = expectWhole(screen.getByTestId('match-players'));
     const parts = [...(name?.closest('li')?.children ?? [])].map((c) => c.className);
