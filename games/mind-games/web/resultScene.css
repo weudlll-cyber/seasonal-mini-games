@@ -93,14 +93,9 @@ html[data-sk-view='desktop'] .round-result--own .mg-winners {
   gap: 4px;
 }
 
-/* The winners' table is not shown in the desktop view (O247 amended 2026-12-22, an interim until the kit
-   has a fitted part that gives way before the fit scales below 1): the headline, the cards (WINNER) and
-   the standings ("+1") name each winner, and the rest of the result stands large. The phone keeps it.
-   The two rules above and the figures' size below stay for the table's return where there is room. */
-html[data-sk-view='desktop'] .round-result--own .mg-winners {
-  display: none;
-}
-
+/* The winners' table gives way on a desktop where the result would scale below 1 (the kit's
+   `data-sk-gives-way`, ./WinnersPanel; O247 amended): the headline, the cards (WINNER) and the standings
+   ("+1") name each winner too. Where there is room it is shown, at the figures' size below. */
 html[data-sk-view='desktop'] .round-result--own .mg-winners .smg-cheer {
   /* At the result's scale (`--fit`, O221). */
   --smg-cheer-size: calc(2.4rem * var(--fit, 1));

@@ -7,8 +7,8 @@
  *                 a box that scrolls says so). The panels (the result room's: the placings,
  *                 "Closest to winning", the waiting area, the team result and the standings; Mind Games' pre-picks) are
  *                 boxes of a fixed height in a grid or a column. The panel is a shell that does not scroll:
- *                 inside it the body is the kit's `ScrollBox` with whole rows (v0.62.0): its "↓ More below" in the
- *                 box's own bottom border (v0.60.4), and the viewer's pinned row (`data-sk-own`, its copy
+ *                 inside it the body is the kit's `ScrollBox`: its "More below" an overlay over the
+ *                 box's bottom edge (v0.67.0), and the viewer's pinned row (`data-sk-own`, its copy
  *                 `data-sk-own-pin`, v0.65.0; the kit answers only for a copy that is a child of the
  *                 body itself, v0.65.2, so a head that must stand above that copy is given as `head` and
  *                 stays outside the body). The body is a named, focusable region while it scrolls
@@ -66,7 +66,6 @@ function Body(p: {
   return (
     <ScrollBox
       boxRef={p.stop}
-      wholeRows
       {...(p.rest === true && p.floor !== undefined ? { leastRows: p.floor } : {})}
       className={`room-panel-body ${p.rest === true ? 'sk-list-rest ' : ''}${extra}`}
     >

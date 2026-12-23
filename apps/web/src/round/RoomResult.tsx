@@ -38,7 +38,6 @@ import { roundMarks } from './playerMarks.js';
 import { Placings } from './ResultParts.js';
 import { TeamLine, Teams } from './ResultTeams.js';
 import {
-  AFTER_FONTS,
   closestOf,
   GamePart,
   Guesses,
@@ -160,11 +159,9 @@ export function RoomResult(p: RoomProps): ReactElement {
   // A phone's result is as tall as its parts and the page scrolls: it is not fitted.
   const phone = useDockView() === 'phone';
   const fit = useFitScale<HTMLElement>(
-    'mini-games',
     // The scale is found again when the chat docks (the waiting area arrives): a different grid.
     `${state.roundId}|room|${String(state.closest?.length)}|${String(hasNext)}`,
     !phone,
-    AFTER_FONTS,
   );
   // A desktop keeps its lists in boxes that scroll: with the chat docked, and a board game's result (its
   // lower row holds "Closest to winning" and the standings, ./roomResultBoard.css).

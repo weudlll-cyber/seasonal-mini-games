@@ -13,8 +13,8 @@
  *                 the server's clock, nothing until it is measured). The round bar above it
  *                 keeps the host's controls, the chat and the players (./FocusShell, O46). The
  *                 card fills the space under the bar without a page scrollbar on desktop and
- *                 phone, at the screen's scale where it has not the room (the kit's fit, O111;
- *                 the kit's `fit` option `afterFonts` fits it again after web fonts load, T423). A game
+ *                 phone, at the screen's scale where it has not the room (the kit's fit, O111; it
+ *                 fits again after web fonts load, T423). A game
  *                 whose rounds show no season (O93) has its name as the heading, with no season
  *                 icon and no special block.
  * Depends on:     react, @seasonal/kit/react (StartCard), @smg/contracts,
@@ -33,9 +33,6 @@ import { NO_SPECIAL, SEASON_NAMES, SPECIALS } from '../season/season.js';
 import { seconds } from './roundText.js';
 import { ruleOf } from './SeasonPill.js';
 import './roundIntro.css';
-
-// The card fits again once web fonts have loaded (kit v0.16.0, K48; T404); it grows as the kit's fit does.
-const FIT = { afterFonts: true } as const;
 
 // The season's special and its sentence, or "No special this round.".
 function special(state: RoundStateView, game: GameWeb | null): ReactNode {
@@ -67,7 +64,6 @@ export function RoundIntro(p: {
   ].filter((fact) => fact !== null);
   return (
     <StartCard
-      game="mini-games"
       season={noSeason === null ? state.season : null}
       title={noSeason ?? SEASON_NAMES[state.season]}
       icon={<SeasonIcon season={state.season} size="100%" />}
@@ -77,7 +73,6 @@ export function RoundIntro(p: {
       opensAt={{ at: state.opensAt, offsetMs }}
       // The card's content changes only with these.
       signature={`${state.roundId}|${String(secret)}|${String(noSeason)}`}
-      fit={FIT}
     />
   );
 }

@@ -31,7 +31,6 @@ import { roundMarks } from './playerMarks.js';
 import { Placings } from './ResultParts.js';
 import { TeamLine, Teams } from './ResultTeams.js';
 import {
-  AFTER_FONTS,
   closestOf,
   GamePart,
   Guesses,
@@ -62,7 +61,7 @@ function OwnResult(p: ResultProps & { readonly game: GameWeb }): ReactElement {
   // rows (@smg/ui RoomPanel); the standings and the next-round box scroll in their boxes, so the kit
   // never counts their hidden rows (O221). On a phone the next-round box is the fixed part (./NextRound).
   const phone = useDockView() === 'phone';
-  const fit = useFitScale<HTMLElement>('mini-games', `${state.roundId}|own`, true, AFTER_FONTS);
+  const fit = useFitScale<HTMLElement>(`${state.roundId}|own`, true);
   return (
     <section
       ref={fit}
@@ -107,7 +106,6 @@ export function ResultScreen(props: ResultProps): ReactElement {
   const { headline, lines } = headlineOf(state, game);
   return (
     <ResultFrame
-      game="mini-games"
       headline={headline}
       lines={lines}
       proof={state.commitment === null ? undefined : <Proof state={state} />}
@@ -134,8 +132,6 @@ export function ResultScreen(props: ResultProps): ReactElement {
       layout={game?.layout === 'board' || game?.resultLayout === 'board' ? 'board' : 'list'}
       // A game with "Closest to winning" fits its first part and that card to the screen.
       fitted={closest !== null}
-      // The fit again after web fonts have loaded is the kit's (v0.18.0, K55, T423 (3)).
-      fit={AFTER_FONTS}
       signature={`${state.roundId}|${String(state.closest?.length)}`}
     />
   );

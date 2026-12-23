@@ -99,7 +99,7 @@ export function Scene(p: SceneProps): ReactElement {
   const oval = scene === 'oval';
   // The body is the scene's fitted root (the kit's fit, O221): on a desktop the picture's box is its
   // fixed part (@smg/ui PictureBox), on a phone the table is (`data-sk-fit-fixed`).
-  const fit = useFitScale<HTMLDivElement>('mini-games', `${scene}|${String(options)}`, true);
+  const fit = useFitScale<HTMLDivElement>(`${scene}|${String(options)}`, true);
   const table = tableOf(p, scene);
   return (
     <div className="mg-stage" data-testid="mind-stage" data-scene={scene}>

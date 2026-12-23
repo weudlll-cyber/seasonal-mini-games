@@ -10,8 +10,8 @@
  *                 the viewer may not see it), the answer with its arrow and word, and the comment.
  *                 The whole list with the events stays in the platform's Log panel. The viewer's
  *                 own rows are marked (`data-own`) for their tint. Never hidden (O243): where the
- *                 studio lacks the height, whole rows only and at least one (O247, the kit's
- *                 useScrollHint and useWholeRows), and the kit's "More below" under them, since a
+ *                 studio lacks the height, at least one whole row (O247, the kit's
+ *                 useScrollHint and useLeastRows), and the kit's "More below" over the rest, since a
  *                 box with the kit's mark always carries its sign (the sweep's rule; the rest is a
  *                 scroll away, its thin bar showing only while it moves). Each row is one line, the
  *                 desktop guess row's rule (T150, O159): the comment gives way first, then the name
@@ -21,7 +21,7 @@
  * Used by:        ./Studio
  * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §12.1
  */
-import { useScrollHint, useScrollTabStop, useWholeRows } from '@seasonal/kit/react';
+import { useLeastRows, useScrollHint, useScrollTabStop } from '@seasonal/kit/react';
 import { formatNumber, type GuessRow } from '@smg/game-sdk';
 import { useCallback, useRef, type ReactElement } from 'react';
 
@@ -43,20 +43,25 @@ interface Props {
   readonly now: () => number;
 }
 
-// The rows in a box of their own, which shows whole rows only where the studio lacks the height
-// (./studioLists.css): the kit's mark, its whole-row cut and its sign.
+// The rows in a box of their own, at least one row high where the studio lacks the height
+// (./studioLists.css): the kit's mark, its least row and its sign.
 function JustInRows(p: Props): ReactElement {
   const box = useRef<HTMLOListElement | null>(null);
   const stop = useScrollTabStop();
+  const floor = useLeastRows<HTMLOListElement>(1);
   useScrollHint(box);
-  useWholeRows(box);
-  // One callback ref: the hooks above read the element, the kit's Tab stop (WCAG 2.1.1) is set on it.
+  // One callback ref: the hook above reads the element, the kit's Tab stop (WCAG 2.1.1) and floor are set on it.
   const setBox = useCallback(
     (el: HTMLOListElement | null) => {
       box.current = el;
-      return stop(el);
+      const undoStop = stop(el);
+      const undoFloor = floor(el);
+      return () => {
+        undoStop?.();
+        undoFloor?.();
+      };
     },
-    [stop],
+    [stop, floor],
   );
   return (
     <ol
