@@ -115,11 +115,7 @@ function useParts(p: BodyProps) {
   // A desktop scene game's stage is a fitted root of the kit: its picture (`data-composition`, the
   // fixed part) is scaled to it (O221). Another stage is not a root and takes no `--fit`.
   const fitted = !p.phone && p.game?.layout === 'scene';
-  const fit = useFitScale<HTMLDivElement>(
-    'mini-games',
-    `${p.state.roundId}|${String(fitted)}`,
-    true,
-  );
+  const fit = useFitScale<HTMLDivElement>(`${p.state.roundId}|${String(fitted)}`, true);
   const stageRef = useCallback(
     (el: HTMLDivElement | null): void => {
       fit.current = fitted ? el : null;
@@ -243,12 +239,10 @@ export function RoundBody(p: BodyProps): ReactElement {
   return (
     <>
       {stageBox}
-      {/* The kit's scroll box: where its parts do not fit, it says "More below" (O232) and ends
-          at a whole line, so no note is cut under the sign (round 22). */}
+      {/* The kit's scroll box: where its parts do not fit, it says "More below" (O232, round 22). */}
       <ScrollBox
         as="aside"
         boxRef={scrolls}
-        wholeRows
         className="round-column"
         aria-label="About this round"
         style={columnScale(composition)}

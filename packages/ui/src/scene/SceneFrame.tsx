@@ -21,14 +21,14 @@
  *                 phone (./useSceneView) the object is a fitted root of its own (the kit's `useFitScale`, `self`). What the
  *                 floors leave over scrolls in the object's box, a Tab stop while it does
  *                 (`useScrollTabStop`). Layout and motion: ./sceneFrame.css.
- * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollHint, useScrollTabStop,
- *                 useWholeRows), @seasonal/kit/plain.css
+ * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollHint, useScrollTabStop),
+ *                 @seasonal/kit/plain.css
  *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ../Bust, ../KeptName,
  *                 ./SceneRanking, ./PictureBox, ./useSceneView, ./sceneFrame.css
  * Used by:        ../index (games/<game>/web)
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
-import { useFitScale, useScrollHint, useScrollTabStop, useWholeRows } from '@seasonal/kit/react';
+import { useFitScale, useScrollHint, useScrollTabStop } from '@seasonal/kit/react';
 import { useCallback, useRef, type ReactElement, type ReactNode } from 'react';
 
 import { Bust } from '../Bust.js';
@@ -60,9 +60,9 @@ export interface SceneFrameProps<R extends SceneRankRow> {
   readonly ranking: SceneRankingProps<R>;
   // The object's content in short: a new key fits it from its full size again.
   readonly fitKey?: string;
-  // The object's box, where it scrolls, shows whole lines only above "More below" (the kit's whole
-  // rows). Not for an object that is one drawing: it would be hidden as a whole.
-  readonly objectWholeRows?: boolean;
+  // The object is a list of rows: its box carries the kit's "More below" where it scrolls, also inside a
+  // desktop's picture. Not for an object that is one drawing.
+  readonly objectIsList?: boolean;
 }
 
 // The first three lines and the viewer's own where it is not among them (K138).
@@ -109,19 +109,14 @@ export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): React
   // its part of the window is short, its sizes follow `--fit` down to the kit's floors. Past them the
   // rest scrolls in the object's box (O111), a Tab stop, named, while it does (WCAG 2.1.1).
   const { picture } = useSceneView();
-  const fit = useFitScale<HTMLDivElement>(
-    'mini-games',
-    `${p.fitKey ?? 'scene'}|${String(picture)}`,
-    true,
-  );
+  const fit = useFitScale<HTMLDivElement>(`${p.fitKey ?? 'scene'}|${String(picture)}`, true);
   const scrolls = useScrollTabStop(undefined, 'This round');
   const box = useRef<HTMLDivElement | null>(null);
   const unwatched = useRef<HTMLDivElement | null>(null);
   // On a phone the kit's fit marks the object it fits; inside a desktop's picture nothing would, and
   // the object would scroll with no sign (the warning line under the scene takes that height away).
-  const marked = p.objectWholeRows === true && picture;
+  const marked = p.objectIsList === true && picture;
   useScrollHint(marked ? box : unwatched);
-  useWholeRows(box, p.objectWholeRows === true);
   const object = useCallback(
     (el: HTMLDivElement | null): void => {
       box.current = el;

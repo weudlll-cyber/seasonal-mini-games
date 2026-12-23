@@ -68,9 +68,7 @@ function Wrap(p: { readonly inPanel: boolean; readonly children: ReactNode }): R
   return p.inPanel ? (
     <div {...attrs}>{p.children}</div>
   ) : (
-    <ScrollBox {...attrs} wholeRows>
-      {p.children}
-    </ScrollBox>
+    <ScrollBox {...attrs}>{p.children}</ScrollBox>
   );
 }
 

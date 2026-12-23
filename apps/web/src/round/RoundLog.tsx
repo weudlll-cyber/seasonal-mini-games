@@ -223,12 +223,11 @@ export function RoundLog(p: LogProps): ReactElement {
       {rows.length === 0 ? (
         <p className="smg-muted round-log-empty">No {actionWords(p.state).many} yet.</p>
       ) : (
-        // The list's room and the kit's scroll box: whole rows, at least one (`leastRows`).
+        // The list's room and the kit's scroll box: at least one whole row (`leastRows`).
         <div className={part('round-log-fit')}>
           <ScrollBox
             className={area ? 'round-log-box sk-list-rest' : 'round-log-box'}
             boxRef={scrolls}
-            wholeRows
             leastRows={area ? leastRows(p.state.role) : 1}
           >
             <LogRows
