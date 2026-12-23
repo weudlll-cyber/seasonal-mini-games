@@ -270,7 +270,8 @@ jobs:
           -e POSTGRES_PASSWORD="$db" mirror.gcr.io/library/postgres:17-alpine@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24
         for i in $(seq 1 60); do docker exec smg-scan-db pg_isready -h 127.0.0.1 -U smg -d smg && break; sleep 1; done
         docker run -d --name sk-scan-app --network host -e DATABASE_URL="postgres://smg:$db@127.0.0.1:5432/smg" \
-          -e SMG_ROUND_KEY="$(openssl rand -hex 32)" -e SMG_RECOVERY_KEY="$(openssl rand -hex 32)" smg:scan
+          -e SMG_AUTH_MODE=local -e SMG_ROUND_KEY="$(openssl rand -hex 32)" \
+          -e SMG_RECOVERY_KEY="$(openssl rand -hex 32)" smg:scan
 
   image:
     # The size budget only when the image's files changed (K150); the release builds it anyway.

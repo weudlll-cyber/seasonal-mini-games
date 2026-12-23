@@ -152,7 +152,7 @@
   font-weight: var(--sk-font-weight-heading);
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
-  text-shadow: 0 2px 6px rgb(0 0 0 / 45%);
+  text-shadow: 0 2px 6px var(--art-rgb-0-0-0-45);
 }
 
 .mg-composition .mg-clock {

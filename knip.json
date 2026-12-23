@@ -5,7 +5,8 @@
       "entry": [
         "e2e/**/*.config.ts",
         "e2e/**/global{Setup,Teardown,-setup,-teardown}.ts",
-        "e2e/review/teardown.ts"
+        "e2e/review/teardown.ts",
+        "e2e/play/push.ts"
       ],
       "project": ["**/*.{ts,tsx,mjs}"],
       "playwright": {

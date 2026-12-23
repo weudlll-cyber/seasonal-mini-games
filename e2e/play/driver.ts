@@ -37,7 +37,7 @@ interface MatchState {
 
 // The day's case of a nightly run (O277): the hardest data stays, only the seed is the day's.
 // `SMG_PLAY_SEED` replays one. Null elsewhere: the demo match's own fixed seed.
-export function caseSeed(): string | null {
+function caseSeed(): string | null {
   const given = process.env['SMG_PLAY_SEED'];
   if (given !== undefined && given !== '') return given;
   if (process.env['SK_PLAY_SET'] !== 'night') return null;

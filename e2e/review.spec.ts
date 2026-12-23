@@ -25,11 +25,11 @@ import { test, type Browser, type BrowserContext, type Page } from '@playwright/
 import { checkServerBuild, headCommit } from '@seasonal/kit/testing';
 
 import { GUESSES, hostClicks } from './play/driver.js';
+import { OWNER_WINDOWS } from './ownerWindows.js';
 import { SITE, call, gameUrl, signIn } from './play/stage.js';
 import {
   GAMES,
   MEMBERS,
-  OWNER_WINDOWS,
   parseWindows,
   pick,
   type Moment,

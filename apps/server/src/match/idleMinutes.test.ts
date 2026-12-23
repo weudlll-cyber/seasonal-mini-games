@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
 import { loadEnv } from '../config/env.js';
 import { devIdleMinutes, idleMinutes } from './idleClose.js';
 
-const DB = { DATABASE_URL: 'postgres://u:p@localhost:5432/db' };
+const DB = { DATABASE_URL: 'postgres://u:p@localhost:5432/db', SMG_AUTH_MODE: 'local' };
 const settingDefault = (): number => {
   const def = Object.values(PLATFORM_SETTINGS)
     .flat()

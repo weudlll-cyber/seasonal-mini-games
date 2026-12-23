@@ -126,11 +126,6 @@ export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): React
     (el: HTMLDivElement | null): void => {
       box.current = el;
       fit.current = picture ? null : el;
-      // A fit of its own left from before the window became a desktop's would hide the picture's.
-      if (picture && el !== null) {
-        el.style.removeProperty('--fit');
-        el.removeAttribute('data-sk-fit-scale');
-      }
       scrolls(el);
     },
     [picture, fit, scrolls],
@@ -143,7 +138,10 @@ export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): React
     >
       {picture ? <PictureBox /> : null}
       <SceneStandings rows={p.standings ?? []} viewerKey={p.viewerKey} />
+      {/* A fresh box when the window turns from a phone's to a desktop's or back: a fit the kit
+          wrote on the old box (`--fit`, its scale) never stays to hide the picture's (O221). */}
       <div
+        key={picture ? 'picture' : 'fitted'}
         ref={object}
         className={marked ? 'smg-scene-object sk-scroll-box' : 'smg-scene-object'}
         data-scene-row="top"

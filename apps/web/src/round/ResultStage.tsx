@@ -30,7 +30,7 @@ import { colorsOf } from './RoundSide.js';
 import './resultStage.css';
 
 // The players who placed, by place, at most three (equal places keep the result's order).
-export function podiumOf(state: RoundStateView, viewerKey: string | null): PodiumPlace[] {
+function podiumOf(state: RoundStateView, viewerKey: string | null): PodiumPlace[] {
   const placed = (state.results ?? []).filter(
     (r): r is typeof r & { readonly place: number } => r.place !== null,
   );

@@ -252,7 +252,7 @@ export function RoundBody(p: BodyProps): ReactElement {
         className="round-column"
         aria-label="About this round"
         style={columnScale(composition)}
-        {...(composition === null ? {} : { 'data-sk-fit-scale': composition.scale })}
+        {...(composition === null ? {} : { 'data-smg-scale': composition.scale })}
       >
         <SpecialLine state={p.state} rule={p.rule} />
         {panel === null ? null : (

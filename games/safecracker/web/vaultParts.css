@@ -34,19 +34,24 @@
   place-items: center;
   min-width: max(calc(1.75 * var(--u, 1rem)), calc(var(--fit, 1) * calc(2.5 * var(--u, 1rem))));
   min-height: max(calc(2.1 * var(--u, 1rem)), calc(var(--fit, 1) * calc(3 * var(--u, 1rem))));
-  color: #f4f8fb;
+  color: var(--art-f4f8fb);
   font-family: ui-monospace, 'SF Mono', Consolas, monospace;
   font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
   font-weight: var(--sk-font-weight-strong);
-  background: linear-gradient(180deg, #05090d 0%, #1b2630 50%, #05090d 100%);
-  border: 2px solid #3d4a55;
+  background: linear-gradient(
+    180deg,
+    var(--art-05090d) 0%,
+    var(--art-1b2630) 50%,
+    var(--art-05090d) 100%
+  );
+  border: 2px solid var(--art-3d4a55);
   border-radius: calc(0.4 * var(--u, 1rem));
 }
 
 /* Spring Herald's digit in its wheel, on the season's edge (O35, O59). */
 .sc-wheel[data-hint='true'] {
-  color: #ffe08a;
-  border-color: var(--season, #f2b705);
+  color: var(--art-ffe08a);
+  border-color: var(--season, var(--art-f2b705));
   border-width: 3px;
 }
 
@@ -72,7 +77,7 @@ html[data-sk-view='phone'] .sc-wheel {
   margin: 0;
   padding: 0;
   list-style: none;
-  background: radial-gradient(circle, #1a242d 0 60%, #26323d 61% 100%);
+  background: radial-gradient(circle, var(--art-1a242d) 0 60%, var(--art-26323d) 61% 100%);
   border: calc(0.3 * var(--u, 1rem)) solid var(--sc-steel-edge);
   border-radius: 50%;
 }
@@ -80,7 +85,7 @@ html[data-sk-view='phone'] .sc-wheel {
 /* A number stands at its spot (./Dial `ringSpot`), centred on it, never rotated. */
 .sc-ring-digit {
   position: absolute;
-  color: #eef4f9;
+  color: var(--art-eef4f9);
   font-family: ui-monospace, 'SF Mono', Consolas, monospace;
   font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
   font-weight: var(--sk-font-weight-strong);
@@ -90,17 +95,22 @@ html[data-sk-view='phone'] .sc-wheel {
 
 /* A fallen digit: muted (6:1 on the ring still) and struck through with a thick line. */
 .sc-ring-digit[data-fallen='true'] {
-  color: #a9b8c6;
-  text-decoration: line-through 0.2em #ff7a6e;
+  color: var(--art-a9b8c6);
+  text-decoration: line-through 0.2em var(--art-ff7a6e);
 }
 
 .sc-dial-disc {
   position: absolute;
   inset: 24%;
-  background: radial-gradient(circle at 35% 30%, #e3e9ee, #8795a3 60%, #56636f);
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--art-e3e9ee),
+    var(--art-8795a3) 60%,
+    var(--art-56636f)
+  );
   border: 2px solid var(--sc-steel-edge);
   border-radius: 50%;
-  box-shadow: 0 calc(0.2 * var(--u, 1rem)) calc(0.6 * var(--u, 1rem)) rgb(0 0 0 / 50%);
+  box-shadow: 0 calc(0.2 * var(--u, 1rem)) calc(0.6 * var(--u, 1rem)) var(--art-rgb-0-0-0-50);
   transform: rotate(var(--sc-turn, 0deg));
 }
 
@@ -110,7 +120,7 @@ html[data-sk-view='phone'] .sc-wheel {
   top: 6%;
   left: 50%;
   border-right: calc(0.35 * var(--u, 1rem)) solid transparent;
-  border-bottom: calc(0.6 * var(--u, 1rem)) solid #c91f17;
+  border-bottom: calc(0.6 * var(--u, 1rem)) solid var(--art-c91f17);
   border-left: calc(0.35 * var(--u, 1rem)) solid transparent;
   transform: translateX(-50%);
 }
@@ -119,7 +129,7 @@ html[data-sk-view='phone'] .sc-wheel {
 .sc-dial-grip {
   position: absolute;
   inset: 30%;
-  background: repeating-conic-gradient(rgb(0 0 0 / 22%) 0 6deg, transparent 6deg 12deg);
+  background: repeating-conic-gradient(var(--art-rgb-0-0-0-22) 0 6deg, transparent 6deg 12deg);
   border-radius: 50%;
 }
 

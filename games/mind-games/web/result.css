@@ -25,8 +25,8 @@
 .mg-result {
   /* The reference composition's sizes (1280 × 720, T359, N1). */
   --mg-icon: 28px;
-  --mg-win: #4acb8a;
-  --mg-win-ink: #0a1233;
+  --mg-win: var(--art-4acb8a);
+  --mg-win-ink: var(--art-0a1233);
   --mg-win-title: var(--mg-win);
   display: contents;
 }

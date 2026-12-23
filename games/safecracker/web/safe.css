@@ -47,15 +47,20 @@ html[data-sk-view='desktop'] .sc-result {
 .sc-result-opening {
   display: grid;
   place-items: center;
-  background: radial-gradient(circle, #ffe7a3 0%, #c99a3a 58%, #3a2a10 100%);
+  background: radial-gradient(
+    circle,
+    var(--art-ffe7a3) 0%,
+    var(--art-c99a3a) 58%,
+    var(--art-3a2a10) 100%
+  );
   box-shadow:
-    inset 0 0 2rem rgb(0 0 0 / 55%),
-    0 0 0 var(--sc-frame) #4a5560;
+    inset 0 0 2rem var(--art-rgb-0-0-0-55),
+    0 0 0 var(--sc-frame) var(--art-4a5560);
 }
 
 /* The code on the lit back wall: dark ink on the warm light. */
 .sc-result-code {
-  color: #241703;
+  color: var(--art-241703);
   font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
   /* A type size of the kit's, at the result's scale, never a size of its own (the sweep's rule): the
      title's, which a four-digit code fills the opening with; the lead's for a longer one, so that
@@ -74,10 +79,15 @@ html[data-sk-view='desktop'] .sc-result {
 .sc-result-door {
   left: calc(100% + 0.5rem * var(--fit, 1));
   width: calc(1.75rem * var(--fit, 1));
-  background: linear-gradient(145deg, #b3bec8 0%, #75838f 55%, #5a6773 100%);
+  background: linear-gradient(
+    145deg,
+    var(--art-b3bec8) 0%,
+    var(--art-75838f) 55%,
+    var(--art-5a6773) 100%
+  );
   box-shadow:
-    inset 0 0 0 0.4rem #4a5560,
-    0 0.4rem 0.8rem rgb(0 0 0 / 45%);
+    inset 0 0 0 0.4rem var(--art-4a5560),
+    0 0.4rem 0.8rem var(--art-rgb-0-0-0-45);
 }
 
 /* The code's words beside the safe in the body's size: the safe shows the code large. */

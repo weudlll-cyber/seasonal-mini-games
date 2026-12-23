@@ -21,22 +21,22 @@
  * Spec:           docs/spec/02d-game-seasonal-target.md §6, §8, §9, §11
  */
 :root {
-  --st-empty: #f6f3ea;
-  --st-gap: #d9d3c2;
-  --st-ink: #14171c;
-  --st-hatch: #4f5663;
+  --st-empty: var(--art-f6f3ea);
+  --st-gap: var(--art-d9d3c2);
+  --st-ink: var(--art-14171c);
+  --st-hatch: var(--art-4f5663);
   /* Spring's quarter, the same in both themes: ink 8.5:1 on the green, so "…" and the tag
      read on it; 1.9:1 against the light empty tile and 7.2:1 against the dark one, apart from
      the hatch (a pattern) and the dimmed area (faded). */
-  --st-quarter: #7cc46a;
-  --st-on-quarter: #14171c;
+  --st-quarter: var(--art-7cc46a);
+  --st-on-quarter: var(--art-14171c);
 }
 
 :root[data-theme='dark'] {
-  --st-empty: #17224f;
-  --st-gap: #0a1233;
-  --st-ink: #f1f4fa;
-  --st-hatch: #b3bcd0;
+  --st-empty: var(--art-17224f);
+  --st-gap: var(--art-0a1233);
+  --st-ink: var(--art-f1f4fa);
+  --st-hatch: var(--art-b3bcd0);
 }
 
 /* The grid's box on the room's wall (./room.css) and in the result: the free height of a flex

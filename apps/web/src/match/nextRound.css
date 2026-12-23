@@ -53,7 +53,7 @@
   border-color: transparent;
   border-radius: 999px;
   background: var(--sk-color-accent);
-  color: #0a1233;
+  color: var(--art-0a1233);
   font-weight: var(--sk-font-weight-strong);
 }
 
