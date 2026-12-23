@@ -44,4 +44,5 @@ export const bombDefusalWeb = {
   phoneRanking: 'below' as const,
   // The bunker, also round "Before the round" (O213 M3).
   room: 'bd-bunker',
+  darkRoom: true,
 };

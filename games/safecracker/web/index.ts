@@ -38,4 +38,5 @@ export const safecrackerWeb = {
   layout: 'scene' as const,
   // The vault, also round "Before the round" (O213 M3).
   room: 'sc-vault-room',
+  darkRoom: true,
 };

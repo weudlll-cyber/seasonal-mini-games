@@ -109,7 +109,7 @@ describe('the docked chat', () => {
       screen.getByText('A message arrives', { selector: 'button' }).click();
       screen.getByText('A message arrives', { selector: 'button' }).click();
     });
-    expect(bar.textContent).toBe('Chat · bot-01: Winter again?2 unread');
+    expect(bar.textContent).toBe('Chat · bot-01: Winter again? 2 unread');
     fireEvent.click(bar);
     expect(bar.getAttribute('aria-expanded')).toBe('true');
     expect(screen.queryByTestId('chat-unread')).toBeNull();
@@ -171,7 +171,7 @@ describe('a host chat in the dock (T416)', () => {
         }),
       );
     });
-    expect(screen.getByTestId('chat-unread').textContent).toBe('3 unread');
+    expect(screen.getByTestId('chat-unread').textContent).toBe(' 3 unread');
     fireEvent.click(screen.getByTestId('chat-bar'));
     expect(told).toHaveBeenLastCalledWith(
       { source: 'seasonal-chat-host', type: 'visible', visible: true },
@@ -218,7 +218,7 @@ describe("the list games' one-line phone bar (O109)", () => {
       screen.getByText('A message arrives', { selector: 'button' }).click();
     });
     const bar = screen.getByTestId('chat-bar');
-    expect(bar.textContent).toBe('Chat · bot-01: Winter again?1 unread');
+    expect(bar.textContent).toBe('Chat · bot-01: Winter again? 1 unread');
     // Nothing to write in the bar: the field is the sheet's.
     expect(screen.queryByPlaceholderText('Write a message…')).toBeNull();
     // The sheet stays closed until the bar is tapped.

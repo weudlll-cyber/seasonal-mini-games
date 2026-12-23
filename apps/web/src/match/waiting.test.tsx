@@ -179,6 +179,19 @@ describe('the players as figures in their teams (O213 M3)', () => {
   });
 });
 
+describe('a room that is dark in both themes (K232)', () => {
+  it('marks itself for the kit before the round, and no other area does', () => {
+    show(match, 'a');
+    expect(screen.getByTestId('waiting-area').getAttribute('data-sk-ground')).toBe('dark');
+    cleanup();
+    show(match, 'a', true);
+    expect(screen.getByTestId('waiting-area').hasAttribute('data-sk-ground')).toBe(false);
+    cleanup();
+    show({ ...match, gameId: 'seasonal-target' }, 'a');
+    expect(screen.getByTestId('waiting-area').hasAttribute('data-sk-ground')).toBe(false);
+  });
+});
+
 describe('a match without teams (O34)', () => {
   it('shows no team text or buttons, and one group of figures with name and connection', () => {
     show({ ...match, teamMatch: false }, 'a');
