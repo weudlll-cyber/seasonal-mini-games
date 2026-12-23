@@ -102,6 +102,10 @@ export interface GameWeb {
   // "Before the round" stands in it (O213 M3) and the result is a room with the podium and the
   // game's reveal as its object (O214 N5); without one the result is the kit's frame.
   readonly room?: string;
+  // True when the room's ground is dark in both page themes: the waiting room before the round
+  // marks itself `data-sk-ground="dark"` (kit v0.67.2, K232), so the kit's tokens inside it take
+  // their dark-theme values.
+  readonly darkRoom?: boolean;
   // What stands behind the result's podium in the room (O213 M4): the game draws its own
   // backdrop and places `podium` (the platform's) in it (Guess The Number's spotlights); it is
   // drawn only where there is a podium; without it the podium stands alone in the room.
@@ -131,6 +135,7 @@ export const GAME_SCREENS: Readonly<Record<string, GameWeb>> = {
     // The studio scene (O208, 02 §12.1), its room also round "Before the round" (O213 M3).
     layout: 'scene',
     room: 'gtn-studio',
+    darkRoom: true,
     // The spotlights on the winner behind the result's podium (O213 M4).
     Stage,
   },

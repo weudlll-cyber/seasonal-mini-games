@@ -178,6 +178,11 @@ export function stateText(match: MatchDetailsView): string {
 const roomOf = (match: MatchDetailsView, after: boolean): string =>
   after ? '' : ` smg-room ${GAME_SCREENS[match.gameId]?.room ?? ''}`;
 
+// A game's room that is dark in both themes tells the kit so (v0.67.2, K232); beside a result the
+// area is a frameless column, not the room.
+const darkGround = (match: MatchDetailsView, after: boolean): 'dark' | undefined =>
+  !after && GAME_SCREENS[match.gameId]?.darkRoom === true ? 'dark' : undefined;
+
 // What teams are for: to a player who picks now, and before the round to a watcher too.
 const tellsTeams = (match: MatchDetailsView, after: boolean, choosing: boolean): boolean =>
   choosing || (match.teamMatch && !match.youPlayer && !after);
@@ -195,6 +200,7 @@ export function WaitingArea(p: Props): ReactElement {
       className={`sk-panel sk-panel--bare smg-stack match-waiting${room}${p.area === true ? ' sk-list-area' : ''}`}
       aria-labelledby="waiting-title"
       data-testid="waiting-area"
+      data-sk-ground={darkGround(match, p.after)}
     >
       {/* Beside a result "Leave match" or "Join match" ends the heading's row (O309). */}
       <div className="match-waiting-head">
