@@ -28,7 +28,22 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 
 ## Tools not yet in the repository (nightly only)
 
-jscpd, Stryker, zizmor/actionlint, Semgrep, dependency-cruiser.
+Stryker, Semgrep, dependency-cruiser (run once on 2026-12-23 as containers, see the audit list below). knip has its own nightly workflow; jscpd, zizmor, actionlint, gitleaks and osv-scanner run in `.github/workflows/static-analysis.yml` (report only).
+
+## Audit of 2026-12-23: open findings
+
+Fixed in the same night: `seal.ts` auth tag length, `semver` and `minimatch` overrides, the stale `handlebars` override, `persist-credentials: false` on ten checkouts, one dead path in spec 09. Open:
+
+- Import cycles (dependency-cruiser, 9): `packages/domain/src/round` (builder, evolve, inactivity, specials); `packages/contracts/src/http` (boards, play); `games/seasonal-target/web` (TileGrid, tileHighlight, readCursor; three cycles); `apps/server/src/realtime` (gateway, intents; chatIntents, intents); `apps/server/src/match` (play, series); `apps/server/src/chat` (chat, roundLines). Some may be type-only. Proposal: move the shared type or helper each pair uses into a third file; check which are `import type` first.
+- `ops/test/Dockerfile` (Trivy DS-0002 high: runs as root; DS-0026: no HEALTHCHECK). A test image only. Proposal: add `USER` and a `HEALTHCHECK`, or an ignore with the reason in `.trivyignore`.
+- `prom-client@15.1.3` is deprecated (`pnpm audit deprecations`). Proposal: read the notice and move to the named successor in one Renovate-sized change.
+- `scripts/review-pictures.mjs:53` starts `pnpm` with `shell: true` (Semgrep spawn-shell-true; Windows needs `pnpm.cmd`; the arguments are our own). Proposal: `pnpm.cmd` on win32 without a shell.
+- `ops/examples/nginx.conf:32` h2c upgrade to a backend on 127.0.0.1 (Semgrep): an example, no change proposed; say so in the file.
+- zizmor `self-repository` (Low, 8): `actions/checkout` without `repository:` is flagged by the offline run only. Proposal: ignore it in a `zizmor.yml` with the reason.
+- Semgrep findings judged not defects: postMessage origin (`apps/embed-loader/src/index.ts:126`, checked by `gameMessage`), insecure request (`apps/server/tools/resetDevDatabase.ts:34`, localhost), non-literal RegExp (`packages/game-sdk/src/settings.ts:182`, `e2e/mindGames.spec.ts:56`, `e2e/mindGamesLastMove.spec.ts:146`; patterns come from our own settings), format strings in six console lines.
+- Local full `pnpm lint` ends with a heap error (exit 134); CI lint is the proof. Proposal: find the project that needs the memory (`--max-old-space-size` or split by project).
+- `pnpm review:pictures` started right after another run can fail: the first run's teardown drops `smg_review` while the second starts. Proposal: a lock file, or a database name per port.
+- jscpd (8 lines / 60 tokens): small clones only in tests, tsconfigs, the two games' `text.ts` and `gtn.css` against `st.css`; nothing worth a change.
 
 ## Needed from the website repository
 
