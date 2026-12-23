@@ -59,11 +59,6 @@
   overflow-y: auto;
 }
 
-/* The sign's words on the dark veil: the dim text of the veil, as readable as its title. */
-.gtn-justin .gtn-justin-rows {
-  --sk-color-text-muted: var(--gtn-on-veil-dim);
-}
-
 /* One line (O243, the desktop guess row's rule, T150, O159): the comment gives way first, then the
    name (the kit's name rule K177: its first 10 characters stay in sight), never the guess or the answer. */
 .gtn-justin-row {

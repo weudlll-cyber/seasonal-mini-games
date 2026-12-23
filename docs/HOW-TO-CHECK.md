@@ -83,7 +83,7 @@ gh run watch <run id> --exit-status --interval 60 > logs/ci.log 2>&1
 gh pr checks <number>
 ```
 
-The nightly workflows of master, one command each (`ci.yml`, `sweep.yml`, `browsers.yml`, `knip.yml`, `play.yml`, `codeql.yml`):
+The nightly workflows of master, one command each (`ci.yml`, `sweep.yml`, `browsers.yml`, `knip.yml`, `static-analysis.yml`, `play.yml`, `codeql.yml`):
 
 ```
 gh run list --workflow sweep.yml --branch master --limit 3
