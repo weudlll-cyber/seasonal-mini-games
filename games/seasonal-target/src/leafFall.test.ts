@@ -14,7 +14,7 @@
  */
 import { roundRng } from '@smg/game-sdk/crypto';
 import { allSecrets } from '@smg/guess-engine';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 
 import { input, Table } from './fakes.js';
@@ -67,8 +67,8 @@ describe('Leaf Fall uses no answer', () => {
     ['individual', 'full'],
   ] as const;
   for (const [mode, visibility] of cases) {
-    it(`uses no answer: ${mode} mode, ${visibility}`, () => {
-      fc.assert(
+    it(`uses no answer: ${mode} mode, ${visibility}`, async () => {
+      await fc.assert(
         fc.property(round, (r) => {
           const t = play(r, mode, visibility);
           const out = new Set([...r.guesses, ...allSecrets(t.secrets).map(cellOf)].map(cellKey));
@@ -105,8 +105,8 @@ describe('Leaf Fall stops and repeats', () => {
     expect(new Set(t.state.fallen.map(cellKey)).size).toBe(t.state.fallen.length);
   });
 
-  it('gives the same cells for the same seed and guesses', () => {
-    fc.assert(
+  it('gives the same cells for the same seed and guesses', async () => {
+    await fc.assert(
       fc.property(round, (r) => {
         expect(fallen(fall(play(r, 'shared', 'full'), 1, 10, r.cut))).toEqual(
           fallen(fall(play(r, 'shared', 'full'), 1, 10, r.cut)),
@@ -116,8 +116,8 @@ describe('Leaf Fall stops and repeats', () => {
     );
   });
 
-  it('counts candidates only inside the window after a halving at the same instant', () => {
-    fc.assert(
+  it('counts candidates only inside the window after a halving at the same instant', async () => {
+    await fc.assert(
       fc.property(round, fc.constantFrom('shared' as const, 'individual' as const), (r, mode) => {
         const t = play(r, mode, 'own');
         t.fold(seasonalTarget.specials?.halving?.(t.state, t.ctx, 1) ?? []);

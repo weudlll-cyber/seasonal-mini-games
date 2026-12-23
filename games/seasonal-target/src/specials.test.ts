@@ -14,7 +14,7 @@
  */
 import { roundRng } from '@smg/game-sdk/crypto';
 import { secretOf } from '@smg/guess-engine';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 
 import { input, Table } from './fakes.js';
@@ -59,8 +59,8 @@ function halveAll(r: typeof round extends fc.Arbitrary<infer T> ? T : never) {
 }
 
 describe('halving', () => {
-  it('keeps every secret inside a halved window of the same size, until minCells', () => {
-    fc.assert(
+  it('keeps every secret inside a halved window of the same size, until minCells', async () => {
+    await fc.assert(
       fc.property(round, (r) => {
         const { state, secrets, steps } = halveAll(r);
         for (const [k, areas] of steps.entries()) {

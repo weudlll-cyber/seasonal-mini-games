@@ -28,7 +28,6 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 
 ## Dependencies
 
-- Renovate #87 (fast-check 5): fast-check 5 has no default export, no `fc.check`, and `fc.assert` returns a promise: 24 test files `import fc from 'fast-check'` (to `import * as fc`), 43 `fc.assert` calls need `await`, and `games/registry/src/phased.conformance.test.ts:192` uses `fc.check(...).failed`. A migration of its own; a decision, not a fix.
 - Renovate #47 (TypeScript 7) waits until typescript-eslint supports it.
 
 ## Tools not yet in the repository (nightly only)

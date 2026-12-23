@@ -10,7 +10,7 @@
  * Depends on:     vitest, fast-check, ./closeness
  * Spec:           docs/spec/02-game-guess-the-number.md §6.3
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { tierOf, TIERS, trendOf, type Thresholds } from './closeness.js';
@@ -46,10 +46,10 @@ describe('tierOf', () => {
     expect(tierOf(-900_000_000, 1, hidden, T)).toBe('wayOff');
   });
 
-  it('never gets farther as a guess gets closer', () => {
+  it('never gets farther as a guess gets closer', async () => {
     const rank = (value: number, secret: number) => TIERS.indexOf(tierOf(value, secret, WIDE, T));
     const n = fc.integer({ min: WIDE.low, max: WIDE.high });
-    fc.assert(
+    await fc.assert(
       fc.property(n, n, n, (secret, a, b) => {
         const [near, far] = Math.abs(a - secret) <= Math.abs(b - secret) ? [a, b] : [b, a];
         expect(rank(near, secret)).toBeGreaterThanOrEqual(rank(far, secret));

@@ -19,7 +19,7 @@
  */
 import type { Emitted, GameEntry, GameModule, RoundRng, SecretMode } from '@smg/game-sdk';
 import { roundRng } from '@smg/game-sdk/crypto';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 
 import { GAMES } from './index.js';
@@ -120,8 +120,8 @@ function conformance<S, A, E, Cfg, Sec>(entry: GameEntry<S, A, E, Cfg, Sec>, mod
   const { secrets, marks } = kit.sentinels(input);
   const leaks = leaksOf(marks);
 
-  it(`P1–P5 hold for ${module.meta.id} in ${mode} mode`, () => {
-    fc.assert(
+  it(`P1–P5 hold for ${module.meta.id} in ${mode} mode`, async () => {
+    await fc.assert(
       fc.property(stream, (actions) => {
         const live = play(entry, mode, actions, leaks);
         expect(play(entry, mode, actions, leaks).events).toEqual(live.events);
@@ -142,12 +142,12 @@ function solvedPlayer<S, A, E, Cfg, Sec>(entry: GameEntry<S, A, E, Cfg, Sec>) {
   const { module, conformance: kit } = entry;
   const solve = kit.solve;
   if (solve === undefined) return;
-  it(`P2 holds for a solved player of ${module.meta.id} in individual mode`, () => {
+  it(`P2 holds for a solved player of ${module.meta.id} in individual mode`, async () => {
     const input = kit.input('individual', PLAYERS);
     const { secrets, marks } = kit.sentinels(input);
     const leaks = leaksOf(marks);
     const all = { releasedBefore: Infinity };
-    fc.assert(
+    await fc.assert(
       fc.property(stream, (actions) => {
         let state = module.createRound(input);
         const step = (playerId: string, action: A, k: number): readonly Emitted<E>[] => {
@@ -185,8 +185,8 @@ function equalFor(events: readonly Emitted<unknown>[], mode: SecretMode): void {
 
 function specials<S, A, E, Cfg, Sec>(entry: GameEntry<S, A, E, Cfg, Sec>, mode: SecretMode) {
   const { module, conformance: kit } = entry;
-  it(`P6 holds for the specials of ${module.meta.id} in ${mode} mode`, () => {
-    fc.assert(
+  it(`P6 holds for the specials of ${module.meta.id} in ${mode} mode`, async () => {
+    await fc.assert(
       fc.property(fc.uint8Array({ minLength: 32, maxLength: 32 }), (seed) => {
         const input = kit.input(mode, PLAYERS);
         const { secrets } = kit.sentinels(input);

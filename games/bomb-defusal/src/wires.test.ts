@@ -12,7 +12,7 @@
  * Spec:           docs/spec/02c-game-bomb-defusal.md §3, §5.1, §7; docs/spec/09-testing-strategy.md §4.1
  */
 import { TIERS } from '@smg/guess-engine';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -46,8 +46,8 @@ function reference(g: Sequence, s: Sequence): number {
 }
 
 describe('the feedback rule', () => {
-  it('is the longest correct start, as the brute-force reference says', () => {
-    fc.assert(
+  it('is the longest correct start, as the brute-force reference says', async () => {
+    await fc.assert(
       fc.property(pair, ([g, s]) => {
         const f = answerOf(g, s);
         expect(f.correct).toBe(reference(g, s));

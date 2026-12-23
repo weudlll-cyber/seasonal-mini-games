@@ -16,7 +16,7 @@
  * Depends on:     vitest, fast-check, ./conformance, ./fakes, ./module, ./views
  * Spec:           docs/spec/02d-game-seasonal-target.md §6, §9, §10; docs/spec/05-security-threat-model.md §3.1
  */
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { stConformance } from './conformance.js';
@@ -118,8 +118,8 @@ describe("no other player's tile reaches a running round", () => {
     x: fc.integer({ min: 1, max: 20 }),
     y: fc.integer({ min: 1, max: 20 }),
   });
-  it('holds for every viewer', () => {
-    fc.assert(
+  it('holds for every viewer', async () => {
+    await fc.assert(
       fc.property(visibility, fc.array(tile, { maxLength: 12 }), (v, tiles) => {
         const t = sharedTable({ feedbackVisibility: v });
         const lines: unknown[] = [];
@@ -188,8 +188,8 @@ describe('areas, quarters and fallen cells', () => {
 // The sentinel check (P2) on the game's own kit, with specials folded in as well.
 describe('no target reaches a running round', () => {
   for (const mode of ['shared', 'individual'] as const) {
-    it(`holds in ${mode} mode`, () => {
-      fc.assert(
+    it(`holds in ${mode} mode`, async () => {
+      await fc.assert(
         fc.property(fc.array(fc.integer(), { maxLength: 30 }), (ns) => {
           const inp = stConformance.input(mode, ['p1', 'p2', 'p3']);
           const { secrets, marks } = stConformance.sentinels(inp);

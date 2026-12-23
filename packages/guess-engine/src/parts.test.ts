@@ -12,7 +12,7 @@
  * Spec:           docs/spec/04-software-architecture.md §4.7; docs/spec/09-testing-strategy.md §2
  */
 import { createDrbg, roundRng, SEED_BYTES } from '@smg/game-sdk/crypto';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { TOY_LINES, toyInput, ToyTable } from './fakes.js';
@@ -70,8 +70,8 @@ describe('tiers', () => {
 
 describe('comments', () => {
   const picker = commentPicker(TOY_LINES);
-  it('use a line again only once its pool is used up, the season’s own lines included', () => {
-    fc.assert(
+  it('use a line again only once its pool is used up, the season’s own lines included', async () => {
+    await fc.assert(
       fc.property(fc.integer({ min: 1, max: 255 }), (n) => {
         const rng = createDrbg(seed(n), 'test');
         let used = {};
@@ -137,8 +137,8 @@ describe('the Leaf Fall candidates (O37)', () => {
     expect(publicGuesses(own.state, 9_000)).toEqual([]);
   });
 
-  it('draw distinct values of the pool, as many as asked', () => {
-    fc.assert(
+  it('draw distinct values of the pool, as many as asked', async () => {
+    await fc.assert(
       fc.property(
         fc.uniqueArray(fc.integer(), { minLength: 1, maxLength: 40 }),
         fc.nat(255),

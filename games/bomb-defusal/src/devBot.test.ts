@@ -11,7 +11,7 @@
  * Spec:           docs/spec/02c-game-bomb-defusal.md §2; docs/spec/09-testing-strategy.md §4.1, §5
  */
 import { roundRng } from '@smg/game-sdk/crypto';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { bombDefusalDevBot as bot } from './devBot.js';
@@ -31,8 +31,8 @@ function playOut(t: Table, pick: (n: number) => number): number {
 }
 
 describe('the development bot', () => {
-  it('defuses from its own answers with valid sequences only, then stops', () => {
-    fc.assert(
+  it('defuses from its own answers with valid sequences only, then stops', async () => {
+    await fc.assert(
       fc.property(
         fc.uint8Array({ minLength: 32, maxLength: 32 }),
         fc.boolean(),

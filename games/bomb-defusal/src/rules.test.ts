@@ -19,7 +19,7 @@
  */
 import { HEATWAVE_FLOOR_MS, resolveSettings } from '@smg/game-sdk';
 import { roundRng } from '@smg/game-sdk/crypto';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 
 import { defaultConfig, input, Table } from './fakes.js';
@@ -124,8 +124,8 @@ describe('the decision and the explosion (02c §5)', () => {
     cooldownMs: fc.integer({ min: HEATWAVE_FLOOR_MS, max: 60_000 }),
   });
 
-  it('adds the penalty exactly on a wrong first cut, the same for every player', () => {
-    fc.assert(
+  it('adds the penalty exactly on a wrong first cut, the same for every player', async () => {
+    await fc.assert(
       fc.property(play, (p) => {
         const t = new Table(
           shared(p.secret),
@@ -159,8 +159,8 @@ describe('the decision and the explosion (02c §5)', () => {
 });
 
 describe('secrets (02c §3)', () => {
-  it('are `cuts` different wires of the round, the same from the same seed', () => {
-    fc.assert(
+  it('are `cuts` different wires of the round, the same from the same seed', async () => {
+    await fc.assert(
       fc.property(
         fc.uint8Array({ minLength: 32, maxLength: 32 }),
         fc.integer({ min: 4, max: 8 }),

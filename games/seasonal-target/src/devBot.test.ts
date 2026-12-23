@@ -10,7 +10,7 @@
  * Spec:           docs/spec/09-testing-strategy.md §5
  */
 import { roundRng } from '@smg/game-sdk/crypto';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
 import { stDevBot } from './devBot.js';
@@ -25,8 +25,8 @@ const LIMITS = { direction: 8, distance: 40, closeness: 150 } as const;
 
 describe('development bot', () => {
   for (const feedback of FEEDBACK_MODES) {
-    it(`finds the target with valid guesses (${feedback})`, () => {
-      fc.assert(
+    it(`finds the target with valid guesses (${feedback})`, async () => {
+      await fc.assert(
         fc.property(fc.uint8Array({ minLength: 32, maxLength: 32 }), (seed) => {
           const inp = input('individual', ['bot'], { feedback });
           const t = new Table(seasonalTarget.deriveSecrets(inp, roundRng(seed)), inp);
