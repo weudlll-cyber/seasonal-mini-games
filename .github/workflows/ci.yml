@@ -79,6 +79,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       # The same script developers run locally: format check, lint, typecheck, tests.
       - run: pnpm verify
@@ -97,6 +99,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # The kit's package is read by the pin check (node_modules/@seasonal/kit).
       - uses: ./.github/actions/setup
       - run: bash ops/test/kitops.test.sh
@@ -109,6 +113,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           # gitleaks scans the full history, not just the last commit.
           fetch-depth: 0
       - uses: ./.github/actions/setup
@@ -155,6 +160,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # On a docs-only change `verify` (and its format check) is skipped: the changed files'
       # format is checked here instead.
       - if: needs.changes.outputs.docs_only == 'true'
@@ -183,6 +190,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Playwright browser (Chromium)
         run: pnpm exec playwright install --with-deps chromium
@@ -234,6 +243,8 @@ jobs:
               mindGamesCards.spec.ts
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Playwright browser (Chromium)
         run: pnpm exec playwright install --with-deps chromium
@@ -286,6 +297,8 @@ jobs:
       MAX_IMAGE_BYTES: 250000000
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - run: docker build --build-arg SMG_BUILD_COMMIT="${GITHUB_SHA::7}" -t "$IMAGE" .
       - name: Size budget
         # `docker image inspect` and `docker save` give the compressed layers on the runner's

@@ -1,0 +1,53 @@
+# @file   .github/workflows/static-analysis.yml
+# @module ci
+# @brief  Nightly static analysis, reported and never failing: duplicate code (jscpd), workflow
+#         security (zizmor), workflow syntax (actionlint), secrets in the full history (gitleaks) and
+#         known vulnerabilities in the lockfile (osv-scanner). knip has its own ./knip.yml.
+#
+# Responsibility: run each tool as a pinned container or a pinned npx package against a checkout of
+#                 master and put what it finds into the run's summary. No `push` and no `pull_request`
+#                 trigger: these are never a check of a change (the audit of 2026-12-23, DECISIONS
+#                 O301 tiers); a finding is fixed in a change of its own or goes to docs/BACKLOG.md.
+#                 Every step ends green (`|| true`): the findings are read in the step's log. Every
+#                 night at 04:07 UTC, after ./knip.yml.
+# Depends on:     .github/workflows/*, pnpm-lock.yaml (the flags of each tool are given here)
+name: Static analysis
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Nightly, on master.
+    - cron: '7 4 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  analyse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # gitleaks reads the full history.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: jscpd (duplicate code, report only)
+        run: |
+          npx --yes jscpd@5.4.4 --min-lines 8 --min-tokens 60 --ignore "**/node_modules/**,**/*.test.*,**/dist/**,**/pnpm-lock.yaml,docs/**" --reporters console --silent . || true
+      - name: zizmor (workflow security, report only)
+        run: |
+          docker run --rm -v "$PWD:/w:ro" ghcr.io/zizmorcore/zizmor:1.33.1 --offline --format plain /w/.github || true
+      - name: actionlint (workflow syntax, report only)
+        run: |
+          docker run --rm -v "$PWD:/w:ro" -w /w rhysd/actionlint:1.7.12 -color || true
+      - name: gitleaks (secrets in the full history, report only)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w:ro" ghcr.io/gitleaks/gitleaks:v8.30.1 detect --source /w --redact --no-banner || true
+      - name: osv-scanner (known vulnerabilities in the lockfile, report only)
+        run: |
+          docker run --rm -v "$PWD:/w:ro" ghcr.io/google/osv-scanner:v2.2.4 scan source --lockfile /w/pnpm-lock.yaml || true
