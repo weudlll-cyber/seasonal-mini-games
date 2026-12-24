@@ -110,9 +110,13 @@ html[data-sk-view='desktop'] .round-result--room {
   /* The air under the lowest panels is their margin, not this padding: the fit does not see what a
      scrolling box hides; the kit's fit counts a panel's bottom margin since v0.66.3. */
   --room-air: calc(var(--fit, 1) * 8px);
-  /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
-     reaching over the chat; its scrollbar thin and on hover (K141). */
-  overflow-y: auto;
+  /* No scroll box of its own: the kit's fit lets the parts reach up to a pixel short of its box (a pixel
+     kept back for rounding, K168) while the room stands 2 px short of it (./roomResultFit.css), so a
+     room that scrolled itself scrolled by that pixel at 1279 x 663 at 1.5 (scrollHeight 429, clientHeight
+     428). Where even the smallest scale does not fit (a 32 px root font) the kit's fit marks its box
+     `data-sk-fit="scroll"` and the box scrolls over the whole room, with its thin scrollbar and "More
+     below" (K141, K168). */
+  overflow-y: visible;
 }
 
 html[data-sk-view='desktop'] .room-result-head,
