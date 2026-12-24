@@ -8,7 +8,7 @@ Commands only. When a check is needed, and the rules around it, are in CLAUDE.md
 | Browser tests (Playwright) | server 3740, client 5740, admin 5741, host page 5420 | `smg_test`, fresh, dropped at the run's end             |
 | Website journey (36)       | its own                                              | `smg_e2e_website`, dropped at the end                   |
 | Website-mode preview       | server 3965, preview site 4410                       | `smg_preview`, recreated at each start                  |
-| Review pictures            | `SMG_PREVIEW_PORT` (below)                           | `smg_review`, dropped at the end                        |
+| Review pictures            | `SMG_PREVIEW_PORT` (below)                           | `smg_review_<port>`, dropped at the end                 |
 | Server integration tests   | none                                                 | one Testcontainers PostgreSQL per test file             |
 
 ## Locally, after a change
@@ -155,8 +155,8 @@ pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder
 What it does, in order: `pnpm install` (frozen lockfile; with `--kit` not frozen, scripts off), Chromium,
 then `e2e/review.config.ts` (a Playwright run of `e2e/review.spec.ts`): `pnpm preview:website` builds both
 clients and starts the game in website mode (the docked chat strip is the preview's stand-in) with the kit's
-preview of the website on the port, on the throwaway database `smg_review` (recreated fresh, dropped at the
-end, like `smg_e2e_website`). For each game with a screen asked for, the Quick Test makes one match with 29
+preview of the website on the port, on the throwaway database `smg_review_<port>` (one per port, recreated fresh, dropped at the
+end, like `smg_e2e_website`; so two runs back to back or on two ports never meet). For each game with a screen asked for, the Quick Test makes one match with 29
 bots on seed "look" (the sweep's quiet bots, `quickBody` in `e2e/sweepMatches.ts`) and the host's own buttons
 move it: the waiting area, then start-round, the player's first guess, end-round and the match's close. No match
 is played; a game takes under a minute. It reads and writes no `.env` file (the preview reads the tracked
