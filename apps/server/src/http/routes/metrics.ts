@@ -11,12 +11,12 @@
  *                 and the In Season feed's age are read when Prometheus scrapes. Served to
  *                 scrapers inside the server only: a request that came through a proxy
  *                 (X-Forwarded-For) gets 404, in every install type (audit S8).
- * Depends on:     prom-client, fastify, ../../round/actor (observer type)
+ * Depends on:     @prometheus-io/client, fastify, ../../round/actor (observer type)
  * Used by:        ../app.ts, ../../round/runtime (observer), ../../realtime/* (sockets)
  * Spec:           docs/spec/06-data-model-api-realtime.md §4.6; Bingo 08 §6, Bingo 06 §10
  */
 import type { FastifyInstance } from 'fastify';
-import { Counter, Gauge, Histogram, Registry, collectDefaultMetrics } from 'prom-client';
+import { Counter, Gauge, Histogram, Registry, collectDefaultMetrics } from '@prometheus-io/client';
 
 import type { RoundObserver } from '../../round/actor.js';
 

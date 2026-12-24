@@ -14,7 +14,7 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 - Mind Games, 390 x 844: a season icon in flight lies over a count for a moment (`coveredParts`).
 - Mind Games, 1280 x 630: the rotated seat names at the foot of the ring cross with 31 seats (the ring's design).
 - Mind Games, feed note "All N players are in" and whether a switch's coin should leave its card.
-- A 1 px seam at 1279 x 663 (audit D8).
+- Guess The Number's result room at 1279 x 663 at 1.5 scrolls by 1 px (`scrollHeight` 429, `clientHeight` 428, fit 0.89), seen while looking for audit D8; not looked into.
 
 ## Nightly findings
 
@@ -35,10 +35,6 @@ Stryker, Semgrep, dependency-cruiser (run once on 2026-12-23 as containers, see 
 Fixed in the same night: `seal.ts` auth tag length, `semver` and `minimatch` overrides, the stale `handlebars` override, `persist-credentials: false` on ten checkouts, one dead path in spec 09. Open:
 
 - Import cycles (dependency-cruiser, 9): `packages/domain/src/round` (builder, evolve, inactivity, specials); `packages/contracts/src/http` (boards, play); `games/seasonal-target/web` (TileGrid, tileHighlight, readCursor; three cycles); `apps/server/src/realtime` (gateway, intents; chatIntents, intents); `apps/server/src/match` (play, series); `apps/server/src/chat` (chat, roundLines). Some may be type-only. Proposal: move the shared type or helper each pair uses into a third file; check which are `import type` first.
-- `ops/test/Dockerfile` (Trivy DS-0002 high: runs as root; DS-0026: no HEALTHCHECK). A test image only. Proposal: add `USER` and a `HEALTHCHECK`, or an ignore with the reason in `.trivyignore`.
-- `prom-client@15.1.3` is deprecated (`pnpm audit deprecations`). Proposal: read the notice and move to the named successor in one Renovate-sized change.
-- `scripts/review-pictures.mjs:53` starts `pnpm` with `shell: true` (Semgrep spawn-shell-true; Windows needs `pnpm.cmd`; the arguments are our own). Proposal: `pnpm.cmd` on win32 without a shell.
-- `ops/examples/nginx.conf:32` h2c upgrade to a backend on 127.0.0.1 (Semgrep): an example, no change proposed; say so in the file.
 - Dependabot Updates: run 51359239092 (2026-12-23, before the overrides of #94) ended red with `dependency_file_not_resolvable`: it asked for minimatch 11.0.21 and pnpm resolved 11.0.22 (a transitive dependency, which pnpm updates to what a fresh install gives). Both alerts (#1 minimatch, #2 semver) are fixed by the overrides. Read the next scheduled run; if it is red only for this reason, leave it.
 - Semgrep findings judged not defects: postMessage origin (`apps/embed-loader/src/index.ts:126`, checked by `gameMessage`), insecure request (`apps/server/tools/resetDevDatabase.ts:34`, localhost), non-literal RegExp (`packages/game-sdk/src/settings.ts:182`, `e2e/mindGames.spec.ts:56`, `e2e/mindGamesLastMove.spec.ts:146`; patterns come from our own settings), format strings in six console lines.
 - Local full `pnpm lint` ends with a heap error (exit 134); CI lint is the proof. Proposal: find the project that needs the memory (`--max-old-space-size` or split by project).
