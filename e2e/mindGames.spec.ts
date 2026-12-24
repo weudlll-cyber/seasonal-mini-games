@@ -29,7 +29,7 @@
  */
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { PHONE } from '@seasonal/kit/testing';
+import { axeFinder, PHONE } from '@seasonal/kit/testing';
 
 import {
   feedHead,
@@ -106,14 +106,11 @@ async function watchLight(page: Page): Promise<void> {
   });
 }
 
+// The kit's finder looks again once a fade has ended (kit v0.67.4, K239).
+const findViolations = axeFinder(AxeBuilder);
+
 async function axeClean(page: Page): Promise<void> {
-  const result = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  const serious = result.violations.filter(
-    (v) => v.impact === 'serious' || v.impact === 'critical',
-  );
-  expect(serious.map((v) => v.id)).toEqual([]);
+  expect(await findViolations(page)).toEqual([]);
 }
 
 // The first 10 s: the feed counts down and shows no count; the own choice is pressed at once;
