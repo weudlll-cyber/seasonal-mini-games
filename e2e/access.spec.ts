@@ -11,24 +11,23 @@
  *                 every admin area, focus mode with its Players panel, and a docked match's
  *                 chat (on a phone its sheet); the WCAG 2.2 AA tags hold axe's `target-size`,
  *                 24 px pointer targets (kit DECISIONS K33, WCAG 2.5.8).
- * Depends on:     @playwright/test, @axe-core/playwright, ./play, ./mindGames, ./testStack
+ * Depends on:     @playwright/test, @axe-core/playwright, @seasonal/kit/testing, ./play, ./mindGames, ./testStack
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 9); docs/spec/02-game-guess-the-number.md §12
  */
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import { axeFinder } from '@seasonal/kit/testing';
 
 import { mindQuickTest, startRound } from './mindGames.js';
 import { abortMatch, call, closeAll, hostMenu, ownRows, person, roundOpen } from './play.js';
 import { ADMIN_URL } from './testStack.js';
 
+// The kit's finder looks again once a fade has ended: a colour read mid-fade is no colour of the
+// screen (kit v0.67.4, K239).
+const findViolations = axeFinder(AxeBuilder);
+
 async function noSeriousViolations(page: Page, where: string): Promise<void> {
-  const result = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-    .analyze();
-  const serious = result.violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical')
-    .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
-  expect(serious, `axe on the ${where}`).toEqual([]);
+  expect(await findViolations(page), `axe on the ${where}`).toEqual([]);
 }
 
 test('journey 9: lobby, round and result pass axe; a guess by keyboard only', async ({
