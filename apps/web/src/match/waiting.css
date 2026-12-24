@@ -99,7 +99,9 @@ html[data-sk-view='desktop'] .match-lobby .match-waiting.smg-room {
   grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
 }
 
-html[data-sk-view='desktop'] .match-lobby .match-waiting > h2 {
+/* The heading's row (./matchWaiting.css, O309) spans both columns; it was the `h2` itself until O309
+   wrapped it, and a rule left on the `h2` put the row in the first column. */
+html[data-sk-view='desktop'] .match-lobby .match-waiting > .match-waiting-head {
   grid-column: 1 / -1;
 }
 
