@@ -48,12 +48,15 @@ export function localDatabase(url: string): LocalDatabase {
 }
 
 // The automated runs' databases (09 §1.1): Playwright's, journey 36's, the load check's and the review pictures'.
-const TEST_DATABASES = new Set(['smg_test', 'smg_e2e_website', 'smg_load', 'smg_review']);
+const TEST_DATABASES = new Set(['smg_test', 'smg_e2e_website', 'smg_load']);
+// The review pictures' run has a database of its own per port (`smg_review_4549`), so two runs, back to back or on two
+// ports, never share one nor drop each other's.
+const REVIEW_DATABASE = /^smg_review_\d{4,5}$/;
 
 export function testDatabase(url: string): LocalDatabase {
   const db = localDatabase(url);
-  if (!TEST_DATABASES.has(db.name)) {
-    const names = [...TEST_DATABASES].join(', ');
+  if (!TEST_DATABASES.has(db.name) && !REVIEW_DATABASE.test(db.name)) {
+    const names = [...TEST_DATABASES, 'smg_review_<port>'].join(', ');
     throw new Error(`refused: ${db.name} is not a test database (${names})`);
   }
   return db;

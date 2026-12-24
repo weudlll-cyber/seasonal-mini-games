@@ -177,6 +177,12 @@ async function played(browser: Browser, driver: Page, game: string, screens: rea
       );
     }
     await driver.locator(RESULT).first().waitFor({ timeout: 60_000 });
+    // The host's page shows the result: only then are the players' pages waited for, each on its own result (a
+    // page that came late took its picture while the round still showed), and a round on any of them is no result.
+    for (const v of views.filter((x) => x.screen.moment === 'result')) {
+      await v.page.locator(RESULT).first().waitFor({ timeout: 60_000 });
+      await v.page.locator(OPEN_ROUND).waitFor({ state: 'detached', timeout: 60_000 });
+    }
     await settle(driver, 5_000);
     await shoot(views, 'result');
     await call(driver, `/matches/${code}/close`, {});

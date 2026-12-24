@@ -9,7 +9,7 @@
  *                 folder instead of the version in package.json: the clone's pnpm-workspace.yaml gets
  *                 one `overrides` line, which is why it belongs in a scratch clone), then runs
  *                 e2e/review.config.ts: the preview in website mode on `--port` and the next one,
- *                 on its own throwaway database `smg_review`, the screens of e2e/review/screens.ts at
+ *                 on its own throwaway database `smg_review_<port>`, the screens of e2e/review/screens.ts at
  *                 the windows (default: the owner's three), one `<screen>-<window>.png` each in
  *                 `--out`. The bots have the demo button's long names (`--names long`, the default) or the Quick
  *                 Test's short ones. It never reads or writes a `.env` file and never touches the development

@@ -14,6 +14,7 @@
  */
 import { defineConfig } from '@playwright/test';
 
+import { reviewDatabase } from './review/teardown.js';
 import { REPO_ROOT } from './testStack.js';
 
 const SITE_PORT = Number(process.env['SMG_REVIEW_PORT'] ?? '');
@@ -23,7 +24,9 @@ if (!Number.isInteger(SITE_PORT) || SITE_PORT < 1024 || SITE_PORT > 65_534) {
   );
 }
 const SERVER_PORT = SITE_PORT + 1;
-const DATABASE = 'smg_review';
+// One database per port (`smg_review_<port>`): a run that starts right after another, or beside it on another port,
+// neither shares nor drops the other's (./review/teardown).
+const DATABASE = reviewDatabase(SITE_PORT);
 // The spec's pages (./play/stage) read the site's port from this variable and, without it, go to the owner's
 // preview on 4410: set here, in the runner's own process, so the test workers inherit it (the web server's
 // copy is in `webServer.env` below).
