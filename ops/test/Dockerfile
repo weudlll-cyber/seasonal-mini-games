@@ -7,6 +7,9 @@
 #                 host baseline reads its ports) and nothing of the app. Docker itself is not here: the installer installs it from Docker's
 #                 apt repository, as on a real server. Run privileged with its own cgroup
 #                 namespace (ops/test/installer-test.sh), so the Docker it installs works.
+#                 It is a whole server, not an app image: it runs as root and has no HEALTHCHECK, and
+#                 Trivy's DS-0002 and DS-0026 for this file are ignored with that reason in
+#                 .trivyignore.yaml.
 # Used by:        ops/test/installer-test.sh
 # Spec:           docs/spec/10-repository-structure.md §6; Bingo 09 §3
 

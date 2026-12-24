@@ -1,0 +1,22 @@
+# @file   .trivyignore.yaml
+# @module repo root
+# @brief  What Trivy's Dockerfile checks ignore, by file, each with its reason.
+#
+# Responsibility: ops/test/Dockerfile is the stand-in for a whole fresh server (Ubuntu with systemd as
+#                 PID 1 and an SSH server) for the installer test, like the website's installer test; it
+#                 is never run as an app container and never published. A server runs as root and has no
+#                 HEALTHCHECK, so the two findings below do not apply to it. They stay on for every other
+#                 Dockerfile: the ignore is scoped to this one path (which a plain .trivyignore cannot do).
+#                 Read it with `trivy config --ignorefile .trivyignore.yaml .`.
+# Used by:        the audit's Trivy run (docs/HOW-TO-CHECK.md)
+# Spec:           docs/spec/10-repository-structure.md §6
+
+misconfigurations:
+  - id: DS-0002
+    paths:
+      - ops/test/Dockerfile
+    statement: A stand-in for a whole server (systemd is PID 1, the installer runs as root); not an app image.
+  - id: DS-0026
+    paths:
+      - ops/test/Dockerfile
+    statement: A stand-in for a whole server, which has no container health check; not an app image.

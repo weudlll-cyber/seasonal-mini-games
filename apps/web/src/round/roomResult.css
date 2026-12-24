@@ -139,15 +139,23 @@ html[data-sk-view='desktop'] .room-result-first {
 html[data-sk-view='desktop'] .room-result-head {
   grid-column: 1 / 3;
   grid-row: 1;
-  /* The opened proof lies over the stage, above it so its link can be clicked (sweep run 48282903953). */
+  /* The opened proof lies over the stage, above it so its link can be clicked (sweep run 48282903953):
+     the proof's own box is raised (below), not the card. A card with a z-index of its own was painted
+     one device pixel too low in its middle at 1279 x 663 at 1.5 (audit D8, 54.66 px high at a
+     fractional place), a light seam under it. */
   position: relative;
-  z-index: 3;
   /* As tall as its content: row 1 can be taller (the waiting area spanning rows 1 and 2 needs more
      than head and stage give); a stretched head would take that slack as empty panel (O217). */
   align-self: start;
   /* Its content is its least height: with the panels' `min-height: 0` the row's least is nothing and the
      grid shrank the head's row under its text when the lists' floor left less than head and stage need. */
   min-height: auto;
+}
+
+/* The proof's disclosure above the stage's parts (their z-index is 1), whatever its card is. */
+html[data-sk-view='desktop'] .room-result-head > .round-proof {
+  position: relative;
+  z-index: 3;
 }
 
 html[data-sk-view='desktop'] .result-stage {
