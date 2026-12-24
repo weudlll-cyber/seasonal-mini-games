@@ -15,6 +15,10 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 - Mind Games, 1280 x 630: the rotated seat names at the foot of the ring cross with 31 seats (the ring's design).
 - Mind Games, feed note "All N players are in" and whether a switch's coin should leave its card.
 
+## With the kit rebuild (DECISIONS O317, O319)
+
+- Guess The Number result room scrolls by 1 px at 1279 x 663 at 1.5 (`scrollHeight` 429, `clientHeight` 428): the kit lets the parts reach a pixel short of its box while the room stands 2 px short. The fix of 2026-12-24 was reverted (it cut the closest room by 32 px at 1280 x 720). Checked again when the kit's rebuilt fit core is adopted.
+
 ## Nightly findings
 
 - Browsers: Firefox journey 38 (`e2e/mindGames.spec.ts:230`, timing, red since 2026-12-21); WebKit journey 22 (`e2e/target.spec.ts:177`, listed until two green runs on kit v0.65.x or later); journey 9 in Firefox (a browser crash inside axe).
