@@ -72,7 +72,11 @@ export class EmbedAllowlist {
       this.reading = true;
       this.list()
         .catch((error: unknown) => {
-          console.error('[smg] embed allowlist refresh failed:', error);
+          // The message only: an error object from the database holds the connection's settings.
+          console.error(
+            '[smg] embed allowlist refresh failed:',
+            error instanceof Error ? error.message : 'unknown',
+          );
         })
         .finally(() => {
           this.reading = false;

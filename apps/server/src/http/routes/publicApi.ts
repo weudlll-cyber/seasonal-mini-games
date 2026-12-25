@@ -5,7 +5,7 @@
  *         season board with the team board, a round's result.
  *
  * Responsibility: the four routes of 07 §1, unauthenticated, `Cache-Control: public,
- *                 max-age=60`, with CORS (no credentials) for every allowlisted embed origin;
+ *                 max-age=60` on a successful answer (`no-store` on a refusal), with CORS (no credentials) for every allowlisted embed origin;
  *                 display names only, never an account id; a result only once the round's end
  *                 is announced (under Frost after its delay, 03 §2.4), as `/rounds/:id/result`.
  * Depends on:     fastify, zod, @smg/contracts (views), ../../db/pool, ../../integration/*,
@@ -38,56 +38,62 @@ const roundParams = z.object({ id: z.uuid() });
 
 export function registerPublicApi(app: FastifyInstance, deps: PublicApiDeps): void {
   const { pool } = deps;
-  // Every answer: cacheable for a minute, readable by the allowlisted sites.
+  // Every answer is readable by the allowlisted sites; only a successful one is cacheable for a
+  // minute, a refusal is never kept (a 404 or 409 changes as soon as the match or round does).
   const shared = (request: FastifyRequest, reply: FastifyReply): void => {
     allowCors(request, reply, (o) => deps.embeds.allows(o), false);
-    void reply.header('cache-control', 'public, max-age=60');
   };
+  const cacheable = <T>(reply: FastifyReply, answer: T): T => {
+    void reply.header('cache-control', 'public, max-age=60');
+    return answer;
+  };
+  const refuse = (reply: FastifyReply, status: number, code: string): FastifyReply =>
+    reply.header('cache-control', 'no-store').status(status).send({ code });
 
   app.get('/api/v1/public/matches/open', async (request, reply) => {
     shared(request, reply);
-    return { matches: await openMatches(pool) };
+    return cacheable(reply, { matches: await openMatches(pool) });
   });
 
   app.get('/api/v1/public/rounds/current', async (request, reply) => {
     shared(request, reply);
     const q = matchQuery.safeParse(request.query);
     const round = q.success ? await currentRound(pool, q.data.match) : null;
-    if (round === null) return reply.status(404).send({ code: 'NOT_FOUND' });
-    return round;
+    if (round === null) return refuse(reply, 404, 'NOT_FOUND');
+    return cacheable(reply, round);
   });
 
   app.get('/api/v1/public/leaderboards/current', async (request, reply) => {
     shared(request, reply);
     const q = limitQuery.safeParse(request.query);
-    if (!q.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
+    if (!q.success) return refuse(reply, 400, 'VALIDATION_FAILED');
     const season = (await periods(pool)).find((p) => p.kind === 'season' && p.status === 'active');
-    if (season === undefined) return reply.status(404).send({ code: 'NOT_FOUND' });
+    if (season === undefined) return refuse(reply, 404, 'NOT_FOUND');
     const page = await boardPage(pool, { periodId: season.id, game: null }, 0, null);
     const view: PublicLeaderboardView = {
       periodName: season.name,
       rows: page.rows.slice(0, q.data.limit).map(({ you: _you, ...row }) => row),
       teams: await teamBoard(pool, { periodId: season.id, game: null }),
     };
-    return view;
+    return cacheable(reply, view);
   });
 
   // The In Season feed (07 §5): the token in season and the halving days, no personal data.
   app.get('/api/v1/public/season', async (request, reply) => {
     shared(request, reply);
-    return deps.seasons.publicFeed();
+    return cacheable(reply, deps.seasons.publicFeed());
   });
 
   app.get('/api/v1/public/rounds/:id/result', async (request, reply) => {
     shared(request, reply);
     const params = roundParams.safeParse(request.params);
     const round = params.success ? await deps.rounds.get(params.data.id) : null;
-    if (round === null) return reply.status(404).send({ code: 'NOT_FOUND' });
+    if (round === null) return refuse(reply, 404, 'NOT_FOUND');
     // Ended and announced, as the round's own result route (03 §2.4).
     if ((round.view(null) as { role: string }).role !== 'result') {
-      return reply.status(409).send({ code: 'ROUND_NOT_ENDED' });
+      return refuse(reply, 409, 'ROUND_NOT_ENDED');
     }
-    return resultOf(pool, round.id);
+    return cacheable(reply, await resultOf(pool, round.id));
   });
 }
 

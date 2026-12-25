@@ -34,7 +34,7 @@ async function member(name: string) {
   const made = await app.inject({
     method: 'POST',
     url: '/api/v1/auth/register',
-    payload: { email: `${name}@example.com`, displayName: name, password: PASSWORD },
+    payload: { email: `${name}@example.org`, displayName: name, password: PASSWORD },
   });
   expect(made.statusCode).toBe(201);
   const value = made.cookies.find((c) => c.name === 'smg_session')?.value ?? '';
@@ -124,7 +124,7 @@ describe('GET /me/export', () => {
     const data = res.json<AccountExportView>();
     expect(data.account).toMatchObject({
       id: me.id,
-      email: 'exporter@example.com',
+      email: 'exporter@example.org',
       displayName: 'exporter',
       roles: ['player'],
     });

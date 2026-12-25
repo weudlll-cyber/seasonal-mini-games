@@ -33,6 +33,34 @@ describe('the settings (audit S1)', () => {
   });
 });
 
+describe('a fixed key (audit S02-12)', () => {
+  const KEYS = { SMG_ROUND_KEY: 'ab'.repeat(32), SMG_RECOVERY_KEY: 'cd'.repeat(32) };
+  const PUBLIC = { SMG_PUBLIC_URL: 'https://games.example.org/' };
+
+  it('is refused for a public address under the tests, as under SMG_DEV', () => {
+    expect(() => loadEnv({ ...DB, NODE_ENV: 'test', ...PUBLIC })).toThrow(
+      /fixed key is refused for the public address games.example.org/,
+    );
+    expect(() =>
+      loadEnv({ ...DB, NODE_ENV: 'test', ...PUBLIC, SMG_ROUND_KEY: KEYS.SMG_ROUND_KEY }),
+    ).toThrow(/fixed key is refused/);
+    expect(loadEnv({ ...DB, NODE_ENV: 'test', ...PUBLIC, ...KEYS }).NODE_ENV).toBe('test');
+    expect(
+      loadEnv({ ...DB, NODE_ENV: 'test', SMG_PUBLIC_URL: 'http://localhost:5410/' }).SMG_DEV,
+    ).toBe(false);
+  });
+
+  it('is refused when the server listens beyond loopback, unless both real keys are set', () => {
+    const open = { ...DB, SMG_HOST: '0.0.0.0' };
+    expect(() => loadEnv({ ...open, SMG_DEV: '1' })).toThrow(/fixed key is refused on 0.0.0.0/);
+    expect(() => loadEnv({ ...open, NODE_ENV: 'test' })).toThrow(/fixed key is refused on 0.0.0.0/);
+    expect(loadEnv({ ...open, SMG_DEV: '1', ...KEYS }).SMG_HOST).toBe('0.0.0.0');
+    expect(loadEnv({ ...DB, SMG_DEV: '1', SMG_HOST: '::1' }).SMG_HOST).toBe('::1');
+    // Production without a key never gets as far: ./roundKey refuses it.
+    expect(loadEnv(open).SMG_HOST).toBe('0.0.0.0');
+  });
+});
+
 describe('the round key', () => {
   it('is required in production and fixed only for development and tests', () => {
     expect(() => roundKeyFrom(loadEnv(DB))).toThrow(/SMG_ROUND_KEY is required/);

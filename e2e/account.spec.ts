@@ -85,7 +85,7 @@ test('register, sign out, sign in, change the password, sign out', async ({ page
   test.setTimeout(120_000);
   const shots = info.project.name === 'chromium';
   const name = `e2e${Date.now().toString(36)}`;
-  const email = `${name}@example.com`;
+  const email = `${name}@example.org`;
   let password: string | null = null;
   try {
     await page.goto('/#/');
@@ -123,13 +123,13 @@ test('register, sign out, sign in, change the password, sign out', async ({ page
 
 test('a wrong password and an unknown e-mail get the same plain answer', async ({ page }) => {
   await page.goto('/#/');
-  await signInWithForm(page, `nobody${Date.now().toString(36)}@example.com`, 'not the password');
+  await signInWithForm(page, `nobody${Date.now().toString(36)}@example.org`, 'not the password');
   await expect(page.getByTestId('sign-in-error')).toHaveText('Wrong e-mail or password.');
 });
 
 test('too many tries for one account get the rate-limit message', async ({ page }, info) => {
   test.skip(info.project.name !== 'chromium', 'Chromium only: the login limit is per address');
-  const email = `limit${Date.now().toString(36)}@example.com`;
+  const email = `limit${Date.now().toString(36)}@example.org`;
   await page.goto('/#/');
   await (await fromBar(page, 'sign-in')).click();
   for (let i = 0; i < 6; i += 1) {

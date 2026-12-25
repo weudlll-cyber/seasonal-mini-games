@@ -104,15 +104,17 @@ export interface PlayerProfileView {
   }[];
 }
 
-export const AdjustmentBody = z.object({
-  periodId: z.uuid(),
-  displayName: z.string().min(3).max(24),
-  delta: z
-    .number()
-    .int()
-    .min(-10_000)
-    .max(10_000)
-    .refine((d) => d !== 0, 'not zero'),
-  reason: z.string().trim().min(3).max(500),
-});
+export const AdjustmentBody = z
+  .object({
+    periodId: z.uuid(),
+    displayName: z.string().min(3).max(24),
+    delta: z
+      .number()
+      .int()
+      .min(-10_000)
+      .max(10_000)
+      .refine((d) => d !== 0, 'not zero'),
+    reason: z.string().trim().min(3).max(500),
+  })
+  .strict();
 export type Adjustment = z.infer<typeof AdjustmentBody>;

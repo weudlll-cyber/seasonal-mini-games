@@ -32,7 +32,7 @@ async function member(name: string) {
   const made = await app.inject({
     method: 'POST',
     url: '/api/v1/auth/register',
-    payload: { email: `${name}@example.com`, displayName: name, password: PASSWORD },
+    payload: { email: `${name}@example.org`, displayName: name, password: PASSWORD },
   });
   expect(made.statusCode).toBe(201);
   const value = made.cookies.find((c) => c.name === 'smg_session')?.value ?? '';

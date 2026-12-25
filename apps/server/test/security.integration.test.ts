@@ -41,7 +41,7 @@ afterAll(async () => {
   for (const code of opened)
     await kit.clients.host.post(`/api/v1/matches/${code}/abort`, { reason: 'test done' });
   const made = await kit.harness.pool.query<{ id: string }>(
-    "SELECT id FROM smg.accounts WHERE email LIKE 'sec-%@example.com'",
+    "SELECT id FROM smg.accounts WHERE email LIKE 'sec-%@example.org'",
   );
   for (const row of made.rows) await deleteAccount(kit.harness.pool, row.id);
   await kit.close();
@@ -119,7 +119,7 @@ describe('sockets', () => {
     const r = await inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email: 'sec-gone@example.com', displayName: 'sec-gone', password: PASSWORD },
+      payload: { email: 'sec-gone@example.org', displayName: 'sec-gone', password: PASSWORD },
       remoteAddress: '10.9.0.3',
     });
     const cookie = cookieOf(r.cookies);
@@ -149,7 +149,7 @@ describe('sockets', () => {
 describe('the session cookie', () => {
   it('scopes the cookie to the base path and clears it with Secure', async () => {
     await registerAccount(kit.harness.pool, {
-      email: 'sec-scoped@example.com',
+      email: 'sec-scoped@example.org',
       displayName: 'sec-scoped',
       password: PASSWORD,
     });
@@ -165,7 +165,7 @@ describe('the session cookie', () => {
       const login = await app.fastify.inject({
         method: 'POST',
         url: `${base}/auth/login`,
-        payload: { email: 'sec-scoped@example.com', password: PASSWORD },
+        payload: { email: 'sec-scoped@example.org', password: PASSWORD },
       });
       const set = String(login.headers['set-cookie']);
       expect(set).toMatch(/^__Secure-smg_session=[\w-]+;/);
