@@ -73,7 +73,7 @@ Left alone on purpose:
 - S05-9 (seal without AAD): changes the stored format and needs a migration; candidate for a kit sealed-box helper.
 - S03-9 (`/metrics` fail-open): changes the scraper setup; an operations decision.
 - S03-11 (a) public rate limits: medium, its own job. (c) The Host-header fallback in `openRounds.ts:63`: website mode requires `SMG_PUBLIC_URL` (`env.ts:182`); standalone only.
-- S05-13 (legacy unkeyed recovery codes) and S11-9 (full IPs in abuse signals): an admin would see a change; owner decision.
+- S05-13 and S11-9: owner decision 2026-12-25, waits for the kit version: the kit drops the legacy recovery-code hash from recoveryLookups and recoveryMatches (S05-13) and gets the address-prefix helper, IPv4 /24, IPv6 /48 for storage (S11-9); Mini Games adopts both with that kit version, no game change before.
 - S07-3: (a) the sandbox string is kit decision K17; (b) and (c) are not reachable, the setting allows only `^https://` (`packages/contracts/src/settings/platform.ts:201`).
 - S02-9 (embed sandbox on a same-origin host): no defect, an unsupported setup; a decision.
 - S11-10 (age key copied to the server in the drill) and S21-18 (whole env file in both containers): the installer step 7 of the block plan.
