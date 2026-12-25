@@ -105,6 +105,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: bash ops/test/kitops.test.sh
       - run: bash ops/test/release-image.test.sh
+      - run: bash ops/test/installed-lib.test.sh
 
   security:
     runs-on: ubuntu-latest

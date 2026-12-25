@@ -139,7 +139,7 @@ install_files() {
     put_file "$SMG_ROOT/$name" 0644 <"$from/$name"
   done
   put_file "$SMG_ROOT/caddy/Caddyfile" 0644 <"$from/Caddyfile"
-  for name in common.sh host.sh website.sh config.sh backup.sh release.sh; do
+  for name in common.sh host.sh website.sh config.sh backup.sh release.sh kitops.sh; do
     put_file "$SMG_ROOT/lib/$name" 0644 <"$from/lib/$name"
   done
   put_file "$SMG_ROOT/smg" 0755 <"$from/smg"
