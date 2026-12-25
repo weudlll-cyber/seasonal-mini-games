@@ -18,17 +18,15 @@ import type { AccountExportView } from '@smg/contracts';
 
 import type { DbPool } from '../db/pool.js';
 import {
+  type Part,
   chatMessagesOf,
   eventsOf,
+  iso,
   leagueOf,
   matchesOf,
   resultsOf,
   standingsOf,
 } from './accountExportPlay.js';
-
-type Part<K extends keyof AccountExportView> = AccountExportView[K];
-
-const iso = (d: Date | null): string | null => d?.toISOString() ?? null;
 
 interface AccountRow {
   id: string;
