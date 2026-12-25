@@ -255,7 +255,12 @@ describe('the public read API', () => {
     for (const r of [open, result, board]) expect(r.body).not.toContain(hostId);
     const elsewhere = await get('/api/v1/public/matches/open', { origin: 'https://evil.example' });
     expect(elsewhere.headers['access-control-allow-origin']).toBeUndefined();
-    expect((await get('/api/v1/public/rounds/current?match=nope')).statusCode).toBe(404);
+    // A refusal is never cached, a success is (audit S03-11).
+    const missing = await get('/api/v1/public/rounds/current?match=nope');
+    expect([missing.statusCode, missing.headers['cache-control']]).toEqual([404, 'no-store']);
+    const bad = await get('/api/v1/public/leaderboards/current?limit=0');
+    expect([bad.statusCode, bad.headers['cache-control']]).toEqual([400, 'no-store']);
+    expect(result.headers['cache-control']).toBe('public, max-age=60');
   }, 30_000);
 
   it('stops admitting an origin once the admin removed it', async () => {
