@@ -21,8 +21,13 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 
 ## Nightly findings
 
-- Browsers: Firefox journey 38 (`e2e/mindGames.spec.ts:230`, timing, red since 2026-12-21); WebKit journey 22 (`e2e/target.spec.ts:177`, listed until two green runs on kit v0.65.x or later); journey 9 in Firefox (a browser crash inside axe).
-- Sweep: red nightly since 2026-12-18, all outside the owner's windows (Guess The Number ranking rows at 1280 x 720 dark; Mind Games at 320 x 568 and 32 px; Seasonal Target at 1024 x 600). To be read on the first nightly after the merge.
+- Browsers #49 (run 51710525215, 2026-12-25), one failure, STAYED from #48: Firefox journey 38 (`e2e/mindGames.spec.ts:229`, step `firefox-timing`), `bandClear` at the phone size after the resize (line 277; the same check at 1280 x 720, line 269, passes): "the flight band covers nothing" got four `mg-choice`, the same four on both nights, so not a flake. No trace or artifact is kept by the workflow, so the cause is open between a test that reads before the scene has changed to `phone` in Firefox (c) and the kit's scene marks (b); to decide, upload the trace of a failing run. GONE: WebKit journey 22 (`e2e/target.spec.ts:177`, green in #48 and #49) and Firefox journey 9 (the axe crash). Noise, no failure: `scheduler tick failed: database "smg_test" does not exist` in the log.
+- Sweep #130 (run 51717593593, 2026-12-25), red since 2026-12-18; the same five games fail as in #129 (51501105757), 129 vs 130 findings: Guess The Number 9/11, Safecracker 47/47, Bomb Defusal 38/39, Seasonal Target 9/9, Mind Games 25/23. No finding is in the owner's windows. By class:
+  - d (list and fit behaviour the kit's rebuild replaces, O319; every one is a part "under the sign" of a `sk-scroll-box`, a fitted screen that scrolls, or "too few in sight"), STAYED: Guess The Number `[cooldown] svg.round-ring-check` under the sign at 1280 x 720, 390 x 844, 1280 x 759 (32 px); Safecracker `li.sc-ring-digit` under the sign (about 43 rows, 5 windows at 32 px) and `round-ring-check` at 900 x 901; Bomb Defusal `svg.bd-svg`, `span.bd-art-timer`, `span.bd-art-name`, `span.bd-colon` and `round-ring-check` under the sign; Seasonal Target `span.smg-mark-tag` under the sign (1024 x 600 to 1279 x 663), "fitted screen scrolls" and "too few in sight (O209)" at 1024 x 600 16 px; Mind Games `label.mg-hide` and its input under the sign (1920 x 950 and, new places, 1280 x 720 and 1024 x 600 at 16 px). NEW: Guess The Number result `svg.smg-fig-crown` (row 1 of `room-panel-body`) under the sign at 1920 x 950 32 px and 1024 x 600 16 px, the same mechanism, its row now is the first. GONE: Mind Games waiting room "the sign's words outside their strip" at 1280 x 720 16 px; Safecracker `sc-ring-digit` in the docked screen at 390 x 844.
+  - a (Mini Games cause, CSS, so only reported): Bomb Defusal `span.bd-chip-name` "yellow" cut by `li.bd-slot` (overflow hidden, "fit none yet") at 16 px in six windows, 14 findings, STAYED.
+  - a or b, not decided (CSS; the report names both parts): Mind Games phone and 899 to 900 px: the kit's `li.sk-phase` lies over our info line (`button.sk-panel.round-line`, `p.mg-line`) at 320 x 568, 390 x 844, 899 x 700, 900 x 901, STAYED; waiting room at 320 x 568 32 px: the chat dock's Send over the `footer.build-badge`, STAYED.
+  - not decided: "the page scrolls sideways" at 1920 x 950 32 px in all four other games (one finding each, STAYED); the message names no element, so it is the shared page, not one game.
+  - No finding is class c, and none is sure to be a kit fault, so none is sent to the kit; the sideways scroll and the strip over the info line go to the kit once the element is named.
 - knip: red on master until the merge of 2026-12-22 (`knip.json`).
 
 ## Dependencies
@@ -52,6 +57,11 @@ Fixed in the same night: `seal.ts` auth tag length, `semver` and `minimatch` ove
 
 - The load gate at 1 000 players on the reference VPS (L1, L4; the laptop and runner numbers are in the archive, [OPEN-2026-12-22.md](archive/OPEN-2026-12-22.md) question (r)); the production rehearsal ([PROD-READINESS.md](PROD-READINESS.md), [GO-LIVE.md](GO-LIVE.md)).
 - The installer's `smg status` step in the website cases.
+
+## Open after the fixes of 2026-12-25
+
+- Kit: the kit's API client sends requests with no timeout (seasonal-kit v0.67.6 src/apiClient.ts:67-97); a request that never answers would leave Mind Games' pre-pick note on "Saving..." forever. Latent, never observed. Reported to the kit by the main Plan chat on 2026-12-25; nothing to build in Mini Games.
+- Settings: since fix/settings-defaults-validation, a settings document whose stored defaults already fail the game's own rule refuses every further save until that field is fixed (the refusal names the field). Nobody has checked whether any stored document is in that state. gameRules() in apps/server/src/round/runtime.ts has no test of its own.
 
 ## Later games (roadmap only, DECISIONS O2)
 

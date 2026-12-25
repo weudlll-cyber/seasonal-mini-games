@@ -19,7 +19,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { AuditActor } from '../audit/ports.js';
 import { MemoryAuditLog, MemorySettingsStore } from '../fakes.js';
-import { SettingsService } from './settingsService.js';
+import { SettingsService, type DocumentRule } from './settingsService.js';
 
 const actor = (permissions: string[]): AuditActor => ({
   accountId: 'a1',
@@ -146,6 +146,62 @@ describe('SettingsService and a removed setting', () => {
     await settings.update('matchmaking', { version: 1, overrides }, actor(['settings.game.edit']));
     expect(store.docs.get('matchmaking')?.overrides).toEqual({
       'match.maxPlayers': { value: 300 },
+    });
+  });
+});
+
+describe('SettingsService and a game rule over the defaults', () => {
+  const editor = actor(['settings.game.edit']);
+  // A rule like a game module's `problem`: the countdown stays at 10 s or below.
+  const falling: DocumentRule = (v) =>
+    Number(v['round.countdownS']) <= 10
+      ? null
+      : { key: 'round.countdownS', message: 'The countdown must not exceed 10 s.' };
+  const make = () => {
+    const store = new MemorySettingsStore();
+    const audit = new MemoryAuditLog();
+    const rules = { 'game.test': falling };
+    const docs = { 'game.test': PLATFORM_ROUND_SETTINGS };
+    return { store, audit, settings: new SettingsService(docs, store, audit, rules) };
+  };
+  const change = (countdown: number) => ({
+    version: 1,
+    overrides: { 'round.countdownS': { value: countdown } },
+  });
+
+  it('refuses a default the game would refuse at round start, and stores nothing', async () => {
+    const { settings, store, audit } = make();
+    await expect(settings.update('game.test', change(20), editor)).rejects.toMatchObject({
+      code: 'SETTING_INVALID',
+      field: 'round.countdownS',
+      detail: 'The countdown must not exceed 10 s.',
+    });
+    expect(store.docs.has('game.test')).toBe(false);
+    expect(audit.entries).toHaveLength(0);
+  });
+
+  it('refuses a plain sentence without a field the same way', async () => {
+    const { store } = make();
+    const plain = new SettingsService(
+      { 'game.test': PLATFORM_ROUND_SETTINGS },
+      store,
+      new MemoryAuditLog(),
+      { 'game.test': () => 'No.' },
+    );
+    await expect(plain.update('game.test', change(5), editor)).rejects.toMatchObject({
+      code: 'SETTING_INVALID',
+      field: null,
+      detail: 'No.',
+    });
+  });
+
+  it('saves a fitting default as before, and keeps the version check first', async () => {
+    const { settings, store } = make();
+    const view = await settings.update('game.test', change(5), editor);
+    expect(view.version).toBe(2);
+    expect(store.docs.get('game.test')?.version).toBe(2);
+    await expect(settings.update('game.test', change(5), editor)).rejects.toMatchObject({
+      code: 'CONFIG_VERSION_CONFLICT',
     });
   });
 });

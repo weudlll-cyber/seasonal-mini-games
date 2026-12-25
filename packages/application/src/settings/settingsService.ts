@@ -37,6 +37,10 @@ import type { AuditActor, AuditLog } from '../audit/ports.js';
 import { overrideChanges } from './diff.js';
 import type { SettingsStore, StoredDocument } from './ports.js';
 
+// A game's own cross-key rule over a document's resulting values (its module's `problem`):
+// the sentence, with the setting it names if any.
+export type DocumentRule = (values: Record<string, SettingValue>) => string | SettingIssue | null;
+
 // `field`: for SETTING_INVALID the setting the sentence belongs to (O74), else null.
 export class SettingsError extends Error {
   constructor(
@@ -53,6 +57,7 @@ export class SettingsService {
     private readonly documents: Readonly<Record<string, readonly SettingDef[]>>,
     private readonly store: SettingsStore,
     private readonly audit: AuditLog,
+    private readonly rules: Readonly<Record<string, DocumentRule>> = {},
   ) {}
 
   ids(): readonly string[] {
@@ -101,6 +106,11 @@ export class SettingsService {
     // The defaults a round starts from must pass the round's own cross-key rule (O71).
     const pair = inactivityIssue(resolveSettings(defs, next));
     if (pair !== null) throw new SettingsError('SETTING_INVALID', pair.message, pair.key);
+    // The game's own rule over the same defaults, as a round start checks it.
+    const rule = Object.hasOwn(this.rules, id) ? this.rules[id] : undefined;
+    const own = rule?.(resolveSettings(defs, next)) ?? null;
+    if (typeof own === 'string') throw new SettingsError('SETTING_INVALID', own);
+    if (own !== null) throw new SettingsError('SETTING_INVALID', own.message, own.key);
     const saved = await this.store.save(id, {
       expectedVersion: before.version,
       overrides: next,

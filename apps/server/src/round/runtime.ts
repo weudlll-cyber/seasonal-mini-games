@@ -17,7 +17,7 @@
  * Used by:        ../http/app
  * Spec:           docs/spec/04-software-architecture.md §5; docs/spec/08-admin-settings.md §7
  */
-import { gameSettingsDefs, type SettingsService } from '@smg/application';
+import { gameSettingsDefs, type DocumentRule, type SettingsService } from '@smg/application';
 import { GAMES, type InstalledGame } from '@smg-game/registry';
 import type { SettingDef } from '@smg/game-sdk';
 
@@ -46,6 +46,19 @@ export function gameDocuments(
 ): Record<string, readonly SettingDef[]> {
   return Object.fromEntries(
     games.map((g) => [`game.${g.id}`, g.use((e) => gameSettingsDefs(e.module))]),
+  );
+}
+
+// Every installed game's own cross-key rule over its document's values, so a default the
+// round start would refuse is refused at the save (the settings service's fourth argument).
+export function gameRules(games: readonly InstalledGame[] = GAMES): Record<string, DocumentRule> {
+  return Object.fromEntries(
+    games.map((g) => [
+      `game.${g.id}`,
+      g.use((e): DocumentRule => (values) => {
+        return e.module.settings.problem(e.module.settings.read(values));
+      }),
+    ]),
   );
 }
 

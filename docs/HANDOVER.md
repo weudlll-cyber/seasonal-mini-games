@@ -4,11 +4,11 @@ Written for: a fresh Claude Code session taking over Mini Games. Read it once, t
 
 ## 1. Current state
 
-- Master: `e7e69063` (2026-12-24). Kit pin: v0.67.6 (peeled commit `2e5dc9f5479250f63cd66cc8273314265f8a6fe3`).
-- Last CI on master's merge commit: run 51673473959, success (the merge of PR #100, the revert of the 1 px fix).
+- Master: `b911d878` (2026-12-25). Kit pin: v0.67.6 (peeled commit `2e5dc9f5479250f63cd66cc8273314265f8a6fe3`).
+- Last CI on master's merge commit: run 51787873331, success (the merge of PR #103, the hidden-range conformance test; CodeQL run 51787873039 green too). PR #102 (game defaults refused at the settings save) merged before it, CI run 51786789802 green.
 - Open PR: #47 (`renovate/typescript-7.x`, TypeScript 7), blocked until typescript-eslint supports it.
-- Branches on origin: `master`, `renovate/typescript-7.x` (PR #47) and `renovate/minor-and-patch-updates` (Renovate's own branch, no open PR).
-- Nightly workflows, last scheduled runs on master (2026-12-24): play (Played match), knip and Static analysis green; Sweep (run 51501105757) and Browsers (run 51492873501) red. Their findings are in [BACKLOG.md](BACKLOG.md) under "Nightly findings".
+- Branches on origin (`git ls-remote`, 2026-12-25): `master`, `proto/simple-fit` (not from this job's chain; no PR) and `renovate/typescript-7.x` (PR #47).
+- Nightly workflows, last scheduled runs on master (2026-12-25): play (Played match), knip, Static analysis, CI and CodeQL green; Sweep (run 51717593593, #130) and Browsers (run 51710525215, #49) red. Their findings are in [BACKLOG.md](BACKLOG.md) under "Nightly findings".
 - Dependabot Updates: no scheduled run since the red run 51359239092 of 2026-12-23; see the audit section in BACKLOG.
 
 ## 2. The plan
