@@ -28,9 +28,6 @@ export const SECRET = '5e'.repeat(32);
 export const SYNC_TOKEN = 'sync-token-for-the-tests-only-0123456789';
 export const WEBSITE = {
   SMG_DEV: '0',
-  // The tests run as NODE_ENV=test on a public address: the server refuses a fixed key there.
-  SMG_ROUND_KEY: '11'.repeat(32),
-  SMG_RECOVERY_KEY: '22'.repeat(32),
   SMG_AUTH_MODE: 'website',
   SMG_BASE_PATH: BASE,
   SMG_PUBLIC_URL: `${ORIGIN}${BASE}`,

@@ -60,6 +60,10 @@ export async function buildOn(
     // Production tests (NODE_ENV in `overrides`) must state the sign-in mode too (O307).
     SMG_AUTH_MODE: 'local',
     SMG_HOST: '127.0.0.1',
+    // One explicit key pair for every app a suite builds: an app opens what another sealed, and
+    // the server refuses a fixed key on a public address, which the website suites use (S02-12).
+    SMG_ROUND_KEY: '11'.repeat(32),
+    SMG_RECOVERY_KEY: '22'.repeat(32),
     SMG_PORT: '0',
     SMG_LOG_LEVEL: 'warn',
     DATABASE_URL: url,
