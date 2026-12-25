@@ -12,9 +12,6 @@
  *                 v0.66.2, O290): at the scroll box's top edge under the head while the row is out of sight. The wrapper is the
  *                 panel's body (a result room) or, where the table is the part that scrolls, as in the match summary, the kit's
  *                 scroll box with whole rows (round 22), which says "More below".
- *                 In a result room's panel the team result that follows is the table's foot (`tail`): the kit holds the
- *                 viewer's row inside its table, so a table that ended above the team result let the row scroll away
- *                 at the end of the panel.
  * Depends on:     react, @seasonal/kit/react (ScrollBox), @smg/contracts (MatchStandingView),
  *                 @smg/game-sdk (formatNumber), ./PlayerName
  * Used by:        ./ResultScreen
@@ -79,15 +76,10 @@ export function MatchStandings({
   standings,
   viewerKey,
   inPanel = false,
-  tail,
 }: {
   readonly standings: readonly MatchStandingView[];
   readonly viewerKey: string | null;
   readonly inPanel?: boolean;
-  // What follows the rows in the same scrolling body (the team result): it is the table's foot, so the table reaches
-  // to the end of the body and the kit holds the viewer's row at the box's edge to the very end (it left the box
-  // when the table ended above this).
-  readonly tail?: ReactNode;
 }): ReactElement | null {
   if (standings.length === 0) return null;
   // Every wrapper is a scroll box (the panel's body or the kit's ScrollBox): the viewer's row has its pinned copy.
@@ -121,13 +113,6 @@ export function MatchStandings({
               <StandingRow key={s.playerKey} s={s} viewerKey={viewerKey} />
             ))}
           </tbody>
-          {tail === undefined ? null : (
-            <tfoot>
-              <tr>
-                <td colSpan={4}>{tail}</td>
-              </tr>
-            </tfoot>
-          )}
         </table>
       </Wrap>
     </section>

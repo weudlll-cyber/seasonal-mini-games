@@ -150,16 +150,8 @@ function RoomLists(
           floor={lists ? STANDINGS : undefined}
           data-sk-fit-fixed={lists ? '' : undefined}
         >
-          {p.standings.length === 0 ? (
-            <Teams state={state} />
-          ) : (
-            <MatchStandings
-              standings={p.standings}
-              viewerKey={viewerKey}
-              inPanel
-              tail={<Teams state={state} />}
-            />
-          )}
+          <MatchStandings standings={p.standings} viewerKey={viewerKey} inPanel />
+          <Teams state={state} />
         </RoomPanel>
       </div>
     </>

@@ -45,18 +45,6 @@ describe('the own row', () => {
     expect(table().querySelector('thead')?.getAttribute('data-pin')).toBe('top');
   });
 
-  it('keeps a tail inside the table (its foot), so the own row is held to the end of what follows', () => {
-    render(<MatchStandings standings={standings} viewerKey="v" tail={<p>team result</p>} />);
-    const foot = table().querySelector('tfoot');
-    expect(foot?.textContent).toBe('team result');
-    expect(foot?.previousElementSibling?.tagName).toBe('TBODY');
-  });
-
-  it('has no foot without a tail', () => {
-    render(<MatchStandings standings={standings} viewerKey="v" />);
-    expect(table().querySelector('tfoot')).toBeNull();
-  });
-
   it('is not marked for a spectator', () => {
     render(<MatchStandings standings={standings} viewerKey={null} />);
     expect(own()).toHaveLength(0);
