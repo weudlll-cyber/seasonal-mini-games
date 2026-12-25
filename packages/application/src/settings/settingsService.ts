@@ -107,7 +107,8 @@ export class SettingsService {
     const pair = inactivityIssue(resolveSettings(defs, next));
     if (pair !== null) throw new SettingsError('SETTING_INVALID', pair.message, pair.key);
     // The game's own rule over the same defaults, as a round start checks it.
-    const own = this.rules[id]?.(resolveSettings(defs, next)) ?? null;
+    const rule = Object.hasOwn(this.rules, id) ? this.rules[id] : undefined;
+    const own = rule?.(resolveSettings(defs, next)) ?? null;
     if (typeof own === 'string') throw new SettingsError('SETTING_INVALID', own);
     if (own !== null) throw new SettingsError('SETTING_INVALID', own.message, own.key);
     const saved = await this.store.save(id, {
