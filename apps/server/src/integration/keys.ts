@@ -4,7 +4,8 @@
  * @brief  A provider's verification key: its pinned public key, or its JWKS fetched and cached.
  *
  * Responsibility: a pinned PEM is parsed once per provider version; a JWKS is fetched through
- *                 the SSRF-safe client (Bingo 03 §10), validated, kept 10 minutes and fetched
+ *                 the SSRF-safe client (Bingo 03 §10), validated, kept 10 minutes (an answer that
+ *                 does not parse or holds no key is not kept) and fetched
  *                 again early when a token names a `kid` it does not hold (key rotation), at most
  *                 every 30 s; a JWK is chosen by `kid`, or the only key that fits when no `kid` is given.
  * Depends on:     node:crypto, zod, ./jwt (types)
@@ -100,7 +101,8 @@ export class ProviderKeys {
     }
     const parsed = jwksSchema.safeParse(await this.fetchJson(url));
     const keys = parsed.success ? parsed.data.keys : [];
-    this.sets.set(url, { keys, at: this.now() });
+    // An answer that did not parse or holds no key is not kept: the next call asks again.
+    if (keys.length > 0) this.sets.set(url, { keys, at: this.now() });
     return keys;
   }
 }
