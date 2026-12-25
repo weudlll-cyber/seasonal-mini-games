@@ -46,7 +46,12 @@ import { featuresFrom, type Features } from '../config/features.js';
 import type { DbPool } from '../db/pool.js';
 import { EmbedAllowlist } from '../integration/embedOrigins.js';
 import type { WebhookDelivery } from '../integration/webhookDelivery.js';
-import { createRoundRuntime, gameDocuments, type RoundRuntime } from '../round/runtime.js';
+import {
+  createRoundRuntime,
+  gameDocuments,
+  gameRules,
+  type RoundRuntime,
+} from '../round/runtime.js';
 import type { InstalledGame } from '@smg-game/registry';
 import { registerIntegration } from './integrationWiring.js';
 import { registerProblemDetails } from './plugins/problem.js';
@@ -236,7 +241,8 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   const isDev = deps.env.SMG_DEV;
   const audit = new PgAuditLog(deps.pool);
   const documents = { ...PLATFORM_SETTINGS, ...gameDocuments(deps.games) };
-  const settings = new SettingsService(documents, new PgSettingsStore(deps.pool), audit);
+  const rules = gameRules(deps.games);
+  const settings = new SettingsService(documents, new PgSettingsStore(deps.pool), audit, rules);
   // Loaded before the first request: the CSP's frame-ancestors and the CORS checks read it.
   const embeds = new EmbedAllowlist(deps.pool);
   await embeds.list();

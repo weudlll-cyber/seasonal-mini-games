@@ -10,7 +10,7 @@
  * Used by:        apps/server
  * Spec:           docs/spec/04-software-architecture.md §3
  */
-export { SettingsError, SettingsService } from './settings/settingsService.js';
+export { SettingsError, SettingsService, type DocumentRule } from './settings/settingsService.js';
 export type { NewVersion, SettingsStore, StoredDocument } from './settings/ports.js';
 export { overrideChanges } from './settings/diff.js';
 export type { AuditActor, AuditEntry, AuditLog } from './audit/ports.js';

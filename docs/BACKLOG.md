@@ -53,6 +53,11 @@ Fixed in the same night: `seal.ts` auth tag length, `semver` and `minimatch` ove
 - The load gate at 1 000 players on the reference VPS (L1, L4; the laptop and runner numbers are in the archive, [OPEN-2026-12-22.md](archive/OPEN-2026-12-22.md) question (r)); the production rehearsal ([PROD-READINESS.md](PROD-READINESS.md), [GO-LIVE.md](GO-LIVE.md)).
 - The installer's `smg status` step in the website cases.
 
+## Open after the fixes of 2026-12-25
+
+- Kit: the kit's API client sends requests with no timeout (seasonal-kit v0.67.6 src/apiClient.ts:67-97); a request that never answers would leave Mind Games' pre-pick note on "Saving..." forever. Latent, never observed. Reported to the kit by the main Plan chat on 2026-12-25; nothing to build in Mini Games.
+- Settings: since fix/settings-defaults-validation, a settings document whose stored defaults already fail the game's own rule refuses every further save until that field is fixed (the refusal names the field). Nobody has checked whether any stored document is in that state. gameRules() in apps/server/src/round/runtime.ts has no test of its own.
+
 ## Later games (roadmap only, DECISIONS O2)
 
 [GAME-IDEAS.md](GAME-IDEAS.md).
