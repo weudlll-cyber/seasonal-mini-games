@@ -53,4 +53,14 @@ describe('the build badge (T346)', () => {
     expect(badge.className).toContain('smg-muted');
     meta.remove();
   });
+
+  it('says unknown, and does not throw, when the page values do not parse (audit S10-10)', () => {
+    const meta = document.createElement('meta');
+    meta.name = 'smg-build';
+    meta.content = '{not json';
+    document.head.append(meta);
+    render(<BuildBadge />);
+    expect(screen.getByTestId('build-badge').textContent).toContain('unknown · unknown');
+    meta.remove();
+  });
 });

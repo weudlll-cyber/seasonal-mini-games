@@ -33,13 +33,18 @@ interface BuildInfo {
   readonly branch: string | null;
 }
 
-// The values the page was made with; a page without them (none is served so) says "unknown".
+const UNKNOWN: BuildInfo = { commit: 'unknown', changed: false, date: 'unknown', branch: null };
+
+// The values the page was made with; a page without them, or with ones that do not parse (this
+// badge also stands in the crash screen, which must not fail itself), says "unknown".
 function pageBuild(): BuildInfo {
   const meta = document.querySelector('meta[name="smg-build"]')?.getAttribute('content');
-  if (meta === null || meta === undefined) {
-    return { commit: 'unknown', changed: false, date: 'unknown', branch: null };
+  if (meta === null || meta === undefined) return UNKNOWN;
+  try {
+    return JSON.parse(meta) as BuildInfo;
+  } catch {
+    return UNKNOWN;
   }
-  return JSON.parse(meta) as BuildInfo;
 }
 
 // A branch name longer than this is cut to it with an ellipsis, so the badge is short
