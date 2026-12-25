@@ -21,7 +21,7 @@
  * Used by:        ./Studio
  * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §12.1
  */
-import { useLeastRows, useScrollHint, useScrollTabStop } from '@seasonal/kit/react';
+import { useLeastRows, useScrollTabStop } from '@seasonal/kit/react';
 import { formatNumber, type GuessRow } from '@smg/game-sdk';
 import { useCallback, useRef, type ReactElement } from 'react';
 
@@ -49,7 +49,6 @@ function JustInRows(p: Props): ReactElement {
   const box = useRef<HTMLOListElement | null>(null);
   const stop = useScrollTabStop();
   const floor = useLeastRows<HTMLOListElement>(1);
-  useScrollHint(box);
   // One callback ref: the hook above reads the element, the kit's Tab stop (WCAG 2.1.1) and floor are set on it.
   const setBox = useCallback(
     (el: HTMLOListElement | null) => {

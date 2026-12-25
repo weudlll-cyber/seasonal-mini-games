@@ -15,7 +15,7 @@
  * Used by:        ./Studio
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §2.3
  */
-import { useDisclosure, useWholeItems } from '@seasonal/kit/react';
+import { useDisclosure } from '@seasonal/kit/react';
 import { formatNumber, type Season } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
@@ -40,7 +40,7 @@ function Chips({
 
 export function FallenNumbers({ removed }: { readonly removed: readonly number[] }): ReactElement {
   const sheet = useDisclosure();
-  const ref = useWholeItems();
+  const ref = undefined;
   const n = removed.length;
   return (
     <section

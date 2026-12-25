@@ -97,7 +97,7 @@
    floor of rows), then the object shrinks, fitted (T394, 02d §11), down to its stop of 12 rem
    (O235: with a 32 px root font it had no height left at all). */
 .round-live[data-view='phone'][data-layout='scene'] {
-  grid-template-rows: auto auto minmax(12rem, max-content) auto minmax(min-content, 1fr);
+  grid-template-rows: auto auto minmax(min-content, max-content) auto minmax(min-content, 1fr);
   grid-template-areas: 'bar' 'head' 'top' 'dock' 'rest';
   /* A phone too low even for that (844 × 480 with a tall input row): the view scrolls, so the own
      row stays within reach under the input instead of being cut at the chat's bar. */

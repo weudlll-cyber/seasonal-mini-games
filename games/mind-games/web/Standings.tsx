@@ -17,7 +17,6 @@
  * Used by:        ./MindInput, ./FeedPanels
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
-import { useOwnPin } from '@seasonal/kit/react';
 import type { StandingRow } from '@smg/game-sdk';
 import { Bust, KeptName } from '@smg/ui';
 import { type ReactElement } from 'react';
@@ -50,7 +49,7 @@ function Lines(p: {
   readonly rows: readonly StandingRow[];
   readonly viewerKey: string | null;
 }): ReactElement {
-  const box = useOwnPin();
+  const box = undefined;
   const own = p.rows.find((s) => s.playerKey === p.viewerKey);
   return (
     // Focusable, so the keyboard can scroll the list where it overflows (axe: scrollable-region-focusable).

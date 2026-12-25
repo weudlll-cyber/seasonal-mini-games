@@ -86,7 +86,8 @@ export function MatchStandings({
   const own = standings.find((s) => s.playerKey === viewerKey);
   return (
     <section aria-labelledby="standings-title">
-      <h2 id="standings-title">Match standings</h2>
+      {/* In a panel its heading is the panel's head, above the scrolling body. */}
+      {inPanel ? null : <h2 id="standings-title">Match standings</h2>}
       <Wrap inPanel={inPanel}>
         <table className="round-table" data-testid="match-standings" data-sk-volatile>
           <caption className="sk-visually-hidden">Match standings</caption>

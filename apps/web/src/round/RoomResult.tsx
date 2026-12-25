@@ -140,6 +140,10 @@ function RoomLists(
         <RoomPanel
           className="room-result-more"
           label="Match standings and team result"
+          // The heading stays above the scrolling body, not in it (it scrolled away with the list).
+          head={
+            p.standings.length === 0 ? undefined : <h2 id="standings-title">Match standings</h2>
+          }
           floor={lists ? ONE : undefined}
           data-sk-fit-fixed={lists ? '' : undefined}
         >

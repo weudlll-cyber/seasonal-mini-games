@@ -27,7 +27,7 @@
  *                 ./InputRow, ./OthersLine, ./ResultScreen, ./ClosestToWinning
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon, useWholeItems } from '@seasonal/kit/react';
+import { SeasonIcon } from '@seasonal/kit/react';
 import type { RoundStateView, TeamName } from '@smg/contracts';
 import { formatNumber, type PlayerMark } from '@smg/game-sdk';
 import { PlayerMark as PlayerMarkView } from '@smg/ui';
@@ -138,7 +138,7 @@ export function OthersPanel(p: {
 }): ReactElement | null {
   const { state } = p;
   const others = state.roster.filter((r) => r.playerKey !== p.viewerKey);
-  const fit = useWholeItems();
+  const fit = undefined;
   if (others.length === 0) return null;
   return (
     <section className="sk-panel round-others" aria-label="Other players">

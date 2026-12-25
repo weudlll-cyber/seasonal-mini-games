@@ -57,6 +57,8 @@
   min-height: 0;
   grid-auto-rows: max-content;
   overflow-y: auto;
+  /* The list stands on the dark veil: the kit's foot shadow takes its ink from this ground. */
+  --sk-list-ground: var(--gtn-veil);
 }
 
 /* One line (O243, the desktop guess row's rule, T150, O159): the comment gives way first, then the
@@ -188,4 +190,9 @@ html[data-sk-view='phone'] .gtn-rank-comment {
 
 .gtn-rank-solved {
   font-weight: var(--sk-font-weight-strong);
+}
+
+/* proto */
+.gtn-justin {
+  --sk-list-ground: var(--gtn-veil);
 }

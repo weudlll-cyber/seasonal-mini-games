@@ -15,7 +15,6 @@
  * Used by:        ./RoundLog
  * Spec:           docs/spec/02-game-guess-the-number.md §12
  */
-import { useWholeItems } from '@seasonal/kit/react';
 import type { RoundStateView } from '@smg/contracts';
 import { Fragment, type ReactElement } from 'react';
 
@@ -50,7 +49,7 @@ export function OthersLine(p: {
 }): ReactElement | null {
   const title = othersLine(p.state, p.viewerKey);
   const others = othersOf(p.state, p.viewerKey);
-  const fit = useWholeItems();
+  const fit = undefined;
   if (title === null) return null;
   return (
     <p ref={fit} className="round-log-others" data-testid="others-line" title={title}>

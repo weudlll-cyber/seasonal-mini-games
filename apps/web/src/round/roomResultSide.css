@@ -131,6 +131,13 @@ html[data-sk-view='desktop']
   border-top: 0;
 }
 
+/* No sticky head in these ranking boxes: the kit holds the viewer's own row at the box's top edge, where a head held
+   there would lie over it. */
+.room-result-placings .round-table thead th,
+.room-result-more .round-table thead th {
+  position: static;
+}
+
 /* The table's wrapper does not clip (it would be the sticky head's scroll box). */
 html[data-sk-view='desktop']
   .round-result--room[data-next]
