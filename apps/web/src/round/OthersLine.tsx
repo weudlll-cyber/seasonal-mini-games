@@ -49,10 +49,9 @@ export function OthersLine(p: {
 }): ReactElement | null {
   const title = othersLine(p.state, p.viewerKey);
   const others = othersOf(p.state, p.viewerKey);
-  const fit = undefined;
   if (title === null) return null;
   return (
-    <p ref={fit} className="round-log-others" data-testid="others-line" title={title}>
+    <p className="round-log-others" data-testid="others-line" title={title}>
       Others:{' '}
       {/* A player is one unbreakable span, its separator in it, so a hidden player takes it along;
           the line breaks at the space between two players and never inside one (O141). */}
