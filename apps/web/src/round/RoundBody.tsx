@@ -10,8 +10,7 @@
  *                 bottom the special line, the game's compact panel, the round's guesses and
  *                 the dock; in individual mode the Others panel
  *                 under the game's panel (the other players' guesses and who solved,
- *                 ./RoundSide, T260; its "+N more", like the phone's others line, opens the
- *                 Players panel, O110). A phone: the info line under the bar (its
+ *                 ./RoundSide, T260; its box scrolls where the rows do not fit, O110). A phone: the info line under the bar (its
  *                 sheet holds the game's panel), the game's board, the round's guesses
  *                 filling the height that is left (in individual mode under the "Others"
  *                 line, ./RoundLog), and the dock at the bottom (./InputRow: the
@@ -91,20 +90,15 @@ function partsOf(
   return { playing, inStage: !scene, watching, panel };
 }
 
-// The list's way to the Log panel, and the others' "+N more" (individual mode) to the Players
-// panel, where every player stands (O110).
+// The list's way to the Log panel.
 function panelLinks(panels: Panels) {
-  const more = {
+  return {
     open: panels.open === 'list',
     toggle: () => {
       panels.toggle('list');
     },
     button: panels.button('list'),
   };
-  const onOthers = (): void => {
-    panels.toggle('players');
-  };
-  return { more, onOthers };
 }
 
 // Every part of the body once; the layouts below only place them.
@@ -124,7 +118,7 @@ function useParts(p: BodyProps) {
     [fit, fitted],
   );
   const log = { feed: p.live.feed, game: p.game, state, viewerKey: p.viewerKey, now: p.now };
-  const { more, onOthers } = panelLinks(panels);
+  const more = panelLinks(panels);
   const banner = p.phone
     ? bannerOf(p.live.feed, state, p.game, p.now)
     : eventBanner(p.live.feed, p.game, p.now);
@@ -157,12 +151,10 @@ function useParts(p: BodyProps) {
       <RoundLog {...log} phone={p.phone} kind="all" />
     </FocusPanel>
   );
-  const main = (
-    <RoundLog {...log} phone={p.phone} kind="main" banner={banner} {...{ more, onOthers }} />
-  );
+  const main = <RoundLog {...log} phone={p.phone} kind="main" banner={banner} more={more} />;
   // A scene game's head (O208): the special (a desktop's), the banner and "Log (N)".
   const head = <SceneHead log={log} banner={banner} more={more} rule={p.phone ? null : p.rule} />;
-  return { stage, panel, stageBox, dock, all, main, onOthers, head };
+  return { stage, panel, stageBox, dock, all, main, head };
 }
 
 // The info column over a scaled scene's edge (the split layout, ./roundSplit.css) takes the
@@ -178,10 +170,10 @@ const columnScale = (c: Composition | null): CSSProperties | undefined =>
       } as CSSProperties);
 
 // Individual mode: the other players in the column, a desktop's place for the phone's line.
-function Others(p: BodyProps & { readonly onMore: () => void }): ReactElement | null {
+function Others(p: BodyProps): ReactElement | null {
   if (p.state.secretMode !== 'individual') return null;
   const marks = roundMarks(p.state, p.game, p.viewerKey);
-  return <OthersPanel state={p.state} viewerKey={p.viewerKey} marks={marks} onMore={p.onMore} />;
+  return <OthersPanel state={p.state} viewerKey={p.viewerKey} marks={marks} />;
 }
 
 // A scene game's parts in their order: the grid of ./roundScene.css places them.
@@ -215,7 +207,7 @@ function MainBox(p: BodyProps & { readonly children: ReactNode }): ReactElement 
 }
 
 export function RoundBody(p: BodyProps): ReactElement {
-  const { stage, panel, stageBox, dock, all, main, onOthers, head } = useParts(p);
+  const { stage, panel, stageBox, dock, all, main, head } = useParts(p);
   // The info column and its panel are Tab stops while they scroll (WCAG 2.1.1).
   const scrolls = useScrollTabStop();
   // A desktop scene drawn as one picture, scaled as a whole (O211).
@@ -254,7 +246,7 @@ export function RoundBody(p: BodyProps): ReactElement {
             {panel}
           </div>
         )}
-        <Others {...p} onMore={onOthers} />
+        <Others {...p} />
         {mainBox}
         {dock}
       </ScrollBox>

@@ -6,15 +6,15 @@
  *
  * Responsibility: the panel lists every fallen number ascending, plain (no strike-through) with
  *                 thousands separators, and names the count, only in an autumn round with its
- *                 special on, without a button to open; when the list's three rows hold fewer
- *                 numbers than fell, "+N more" opens all of them as a sheet that Escape closes;
+ *                 special on, without a button to open; every number is a chip in the list, which is a box that
+ *                 scrolls inside itself (a Tab stop) where more fell than its three rows hold, with no "+N more";
  *                 "None yet." before the first fall; the phone's line names the count and the
  *                 newest three, newest first; the Leaf Fall row is the special's (`special`).
  * Depends on:     vitest, @testing-library/react, ./InfoLine, ./PlayerPanel, ./SpectatorPanel,
  *                 ./text
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §2.3
  */
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { InfoLine } from './InfoLine.js';
@@ -42,26 +42,6 @@ const who = { waitS: null, names: {}, colors: {} };
 const base = { act: vi.fn(), canAct: false, frostDelayMs: null, now: () => 0, ...who };
 const fallen = { ...view, removed: [7, 1_500, 250_000], newest: [250_000, 7, 1_500] };
 
-// A laid-out box: 80 px high, rows of 28 px, four items a row, so the items of the first three
-// rows fit: eleven chips and the count line.
-function layOut(): void {
-  vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (
-    this: HTMLElement,
-  ) {
-    return this.getAttribute('data-testid') === 'fallen-list' ? 80 : 0;
-  });
-  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
-    this: HTMLElement,
-  ) {
-    const shown = Array.from(this.parentElement?.children ?? []).filter(
-      (c) => (c as HTMLElement).style.display !== 'none',
-    );
-    const top = Math.floor(Math.max(0, shown.indexOf(this)) / 4) * 28;
-    const inBox = this.parentElement?.getAttribute('data-testid') === 'fallen-list';
-    return new DOMRect(0, inBox ? top : 0, 10, inBox ? 24 : 0);
-  });
-}
-
 describe('the fallen numbers in the panel (O58)', () => {
   it('lists every fallen number ascending and plain, in a Leaf Fall round only', () => {
     render(<PlayerPanel {...base} view={fallen} season="autumn" specialOn />);
@@ -72,9 +52,9 @@ describe('the fallen numbers in the panel (O58)', () => {
       '1,500',
       '250,000',
     ]);
-    // Nothing to open: every number fits, so "+N more" is not shown.
-    expect(screen.getByTestId('fallen-more').style.display).toBe('none');
-    expect(screen.queryByTestId('fallen-toggle')).toBeNull();
+    // Nothing behind a button: no "+N more", no sheet.
+    expect(screen.queryByTestId('fallen-more')).toBeNull();
+    expect(screen.queryByTestId('fallen-all')).toBeNull();
     cleanup();
     render(<PlayerPanel {...base} view={fallen} season="autumn" specialOn={false} />);
     expect(screen.queryByTestId('fallen-panel')).toBeNull();
@@ -83,8 +63,7 @@ describe('the fallen numbers in the panel (O58)', () => {
     expect(screen.queryByTestId('fallen-panel')).toBeNull();
   });
 
-  it('shows as many as fit, then "+N more" opens all of them, closed by Escape', () => {
-    layOut();
+  it('lists every number of a long fall in a box that scrolls inside itself and is a Tab stop', () => {
     const removed = Array.from({ length: 20 }, (_, i) => (i + 1) * 10);
     render(
       <SpectatorPanel
@@ -95,14 +74,11 @@ describe('the fallen numbers in the panel (O58)', () => {
         specialOn
       />,
     );
-    const more = screen.getByTestId('fallen-more');
-    expect(more.textContent).toBe('+9 more');
-    const panel = screen.getByTestId('fallen-panel');
-    fireEvent.click(more);
-    expect(panel.dataset['open']).toBe('true');
-    expect(within(screen.getByTestId('fallen-all')).getAllByRole('listitem')).toHaveLength(20);
-    fireEvent.keyDown(panel, { key: 'Escape' });
-    expect(panel.dataset['open']).toBe('false');
+    const list = screen.getByTestId('fallen-list');
+    expect(list.querySelectorAll('.gtn-fallen-chip')).toHaveLength(20);
+    expect(list.classList.contains('sk-scroll-box')).toBe(true);
+    expect(list.tabIndex).toBe(0);
+    expect(screen.queryByRole('button')).toBeNull();
   });
 
   it('says so while nothing has fallen', () => {

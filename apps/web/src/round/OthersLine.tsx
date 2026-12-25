@@ -5,9 +5,9 @@
  *
  * Responsibility: "Others: bot-01: 8 guesses · bot-02: 5" (T150), the first count with its
  *                 unit, "timed out" beside a player out of time (O71), each name through
- *                 ./PlayerName with its Discord steps (07 §7); at most two lines, never cut: the
- *                 players that fit whole, then "+N more", which opens the Players panel with
- *                 every player and their count (the kit's `useWholeItems`, O110); a line breaks between two
+ *                 ./PlayerName with its Discord steps (07 §7); at most two lines (what does not fit is
+ *                 cut with an ellipsis; the whole line is its title and the Players panel holds every player and
+ *                 their count; the whole-items hook and its "+N more" button are gone, O110); a line breaks between two
  *                 players, never inside one, and on a short phone screen beside a board the
  *                 line has one line's room (../round.css, O141). The whole line is its title.
  *                 Moved out of ./RoundLog to keep each file under the size limit.
@@ -44,8 +44,6 @@ export function othersLine(state: RoundStateView, viewerKey: string | null): str
 export function OthersLine(p: {
   readonly state: RoundStateView;
   readonly viewerKey: string | null;
-  // Opens the Players panel, where every player stands with their count.
-  readonly onMore?: (() => void) | undefined;
 }): ReactElement | null {
   const title = othersLine(p.state, p.viewerKey);
   const others = othersOf(p.state, p.viewerKey);
@@ -64,13 +62,7 @@ export function OthersLine(p: {
             {`: ${o.count}`}
           </span>
         </Fragment>
-      ))}{' '}
-      <button
-        type="button"
-        className="round-log-more"
-        onClick={p.onMore}
-        data-sk-more-line="+{n} more"
-      />
+      ))}
     </p>
   );
 }

@@ -18,16 +18,16 @@
  *                 players, one row each with marker, name, guesses and "solved" once they
  *                 found their own secret or "timed out" once out of the round for inactivity
  *                 (O71), all from the roster the server sends (O54: this
- *                 round only), the rows that fit whole, then "+N more", which opens the
- *                 Players panel (the kit's `useWholeItems`, O110); a phone keeps the one "Others" line
- *                 (./OthersLine).
+ *                 round only), in a box that scrolls inside itself where the rows do not fit (the kit's
+ *                 `ScrollBox`, a Tab stop; the whole-rows hook and its "+N more" are gone, O110); a phone keeps the
+ *                 one "Others" line (./OthersLine).
  * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), ../season/* (teamName, TeamIcon),
  *                 ./PlayerName, ./players.css, @seasonal/kit/react
  * Used by:        ./RoundScreen, ./RoundBody, ./FocusShell, ./GuessLine, ./InfoParts,
  *                 ./InputRow, ./OthersLine, ./ResultScreen, ./ClosestToWinning
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon } from '@seasonal/kit/react';
+import { ScrollBox, SeasonIcon } from '@seasonal/kit/react';
 import type { RoundStateView, TeamName } from '@smg/contracts';
 import { formatNumber, type PlayerMark } from '@smg/game-sdk';
 import { PlayerMark as PlayerMarkView } from '@smg/ui';
@@ -133,8 +133,6 @@ export function OthersPanel(p: {
   readonly state: RoundStateView;
   readonly viewerKey: string | null;
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
-  // Opens the Players panel, where every player stands (the rows past the panel's room).
-  readonly onMore?: (() => void) | undefined;
 }): ReactElement | null {
   const { state } = p;
   const others = state.roster.filter((r) => r.playerKey !== p.viewerKey);
@@ -142,9 +140,14 @@ export function OthersPanel(p: {
   return (
     <section className="sk-panel round-others" aria-label="Other players">
       <h2 className="round-others-title">Other players</h2>
-      {/* Rows that show whole, then "+N more" (the kit's `useWholeItems`); no list element, as the
-          count line is a button of the box. */}
-      <div className="round-player-list" data-testid="others-panel">
+      {/* Every other player is a row; the box scrolls where they do not fit, and is a focus stop then. */}
+      <ScrollBox
+        className="round-player-list"
+        role="group"
+        aria-label="Other players"
+        tabIndex={0}
+        data-testid="others-panel"
+      >
         {others.map((r) => (
           <div key={r.playerKey} className="round-player-row">
             <Marker state={state} playerKey={r.playerKey} mark={p.marks?.[r.playerKey]} />
@@ -161,13 +164,7 @@ export function OthersPanel(p: {
             </span>
           </div>
         ))}
-        <button
-          type="button"
-          className="round-log-more round-others-more"
-          onClick={p.onMore}
-          data-sk-more-line="+{n} more"
-        />
-      </div>
+      </ScrollBox>
     </section>
   );
 }

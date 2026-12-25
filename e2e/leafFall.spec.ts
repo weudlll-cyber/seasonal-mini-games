@@ -7,13 +7,12 @@
  *                 player guesses once, then for two falls every newly fallen number lies inside
  *                 the candidate set the public answers left before the fall and is no guessed
  *                 number (O37); the panel lists exactly the fallen numbers, ascending with
- *                 thousands separators, in view without opening anything, and "+N more" (when
- *                 the three rows are full) opens all of them (O58); the All list's Leaf Fall row
+ *                 thousands separators, in view without opening anything, every one in a list that scrolls
+ *                 inside itself where the three rows are full (O58); the All list's Leaf Fall row
  *                 stands out (T115); a fallen number typed in gets "Already fallen." at once;
  *                 the round view fits 1280 × 720 and 390 × 844, where the studio names the
- *                 count and shows the fallen numbers, "+N more" opening every one, closed by
- *                 its Close button (after a reload at that size, O208). The match is aborted at
- *                 the end.
+ *                 count and shows the fallen numbers (after a reload at that size, O208). The match is
+ *                 aborted at the end.
  * Depends on:     @playwright/test, ./play, @seasonal/kit/testing
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 18); docs/spec/03-seasonal-specials.md §2.3
  */
@@ -92,8 +91,7 @@ async function nextFallInCandidates(p: Person, roundId: string): Promise<void> {
   for (const v of fresh) expect(possible(v), `${String(v)} was still possible`).toBe(true);
 }
 
-// A phone: the studio names the count and shows the first fallen numbers; "+N more" (when the
-// rows are full) opens them all, closed by its Close button (O58, O208).
+// A phone: the studio names the count and shows the fallen numbers (O58, O208).
 async function phoneFallen(p: Person): Promise<void> {
   // Loaded again at the phone size: WebKit's mobile emulation keeps the wide layout after a
   // resize until the page is laid out afresh.
@@ -103,19 +101,10 @@ async function phoneFallen(p: Person): Promise<void> {
   await expect(p.page.getByTestId('fallen')).toContainText(/Fallen numbers \([\d,]+\)/);
   await expect(p.page.getByTestId('fallen-list').locator('.gtn-fallen-chip').first()).toBeVisible();
   await fitsScreen(p.page);
-  const more = p.page.getByTestId('fallen-more');
-  if (!(await more.isVisible())) return;
-  await more.click();
-  const all = p.page.getByTestId('fallen-all');
-  await expect(all).toBeVisible();
-  // Closed by its Close button: a phone has no Escape key.
-  await p.page.getByTestId('fallen-panel').getByRole('button', { name: 'Close' }).click();
-  await expect(all).toBeHidden();
-  await fitsScreen(p.page);
 }
 
 // A desktop: the panel lists exactly the fallen numbers, ascending, grouped, in view without
-// opening anything, and "+N more" opens them all (O58). Returns the fallen numbers.
+// opening anything (O58). Returns the fallen numbers.
 async function panelInView(p: Person, roundId: string): Promise<readonly number[]> {
   // The panel lists exactly the fallen numbers, ascending, grouped.
   // Read against a fresh state each time: another fall may come meanwhile.
@@ -130,14 +119,6 @@ async function panelInView(p: Person, roundId: string): Promise<readonly number[
   const first = p.page.getByTestId('fallen-list').locator('.gtn-fallen-chip').first();
   await expect(first).toBeVisible();
   expect(await first.textContent()).toMatch(/^\d{1,3}(,\d{3})*$/);
-  const more = p.page.getByTestId('fallen-more');
-  if (await more.isVisible()) {
-    await more.click();
-    await expect(p.page.getByTestId('fallen-all').locator('li')).toHaveCount(
-      await p.page.getByTestId('fallen-list').locator('.gtn-fallen-chip').count(),
-    );
-    await p.page.keyboard.press('Escape');
-  }
   return removed;
 }
 
