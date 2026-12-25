@@ -23,7 +23,7 @@ import { applyAccountChange } from '../src/integration/accountChanges.js';
 import { promoteWebsiteSuper } from '../src/auth/superPromotion.js';
 import { runCommand } from '../src/cliCommands.js';
 import { loadEnv } from '../src/config/env.js';
-import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
+import { startHarness, stopHarness, SUITE_TIMEOUT_MS, TEST_KEYS, type Harness } from './harness.js';
 import { ORIGIN, sessionOf, signedIn, WEBSITE, type Member } from './websiteHelpers.js';
 
 let harness: Harness;
@@ -83,7 +83,12 @@ async function command(args: readonly string[], env: Record<string, string>) {
   const log = vi.spyOn(console, 'log').mockImplementation((line: string) => out.push(line));
   const error = vi.spyOn(console, 'error').mockImplementation((line: string) => err.push(line));
   try {
-    const source = { ...process.env, DATABASE_URL: harness.container.getConnectionUri(), ...env };
+    const source = {
+      ...process.env,
+      DATABASE_URL: harness.container.getConnectionUri(),
+      ...TEST_KEYS,
+      ...env,
+    };
     const code = await runCommand(args[0] ?? '', args.slice(1), () => loadEnv(source));
     return { code, out: out.join(' '), err: err.join(' ') };
   } finally {
@@ -100,7 +105,7 @@ function cli(args: readonly string[], env: Record<string, string>) {
     execFile(
       process.execPath,
       ['--import=tsx', 'src/cli.ts', ...args],
-      { cwd, env: { ...process.env, DATABASE_URL: url, ...env }, timeout: 30_000 },
+      { cwd, env: { ...process.env, DATABASE_URL: url, ...TEST_KEYS, ...env }, timeout: 30_000 },
       (error, out, err) => {
         resolve({ code: error === null ? 0 : Number(error.code), out, err });
       },

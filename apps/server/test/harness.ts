@@ -21,6 +21,7 @@ import type { InjectOptions } from 'fastify';
 import { vi } from 'vitest';
 
 import { buildApp, createPool, loadEnv, migrate, type App, type DbPool } from '../src/index.js';
+import { recoveryKeyFrom, roundKeyFrom } from '../src/config/roundKey.js';
 import { aheadClock } from '../src/round/guessLimits.js';
 
 // Integration tests hash passwords and share the machine with their databases: in a full run a
@@ -35,6 +36,20 @@ process.env['TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX'] ??= 'mirror.gcr.io/';
 
 // Starting Postgres can be slow on a cold cache, so give each suite a generous ceiling.
 export const SUITE_TIMEOUT_MS = 180_000;
+
+// The keys the server uses without any of its own (development and the tests), given as the
+// settings every suite app runs with: the same bytes, so sealed data and the tests' own
+// derivations stay as they were, and the server never sees a fixed key on the public address the
+// website suites use (it refuses one, S02-12).
+const FIXED = loadEnv({
+  NODE_ENV: 'test',
+  DATABASE_URL: 'postgres://u:p@localhost:5432/db',
+  SMG_AUTH_MODE: 'local',
+});
+export const TEST_KEYS = {
+  SMG_ROUND_KEY: roundKeyFrom(FIXED).toString('hex'),
+  SMG_RECOVERY_KEY: recoveryKeyFrom(FIXED).toString('hex'),
+};
 
 export interface Harness {
   readonly container: StartedPostgreSqlContainer;
@@ -60,10 +75,7 @@ export async function buildOn(
     // Production tests (NODE_ENV in `overrides`) must state the sign-in mode too (O307).
     SMG_AUTH_MODE: 'local',
     SMG_HOST: '127.0.0.1',
-    // One explicit key pair for every app a suite builds: an app opens what another sealed, and
-    // the server refuses a fixed key on a public address, which the website suites use (S02-12).
-    SMG_ROUND_KEY: '11'.repeat(32),
-    SMG_RECOVERY_KEY: '22'.repeat(32),
+    ...TEST_KEYS,
     SMG_PORT: '0',
     SMG_LOG_LEVEL: 'warn',
     DATABASE_URL: url,
