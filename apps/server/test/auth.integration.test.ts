@@ -29,7 +29,7 @@ beforeAll(async () => {
 afterAll(async () => {
   // Every account a test registered goes again (the dev accounts stay).
   const made = await harness.pool.query<{ id: string }>(
-    "SELECT id FROM smg.accounts WHERE email LIKE '%@example.com'",
+    "SELECT id FROM smg.accounts WHERE email LIKE '%@example.org'",
   );
   for (const row of made.rows) await deleteAccount(harness.pool, row.id);
   await stopHarness(harness);
@@ -57,20 +57,20 @@ async function session(cookie: string) {
 const strong = 'correct horse battery staple';
 
 // An account of this test's own (registered directly, past the per-address limit); its
-// e-mail is <name>@example.com.
+// e-mail is <name>@example.org.
 async function account(name: string): Promise<string> {
   await registerAccount(harness.pool, {
-    email: `${name}@example.com`,
+    email: `${name}@example.org`,
     displayName: name,
     password: strong,
   });
-  return `${name}@example.com`;
+  return `${name}@example.org`;
 }
 
 describe('local accounts and sessions', () => {
   it('registers, sets the session cookie and reports the session with a CSRF token', async () => {
     const r = await post('/api/v1/auth/register', {
-      email: 'ann@example.com',
+      email: 'ann@example.org',
       displayName: 'ann',
       password: strong,
     });
@@ -88,24 +88,24 @@ describe('local accounts and sessions', () => {
   it('refuses weak passwords and a taken e-mail or name with one generic answer', async () => {
     await account('cara');
     const weak = await post('/api/v1/auth/register', {
-      email: 'bob@example.com',
+      email: 'bob@example.org',
       displayName: 'bob',
       password: 'short',
     });
     expect(weak.json()).toMatchObject({ code: 'PASSWORD_WEAK', reason: 'tooShort' });
     const common = await post('/api/v1/auth/register', {
-      email: 'bob@example.com',
+      email: 'bob@example.org',
       displayName: 'bob',
       password: 'password1234',
     });
     expect(common.json()).toMatchObject({ reason: 'tooCommon' });
     const sameMail = await post('/api/v1/auth/register', {
-      email: 'CARA@example.com',
+      email: 'CARA@example.org',
       displayName: 'cara2',
       password: strong,
     });
     const sameName = await post('/api/v1/auth/register', {
-      email: 'cara2@example.com',
+      email: 'cara2@example.org',
       displayName: 'CARA',
       password: strong,
     });
@@ -122,7 +122,7 @@ describe('login, CSRF and limits', () => {
       password: 'not the password',
     });
     const unknown = await post('/api/v1/auth/login', {
-      email: 'nobody@example.com',
+      email: 'nobody@example.org',
       password: 'not the password',
     });
     expect(wrong.statusCode).toBe(401);
@@ -147,7 +147,7 @@ describe('login, CSRF and limits', () => {
     const r = await app().inject({
       method: 'POST',
       url: '/api/v1/auth/login',
-      payload: 'email=ann%40example.com&password=x',
+      payload: 'email=ann%40example.org&password=x',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
     });
     expect(r.statusCode).toBe(415);
@@ -157,7 +157,7 @@ describe('login, CSRF and limits', () => {
     const codes: number[] = [];
     for (let i = 0; i < 6; i += 1) {
       codes.push(
-        (await post('/api/v1/auth/login', { email: 'limit@example.com', password: 'x' }))
+        (await post('/api/v1/auth/login', { email: 'limit@example.org', password: 'x' }))
           .statusCode,
       );
     }
@@ -173,7 +173,7 @@ describe('sign-in guesses sent together', () => {
         method: 'POST',
         url: '/api/v1/auth/login',
         remoteAddress: '10.0.0.99',
-        payload: { email: 'together@example.com', password: 'x' },
+        payload: { email: 'together@example.org', password: 'x' },
       });
     const codes = (await Promise.all(Array.from({ length: 9 }, guess))).map((r) => r.statusCode);
     expect(codes.filter((c) => c === 401)).toHaveLength(5);
@@ -188,7 +188,7 @@ describe('deleting the own account (DELETE /me)', () => {
       method: 'POST',
       url: '/api/v1/auth/register',
       remoteAddress: '10.0.0.77',
-      payload: { email: 'gone@example.com', displayName: 'gone', password: strong },
+      payload: { email: 'gone@example.org', displayName: 'gone', password: strong },
     });
     expect(r.statusCode).toBe(201);
     const cookie = cookieOf(r);
@@ -206,7 +206,7 @@ describe('deleting the own account (DELETE /me)', () => {
     expect(ok.body).toBe('');
     expect(ok.statusCode).toBe(204);
     expect((await session(cookie)).signedIn).toBe(false);
-    const again = await post('/api/v1/auth/login', { email: 'gone@example.com', password: strong });
+    const again = await post('/api/v1/auth/login', { email: 'gone@example.org', password: strong });
     expect(again.statusCode).toBe(401);
   });
 });

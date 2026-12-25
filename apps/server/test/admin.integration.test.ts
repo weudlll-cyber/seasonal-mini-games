@@ -32,7 +32,7 @@ beforeAll(async () => {
 }, SUITE_TIMEOUT_MS);
 afterAll(async () => {
   const made = await harness.pool.query<{ id: string }>(
-    "SELECT id FROM smg.accounts WHERE email LIKE '%@example.com'",
+    "SELECT id FROM smg.accounts WHERE email LIKE '%@example.org'",
   );
   for (const row of made.rows) await deleteAccount(harness.pool, row.id);
   await stopHarness(harness);
@@ -52,7 +52,7 @@ async function login(email: string): Promise<string> {
 
 async function account(name: string): Promise<string> {
   const made = await registerAccount(harness.pool, {
-    email: `${name}@example.com`,
+    email: `${name}@example.org`,
     displayName: name,
     password: strong,
   });
@@ -102,7 +102,7 @@ describe('settings documents and the audit log', () => {
 describe('account administration', () => {
   it('suspends an account (signing it out) and restores it, never oneself', async () => {
     const id = await account('sue');
-    const cookie = await login('sue@example.com');
+    const cookie = await login('sue@example.org');
     const suspend = await admin.post(`/api/v1/admin/accounts/${id}/suspend`, {
       reason: 'test run',
     });
@@ -141,7 +141,7 @@ describe('account administration', () => {
     await app().inject({
       method: 'POST',
       url: '/api/v1/auth/login',
-      payload: { email: 'tess@example.com', password: 'not the password' },
+      payload: { email: 'tess@example.org', password: 'not the password' },
     });
     const abuse = await admin.get('/api/v1/admin/abuse');
     const rows = abuse.json<{ items: { displayName: string; lastKind: string }[] }>().items;
@@ -161,8 +161,8 @@ describe('password change', () => {
     async () => {
       await account('pia');
       const [first, second] = await Promise.all([
-        login('pia@example.com'),
-        login('pia@example.com'),
+        login('pia@example.org'),
+        login('pia@example.org'),
       ]);
       const csrf = (
         await app().inject({ method: 'GET', url: '/api/v1/session', headers: { cookie: first } })

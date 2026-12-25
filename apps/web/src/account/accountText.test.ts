@@ -16,7 +16,7 @@ import { describe, expect, it } from 'vitest';
 import { ApiError } from '../shell/http.js';
 import { accountError, registerProblem } from './accountText.js';
 
-const ok = { displayName: 'anna_k', email: 'anna@example.com', password: 'correct horse battery' };
+const ok = { displayName: 'anna_k', email: 'anna@example.org', password: 'correct horse battery' };
 
 describe('register checks', () => {
   it('accepts a valid form and names the first problem otherwise', () => {

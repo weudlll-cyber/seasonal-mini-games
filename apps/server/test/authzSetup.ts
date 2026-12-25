@@ -46,7 +46,7 @@ async function staffAccounts(kit: SocketKit): Promise<Record<keyof typeof STAFF,
   const made: Partial<Record<keyof typeof STAFF, string>> = {};
   for (const [who, role] of Object.entries(STAFF) as [keyof typeof STAFF, string][]) {
     const r = await registerAccount(pool, {
-      email: `authz-${who}@example.com`,
+      email: `authz-${who}@example.org`,
       displayName: `authz-${who.toLowerCase()}`,
       password: 'correct horse battery staple',
       roles: [role],
@@ -128,7 +128,7 @@ export async function tearDown(w: World): Promise<void> {
   for (const code of [w.ids.code, w.ids.spare])
     await w.kit.clients.host.post(`/api/v1/matches/${code}/abort`, { reason: 'test done' });
   const made = await w.kit.harness.pool.query<{ id: string }>(
-    "SELECT id FROM smg.accounts WHERE email LIKE 'authz-%@example.com'",
+    "SELECT id FROM smg.accounts WHERE email LIKE 'authz-%@example.org'",
   );
   for (const row of made.rows) await deleteAccount(w.kit.harness.pool, row.id);
   await w.kit.close();

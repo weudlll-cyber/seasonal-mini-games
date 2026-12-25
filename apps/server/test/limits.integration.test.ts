@@ -159,7 +159,7 @@ describe('the rounds running at once (08 §4)', () => {
 describe('the sign-in brake (T427)', () => {
   it('counts only failed sign-ins: right ones never use up the five, five wrong ones brake a right one', async () => {
     const created = await registerAccount(kit.harness.pool, {
-      email: 'brake@example.com',
+      email: 'brake@example.org',
       displayName: 'brake',
       password: 'correct horse battery staple',
     });
@@ -168,7 +168,7 @@ describe('the sign-in brake (T427)', () => {
       kit.harness.built.fastify.inject({
         method: 'POST',
         url: '/api/v1/auth/login',
-        payload: { email: 'brake@example.com', password },
+        payload: { email: 'brake@example.org', password },
         remoteAddress: '10.0.0.91',
       });
     try {
