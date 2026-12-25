@@ -1,6 +1,6 @@
 ## LEDGER
 
-`games/guess-the-number/src/golden.recorded.txt | read | S16-1, S16-2` (read structurally in chunks and by key census, not every one of the 14,621 lines by eye; the file is 12 near-identical run records of about 1,218 lines each, 268 KB)
+games/guess-the-number/src/golden.recorded.txt | read | S16-1, S16-2, S16b-1, S16b-2, S16b-3, S16b-4
 
 ## FINDINGS
 
