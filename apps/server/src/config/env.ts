@@ -8,7 +8,9 @@
  *                 deployment settings (base path, public URL, trusted proxies, client, admin
  *                 and data directories, 09 §1) and the WebSocket origins derived from them.
  *                 Fail closed: NODE_ENV defaults to production and development features
- *                 need SMG_DEV=1, which is refused for a public (non-localhost) address.
+ *                 need SMG_DEV=1, which is refused for a public (non-localhost) address; so is
+ *                 a fixed key (no SMG_ROUND_KEY or SMG_RECOVERY_KEY under SMG_DEV or the tests)
+ *                 with a public address or a listening address that is not loopback.
  *                 Website mode (SMG_AUTH_MODE=website, O66) needs the public address, the
  *                 trusted proxies, the proxy secret, the website's local address and its sync
  *                 token, or the server refuses to start (Bingo's checkWebsiteMode, D37).
@@ -162,15 +164,33 @@ export function allowedOrigins(env: Env): readonly string[] {
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
-// Development features on a public address would be an open door: refuse to start.
+const LOOPBACK_HOSTS = new Set([...LOCAL_HOSTS, '::1']);
+
+// The fixed key of ./roundKey is derived from a label in this source: anyone can compute it.
+// It is used when development or the tests run without the real key.
+function usesFixedKey(env: Env): boolean {
+  const noKey = env.SMG_ROUND_KEY === undefined || env.SMG_RECOVERY_KEY === undefined;
+  return (env.SMG_DEV || env.NODE_ENV === 'test') && noKey;
+}
+
+// Development features and a fixed key on a public address would be an open door: refuse to start.
 function checkDevSafe(env: Env): Env {
-  if (env.SMG_DEV && env.SMG_PUBLIC_URL !== undefined) {
-    const host = new URL(env.SMG_PUBLIC_URL).hostname;
-    if (!LOCAL_HOSTS.has(host)) {
-      throw new Error(
-        `SMG_DEV=1 is refused for the public address ${host}: development features stay on localhost`,
-      );
-    }
+  const host = env.SMG_PUBLIC_URL === undefined ? null : new URL(env.SMG_PUBLIC_URL).hostname;
+  const publicAddress = host !== null && !LOCAL_HOSTS.has(host);
+  if (env.SMG_DEV && publicAddress) {
+    throw new Error(
+      `SMG_DEV=1 is refused for the public address ${host}: development features stay on localhost`,
+    );
+  }
+  if (usesFixedKey(env) && publicAddress) {
+    throw new Error(
+      `a fixed key is refused for the public address ${host}: set SMG_ROUND_KEY and SMG_RECOVERY_KEY`,
+    );
+  }
+  if (usesFixedKey(env) && !LOOPBACK_HOSTS.has(env.SMG_HOST)) {
+    throw new Error(
+      `a fixed key is refused on ${env.SMG_HOST}: listen on 127.0.0.1 or set SMG_ROUND_KEY and SMG_RECOVERY_KEY`,
+    );
   }
   return env;
 }
