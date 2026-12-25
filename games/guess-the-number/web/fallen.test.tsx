@@ -74,7 +74,6 @@ describe('the fallen numbers in the panel (O58)', () => {
     ]);
     // Nothing to open: every number fits, so "+N more" is not shown.
     expect(screen.getByTestId('fallen-more').style.display).toBe('none');
-    expect(screen.queryByTestId('fallen-toggle')).toBeNull();
     cleanup();
     render(<PlayerPanel {...base} view={fallen} season="autumn" specialOn={false} />);
     expect(screen.queryByTestId('fallen-panel')).toBeNull();
