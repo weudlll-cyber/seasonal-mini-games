@@ -19,7 +19,9 @@ export async function redeemHandoffLanding(): Promise<void> {
   const token = /^#token=([^&]+)/.exec(url.hash)?.[1];
   window.history.replaceState(null, '', `${url.pathname}#/`);
   if (token === undefined) return;
-  await api('/auth/handoff', { method: 'POST', body: { token: decodeURIComponent(token) } }).catch(
-    () => undefined,
-  );
+  try {
+    await api('/auth/handoff', { method: 'POST', body: { token: decodeURIComponent(token) } });
+  } catch {
+    // A refused token, or one that is not valid percent-encoding: the player stays signed out.
+  }
 }
