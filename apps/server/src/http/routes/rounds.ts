@@ -193,7 +193,7 @@ function registerReadRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
     if (s?.accountId == null) return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
     const round = await roundOr404(deps, request, reply);
     if (round === null) return reply;
-    if (!deps.limits.allow(s.accountId, s.accountId, s.id)) {
+    if (!deps.limits.allow(s.accountId, s.id)) {
       return sendReply(reply, { ok: false, code: 'RATE_LIMITED' });
     }
     const at = Date.now();
