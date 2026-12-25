@@ -136,13 +136,6 @@ html[data-sk-view='desktop']
   border-top: 0;
 }
 
-/* The standings table's foot (the team result, MatchStandings `tail`) is no table row of the standings: its cell
-   wraps its words like any text, where the desktop's first-column rule (./result.css) would keep them in one line
-   and let the two columns lie over each other. */
-html[data-sk-view] :is(.round-result, .sk-result) .round-table tfoot td:first-child {
-  white-space: normal;
-}
-
 /* No sticky head in these ranking boxes: the kit holds the viewer's own row at the box's top edge, where a head held
    there would lie over it. */
 .room-result-placings .round-table thead th,
