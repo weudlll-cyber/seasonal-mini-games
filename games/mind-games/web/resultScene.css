@@ -66,11 +66,6 @@ html[data-sk-view='desktop'] .round-result--own .mg-result-head {
   background: var(--smg-veil);
 }
 
-/* The viewer's pinned line lies on the veil made opaque, so no row shows through it (O207). */
-html[data-sk-view='desktop'] .round-result--own .round-standings .round-standings-own {
-  background-image: linear-gradient(var(--smg-veil-solid), var(--smg-veil-solid));
-}
-
 .round-result--own .round-standings .round-standing {
   border-top: 0;
 }

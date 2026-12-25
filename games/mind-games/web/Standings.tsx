@@ -9,11 +9,11 @@
  *                 bust (the kit's player figure, O212 K2), the name and the points; the viewer's line is marked by a "you" tag and strong type besides its tint.
  *                 The list is a whole number of lines tall and scrolls where there are more, the first
  *                 three places in sight (./standings.css; no box, a soft veil behind the words, O203). The
- *                 viewer's line is pinned at the list's top edge only while their own line is out of
- *                 sight, so it covers no line and is there once (the kit's `useOwnPin`, O229); on a phone
+ *                 viewer's line is marked `data-sk-own`: the kit holds it at the list's edge while it is out of
+ *                 sight (O229), the game builds no copy; on a phone
  *                 it is compact lines (./phoneScene.css). The client ranks nothing; nothing is drawn
  *                 for a match without standings.
- * Depends on:     react, @seasonal/kit (useOwnPin, scroll-box.css), @smg/game-sdk (StandingRow), @smg/ui (Bust, KeptName)
+ * Depends on:     react, @seasonal/kit (scroll-box.css), @smg/game-sdk (StandingRow), @smg/ui (Bust, KeptName)
  * Used by:        ./MindInput, ./FeedPanels
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
@@ -44,22 +44,14 @@ function Parts(p: { readonly row: StandingRow; readonly you: boolean }): ReactEl
   );
 }
 
-// The list, mounted only with rows, so the pin's hook finds its box.
+// The list, mounted only with rows.
 function Lines(p: {
   readonly rows: readonly StandingRow[];
   readonly viewerKey: string | null;
 }): ReactElement {
-  const box = undefined;
-  const own = p.rows.find((s) => s.playerKey === p.viewerKey);
   return (
     // Focusable, so the keyboard can scroll the list where it overflows (axe: scrollable-region-focusable).
-    <ol ref={box} className="mg-standings-rows sk-scroll-box" data-sk-volatile tabIndex={0}>
-      {/* The viewer's line again, at the top edge while theirs is out of sight; hidden from readers. */}
-      {own === undefined ? null : (
-        <li className="mg-standing" data-own="true" data-sk-own-pin="top" aria-hidden="true">
-          <Parts row={own} you />
-        </li>
-      )}
+    <ol className="mg-standings-rows sk-scroll-box" data-sk-volatile tabIndex={0}>
       {p.rows.map((s) => {
         const you = s.playerKey === p.viewerKey;
         return (

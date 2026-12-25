@@ -10,7 +10,7 @@
  *                 standings in as many columns as the width holds (O213 M6), taking the rest,
  *                 never lower than their head and first three places (K138, @smg/ui RoomPanel
  *                 `floor`), scrolling inside where they do not fit, under their opaque head with
- *                 the viewer's own line pinned while their row is out of sight (O229); right,
+ *                 the viewer's own line on a phone (O229); right,
  *                 376 px, the next-round box.
  *                 What both views share stands without a view; the desktop's under its view mark here,
  *                 the phone's in ./resultOwnPhone.css, so neither undoes the other. The viewer's row in
@@ -165,18 +165,9 @@ html[data-sk-view='desktop'] .round-standings-rows {
   border-top: 1px solid var(--sk-color-border);
 }
 
-/* The desktop's rows, 5 px above and below (T367) at the screen's scale; the pinned own line, shown only
-   while the viewer's row is out of sight, 7 px. */
+/* The desktop's rows, 5 px above and below (T367) at the screen's scale. */
 html[data-sk-view='desktop'] .round-standing {
   padding: calc(var(--fit, 1) * 5px) 8px;
-  font-size: var(--sk-font-size-body);
-}
-
-html[data-sk-view='desktop'] .round-standings-own {
-  /* The pinned copy on this panel's ground: an image replaces the kit's wash (v0.65.2). */
-  background-image: linear-gradient(var(--sk-color-surface), var(--sk-color-surface));
-  padding: 7px 8px;
-  border-top: 1px solid var(--sk-color-border);
   font-size: var(--sk-font-size-body);
 }
 

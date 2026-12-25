@@ -80,19 +80,12 @@ const byWin = (results: readonly Result[], names: Readonly<Record<string, string
   );
 };
 
-// The viewer's own row carries a class and `data-sk-own`; where its table stands in a scroll box a copy of it, the first row of
-// the body, is the kit's pinned row (`data-sk-own-pin`, v0.66.2): it shows at the box's top edge, under the pinned head,
-// only while the row itself is out of sight, and is hidden from a screen reader (the row says it).
+// The viewer's own row carries a class and `data-sk-own`: where its table stands in a scroll box the kit holds the row
+// itself at the box's edge (sticky), so the game builds no copy of it.
 export const rowAttrs = (you: boolean) => ({
   className: you ? 'round-you' : undefined,
   'data-sk-own': you ? '' : undefined,
 });
-
-export const pinAttrs = {
-  className: 'round-you',
-  'data-sk-own-pin': 'top',
-  'aria-hidden': true,
-} as const;
 
 // One placing: the place, the team's icon, the name (cut at its end), "(you)" apart from it.
 // When teams play the icon has a slot of its own, so the names line up also beside a player
@@ -103,8 +96,6 @@ function PlacingRow(p: {
   readonly you: boolean;
   readonly marks: Readonly<Record<string, PlayerMark>> | undefined;
   readonly phone: boolean;
-  // The kit's pinned copy of the viewer's row (see `pinAttrs`).
-  readonly copy?: boolean;
 }): ReactElement {
   const { r } = p;
   // A game with player tags: the row takes part in the grid's highlight (T211). It shows no
@@ -112,7 +103,7 @@ function PlacingRow(p: {
   const row = useHighlightRow(p.marks?.[r.playerId] === undefined ? null : r.playerId, p.phone);
   const phased = p.state.plan !== undefined;
   return (
-    <tr {...(p.copy === true ? pinAttrs : { ...rowAttrs(p.you), ...row })}>
+    <tr {...rowAttrs(p.you)} {...row}>
       {phased ? null : (
         <td>
           <PlaceCell state={p.state} r={r} />
@@ -173,15 +164,12 @@ interface PlacingsProps {
   readonly foot?: ReactNode;
   // The room result's heading: "All placings" shares its line (round 11), instead of a line under the rows.
   readonly title?: ReactNode;
-  // The table stands in a scroll box: the viewer's row has the kit's pinned copy (no box, no copy).
-  readonly pinned?: boolean;
 }
 
 // The table: the rows shown.
 function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] }): ReactElement {
   // A phone, where the table's long words give way to short ones (./result.css).
   const phone = useDockView() === 'phone';
-  const own = p.pinned === true ? p.shown.find((r) => r.playerId === p.viewerKey) : undefined;
   return (
     // It scrolls sideways at a large text size: a keyboard reaches it (axe, as the match standings' wrapper).
     <div className="round-table-wrap" role="region" aria-label="Placings" tabIndex={0}>
@@ -194,9 +182,6 @@ function PlacingsTable(p: PlacingsProps & { readonly shown: readonly Result[] })
         <caption className="sk-visually-hidden">Placings</caption>
         <PlacingsHead phased={p.state.plan !== undefined} />
         <tbody>
-          {own === undefined ? null : (
-            <PlacingRow key="pin" state={p.state} r={own} you marks={p.marks} phone={phone} copy />
-          )}
           {p.shown.map((r) => (
             <PlacingRow
               key={r.playerId}

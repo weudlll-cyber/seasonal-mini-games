@@ -136,7 +136,6 @@ describe('names in a table', () => {
       { playerKey: 'a', name: 'A very long display name indeed', rank: 1, points: 10, wins: 1 },
     ];
     render(<MatchStandings standings={standings as never} viewerKey="a" />);
-    // The natural row; the pinned copy in the head repeats it (O229).
     const mark = document.querySelector('[data-sk-own] .round-you-mark');
     expect(mark).not.toBeNull();
     if (!mark) return;

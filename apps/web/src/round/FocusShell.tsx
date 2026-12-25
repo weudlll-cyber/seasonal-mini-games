@@ -122,10 +122,6 @@ export function FocusShell(p: FocusShellProps): ReactElement {
   // The chat's unread count: counted while its panel is closed, cleared on opening it; a host's
   // embedded chat counts itself and is told whether its panel is open (`sight`).
   const { unread, arrived, sight } = useChatArrivals(panels.open === 'chat');
-  // A scene round on a phone scrolls inside itself where its floors do not fit: the kit's "More
-  // below" (round 22). Elsewhere the container never scrolls and is not watched: a mark there would claim a sign it has not.
-  const unwatched = useRef<HTMLDivElement>(null);
-  const scrolls = p.view === 'phone' && p.layout === 'scene';
   return (
     <ChatArrivals.Provider value={arrived}>
       <HostChatSight.Provider value={sight}>

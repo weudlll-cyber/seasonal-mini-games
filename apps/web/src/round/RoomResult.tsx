@@ -92,7 +92,6 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
         data-sk-fit-fixed=""
       >
         <Placings
-          pinned
           state={state}
           viewerKey={viewerKey}
           marks={roundMarks(state, game, viewerKey)}

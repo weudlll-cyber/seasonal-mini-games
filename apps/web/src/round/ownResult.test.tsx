@@ -19,11 +19,12 @@ import type { MatchStandingView, RoundStateView } from '@smg/contracts';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { ended } from './fakes.js';
+import { ended, viewport } from './fakes.js';
 import { ResultScreen } from './ResultScreen.js';
 
 afterEach(() => {
   cleanup();
+  viewport(1024, 768);
 });
 
 // A game whose result draws everything itself.
@@ -129,19 +130,27 @@ describe('the standings of 160 players (MG-N8)', () => {
     const panel = screen.getByTestId('round-standings');
     expect(panel.querySelectorAll('.round-standing')).toHaveLength(160);
     expect(panel.querySelector('.round-standing[data-own="true"]')?.textContent).toContain('You');
-    // The body does not scroll to the viewer's row; the pinned copy stands for it.
+    // The body does not scroll to the viewer's row; the kit holds the row at the box's edge.
     const body = panel.querySelector('.room-panel-body');
     expect(body?.classList.contains('sk-scroll-box')).toBe(true);
     expect(body?.scrollTop).toBe(0);
+    // A desktop builds no copy of the own line: the kit holds the row itself (`data-sk-own`).
+    expect(screen.queryByTestId('own-standing')).toBeNull();
+    expect(panel.querySelectorAll('[data-sk-own]')).toHaveLength(1);
+    expect(panel.querySelector('[data-sk-own-pin]')).toBeNull();
   });
 
   it("starts a phone's panel with the viewer's own line and leaves a panel that fits alone", () => {
     at(300, 300);
+    viewport(390, 844);
     show();
     const panel = screen.getByTestId('round-standings');
-    // The head above the body; in the body the own line first (the kit's copy is a child of the box), then every row.
+    // The head above the body (the panel's head slot lies between them); in the body the own line first, then every row.
     const body = panel.querySelector('.room-panel-body');
-    expect(body?.previousElementSibling?.className).toBe('round-standings-head');
+    expect(body?.previousElementSibling?.className).toBe('room-panel-head');
+    expect(body?.previousElementSibling?.previousElementSibling?.className).toBe(
+      'round-standings-head',
+    );
     expect(body?.children[0]?.textContent).toBe('37You · place 37—0');
     expect(body?.scrollTop).toBe(0);
   });

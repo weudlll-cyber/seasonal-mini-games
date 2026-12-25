@@ -8,10 +8,8 @@
  *                 "Closest to winning", the waiting area, the team result and the standings; Mind Games' pre-picks) are
  *                 boxes of a fixed height in a grid or a column. The panel is a shell that does not scroll:
  *                 inside it the body is the kit's `ScrollBox`: its "More below" an overlay over the
- *                 box's bottom edge (v0.67.0), and the viewer's pinned row (`data-sk-own`, its copy
- *                 `data-sk-own-pin`, v0.65.0; the kit answers only for a copy that is a child of the
- *                 body itself, v0.65.2, so a head that must stand above that copy is given as `head` and
- *                 stays outside the body). The body is a named, focusable region while it scrolls
+ *                 box's bottom edge (v0.67.0), and the viewer's own row, held at the box's edge (`data-sk-own`, the game builds no copy
+ *                 of it; a head that must stand above the rows is given as `head` and stays outside the body). The body is a named, focusable region while it scrolls
  *                 (`useScrollTabStop`), so a keyboard reaches the rest. One component for every
  *                 list box (round 16, Q5: moved here from apps/web so a game can use it): the fix is shared, not per game.
  *                 A head marked `data-pin="top"` inside the body stays at its top edge (./roomPanel.css).

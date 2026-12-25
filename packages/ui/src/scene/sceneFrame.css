@@ -139,20 +139,12 @@
   gap: 0.15rem 0.5rem;
 }
 
-/* The viewer's own row, pinned and at its place: the gold tint, strong type. */
+/* The viewer's own row, held by the kit and at its place: the gold tint, strong type. */
 .smg-scene-row[data-own='true'] {
   color: var(--smg-scene-gold-ink);
-  /* An image, so the kit's pinned copy keeps the tint over its own ground (v0.65.2). */
+  /* An image, so the held row keeps the tint over its own ground (v0.65.2). */
   background-image: linear-gradient(var(--smg-scene-gold), var(--smg-scene-gold));
   font-weight: var(--sk-font-weight-strong);
-}
-
-/* The viewer's row once more at the list's top edge, only while their own row is out of sight (O229; the
-   kit shows, hides and pins it, `data-sk-own-pin`): the rows scroll under it, none lies under it at rest. */
-.smg-scene-own {
-  display: flex;
-  align-items: center;
-  gap: var(--sk-space-1);
 }
 
 /* The list's box: it fills what the caption and the own row leave, scrolls inside, and keeps a

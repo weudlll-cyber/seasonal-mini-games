@@ -6,7 +6,7 @@
  * Responsibility: round 15, rule a (K127, K135). The shell does not scroll; its body does, and the kit's sign
  *                 (@seasonal/kit scroll-box.css, since v0.60.4 the box's own bottom border) says that more lies below.
  *                 The panel has no strip, colour or guard of its own (rounds 15 to 18). A table's head marked
- *                 `data-pin="top"` is pinned to the body's top edge, the viewer's pinned row in it (the kit's `data-sk-own-pin`).
+ *                 `data-pin="top"` is pinned to the body's top edge.
  * Used by:        ./RoomPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -47,8 +47,7 @@ html[data-sk-view='desktop'] .room-panel[data-floor='rows'] {
 }
 
 /* A head marked `data-pin="top"` (a table's, or the standings' head) stays at the body's top edge while the rows scroll
-   under it. A row the caller puts in the head (the viewer's own, `data-sk-own-pin`, the kit's) lies above the
-   rows, so it covers none. */
+   under it. */
 .room-panel-body [data-pin='top'] {
   position: sticky;
   top: 0;

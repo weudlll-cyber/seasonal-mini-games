@@ -60,9 +60,6 @@ export interface SceneFrameProps<R extends SceneRankRow> {
   readonly ranking: SceneRankingProps<R>;
   // The object's content in short: a new key fits it from its full size again.
   readonly fitKey?: string;
-  // The object is a list of rows: its box carries the kit's "More below" where it scrolls, also inside a
-  // desktop's picture. Not for an object that is one drawing.
-  readonly objectIsList?: boolean;
 }
 
 // The first three lines and the viewer's own where it is not among them (K138).
@@ -112,10 +109,6 @@ export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): React
   const fit = useFitScale<HTMLDivElement>(`${p.fitKey ?? 'scene'}|${String(picture)}`, true);
   const scrolls = useScrollTabStop(undefined, 'This round');
   const box = useRef<HTMLDivElement | null>(null);
-  const unwatched = useRef<HTMLDivElement | null>(null);
-  // On a phone the kit's fit marks the object it fits; inside a desktop's picture nothing would, and
-  // the object would scroll with no sign (the warning line under the scene takes that height away).
-  const marked = p.objectIsList === true && picture;
   const object = useCallback(
     (el: HTMLDivElement | null): void => {
       box.current = el;

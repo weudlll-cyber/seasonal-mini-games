@@ -35,13 +35,12 @@ describe('the result screen', () => {
       'Walter found it first — after 9 guesses.',
     );
     expect(screen.getByTestId('margin').textContent).toBe('Found it 0.4 s before Anna.');
-    const rows = [
-      ...screen.getByTestId('placings').querySelectorAll('tbody tr:not([data-sk-own-pin])'),
-    ].map((tr) => tr.textContent);
+    const rows = [...screen.getByTestId('placings').querySelectorAll('tbody tr')].map(
+      (tr) => tr.textContent,
+    );
     expect(rows).toEqual(['1 Walter910', 'took part– Anna (you)40']);
     // "–" for the eye, "took part" as text for a screen reader and as the tooltip, no
     // aria-label on a plain span (axe); "Pts" on a phone is "Points" (T211).
-    // The viewer's row stands in the list and once more in the pinned head (hidden from readers).
     const took = screen.getAllByTitle('took part')[0] as HTMLElement;
     expect(took.querySelector('.sk-visually-hidden')?.textContent).toBe('took part');
     expect(took.querySelector('[aria-hidden="true"]')?.textContent).toBe('–');
@@ -64,9 +63,7 @@ describe('the result screen', () => {
       '#/rounds/r1/verify',
     );
     const standing = screen.getByTestId('match-standings');
-    const standingRows = [...standing.querySelectorAll('tbody tr:not([data-sk-own-pin])')].map(
-      (tr) => tr.textContent,
-    );
+    const standingRows = [...standing.querySelectorAll('tbody tr')].map((tr) => tr.textContent);
     expect(standingRows).toEqual(['1Walter202', '2Anna (you)70']);
     expect(standing.querySelector('tr[data-sk-own]')?.textContent).toBe('2Anna (you)70');
   });
