@@ -15,6 +15,11 @@
   flex-direction: column;
 }
 
+/* The slot of a part's heading (`PanelHead`): above the body, never scrolling; empty, it takes no room. */
+.room-panel-head:empty {
+  display: none;
+}
+
 .room-panel-body {
   flex: 1 1 auto;
   min-height: 0;

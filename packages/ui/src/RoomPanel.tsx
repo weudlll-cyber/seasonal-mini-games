@@ -20,16 +20,36 @@
  *                 list (the result's "Next round": its heading, its line, then the players) is an `area`, and the
  *                 list panel at its end `rest`: the kit's `sk-list-area` and `sk-list-rest` (v0.66.2), so the parts
  *                 above the list stand whole and the list takes what is left, at least `floor` rows (O295).
- * Depends on:     react, @seasonal/kit/react (ScrollBox, useLeastRows, useScrollTabStop), ./roomPanel.css
+ *                 A part inside the body that has a heading of its own (the placings' with "All placings", "Closest to
+ *                 winning" with "All guesses") puts it in `PanelHead`: the heading is drawn in the panel's head slot above
+ *                 the body, so it never scrolls with the rows, and its state stays with the part.
+ * Depends on:     react, react-dom, @seasonal/kit/react (ScrollBox, useLeastRows, useScrollTabStop), ./roomPanel.css
  * Used by:        apps/web/round (RoomResult, RoundStandings), apps/web/match (WaitingArea),
  *                 games/mind-games/web/PrefsPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
 import { ScrollBox, useLeastRows, useScrollTabStop } from '@seasonal/kit/react';
-import { type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from 'react';
+import {
+  createContext,
+  useContext,
+  useState,
+  type ComponentPropsWithoutRef,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import { createPortal } from 'react-dom';
 
 import '@seasonal/kit/scroll-box.css';
 import './roomPanel.css';
+
+// The slot above the body where a part's heading is drawn (`PanelHead`).
+const HeadSlot = createContext<HTMLElement | null>(null);
+
+// A heading of a part inside the body, drawn above the body in its panel; in no panel, where it stands.
+export function PanelHead({ children }: { readonly children: ReactNode }): ReactElement {
+  const slot = useContext(HeadSlot);
+  return slot === null ? <>{children}</> : createPortal(children, slot);
+}
 
 type PanelProps = ComponentPropsWithoutRef<'div'> & {
   readonly as?: 'div' | 'section';
@@ -88,6 +108,7 @@ export function RoomPanel({
 }: PanelProps): ReactElement {
   const stop = useScrollTabStop(undefined, label);
   const least = useLeastRows(rest === true ? undefined : floor);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
   return (
     <Tag
       {...props}
@@ -96,9 +117,12 @@ export function RoomPanel({
       data-floor={floor === undefined || rest === true ? undefined : 'rows'}
     >
       {head}
-      <Body area={area} rest={rest} floor={floor} stop={stop} bodyClassName={bodyClassName}>
-        {children}
-      </Body>
+      <div ref={setSlot} className="room-panel-head" />
+      <HeadSlot.Provider value={slot}>
+        <Body area={area} rest={rest} floor={floor} stop={stop} bodyClassName={bodyClassName}>
+          {children}
+        </Body>
+      </HeadSlot.Provider>
     </Tag>
   );
 }

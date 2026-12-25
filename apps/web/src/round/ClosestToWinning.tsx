@@ -12,7 +12,7 @@
  *                 "All guesses (N)" in its head opens every player's guesses in full (the
  *                 game's history, T150) in place of the rows, as "All placings" opens the
  *                 placings; "Closest only" closes it.
- * Depends on:     react, @smg/contracts, @smg-game/registry/web (types), ./GuessLine
+ * Depends on:     react, @smg/ui (PanelHead), @smg/contracts, @smg-game/registry/web (types), ./GuessLine
  *                 (GuessValue), ./RoundSide (playerColor), ../season/season (seasonColor),
  *                 ./closest.css
  * Used by:        ./ResultScreen
@@ -21,6 +21,7 @@
 import type { GameWeb } from '@smg-game/registry/web';
 import type { ClosestRowView, RoundStateView } from '@smg/contracts';
 import { formatNumber, type BestLine } from '@smg/game-sdk';
+import { PanelHead } from '@smg/ui';
 import { useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 import { GuessValue } from './GuessLine.js';
@@ -76,22 +77,24 @@ export function ClosestToWinning(p: {
       // The round's season, for a solve's tint (./closest.css).
       style={{ '--season': seasonColor(p.state.season) } as CSSProperties}
     >
-      <header className="round-closest-head">
-        <h2 id="closest-title">Closest to winning</h2>
-        {total === 0 ? null : (
-          <button
-            type="button"
-            className="sk-btn round-log-all round-all-guesses"
-            aria-expanded={all}
-            data-testid="all-guesses"
-            onClick={() => {
-              setAll((was) => !was);
-            }}
-          >
-            {all ? 'Closest only' : `All guesses (${formatNumber(total)})`}
-          </button>
-        )}
-      </header>
+      <PanelHead>
+        <header className="round-closest-head">
+          <h2 id="closest-title">Closest to winning</h2>
+          {total === 0 ? null : (
+            <button
+              type="button"
+              className="sk-btn round-log-all round-all-guesses"
+              aria-expanded={all}
+              data-testid="all-guesses"
+              onClick={() => {
+                setAll((was) => !was);
+              }}
+            >
+              {all ? 'Closest only' : `All guesses (${formatNumber(total)})`}
+            </button>
+          )}
+        </header>
+      </PanelHead>
       {all ? (
         <div className="round-closest-all" data-testid="result-history">
           {p.history}

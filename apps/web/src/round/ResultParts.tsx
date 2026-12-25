@@ -17,7 +17,7 @@
  *                 each in name order: nobody is placed, and no count of a player's choices is
  *                 shown, which would show their switches (02e §9, T343).
  *                 Moved out of ./ResultScreen to keep each file under the size limit.
- * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), @seasonal/kit/react (useDockView), @smg/ui (highlight),
+ * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), @seasonal/kit/react (useDockView), @smg/ui (highlight, PanelHead: the heading above a panel's scrolling body),
  *                 ../season/*, ./PlayerName
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/03-seasonal-specials.md §5
@@ -25,7 +25,7 @@
 import { SeasonIcon, useDockView } from '@seasonal/kit/react';
 import type { RoundStateView } from '@smg/contracts';
 import { compareNames, formatNumber, type PlayerMark } from '@smg/game-sdk';
-import { useHighlightRow } from '@smg/ui';
+import { PanelHead, useHighlightRow } from '@smg/ui';
 import { useState, type ReactElement, type ReactNode } from 'react';
 
 import { figureOf, PlayerName } from './PlayerName.js';
@@ -236,10 +236,12 @@ export function Placings(p: PlacingsProps): ReactElement {
   return (
     <div className="round-placings">
       {titled ? (
-        <div className="round-placings-head">
-          {p.title}
-          {button}
-        </div>
+        <PanelHead>
+          <div className="round-placings-head">
+            {p.title}
+            {button}
+          </div>
+        </PanelHead>
       ) : null}
       <PlacingsTable {...p} shown={shown} />
       <div className="round-placings-foot">

@@ -65,6 +65,9 @@ function partOf(p: RoomProps, which: 'reveal' | 'history'): ReactElement {
 // 2026-12-03), the other lists keep one row. All grow with the room.
 const PLACES = 3;
 const ONE = 1;
+// The standings keep their head and the viewer's row (two lines, stuck at the box's foot) in sight: a floor of one row left the
+// row alone in the box, the head and the table's columns hidden.
+const STANDINGS = 2;
 
 // The first part: the end in words with the proof, the stage, the placings.
 function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
@@ -144,7 +147,7 @@ function RoomLists(
           head={
             p.standings.length === 0 ? undefined : <h2 id="standings-title">Match standings</h2>
           }
-          floor={lists ? ONE : undefined}
+          floor={lists ? STANDINGS : undefined}
           data-sk-fit-fixed={lists ? '' : undefined}
         >
           <MatchStandings standings={p.standings} viewerKey={viewerKey} inPanel />

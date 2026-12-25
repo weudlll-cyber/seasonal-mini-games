@@ -22,6 +22,11 @@ html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more :i
   margin-block: 0;
 }
 
+/* The standings' heading stands above the box that scrolls: a gap under it, so rows passing under its edge never touch it. */
+html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more > h2 {
+  margin-bottom: calc(var(--fit, 1) * 3px);
+}
+
 /* The team result's and the standings' headings at the body's fitted size, one line each. */
 html[data-sk-view='desktop'] .round-result--room[data-next] .room-result-more h2 {
   font-size: var(--sk-fit-font-size-body);
