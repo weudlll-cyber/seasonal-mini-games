@@ -50,10 +50,16 @@ async function playGame(browser: Browser, game: string): Promise<string> {
   }
 }
 
+// The page is made of names and texts of a run: none may add markup. (e2e/host-page/server.ts is a
+// script of its own, with the same one-liner.)
+const escapeHtml = (s: string): string =>
+  s.replace(/[&<>"]/g, (c) => `&#${String(c.charCodeAt(0))};`);
+
 // One page and one summary over the games' own.
 function writeIndex(results: ReadonlyMap<string, string>): void {
   const lines = [...results].map(
-    ([game, said]) => `<li><a href="${game}/index.html">${game}</a>: ${said}</li>`,
+    ([game, said]) =>
+      `<li><a href="${escapeHtml(game)}/index.html">${escapeHtml(game)}</a>: ${escapeHtml(said)}</li>`,
   );
   writeFileSync(
     join(OUT, 'index.html'),

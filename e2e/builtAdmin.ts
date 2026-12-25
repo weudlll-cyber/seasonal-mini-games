@@ -81,7 +81,8 @@ function serveFile(
 ): void {
   const name = url.replace(/^\/admin\//, '').split('?')[0] || 'index.html';
   const file = path.join(dir, path.normalize(name));
-  if (!file.startsWith(dir)) {
+  const inside = path.relative(dir, file);
+  if (inside === '..' || inside.startsWith(`..${path.sep}`) || path.isAbsolute(inside)) {
     res.writeHead(404).end();
     return;
   }

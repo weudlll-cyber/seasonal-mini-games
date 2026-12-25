@@ -112,7 +112,8 @@ test.afterAll(async () => {
   }
   sql(
     `DELETE FROM smg.accounts WHERE id IN (SELECT ei.account_id FROM smg.external_identities ei
-     JOIN smg.identity_providers p ON p.id = ei.provider_id WHERE p.issuer = '${host.issuer}')`,
+     JOIN smg.identity_providers p ON p.id = ei.provider_id
+     WHERE p.issuer = '${host.issuer.replaceAll("'", "''")}')`,
   );
   await call(admin, 'DELETE', `/admin/identity-providers/${providerId}`);
   await call(admin, 'DELETE', `/admin/embed-origins?origin=${encodeURIComponent(HOST_ORIGIN)}`);
