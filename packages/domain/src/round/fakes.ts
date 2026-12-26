@@ -30,7 +30,7 @@ import { createRound } from './lifecycle.js';
 import { stepRound } from './step.js';
 import type { RoundCommand, RoundDeps, RoundEvent, RoundState, StepResult } from './types.js';
 
-export interface Pick {
+export interface PickAction {
   readonly value: number;
 }
 type PickState = Readonly<Record<string, number>>;
@@ -39,7 +39,7 @@ type PickEvent =
   | { readonly type: 'special'; readonly name: string; readonly index: number };
 type PickSecrets = Readonly<Record<string, number>>;
 
-export const pickGame: GameModule<PickState, Pick, PickEvent, null, PickSecrets> = {
+export const pickGame: GameModule<PickState, PickAction, PickEvent, null, PickSecrets> = {
   meta: {
     id: 'pick',
     name: 'Pick',
@@ -106,7 +106,7 @@ export function fixedRng(secret: number): RoundRng {
 }
 
 type PickRound = RoundState<PickState, null>;
-type PickEvents = RoundEvent<PickEvent, Pick, null>[];
+type PickEvents = RoundEvent<PickEvent, PickAction, null>[];
 
 export function config(change: Partial<PlatformRoundConfig> = {}): PlatformRoundConfig {
   return { ...readPlatformRound(resolveSettings(PLATFORM_ROUND_SETTINGS, {})), ...change };
@@ -116,7 +116,8 @@ export function config(change: Partial<PlatformRoundConfig> = {}): PlatformRound
 export class PickDriver {
   state: PickRound;
   readonly log: PickEvents;
-  private readonly deps: { secrets: PickSecrets | null };
+  // Derived once the game exists, as the application's RoundSession does (roundSession.ts).
+  private derived: PickSecrets | null = null;
 
   constructor(
     change: Partial<PlatformRoundConfig> = {},
@@ -125,7 +126,7 @@ export class PickDriver {
     // A variant of the pick game for a test of one contract feature (extraCooldownMs, T120).
     private readonly module: typeof pickGame = pickGame,
   ) {
-    const created = createRound<PickState, Pick, PickEvent, null>({
+    const created = createRound<PickState, PickAction, PickEvent, null>({
       roundId: 'r1',
       // Specials and the inactivity limit (O71) only where a test asks for them.
       config: config({ specialOn: false, inactivityLimitMs: 0, ...change }),
@@ -135,28 +136,27 @@ export class PickDriver {
     });
     this.state = created.state;
     this.log = [created.event];
-    this.deps = { secrets: null };
   }
 
-  run(cmd: RoundCommand<Pick>): StepResult<PickState, Pick, PickEvent, null> {
-    const deps: RoundDeps<PickState, Pick, PickEvent, null, PickSecrets> = {
+  run(cmd: RoundCommand<PickAction>): StepResult<PickState, PickAction, PickEvent, null> {
+    const deps: RoundDeps<PickState, PickAction, PickEvent, null, PickSecrets> = {
       module: this.module,
-      secrets: this.deps.secrets,
+      secrets: this.derived,
       rng: this.rng,
       seed: '5eed',
     };
     const result = stepRound(this.state, cmd, deps);
     this.state = result.state;
     this.log.push(...result.events);
-    if (this.deps.secrets === null && this.state.game !== null) {
+    if (this.derived === null && this.state.game !== null) {
       const input = roundInput(this.state, rosterPlayers(this.state));
-      this.deps.secrets = this.module.deriveSecrets(input, this.rng);
+      this.derived = this.module.deriveSecrets(input, this.rng);
     }
     return result;
   }
 
   get secrets(): PickSecrets | null {
-    return this.deps.secrets;
+    return this.derived;
   }
 
   // Countdown at 0 with the given players, so the round opens at the countdown's end.
