@@ -149,6 +149,12 @@ describe('Mind Games pre-picks (02e §7)', () => {
     expect(action?.({ picks: { '2': 'spring' } }, 2, cfg)).toEqual(pick('spring'));
   });
 
+  it('gives no pick for prefs its schema does not read', () => {
+    const cfg = roundWith().cfg;
+    expect(action?.({ hide: true }, 1, cfg)).toBeNull();
+    expect(action?.(null, 1, cfg)).toBeNull();
+  });
+
   it('refuses a pre-picked All in a round without All like any choice', () => {
     const a = action?.(prefs, 3, roundWith().cfg);
     expect(a).toEqual(pick('all', true));
