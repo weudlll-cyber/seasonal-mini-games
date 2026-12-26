@@ -15,7 +15,7 @@
  *                 column; with more players than fit, only the standings scroll, inside their
  *                 own box (./summary.css). The server gives the figures; the page renders them.
  * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), ../lobby/games,
- *                 ../round/MatchStandings, ../round/result.css, ../season/*,
+ *                 ../round/MatchStandings, ../round/ResultTeams (points), ../round/result.css, ../season/*,
  *                 ../shell/router, ./ResultBar, ./summary.css
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §12; docs/spec/03-seasonal-specials.md §5
@@ -27,6 +27,7 @@ import type { ReactElement } from 'react';
 
 import { gameName, useGames } from '../lobby/games.js';
 import { MatchStandings } from '../round/MatchStandings.js';
+import { points } from '../round/ResultTeams.js';
 import { teamName } from '../season/season.js';
 import { hrefOf } from '../shell/router.js';
 import { ResultBar } from './ResultBar.js';
@@ -57,8 +58,8 @@ function Teams({ match }: { readonly match: MatchDetailsView }): ReactElement | 
       <ul className="round-teams-result match-summary-teams" data-testid="match-teams">
         {match.teamStandings.map((t) => (
           <li key={t.team}>
-            <SeasonIcon season={t.team} size="1rem" /> {teamName(t.team)}: {formatNumber(t.points)}{' '}
-            {t.points === 1 ? 'point' : 'points'}
+            <SeasonIcon season={t.team} size="1rem" /> {teamName(t.team)}:{' '}
+            {points(t.points, 'point')}
           </li>
         ))}
       </ul>

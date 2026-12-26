@@ -24,17 +24,11 @@ import type { RoundStateView } from '@smg/contracts';
 import type { ReactElement } from 'react';
 
 import type { FeedItem } from '../live/useRound.js';
-import { platformBanner } from './roundText.js';
+import { feedBanner } from './roundText.js';
 import './roundSpecials.css';
 
 // How long a banner stays (T142: 5 s).
 const BANNER_MS = 5_000;
-
-function textOf(event: unknown, game: GameWeb | null): string | null {
-  const e = event as { type?: string; event?: unknown };
-  if (e.type === 'Game') return game?.text.banner?.(e.event) ?? null;
-  return platformBanner(event);
-}
 
 // Frost at the opening: the round opened with answers held (night-5 review: Frost had no sign
 // of itself until the first guess).
@@ -54,7 +48,7 @@ export function eventBanner(
   // The feed is newest first.
   for (const item of feed) {
     if (now - item.at >= BANNER_MS) continue;
-    const text = textOf(item.event, game);
+    const text = feedBanner(item.event, game);
     if (text !== null) return text;
   }
   return null;

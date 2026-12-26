@@ -12,7 +12,7 @@
  *                 and save the whole answer as a file. A round without a proof, or one still
  *                 running, says so in one sentence.
  * Depends on:     react, @seasonal/kit/react (useApiGet), @smg/contracts (RoundStateView),
- *                 ../components/fields, ../season/*, ../shell/http, ./proof, ./ProofParts,
+ *                 ../components/fields, ../season/*, ../shell/http, ../shell/saveJson, ./proof, ./ProofParts,
  *                 ./boardsText, ./boards.css, ../round/result.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §10; docs/DECISIONS.md O9
@@ -23,8 +23,9 @@ import { useEffect, useState, type ReactElement } from 'react';
 
 import { Problem } from '../components/fields.js';
 import { api } from '../shell/http.js';
+import { saveJson } from '../shell/saveJson.js';
 import { refusalText } from './boardsText.js';
-import { downloadJson, readProof, seedMatches, type Proof, type ProofAnswer } from './proof.js';
+import { readProof, seedMatches, type Proof, type ProofAnswer } from './proof.js';
 import { Guesses, Secrets, Settings } from './ProofParts.js';
 import '../round/result.css';
 import './boards.css';
@@ -88,7 +89,7 @@ function Intro({
           type="button"
           className="sk-btn boards-more"
           onClick={() => {
-            downloadJson(`round-${roundId}-proof.json`, answer);
+            saveJson(`round-${roundId}-proof.json`, answer);
           }}
         >
           Download the proof

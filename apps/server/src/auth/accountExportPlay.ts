@@ -9,16 +9,16 @@
  *                 so never in the export; the account's moves are read only for rounds that have
  *                 ended or been aborted, so an export shows nothing of a round still running.
  * Depends on:     @smg/contracts (AccountExportView), ../db/pool
- * Used by:        ./accountExport
+ * Used by:        ./accountExport (also its `Part` type and `iso`)
  * Spec:           docs/PRIVACY-DATA.md; docs/spec/06-data-model-api-realtime.md §2
  */
 import type { AccountExportView } from '@smg/contracts';
 
 import type { DbPool } from '../db/pool.js';
 
-type Part<K extends keyof AccountExportView> = AccountExportView[K];
+export type Part<K extends keyof AccountExportView> = AccountExportView[K];
 
-const iso = (d: Date | null): string | null => d?.toISOString() ?? null;
+export const iso = (d: Date | null): string | null => d?.toISOString() ?? null;
 
 export async function matchesOf(pool: DbPool, id: string): Promise<Part<'matches'>> {
   const r = await pool.query<{

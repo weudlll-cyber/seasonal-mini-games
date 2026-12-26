@@ -21,6 +21,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { startSocketKit, type SocketKit, type Who } from './socketKit.js';
+import { pollUntil, sleep } from './waitKit.js';
 
 let kit: SocketKit;
 let code = '';
@@ -35,8 +36,6 @@ afterAll(async () => {
   await kit.close();
 });
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
-
 interface Details {
   readonly round: { readonly id: string; readonly status: string } | null;
   readonly myPrefs?: unknown;
@@ -46,15 +45,8 @@ interface Details {
 const details = async (who: Who) =>
   (await kit.clients[who].get(`/api/v1/matches/${code}`)).json<Details>();
 
-async function until(test: (d: Details) => boolean, ms = 30_000): Promise<Details> {
-  const end = Date.now() + ms;
-  for (;;) {
-    const d = await details('host');
-    if (test(d)) return d;
-    if (Date.now() > end) throw new Error(`timed out: ${JSON.stringify(d)}`);
-    await sleep(200);
-  }
-}
+const until = (test: (d: Details) => boolean, ms = 30_000): Promise<Details> =>
+  pollUntil(() => details('host'), test, { ms, pollMs: 200 });
 
 async function watch(who: Who): Promise<Socket> {
   const s = kit.open(kit.clients[who].cookie);

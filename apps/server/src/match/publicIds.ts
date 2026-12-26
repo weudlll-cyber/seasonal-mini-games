@@ -13,11 +13,12 @@
  *                 translated without waiting; forgotten when the match ends. `toPublic` replaces every account key it knows,
  *                 as a value and as an object key, anywhere in an answer; the game's own views
  *                 are translated the same way, without the game knowing.
- * Depends on:     ../db/pool
+ * Depends on:     ../db/pool, ./playerKey
  * Used by:        ./play, ../http/routes/matchDetails, ../http/routes/rounds, ../realtime/gateway
  * Spec:           docs/spec/05-security-threat-model.md §1; docs/spec/06-data-model-api-realtime.md §3.1, §4.4
  */
 import type { DbPool } from '../db/pool.js';
+import { isBotKey } from './playerKey.js';
 
 export type Numbers = ReadonlyMap<string, string>;
 
@@ -70,7 +71,7 @@ export class PlayerNumbers {
     const numbers = new Map<string, string>();
     let n = 0;
     for (const row of r.rows) {
-      if (row.player_key.startsWith('bot-')) continue;
+      if (isBotKey(row.player_key)) continue;
       n += 1;
       numbers.set(row.player_key, `p${String(n)}`);
     }

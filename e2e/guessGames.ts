@@ -20,6 +20,10 @@ import { call, fitsScreen, hostMenu, playerRow, roundOpen, type Person } from '.
 
 export const WIDE = { width: 1280, height: 720 };
 
+// Bomb Defusal's eight wire colours in the game's order, and a tap on one wire's button.
+export const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
+export const tap = (page: Page, wire: string) => page.getByTestId(`wire-${wire}`).click();
+
 type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 
 // The form: the game, the seed `acorn`, a season, fast specials (on by default), from the

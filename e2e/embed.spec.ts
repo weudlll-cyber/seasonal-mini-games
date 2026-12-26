@@ -12,7 +12,7 @@
  *                 same page from localhost:5420 (not on the list) cannot frame the game
  *                 (frame-ancestors) and its handoff is refused. The accounts the handoff made are
  *                 removed (in the database, as they have no password), then the provider and origin.
- * Depends on:     @playwright/test, node:child_process, ./testStack, ./play
+ * Depends on:     @playwright/test, node:child_process, ./hostSite, ./testStack, ./play
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 8); docs/spec/07-integration.md §1;
  *                 Bingo 07 §2.2, §3.3, §3.4
  */
@@ -20,6 +20,7 @@ import { execFileSync } from 'node:child_process';
 
 import { expect, test } from '@playwright/test';
 
+import { registerHostSite, removeHostSite } from './hostSite.js';
 import {
   CLIENT_URL,
   COMPOSE_FILE,
@@ -31,7 +32,6 @@ import {
 } from './testStack.js';
 import { abortMatch, call, person, type Person } from './play.js';
 
-const HOST_ORIGIN = HOST_PAGE_URL;
 const OTHER_ORIGIN = 'http://localhost:5420';
 
 interface HostKey {
@@ -76,33 +76,8 @@ function sql(statement: string): void {
 test.beforeAll(async ({ browser, request }) => {
   host = (await (await request.get(`${HOST_PAGE_URL}/public-key`)).json()) as HostKey;
   admin = await person(browser, 'admin');
-  const body = {
-    name: 'Test host site',
-    issuer: host.issuer,
-    allowedAlgs: ['EdDSA'],
-    jwksUrl: null,
-    pinnedPublicKey: host.publicKey,
-    roleMapping: {},
-    enabled: true,
-  };
   // The host page draws a new key at every start: an earlier run's provider gets the new one.
-  const listed = await call<{ providers: { id: string; issuer: string }[] }>(
-    admin,
-    'GET',
-    '/admin/identity-providers',
-  );
-  const known = listed.providers.find((p) => p.issuer === host.issuer);
-  if (known === undefined) {
-    providerId = (await call<{ id: string }>(admin, 'POST', '/admin/identity-providers', body)).id;
-  } else {
-    providerId = known.id;
-    await call(admin, 'PUT', `/admin/identity-providers/${providerId}`, body);
-  }
-  await call(admin, 'POST', '/admin/embed-origins', {
-    origin: HOST_ORIGIN,
-    label: 'Test host site',
-    allowAuthHandoff: true,
-  });
+  providerId = await registerHostSite(admin, request);
 });
 
 test.afterAll(async () => {
@@ -115,8 +90,7 @@ test.afterAll(async () => {
      JOIN smg.identity_providers p ON p.id = ei.provider_id
      WHERE p.issuer = '${host.issuer.replaceAll("'", "''")}')`,
   );
-  await call(admin, 'DELETE', `/admin/identity-providers/${providerId}`);
-  await call(admin, 'DELETE', `/admin/embed-origins?origin=${encodeURIComponent(HOST_ORIGIN)}`);
+  await removeHostSite(admin, providerId);
   await admin.ctx.close();
 });
 

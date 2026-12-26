@@ -8,15 +8,15 @@
  *                 secret; a leaked secret is then the only way its digits can appear in a
  *                 view or event. `solve` guesses a player's own number, for the check that a
  *                 solved player sees no other secret (O25).
- * Depends on:     @smg/game-sdk (ConformanceKit), ./rules, ./secrets, ./settings
+ * Depends on:     @smg/game-sdk (ConformanceKit, resolveSettings), ./rules, ./secrets, ./settings
  * Used by:        ./index, games/registry
  * Spec:           docs/spec/09-testing-strategy.md §3 P2
  */
-import type { ConformanceKit } from '@smg/game-sdk';
+import { resolveSettings, type ConformanceKit } from '@smg/game-sdk';
 
 import type { GuessAction } from './rules.js';
 import type { Secrets } from './secrets.js';
-import type { GtnConfig } from './settings.js';
+import { gtnSettings, type GtnConfig } from './settings.js';
 
 const SHARED = 777_777;
 const FIRST_INDIVIDUAL = 900_001;
@@ -28,19 +28,7 @@ export const gtnConformance: ConformanceKit<GuessAction, GtnConfig, Secrets> = {
     secretMode: mode,
     season: 'spring',
     halving: false,
-    config: {
-      rangeLow: 1,
-      rangeHigh: 1_000_000,
-      rangeVisible: true,
-      feedbackVisibility: 'full',
-      comments: true,
-      thresholds: { wayOff: 50, cold: 25, cool: 10, warm: 3, hot: 1 },
-      trendPercent: 33,
-      repeatGuessRejected: true,
-      springHintType: 'lastDigit',
-      autumnMinRemaining: 10,
-      halvingMinRangeSize: 8,
-    },
+    config: { ...gtnSettings.read(resolveSettings(gtnSettings.defs, {})), rangeHigh: 1_000_000 },
   }),
   sentinels: (input) => {
     if (input.secretMode === 'shared') {

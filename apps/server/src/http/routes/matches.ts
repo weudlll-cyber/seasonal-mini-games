@@ -12,13 +12,15 @@
  *                 pre-picks (./prefs, `myPrefs` in the details). A match's details for its
  *                 viewer are ./matchDetails'. The host switches "Show on the website" while the
  *                 match is open (`PUT …/website`, O125, ../../match/website).
- * Depends on:     fastify, zod, @smg/application, @smg/contracts (match limits), ../../match/*, ./matchDetails,
+ * Depends on:     fastify, zod, @smg/application, @smg/contracts (match limits), @smg/game-sdk (SEASONS),
+ *                 ../../match/*, ./matchDetails,
  *                 ../../round/guessLimits, ./adminGuard
  * Used by:        ../app
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1; docs/spec/02-game-guess-the-number.md §2
  */
 import type { SettingsService } from '@smg/application';
 import { MATCH_PLAYERS_MAX, MATCH_PLAYERS_MIN, MATCH_TITLE_MAX } from '@smg/contracts';
+import { SEASONS } from '@smg/game-sdk';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 
@@ -34,7 +36,6 @@ import { PlayError } from '../../match/playError.js';
 import { setShowOnWebsite } from '../../match/website.js';
 import { permitted } from './adminGuard.js';
 
-const TEAMS = ['spring', 'summer', 'autumn', 'winter'] as const;
 const openBody = z
   .object({
     gameId: z.string().min(1).max(40),
@@ -52,7 +53,7 @@ const listQuery = z.object({
   status: z.enum(['lobby', 'open', 'closed', 'aborted']).optional(),
   game: z.string().max(40).optional(),
 });
-const teamBody = z.object({ team: z.enum(TEAMS) }).strict();
+const teamBody = z.object({ team: z.enum(SEASONS) }).strict();
 const abortBody = z.object({ reason: z.string().trim().min(1).max(200) }).strict();
 const websiteBody = z.object({ show: z.boolean() }).strict();
 

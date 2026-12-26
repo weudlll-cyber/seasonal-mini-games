@@ -17,15 +17,21 @@
  *                 solve, a timeout, Heatwave's announcement at its first step only (O47),
  *                 Spring Herald, the round opening and ending), and the banner of a platform
  *                 special (Heatwave, Spring Herald, O35); a game's own rows and banners come
- *                 from the game's text.
- * Depends on:     @smg/contracts (shapes), @seasonal/kit (clockText), @smg/game-sdk (FeedLine, formatNumber)
- * Used by:        ./RoundScreen, ./ResultScreen, ./RoundLog, ./SpecialBanner, ./InputRow,
+ *                 from the game's text (`feedLine` and `feedBanner` choose between the two), and
+ *                 the special's one plain sentence, the game's own or the platform's (`ruleOf`,
+ *                 T119).
+ * Depends on:     @smg/contracts (shapes), @seasonal/kit (clockText), @smg/game-sdk (FeedLine, formatNumber),
+ *                 @smg-game/registry/web (types), ../season/season (SPECIALS)
+ * Used by:        ./RoundScreen, ./ResultScreen, ./RoundLog, ./SpecialBanner, ./RoundIntro, ./InputRow,
  *                 ./InactivityLine, ./FocusBar, ../match/HostMenu
  * Spec:           docs/spec/02-game-guess-the-number.md §8, §9, §12; docs/spec/03-seasonal-specials.md §2
  */
-import type { RoundStateView } from '@smg/contracts';
+import type { GameWeb } from '@smg-game/registry/web';
+import type { RoundStateView, SeasonName } from '@smg/contracts';
 import { clockText } from '@seasonal/kit';
 import { formatNumber, type FeedLine } from '@smg/game-sdk';
+
+import { SPECIALS } from '../season/season.js';
 
 const CODES: Readonly<Record<string, string>> = {
   ROUND_NOT_OPEN: 'The round has not opened yet.',
@@ -247,3 +253,27 @@ export function platformLine(event: unknown, names: Names, found?: string): Feed
       return null;
   }
 }
+
+// The game's own event inside a feed event (wrapped as Game), or null for a platform event.
+function gameEventOf(event: unknown): { readonly event: unknown } | null {
+  const e = event as { type?: string; event?: unknown };
+  return e.type === 'Game' ? { event: e.event } : null;
+}
+
+// The list row of one feed event: a game event is the game's to word; a solve's row takes the
+// game's words for finding (O137).
+export function feedLine(event: unknown, game: GameWeb | null, names: Names): FeedLine | null {
+  const own = gameEventOf(event);
+  if (own !== null) return game?.text.event(own.event, names) ?? null;
+  return platformLine(event, names, game?.text.found);
+}
+
+// The banner of one feed event: a game event is the game's to word (its `banner` hook).
+export function feedBanner(event: unknown, game: GameWeb | null): string | null {
+  const own = gameEventOf(event);
+  return own === null ? platformBanner(event) : (game?.text.banner?.(own.event) ?? null);
+}
+
+// The special's sentence: the game's own words, or the platform's.
+export const ruleOf = (game: GameWeb | null, season: SeasonName): string =>
+  game?.text.specialRule?.(season) ?? SPECIALS[season].rule;

@@ -39,21 +39,13 @@ import { EventLine, GuessLine } from './GuessLine.js';
 import { OthersLine } from './OthersLine.js';
 import { roundMarks } from './playerMarks.js';
 import { SpecialBanner } from './SpecialBanner.js';
-import { actionCount, actionWords, platformLine } from './roundText.js';
+import { actionCount, actionWords, feedLine } from './roundText.js';
 import './roundLog.css';
 import './roundRows.css';
 
 type Row =
   | { readonly kind: 'guess'; readonly key: string; readonly at: number; readonly guess: GuessRow }
   | { readonly kind: 'event'; readonly key: string; readonly at: number; readonly line: FeedLine };
-
-// The row of one feed item: a game event (wrapped as Game) is the game's to word; a solve's
-// row takes the game's words for finding (O137).
-function lineOf(event: unknown, game: GameWeb | null, names: RoundStateView['names']) {
-  const e = event as { type?: string; event?: unknown };
-  if (e.type === 'Game') return game?.text.event(e.event, names) ?? null;
-  return platformLine(event, names, game?.text.found);
-}
 
 // The compact list's way to the whole list: its panel's state and opening button.
 export interface MoreRows {
@@ -89,7 +81,7 @@ function guessesOf(p: LogProps): Row[] {
 
 function eventsOf(p: LogProps): Row[] {
   return p.feed.flatMap((item): Row[] => {
-    const line = lineOf(item.event, p.game, p.state.names);
+    const line = feedLine(item.event, p.game, p.state.names);
     return line === null ? [] : [{ kind: 'event', key: `e${item.key}`, at: item.at, line }];
   });
 }
@@ -114,6 +106,22 @@ const LIST_IDS = { main: 'guess-list', all: 'all-list' } as const;
 const showsOthers = (p: LogProps): boolean =>
   p.kind === 'main' && p.phone && p.state.secretMode === 'individual';
 
+// "Log (N)": the button to the whole list, in the list's head and in a scene game's head.
+export function LogButton(p: { readonly more: MoreRows; readonly count: number }): ReactElement {
+  return (
+    <button
+      ref={p.more.button}
+      type="button"
+      className="sk-btn round-log-all"
+      aria-expanded={p.more.open}
+      data-testid="list-all"
+      onClick={p.more.toggle}
+    >
+      Log ({p.count})
+    </button>
+  );
+}
+
 // The one-line head: what the list holds, the banner in its place while one shows, "Log".
 function Head(p: LogProps & { readonly count: number; readonly all: number }): ReactElement {
   const banner = p.banner ?? null;
@@ -125,18 +133,7 @@ function Head(p: LogProps & { readonly count: number; readonly all: number }): R
           {actionCount(p.state, p.count)}
         </span>
       ) : null}
-      {p.more === undefined ? null : (
-        <button
-          ref={p.more.button}
-          type="button"
-          className="sk-btn round-log-all"
-          aria-expanded={p.more.open}
-          data-testid="list-all"
-          onClick={p.more.toggle}
-        >
-          Log ({p.all})
-        </button>
-      )}
+      {p.more === undefined ? null : <LogButton more={p.more} count={p.all} />}
     </div>
   );
 }

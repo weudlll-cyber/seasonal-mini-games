@@ -14,12 +14,13 @@
  *                 count and shows the fallen numbers, "+N more" opening every one, closed by
  *                 its Close button (after a reload at that size, O208). The match is aborted at
  *                 the end.
- * Depends on:     @playwright/test, ./play, @seasonal/kit/testing
+ * Depends on:     @playwright/test, ./guessGames, ./play, @seasonal/kit/testing
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 18); docs/spec/03-seasonal-specials.md §2.3
  */
 import { expect, test, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
 
+import { WIDE } from './guessGames.js';
 import {
   abortMatch,
   call,
@@ -30,8 +31,6 @@ import {
   roundOpen,
   type Person,
 } from './play.js';
-
-const WIDE = { width: 1280, height: 720 };
 
 interface Seen {
   readonly value: number | null;

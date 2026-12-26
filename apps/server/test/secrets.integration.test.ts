@@ -24,6 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { signIn } from './session.js';
 import { startSocketKit, type SocketKit, type Who } from './socketKit.js';
+import { sleep } from './waitKit.js';
 
 let kit: SocketKit;
 const opened: string[] = [];
@@ -72,7 +73,6 @@ function idLeaks(value: unknown, ids: readonly string[]): string[] {
   return found;
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const PLAYERS: Who[] = ['player-1', 'player-2'];
 const WATCHERS = ['host', 'player-1', 'player-2', 'player-3'] as const;
 

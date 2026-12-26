@@ -16,13 +16,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
 
-import { direct, WIDE } from './guessGames.js';
+import { direct, tap, WIDE, WIRES } from './guessGames.js';
 import { abortMatch, closeAll, hostMenu, ownRankRow, person } from './play.js';
 
-const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
 const FULL_HD = { width: 1920, height: 1080 };
-
-const tap = (page: Page, wire: string) => page.getByTestId(`wire-${wire}`).click();
 
 // How many lines the help line takes: its height over its line height.
 const helpLines = (page: Page) =>

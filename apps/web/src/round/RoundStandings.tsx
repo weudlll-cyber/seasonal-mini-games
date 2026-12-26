@@ -20,7 +20,7 @@
  *                 summary (./MatchStandings).
  * Depends on:     react, @smg/ui (RoomPanel),
  *                 @smg/contracts (MatchStandingView, PlayerResultView),
- *                 @smg/game-sdk (formatNumber), ./PlayerName
+ *                 @smg/game-sdk (formatNumber), ./PlayerName, ./resultRules
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02e-game-mind-games.md §9; docs/spec/02-game-guess-the-number.md §9
  */
@@ -29,13 +29,11 @@ import { formatNumber } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
 import { PlayerName } from './PlayerName.js';
+import { TOP_PLACES } from './resultRules.js';
 import { RoomPanel } from '@smg/ui';
 
-// The places that are always whole (the owner's rule of 2026-12-03).
-const PLACES = 3;
-
 // This round's points as the reference writes them: "+1", "0", "—" when not in the round.
-const roundText = (points: number | undefined): string =>
+const pointsText = (points: number | undefined): string =>
   points === undefined ? '—' : points > 0 ? `+${formatNumber(points)}` : '0';
 
 function Row(p: {
@@ -55,7 +53,7 @@ function Row(p: {
           kept
         />
       </span>
-      <span className="round-standing-round">{roundText(p.points)}</span>
+      <span className="round-standing-round">{pointsText(p.points)}</span>
       <span className="round-standing-total">{formatNumber(p.s.points)}</span>
     </li>
   );
@@ -90,7 +88,7 @@ function OwnLine(p: {
     >
       <span className="round-standing-place">{formatNumber(own.rank)}</span>
       <span className="round-standing-name">You · place {formatNumber(own.rank)}</span>
-      <span className="round-standing-round">{roundText(p.round)}</span>
+      <span className="round-standing-round">{pointsText(p.round)}</span>
       <span className="round-standing-total">{formatNumber(own.points)}</span>
     </p>
   );
@@ -119,7 +117,7 @@ export function RoundStandings(p: {
       label="Standings"
       aria-labelledby="round-standings-title"
       data-testid="round-standings"
-      floor={p.boxed ? PLACES : undefined}
+      floor={p.boxed ? TOP_PLACES : undefined}
       data-sk-fit-fixed={p.boxed ? '' : undefined}
       head={<Head title={title} count={n} />}
     >

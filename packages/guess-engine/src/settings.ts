@@ -8,18 +8,13 @@
  *                 with their bounds and status in one place; the help line of visibility and of
  *                 the repeat rule is the game's own, so each says "number", "code", "cell" in
  *                 its terms. Reading their frozen values into the engine's config.
- * Depends on:     @smg/game-sdk (SettingDef, SettingValue), ./state (GuessConfig, Visibility)
+ * Depends on:     @smg/game-sdk (SettingDef, SettingValue, host, admin, owner, proposal), ./state (GuessConfig, Visibility)
  * Used by:        ./index, games/* (their settings)
  * Spec:           docs/spec/08-admin-settings.md §3; docs/spec/04-software-architecture.md §4.7
  */
-import type { SettingDef, SettingValue } from '@smg/game-sdk';
+import { admin, host, owner, proposal, type SettingDef, type SettingValue } from '@smg/game-sdk';
 
 import type { GuessConfig, Visibility } from './state.js';
-
-const GAME_ADMIN = 'settings.game.edit';
-const host = { editPermission: GAME_ADMIN, hostChooses: true, running: 'frozen' } as const;
-const admin = { editPermission: GAME_ADMIN, hostChooses: false, running: 'frozen' } as const;
-const owner = (decision: string) => ({ status: 'owner', decision, spec: '08 §3' }) as const;
 
 export function visibilityDef(help: string): SettingDef {
   return {
@@ -53,8 +48,7 @@ export const TREND_DEF: SettingDef = {
   min: 0,
   max: 100,
   unit: '%',
-  status: 'proposal',
-  spec: '08 §3',
+  ...proposal,
   ...admin,
 };
 

@@ -22,6 +22,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { signIn, type Client } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
+import { sleep } from './waitKit.js';
 
 let feedBody: unknown = null;
 let feed: Server;
@@ -39,7 +40,6 @@ async function startFeed(): Promise<string> {
 let kit: SocketKit;
 let admin: Client;
 const opened: string[] = [];
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Reads `read` until `done` holds or 20 s pass, and gives the last value: a special fires on
 // the server's schedule, which a busy machine runs late, so a fixed margin after it raced it

@@ -7,19 +7,20 @@
  *                 three, smg.accounts.steps) by player key, for the keys that have any; and the
  *                 optional `steps` field of a view row, left out when there are none, so a
  *                 standalone install sends no steps at all.
- * Depends on:     @smg/contracts (types), ../db/pool
+ * Depends on:     @smg/contracts (types), ../db/pool, ./playerKey
  * Used by:        ../http/routes/matchDetails, ../http/routes/rounds, ../league/boards, ../league/profiles
  * Spec:           docs/spec/07-integration.md §7; docs/spec/06-data-model-api-realtime.md §3.1
  */
 import type { PlayerStepView } from '@smg/contracts';
 
 import type { DbPool } from '../db/pool.js';
+import { accountKeys } from './playerKey.js';
 
 type StepsByKey = Readonly<Record<string, readonly PlayerStepView[]>>;
 
 // Steps for player keys (account ids; a bot's key has none), only the keys that have some.
 export async function playerSteps(pool: DbPool, keys: readonly string[]): Promise<StepsByKey> {
-  const accounts = keys.filter((k) => !k.startsWith('bot-'));
+  const accounts = accountKeys(keys);
   if (accounts.length === 0) return {};
   const r = await pool.query<{ id: string; steps: PlayerStepView[] }>(
     `SELECT id::text, steps FROM smg.accounts

@@ -8,27 +8,22 @@
  *                 every row, so no guess hits or touches a target; a leaked target is then the
  *                 only way its pair `"x":28,"y":26` can appear in a view or event. `solve` guesses a
  *                 player's own target, for the check that a solved player sees no other (O25).
- * Depends on:     @smg/game-sdk (ConformanceKit), ./rules, ./secrets, ./settings
+ * Depends on:     @smg/game-sdk (ConformanceKit, resolveSettings), ./rules, ./secrets, ./settings
  * Used by:        ./index, games/registry
  * Spec:           docs/spec/09-testing-strategy.md §3 P2, §4.1
  */
-import type { ConformanceKit } from '@smg/game-sdk';
+import { resolveSettings, type ConformanceKit } from '@smg/game-sdk';
 
 import type { Cell } from './geometry.js';
 import type { GuessAction } from './rules.js';
 import { cellOf, ruleOf, type Secrets, type Target } from './secrets.js';
-import type { StConfig } from './settings.js';
+import { stSettings, type StConfig } from './settings.js';
 
 const CONFIG: StConfig = {
+  ...stSettings.read(resolveSettings(stSettings.defs, {})),
   width: 30,
   height: 30,
   feedback: 'direction',
-  feedbackVisibility: 'full',
-  comments: true,
-  trendPercent: 33,
-  repeatGuessRejected: true,
-  autumnMinCellsLeft: 10,
-  halvingMinCells: 16,
 };
 
 const target = (c: Cell): Target => ({ ...c, rule: ruleOf(CONFIG) });

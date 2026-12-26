@@ -19,7 +19,7 @@
  *                 icon and no special block.
  * Depends on:     react, @seasonal/kit/react (StartCard), @smg/contracts,
  *                 @smg-game/registry/web (types), ../live/socket (the clock offset),
- *                 ../season/*, ./roundText, ./SeasonPill (ruleOf), ./roundIntro.css
+ *                 ../season/*, ./roundText, ./roundIntro.css
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §2, §6
  */
@@ -30,8 +30,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import { useClockOffset } from '../live/socket.js';
 import { NO_SPECIAL, SEASON_NAMES, SPECIALS } from '../season/season.js';
-import { seconds } from './roundText.js';
-import { ruleOf } from './SeasonPill.js';
+import { ruleOf, seconds } from './roundText.js';
 import './roundIntro.css';
 
 // The season's special and its sentence, or "No special this round.".

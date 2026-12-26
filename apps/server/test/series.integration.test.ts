@@ -24,6 +24,7 @@ import { setSettings } from './chatKit.js';
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { signIn } from './session.js';
 import { startSocketKit, type SocketKit, type Who } from './socketKit.js';
+import { pollUntil, sleep } from './waitKit.js';
 
 let kit: SocketKit;
 const opened: string[] = [];
@@ -37,8 +38,6 @@ afterAll(async () => {
     await kit.clients.host.post(`/api/v1/matches/${code}/abort`, { reason: 'test done' });
   await kit.close();
 });
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 
 interface Details {
   readonly status: string;
@@ -60,15 +59,8 @@ const details = async (code: string) =>
 // (MG-MERGE-3).
 const POLL_MS = 1_000;
 
-async function until(code: string, test: (d: Details) => boolean, ms = 30_000): Promise<Details> {
-  const end = Date.now() + ms;
-  for (;;) {
-    const d = await details(code);
-    if (test(d)) return d;
-    if (Date.now() > end) throw new Error(`timed out: ${JSON.stringify(d)}`);
-    await sleep(POLL_MS);
-  }
-}
+const until = (code: string, test: (d: Details) => boolean, ms = 30_000): Promise<Details> =>
+  pollUntil(() => details(code), test, { ms, pollMs: POLL_MS });
 
 async function seriesMatch(): Promise<{ code: string; sockets: Socket[] }> {
   const r = await kit.clients.host.post('/api/v1/matches', {

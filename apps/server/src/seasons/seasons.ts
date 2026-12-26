@@ -11,7 +11,8 @@
  *                 The current season is usable only while younger than `inSeason.staleAfterH`
  *                 (03 §3). Today is a halving day when `halving_days` lists the date of today
  *                 in `halving.timeZone` (03 §4). Unknown fields of the feed are ignored.
- * Depends on:     zod, @smg/application (settings), @smg/contracts (the poll default), ../db/pool,
+ * Depends on:     zod, @smg/application (settings), @smg/contracts (the poll default),
+ *                 @smg/game-sdk (SEASONS), ../db/pool,
  *                 ../integration/outbound
  *                 `publicFeed` is the same contract as the game's own public answer
  *                 (`GET /api/v1/public/season`, 07 §5).
@@ -20,13 +21,13 @@
  */
 import type { SettingsService } from '@smg/application';
 import { IN_SEASON_POLL_DEFAULT_S } from '@smg/contracts';
-import type { Season } from '@smg/game-sdk';
+import { SEASONS, type Season } from '@smg/game-sdk';
 import { z } from 'zod';
 
 import type { DbPool } from '../db/pool.js';
 import { fetchJson } from '../integration/outbound.js';
 
-const SEASON = z.enum(['spring', 'summer', 'autumn', 'winter']);
+const SEASON = z.enum(SEASONS);
 const feedSchema = z.object({
   v: z.literal(1),
   inSeason: z.object({ season: SEASON, token: z.string().min(1).max(40), since: z.iso.datetime() }),

@@ -16,7 +16,7 @@
  *                 mode (O66) the rule has no effect at all, a JWT provider or not: the proxy
  *                 headers carry no links, and the admin app does not show it (DECISIONS T222).
  *                 `rosterAdmission` binds the rules to the install for the match use cases.
- * Depends on:     @smg/application (SettingsService), @smg/game-sdk (RosterPlayer), ../db/pool
+ * Depends on:     @smg/application (SettingsService), @smg/game-sdk (RosterPlayer), ../db/pool, ./playerKey
  * Used by:        ./play, ../round/runtime, ../http/routes/adminSettings
  * Spec:           docs/spec/05-security-threat-model.md §6; docs/spec/07-integration.md §4
  */
@@ -24,6 +24,7 @@ import type { SettingsService } from '@smg/application';
 import type { RosterPlayer } from '@smg/game-sdk';
 
 import type { DbPool } from '../db/pool.js';
+import { accountKeys, isBotKey } from './playerKey.js';
 
 export const LINKED_CHAT = 'antiMulti.requireLinkedChat';
 export const LINKED_CHAT_UNAVAILABLE =
@@ -37,8 +38,7 @@ export async function linkedChatAvailable(pool: DbPool): Promise<boolean> {
   return r.rowCount === 1;
 }
 
-const accounts = (players: readonly RosterPlayer[]) =>
-  players.map((p) => p.playerId).filter((k) => !k.startsWith('bot-'));
+const accounts = (players: readonly RosterPlayer[]) => accountKeys(players.map((p) => p.playerId));
 
 // Accounts at least `hours` old.
 async function aged(pool: DbPool, keys: readonly string[], hours: number): Promise<Set<string>> {
@@ -83,7 +83,7 @@ async function admitted(
   const tied = needLink ? await linked(pool, keys) : null;
   return players.filter(
     (p) =>
-      p.playerId.startsWith('bot-') ||
+      isBotKey(p.playerId) ||
       ((old === null || old.has(p.playerId)) && (tied === null || tied.has(p.playerId))),
   );
 }

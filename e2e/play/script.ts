@@ -6,20 +6,23 @@
  * Responsibility: host, player, player who is timed out and spectator, each brought to the demo
  *                 match's lobby in every window; the phase is read from the host's watched page.
  *                 The probe's declarations are the sweep's.
- * Depends on:     @playwright/test, @seasonal/kit/testing (types), ../sweepLooks, ./driver, ./stage
+ * Depends on:     @playwright/test, @seasonal/kit/testing (types), ../review/screens, ../sweepLooks,
+ *                 ./driver, ./stage
  * Used by:        ../play.spec
  * Spec:           docs/spec/09-testing-strategy.md §7; kit HANDBOOK "The played match"
  */
 import type { Page } from '@playwright/test';
 import type { PlayRole, PlayScript } from '@seasonal/kit/testing';
 
+import { MEMBERS } from '../review/screens.js';
 import { DECLARED, ROWS, SHEET, stageOverlapsOf } from '../sweepLooks.js';
 
 import { drive, startDemo } from './driver.js';
 import { gameUrl, signIn } from './stage.js';
 
-// The preview's members: host, player, the player who never guesses, spectator.
-const HOST = 1001;
+// The preview's members (../review/screens) and the player who never guesses.
+const HOST = MEMBERS.host;
+const PLAYER_OUT = 1003;
 
 // What the host's page shows, as one of the script's phases; '' where it shows none.
 function shown(page: Page): Promise<string> {
@@ -71,9 +74,9 @@ export function demoScript(game: string, driver: Page): PlayScript {
     game,
     roles: [
       role('host', HOST, false, code),
-      role('player', 1002, true, code),
-      role('player-out', 1003, true, code),
-      role('spectator', 1004, false, code),
+      role('player', MEMBERS.player, true, code),
+      role('player-out', PLAYER_OUT, true, code),
+      role('spectator', MEMBERS.spectator, false, code),
     ],
     phases: phasesOf(game),
     start: async (pages) => {

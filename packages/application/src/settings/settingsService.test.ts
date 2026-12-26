@@ -19,7 +19,8 @@ import { describe, expect, it } from 'vitest';
 
 import type { AuditActor } from '../audit/ports.js';
 import { MemoryAuditLog, MemorySettingsStore } from '../fakes.js';
-import { SettingsService, type DocumentRule } from './settingsService.js';
+import type { DocumentRule } from './documentIssue.js';
+import { SettingsService } from './settingsService.js';
 
 const actor = (permissions: string[]): AuditActor => ({
   accountId: 'a1',

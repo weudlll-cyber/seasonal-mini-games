@@ -17,13 +17,12 @@
  *                 its plan's end and the host's hold (the last moves shown on the game screen
  *                 before the result, T380, T384), and the plan travels with the settings
  *                 (04 §4.8 rules 1 and 4).
- * Depends on:     @smg/game-sdk (definitions, checks, round keys)
+ * Depends on:     @smg/game-sdk (definitions, checks, round keys), ../settings/documentIssue
  * Used by:        ./roundSession tests, ../index, apps/server (round creation, settings service)
  * Spec:           docs/spec/08-admin-settings.md §1, §3, §3.4; docs/spec/06-data-model-api-realtime.md §3.1;
  *                 docs/spec/04-software-architecture.md §4.8
  */
 import {
-  inactivityIssue,
   planIssue,
   PHASED_ROUND_SETTINGS,
   PLATFORM_ROUND_SETTINGS,
@@ -38,6 +37,8 @@ import {
   type SettingOverride,
   type SettingValue,
 } from '@smg/game-sdk';
+
+import { documentIssue } from '../settings/documentIssue.js';
 
 // `field`: the setting the sentence belongs to, or null for a rule of the game as a whole.
 export class RoundSettingsError extends Error {
@@ -126,14 +127,11 @@ export function chooseRoundSettings<S, A, E, Cfg, Sec>(
     if (issue !== null) throw new RoundSettingsError(issue.message, key);
     values[key] = value as (typeof values)[string];
   }
-  // The platform's cross-key rule over the admin defaults and the host's choices (O71).
-  const inactivity = inactivityIssue(values);
-  if (inactivity !== null) throw new RoundSettingsError(inactivity.message, inactivity.key);
+  // The platform's cross-key rule over the admin defaults and the host's choices (O71), then the
+  // game's; a rule across keys says its sentence under the setting it names, if any (T335).
   const game = module.settings.read(values);
-  const problem = module.settings.problem(game);
-  // A rule across keys says its sentence under the setting it names, if it names one (T335).
-  if (typeof problem === 'string') throw new RoundSettingsError(problem);
-  if (problem !== null) throw new RoundSettingsError(problem.message, problem.key);
+  const issue = documentIssue(values, () => module.settings.problem(game));
+  if (issue !== null) throw new RoundSettingsError(issue.message, issue.key);
   if (module.meta.timing === 'phased') return phasedSettings(module, values, game);
   const platform = readPlatformRound(values);
   // A game may rule halving out for these values: the round keeps its season and special.

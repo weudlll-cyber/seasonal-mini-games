@@ -11,24 +11,19 @@
  *                 plain sentence, the same as on the intro screen (O36); the pill or Escape
  *                 closes it and the focus goes back to the pill. One control instead of a pill
  *                 and an info button keeps the phone's bar to one row (O46). The sentence is the
- *                 game's own where it words its special (`ruleOf`, T119), else the platform's.
+ *                 game's own where it words its special (./roundText `ruleOf`, T119), else the platform's.
  *                 A desktop's pill is plain: its info column has the special's line (T141).
- * Depends on:     react, @smg/contracts, @seasonal/kit/react (useDisclosure), @smg-game/registry/web
- *                 (types), ../season/*, ./roundSpecials.css
+ * Depends on:     react, @smg/contracts, @seasonal/kit/react (useDisclosure), ../season/*,
+ *                 ./roundSpecials.css
  * Used by:        ./FocusBar, ./RoundIntro
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §2
  */
-import type { GameWeb } from '@smg-game/registry/web';
-import type { RoundStateView, SeasonName } from '@smg/contracts';
+import type { RoundStateView } from '@smg/contracts';
 import type { ReactElement } from 'react';
 import { SeasonIcon, useDisclosure } from '@seasonal/kit/react';
 
 import { SEASON_NAMES, SPECIALS } from '../season/season.js';
 import './roundSpecials.css';
-
-// The special's sentence: the game's own words, or the platform's.
-export const ruleOf = (game: GameWeb | null, season: SeasonName): string =>
-  game?.text.specialRule?.(season) ?? SPECIALS[season].rule;
 
 // What the pill shows: icon, season, special, the halving badge.
 function PillFace({ state }: { readonly state: RoundStateView }): ReactElement {

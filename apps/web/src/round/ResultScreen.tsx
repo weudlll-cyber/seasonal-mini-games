@@ -17,7 +17,7 @@
  *                 match standings (O54).
  * Depends on:     react, @seasonal/kit/react (ResultFrame, useFitScale), ./ResultPieces,
  *                 ./MatchStandings, ./ResultParts, ./ResultTeams, ./RoomResult, ./RoundStandings, ./playerMarks,
- *                 ./result.css, ./resultBoard.css, ./resultOwn.css, ./resultOwnPhone.css,
+ *                 ./resultRules, ./result.css, ./resultBoard.css, ./resultOwn.css, ./resultOwnPhone.css,
  *                 ./resultLines.css, ./resultClosest.css
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §8, §9, §10; docs/spec/03-seasonal-specials.md §5
@@ -32,12 +32,13 @@ import { Placings } from './ResultParts.js';
 import { TeamLine, Teams } from './ResultTeams.js';
 import {
   closestOf,
-  GamePart,
   Guesses,
   headlineOf,
   Proof,
+  ResultGamePart,
   type ResultProps,
 } from './ResultPieces.js';
+import { isBoardResult } from './resultRules.js';
 import { RoomResult } from './RoomResult.js';
 import { RoundStandings } from './RoundStandings.js';
 import './result.css';
@@ -54,7 +55,7 @@ import './resultClosest.css';
 function OwnResult(p: ResultProps & { readonly game: GameWeb }): ReactElement {
   const { state } = p;
   const part = (which: 'reveal' | 'history') => (
-    <GamePart state={state} game={p.game} viewerKey={p.viewerKey} part={which} />
+    <ResultGamePart state={state} game={p.game} viewerKey={p.viewerKey} part={which} />
   );
   // The grid fills the height above the chat. On a desktop its fixed parts are a hidden box, the
   // rows of the game's reveal (the headline, the winners, the cards), and the standings at their floor in
@@ -100,7 +101,7 @@ export function ResultScreen(props: ResultProps): ReactElement {
   if (game?.ownResult === true) return <OwnResult {...props} game={game} />;
   if (game?.room !== undefined) return <RoomResult {...props} game={game} />;
   const part = (which: 'reveal' | 'history') => (
-    <GamePart state={state} game={game} viewerKey={viewerKey} part={which} />
+    <ResultGamePart state={state} game={game} viewerKey={viewerKey} part={which} />
   );
   const closest = closestOf(state, game);
   const { headline, lines } = headlineOf(state, game);
@@ -129,7 +130,7 @@ export function ResultScreen(props: ResultProps): ReactElement {
         </>
       }
       // A board game's grid gets the free height of the first part (./resultBoard.css).
-      layout={game?.layout === 'board' || game?.resultLayout === 'board' ? 'board' : 'list'}
+      layout={isBoardResult(game) ? 'board' : 'list'}
       // A game with "Closest to winning" fits its first part and that card to the screen.
       fitted={closest !== null}
       signature={`${state.roundId}|${String(state.closest?.length)}`}

@@ -10,7 +10,7 @@
  *                 accepted code: the answer `{ exact, near }` (./feedback), its tier, the room's
  *                 line and `Solved` at `exact = length` (04 §4.7).
  * Depends on:     @smg/guess-engine (GuessRules, GuessAction), ./feedback, ./state
- * Used by:        ./module, ./index
+ * Used by:        ./module, ./views, ./index (types)
  * Spec:           docs/spec/02b-game-safecracker.md §4, §5, §6; docs/spec/04-software-architecture.md §4.7
  */
 import type { GuessAction as EngineAction, GuessRules } from '@smg/guess-engine';
@@ -26,7 +26,7 @@ export type ScCode = 'CODE_INVALID' | 'DIGIT_REMOVED' | 'ALREADY_GUESSED';
 export const CODE_PATTERN = /^[0-9]{3,6}$/;
 
 // Check 4: the code's form against the round's length and digits in use.
-export function wellFormed(code: string, length: number, digits: number): boolean {
+function wellFormed(code: string, length: number, digits: number): boolean {
   return /^[0-9]*$/.test(code) && code.length === length && digitsOf(code).every((d) => d < digits);
 }
 

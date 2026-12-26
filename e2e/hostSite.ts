@@ -9,9 +9,9 @@
  *                 earlier run's provider the new key, puts the page's origin on the embed
  *                 allowlist with the handoff allowed, and answers the provider's id;
  *                 `removeHostSite` deletes both (the accounts' website links go with the
- *                 provider). The same steps as journey 8's setup (./embed.spec).
+ *                 provider). Journey 8's setup and teardown (./embed.spec) are these two.
  * Depends on:     @playwright/test (types), ./testStack, ./play
- * Used by:        ./accountDeletion.spec
+ * Used by:        ./accountDeletion.spec, ./embed.spec
  * Spec:           docs/spec/07-integration.md §1, §4; docs/spec/09-testing-strategy.md §4 (journey 29)
  */
 import type { APIRequestContext } from '@playwright/test';

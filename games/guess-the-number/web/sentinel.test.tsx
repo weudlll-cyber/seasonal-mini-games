@@ -17,7 +17,7 @@ import { sentinelViews } from '@smg/game-sdk';
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { InfoLine, PlayerPanel, SpectatorPanel } from './index.js';
+import { gtnWeb } from './index.js';
 
 afterEach(() => {
   cleanup();
@@ -35,9 +35,7 @@ describe('the round view’s game parts', () => {
   for (const mode of ['shared', 'individual'] as const) {
     it(`show no secret in ${mode} mode`, () => {
       const { player, spectator, marks } = sentinelViews(entry, mode);
-      const Line = InfoLine;
-      const Player = PlayerPanel;
-      const Spectator = SpectatorPanel;
+      const { Line, Player, Spectator } = gtnWeb;
       const { container } = render(
         <>
           <Line view={player} {...at} />

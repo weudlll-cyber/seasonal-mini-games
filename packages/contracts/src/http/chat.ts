@@ -10,11 +10,13 @@
  *                 without author, deleted messages without their text), and the moderation
  *                 queue, sanctions and word lists of Bingo 03 §12, 04 §3.5 and 05 §2.5, §3.
  *                 Socket frames on `chat:<roomId>` are `ChatEventView`.
- * Depends on:     zod
+ * Depends on:     zod, ./session (display-name bounds)
  * Used by:        ../index, apps/server, apps/web, apps/admin
  * Spec:           docs/spec/07-integration.md §2; Bingo 06 §7, 03 §12, 05 §2.5, §3
  */
 import { z } from 'zod';
+
+import { DISPLAY_NAME_MAX, DISPLAY_NAME_MIN } from './session.js';
 
 export type ChatProvider = 'none' | 'builtin' | 'hostEmbed';
 
@@ -93,7 +95,7 @@ export const ChatReportBody = z
   .strict();
 export const ChatSanctionBody = z
   .object({
-    displayName: z.string().min(3).max(24),
+    displayName: z.string().min(DISPLAY_NAME_MIN).max(DISPLAY_NAME_MAX),
     kind: z.enum(['mute', 'ban']),
     scope: z.union([z.literal('global'), z.uuid()]),
     // Minutes for a mute (presets 5, 60, 1440, or any up to 30 days); none for a ban.

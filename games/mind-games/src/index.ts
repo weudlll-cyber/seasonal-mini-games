@@ -13,7 +13,7 @@
 export { mindConformance } from './conformance.js';
 export { mindDevBot, mindDevPrefs } from './devBot.js';
 export { mindGames } from './module.js';
-export { optionsOf, type Choice } from './choices.js';
+export { optionsOf, SEASONS, type Choice } from './choices.js';
 export { DEFAULT_CONFIG, delayOf, joinOf, mindSettings } from './settings.js';
 export type { FeedLineView, PlayerView, ResultView, SpectatorView } from './views.js';
 export {

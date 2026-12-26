@@ -3,7 +3,7 @@
  * @module contracts/http
  * @brief  The session answer (GET /session) and a website member's Discord steps.
  *
- * Responsibility: what GET /session tells the client: who is signed in, the permissions, the
+ * Responsibility: the display-name rule (DISPLAY_NAME and its bounds); what GET /session tells the client: who is signed in, the permissions, the
  *                 CSRF token, the feature flags, and how players sign in here (`authMode`;
  *                 `signInPath` in website mode, O66). A step is one of at most three Discord
  *                 ladder steps the website names beside a member's name (its icon a path on
@@ -50,6 +50,15 @@ export interface SessionView {
   // a visitor the website does not know is sent on to its login. Null in local mode.
   readonly signInPath: string | null;
 }
+
+// The display-name rule written once: 3 to 24 letters, digits, "_", "." or "-" (the accounts
+// table checks the length too, migration 0002).
+export const DISPLAY_NAME_MIN = 3;
+export const DISPLAY_NAME_MAX = 24;
+export const DISPLAY_NAME = new RegExp(
+  `^[\\p{L}\\p{N}_.-]{${String(DISPLAY_NAME_MIN)},${String(DISPLAY_NAME_MAX)}}$`,
+  'u',
+);
 
 // The answer header naming the sign-in route after an account's session ended (website mode).
 export const SESSION_ENDED_HEADER = 'x-smg-session-ended';

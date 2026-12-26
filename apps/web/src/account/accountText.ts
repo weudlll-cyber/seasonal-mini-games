@@ -10,13 +10,14 @@
  *                 e-mail or password (one answer, so it never tells whether an account
  *                 exists), name or e-mail in use (one answer), weak password, too many tries,
  *                 e-mail not confirmed, a deletion whose typed display name does not match.
- * Depends on:     ../shell/http (types)
+ * Depends on:     @smg/contracts (display-name rule), ../shell/http (types)
  * Used by:        ./Register, ./formParts, ./AccountPage, ./DeleteAccount
  * Spec:           Bingo 03 §2.1, §13; Bingo 05 §2.1
  */
+import { DISPLAY_NAME, DISPLAY_NAME_MAX, DISPLAY_NAME_MIN } from '@smg/contracts';
+
 import { ApiError } from '../shell/http.js';
 
-const NAME = /^[\p{L}\p{N}_.-]{3,24}$/u;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export interface RegisterValues {
@@ -27,18 +28,31 @@ export interface RegisterValues {
 
 // What is wrong with the register form before it is sent, or null.
 export function registerProblem(v: RegisterValues): string | null {
-  if (!NAME.test(v.displayName.trim())) {
-    return 'The display name needs 3 to 24 letters or digits (also _ . or -), no spaces.';
+  if (!DISPLAY_NAME.test(v.displayName.trim())) {
+    return `The display name needs ${String(DISPLAY_NAME_MIN)} to ${String(DISPLAY_NAME_MAX)} letters or digits (also _ . or -), no spaces.`;
   }
   if (!EMAIL.test(v.email.trim())) return 'Please enter an e-mail address.';
-  return passwordText(
-    v.password.length < 12 ? 'tooShort' : v.password.length > 128 ? 'tooLong' : null,
-  );
+  return passwordText(passwordLength(v.password));
 }
 
+// The server's length rule for a password (it also refuses common ones), the one place here.
+export const PASSWORD_MIN = 12;
+export const PASSWORD_MAX = 128;
+
+export function passwordLength(password: string): 'tooShort' | 'tooLong' | null {
+  if (password.length < PASSWORD_MIN) return 'tooShort';
+  return password.length > PASSWORD_MAX ? 'tooLong' : null;
+}
+
+export const PASSWORD_HINT = `At least ${String(PASSWORD_MIN)} characters`;
+
 export function passwordText(reason: string | null): string | null {
-  if (reason === 'tooShort') return 'The password needs at least 12 characters.';
-  if (reason === 'tooLong') return 'The password can have at most 128 characters.';
+  if (reason === 'tooShort') {
+    return `The password needs at least ${String(PASSWORD_MIN)} characters.`;
+  }
+  if (reason === 'tooLong') {
+    return `The password can have at most ${String(PASSWORD_MAX)} characters.`;
+  }
   if (reason === 'tooCommon') return 'This password is too common. Please choose another.';
   return null;
 }

@@ -8,7 +8,7 @@
  *                 `seasonal-mini-games-my-data.json`; a short text says what is in it and that it
  *                 holds no password; a refusal (too many tries, signed out) reads as a sentence.
  *                 It sits above the account's deletion, in both modes.
- * Depends on:     react, ../components/fields, ../shell/http, ./accountText, ./formParts
+ * Depends on:     react, ../components/fields, ../shell/http, ../shell/saveJson, ./accountText, ./formParts
  * Used by:        ./AccountPage
  * Spec:           docs/PRIVACY-DATA.md; docs/spec/06-data-model-api-realtime.md §3
  */
@@ -17,27 +17,11 @@ import { useState, type ReactElement } from 'react';
 
 import { ActionButton } from '../components/fields.js';
 import { api } from '../shell/http.js';
+import { saveJson } from '../shell/saveJson.js';
 import { accountError } from './accountText.js';
 import { FormError } from './formParts.js';
 
 const FILE_NAME = 'seasonal-mini-games-my-data.json';
-
-// Hands the document to the browser as a file: a temporary link to a blob, clicked once.
-function saveAsFile(data: AccountExportView): void {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-  );
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = FILE_NAME;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  // Later, not at once: a browser may still be reading the blob when the click returns.
-  window.setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 10_000);
-}
 
 export function ExportData(): ReactElement {
   const [error, setError] = useState<string | null>(null);
@@ -46,7 +30,9 @@ export function ExportData(): ReactElement {
     setBusy(true);
     setError(null);
     api<AccountExportView>('/me/export')
-      .then(saveAsFile)
+      .then((data) => {
+        saveJson(FILE_NAME, data);
+      })
       .catch((e: unknown) => {
         setError(accountError(e));
       })

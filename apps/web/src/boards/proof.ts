@@ -8,8 +8,8 @@
  *                 SHA-256 of the seed's bytes is the commitment, with the browser's own
  *                 crypto (02 §10), so nobody has to trust the server for it; name the
  *                 recomputed secrets by player without knowing a game's shape (every number
- *                 in the secrets, labelled by the roster player on its path); and save the
- *                 answer as a JSON file.
+ *                 in the secrets, labelled by the roster player on its path). The file save is
+ *                 ../shell/saveJson.
  * Depends on:     @smg/contracts (SeasonName)
  * Used by:        ./VerifyPage
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §10; docs/spec/06-data-model-api-realtime.md §3.1
@@ -113,17 +113,4 @@ export function actionText(action: unknown): string {
     if (values.length === 1 && typeof values[0] !== 'object') return String(values[0]);
   }
   return JSON.stringify(action);
-}
-
-export function downloadJson(fileName: string, value: unknown): void {
-  const blob = new Blob([JSON.stringify(value, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  // Freed after the click has started the download.
-  setTimeout(() => {
-    URL.revokeObjectURL(url);
-  }, 0);
 }

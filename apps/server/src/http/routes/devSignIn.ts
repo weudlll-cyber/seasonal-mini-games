@@ -15,7 +15,7 @@
  *                 (`devSignInAccount`: the body's own `as`, one of the accounts or a whole load
  *                 name); the accounts and the sessions are the game's.
  * Depends on:     fastify, @seasonal/kit/devtools (devSignInAccount), ../../auth/*,
- *                 ../../db/pool
+ *                 ../../db/pool, ./auth (endSession)
  * Used by:        ../app
  * Spec:           Bingo 15 WP-09 (draft), Bingo 12 §8
  */
@@ -25,8 +25,9 @@ import type { FastifyInstance } from 'fastify';
 import { deleteAccount, ensureDevAccount } from '../../auth/accounts.js';
 import { setSessionCookie, type CookieConfig } from '../../auth/sessionPlugin.js';
 import type { SessionEnds } from '@seasonal/kit/server';
-import { accountSessionIds, createSession, revokeSession } from '../../auth/sessions.js';
+import { accountSessionIds, createSession } from '../../auth/sessions.js';
 import type { DbPool } from '../../db/pool.js';
+import { endSession } from './auth.js';
 
 const DEV_ACCOUNTS = {
   host: { displayName: 'dev-host', roles: ['organizer'] },
@@ -48,10 +49,7 @@ export function registerDevSignIn(
     const who = devSignInAccount(request.body, { accounts: DEV_ACCOUNTS, load: LOAD });
     if (who === null) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
     const accountId = await ensureDevAccount(deps.pool, who.displayName, who.roles);
-    if (request.session !== null) {
-      await revokeSession(deps.pool, request.session.id);
-      void deps.sessionEnds.end([request.session.id]);
-    }
+    await endSession(request, deps);
     const session = await createSession(deps.pool, accountId, 'dev quick sign-in');
     setSessionCookie(reply, deps.cookie, session);
     return reply.status(200).send({ accountId, displayName: who.displayName });

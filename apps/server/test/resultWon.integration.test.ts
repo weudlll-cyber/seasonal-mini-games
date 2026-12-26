@@ -23,6 +23,7 @@ import { leagueRules } from '../src/league/rules.js';
 import { refreshMatch } from '../src/round/pgResults.js';
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { startSocketKit, type SocketKit, type Who } from './socketKit.js';
+import { sleep } from './waitKit.js';
 
 const MIGRATION = new URL('../src/db/migrations/0016_result_won.sql', import.meta.url);
 const PLAYERS: readonly Who[] = ['player-1', 'player-2', 'player-3'];
@@ -38,8 +39,6 @@ afterAll(async () => {
     await kit.clients.host.post(`/api/v1/matches/${code}/abort`, { reason: 'test done' });
   await kit.close();
 });
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 // Sends the guess until the round takes it (the countdown, then the cooldown).
 async function guessUntil(s: Socket, roundId: string, value: number): Promise<void> {

@@ -24,6 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { toPublic } from '../src/match/publicIds.js';
 import { buildOn, SUITE_TIMEOUT_MS } from './harness.js';
 import { startSocketKit, type SocketKit, type Who } from './socketKit.js';
+import { sleep } from './waitKit.js';
 
 let kit: SocketKit;
 const opened: string[] = [];
@@ -55,8 +56,6 @@ interface State {
   readonly ownInactivity: Deadlines | null;
   readonly results?: readonly { playerId: string; place: number | null; timedOut: boolean }[];
 }
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function stateOf(id: string, who: Who = 'player-1'): Promise<State> {
   return (await kit.clients[who].get(`/api/v1/rounds/${id}/state`)).json<State>();

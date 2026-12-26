@@ -18,7 +18,7 @@
  * Used by:        ./module, ./index, ../web/index
  * Spec:           docs/spec/08-admin-settings.md §3.3; docs/spec/02d-game-seasonal-target.md §3
  */
-import type { GameSettings, SettingDef } from '@smg/game-sdk';
+import { admin, host, type GameSettings, type SettingDef } from '@smg/game-sdk';
 import {
   COMMENTS_DEF,
   readGuessConfig,
@@ -38,9 +38,6 @@ export interface StConfig extends GuessConfig {
   readonly halvingMinCells: number;
 }
 
-const GAME_ADMIN = 'settings.game.edit';
-const host = { editPermission: GAME_ADMIN, hostChooses: true, running: 'frozen' } as const;
-const admin = { editPermission: GAME_ADMIN, hostChooses: false, running: 'frozen' } as const;
 // Confirmed by the owner after playing the game (O65).
 const confirmed = { status: 'owner', decision: 'O65', spec: '08 §3.3' } as const;
 

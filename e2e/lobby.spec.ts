@@ -21,6 +21,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
 
+import { WIDE } from './guessGames.js';
 import {
   abortMatch,
   call,
@@ -34,8 +35,6 @@ import {
   search,
   type Person,
 } from './play.js';
-
-const WIDE = { width: 1280, height: 720 };
 
 // The summary fits one screen at both sizes, the standings scrolling inside their own box.
 async function summaryFits(page: Page): Promise<void> {

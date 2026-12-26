@@ -12,18 +12,18 @@
  *                 Number's round) three messages are sent and at least two show whole, at 16 and
  *                 32 px root text. The matches
  *                 are aborted. Chromium only: a layout check.
- * Depends on:     @playwright/test, ./play, ./sweepScreens
+ * Depends on:     @playwright/test, ./play, ./review/screens, ./sweepScreens
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48)
  */
 import { expect, test, type Page } from '@playwright/test';
 
 import { abortMatch, closeAll, person, type Person } from './play.js';
+import { GAMES } from './review/screens.js';
 import { freshSession, gameScreens, PLAYER_PAGES } from './sweepScreens.js';
 
 const TIGHT = { width: 1024, height: 600 };
 const SIZES = [TIGHT, { width: 1920, height: 950 }];
 const FITTING = new Set(['waiting', 'start card', 'round', 'result', 'match over']);
-const GAMES = ['guess-the-number', 'safecracker', 'bomb-defusal', 'seasonal-target', 'mind-games'];
 const CHAT_GAME = 'guess-the-number';
 
 // How far the page scrolls: nothing on a screen that fits.

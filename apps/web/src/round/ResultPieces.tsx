@@ -56,7 +56,7 @@ export function Proof({ state }: { readonly state: RoundStateView }): ReactEleme
 }
 
 // One of the game's two parts of the result (T150), or nothing without the game's screens.
-export function GamePart(p: {
+export function ResultGamePart(p: {
   readonly state: RoundStateView;
   readonly game: GameWeb | null;
   readonly viewerKey: string | null;

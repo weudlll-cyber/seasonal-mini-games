@@ -23,14 +23,7 @@ import { OWNER_SIZES } from './ownerWindows.js';
 import { PLAY_FOLDER as OUT } from './play/folder.js';
 import { demoScript } from './play/script.js';
 import { SITE } from './play/stage.js';
-
-const GAMES = [
-  'guess-the-number',
-  'safecracker',
-  'bomb-defusal',
-  'seasonal-target',
-  'mind-games',
-] as const;
+import { GAMES } from './review/screens.js';
 
 const chosen = process.env['SMG_PLAY_GAMES']?.split(',');
 

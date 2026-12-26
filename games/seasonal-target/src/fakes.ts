@@ -12,26 +12,24 @@
  * Used by:        ./*.test.ts, ../web/*.test.tsx
  * Spec:           docs/spec/09-testing-strategy.md §2
  */
-import type { Decision, Emitted, RoundInput, RoundRng, SecretMode } from '@smg/game-sdk';
+import {
+  resolveSettings,
+  type Decision,
+  type Emitted,
+  type RoundInput,
+  type RoundRng,
+  type SecretMode,
+} from '@smg/game-sdk';
 import { roundRng, SEED_BYTES } from '@smg/game-sdk/crypto';
 
 import type { Cell } from './geometry.js';
 import { seasonalTarget } from './module.js';
 import { ruleOf, type Secrets, type Target } from './secrets.js';
-import type { StConfig } from './settings.js';
+import { stSettings, type StConfig } from './settings.js';
 import type { StEvent, StState } from './state.js';
 
-export const defaultConfig: StConfig = {
-  width: 20,
-  height: 20,
-  feedback: 'closeness',
-  feedbackVisibility: 'full',
-  comments: true,
-  trendPercent: 33,
-  repeatGuessRejected: true,
-  autumnMinCellsLeft: 10,
-  halvingMinCells: 16,
-};
+// The settings catalogue's defaults, so a changed default reaches every test (audit S20-9).
+export const defaultConfig: StConfig = stSettings.read(resolveSettings(stSettings.defs, {}));
 
 export function input(
   mode: SecretMode,

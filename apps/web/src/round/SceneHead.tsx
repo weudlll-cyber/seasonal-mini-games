@@ -16,7 +16,7 @@
 import type { ReactElement } from 'react';
 
 import { SpecialLine } from './InfoParts.js';
-import { logSize, type LogProps, type MoreRows } from './RoundLog.js';
+import { LogButton, logSize, type LogProps, type MoreRows } from './RoundLog.js';
 import { SpecialBanner } from './SpecialBanner.js';
 
 export function SceneHead(p: {
@@ -30,16 +30,7 @@ export function SceneHead(p: {
     <div className="round-scene-head">
       {p.rule === null ? null : <SpecialLine state={p.log.state} rule={p.rule} />}
       <SpecialBanner text={p.banner} />
-      <button
-        ref={p.more.button}
-        type="button"
-        className="sk-btn round-log-all"
-        aria-expanded={p.more.open}
-        data-testid="list-all"
-        onClick={p.more.toggle}
-      >
-        Log ({logSize(p.log)})
-      </button>
+      <LogButton more={p.more} count={logSize(p.log)} />
     </div>
   );
 }

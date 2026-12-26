@@ -32,7 +32,15 @@
  * Spec:           docs/spec/02d-game-seasonal-target.md §4, §11, §11.1; docs/spec/02-game-guess-the-number.md §12.1;
  *                 docs/spec/05-security-threat-model.md §3.1
  */
-import { inArea, sameCell, type Area, type Cell, type PlayerView } from '@smg-game/seasonal-target';
+import {
+  clampCell,
+  inArea,
+  sameCell,
+  wholeMap,
+  type Area,
+  type Cell,
+  type PlayerView,
+} from '@smg-game/seasonal-target';
 import { buttonText, type PlayerPanelProps } from '@smg/game-sdk';
 import { useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -51,11 +59,6 @@ import { marksFor } from './players.js';
 // The platform's cooldown ring for the bar.
 type StInputProps = PlayerPanelProps & { readonly ring?: ReactNode };
 
-const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
-const within = (a: Area, c: Cell): Cell => ({
-  x: clamp(c.x, a.left, a.right),
-  y: clamp(c.y, a.top, a.bottom),
-});
 const middle = (a: Area): Cell => ({
   x: Math.floor((a.left + a.right) / 2),
   y: Math.floor((a.top + a.bottom) / 2),
@@ -92,12 +95,7 @@ function localRefusal(v: PlayerView, c: Cell): string | null {
 // The server's refusal in words: a tile on the grid refused as `OUT_OF_MAP` lay outside the
 // target area, which a halving had just shrunk before the view showed it (02d §4).
 function refusalText(code: string | undefined, c: Cell, v: PlayerView): string | null {
-  if (
-    code === 'OUT_OF_MAP' &&
-    inArea({ left: 1, right: v.map.width, top: 1, bottom: v.map.height }, c)
-  ) {
-    return CODES['OUT_OF_AREA'] ?? null;
-  }
+  if (code === 'OUT_OF_MAP' && inArea(wholeMap(v.map), c)) return CODES['OUT_OF_AREA'] ?? null;
   return CODES[code ?? ''] ?? null;
 }
 
@@ -106,7 +104,7 @@ function useTarget(view: PlayerView, act: PlayerPanelProps['act']) {
   const [message, setMessage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   // Clamped at every render, so a halving pulls the selection into the new area.
-  const selected = within(view.area, raw ?? middle(view.area));
+  const selected = clampCell(view.area, raw ?? middle(view.area));
   // A selected tile that fell since (or the first one, fallen already) cannot be guessed.
   const blocked = unselectable(view, selected);
   // Selects `c`, or with an arrow's `step` the next free tile that way; a fallen tile or one

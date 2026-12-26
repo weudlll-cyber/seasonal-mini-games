@@ -15,17 +15,17 @@
  *                 fixed (the dev accounts' names, the kit's fixed clock); what no data can pin
  *                 (the match code, the lobby's list of open matches, the build badge, the bots'
  *                 guess lists and the placings and standings tables) carries `data-sk-volatile`.
- * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepScreens
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./review/screens, ./sweepScreens
  * Spec:           docs/spec/09-testing-strategy.md §4; kit HANDBOOK "Before/after images" (K140)
  */
 import { test } from '@playwright/test';
 import { captureScreens, COMPARE_SIZES, type SweepScreen } from '@seasonal/kit/testing';
 
 import { abortMatch, closeAll, person, type Person } from './play.js';
+import { GAMES } from './review/screens.js';
 import { freshSession, gameScreens, PLAYER_PAGES } from './sweepScreens.js';
 
 const OUT = process.env['SK_COMPARE_OUT'];
-const GAMES = ['guess-the-number', 'safecracker', 'bomb-defusal', 'seasonal-target', 'mind-games'];
 
 // A screen with a new session before each window size, within the server's request limit, and
 // its game in its name.

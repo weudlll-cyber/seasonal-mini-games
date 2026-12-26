@@ -18,37 +18,23 @@
  *                 last one (./useSavedPrefs); a refusal is said in words. The value is the player's own:
  *                 the platform shows this panel to them alone.
  * Depends on:     react, @smg/ui (RoomPanel: the list's box and its "More below" line), @smg/game-sdk (PrefsPanelProps), @smg-game/mind-games (names,
- *                 settings), ./useSavedPrefs
+ *                 options, settings), ./HideBox, ./useSavedPrefs
  * Used by:        ./index
  * Spec:           docs/spec/02e-game-mind-games.md §7, §11
  */
-import { CHOICE_NAMES, DEFAULT_CONFIG, type Choice } from '@smg-game/mind-games';
+import { CHOICE_NAMES, DEFAULT_CONFIG, optionsOf, type Choice } from '@smg-game/mind-games';
 import type { PrefsPanelProps } from '@smg/game-sdk';
 import { RoomPanel } from '@smg/ui';
 import type { ReactElement } from 'react';
 
+import { HideBox } from './HideBox.js';
 import { useSavedPrefs } from './useSavedPrefs.js';
-
-const CHOICES: readonly Choice[] = ['spring', 'summer', 'autumn', 'winter', 'all'];
 
 // What pre-picks do, whole, in the tooltip of the title's short line (the reference of MG-N8).
 const ABOUT = 'Pre-picks play for you when you are away. If you are here, you can still switch.';
 
-// The box every pre-pick carries into its round (02e §6.3, T309).
-function HideBox(p: { readonly hide: boolean; readonly set: (hide: boolean) => void }) {
-  return (
-    <label className="mg-hide" title="Your switches show only in the counts, in every round.">
-      <input
-        type="checkbox"
-        checked={p.hide}
-        onChange={(e) => {
-          p.set(e.target.checked);
-        }}
-      />{' '}
-      Hide my switches
-    </label>
-  );
-}
+// The tooltip of the box every pre-pick carries into its round (02e §6.3, T309).
+const HIDE_TIP = 'Your switches show only in the counts, in every round.';
 
 // One round's select.
 function RoundPick(p: {
@@ -72,7 +58,7 @@ function RoundPick(p: {
         }}
       >
         <option value="">none</option>
-        {CHOICES.map((c) => (
+        {optionsOf(true).map((c) => (
           <option key={c} value={c}>
             {CHOICE_NAMES[c]}
           </option>
@@ -107,6 +93,7 @@ export function PrefsPanel(p: PrefsPanelProps): ReactElement | null {
         {/* Beside the heading (O192); during a round the box is under the cards, once (O122). */}
         {p.inRound === true ? null : (
           <HideBox
+            title={HIDE_TIP}
             hide={draft.hide ?? false}
             set={(hide) => {
               change({ ...draft, hide });

@@ -60,7 +60,7 @@ interface Props {
   readonly reload: () => void;
 }
 
-function Teams({ match, viewerKey, reload }: Props): ReactElement {
+function TeamPicker({ match, viewerKey, reload }: Props): ReactElement {
   const [problem, setProblem] = useState<string | null>(null);
   const mine = match.players.find((p) => p.playerKey === viewerKey)?.team ?? null;
   const choose = async (team: TeamName): Promise<void> => {
@@ -220,7 +220,7 @@ export function WaitingArea(p: Props): ReactElement {
             match; without a pick you join the smallest team.
           </p>
         ) : null}
-        {choosing ? <Teams {...p} /> : null}
+        {choosing ? <TeamPicker {...p} /> : null}
       </div>
       {/* A panel with a body that scrolls: "More below" as the box's border while figures lie below (O209). */}
       <RoomPanel

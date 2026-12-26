@@ -13,7 +13,7 @@
  *                 (account, roles, permissions, request id, address).
  * Depends on:     fastify, @smg/application (AuditActor)
  * Used by:        every admin route (./admin*, ./seasons, ./leaderboards, the chat moderation
- *                 routes), ./matches
+ *                 routes), ./matches, ./twoFactor (actorOf)
  * Spec:           docs/spec/05-security-threat-model.md §1, §8; Bingo 05 §3
  */
 import type { AuditActor } from '@smg/application';
@@ -55,8 +55,18 @@ export async function permitted(
       return null;
     }
   }
+  return actorOf(request, s, s.accountId);
+}
+
+// The actor an audit entry is written for: the signed-in account (`accountId` of the session,
+// which the caller has checked is not null), its roles and permissions, the request id and address.
+export function actorOf(
+  request: FastifyRequest,
+  s: NonNullable<FastifyRequest['session']>,
+  accountId: string,
+): AuditActor & { readonly accountId: string } {
   return {
-    accountId: s.accountId,
+    accountId,
     roles: s.roles,
     permissions: s.permissions,
     requestId: request.id,

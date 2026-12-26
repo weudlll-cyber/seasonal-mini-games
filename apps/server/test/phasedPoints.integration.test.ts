@@ -23,6 +23,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { startSocketKit, type SocketKit, type Who } from './socketKit.js';
+import { pollUntil } from './waitKit.js';
 
 let kit: SocketKit;
 let code = '';
@@ -36,8 +37,6 @@ afterAll(async () => {
     await kit.clients.host.post(`/api/v1/matches/${code}/abort`, { reason: 'test done' });
   await kit.close();
 });
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 
 // Each account's final choice, and the points 02e §8 gives it: All and Spring are chosen once,
 // the least; a winning All scores 2 (owner decision 84).
@@ -57,15 +56,8 @@ interface Details {
 
 const details = async () => (await kit.clients.host.get(`/api/v1/matches/${code}`)).json<Details>();
 
-async function until<T>(read: () => Promise<T>, ok: (v: T) => boolean, ms: number): Promise<T> {
-  const end = Date.now() + ms;
-  for (;;) {
-    const v = await read();
-    if (ok(v)) return v;
-    if (Date.now() > end) throw new Error(`timed out: ${JSON.stringify(v)}`);
-    await sleep(250);
-  }
-}
+const until = <T>(read: () => Promise<T>, ok: (v: T) => boolean, ms: number): Promise<T> =>
+  pollUntil(read, ok, { ms, pollMs: 250 });
 
 // The match of the four accounts, watching, and its one round with All on, started at once.
 async function playedRound(): Promise<{ id: string; sockets: Record<string, Socket> }> {

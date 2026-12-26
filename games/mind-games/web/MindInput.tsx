@@ -19,7 +19,7 @@
  *                 round's rules after a reconnect. A refusal is said under the row in the game's
  *                 words (02e §5.2); the server decides every case.
  * Depends on:     react, react-dom (portal), @smg/game-sdk (panel props),
- *                 @smg-game/mind-games (views, names), ./Scene, ./phases, ./text, ./useSavedPrefs
+ *                 @smg-game/mind-games (views, names), ./HideBox, ./Scene, ./phases, ./text, ./useSavedPrefs
  * Used by:        ./index
  * Spec:           docs/spec/02e-game-mind-games.md §5, §6.3, §7, §11
  */
@@ -28,6 +28,7 @@ import type { OwnMatchPart, PhasedTiming, PlayerPanelProps } from '@smg/game-sdk
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
+import { HideBox } from './HideBox.js';
 import { sinceOpening } from './phases.js';
 import { Scene } from './Scene.js';
 import { mindText } from './text.js';
@@ -39,21 +40,6 @@ type MindInputProps = PlayerPanelProps & {
 };
 
 const HIDE_TIP = 'While this is ticked, your switches show only in the counts.';
-
-function HideBox(p: { readonly hide: boolean; readonly set: (hide: boolean) => void }) {
-  return (
-    <label className="mg-hide" title={HIDE_TIP}>
-      <input
-        type="checkbox"
-        checked={p.hide}
-        onChange={(e) => {
-          p.set(e.target.checked);
-        }}
-      />{' '}
-      Hide my switches
-    </label>
-  );
-}
 
 // The player's notice of a pre-pick this round refused, or null (02e §7).
 function prePickNotice(own: OwnMatchPart | undefined, view: PlayerView): string | null {
@@ -118,7 +104,9 @@ export function MindInput(p: MindInputProps): ReactElement {
         <>
           {/* The phone's words for the pressed card (a desktop has its pill, ./mind.css). */}
           {mine === null ? null : <p className="mg-yourline">Your choice: {CHOICE_NAMES[mine]}</p>}
-          {view.rules.switchVisibility === 'perPlayer' ? <HideBox hide={hide} set={set} /> : null}
+          {view.rules.switchVisibility === 'perPlayer' ? (
+            <HideBox hide={hide} set={set} title={HIDE_TIP} />
+          ) : null}
         </>
       }
     />
