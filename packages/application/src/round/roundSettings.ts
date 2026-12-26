@@ -80,7 +80,7 @@ export interface RoundSettings<Cfg> {
 // A phased round: the plan from the game's config; the platform values its document does
 // not hold are their defaults, with everything a phased round does not have switched off. Its
 // time-up is the plan's end and the hold (T384): the last moves of play are released up to the
-// plan's end, each page loads the state that shows them (a frame asks for it 250 ms later), and
+// plan's end, each page loads the state that shows them (a frame asks for it a moment later), and
 // the game screen stands with them for the hold before the result replaces it.
 // The cooldown keeps its default, which the round never uses: the rounds table's CHECK wants
 // one (DECISIONS T288).

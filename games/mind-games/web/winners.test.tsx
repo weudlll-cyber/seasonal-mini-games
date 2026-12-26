@@ -7,7 +7,7 @@
  * Responsibility: the winners panel shows its winners as cheering figures with their names under
  *                 them (no chips, O204), the viewer's "You" first, and one "+N more" button opens
  *                 all 36 winners; no card holds a player name. jsdom lays nothing out, so the
- *                 cheering row measures its default slot width in a 400 px box.
+ *                 cheering row measures its default slot width in a 500 px box.
  * Depends on:     vitest, @testing-library/react, ./fixtures, ./ResultPanel
  * Spec:           docs/spec/02e-game-mind-games.md §9; docs/spec/09-testing-strategy.md §2
  */

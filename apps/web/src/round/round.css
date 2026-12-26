@@ -5,7 +5,8 @@
  *
  * Responsibility: the round view fills the screen the hidden app header leaves (O46) exactly
  *                 and never scrolls the page (only the lists scroll, inside themselves), in one
- *                 of two layouts set on the container (`data-view`, ./useRoundView). A desktop:
+ *                 of two viewport layouts set on the container (`data-view`, from the kit's
+ *                 `useDockView`, set by ./FocusShell). A desktop:
  *                 the slim bar (./focus.css) over the stage on the left (a board game's board,
  *                 square, the column beside it taking the rest; a split game's in
  *                 ./roundSplit.css, T351; a scene game's in ./roundScene.css, O208) and the
@@ -18,8 +19,7 @@
  *                 board shrinks, so the dock stays on the screen, O111), and the dock at the bottom, which no sheet
  *                 covers. The special line, the phone's info line, the dock's notices (a solved or
  *                 timed-out player's, O25, O71, the inactivity countdown) and the platform's refusal
- *                 line are ./roundDock.css (moved out to keep this file under the size limit; the
- *                 order of the rules is unchanged, it is imported right after this one). The season
+ *                 line are ./roundDock.css, imported right after this one. The season
  *                 pill in its token colour (./SeasonPill). The Players panel is
  *                 ./players.css, the list ./roundLog.css, its rows ./roundRows.css, the banner ./roundSpecials.css,
  *                 the intro ./roundIntro.css, the cooldown ring ./cooldownRing.css. Colours only

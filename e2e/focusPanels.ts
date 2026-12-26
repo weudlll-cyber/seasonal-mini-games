@@ -81,7 +81,7 @@ async function chatSheet(page: Page, barTop: number): Promise<void> {
 
 // A game's chat, docked under the round (O109, O271): no Chat button; on a desktop the dock
 // with its field under the round view; on a phone the bar under the input row, nothing behind
-// it (./chatSheet).
+// it (`chatSheet` below).
 export async function dockedChat(page: Page, size: Size): Promise<void> {
   await expect(page.getByTestId('focus-chat')).toHaveCount(0);
   const dock = page.getByTestId('chat-dock');

@@ -11,27 +11,22 @@
  *                 place of the rows and closes again; the team line in the placings' foot; a
  *                 game without best guesses (Seasonal Target) keeps every guess in full below
  *                 its first part; the rows' CSS: two columns of five on a desktop, filled down.
- * Depends on:     vitest, @testing-library/react, node:fs, node:path, @smg-game/registry/web, ./fakes,
- *                 ./ResultScreen
+ * Depends on:     vitest, @testing-library/react, @smg-game/registry/web, ./fakes, ./ResultScreen,
+ *                 ../testing/css
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { RoundStateView } from '@smg/contracts';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { readCss } from '../testing/css.js';
 import { ended } from './fakes.js';
 import { ResultScreen } from './ResultScreen.js';
 
 afterEach(() => {
   cleanup();
 });
-
-// The test file's folder (jsdom's import.meta.url is no file URL, as ./columns.test finds it).
-const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
 
 const show = (gameId: string, state: RoundStateView) => {
   render(
@@ -155,7 +150,7 @@ describe('closest to winning in the other games and its layout', () => {
   });
 
   it('fills two columns of five on a desktop, down the left one first (the CSS)', () => {
-    const css = readFileSync(path.join(HERE, 'closest.css'), 'utf8');
+    const css = readCss(import.meta.url, 'closest.css');
     // The kit's desktop mark on <html> (K167), no media query of our own (K155).
     const desktop = css.slice(css.indexOf("html[data-sk-view='desktop'] .round-closest-rows"));
     expect(desktop).toMatch(/grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);

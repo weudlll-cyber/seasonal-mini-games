@@ -16,15 +16,12 @@
  *                 docs/spec/09-testing-strategy.md §2
  */
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { BoardFx } from './BoardFx.js';
-import { ne, own, plainScreen, playerView, props } from './fixtures.js';
+import { mediaOf, ne, own, plainScreen, playerView, props } from './fixtures.js';
 import { PlayerPanel } from './PlayerPanel.js';
 import { RankLine, rankSignature, type RankRow } from './RankLine.js';
-
-// The room draws the 400 tiles of a 20 × 20 grid (as ./panels.test).
-vi.setConfig({ testTimeout: 20_000 });
 
 afterEach(() => {
   cleanup();
@@ -88,13 +85,7 @@ describe("the room's ranking", () => {
 
 // A screen that asks for motion (`no-preference`) or for reduced motion.
 function motion(on: boolean): void {
-  window.matchMedia = (query: string) =>
-    ({
-      matches: query.includes('no-preference') ? on : !on,
-      media: query,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-    }) as unknown as MediaQueryList;
+  mediaOf((query) => (query.includes('no-preference') ? on : !on));
 }
 
 // The board's layer, then a new own guess.

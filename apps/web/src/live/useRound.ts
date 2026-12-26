@@ -167,10 +167,10 @@ export function useRound(roundId: string | null): RoundLive {
 }
 
 // A round counting down loads its state again just after it opens, so the intro never stays
-// at "Opens in 0 s" if the frame of the opening is missed (T127). The stall seen in CI in
-// night 4 and locally in night 5 was a refused load after the frame (T185, retried by
-// useStateLoad); this stays as the only way out of a countdown whose frame never comes (a
-// reconnect at the opening, a watch the server refused), at one load a round.
+// at "Opens in 0 s" if the frame of the opening is missed (T127). A load the server refused
+// after the frame is retried by useStateLoad (T185); this is the only way out of a countdown
+// whose frame never comes (a reconnect at the opening, a watch the server refused), at one
+// load a round.
 function useOpening(state: RoundStateView | null, reload: () => Promise<void>): void {
   const opensAt = state?.status === 'countdown' ? (state.opensAt ?? null) : null;
   useEffect(() => {

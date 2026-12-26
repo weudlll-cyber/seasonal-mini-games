@@ -5,8 +5,8 @@
  *
  * Responsibility: a guess row is one line on both layouts: dot, name, the guess, the answer and on
  *                 a desktop the comment in small text; where the line is short the comment gives way
- *                 first, then the name (it wraps, O214 N4; a phone ends it in an ellipsis, K177), the guess and the answer never (T150); on
- *                 a phone the row is a button and an open comment a second line under the
+ *                 first, then the name (it wraps, O214 N4; a phone ends it in an ellipsis, K177), the guess and the
+ *                 answer never (T150); on a phone the row is a button and an open comment a second line under the
  *                 name. The viewer's own rows on a tint of their own dot's colour (`--own`,
  *                 T75), its strength and base the theme's (`--own-tint`, T261); Frost's held
  *                 answer with its seconds in a small badge; an event is one quieter line, a
@@ -23,8 +23,8 @@
 }
 
 /* A guess on one line: dot, name, guess, answer and, on a desktop, the comment. A part that
-   has no room left goes whole to a second line, so an answer is never cut (night-8 review:
-   Safecracker's six-digit rows on a phone, a held answer in Target's 340 px column, T150);
+   has no room left goes whole to a second line, so an answer is never cut (Safecracker's
+   six-digit rows on a phone, a held answer in Target's 340 px column, T150);
    the comment, sized from 0, only takes room that is left. */
 .round-row-line {
   display: flex;
@@ -142,7 +142,7 @@ button.round-row-line {
 
 /* A special's row (Leaf Fall): a dashed outline in the season colour with the season icon, in
    bold text of the normal colour, wrapping when it names many numbers; no tint and no bar,
-   so it never looks like the viewer's own row (night-5 review); readable in light and dark. */
+   so it never looks like the viewer's own row; readable in light and dark. */
 .round-row--special {
   flex-wrap: nowrap;
   align-items: flex-start;

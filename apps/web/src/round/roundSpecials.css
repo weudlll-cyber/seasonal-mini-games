@@ -9,8 +9,7 @@
  *                 room; it fades in unless the person asked for reduced motion. The season
  *                 pill (./SeasonPill) in its token colour with icon, season, special and the
  *                 halving badge, on a phone smaller and the special's button with a small round
- *                 "i", its note an opaque card under the round bar (O35). Moved here from
- *                 ./round.css to keep each file under the size limit. Colours only from
+ *                 "i", its note an opaque card under the round bar (O35). Colours only from
  *                 @smg/ui tokens.
  * Spec:           docs/spec/03-seasonal-specials.md §6; docs/spec/02-game-guess-the-number.md §12
  */
