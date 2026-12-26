@@ -103,7 +103,7 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
 
 // The panels after the first part: "Closest to winning", the waiting area, the team result and the standings.
 function RoomLists(
-  p: RoomProps & { readonly phone: boolean; readonly lists: boolean; readonly board: boolean },
+  p: RoomProps & { readonly phone: boolean; readonly lists: boolean },
 ): ReactElement {
   const { state, game, viewerKey, phone, lists } = p;
   const hasNext = p.next !== undefined;
@@ -175,7 +175,7 @@ export function RoomResult(p: RoomProps): ReactElement {
         data-next={hasNext ? 'true' : undefined}
       >
         <FirstPart {...p} lists={lists} />
-        <RoomLists {...p} phone={phone} lists={lists} board={board} />
+        <RoomLists {...p} phone={phone} lists={lists} />
       </div>
     </section>
   );
