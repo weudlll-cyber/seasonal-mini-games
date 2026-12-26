@@ -34,7 +34,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { INTENT_TYPES } from '../src/realtime/intents.js';
 import { accountAgeRow, kickedRow, linkedChatRow } from './authzMatchRules.js';
 import { ROLES, SESSION } from './authzRoles.js';
-import { CSRF_WRITES, REFUSALS } from './authzChecks.js';
+import { CSRF_ROUTES, CSRF_WRITES, REFUSALS } from './authzChecks.js';
 import { INTENTS, ROUTES, type RouteCase } from './authzTable.js';
 import {
   callAll,
@@ -226,7 +226,7 @@ describe('CSRF on every route group', () => {
         }
       }
     }
-    expect(CSRF_WRITES.length).toBeGreaterThanOrEqual(13);
+    expect(CSRF_WRITES).toHaveLength(CSRF_ROUTES.length);
     expect(wrong).toEqual([]);
   });
 });
