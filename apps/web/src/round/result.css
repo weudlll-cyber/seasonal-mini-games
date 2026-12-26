@@ -84,10 +84,13 @@ html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-table td:firs
 /* Words wrap whole inside the table (the panel's `anywhere` split "Place" into "Plac e"). Automatic layout: the number columns
    keep their width, the player column takes the rest and never less than its least width, the name's own (@smg/ui KeptName:
    its first 10 characters, one line; kit K177, O291), so all four fit at 390 px and a table wider than its box is for the
-   kit's fit to answer (v0.66.2: a smaller scale, at the floor the screen scrolls). One rule for every result table. */
+   kit's fit to answer (v0.66.2: a smaller scale, at the floor the screen scrolls). One rule for every result table.
+   The cells' bottom borders are their own (separate, no spacing): a collapsed border belongs to the table, so a sticky head
+   or a held own row (the kit's) left a sliver of the rows under it between them, where the border was. */
 .round-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   overflow-wrap: normal;
 }
 

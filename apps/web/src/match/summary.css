@@ -83,6 +83,23 @@ html[data-sk-view='desktop'] .match-summary {
   background: var(--sk-color-background);
 }
 
+/* The viewer's own row, held at the top of the box, stands below the head, not over it: the kit's `--sk-own-top`
+   (css/scroll-box.css). The head has a set height, so the row's offset is that height and not a guess at it. */
+.match-summary .round-table {
+  --match-head-height: 2.2rem;
+}
+
+.match-summary .round-table thead th {
+  box-sizing: border-box;
+  height: var(--match-head-height);
+  /* Over the held own row (z-index 2), whose top edge lies one pixel under the head: the two meet without a seam. */
+  z-index: 3;
+}
+
+.match-summary .round-table tr[data-sk-own] {
+  --sk-own-top: calc(var(--match-head-height) - 1px);
+}
+
 .match-summary-side {
   grid-area: side;
   display: grid;
