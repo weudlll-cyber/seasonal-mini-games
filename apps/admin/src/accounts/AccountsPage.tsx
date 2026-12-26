@@ -14,10 +14,10 @@
  * Used by:        ../App
  * Spec:           docs/spec/05-security-threat-model.md §1; Bingo 11 §1, §3.6; Bingo 03 §5.3
  */
-import type { AccountView } from '@smg/contracts';
+import { ACCOUNT_QUERY_MAX, type AccountView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
-import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
+import { REASON_ASK, useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { DisplayName } from '../DisplayName.js';
 import { api } from '../http.js';
 import { TextInput } from '../TextInput.js';
@@ -25,7 +25,6 @@ import { AdminTable } from '../AdminTable.js';
 
 // The roles of smg.roles a staff member may hand out (player is every account's own).
 const ROLES = ['organizer', 'moderator', 'game_admin', 'security_admin', 'super_admin'];
-const REASON = { label: 'Reason (goes into the audit log)', minLength: 3 };
 
 interface AccountRights {
   readonly suspend: boolean;
@@ -43,7 +42,7 @@ function suspendRequest(a: AccountView): ConfirmRequest {
       : `${a.displayName} can sign in and play again.`,
     confirmLabel: suspend ? 'Suspend' : 'Restore',
     danger: suspend,
-    ask: REASON,
+    ask: REASON_ASK,
     action: (reason) =>
       post(`/admin/accounts/${a.id}/${suspend ? 'suspend' : 'unsuspend'}`, { reason }),
   };
@@ -58,7 +57,7 @@ function roleRequest(a: AccountView, role: string): ConfirmRequest {
       : `${a.displayName} gets the rights of ${role} from the next request on.`,
     confirmLabel: has ? 'Remove role' : 'Assign role',
     danger: has || role === 'super_admin',
-    ask: REASON,
+    ask: REASON_ASK,
     action: (reason) =>
       post(`/admin/accounts/${a.id}/roles${has ? '/remove' : ''}`, { role, reason }),
   };
@@ -141,7 +140,13 @@ export function AccountsPage({ rights }: { readonly rights: AccountRights }): Re
   return (
     <section className="sk-panel smg-stack">
       <h1>Accounts</h1>
-      <TextInput label="Search by name" visible value={query} onChange={setQuery} maxLength={40} />
+      <TextInput
+        label="Search by name"
+        visible
+        value={query}
+        onChange={setQuery}
+        maxLength={ACCOUNT_QUERY_MAX}
+      />
       {items === null ? (
         <p className="smg-muted">Loading…</p>
       ) : items.length === 0 ? (

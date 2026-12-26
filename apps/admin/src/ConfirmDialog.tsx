@@ -10,14 +10,21 @@
  *                 `useConfirm` gives a page one dialog it opens with the request of the moment.
  *                 Used for abort, kick, result removal, suspension, role changes, rollback,
  *                 sanctions and their lifting, security settings, and the two-factor step-up.
- * Depends on:     react, ./http (failureText), ./TextInput
+ * Depends on:     react, @smg/contracts (REASON_LIMITS), ./http (failureText), ./TextInput
  * Used by:        ./StepUp, ./live/*, ./accounts/*, ./settings/*, ./moderation/*, ./twofactor/*
  * Spec:           Bingo 11 §1; Bingo 01 §13 (forms)
  */
+import { REASON_LIMITS } from '@smg/contracts';
 import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 
 import { failureText } from './http.js';
 import { TextInput } from './TextInput.js';
+
+// The reason every staff action writes into the audit log (its length is the contract's).
+export const REASON_ASK = {
+  label: 'Reason (goes into the audit log)',
+  minLength: REASON_LIMITS.min,
+} as const;
 
 export interface ConfirmRequest {
   readonly title: string;
@@ -105,7 +112,7 @@ export function ConfirmDialog(p: ConfirmProps): ReactElement {
             visible
             value={input}
             onChange={setInput}
-            maxLength={200}
+            maxLength={REASON_LIMITS.max}
           />
         )}
         {problem === null ? null : <p role="alert">{problem}</p>}

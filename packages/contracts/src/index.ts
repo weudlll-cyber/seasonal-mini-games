@@ -28,9 +28,11 @@ export {
   PLATFORM_SETTINGS,
 } from './settings/platform.js';
 export {
+  ACCOUNT_QUERY_MAX,
   AccountQuery,
   AuditQuery,
   KickBody,
+  REASON_LIMITS,
   ReasonBody,
   RoleBody,
   SettingsRollbackBody,

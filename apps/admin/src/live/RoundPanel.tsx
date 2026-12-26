@@ -17,7 +17,7 @@
  */
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
-import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
+import { REASON_ASK, useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { api } from '../http.js';
 import { AdminTable } from '../AdminTable.js';
 
@@ -44,7 +44,6 @@ interface StaffRound {
 // How often the live page and an open round's panel read their data again.
 export const REFRESH_MS = 3_000;
 const RUNNING = new Set(['created', 'countdown', 'open']);
-const REASON = { label: 'Reason (goes into the audit log)', minLength: 3 };
 
 function requests(view: StaffRound) {
   const name = (key: string) => view.names[key] ?? key;
@@ -55,7 +54,7 @@ function requests(view: StaffRound) {
       effect: `The round of ${view.match.title} ends at once for every player, shown as aborted by staff with your reason.`,
       confirmLabel: 'Abort round',
       danger: true,
-      ask: REASON,
+      ask: REASON_ASK,
       action: (reason) => post(`/admin/rounds/${view.roundId}/abort`, { reason }),
     }),
     kick: (key: string): ConfirmRequest => ({
@@ -63,7 +62,7 @@ function requests(view: StaffRound) {
       effect: `${name(key)} leaves ${view.match.title} for good and cannot guess or join again.`,
       confirmLabel: 'Kick player',
       danger: true,
-      ask: REASON,
+      ask: REASON_ASK,
       action: (reason) => post(`/admin/matches/${view.match.id}/kick`, { playerKey: key, reason }),
     }),
     remove: (key: string): ConfirmRequest => ({
@@ -71,7 +70,7 @@ function requests(view: StaffRound) {
       effect: `The match standings, team standings and league boards leave out this round's result of ${name(key)}.`,
       confirmLabel: 'Remove result',
       danger: true,
-      ask: REASON,
+      ask: REASON_ASK,
       action: (reason) =>
         post(`/admin/rounds/${view.roundId}/results/${encodeURIComponent(key)}/remove`, {
           reason,
