@@ -95,7 +95,7 @@ export async function call<T>(
 }
 
 // A page of a person who was away loads the bundle, signs in and reads the match; on a runner
-// that is shared with other jobs the 5 s default was not always enough (CI run 47062467468, journey 40).
+// that is shared with other jobs the 5 s default was not always enough (journey 40 on CI).
 export async function visit(p: Person, code: string): Promise<void> {
   await p.page.goto(`./#/match/${code}`);
   await expect(p.page.getByTestId('match')).toBeVisible({ timeout: 20_000 });

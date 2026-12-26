@@ -148,8 +148,8 @@ async function smallPhone(page: Page): Promise<void> {
 // fall, then the distance in the answer. The fall before any guess: a fall takes only tiles
 // that fit every answer so far, and two distance answers to two targets leave almost none; a
 // 60 s cooldown keeps the bot from finding its target and ending the round (CI, night 6). A
-// standing tile can be the player's own target, and then no distance shows (CI run
-// 46033228480): another round is taken then, three at the most.
+// standing tile can be the player's own target, and then no distance shows (seen on
+// CI): another round is taken then, three at the most.
 async function missedRound(p: Person, codes: string[]): Promise<void> {
   let answer = p.page.locator('[data-testid="all-list"] li[data-own="true"] .round-answer');
   for (const seedText of ['acorn', 'birch', 'cedar']) {
@@ -183,7 +183,7 @@ test('journey 22: Seasonal Target, warm/cold only (the default) and distance onl
   const own = p.page.locator('[data-testid="tile"][data-own="true"]');
   try {
     // 60 s cooldown: a bot guessing every 3 s hit the target and ended the round before the
-    // test saw it open (CI run 45387899454, T424).
+    // test saw it open (T424).
     codes.push(await fromLobby(p, 'seasonal-target', 'spring', { Cooldown: '60' }));
     await expect(p.page.getByTestId('intro-secret')).toHaveText('Shared target on a 20 × 20 grid');
     await roundOpen(p.page);
