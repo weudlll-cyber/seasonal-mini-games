@@ -8,13 +8,14 @@
  *                 an account the website's handoff made (`hasPassword` false) sees no form and
  *                 no password field, only the line that it signs in through the website, and
  *                 still "Delete my account".
- * Depends on:     @testing-library/react, vitest, ./AccountPage, ../shell/session
+ * Depends on:     @testing-library/react, vitest, ./AccountPage, ../shell/session, ../testing/dom
  * Spec:           DECISIONS T105, T201; docs/spec/07-integration.md §4
  */
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SessionProvider } from '../shell/session.js';
+import { settle } from '../testing/dom.js';
 import { AccountPage } from './AccountPage.js';
 
 // GET /session answers one signed-in account, with or without a password.
@@ -34,9 +35,7 @@ async function showPage(hasPassword: boolean): Promise<void> {
       <AccountPage />
     </SessionProvider>,
   );
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
+  await settle(1);
 }
 
 afterEach(() => {

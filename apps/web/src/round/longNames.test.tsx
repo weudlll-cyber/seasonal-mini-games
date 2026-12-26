@@ -11,18 +11,17 @@
  *                 name gives way; the waiting area's team and connection, and the Players
  *                 panel's team and guesses, sit in columns of their own on every row (T202).
  * Depends on:     vitest, @testing-library/react, @smg/contracts, ./fakes, ./MatchStandings,
- *                 ./ResultScreen, ./RoundSide, ../match/WaitingArea, node:fs, node:path (./playerName.css as text)
+ *                 ./ResultScreen, ./RoundSide, ../match/WaitingArea, ../testing/css (./playerName.css
+ *                 and the lists' styles as text)
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12; DECISIONS T150, T202
  */
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
 import type { MatchDetailsView, RoundStateView } from '@smg/contracts';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { WaitingArea } from '../match/WaitingArea.js';
 import { SessionProvider } from '../shell/session.js';
+import { readCss } from '../testing/css.js';
 import { ended } from './fakes.js';
 import { ResultScreen } from './ResultScreen.js';
 import { PlayersPanelBody } from './RoundSide.js';
@@ -30,13 +29,11 @@ import { PlayersPanelBody } from './RoundSide.js';
 // 30 characters, no break point inside: the longest test of every name cell.
 const LONG = 'Maximilian_Wolfgang_Oberhuber1';
 
-// The name's styles as text, read as ./rows.test.tsx reads its own (jsdom computes no layout
-// and its import.meta.url is no file URL).
-const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
-const nameCss = readFileSync(path.join(HERE, 'playerName.css'), 'utf8');
+// The name's styles as text (jsdom computes no layout).
+const nameCss = readCss(import.meta.url, 'playerName.css');
 const listCss = {
-  waiting: readFileSync(path.join(HERE, '..', 'match', 'matchWaiting.css'), 'utf8'),
-  players: readFileSync(path.join(HERE, 'players.css'), 'utf8'),
+  waiting: readCss(import.meta.url, '../match/matchWaiting.css'),
+  players: readCss(import.meta.url, 'players.css'),
 };
 // The declarations of the rule for exactly `selector` (the text up to its closing brace).
 const ruleOf = (css: string, selector: string): string => {

@@ -6,7 +6,7 @@
  * Responsibility: in a round whose special is Leaf Fall, every fallen tile the view carries as
  *                 compact chips "(12, 34)", row by row as the state keeps them, with the count
  *                 in its heading "Fallen (N)"; on a desktop a box of whole rows that scrolls
- *                 inside itself, never a row cut in half (T151) and a focus stop so the keyboard
+ *                 inside itself, never a row cut in half and a focus stop so the keyboard
  *                 scrolls it (T408), on a
  *                 phone a "Fallen (N)" button that opens it as a sheet, closed by Close, the
  *                 button or Escape (T115). The grid shows the same tiles hatched.

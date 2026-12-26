@@ -12,13 +12,14 @@
  *                 back to the website (the kit's BackLink to /games, GAME-INTEGRATION §8).
  *                 Local mode keeps Register, the form and the dev sign-in, starts no guest
  *                 session and shows no back link.
- * Depends on:     vitest, @testing-library/react, ./AppShell, ./session
+ * Depends on:     vitest, @testing-library/react, ./AppShell, ./session, ../testing/dom
  * Spec:           docs/spec/07-integration.md §7; DECISIONS T221, T238; Seasonal Entertainment
  *                 docs/GAME-INTEGRATION.md §8
  */
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { settle, stubMatchMedia } from '../testing/dom.js';
 import { AppShell } from './AppShell.js';
 import { SessionProvider } from './session.js';
 
@@ -66,11 +67,7 @@ function serve(authMode: 'website' | 'local'): string[] {
       return Promise.resolve(new Response(JSON.stringify(body)));
     }),
   );
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
+  stubMatchMedia();
   intent.mockImplementation(() => {
     calls.push('intent');
     return Promise.resolve({ ok: true });
@@ -84,11 +81,7 @@ async function renderShell(dev: boolean): Promise<void> {
       <AppShell dev={dev} />
     </SessionProvider>,
   );
-  for (let i = 0; i < 4; i += 1) {
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 0));
-    });
-  }
+  await settle();
 }
 
 const nextOf = (hash: string) =>

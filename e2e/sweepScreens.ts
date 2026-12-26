@@ -102,13 +102,6 @@ async function unfold(page: Page, button: string): Promise<void> {
   if (await control.isVisible()) await control.click();
 }
 
-// A screen's open from one that says whether it loaded the page.
-const opening =
-  (open: (page: Page) => Promise<unknown>) =>
-  async (page: Page): Promise<void> => {
-    await open(page);
-  };
-
 // What the sweep leaves out: things the owner decided, which stay as they are.
 // T150, at 100 % text: a desktop row's comment gives way first, with an ellipsis, its whole
 // text in its tooltip; never the guess or the answer.
@@ -127,8 +120,9 @@ const COUNTDOWN: IntendedMotion = { selector: '.next-round-fill', decision: 'O99
 const stageOverlaps = (game: string) => stageOverlapsOf(game, game in ROWS);
 
 // O179, K138 (as amended by kit v0.50.1): every result keeps its first three placings wholly in
-// view at every size and font. No size list: the sweep measures where head, the reveal's 4 rem and
-// three real rows do not fit and accepts the result's own scroll exactly there. Amended by the owner's
+// view at every size and font. The sizes below are the owner's windows and the narrow and low
+// ones; where head, the reveal's 4 rem and three real rows do not fit, the sweep accepts the
+// result's own scroll exactly there. Amended by the owner's
 // rule of 2026-12-14 (O254, O255, O257): at the kit's floor (1024 x 600, where the fit is at 0.6) the
 // lists give way to their first row under "More below", by the kit's `data-sk-fit-floor`
 // so there the floor is one row; at every other size it stays three.
@@ -256,13 +250,14 @@ function verifyOf(result: (page: Page) => Promise<void>): (page: Page) => Promis
 export function gameScreens(p: Person, game: string, codes: string[]): readonly SweepScreen[] {
   const matches = matchesOf(p, game, codes, ROWS[game]?.least ?? null);
   const result = resultOf(p, matches);
-  const match = async (page: Page, code: Promise<string>, ready: string) =>
-    show(page, `./#/match/${await code}`, ready);
+  const match = async (page: Page, code: Promise<string>, ready: string): Promise<void> => {
+    await show(page, `./#/match/${await code}`, ready);
+  };
   const screens: SweepScreen[] = [
-    { name: 'waiting', open: opening((page) => match(page, matches.waiting(), 'waiting-area')) },
+    { name: 'waiting', open: (page) => match(page, matches.waiting(), 'waiting-area') },
     {
       name: 'start card',
-      open: opening((page) => match(page, matches.card(), 'start-card')),
+      open: (page) => match(page, matches.card(), 'start-card'),
     },
     listRound(game, matches),
     unfolded(game, matches, { name: 'players', button: 'focus-players', sheet: true }),
@@ -276,7 +271,7 @@ export function gameScreens(p: Person, game: string, codes: string[]): readonly 
     },
     {
       name: 'match over',
-      open: opening((page) => match(page, matches.over(), 'match-summary')),
+      open: (page) => match(page, matches.over(), 'match-summary'),
     },
   ];
   // Mind Games shows no fairness proof, so it has no verify page.

@@ -8,6 +8,7 @@
  *                 rounds from it: `openBoard`, a board-layout game's (Safecracker's view, played by
  *                 `boardFixture`, Safecracker's screens in the board layout), and `openGtn`,
  *                 a scene game's (Guess The Number, O208), each with one guess of Anna's.
+ *                 `rosterRow` is one roster row of a player with no team and no solve.
  *                 `viewport` sets the window's size for the round's layout.
  * Depends on:     @smg/contracts (RoundStateView), @smg-game/registry/web (GameWeb, a type)
  * Used by:        the round components' tests
@@ -89,6 +90,20 @@ export const ended: RoundStateView = {
   names: { w: 'Walter', a: 'Anna' },
   ownInactivity: null,
 };
+
+// A roster row of a player with no team, no place and no solve, `guesses` guesses in.
+export const rosterRow = (
+  playerKey: string,
+  guesses: number,
+): RoundStateView['roster'][number] => ({
+  playerKey,
+  team: null,
+  guesses,
+  cooldownEndsAt: 0,
+  place: null,
+  solved: false,
+  timedOut: false,
+});
 
 // One guess of Anna's, answered, as a guess engine's view carries it.
 const annasGuess = { receiveSeq: 1, receivedAt: 1_000, tier: 'warm', comment: 'Close.' };

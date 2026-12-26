@@ -47,7 +47,6 @@ import { parseRoute } from './shell/router.js';
 import { watchPageErrors } from './shell/pageErrorLog.js';
 import { RootErrorBoundary } from './shell/RootErrorBoundary.js';
 import { SessionProvider } from './shell/session.js';
-// After the parts' own style sheets: the one-screen pages with the docked chat.
 
 const rootElement = document.getElementById('root');
 if (rootElement === null) throw new Error('missing #root element');

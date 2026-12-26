@@ -11,7 +11,8 @@
  *                 public key `/public-key` gives to the test that registers it as an identity
  *                 provider. Never part of the image: it lives in e2e/ and only Playwright starts it.
  * Depends on:     node:http, node:crypto (run with Node's type stripping)
- * Used by:        ../playwright.config (webServer), ../embed.spec
+ * Used by:        ../playwright.config (webServer), ../embed.spec, ../accountDeletion.spec,
+ *                 ../hostSite
  * Spec:           docs/spec/07-integration.md §1, §4; docs/spec/09-testing-strategy.md §4 (journey 8)
  */
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto';

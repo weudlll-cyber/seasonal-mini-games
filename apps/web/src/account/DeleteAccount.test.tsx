@@ -10,14 +10,16 @@
  *                 the CSRF token, refreshes the session (signed out) and shows the notice at
  *                 #/account/deleted; PASSWORD_REQUIRED brings a password field whose value
  *                 goes along on the next try; CONFIRMATION_REQUIRED reads as a sentence.
- * Depends on:     @testing-library/react, vitest, ./AccountPage, ./DeleteAccount, ../shell/*
+ * Depends on:     @testing-library/react, vitest, ./AccountPage, ./DeleteAccount, ../shell/*,
+ *                 ../testing/dom
  * Spec:           DECISIONS T105, T170; docs/spec/07-integration.md §4
  */
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { hrefOf, parseRoute } from '../shell/router.js';
 import { SessionProvider } from '../shell/session.js';
+import { settle } from '../testing/dom.js';
 import { AccountPage } from './AccountPage.js';
 import { AccountDeleted } from './DeleteAccount.js';
 
@@ -60,19 +62,13 @@ function serve(refusals: readonly string[] = []): Sent[] {
   return sent;
 }
 
-async function settle(): Promise<void> {
-  await act(async () => {
-    await new Promise((resolve) => setTimeout(resolve, 0));
-  });
-}
-
 async function openForm(): Promise<void> {
   render(
     <SessionProvider>
       <AccountPage />
     </SessionProvider>,
   );
-  await settle();
+  await settle(1);
   fireEvent.click(screen.getByTestId('delete-account-open'));
 }
 
@@ -109,7 +105,7 @@ describe('the deletion form', () => {
     await openForm();
     type('delete-account-name', NAME);
     fireEvent.click(submit());
-    await settle();
+    await settle(1);
     expect(sent).toEqual([{ method: 'DELETE', body: { confirm: NAME }, csrf: 't' }]);
     expect(window.location.hash).toBe('#/account/deleted');
     // Signed out: the account page now points to Sign in.
@@ -121,12 +117,12 @@ describe('the deletion form', () => {
     await openForm();
     type('delete-account-name', NAME);
     fireEvent.click(submit());
-    await settle();
+    await settle(1);
     expect(screen.getByTestId('delete-account-error').textContent).toMatch(/has a password/);
     expect(submit()).toHaveProperty('disabled', true);
     type('delete-account-password', 'correct horse battery');
     fireEvent.click(submit());
-    await settle();
+    await settle(1);
     expect(sent.map((s) => s.body)).toEqual([
       { confirm: NAME },
       { confirm: NAME, password: 'correct horse battery' },
@@ -139,7 +135,7 @@ describe('the deletion form', () => {
     await openForm();
     type('delete-account-name', NAME);
     fireEvent.click(submit());
-    await settle();
+    await settle(1);
     expect(screen.getByTestId('delete-account-error').textContent).toBe(
       'The name you typed is not your display name.',
     );
