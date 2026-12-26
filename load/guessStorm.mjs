@@ -20,9 +20,9 @@
  */
 import { writeFileSync } from 'node:fs';
 
-import { call, problems, signIn } from './http.mjs';
+import { call, problemSummary, signIn } from './http.mjs';
 import { OPEN_BURST, ROUNDS, SCENARIOS, ensureHalvingDay, removeHalvingDay } from './scenarios.mjs';
-import { withLoadStack } from './stack.mjs';
+import { runLoad } from './stack.mjs';
 import * as storm from './storm.mjs';
 
 const PLAYERS = Number(process.argv[2] ?? 500);
@@ -64,7 +64,7 @@ async function main() {
       spectators: SPECTATORS,
       runS: Math.round((Date.now() - startedAt) / 1000),
       rounds: played,
-      problems: { http: problems.http, examples: problems.examples.slice(0, 10) },
+      problems: problemSummary(),
     };
     const text = JSON.stringify(summary, null, 2);
     console.log(text);
@@ -74,7 +74,4 @@ async function main() {
   }
 }
 
-withLoadStack(main).catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+runLoad(main);

@@ -28,7 +28,7 @@ import {
   SIGN_IN_PAUSE_MS,
   call,
   inGroups,
-  problems,
+  problemSummary,
   signIn,
 } from './http.mjs';
 import { sampleServer } from './measure.mjs';
@@ -153,7 +153,7 @@ async function main() {
       spectators: SPECTATORS,
       ...(await playRound(ctx)),
     };
-    summary.problems = { http: problems.http, examples: problems.examples.slice(0, 10) };
+    summary.problems = problemSummary();
     const text = JSON.stringify(summary, null, 2);
     if (OUT !== null) writeFileSync(OUT, text);
     console.log(text);
