@@ -10,16 +10,16 @@
  *                 is 0 right places, 0 wrong places, and integers that map to the same code give
  *                 a repeat. A leaked secret is then the only way a mark can appear in a view
  *                 or event. `solve` tries a player's own code (O25).
- * Depends on:     @smg/game-sdk (ConformanceKit), @smg/guess-engine (Secrets), ./rules,
+ * Depends on:     @smg/game-sdk (ConformanceKit, resolveSettings), @smg/guess-engine (Secrets), ./rules,
  *                 ./settings
  * Used by:        ./index, games/registry
  * Spec:           docs/spec/09-testing-strategy.md §3 P2, §4.1
  */
-import type { ConformanceKit } from '@smg/game-sdk';
+import { resolveSettings, type ConformanceKit } from '@smg/game-sdk';
 import type { Secrets } from '@smg/guess-engine';
 
 import type { GuessAction } from './rules.js';
-import type { ScConfig } from './settings.js';
+import { scSettings, type ScConfig } from './settings.js';
 
 const LENGTH = 6;
 const SHARED = '989898';
@@ -37,15 +37,7 @@ export const scConformance: ConformanceKit<GuessAction, ScConfig, Secrets<string
     secretMode: mode,
     season: 'spring',
     halving: false,
-    config: {
-      codeLength: LENGTH,
-      codeDigits: 10,
-      digitsPerFall: 1,
-      feedbackVisibility: 'full',
-      comments: true,
-      trendPercent: 33,
-      repeatGuessRejected: true,
-    },
+    config: { ...scSettings.read(resolveSettings(scSettings.defs, {})), codeLength: LENGTH },
   }),
   sentinels: (input) => {
     if (input.secretMode === 'shared') {
