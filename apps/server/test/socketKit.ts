@@ -12,7 +12,8 @@
  *                 test can win on purpose; close every socket and the harness at the end.
  *                 Adapted from Bingo's socketKit.ts.
  * Depends on:     socket.io-client, @smg-game/registry, @smg/domain, @smg/game-sdk/crypto,
- *                 ../src/index, ./harness, ./session
+ *                 ../src/config/env (the dev origin and the room frame default), ../src/index,
+ *                 ./harness, ./session
  * Used by:        ./rounds.integration.test, ./secrets.integration.test, ./security.integration.test,
  *                 ./authzSetup, ./websiteIdle.integration.test (listening, socketOpener,
  *                 connectedOf: a website-mode harness of its own), and the other socket suites
@@ -23,6 +24,7 @@ import { initialRound, roundInput, type RoundEvent } from '@smg/domain';
 import { roundRng } from '@smg/game-sdk/crypto';
 import { io as connect, type Socket } from 'socket.io-client';
 
+import { DEV_CLIENT_ORIGIN, ROOM_FRAME_MS_DEFAULT } from '../src/config/env.js';
 import { attachGateway } from '../src/index.js';
 import { startHarness, stopHarness, type Harness } from './harness.js';
 import { signIn, type Client } from './session.js';
@@ -92,7 +94,7 @@ export function connectedOf(s: Socket): Promise<string> {
 export function socketOpener(url: string) {
   const sockets: Socket[] = [];
   const received = new WeakMap<Socket, unknown[]>();
-  const open = (cookie: string | null, origin = 'http://localhost:5410') => {
+  const open = (cookie: string | null, origin = DEV_CLIENT_ORIGIN) => {
     const headers: Record<string, string> = { origin };
     if (cookie !== null) headers['cookie'] = cookie;
     const s = connect(url, {
@@ -119,12 +121,12 @@ export async function listening(harness: Harness) {
     limits: built.runtime.limits,
     chat: built.chat,
     cookieName: built.cookieName,
-    allowedOrigins: ['http://localhost:5410'],
+    allowedOrigins: [DEV_CLIENT_ORIGIN],
     embeds: built.embeds,
     path: '/ws',
     sessionEnds: built.sessionEnds,
     // The default of SMG_ROOM_FRAME_MS: the tests see frames merged as production does.
-    roomFrameMs: 100,
+    roomFrameMs: ROOM_FRAME_MS_DEFAULT,
   });
   await built.runtime.start();
   await built.fastify.listen({ host: '127.0.0.1', port: 0 });
