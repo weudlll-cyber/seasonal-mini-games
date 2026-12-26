@@ -10,7 +10,7 @@ Source assets. Build steps copy optimized versions into the apps; files here are
 |---|---|---|
 | `seasons/source/*.svg` | `client/src/assets/seasons/source/` (originals) | Source for re-exports; no build reads them |
 | `brand/logo.svg` | `client/src/assets/seasonal-tokens.svg` | Source for the app icon until one is supplied (no longer in the top bar) |
-| `brand/colors.md` | `client/src/styles/tokens.css` | The four season colours |
+| `brand/colors.md` | none (a pointer) | Where the four season colours live: the kit's `css/tokens.css` |
 
 The four optimized season icons the game shows come since 2026-11-26 from the shared kit (`@seasonal/kit/seasons/*.svg`, the website's current drawings; licence note in the kit's `seasons/README.md`), so they are no longer kept here.
 
