@@ -40,6 +40,7 @@ export type {
 export { formatNumber } from './format.js';
 export { compareNames } from './names.js';
 export {
+  PREFS_SAVE_INTERVAL_MS,
   planIssue,
   type OutcomeRow,
   type PhasedHooks,
