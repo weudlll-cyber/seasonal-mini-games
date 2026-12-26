@@ -52,10 +52,11 @@ export interface OpeningPick {
   readonly game_id: string;
 }
 
-// A match's prefs lock (two-key advisory lock: "smpp" and the match): a save holds it shared,
+// A match's prefs lock (two-key advisory lock: PREFS_LOCK_KEY, "smpp" in ASCII, and the match): a save holds it shared,
 // an opening's read exclusively, so the two never overlap (O117). $1 is the match's id.
-const PREFS_LOCK_SQL = 'pg_advisory_xact_lock(1936552048, hashtext($1::text))';
-export const PREFS_LOCK_SHARED_SQL = PREFS_LOCK_SQL.replace('lock(', 'lock_shared(');
+const PREFS_LOCK_KEY = String(1_936_552_048);
+const PREFS_LOCK_SQL = `pg_advisory_xact_lock(${PREFS_LOCK_KEY}, hashtext($1::text))`;
+export const PREFS_LOCK_SHARED_SQL = `pg_advisory_xact_lock_shared(${PREFS_LOCK_KEY}, hashtext($1::text))`;
 
 // Inside the transaction that commits a round's opening: every active player's stored value,
 // in join order, as it stands at that commit (O117).
