@@ -16,7 +16,7 @@
  * Used by:        ./TileGrid, ./TargetInput
  * Spec:           docs/spec/02d-game-seasonal-target.md §11
  */
-import type { Area, Cell } from '@smg-game/seasonal-target';
+import { clampCell, type Area, type Cell } from '@smg-game/seasonal-target';
 import { useState, type FocusEvent, type KeyboardEvent } from 'react';
 
 import { useTileHighlight } from './tileHighlight.js';
@@ -33,8 +33,6 @@ export const STEPS: Readonly<Record<string, Step>> = {
 
 // The read-only grid's name says how to move on it.
 const HINT = 'Arrow keys move between the tiles.';
-
-const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 
 // Where the cursor starts: the target, else the first guessed tile in reading order (the
 // tiles' keys are "x,y", ./heat tileKey), else the top left.
@@ -57,8 +55,7 @@ export function useGridKeys(props: TileGridProps, shown: Area) {
     const step = STEPS[e.key];
     if (step === undefined) return;
     e.preventDefault();
-    const x = clamp(at.x + step[0], shown.left, shown.right);
-    setCursor({ x, y: clamp(at.y + step[1], shown.top, shown.bottom) });
+    setCursor(clampCell(shown, { x: at.x + step[0], y: at.y + step[1] }));
   };
   // The cursor shows as the selection only while the grid has the focus.
   const p: TileGridProps = reading
