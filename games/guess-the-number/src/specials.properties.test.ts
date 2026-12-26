@@ -9,10 +9,11 @@
  *                 seed removes the same numbers; S5 every window holds its secret, has half the
  *                 size rounded up, lies inside the range, every individual range has the same
  *                 size, and halving stops at `minRangeSize`; P6 the effect is the same for all.
- * Depends on:     vitest, fast-check, @smg/game-sdk/crypto, ./fakes, ./module, ./secrets, ./state
+ * Depends on:     vitest, fast-check, @smg/game-sdk/crypto, @smg/guess-engine, ./fakes, ./module, ./secrets, ./state
  * Spec:           docs/spec/03-seasonal-specials.md §2.1, §2.3, §4; docs/spec/09-testing-strategy.md §3 P6, S1, S3, S5
  */
 import { roundRng } from '@smg/game-sdk/crypto';
+import { allSecrets } from '@smg/guess-engine';
 import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -88,10 +89,6 @@ describe('Spring Herald (S1)', () => {
     );
   });
 });
-
-function allSecrets(s: Secrets): number[] {
-  return s.mode === 'shared' ? [s.value] : Object.values(s.byPlayer);
-}
 
 describe('Leaf Fall (S3)', () => {
   it('never removes a secret, removes one set for all, and stops at minRemaining', async () => {
