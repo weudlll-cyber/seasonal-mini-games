@@ -7,9 +7,8 @@
  *                 (shared) or inside at least one player's area (individual), not fallen, no
  *                 secret, guessed by no one. No answer is public in this game: another player
  *                 sees a guess's heat alone, never its tile (O213 M5), so no answer narrows
- *                 the candidates in any mode or visibility (before, a shared target with `full`
- *                 kept only cells answering every delivered guess as the target did, O43; the
- *                 fallen cells would now tell what others' answers were). A fall removes
+ *                 the candidates in any mode or visibility (the fallen cells would tell what others'
+ *                 answers were, O43). A fall removes
  *                 `count` candidates uniformly with the DRBG it is given, and only as many as
  *                 leave `minCellsLeft` candidates.
  * Depends on:     @smg/game-sdk (Drbg), @smg/guess-engine (guessed values, the distinct draw,

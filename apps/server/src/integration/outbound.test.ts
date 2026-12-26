@@ -45,7 +45,7 @@ afterAll(async () => {
 const strict = { allowLocal: false };
 const local = { allowLocal: true };
 
-// Inward addresses; the last two are 127.0.0.1 as IPv4-mapped IPv6, in hex and dotted.
+// Inward addresses; the two IPv4-mapped IPv6 entries are 127.0.0.1, in hex and dotted.
 const INWARD = [
   'https://127.0.0.1:1/',
   'https://10.1.2.3/x',

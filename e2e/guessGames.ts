@@ -1,14 +1,16 @@
 /**
  * @file   e2e/guessGames.ts
  * @module e2e
- * @brief  Helpers for the journeys of the guess games (20–22): a Quick Test of a chosen game.
+ * @brief  Helpers for the journeys of the guess games (20–22 and the specs that reuse them): a
+ *         Quick Test of a chosen game.
  *
  * Responsibility: start a game's Quick Test from the form through the lobby (O24, O41) and
  *                 start the round from the host menu, or start one directly through the API
  *                 (individual rounds, other seasons); check that the round view fits one
  *                 screen at 1280 × 720 and, after a reload at that size, at 390 × 844.
  * Depends on:     @playwright/test, ./play, @seasonal/kit/testing
- * Used by:        ./safecracker.spec, ./bombDefusal.spec, ./target.spec
+ * Used by:        the guess games' specs (./safecracker.spec, ./bombDefusal.spec, ./target.spec)
+ *                 and every other spec or helper that imports it
  * Spec:           docs/spec/09-testing-strategy.md §4 (journeys 20–22)
  */
 import { expect, type Page } from '@playwright/test';

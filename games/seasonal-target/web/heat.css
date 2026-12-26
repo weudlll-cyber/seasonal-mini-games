@@ -8,13 +8,12 @@
  *                 (cold blue … burning red; the number on the tile tells tiers one step
  *                 apart), in `closeness` mode one colour of its own for each of the seven
  *                 tiers, slate, blue, teal, ochre, orange, red and magenta, no two alike, the
- *                 tier being the whole answer (T151); every fill at 3:1 or more against the
+ *                 tier being the whole answer; every fill at 3:1 or more against the
  *                 empty tile, its number at 4.5:1 or more against the fill, in both themes
  *                 (02d §11). The steps as text colours for the guess list's answers (the
  *                 closeness colours are 5:1 or more on the card and serve as text too); the
  *                 legend: "Cold", the steps of the round's mode, "Hot"; the same swatches, a
- *                 found target's too, in the ranking's rows (O208). Moved out of ./tiles.css
- *                 to keep each file under the size limit. Classes are prefixed `st-`.
+ *                 found target's too, in the ranking's rows (O208). Classes are prefixed `st-`.
  * Spec:           docs/spec/02d-game-seasonal-target.md §6, §11
  */
 :root {
