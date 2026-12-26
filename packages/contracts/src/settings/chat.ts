@@ -12,7 +12,7 @@
  * Spec:           docs/spec/08-admin-settings.md §1; docs/spec/07-integration.md §2; Bingo 11 §4, Bingo 03 §12
  */
 import type { SettingDef } from '@smg/game-sdk';
-import { GAME_ADMIN } from './permissions.js';
+import { BY_GAME_ADMIN } from './permissions.js';
 
 export const chat: readonly SettingDef[] = [
   {
@@ -25,8 +25,7 @@ export const chat: readonly SettingDef[] = [
     max: 300,
     unit: 'characters',
     status: 'adopted',
-    editPermission: GAME_ADMIN,
-    hostChooses: false,
+    ...BY_GAME_ADMIN,
     running: 'immediate',
     spec: '08 §1 (Bingo 11 §4)',
   },
@@ -37,8 +36,7 @@ export const chat: readonly SettingDef[] = [
     help: 'Off: a message with a web address is refused.',
     default: false,
     status: 'adopted',
-    editPermission: GAME_ADMIN,
-    hostChooses: false,
+    ...BY_GAME_ADMIN,
     running: 'immediate',
     spec: '08 §1 (Bingo 11 §4)',
   },
@@ -52,8 +50,7 @@ export const chat: readonly SettingDef[] = [
     max: 3600,
     unit: 's',
     status: 'adopted',
-    editPermission: GAME_ADMIN,
-    hostChooses: false,
+    ...BY_GAME_ADMIN,
     running: 'next',
     spec: '08 §1 (Bingo 11 §4)',
   },
@@ -67,8 +64,7 @@ export const chat: readonly SettingDef[] = [
     max: 50,
     unit: '',
     status: 'adopted',
-    editPermission: GAME_ADMIN,
-    hostChooses: false,
+    ...BY_GAME_ADMIN,
     running: 'immediate',
     spec: '08 §1 (Bingo 03 §12)',
   },
@@ -82,8 +78,7 @@ export const chat: readonly SettingDef[] = [
     max: 600,
     unit: 's',
     status: 'adopted',
-    editPermission: GAME_ADMIN,
-    hostChooses: false,
+    ...BY_GAME_ADMIN,
     running: 'immediate',
     spec: '08 §1 (Bingo 03 §12)',
   },
@@ -97,8 +92,7 @@ export const chat: readonly SettingDef[] = [
     max: 168,
     unit: 'h',
     status: 'adopted',
-    editPermission: GAME_ADMIN,
-    hostChooses: false,
+    ...BY_GAME_ADMIN,
     running: 'immediate',
     spec: '08 §1 (Bingo 03 §12)',
   },
@@ -112,8 +106,7 @@ export const chat: readonly SettingDef[] = [
     max: 3650,
     unit: 'days',
     status: 'adopted',
-    editPermission: GAME_ADMIN,
-    hostChooses: false,
+    ...BY_GAME_ADMIN,
     running: 'immediate',
     spec: '08 §1 (Bingo 04 §3.5)',
   },

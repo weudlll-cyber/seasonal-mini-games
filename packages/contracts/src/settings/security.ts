@@ -11,7 +11,7 @@
  * Spec:           docs/spec/08-admin-settings.md §6; docs/spec/05-security-threat-model.md §5, §6
  */
 import type { SettingDef } from '@smg/game-sdk';
-import { SECURITY_ADMIN } from './permissions.js';
+import { BY_SECURITY_ADMIN } from './permissions.js';
 
 export const security: readonly SettingDef[] = [
   {
@@ -25,8 +25,7 @@ export const security: readonly SettingDef[] = [
     unit: 'h',
     status: 'owner',
     decision: 'O10',
-    editPermission: SECURITY_ADMIN,
-    hostChooses: false,
+    ...BY_SECURITY_ADMIN,
     running: 'next',
     spec: '08 §6',
   },
@@ -38,8 +37,7 @@ export const security: readonly SettingDef[] = [
     default: false,
     status: 'owner',
     decision: 'O10',
-    editPermission: SECURITY_ADMIN,
-    hostChooses: false,
+    ...BY_SECURITY_ADMIN,
     running: 'next',
     spec: '08 §6',
   },
@@ -53,8 +51,7 @@ export const security: readonly SettingDef[] = [
     max: 200,
     unit: '/min',
     status: 'technical',
-    editPermission: SECURITY_ADMIN,
-    hostChooses: false,
+    ...BY_SECURITY_ADMIN,
     running: 'immediate',
     spec: '08 §6',
   },
@@ -68,8 +65,7 @@ export const security: readonly SettingDef[] = [
     max: 200,
     unit: 'ms',
     status: 'technical',
-    editPermission: SECURITY_ADMIN,
-    hostChooses: false,
+    ...BY_SECURITY_ADMIN,
     running: 'immediate',
     spec: '08 §6',
   },
@@ -96,8 +92,7 @@ function limit(l: Limit): SettingDef {
     max: l.max,
     unit: l.unit,
     status: 'technical',
-    editPermission: SECURITY_ADMIN,
-    hostChooses: false,
+    ...BY_SECURITY_ADMIN,
     running: 'immediate',
     spec: '08 §6',
   };
