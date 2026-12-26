@@ -1,10 +1,10 @@
 /**
  * @file   games/seasonal-target/src/comments.test.ts
  * @module games/seasonal-target
- * @brief  The comment catalogue: counts, distinctness, no digits, no compass word, the picker.
+ * @brief  The comment catalogue: counts, distinctness, no digits, no direction word, the picker.
  *
  * Responsibility: every tier and trend pool has at least 15 distinct lines in every season and
- *                 a few season lines of its own; no line holds a digit or a compass word (in
+ *                 a few season lines of its own; no line holds a digit or a direction word (in
  *                 `closeness` mode the tier is all a player may learn); a guess's comment is a
  *                 line of its tier's or a trend pool, the same for the same seed.
  * Depends on:     vitest, @smg/guess-engine (Pool), ./commentLines, ./fakes
@@ -18,7 +18,7 @@ import { input, Table, targets } from './fakes.js';
 
 const POOLS = Object.keys(COMMENT_LINES) as Pool[];
 const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
-const COMPASS_WORDS = /\b(north|south|east|west|above|below)\b/i;
+const DIRECTION_WORDS = /\b(north|south|east|west|above|below)\b/i;
 
 describe('comment catalogue', () => {
   it('has every tier and both trend pools', () => {
@@ -54,7 +54,7 @@ describe('comment catalogue', () => {
       for (const line of COMMENT_LINES[pool]) {
         const text = typeof line === 'string' ? line : line.text;
         expect(text).not.toMatch(/\d/);
-        expect(text).not.toMatch(COMPASS_WORDS);
+        expect(text).not.toMatch(DIRECTION_WORDS);
         expect(text.length).toBeGreaterThan(3);
       }
     }

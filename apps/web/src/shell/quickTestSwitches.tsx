@@ -5,7 +5,7 @@
  *
  * Responsibility: fast specials, the start from the lobby (O24) and the team match (O34), each with
  *                 its one-line help, by name, so ./QuickTest places them between the settings.
- *                 Development builds only.
+ *                 Built where ./QuickTest is (development and the local preview's build).
  * Depends on:     react, ./quickTestSettings (types), ../components/fields, ../match/formHelp
  * Used by:        ./QuickTest
  * Spec:           docs/spec/09-testing-strategy.md §1

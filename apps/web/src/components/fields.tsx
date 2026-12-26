@@ -23,7 +23,7 @@
  *                 ../account/formParts AccountField.
  *                 The typed text and its rules are ./useNumberDraft.
  * Depends on:     react, @smg/ui (sign toggle), ./LockMark, ./useNumberDraft
- * Used by:        ../lobby/Lobby, ../match/HostMenu, ../shell/QuickTest
+ * Used by:        the forms of ../lobby, ../match, ../account, ../boards and ../shell/QuickTest
  * Spec:           Bingo 01 §13 (forms); docs/spec/02-game-guess-the-number.md §12 (keyboard play)
  */
 import { flipSign, SignToggle } from '@smg/ui';

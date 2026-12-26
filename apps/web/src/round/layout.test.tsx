@@ -2,7 +2,7 @@
 /**
  * @file   apps/web/src/round/layout.test.tsx
  * @module web/round
- * @brief  The round's two layouts (T141), a scene game's round (O208), and what a round view
+ * @brief  The round's desktop and phone layouts (T141), a scene game's round (O208), and what a round view
  *         leaves out (O54).
  *
  * Responsibility: the layout follows the viewport (a landscape screen of 900 px or more is a

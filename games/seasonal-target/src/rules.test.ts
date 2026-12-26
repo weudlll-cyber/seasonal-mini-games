@@ -152,7 +152,7 @@ describe('settings', () => {
     const answers = stSettings.defs.find((d) => d.key === 'target.feedback');
     expect(answers).toMatchObject({ options: ['direction', 'distance', 'closeness'] });
     expect(stSettings.problem(cfg)).toBeNull();
-    expect(stSettings.halvingAllowed?.(cfg)).toBe(true);
+    expect(stSettings.halvingAllowed).toBeUndefined();
     const keys = stSettings.defs.map((d) => d.key);
     expect(keys).toContain('target.feedback');
     expect(keys).not.toContain('map.width');

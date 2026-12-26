@@ -6,8 +6,7 @@
  * Responsibility: 02 §12.1. A desktop: under the bar a slim head (./SceneHead: the special, the
  *                 banner, "Log (N)"), the stage with the game's scene in the whole width, and the
  *                 input row as a bar across the scene's foot, above the docked chat; the scene is
- *                 one picture inside the page's one scale (O211, N1, ./composition.css); an open
- *                 panel
+ *                 one picture inside the page's one scale (O211, ./composition.css); an open panel
  *                 is a column on the right beside all three, so nothing of the scene is covered
  *                 (O48). A phone: the head, then the stage over three rows round the input row
  *                 (a subgrid, as ./roundSplit.css does): the scene's part marked
@@ -49,7 +48,7 @@
 
 /* An open panel is the players' column beside the scene (O48), so the scene drops its own standings' column: its
    picture is the game's narrower one (`--composition-width-dropped`, @smg/ui sceneFrame.css), and the kit's fit
-   finds a scale for the narrower frame without reaching its floor (round 16, Q1). */
+   finds a scale for the narrower frame without reaching its floor. */
 .round-live[data-view='desktop'][data-layout='scene'][data-panel] .smg-scene-standings {
   display: none;
 }
@@ -155,7 +154,7 @@
 }
 
 /* The input row lies on the game's room, which may be dark: the ready ring keeps its own ground,
-   so its track and check mark show (round 22). */
+   so its track and check mark show. */
 .round-live[data-view='phone'][data-layout='scene'] > .round-input .round-ring {
   background: var(--sk-color-surface);
   border-radius: 50%;

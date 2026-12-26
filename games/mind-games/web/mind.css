@@ -11,8 +11,8 @@
  *                 1920 × 1080 with the chat docked under it and at 390 × 844 (02e §11, O97).
  *                 The current phase by its frame, its fill and "· now"; the cards in one row
  *                 with their frames behind the buttons, the flight band and the counts, each
- *                 button reaching over its whole card so a click anywhere in the frame chooses,
- *                 the own choice's frame strong and its pill, never by colour alone; touch
+ *                 button, a click anywhere in the frame choosing as the button does, the own
+ *                 choice's frame strong and its pill, never by colour alone; touch
  *                 targets of at least 44 px (a phone's card at least 66 px wide and 72 px tall,
  *                 also with All). The phone layout is the platform's (a landscape viewport under 900 px
  *                 or any portrait one, the same media query here): the strip compact, the cards
@@ -154,7 +154,8 @@
 }
 
 /* The whole card chooses: a click in the frame behind the band and the count (they let it through)
-   is the button's (./ChoiceButtons: the same rules); keyboard and screen readers keep the button. */
+   picks the choice as the button does (./ChoiceButtons `Frames`); keyboard and screen readers keep
+   the button. */
 .mg-frames[data-open='true'] .mg-frame {
   pointer-events: auto;
   cursor: pointer;

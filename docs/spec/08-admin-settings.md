@@ -13,7 +13,7 @@
 
 ## 2. How to read the tables
 
-- **Status:** *owner (On)* = decided by the owner, with its decision number in [DECISIONS.md](../DECISIONS.md) §1; *proposal* = a value the owner has not given yet, listed as an owner question in [OPEN.md](../OPEN.md); *technical* = a technical choice ([DECISIONS.md](../DECISIONS.md)).
+- **Status:** *owner (On)* = decided by the owner, with its decision number in [DECISIONS.md](../DECISIONS.md) §1; *proposal* = a value the owner has not given yet, listed as an owner question in [BACKLOG.md](../BACKLOG.md); *technical* = a technical choice ([DECISIONS.md](../DECISIONS.md)).
 - **Who:** *host* = the match's host chooses it per round, inside the bounds; *game admin* = permission `settings.game.edit` (role `game_admin`) sets the default and may narrow the min/max shown here, never widen them; *security admin* = role `security_admin`; *season admin* = permission `season.manage`.
 - **Running rounds:** *frozen* = copied into the round at creation, so a change affects only rounds created afterwards; *immediate* = takes effect at once, also in running rounds; *next* = used the next time the value is read (stated per row).
 

@@ -263,7 +263,7 @@ export async function setMatchStatus(
   );
 }
 
-// The match's running round, else its latest one.
+// The id of the match's latest round, running or not (`Play.runningRound` tells which).
 export async function currentRoundId(pool: DbPool, matchId: string): Promise<string | null> {
   const r = await pool.query<{ id: string }>(
     `SELECT id::text FROM smg.rounds WHERE match_id = $1 ORDER BY round_index DESC LIMIT 1`,

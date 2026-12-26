@@ -3,9 +3,8 @@
  * @module web/match
  * @brief  The waiting area's player rows, the match chat's panel, the host menu and the form grid.
  *
- * Responsibility: the second half of ./match.css, moved out to keep each file under the size
- *                 limit; its rules are unchanged and in the same order, and it is imported right
- *                 after ./match.css (./MatchPage, ../shell/QuickTest). The waiting area (name,
+ * Responsibility: the second half of ./match.css, imported right
+ *                 after it (./MatchPage, ../shell/QuickTest). The waiting area (name,
  *                 team, a filled or hollow connection dot; without teams the name and the dot
  *                 only, O34), the box beside it holding the match chat's own panel (T116), the
  *                 host menu's panel over the page (opaque, as menus are, scrolling inside

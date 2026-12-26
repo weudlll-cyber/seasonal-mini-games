@@ -22,8 +22,8 @@ import { HEATWAVE_FLOOR_MS, type Emitted, type SpecialHooks } from '@smg/game-sd
 import type { Step } from './builder.js';
 import { INTERVAL_SPECIALS, type IntervalSpecial, type RoundState } from './types.js';
 
-// Only which hooks exist matters for scheduling.
-interface Module {
+// What scheduling asks of a game module: only which hooks exist (not the five-parameter GameModule).
+export interface SpecialSchedule {
   readonly specials?: Partial<Record<keyof SpecialHooks<never, never, never>, unknown>> | undefined;
 }
 
@@ -38,7 +38,7 @@ export function frostDelay<S, Cfg>(state: RoundState<S, Cfg>): number | null {
 
 function applies<S, Cfg>(
   state: RoundState<S, Cfg>,
-  module: Module,
+  module: SpecialSchedule,
   special: IntervalSpecial,
 ): boolean {
   if (state.specialsOver.includes(special)) return false;
@@ -59,7 +59,7 @@ function intervalOf<S, Cfg>(state: RoundState<S, Cfg>, special: IntervalSpecial)
 }
 
 // The next firing of an interval special before the round's end, or null.
-function nextFiring<S, Cfg>(state: RoundState<S, Cfg>, module: Module) {
+function nextFiring<S, Cfg>(state: RoundState<S, Cfg>, module: SpecialSchedule) {
   if (state.status !== 'open' || state.opensAt === null || state.endsAt === null) return null;
   let next: { special: IntervalSpecial; index: number; at: number } | null = null;
   // Earlier in INTERVAL_SPECIALS wins a tie: halving, Leaf Fall, Heatwave.
@@ -73,7 +73,10 @@ function nextFiring<S, Cfg>(state: RoundState<S, Cfg>, module: Module) {
 }
 
 // The next interval special's time before the round's end, or null (./lifecycle nextDue).
-export function nextSpecialAt<S, Cfg>(state: RoundState<S, Cfg>, module: Module): number | null {
+export function nextSpecialAt<S, Cfg>(
+  state: RoundState<S, Cfg>,
+  module: SpecialSchedule,
+): number | null {
   return nextFiring(state, module)?.at ?? null;
 }
 

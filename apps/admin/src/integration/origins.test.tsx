@@ -9,19 +9,16 @@
  *                 origin already listed, and sends nothing then; a new origin and a change are
  *                 one save each; Remove goes through the confirm dialog with the origin in the
  *                 query.
- * Depends on:     vitest, @testing-library/react, @smg/contracts, ./OriginsPanel, ./fakeServer
+ * Depends on:     vitest, @testing-library/react, @smg/contracts, ./OriginsPanel,
+ *                 ../testing/fakeServer
  * Spec:           docs/spec/07-integration.md §1; Bingo 07 §3.4; Bingo 11 §1
  */
 import type { EmbedOriginView } from '@smg/contracts';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { click, confirm, fakeServer, flush, type, writes } from './fakeServer.js';
+import { click, confirm, fakeServer, flush, type, writes } from '../testing/fakeServer.js';
 import { OriginsPanel } from './OriginsPanel.js';
-
-// Each test renders the screen and walks its forms: up to 1.5 s alone on the development
-// laptop, past 5 s in a full run's parallel files (DECISIONS T206).
-vi.setConfig({ testTimeout: 20_000 });
 
 afterEach(() => {
   cleanup();
