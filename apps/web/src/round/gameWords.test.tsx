@@ -20,7 +20,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ended } from './fakes.js';
 import { RoundIntro } from './RoundIntro.js';
 import { RoundLog } from './RoundLog.js';
-import { ruleOf, SeasonPill } from './SeasonPill.js';
+import { ruleOf } from './roundText.js';
+import { SeasonPill } from './SeasonPill.js';
 
 afterEach(() => {
   cleanup();

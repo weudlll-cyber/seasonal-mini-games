@@ -33,7 +33,7 @@ import { TOP_PLACES } from './resultRules.js';
 import { RoomPanel } from '@smg/ui';
 
 // This round's points as the reference writes them: "+1", "0", "—" when not in the round.
-const roundText = (points: number | undefined): string =>
+const pointsText = (points: number | undefined): string =>
   points === undefined ? '—' : points > 0 ? `+${formatNumber(points)}` : '0';
 
 function Row(p: {
@@ -53,7 +53,7 @@ function Row(p: {
           kept
         />
       </span>
-      <span className="round-standing-round">{roundText(p.points)}</span>
+      <span className="round-standing-round">{pointsText(p.points)}</span>
       <span className="round-standing-total">{formatNumber(p.s.points)}</span>
     </li>
   );
@@ -88,7 +88,7 @@ function OwnLine(p: {
     >
       <span className="round-standing-place">{formatNumber(own.rank)}</span>
       <span className="round-standing-name">You · place {formatNumber(own.rank)}</span>
-      <span className="round-standing-round">{roundText(p.round)}</span>
+      <span className="round-standing-round">{pointsText(p.round)}</span>
       <span className="round-standing-total">{formatNumber(own.points)}</span>
     </p>
   );

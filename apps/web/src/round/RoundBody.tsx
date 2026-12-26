@@ -186,23 +186,6 @@ function Others(p: BodyProps & { readonly onMore: () => void }): ReactElement | 
   return <OthersPanel state={p.state} viewerKey={p.viewerKey} marks={marks} onMore={p.onMore} />;
 }
 
-// A scene game's parts in their order: the grid of ./roundScene.css places them.
-function SceneBody(p: {
-  readonly head: ReactNode;
-  readonly stage: ReactNode;
-  readonly dock: ReactNode;
-  readonly all: ReactNode;
-}): ReactElement {
-  return (
-    <>
-      {p.head}
-      {p.stage}
-      {p.dock}
-      {p.all}
-    </>
-  );
-}
-
 // The round's main part: on a phone a split game's is the kit's list area (its log ends it, O293).
 function MainBox(p: BodyProps & { readonly children: ReactNode }): ReactElement {
   const area = p.phone && p.game?.layout === 'split';
@@ -222,9 +205,17 @@ export function RoundBody(p: BodyProps): ReactElement {
   const scrolls = useScrollTabStop();
   // A desktop scene drawn as one picture, scaled as a whole (O211).
   const composition = useComposition(stage, !p.phone);
-  // A scene game (O208): its head, the scene in the stage, the input row as its foot (./roundScene.css).
+  // A scene game (O208): its head, the scene in the stage, the input row as its foot and the
+  // Log panel, in that order for the grid of ./roundScene.css.
   if (p.game?.layout === 'scene') {
-    return <SceneBody head={head} stage={stageBox} dock={dock} all={all} />;
+    return (
+      <>
+        {head}
+        {stageBox}
+        {dock}
+        {all}
+      </>
+    );
   }
   const mainBox = <MainBox {...p}>{main}</MainBox>;
   if (p.phone) {
