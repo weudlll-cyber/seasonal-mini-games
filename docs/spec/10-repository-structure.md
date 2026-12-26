@@ -53,7 +53,7 @@ seasonal-mini-games/
 │                          compose.dev.yml, Caddyfile, examples/, test/ (as Bingo, renamed; backup and pull scripts: the kit's, T431)
 └─ docs/
    ├─ spec/                this specification
-   ├─ BACKLOG.md  OPEN.md  DECISIONS.md  GAME-IDEAS.md
+   ├─ BACKLOG.md  DECISIONS.md  GAME-IDEAS.md
    └─ operator-guide.md  code-review-checklist.md            as Bingo
 ```
 

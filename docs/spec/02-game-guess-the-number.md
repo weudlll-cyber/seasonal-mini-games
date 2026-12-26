@@ -49,7 +49,7 @@ The server picks a secret whole number in a range (default 1–1 000). Players t
 | Season teams | on or off; shared mode only | on | [03](03-seasonal-specials.md) §5 |
 | Feedback visibility | `own`, `numbers` or `full`; shared mode only | `full` (§6.2) | Owner, decision 8: default `full`, host may change it per round |
 | Closeness comments | on or off (§6.3) | on | Owner, decision 21 |
-| Countdown before opening | 3 s – 30 s | 10 s (*proposal*, so the intro screen can be read, [OPEN](../OPEN.md) (ab)) | Setting |
+| Countdown before opening | 3 s – 30 s | 10 s (*proposal*, so the intro screen can be read, [question (ab) in the archived list](../archive/OPEN-2026-12-22.md)) | Setting |
 | Longest round | 1 min – 60 min | 10 min | Setting |
 
 The host's form offers only values inside the bounds an admin set ([08](08-admin-settings.md)). The server checks them again.
@@ -286,7 +286,7 @@ Every game's round runs in **focus mode** (owner decision 46, DECISIONS T128–T
 - The input row: the cooldown ring (a check mark named "Ready" once the cooldown is over, DECISIONS T150), the number field (it takes a minus sign; a ± button where negative numbers are possible, DECISIONS T57) and a large **Guess** button, disabled while the cooldown runs and while a guess is on its way; during the cooldown it reads "Wait 6 s" in readable text (DECISIONS T125); Enter sends. What the player types is never lost: it survives the round opening, and the field is emptied only when the guess sent from it is answered (DECISIONS T76).
 - **Desktop** (DECISIONS T141):
   - Under the bar, the **stage** on the left with the game's board (a split game's strip and main part, 02e §11). The four guessing games' round is the scene of §12.1 instead; the stage of the round's guesses in two columns with "Your guesses" beside it (owner decisions 50, O109) is gone from the platform with them (O209).
-  - The **info column** of 340 px on the right: the special's line (its whole sentence, wrapping, DECISIONS T150), the game's own panel (a spectator's panel for someone who watches), then the round's guesses with the action dock filling the rest; in individual mode under the game's panel the **Others** panel lists the round's other players, one row each with their name, number of guesses and "solved" once they found their own secret (DECISIONS T260, a proposal in [OPEN.md](../OPEN.md)).
+  - The **info column** of 340 px on the right: the special's line (its whole sentence, wrapping, DECISIONS T150), the game's own panel (a spectator's panel for someone who watches), then the round's guesses with the action dock filling the rest; in individual mode under the game's panel the **Others** panel lists the round's other players, one row each with their name, number of guesses and "solved" once they found their own secret (DECISIONS T260, a proposal in the [archived list](../archive/OPEN-2026-12-22.md)).
   - The team tiles are a panel from the bar (owner decision 46).
   - The **chat**, docked under the stage and the info column, as wide as both, 100 px high at every desktop size (the field and the latest messages, owner decision O210 F2, replacing O169's 190 px from 760 px high; the lobby keeps the kit's strip), its messages beside the field, always in sight, with its field and Send; no Chat button in the bar (owner decision O109; [07](07-integration.md) §2).
 - **Phone** (DECISIONS T141):
