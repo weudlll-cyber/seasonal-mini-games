@@ -1,7 +1,7 @@
 # 11 — Roadmap
 
 > Part of the Seasonal Mini Games specification. Index: [README](README.md).
-> Phases are ordered by dependency. Each phase ends with something the owner can see in the browser, except Phase 0. Work packages with acceptance criteria are written per phase when that phase starts, as Bingo's 15 did for Bingo. The first draft's questions are answered in DECISIONS O8–O15. New proposals are built as written unless the owner changes them ([OPEN.md](../OPEN.md)).
+> Phases are ordered by dependency. Each phase ends with something the owner can see in the browser, except Phase 0. Work packages with acceptance criteria are written per phase when that phase starts, as Bingo's 15 did for Bingo. The first draft's questions are answered in DECISIONS O8–O15. New proposals are built as written unless the owner changes them ([BACKLOG.md](../BACKLOG.md)).
 
 ## 1. Phases
 

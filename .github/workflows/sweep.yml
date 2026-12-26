@@ -11,7 +11,7 @@
 #                 branch's code leaves nothing for master's runs. No other workflow runs the
 #                 sweep, and it is no required check. Every night at 03:30 UTC, an hour after
 #                 ./browsers.yml; by hand: `gh workflow run sweep.yml --ref <branch>`. A red
-#                 nightly run is listed in OPEN's "Layout sweep findings" and fixed before the
+#                 nightly run is listed in BACKLOG's "Nightly findings" and fixed before the
 #                 next merge.
 # Depends on:     e2e/, package.json (script `sweep`)
 # Spec:           docs/spec/09-testing-strategy.md §1
