@@ -158,12 +158,8 @@ export async function hostRound(
     else await field.fill(value);
   }
   await form.getByTestId('create-start').click();
-  await roundStarted(host.page);
-}
-
-// The round started: its view in focus mode, counting down (the intro, O36) or already open.
-async function roundStarted(page: Page): Promise<void> {
-  await expect(page.getByTestId('game-bar')).toBeVisible();
+  // The round started: its view in focus mode, counting down (the intro, O36) or already open.
+  await expect(host.page.getByTestId('game-bar')).toBeVisible();
 }
 
 // The round is open: the intro (10 s by default, OPEN (ab)) has given way to the round itself;

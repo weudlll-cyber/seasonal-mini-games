@@ -92,10 +92,9 @@ function websiteSignIn(deps: WebsiteSignInDeps) {
     // A bad step is dropped, never the sign-in (as before the kit).
     steps: 'each',
     names: {
-      // The test-round headers (kit v0.50.0, K139) are the kit's own names: the game does not read
-      // them yet (test rounds come with their own task).
-      canTest: IDENTITY_HEADERS.canTest,
-      testersOnly: IDENTITY_HEADERS.testersOnly,
+      // The kit's own names (the test-round headers among them, which the game does not read
+      // yet); the ones below are the game's configured ones.
+      ...IDENTITY_HEADERS,
       id: env.SMG_WEBSITE_HEADER_ID,
       name: env.SMG_WEBSITE_HEADER_NAME,
       roles: env.SMG_WEBSITE_HEADER_ROLES,

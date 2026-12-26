@@ -102,13 +102,6 @@ async function unfold(page: Page, button: string): Promise<void> {
   if (await control.isVisible()) await control.click();
 }
 
-// A screen's open from one that says whether it loaded the page.
-const opening =
-  (open: (page: Page) => Promise<unknown>) =>
-  async (page: Page): Promise<void> => {
-    await open(page);
-  };
-
 // What the sweep leaves out: things the owner decided, which stay as they are.
 // T150, at 100 % text: a desktop row's comment gives way first, with an ellipsis, its whole
 // text in its tooltip; never the guess or the answer.
@@ -256,13 +249,14 @@ function verifyOf(result: (page: Page) => Promise<void>): (page: Page) => Promis
 export function gameScreens(p: Person, game: string, codes: string[]): readonly SweepScreen[] {
   const matches = matchesOf(p, game, codes, ROWS[game]?.least ?? null);
   const result = resultOf(p, matches);
-  const match = async (page: Page, code: Promise<string>, ready: string) =>
-    show(page, `./#/match/${await code}`, ready);
+  const match = async (page: Page, code: Promise<string>, ready: string): Promise<void> => {
+    await show(page, `./#/match/${await code}`, ready);
+  };
   const screens: SweepScreen[] = [
-    { name: 'waiting', open: opening((page) => match(page, matches.waiting(), 'waiting-area')) },
+    { name: 'waiting', open: (page) => match(page, matches.waiting(), 'waiting-area') },
     {
       name: 'start card',
-      open: opening((page) => match(page, matches.card(), 'start-card')),
+      open: (page) => match(page, matches.card(), 'start-card'),
     },
     listRound(game, matches),
     unfolded(game, matches, { name: 'players', button: 'focus-players', sheet: true }),
@@ -276,7 +270,7 @@ export function gameScreens(p: Person, game: string, codes: string[]): readonly 
     },
     {
       name: 'match over',
-      open: opening((page) => match(page, matches.over(), 'match-summary')),
+      open: (page) => match(page, matches.over(), 'match-summary'),
     },
   ];
   // Mind Games shows no fairness proof, so it has no verify page.

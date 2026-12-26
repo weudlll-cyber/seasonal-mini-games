@@ -13,12 +13,13 @@
  *                 batches written); only then the run drops the database (./dropTestDatabase), so
  *                 the server never meets a dropped database. Without that file's name (the load
  *                 check) nothing is watched.
- * Depends on:     ./database, ../src/server, ../src/round/guessLimits
+ * Depends on:     ./database, ./aheadClock, ./database, ../src/server
  * Used by:        package.json script "test-server" (e2e/playwright.config.ts), load/stack.mjs
  * Spec:           docs/spec/09-testing-strategy.md §1.1
  */
 import { existsSync, rmSync } from 'node:fs';
 
+import { aheadClock } from './aheadClock.js';
 import { migrateDatabase, recreateDatabase, startDevPostgres, testDatabase } from './database.js';
 
 const db = testDatabase(process.env['DATABASE_URL'] ?? '');
@@ -28,7 +29,6 @@ await migrateDatabase(db);
 // The play limits never wait in an automated run (shared dev accounts, parallel workers,
 // DECISIONS T406); test/limits.integration.test.ts runs them with the real clock.
 const { startServer } = await import('../src/server.js');
-const { aheadClock } = await import('../src/round/guessLimits.js');
 await startServer({ limitsNow: aheadClock() });
 const stopFile = process.env['SMG_TEST_STOP_FILE'];
 if (stopFile !== undefined) {
