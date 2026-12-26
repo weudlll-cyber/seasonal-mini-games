@@ -13,9 +13,10 @@
  *                 Adapted from Bingo's socketKit.ts.
  * Depends on:     socket.io-client, @smg-game/registry, @smg/domain, @smg/game-sdk/crypto,
  *                 ../src/index, ./harness, ./session
- * Used by:        ./rounds.integration.test, ./secrets.integration.test, ./security.integration.test,
- *                 ./authzSetup, ./websiteIdle.integration.test (listening, socketOpener,
- *                 connectedOf: a website-mode harness of its own), and the other socket suites
+ * Used by:        the socket integration suites (every `*.integration.test` that opens a
+ *                 socket), ./authzSetup, ./chatKit and ./leagueKit; ./websiteIdle.integration.test
+ *                 takes only listening, socketOpener and connectedOf (a website-mode harness
+ *                 of its own)
  * Spec:           docs/spec/06-data-model-api-realtime.md §4; docs/spec/09-testing-strategy.md §2
  */
 import { GAMES, type InstalledGame } from '@smg-game/registry';

@@ -3,15 +3,18 @@
  * @module server/round
  * @brief  Builds the round runtime of one server process and starts or stops its timers.
  *
- * Responsibility: the store with the sealed-seed key and the league rules, the rounds with the actor options of
- *                 08 §7 (`SMG_ENGINE_BATCH_MS`, `SMG_ENGINE_BATCH_MAX`) and the queue bound
- *                 setting, presence, the match use cases, the guess limits and the
- *                 scheduler, with the metrics' observer when given, and the idle close of
- *                 matches (O28), the series of a phased game's matches (../match/series); the game documents `game.<id>` for the settings service, for
- *                 the installed games the caller names (the registry's, or a test's).
+ * Responsibility: `createRoundRuntime` wires, for the installed games the caller names (the
+ *                 registry's, or a test's):
+ *                 - the store (sealed-seed key, league rules) and the rounds, with the actor
+ *                   options of 08 §7 (`SMG_ENGINE_BATCH_MS`, `SMG_ENGINE_BATCH_MAX`), the queue
+ *                   bound setting and the metrics' observer when given;
+ *                 - the seasons, presence, the match use cases (`Play`), the guess limits, the
+ *                   scheduler, the idle close of matches (O28) and the series of a phased
+ *                   game's matches (../match/series);
+ *                 - the game documents `game.<id>` for the settings service.
  *                 `start` recovers every running round, closes the matches that went idle
- *                 meanwhile and starts the timers; `stop` stops them and waits until every open
- *                 batch is written.
+ *                 meanwhile and starts the timers; `stop` stops them and waits until every
+ *                 open batch is written.
  * Depends on:     @smg/application, @smg-game/registry, ../config/*, ../db/pool, ../league/rules,
  *                 ../match/*, ./*
  * Used by:        ../http/app
