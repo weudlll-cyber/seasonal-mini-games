@@ -15,7 +15,7 @@
  *                 `features.twoFactor` on, the gate of ./adminGuard is installed; with it off
  *                 nothing changes for admin writes.
  * Depends on:     fastify, @smg/application (AuditLog), @smg/contracts, ../../auth/*,
- *                 ../../config/*, ../../db/pool
+ *                 ../../config/*, ../../db/pool, ./adminGuard (actorOf)
  * Used by:        ../app
  * Spec:           Bingo 03 §2, §3; Bingo 05 §2.1, §3; Bingo 11 §1
  */
@@ -30,6 +30,7 @@ import type { Env } from '../../config/env.js';
 import type { Features } from '../../config/features.js';
 import { derivedKey, recoveryKeyFrom, roundKeyFrom } from '../../config/roundKey.js';
 import type { DbPool } from '../../db/pool.js';
+import { actorOf } from './adminGuard.js';
 
 interface Deps {
   readonly pool: DbPool;
@@ -55,13 +56,7 @@ async function caller(request: FastifyRequest, reply: FastifyReply): Promise<Cal
     accountId: s.accountId,
     sessionId: s.id,
     name: s.displayName ?? s.accountId,
-    actor: {
-      accountId: s.accountId,
-      roles: s.roles,
-      permissions: s.permissions,
-      requestId: request.id,
-      ip: request.ip,
-    },
+    actor: actorOf(request, s, s.accountId),
   };
 }
 

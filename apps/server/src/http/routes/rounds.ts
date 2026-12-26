@@ -11,12 +11,13 @@
  *                 their number in the match, never by account id; the state adds `you`, the
  *                 viewer's own number (T104). Codes map to 409 / 422 / 429; a refused setting
  *                 answers 422 ROUND_SETTINGS_INVALID with its key and sentence (O74).
- * Depends on:     fastify, zod, ./heatwaveBody, ./inactivityBody, ./settingsBody, ../../match/*,
+ * Depends on:     fastify, zod, @smg/game-sdk (SEASONS), ./heatwaveBody, ./inactivityBody, ./settingsBody, ../../match/*,
  *                 ../../round/*
  * Used by:        ../app
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1, §4.3; docs/spec/02-game-guess-the-number.md §4, §10, §11
  */
 import type { Reply } from '@smg/domain';
+import { SEASONS } from '@smg/game-sdk';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 
@@ -28,12 +29,11 @@ import { playerSteps } from '../../match/playerSteps.js';
 import { forViewer, toPublic } from '../../match/publicIds.js';
 import type { GuessLimits } from '../../round/guessLimits.js';
 import type { LiveRound } from '../../round/liveRound.js';
+import { announced, rosterKeys, viewOf } from '../../round/liveView.js';
 import type { PgRoundStore } from '../../round/pgRoundStore.js';
 import { heatwaveSettings } from './heatwaveBody.js';
 import { inactivitySettings, warnBelowLimit } from './inactivityBody.js';
 import { settingsRefusal } from './settingsBody.js';
-
-const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 
 export const createRoundBody = z
   .object({
@@ -103,8 +103,6 @@ export async function hostOf(request: FastifyRequest, reply: FastifyReply, match
   return actor;
 }
 
-const announced = (round: LiveRound) => (round.view(null) as { role: string }).role === 'result';
-
 export function registerRoundRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
   registerHostRoutes(app, deps);
   registerReadRoutes(app, deps);
@@ -173,10 +171,8 @@ function registerReadRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
     const round = await roundOr404(deps, request, reply);
     if (round === null) return reply;
     const viewer = request.session.accountId;
-    const view = round.view(viewer) as {
-      roster: { playerKey: string }[];
-    };
-    const keys = view.roster.map((r) => r.playerKey);
+    const view = viewOf(round, viewer);
+    const keys = rosterKeys(view);
     const names = await displayNames(deps.pool, keys);
     // A website member's Discord steps beside the name (O66); none in a standalone install.
     const steps = await playerSteps(deps.pool, keys);
@@ -205,15 +201,11 @@ function registerReadRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
   app.get('/api/v1/rounds/:id/result', async (request, reply) => {
     const round = await roundOr404(deps, request, reply);
     if (round === null) return reply;
-    // Ended and announced: under Frost a win is shown only after the delay (03 §2.4).
     if (!announced(round)) return reply.status(409).send({ code: 'ROUND_NOT_ENDED' });
     // The players' display names beside their numbers, as in the state answer (06 §3.2): the
     // verification page shows names, not keys. Display names only, never an account id.
-    const view = round.view(null) as { roster?: { playerKey: string }[] };
-    const names = await displayNames(
-      deps.pool,
-      (view.roster ?? []).map((r) => r.playerKey),
-    );
+    const view = viewOf(round, null);
+    const names = await displayNames(deps.pool, rosterKeys(view));
     return toPublic({ ...view, names }, await deps.play.numbers.ready(round.matchId));
   });
 }

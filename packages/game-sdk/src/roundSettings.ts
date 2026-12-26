@@ -11,21 +11,14 @@
  *                 rule (the warning below the limit, O71, as the warning field's issue, O74).
  *                 A game's document is these keys
  *                 followed by the game's own (GameSettings.defs).
- * Depends on:     ./settings, ./module, ./specialSettings
+ * Depends on:     ./settings, ./settingBundles, ./module, ./specialSettings
  * Used by:        ./index, packages/domain (round config), packages/application, games/*
  * Spec:           docs/spec/08-admin-settings.md §3, docs/spec/02-game-guess-the-number.md §3, §5.3, §9
  */
 import type { SecretMode } from './module.js';
+import { admin, host, owner } from './settingBundles.js';
 import type { SettingDef, SettingIssue, SettingValue } from './settings.js';
 import { readSpecialTiming, SPECIAL_SETTINGS, type SpecialTiming } from './specialSettings.js';
-
-const GAME_ADMIN = 'settings.game.edit';
-
-// Who and when for the two kinds of round keys (08 §2): the host picks per round, or a game
-// admin sets it for every round. Both are frozen into a round at creation.
-const host = { editPermission: GAME_ADMIN, hostChooses: true, running: 'frozen' } as const;
-const admin = { editPermission: GAME_ADMIN, hostChooses: false, running: 'frozen' } as const;
-const owner = (decision: string) => ({ status: 'owner', decision, spec: '08 §3' }) as const;
 
 const ROUND_SETTINGS: readonly SettingDef[] = [
   {

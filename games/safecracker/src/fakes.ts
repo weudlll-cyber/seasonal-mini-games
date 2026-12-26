@@ -12,23 +12,23 @@
  * Used by:        ./*.test.ts
  * Spec:           docs/spec/09-testing-strategy.md §2, §4.1
  */
-import type { Decision, Emitted, RoundInput, RoundRng, SecretMode } from '@smg/game-sdk';
+import {
+  resolveSettings,
+  type Decision,
+  type Emitted,
+  type RoundInput,
+  type RoundRng,
+  type SecretMode,
+} from '@smg/game-sdk';
 import { roundRng, SEED_BYTES } from '@smg/game-sdk/crypto';
 import type { Secrets } from '@smg/guess-engine';
 
 import { safecracker } from './module.js';
-import type { ScConfig } from './settings.js';
+import { scSettings, type ScConfig } from './settings.js';
 import type { ScEvent, ScState } from './state.js';
 
-const defaultConfig: ScConfig = {
-  codeLength: 4,
-  codeDigits: 10,
-  digitsPerFall: 1,
-  feedbackVisibility: 'full',
-  comments: true,
-  trendPercent: 33,
-  repeatGuessRejected: true,
-};
+// The settings catalogue's defaults, so a changed default reaches every test (audit S19-6).
+const defaultConfig: ScConfig = scSettings.read(resolveSettings(scSettings.defs, {}));
 
 export function input(
   mode: SecretMode,

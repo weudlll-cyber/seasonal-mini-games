@@ -12,15 +12,15 @@
  *                 round 2 gives them no choice, and after reconnecting they read "Your pre-pick All
  *                 was not offered in round 2."; their points count in the standings; the host's
  *                 match details never hold them.
- * Depends on:     @playwright/test, ./mindGames, ./play
+ * Depends on:     @playwright/test, ./guessGames, ./mindGames, ./play
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 40); docs/spec/02e-game-mind-games.md §7
  */
 import { expect, test, type Page } from '@playwright/test';
 
+import { WIDE } from './guessGames.js';
 import { prePick } from './mindGames.js';
 import { abortMatch, call, closeAll, person, playerRow, visit, type Person } from './play.js';
 
-const WIDE = { width: 1280, height: 720 };
 const DELAY_MS = 5_000;
 // Shortened test settings (HANDBOOK "A game with phases in real time", T478): the hold is at its floor
 // (this spec does not test it) and the round as short as its checks allow; journey 39 plays the real timings.

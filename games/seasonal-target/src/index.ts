@@ -15,9 +15,12 @@
 export { stConformance as seasonalTargetConformance } from './conformance.js';
 export { stDevBot as seasonalTargetDevBot } from './devBot.js';
 export {
+  clampCell,
   heatOf,
   inArea,
+  isWholeMap,
   sameCell,
+  wholeMap,
   type Area,
   type Cell,
   type Compass,

@@ -18,12 +18,13 @@
  *                 HTTP, 05 §5), and the chat's
  *                 chat.join / chat.leave / chat.send (./chatIntents).
  *                 Adapted from Bingo's intents.ts.
- * Depends on:     zod, socket.io (types), @seasonal/kit/server (RateLimiter), ../match/*, ./chatIntents,
+ * Depends on:     zod, @smg/game-sdk (SEASONS), socket.io (types), @seasonal/kit/server (RateLimiter), ../match/*, ./chatIntents,
  *                 ./gateway (types)
  * Used by:        ./gateway
  * Spec:           docs/spec/06-data-model-api-realtime.md §4.1–§4.3; docs/spec/05-security-threat-model.md §5
  */
 import type { Reply } from '@smg/domain';
+import { SEASONS } from '@smg/game-sdk';
 import type { Socket } from 'socket.io';
 import { z } from 'zod';
 
@@ -63,7 +64,7 @@ const guessValue = z.union([
     .refine((o) => Object.keys(o).length <= 4),
 ]);
 const guessData = z.object({ roundId: z.uuid(), value: guessValue }).strict();
-const teamData = codeData.extend({ team: z.enum(['spring', 'summer', 'autumn', 'winter']) });
+const teamData = codeData.extend({ team: z.enum(SEASONS) });
 // A phased game's per-player match value; the game's schema checks it (04 §4.8 rule 8).
 const prefsData = codeData.extend({ prefs: z.unknown() }).strict();
 const roundData = z.object({

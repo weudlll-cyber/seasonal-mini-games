@@ -8,14 +8,14 @@
  *                 body of a leaderboard adjustment. Players appear by display name only, never
  *                 by e-mail (Bingo 01 §10). Ranks are shared on equal points, wins and solves.
  *                 A website member's Discord steps go beside the name (`steps`, O66).
- * Depends on:     zod, ./play (TeamName), ./session (steps)
+ * Depends on:     zod, ./play (TeamName), ./session (steps, display-name bounds)
  * Used by:        ../index, apps/server, apps/web, apps/admin
  * Spec:           docs/spec/06-data-model-api-realtime.md §2.6, §3.1; Bingo 05 §2.2, §2.4
  */
 import { z } from 'zod';
 
 import type { TeamName } from './play.js';
-import type { PlayerStepView } from './session.js';
+import { DISPLAY_NAME_MAX, DISPLAY_NAME_MIN, type PlayerStepView } from './session.js';
 
 export interface LeaderboardPeriodView {
   readonly id: string;
@@ -107,7 +107,7 @@ export interface PlayerProfileView {
 export const AdjustmentBody = z
   .object({
     periodId: z.uuid(),
-    displayName: z.string().min(3).max(24),
+    displayName: z.string().min(DISPLAY_NAME_MIN).max(DISPLAY_NAME_MAX),
     delta: z
       .number()
       .int()

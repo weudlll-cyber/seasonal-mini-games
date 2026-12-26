@@ -32,8 +32,10 @@
  * Spec:           docs/spec/02d-game-seasonal-target.md §6, §8, §9, §11
  */
 import {
+  clampCell,
   inArea,
   sameCell,
+  wholeMap,
   type Area,
   type Cell,
   type MapSize,
@@ -133,8 +135,6 @@ interface TileProps {
 const covers = (a: Area | null | undefined, c: Cell): boolean => a != null && inArea(a, c);
 const isAt = (at: Cell | null | undefined, c: Cell): boolean => at != null && sameCell(at, c);
 
-const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
-
 // The quarter's tile nearest the grid's corner that is still inside the target area: its
 // "Hint" tag hangs there, inward from the edges, so a halving that dims the corner moves the
 // tag instead of hiding it (T144); none when no tile of the quarter is left in the area.
@@ -146,7 +146,7 @@ export function tagTileOf(q: Quarter, area: Area | null): Cell | null {
   const bottom = Math.min(q.bottom, a.bottom);
   if (left > right || top > bottom) return null;
   const corner = { x: q.left === 1 ? q.left : q.right, y: q.top === 1 ? q.top : q.bottom };
-  return { x: clamp(corner.x, left, right), y: clamp(corner.y, top, bottom) };
+  return clampCell({ left, right, top, bottom }, corner);
 }
 
 // What one tile is: its guesses, fallen, outside the area, the target, and its words.
@@ -239,12 +239,7 @@ function cellAt(e: MouseEvent<HTMLDivElement>): Cell | null {
 
 export function TileGrid(props: TileGridProps): ReactElement {
   const uid = useId();
-  const shown = props.shown ?? {
-    left: 1,
-    right: props.map.width,
-    top: 1,
-    bottom: props.map.height,
-  };
+  const shown = props.shown ?? wholeMap(props.map);
   // A read-only board's reading cursor (./readCursor); the running grid's keys pass through.
   const { p, handlers } = useGridKeys(props, shown);
   const fallen = new Set(p.fallen.map(tileKey));

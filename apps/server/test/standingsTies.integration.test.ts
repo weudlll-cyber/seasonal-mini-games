@@ -19,6 +19,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { startSocketKit, type SocketKit, type Who } from './socketKit.js';
+import { pollUntil } from './waitKit.js';
 
 const WHO: readonly Who[] = ['host', 'player-1', 'player-2', 'player-3'];
 let kit: SocketKit;
@@ -34,8 +35,6 @@ afterAll(async () => {
   await kit.close();
 });
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
 interface Details {
   readonly status: string;
   readonly round: { readonly id: string; readonly status: string } | null;
@@ -45,16 +44,9 @@ interface Details {
 const details = async (code: string) =>
   (await kit.clients.host.get(`/api/v1/matches/${code}`)).json<Details>();
 
-async function until<T>(read: () => Promise<T>, ok: (v: T) => boolean, ms: number): Promise<T> {
-  const end = Date.now() + ms;
-  for (;;) {
-    const v = await read();
-    if (ok(v)) return v;
-    if (Date.now() > end) throw new Error(`timed out: ${JSON.stringify(v)}`);
-    // Once a second: the host's session may make 120 API requests a minute (05 §5).
-    await sleep(1_000);
-  }
-}
+// Once a second: the host's session may make 120 API requests a minute (05 §5).
+const until = <T>(read: () => Promise<T>, ok: (v: T) => boolean, ms: number): Promise<T> =>
+  pollUntil(read, ok, { ms, pollMs: 1_000 });
 
 // The four accounts in a new match of the game, each watching it over a socket.
 async function match(gameId: string): Promise<{ code: string; sockets: Record<Who, Socket> }> {

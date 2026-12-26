@@ -12,14 +12,13 @@
  *                 + 1 + 1, Summer and Winter tied in round 2); a third player who joins during
  *                 round 2's join time plays it with a click; after round 3 the match summary says
  *                 "All 3 rounds are played.", also after a reload.
- * Depends on:     @playwright/test, ./mindGames, ./play
+ * Depends on:     @playwright/test, ./guessGames, ./mindGames, ./play
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 39); docs/spec/02e-game-mind-games.md §2
  */
 import { expect, test } from '@playwright/test';
 
+import { WIDE } from './guessGames.js';
 import { abortMatch, call, closeAll, person, playerRow, visit, type Person } from './play.js';
-
-const WIDE = { width: 1280, height: 720 };
 
 const COUNTDOWN_S = 3;
 const TOTAL_S = 30;

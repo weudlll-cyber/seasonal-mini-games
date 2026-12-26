@@ -20,6 +20,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
 
+import { WIDE } from './guessGames.js';
 import {
   abortMatch,
   call,
@@ -32,8 +33,6 @@ import {
   roundOpen,
   type Person,
 } from './play.js';
-
-const WIDE = { width: 1280, height: 720 };
 
 interface Season {
   readonly season: 'spring' | 'summer' | 'autumn' | 'winter';

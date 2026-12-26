@@ -29,7 +29,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
 
 import { dockedChat, panel } from './focusPanels.js';
-import { direct, WIDE } from './guessGames.js';
+import { direct, WIDE, WIRES } from './guessGames.js';
 import { abortMatch, closeAll, fitsScreen, ownRankRow, person, roundOpen } from './play.js';
 
 type Size = typeof WIDE;
@@ -167,12 +167,11 @@ test('journey 26: Bomb Defusal in focus mode', async ({ browser }) => {
   test.setTimeout(120_000);
   // Eight wires and six cuts: the bot does not defuse the bomb before the player plays (as in
   // journey 21).
-  const wires = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
   await focusJourney(
     browser,
     'bomb-defusal',
     async (page, n) => {
-      const order = n === 0 ? wires.slice(0, 6) : wires.slice(2);
+      const order = n === 0 ? WIRES.slice(0, 6) : WIRES.slice(2);
       for (const wire of order) await page.getByTestId(`wire-${wire}`).click();
       await page.getByTestId('cut-button').click();
     },

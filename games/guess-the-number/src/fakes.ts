@@ -12,27 +12,22 @@
  * Used by:        ./*.test.ts, games/registry (conformance suite)
  * Spec:           docs/spec/09-testing-strategy.md §2
  */
-import type { Decision, RoundInput, RoundRng, SecretMode } from '@smg/game-sdk';
+import {
+  resolveSettings,
+  type Decision,
+  type RoundInput,
+  type RoundRng,
+  type SecretMode,
+} from '@smg/game-sdk';
 import { roundRng, SEED_BYTES } from '@smg/game-sdk/crypto';
 
 import { guessTheNumber } from './module.js';
 import type { Secrets } from './secrets.js';
-import type { GtnConfig } from './settings.js';
+import { gtnSettings, type GtnConfig } from './settings.js';
 import type { GtnEvent, GtnState } from './state.js';
 
-export const defaultConfig: GtnConfig = {
-  rangeLow: 1,
-  rangeHigh: 1_000,
-  rangeVisible: true,
-  feedbackVisibility: 'full',
-  comments: true,
-  thresholds: { wayOff: 50, cold: 25, cool: 10, warm: 3, hot: 1 },
-  trendPercent: 33,
-  repeatGuessRejected: true,
-  springHintType: 'lastDigit',
-  autumnMinRemaining: 10,
-  halvingMinRangeSize: 8,
-};
+// The settings catalogue's defaults, so a changed default reaches every test (audit S15-1).
+export const defaultConfig: GtnConfig = gtnSettings.read(resolveSettings(gtnSettings.defs, {}));
 
 export function input(
   mode: SecretMode,

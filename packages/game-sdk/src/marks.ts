@@ -50,8 +50,8 @@ export function tagOf(key: string, viewerKey: string | null): string {
 export function markAt(i: number): Omit<PlayerMark, 'tag'> {
   const turn = Math.floor(i / MARK_COLORS.length) % MARK_SHAPES.length;
   return {
-    color: `var(--mark-${String((i % MARK_COLORS.length) + 1)})`,
-    shape: turn === 0 ? 'dot' : turn === 1 ? 'ring' : 'square',
+    color: MARK_COLORS[i % MARK_COLORS.length] ?? '',
+    shape: MARK_SHAPES[turn] ?? 'dot',
   };
 }
 

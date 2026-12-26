@@ -14,16 +14,7 @@
  * Used by:        apps/web
  * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/10-repository-structure.md §1
  */
-import {
-  GuessInput,
-  gtnSettingDefs,
-  gtnText,
-  InfoLine,
-  PlayerPanel,
-  ResultPanel,
-  SpectatorPanel,
-  Stage,
-} from '@smg-game/guess-the-number/web';
+import { gtnWeb } from '@smg-game/guess-the-number/web';
 import { bombDefusalWeb } from '@smg-game/bomb-defusal/web';
 import { mindGamesWeb } from '@smg-game/mind-games/web';
 import { safecrackerWeb } from '@smg-game/safecracker/web';
@@ -124,21 +115,7 @@ export interface GameWeb {
 }
 
 export const GAME_SCREENS: Readonly<Record<string, GameWeb>> = {
-  'guess-the-number': {
-    Player: PlayerPanel,
-    Input: GuessInput,
-    Spectator: SpectatorPanel,
-    Line: InfoLine,
-    Result: ResultPanel,
-    text: gtnText,
-    settings: gtnSettingDefs,
-    // The studio scene (O208, 02 §12.1), its room also round "Before the round" (O213 M3).
-    layout: 'scene',
-    room: 'gtn-studio',
-    darkRoom: true,
-    // The spotlights on the winner behind the result's podium (O213 M4).
-    Stage,
-  },
+  'guess-the-number': gtnWeb,
   safecracker: safecrackerWeb,
   'bomb-defusal': bombDefusalWeb,
   'seasonal-target': seasonalTargetWeb,

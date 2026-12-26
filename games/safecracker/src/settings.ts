@@ -14,7 +14,7 @@
  * Used by:        ./module, ./index, ./conformance, ./fakes
  * Spec:           docs/spec/08-admin-settings.md §3.1; docs/spec/02b-game-safecracker.md §3, §7.3, §7.4
  */
-import type { GameSettings, SettingDef } from '@smg/game-sdk';
+import { admin, host, type GameSettings, type SettingDef } from '@smg/game-sdk';
 import {
   COMMENTS_DEF,
   readGuessConfig,
@@ -34,9 +34,6 @@ export interface ScConfig extends GuessConfig {
   readonly digitsPerFall: number;
 }
 
-const GAME_ADMIN = 'settings.game.edit';
-const host = { editPermission: GAME_ADMIN, hostChooses: true, running: 'frozen' } as const;
-const admin = { editPermission: GAME_ADMIN, hostChooses: false, running: 'frozen' } as const;
 // Confirmed by the owner after playing the game (O65).
 const confirmed = { status: 'owner', decision: 'O65', spec: '08 §3.1' } as const;
 

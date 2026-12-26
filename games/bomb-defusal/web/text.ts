@@ -60,6 +60,8 @@ const wiresPhrase = (wires: readonly Wire[]): string =>
 const harmlessText = (wires: readonly Wire[]): string =>
   `Leaf Fall: ${wiresPhrase(wires)} ${wires.length === 1 ? 'is' : 'are'} harmless.`;
 
+const HARMLESS_OVER = 'Leaf Fall: every harmless wire is marked.';
+
 export const hintText = (wire: Wire): string => `Free hint: cut ${wire} first.`;
 
 // The picker's help line, always in view: the slots fill from the first one the hint leaves
@@ -81,7 +83,7 @@ function eventText(e: BdEvent): FeedLine | null {
     case 'WiresHarmless':
       return { ...roundLine(harmlessText(e.wires)), special: true };
     case 'HarmlessOver':
-      return { ...roundLine('Leaf Fall: every harmless wire is marked.'), special: true };
+      return { ...roundLine(HARMLESS_OVER), special: true };
     // The hint shows once, in the wire panel; the platform's row says that it came (O47).
     case 'HintGiven':
       return null;
@@ -92,13 +94,8 @@ function eventText(e: BdEvent): FeedLine | null {
   }
 }
 
-// The banner says what the newest row says: a marked wire, or that every one is marked (the
-// banner fell back to the older wire's line before; night-5 review).
-function banner(event: unknown): string | null {
-  const e = event as BdEvent;
-  if (e.type === 'WiresHarmless') return harmlessText(e.wires);
-  return e.type === 'HarmlessOver' ? 'Leaf Fall: every harmless wire is marked.' : null;
-}
+// The banner says what the newest row says: a marked wire, or that every one is marked.
+const banner = (event: unknown): string | null => eventText(event as BdEvent)?.text ?? null;
 
 // "First cut right", "First 2 cuts right" (02c §5.1): short, so the row keeps one line (T143).
 const rightText = (k: number): string =>

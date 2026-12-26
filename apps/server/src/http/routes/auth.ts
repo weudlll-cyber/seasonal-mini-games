@@ -20,12 +20,12 @@
  *                 when verification is on, unverified accounts cannot sign in. In website
  *                 mode (O66, Bingo D37) registration and password sign-in do not exist (404):
  *                 players sign in through the website (./websiteSignIn).
- * Depends on:     fastify, zod, @smg/contracts (SessionView), ../../auth/*, ../../admin/abuse, ../../db/pool, ../../config/features
- * Used by:        ../app, ./handoff (startSession), ./websiteSignIn (openSession)
+ * Depends on:     fastify, zod, @smg/contracts (SessionView, DISPLAY_NAME), ../../auth/*, ../../admin/abuse, ../../db/pool, ../../config/features
+ * Used by:        ../app, ./handoff (startSession), ./websiteSignIn (openSession), ./devSignIn (endSession)
  * Spec:           docs/spec/05-security-threat-model.md §1, §2; Bingo 05 §2.1; Bingo 03 §2.1, §2.3, §3, §13
  */
 import { FailureBrake, RateLimiter, type SessionEnds, type Attempt } from '@seasonal/kit/server';
-import type { SessionView } from '@smg/contracts';
+import { DISPLAY_NAME, type SessionView } from '@smg/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { createHash } from 'node:crypto';
 
@@ -69,10 +69,7 @@ interface AuthDeps {
 
 const registerBody = z.object({
   email: z.email().max(254),
-  displayName: z
-    .string()
-    .trim()
-    .regex(/^[\p{L}\p{N}_.-]{3,24}$/u),
+  displayName: z.string().trim().regex(DISPLAY_NAME),
   password: z.string(),
 });
 const loginBody = z.object({ email: z.email().max(254), password: z.string().max(128) });
@@ -89,10 +86,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthDeps): void {
   };
   app.get('/api/v1/session', (request) => sessionSummary(request, deps));
   app.post('/api/v1/auth/logout', async (request, reply) => {
-    if (request.session !== null) {
-      await revokeSession(deps.pool, request.session.id);
-      void deps.sessionEnds.end([request.session.id]);
-    }
+    await endSession(request, deps);
     clearSessionCookie(reply, deps.cookie);
     return reply.status(204).send();
   });
@@ -195,6 +189,16 @@ type SessionDeps = Pick<AuthDeps, 'pool' | 'cookie' | 'sessionEnds'> & {
   readonly playerDays?: number;
 };
 
+// The browser's own session, if it has one: revoked, and its sockets closed.
+export async function endSession(
+  request: FastifyRequest,
+  deps: Pick<AuthDeps, 'pool' | 'sessionEnds'>,
+): Promise<void> {
+  if (request.session === null) return;
+  await revokeSession(deps.pool, request.session.id);
+  void deps.sessionEnds.end([request.session.id]);
+}
+
 // A new session for the account with its cookie set on the reply; the browser's session
 // before it ends (03 §3: a fresh session id on every sign-in, also through the website).
 export async function openSession(
@@ -203,10 +207,7 @@ export async function openSession(
   deps: SessionDeps,
   accountId: string,
 ): Promise<void> {
-  if (request.session !== null) {
-    await revokeSession(deps.pool, request.session.id);
-    void deps.sessionEnds.end([request.session.id]);
-  }
+  await endSession(request, deps);
   const session = await createSession(
     deps.pool,
     accountId,

@@ -14,6 +14,7 @@
  *                 apps/web (Quick Test)
  * Spec:           docs/spec/08-admin-settings.md §3.4; docs/spec/04-software-architecture.md §4.8
  */
+import { host } from './settingBundles.js';
 import type { SettingDef, SettingValue } from './settings.js';
 
 const HOLD = 'round.resultHoldS';
@@ -28,11 +29,9 @@ export const PHASED_ROUND_SETTINGS: readonly SettingDef[] = [
     min: 1,
     max: 20,
     unit: 's',
+    ...host,
     status: 'proposal',
     spec: '08 §3.4',
-    editPermission: 'settings.game.edit',
-    hostChooses: true,
-    running: 'frozen',
   },
 ];
 

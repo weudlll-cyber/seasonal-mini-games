@@ -10,7 +10,9 @@
  *                 sweep's (../sweepScreens: waiting, round, result, match over). `parseWindows` reads
  *                 `<width>x<height>[@<dpr>]`, the owner's three by default.
  * Depends on:     none
- * Used by:        ../review.spec, ../../scripts/review-pictures.mjs (the names are printed from here)
+ * Used by:        ../review.spec, ../play.spec, ../play/script, ../compare.spec, ../fit.spec,
+ *                 ../sweep.spec (`GAMES`, `MEMBERS`), ../../scripts/review-pictures.mjs (the names
+ *                 are printed from here)
  * Spec:           docs/HOW-TO-CHECK.md §10
  */
 

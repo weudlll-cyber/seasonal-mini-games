@@ -8,20 +8,14 @@
  *                 schedules; Heatwave's two the host chooses per round (O63). What a special does to a game's state (which numbers fall, where
  *                 a window sits, a hint's type and when falls stop) belongs to the game. The
  *                 Heatwave floor of 3 s is the owner's and no setting (03 §2.2).
- * Depends on:     ./settings
+ * Depends on:     ./settings, ./settingBundles
  * Used by:        ./roundSettings, ./index
  * Spec:           docs/spec/08-admin-settings.md §3; docs/spec/03-seasonal-specials.md §2, §4
  */
+import { admin as gameAdmin, owner } from './settingBundles.js';
 import type { SettingDef, SettingValue } from './settings.js';
 
-const admin = {
-  editPermission: 'settings.game.edit',
-  hostChooses: false,
-  running: 'frozen',
-  status: 'owner',
-  decision: 'O15',
-  spec: '08 §3',
-} as const;
+const admin = { ...gameAdmin, ...owner('O15') } as const;
 
 // [default, min, max] in seconds.
 const seconds = (

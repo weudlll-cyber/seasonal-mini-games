@@ -32,6 +32,7 @@ import { axeFinder, sweep, type SweepOptions, type SweepScreen } from '@seasonal
 import { abortMatch, closeAll, DPR, person, type Person } from './play.js';
 import { DECLARED, EDGES, OWNER_EDGES } from './sweepLooks.js';
 import { adminScreens, signInAdmin } from './sweepAdmin.js';
+import { GAMES } from './review/screens.js';
 import { withOpenMatch } from './sweepMatches.js';
 import { freshSession, gameScreens, HOST_PAGES, PLAYER_PAGES, SIGNED_OUT } from './sweepScreens.js';
 import { ADMIN_URL, CLIENT_URL } from './testStack.js';
@@ -53,7 +54,6 @@ const LOOKS: SweepOptions = { ...ADMIN_LOOKS, edges: [...EDGES, ...OWNER] };
 // size), since a screen's looks make more requests than one session may.
 const signedInAnew = (p: Person, screens: readonly SweepScreen[]): readonly SweepScreen[] =>
   screens.map((screen) => ({ ...screen, setup: () => freshSession(p), setupPerSize: true }));
-const GAMES = ['guess-the-number', 'safecracker', 'bomb-defusal', 'seasonal-target', 'mind-games'];
 
 // A screen takes up to six minutes for its looks (Seasonal Target's 400 tiles), so the
 // tests run side by side; they change no shared setting. No trace: hundreds of looks make one

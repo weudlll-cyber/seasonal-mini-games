@@ -14,7 +14,7 @@
  * Used by:        ./module, ./state, ./index, ../web/index (forms)
  * Spec:           docs/spec/08-admin-settings.md §3.2; docs/spec/02c-game-bomb-defusal.md §3, §8.5
  */
-import type { GameSettings, SettingDef } from '@smg/game-sdk';
+import { host, type GameSettings, type SettingDef } from '@smg/game-sdk';
 import {
   COMMENTS_DEF,
   readGuessConfig,
@@ -31,8 +31,6 @@ export interface BdConfig extends GuessConfig {
   readonly explosionPenaltyS: number;
 }
 
-const GAME_ADMIN = 'settings.game.edit';
-const host = { editPermission: GAME_ADMIN, hostChooses: true, running: 'frozen' } as const;
 // Confirmed by the owner after playing the game (O65).
 const confirmed = { status: 'owner', decision: 'O65', spec: '08 §3.2' } as const;
 

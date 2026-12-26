@@ -13,11 +13,12 @@
  *                 delay (DECISIONS T337), and the public read API no count, line or entrant
  *                 before the end. A player who joins after the join time is refused with
  *                 `JOIN_CLOSED` by the receive time.
- * Depends on:     @playwright/test, ./mindGames, ./play
+ * Depends on:     @playwright/test, ./guessGames, ./mindGames, ./play
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 41), §6; docs/spec/05-security-threat-model.md §3.2
  */
 import { expect, test, type Page } from '@playwright/test';
 
+import { WIDE } from './guessGames.js';
 import { guessHttp, mindQuickTest, roundIdOf, startRound } from './mindGames.js';
 import {
   abortMatch,
@@ -31,7 +32,6 @@ import {
   type Person,
 } from './play.js';
 
-const WIDE = { width: 1280, height: 720 };
 const DELAY = 10_000;
 // One release tick and the page's own clock.
 const SLACK = 1_500;

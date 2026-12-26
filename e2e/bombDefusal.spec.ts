@@ -21,12 +21,8 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 
-import { direct, fitsBoth, fromLobby, WIDE } from './guessGames.js';
+import { direct, fitsBoth, fromLobby, tap, WIDE, WIRES } from './guessGames.js';
 import { abortMatch, closeAll, ownRankRow, person, roundOpen } from './play.js';
-
-const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
-
-const tap = (page: Page, wire: string) => page.getByTestId(`wire-${wire}`).click();
 
 // A shared summer round with eight wires and six cuts: no hint, and the bot is no quick winner.
 const SUMMER = { mode: 'shared', season: 'summer', settings: { 'bomb.wires': 8, 'bomb.cuts': 6 } };

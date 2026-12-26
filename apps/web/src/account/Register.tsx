@@ -16,7 +16,7 @@ import { useState, type ReactElement } from 'react';
 
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
-import { registerProblem, type RegisterValues } from './accountText.js';
+import { PASSWORD_HINT, registerProblem, type RegisterValues } from './accountText.js';
 import { AccountField, FormError, useAccountSubmit } from './formParts.js';
 import './account.css';
 
@@ -57,7 +57,7 @@ export function Register(): ReactElement {
         autoComplete="new-password"
         value={v.password}
         testId="register-password"
-        hint="At least 12 characters"
+        hint={PASSWORD_HINT}
         onChange={set('password')}
       />
       <FormError text={error} testId="register-error" />

@@ -16,15 +16,18 @@
  * Used by:        ./Room, ./index
  * Spec:           docs/spec/02d-game-seasonal-target.md §8, §11, §11.1
  */
-import type { Area, MapSize, PlayerView, QuarterPair } from '@smg-game/seasonal-target';
+import {
+  isWholeMap,
+  type Area,
+  type MapSize,
+  type PlayerView,
+  type QuarterPair,
+} from '@smg-game/seasonal-target';
 import type { SpectatorPanelProps } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
 import { HeatLegend } from './HeatLegend.js';
 import { areaLine, freeHint, shortHint } from './words.js';
-
-const whole = (a: Area, map: MapSize): boolean =>
-  a.left === 1 && a.top === 1 && a.right === map.width && a.bottom === map.height;
 
 export function GridLines(p: {
   readonly map: MapSize;
@@ -32,7 +35,7 @@ export function GridLines(p: {
   readonly sizeLine: string | null;
   readonly hint: QuarterPair | null;
 }): ReactElement {
-  const areaText = p.area !== null && !whole(p.area, p.map) ? areaLine(p.area) : p.sizeLine;
+  const areaText = p.area !== null && !isWholeMap(p.area, p.map) ? areaLine(p.area) : p.sizeLine;
   return (
     <>
       {areaText === null ? null : (
@@ -58,7 +61,7 @@ export function InfoLine(props: SpectatorPanelProps): ReactElement {
   const v = props.view as Pick<PlayerView, 'map' | 'hint' | 'feedbackMode'> & {
     readonly area: Area | null;
   };
-  const shrunk = v.area !== null && !whole(v.area, v.map) ? areaLine(v.area) : null;
+  const shrunk = v.area !== null && !isWholeMap(v.area, v.map) ? areaLine(v.area) : null;
   if (shrunk === null && v.hint !== null) {
     return (
       <span className="st-line" data-testid="st-line">

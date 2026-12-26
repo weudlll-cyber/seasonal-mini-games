@@ -14,7 +14,7 @@
  *                 fixed (the dev accounts' names, the kit's fixed clock); what no data can pin
  *                 (the match code, the lobby's list of open matches, the build badge, the bots'
  *                 guess lists and the placings and standings tables) carries `data-sk-volatile`.
- * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepScreens
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./review/screens, ./sweepScreens
  * Spec:           docs/spec/09-testing-strategy.md §4; kit HANDBOOK "Before/after images" (K140)
  */
 import { test } from '@playwright/test';
@@ -22,13 +22,13 @@ import { captureScreens, COMPARE_SIZES, type SweepScreen } from '@seasonal/kit/t
 
 import { OWNER_DESKTOP } from './ownerWindows.js';
 import { abortMatch, closeAll, person, type Person } from './play.js';
+import { GAMES } from './review/screens.js';
 import { freshSession, gameScreens, PLAYER_PAGES } from './sweepScreens.js';
 
 const OUT = process.env['SK_COMPARE_OUT'];
 // The kit's two sizes and the owner's page (1920 x 1200 at Windows 150 %); run with SK_SWEEP_DPR=1.5 the
 // pictures are at the owner's pixel ratio on both sides (O221).
 const SIZES = [...COMPARE_SIZES, ...OWNER_DESKTOP.map(({ width, height }) => ({ width, height }))];
-const GAMES = ['guess-the-number', 'safecracker', 'bomb-defusal', 'seasonal-target', 'mind-games'];
 
 // A screen with a new session before each window size, within the server's request limit, and
 // its game in its name.

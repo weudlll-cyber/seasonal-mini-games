@@ -15,7 +15,7 @@
  *                 object follows the kit's fit only where the game writes its sizes with `--fit`
  *                 (O221).
  * Depends on:     react, @smg-game/registry/web (types), @smg/contracts, @smg/ui, ./RoundSide,
- *                 ./playerMarks, ./resultStage.css
+ *                 ./playerMarks, ./resultRules, ./resultStage.css
  * Used by:        ./RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -26,6 +26,7 @@ import { Podium, type PodiumPlace } from '@smg/ui';
 import type { ReactElement, ReactNode } from 'react';
 
 import { roundMarks } from './playerMarks.js';
+import { isBoardResult, TOP_PLACES } from './resultRules.js';
 import { colorsOf } from './RoundSide.js';
 import './resultStage.css';
 
@@ -36,7 +37,7 @@ function podiumOf(state: RoundStateView, viewerKey: string | null): PodiumPlace[
   );
   return [...placed]
     .sort((a, b) => a.place - b.place)
-    .slice(0, 3)
+    .slice(0, TOP_PLACES)
     .map((r) => ({
       key: r.playerId,
       name: state.names[r.playerId] ?? r.playerId,
@@ -56,9 +57,8 @@ export function ResultStage(p: {
   const places = podiumOf(state, p.viewerKey);
   // A board game's desktop result gives the podium's room to the board and the lists (the winner is in the
   // headline and first in the placings): the screen is leaner, no size rule (O221).
-  const board = game.layout === 'board' || game.resultLayout === 'board';
   const desktop = useDockView() === 'desktop';
-  const leaner = board && desktop;
+  const leaner = isBoardResult(game) && desktop;
   const podium = places.length === 0 || leaner ? null : <Podium places={places} />;
   const Stage = game.Stage;
   // The game's backdrop holds the podium; without one it stands alone. No podium, no stage: an

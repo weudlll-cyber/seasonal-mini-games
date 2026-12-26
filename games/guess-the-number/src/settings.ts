@@ -12,12 +12,12 @@
  *                 range holds at least 10 numbers (`rangeHigh` ≥ `rangeLow` + 9) and that the
  *                 thresholds fall from way off to hot; and that a hidden range allows no
  *                 halving (T55). The platform's round keys come first in the document (game-sdk).
- * Depends on:     @smg/game-sdk (SettingDef, GameSettings), @smg/guess-engine (shared keys),
+ * Depends on:     @smg/game-sdk (SettingDef, GameSettings, host, admin, owner, proposal), @smg/guess-engine (shared keys),
  *                 ./closeness (Thresholds)
  * Used by:        ./module, ./index
  * Spec:           docs/spec/08-admin-settings.md §3, docs/spec/02-game-guess-the-number.md §3, §5.1, §6.2
  */
-import type { GameSettings, SettingDef } from '@smg/game-sdk';
+import { admin, host, owner, proposal, type GameSettings, type SettingDef } from '@smg/game-sdk';
 import {
   COMMENTS_DEF,
   readGuessConfig,
@@ -43,12 +43,6 @@ export interface GtnConfig extends GuessConfig {
   readonly autumnMinRemaining: number;
   readonly halvingMinRangeSize: number;
 }
-
-const GAME_ADMIN = 'settings.game.edit';
-const host = { editPermission: GAME_ADMIN, hostChooses: true, running: 'frozen' } as const;
-const owner = (decision: string) => ({ status: 'owner', decision, spec: '08 §3' }) as const;
-const admin = { editPermission: GAME_ADMIN, hostChooses: false, running: 'frozen' } as const;
-const proposal = { status: 'proposal', spec: '08 §3' } as const;
 
 // One closeness threshold: percent of the range's width, in half-percent steps (O21, proposal).
 // `word` names the tier ("way off"); `bounds` is [default, min, max].

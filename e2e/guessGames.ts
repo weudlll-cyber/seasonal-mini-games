@@ -8,7 +8,8 @@
  *                 (individual rounds, other seasons); check that the round view fits one
  *                 screen at 1280 × 720 and, after a reload at that size, at 390 × 844.
  * Depends on:     @playwright/test, ./play, @seasonal/kit/testing
- * Used by:        ./safecracker.spec, ./bombDefusal.spec, ./target.spec
+ * Used by:        ./safecracker.spec, ./bombDefusal.spec, ./bombPicker.spec, ./focus.spec,
+ *                 ./target.spec, and every journey at the wide window (`WIDE`)
  * Spec:           docs/spec/09-testing-strategy.md §4 (journeys 20–22)
  */
 import { expect, type Page } from '@playwright/test';
@@ -17,6 +18,10 @@ import { PHONE } from '@seasonal/kit/testing';
 import { call, fitsScreen, hostMenu, playerRow, roundOpen, type Person } from './play.js';
 
 export const WIDE = { width: 1280, height: 720 };
+
+// Bomb Defusal's eight wire colours in the game's order, and a tap on one wire's button.
+export const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
+export const tap = (page: Page, wire: string) => page.getByTestId(`wire-${wire}`).click();
 
 type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 

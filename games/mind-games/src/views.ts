@@ -26,7 +26,7 @@ import { z } from 'zod';
 
 import { CHOICES, countsOf, placesOf, pointsOf, worths, type Choice } from './choices.js';
 import { finalOf } from './rules.js';
-import { planOf } from './settings.js';
+import { planOf, valuesOf } from './settings.js';
 import { finalsBefore, type MindState, type Move } from './state.js';
 
 // The newest lines a running round's view carries (02e §6.1, a proposal, not a setting).
@@ -36,13 +36,8 @@ export const FEED_LINES = 60;
 const SEATS = 200;
 
 const choice = z.enum(CHOICES);
-const counts = z.object({
-  spring: z.number(),
-  summer: z.number(),
-  autumn: z.number(),
-  winter: z.number(),
-  all: z.number(),
-});
+// A number for each of the five choices (zod 4: a record over an enum is exhaustive).
+const counts = z.record(choice, z.number());
 const line = z.object({
   playerKey: z.string(),
   from: choice.nullable(),
@@ -82,13 +77,7 @@ const result = z.object({
   counts,
   entrants: z.number(),
   inRound: z.number(),
-  places: z.object({
-    spring: z.number().nullable(),
-    summer: z.number().nullable(),
-    autumn: z.number().nullable(),
-    winter: z.number().nullable(),
-    all: z.number().nullable(),
-  }),
+  places: z.record(choice, z.number().nullable()),
   winners: z.array(choice),
   players: z.array(z.object({ playerKey: z.string(), choice, points: z.number() })),
   lines: z.array(line),
@@ -159,20 +148,6 @@ function ownOf(s: MindState, playerKey: string) {
   return { choice: last?.choice ?? null, hide: last?.hide ?? false };
 }
 
-// The frozen config by its settings' keys (08 §3.4).
-const settingsOf = (s: MindState): Record<string, number | boolean | string> => ({
-  'mind.totalS': s.cfg.totalS,
-  'mind.delayAuto': s.cfg.delayAuto,
-  'mind.delayS': s.cfg.delayS,
-  'mind.joinAuto': s.cfg.joinAuto,
-  'mind.joinS': s.cfg.joinS,
-  'mind.allOption': s.cfg.allOption,
-  'mind.switchVisibility': s.cfg.switchVisibility,
-  'mind.winnerPlace': s.cfg.winnerPlace,
-  'mind.rounds': s.cfg.rounds,
-  'mind.pauseS': s.cfg.pauseS,
-});
-
 function resultOf(s: MindState): ResultView {
   const { finals, counts: c, winners } = finalOf(s);
   return {
@@ -188,7 +163,7 @@ function resultOf(s: MindState): ResultView {
       points: pointsOf(final, winners),
     })),
     lines: linesBefore(s, Infinity, null),
-    settings: settingsOf(s),
+    settings: valuesOf(s.cfg),
   };
 }
 

@@ -26,7 +26,7 @@ import { mappedRoles, type WebsiteIdentity } from '@seasonal/kit/server';
 import type pg from 'pg';
 
 import { inTransaction, type DbPool } from '../db/pool.js';
-import { applyRoles, nameCandidates } from '../integration/handoff.js';
+import { applyRoles, claimName } from '../integration/handoff.js';
 import { createLinkedAccount } from './accounts.js';
 
 interface Linked {
@@ -49,40 +49,31 @@ async function websiteProvider(c: pg.PoolClient | DbPool, issuer: string) {
 }
 
 async function createLinked(c: pg.PoolClient, provider: string, who: WebsiteIdentity) {
-  let tries = 0;
-  for (const candidate of nameCandidates(who.displayName)) {
-    const id = await createLinkedAccount(c, candidate);
-    if (id !== null) {
-      await c.query(
-        'INSERT INTO smg.external_identities (account_id, provider_id, subject) VALUES ($1, $2, $3)',
-        [id, provider, who.subject],
-      );
-      return id;
-    }
-    if ((tries += 1) > 30) break;
-  }
-  throw new Error('no free display name');
+  const id = await claimName(who.displayName, (candidate) => createLinkedAccount(c, candidate));
+  if (id === null) throw new Error('no free display name');
+  await c.query(
+    'INSERT INTO smg.external_identities (account_id, provider_id, subject) VALUES ($1, $2, $3)',
+    [id, provider, who.subject],
+  );
+  return id;
 }
 
 // The wanted name, or the first free one after it (the account's own name counts as free).
 async function rename(c: pg.PoolClient, id: string, wanted: string): Promise<void> {
-  let tries = 0;
-  for (const candidate of nameCandidates(wanted)) {
+  const done = await claimName(wanted, async (candidate) => {
     const taken = await c.query<{ id: string }>(
       'SELECT id::text FROM smg.accounts WHERE display_name_key = $1',
       [candidate],
     );
     const holder = taken.rows[0]?.id;
-    if (holder === undefined || holder === id) {
-      await c.query(
-        'UPDATE smg.accounts SET display_name = $2, display_name_key = $3 WHERE id = $1',
-        [id, candidate, candidate],
-      );
-      return;
-    }
-    if ((tries += 1) > 30) break;
-  }
-  throw new Error('no free display name');
+    if (holder !== undefined && holder !== id) return null;
+    await c.query(
+      'UPDATE smg.accounts SET display_name = $2, display_name_key = $3 WHERE id = $1',
+      [id, candidate, candidate],
+    );
+    return true;
+  });
+  if (done === null) throw new Error('no free display name');
 }
 
 // What the website says now: name (when it changed), mapped roles, e-mail verification, steps,

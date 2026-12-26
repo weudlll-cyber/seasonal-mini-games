@@ -9,7 +9,7 @@
  *                 display names only, never an account id; a result only once the round's end
  *                 is announced (under Frost after its delay, 03 §2.4), as `/rounds/:id/result`.
  * Depends on:     fastify, zod, @smg/contracts (views), ../../db/pool, ../../integration/*,
- *                 ../../league/boards, ../../round/rounds, ./cors
+ *                 ../../league/boards, ../../round/liveView, ../../round/rounds, ./cors
  * Used by:        ../app
  * Spec:           docs/spec/07-integration.md §1; Bingo 07 §7
  */
@@ -21,6 +21,7 @@ import type { DbPool } from '../../db/pool.js';
 import type { EmbedAllowlist } from '../../integration/embedOrigins.js';
 import { currentRound, openMatches, placings } from '../../integration/publicQueries.js';
 import { boardPage, periods, teamBoard } from '../../league/boards.js';
+import { announced } from '../../round/liveView.js';
 import type { Rounds } from '../../round/rounds.js';
 import type { Seasons } from '../../seasons/seasons.js';
 import { allowCors } from './cors.js';
@@ -90,9 +91,7 @@ export function registerPublicApi(app: FastifyInstance, deps: PublicApiDeps): vo
     const round = params.success ? await deps.rounds.get(params.data.id) : null;
     if (round === null) return refuse(reply, 404, 'NOT_FOUND');
     // Ended and announced, as the round's own result route (03 §2.4).
-    if ((round.view(null) as { role: string }).role !== 'result') {
-      return refuse(reply, 409, 'ROUND_NOT_ENDED');
-    }
+    if (!announced(round)) return refuse(reply, 409, 'ROUND_NOT_ENDED');
     return cacheable(reply, await resultOf(pool, round.id));
   });
 }

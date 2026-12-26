@@ -75,7 +75,14 @@ export class SeriesRunner {
 
   async state(match: MatchRow): Promise<SeriesState | null> {
     const series = await this.seriesOf(match);
-    if (series === null) return null;
+    return series === null ? null : this.stateOf(match, series);
+  }
+
+  // The state of a match whose series is already read (`roundEnded` has it).
+  private async stateOf(
+    match: MatchRow,
+    series: NonNullable<Awaited<ReturnType<SeriesRunner['seriesOf']>>>,
+  ): Promise<SeriesState> {
     const r = await this.pool.query<{ played: string; next_at: Date | null }>(
       `SELECT (SELECT count(*) FROM smg.rounds WHERE match_id = $1 AND status = 'ended') AS played,
               (SELECT min(due_at) FROM smg.scheduled_actions
@@ -97,8 +104,8 @@ export class SeriesRunner {
     if (match === null || match.status === 'closed' || match.status === 'aborted') return;
     const series = await this.seriesOf(match);
     if (series === null) return;
-    const state = await this.state(match);
-    const close = (state?.played ?? 0) >= series.rounds;
+    const state = await this.stateOf(match, series);
+    const close = state.played >= series.rounds;
     await this.pool.query(
       `INSERT INTO smg.scheduled_actions (round_id, kind, payload, due_at)
        SELECT r.id, 'match_autostart', $2, r.ended_at + make_interval(secs => $3::float8 / 1000)

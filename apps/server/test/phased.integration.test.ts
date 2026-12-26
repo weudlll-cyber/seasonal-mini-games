@@ -25,6 +25,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { startSocketKit, type SocketKit, type Who } from './socketKit.js';
+import { sleep } from './waitKit.js';
 
 let kit: SocketKit;
 let code = '';
@@ -40,8 +41,6 @@ afterAll(async () => {
     await kit.clients.host.post(`/api/v1/matches/${code}/abort`, { reason: 'test done' });
   await kit.close();
 });
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 
 // The test's budget; the waits below end with it, never sooner.
 const TEST_MS = 60_000;

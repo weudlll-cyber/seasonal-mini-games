@@ -70,8 +70,19 @@ export const wholeMap = (map: MapSize): Area => ({
   bottom: map.height,
 });
 
+export const isWholeMap = (a: Area, map: MapSize): boolean => {
+  const w = wholeMap(map);
+  return a.left === w.left && a.right === w.right && a.top === w.top && a.bottom === w.bottom;
+};
+
 export const inArea = (a: Area, c: Cell): boolean =>
   c.x >= a.left && c.x <= a.right && c.y >= a.top && c.y <= a.bottom;
+
+// The cell of the area nearest to `c`: each coordinate pulled in to the area's bounds.
+export const clampCell = (a: Area, c: Cell): Cell => ({
+  x: Math.min(a.right, Math.max(a.left, c.x)),
+  y: Math.min(a.bottom, Math.max(a.top, c.y)),
+});
 
 export const areaWidth = (a: Area): number => a.right - a.left + 1;
 export const areaHeight = (a: Area): number => a.bottom - a.top + 1;
@@ -148,11 +159,14 @@ function tierBy(n: number, touching: boolean, map: MapSize): MissTier {
   return 'burning';
 }
 
+// Two cells next to each other, a diagonal neighbour too (the "just missed" tier).
+export const touching = (g: Cell, s: Cell): boolean =>
+  Math.max(Math.abs(s.x - g.x), Math.abs(s.y - g.y)) === 1;
+
 // The exact tier of guess `g` for target `s`.
 export function tierOf(g: Cell, s: Cell, map: MapSize): Tier {
   if (sameCell(g, s)) return 'correct';
-  const touching = Math.max(Math.abs(s.x - g.x), Math.abs(s.y - g.y)) === 1;
-  return tierBy(squared(g, s), touching, map);
+  return tierBy(squared(g, s), touching(g, s), map);
 }
 
 // The tier as the answer shows it (DECISIONS T152): in `distance` and `direction` mode from the

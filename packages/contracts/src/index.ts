@@ -107,6 +107,9 @@ export type {
 } from './http/play.js';
 export type { AccountExportView } from './http/accountExport.js';
 export {
+  DISPLAY_NAME,
+  DISPLAY_NAME_MAX,
+  DISPLAY_NAME_MIN,
   MAX_PLAYER_STEPS,
   PlayerStep,
   SESSION_ENDED_HEADER,

@@ -9,7 +9,7 @@
  *                 where no teams played.
  * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), @seasonal/kit/react
  *                 (SeasonIcon), ../season/season
- * Used by:        ./ResultScreen, ./RoomResult
+ * Used by:        ./ResultScreen, ./RoomResult, ../match/MatchSummary (points)
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/03-seasonal-specials.md §5
  */
 import { SeasonIcon } from '@seasonal/kit/react';
@@ -19,7 +19,8 @@ import type { ReactElement } from 'react';
 
 import { teamName } from '../season/season.js';
 
-const points = (n: number, what: string): string =>
+// "1 team point", "3 team points": the number with its noun, pluralised.
+export const points = (n: number, what: string): string =>
   `${formatNumber(n)} ${what}${n === 1 ? '' : 's'}`;
 
 // The first part's one team line, when teams played.

@@ -11,19 +11,20 @@
  *                 key), so a player's figure never changes and every view draws
  *                 the same one. The code is computed here, so no account id leaves the server
  *                 (DECISIONS T104: the views name players by their number in the match).
- * Depends on:     @seasonal/kit (figureCode, randomFigure), ../db/pool
+ * Depends on:     @seasonal/kit (figureCode, randomFigure), ../db/pool, ./playerKey
  * Used by:        ../http/routes/matchDetails, ../http/routes/rounds, ../league/boards
  * Spec:           docs/spec/07-integration.md §7; docs/spec/06-data-model-api-realtime.md §3.1
  */
 import { figureCode, randomFigure } from '@seasonal/kit';
 
 import type { DbPool } from '../db/pool.js';
+import { accountKeys } from './playerKey.js';
 
 export type FiguresByKey = Readonly<Record<string, string>>;
 
 // A figure code for every key: the member's chosen one, else the key's random figure.
 export async function playerFigures(pool: DbPool, keys: readonly string[]): Promise<FiguresByKey> {
-  const accounts = keys.filter((k) => !k.startsWith('bot-'));
+  const accounts = accountKeys(keys);
   const chosen = new Map<string, string>();
   if (accounts.length > 0) {
     const r = await pool.query<{ id: string; figure: string }>(

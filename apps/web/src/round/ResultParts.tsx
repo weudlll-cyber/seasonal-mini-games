@@ -18,7 +18,7 @@
  *                 shown, which would show their switches (02e §9, T343).
  *                 Moved out of ./ResultScreen to keep each file under the size limit.
  * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), @seasonal/kit/react (useDockView), @smg/ui (highlight),
- *                 ../season/*, ./PlayerName
+ *                 ../season/*, ./PlayerName, ./resultRules
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/03-seasonal-specials.md §5
  */
@@ -29,9 +29,7 @@ import { useHighlightRow } from '@smg/ui';
 import { useState, type ReactElement, type ReactNode } from 'react';
 
 import { figureOf, PlayerName } from './PlayerName.js';
-
-// The first part's placings: the top three.
-const TOP = 3;
+import { TOP_PLACES } from './resultRules.js';
 
 type Result = NonNullable<RoundStateView['results']>[number];
 
@@ -217,9 +215,9 @@ export function Placings(p: PlacingsProps): ReactElement {
   const [all, setAll] = useState(false);
   const results = p.state.results ?? [];
   const rows = p.state.plan !== undefined ? byWin(results, p.state.names) : byPlace(results);
-  const shown = all ? rows : rows.slice(0, TOP);
+  const shown = all ? rows : rows.slice(0, TOP_PLACES);
   const button =
-    rows.length <= TOP ? null : (
+    rows.length <= TOP_PLACES ? null : (
       <button
         type="button"
         className="sk-btn round-all-placings"
