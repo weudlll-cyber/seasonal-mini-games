@@ -35,7 +35,7 @@ const NOT_YET_S = 2;
 interface ActionRow {
   id: string;
   round_id: string;
-  kind: 'round_open' | 'round_time_up' | 'match_autostart';
+  kind: string; // 'round_open', 'round_time_up', 'match_autostart'; a stale 'special' may remain
   attempts: number;
 }
 
@@ -89,10 +89,12 @@ export class RoundScheduler {
     try {
       if (row.kind === 'match_autostart') {
         await this.autostart(row.id);
-      } else {
+      } else if (row.kind === 'round_open' || row.kind === 'round_time_up') {
         const round = await this.rounds.get(row.round_id);
         await round?.run({ type: row.kind === 'round_open' ? 'open' : 'timeUp' });
       }
+      // Any other kind (a stale row of the old 'special' kind, still allowed by the table's
+      // CHECK) runs nothing and is marked done.
       await this.pool.query('UPDATE smg.scheduled_actions SET done_at = now() WHERE id = $1', [
         row.id,
       ]);
