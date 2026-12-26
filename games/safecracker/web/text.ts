@@ -14,17 +14,18 @@
  *                 "Closest to winning" (the code, its counts or
  *                 "cracked it", O110); the intro's secret line (O36) and the special's sentence.
  * Depends on:     @smg/game-sdk (GameText, GuessRow, GuessAnswer, FeedLine),
- *                 @smg-game/safecracker (types)
+ *                 @smg-game/safecracker (types, `isClose`)
  * Used by:        ./Board, ./CodeInput, ./RankLine, ./ResultPanel, ./Vault, ./index
  * Spec:           docs/spec/02b-game-safecracker.md §2, §4, §5.2, §7, §8, §10, §10.1
  */
-import type {
-  Feedback,
-  Hint,
-  PlayerView,
-  ResultView,
-  ScEvent,
-  SpectatorView,
+import {
+  isClose,
+  type Feedback,
+  type Hint,
+  type PlayerView,
+  type ResultView,
+  type ScEvent,
+  type SpectatorView,
 } from '@smg-game/safecracker';
 import {
   type BestLine,
@@ -73,14 +74,15 @@ export function counts(f: { readonly exact: number; readonly near: number }): st
 }
 
 // The answer in words with its pegs. One rule for every row, own and others' alike (night 6,
-// DECISIONS T139): green ("close") once at least half the digits are in the right place.
+// DECISIONS T139): green ("close") once at least half the digits are in the right place, read
+// off the one closeness line (`isClose`, S19-15).
 export function answerOf(f: Feedback, length: number): GuessAnswer {
   const pegs = [
     ...Array.from({ length: f.exact }, () => 'hit' as const),
     ...Array.from({ length: f.near }, () => 'near' as const),
   ];
   if (f.solved) return { text: 'correct — the safe is open', tone: 'correct', pegs };
-  return { text: counts(f), tone: 2 * f.exact >= length ? 'close' : 'far', pegs };
+  return { text: counts(f), tone: isClose(f, length) ? 'close' : 'far', pegs };
 }
 
 // "7", "3 and 7", "1, 3 and 7".

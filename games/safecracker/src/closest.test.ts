@@ -7,14 +7,14 @@
  *                 digits in their place, then the most right digits in a wrong place; an
  *                 opened safe is 0; equal ones keep the earlier code; individual mode by the
  *                 answers to the player's own code; a player without a code is left out.
- * Depends on:     vitest, ./fakes, ./module, ./views
+ * Depends on:     vitest, ./fakes, ./module, ./closeness
  * Spec:           docs/spec/02b-game-safecracker.md §8; docs/spec/04-software-architecture.md §4
  */
 import { describe, expect, it } from 'vitest';
 
 import { individual, input, shared, Table } from './fakes.js';
 import { safecracker } from './module.js';
-import { codeDistance } from './views.js';
+import { codeDistance } from './closeness.js';
 
 const closest = (t: Table) => safecracker.closest?.(t.state, t.secrets) ?? null;
 

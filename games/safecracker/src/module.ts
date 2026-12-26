@@ -10,7 +10,7 @@
  *                 match chat is docked under the round view and the result, with a one-line
  *                 bar on a phone (`chatDock` 'below', `chatBar` 'line', owner decision O109).
  * Depends on:     zod, @smg/game-sdk (GameModule), @smg/guess-engine (guessModule, picker,
- *                 secrets), ./commentLines, ./rules, ./settings, ./specials, ./state, ./views
+ *                 secrets), ./closeness, ./commentLines, ./rules, ./settings, ./specials, ./state, ./views
  * Used by:        ./index, ./fakes, games/registry
  * Spec:           docs/spec/02b-game-safecracker.md; docs/spec/04-software-architecture.md §4, §4.7
  */
@@ -18,12 +18,13 @@ import type { Drbg, GameModule } from '@smg/game-sdk';
 import { commentPicker, guessModule, type Secrets } from '@smg/guess-engine';
 import { z } from 'zod';
 
+import { codeDistance } from './closeness.js';
 import { COMMENT_LINES } from './commentLines.js';
 import { CODE_PATTERN, scRules, type GuessAction } from './rules.js';
 import { scSettings, type ScConfig } from './settings.js';
 import { scSpecials } from './specials.js';
 import { createState, evolveGame, type ScEvent, type ScState } from './state.js';
-import { codeDistance, reveal, views, viewSchemas } from './views.js';
+import { reveal, views, viewSchemas } from './views.js';
 
 // One code: each position a uniform digit in use, repeats allowed (02b §3).
 const drawCode = (rng: Drbg, config: ScConfig): string =>

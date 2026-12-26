@@ -6,11 +6,12 @@
  * Responsibility: export the GameModule, its conformance kit and its development bot for the
  *                 registry, and the types its screens name. Nothing here is imported by platform
  *                 packages.
- * Depends on:     ./conformance, ./devBot, ./feedback, ./module, ./rules, ./settings, ./state,
- *                 ./views
+ * Depends on:     ./closeness, ./conformance, ./devBot, ./feedback, ./module, ./rules, ./settings,
+ *                 ./state, ./views
  * Used by:        games/registry, games/safecracker/web
  * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02b-game-safecracker.md
  */
+export { isClose } from './closeness.js';
 export { scConformance as safecrackerConformance } from './conformance.js';
 export { scDevBot as safecrackerDevBot } from './devBot.js';
 export type { Feedback } from './feedback.js';
