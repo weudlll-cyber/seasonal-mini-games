@@ -5,8 +5,7 @@
  *
  * Responsibility: the loupe's box on the grid's lower edge (its grid of 44 px tiles is a
  *                 variant in ./tiles.css), Column, Row and Close on its first row and the arrows
- *                 on the second. Moved out of ./tiles.css to keep each file under the size limit.
- *                 Colours only from @smg/ui tokens. Classes are prefixed `st-`.
+ *                 on the second. Colours only from @smg/ui tokens. Classes are prefixed `st-`.
  * Spec:           docs/spec/02d-game-seasonal-target.md §11
  */
 /* The phone's loupe: over the grid, its tiles at least 44 px. It stands on the grid's lower

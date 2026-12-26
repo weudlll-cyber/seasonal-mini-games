@@ -3,8 +3,7 @@
  * @module games/seasonal-target
  * @brief  Halving's windows (Spring Herald's quarters are ./spring.test).
  *
- * Responsibility: halving as a property: every
- *                 window holds its secret, lies inside the previous one, has the longer side
+ * Responsibility: halving as a property: every window holds its secret, lies inside the previous one, has the longer side
  *                 halved rounded up (the width on a tie), the same size for every player, and
  *                 stops once the area ≤ `halving.minCells`; positions uniform among the legal
  *                 ones (chi-square smoke); the same seed gives the same windows.

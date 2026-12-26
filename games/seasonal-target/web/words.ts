@@ -98,6 +98,7 @@ const TIER_WORDS: Readonly<Record<string, string>> = {
   justMissed: 'Just missed',
 };
 
+// The answer's own sentence for a hit; not the package's `FOUND` ("hit the target", ../src/views).
 const FOUND = 'Target found!';
 
 // "9 tiles away, to the north-east", "9 tiles away", "Warm", "Just missed — right next to it".
@@ -112,12 +113,12 @@ export function longAnswer(f: Feedback): string {
   return f.kind === 'direction' ? `${away}, to the ${WORDS[f.direction]}` : away;
 }
 
-// The server's tier of an answer in a word, in every mode ("Warm", "Just missed"), or "Found":
-// the ranking's row names the colour of a player's hottest tile so (O208).
-// A heat in words ("Warm", "Found"): another player's guess during the round (O213 M5).
+// A heat in words ("Warm", "Found"): another player's guess during the round (O213 M5); the
+// ranking's row names the colour of a player's hottest tile so (O208).
 export const heatWord = (heat: Heat): string =>
   heat === 'correct' ? 'Found' : (TIER_WORDS[heat] ?? heat);
 
+// The server's tier of an answer in a word, in every mode ("Warm", "Just missed"), or "Found".
 const tierWord = (f: Feedback): string => heatWord(heatOf(f));
 
 // "9 away, NE ↗", "9 away" or the tier's word ("Just missed") for the list.

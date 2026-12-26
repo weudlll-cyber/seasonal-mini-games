@@ -6,8 +6,9 @@
  * Responsibility: one row of cards (owner decision O97), each in its season's colour (All in
  *                 the neutral colour with the four icons): on top the button with the season's
  *                 original icon and its name, a radio group (the arrow keys move between them,
- *                 Enter or Space chooses, 02e §11), whose click area is the whole card, its band
- *                 and its count included (./mind.css), and under the name what the card scores if
+ *                 Enter or Space chooses, 02e §11), and a click anywhere in the card's frame
+ *                 behind them (its band and its count let it through, ./mind.css) chooses it
+ *                 as the button does, and under the name what the card scores if
  *                 it wins ("1 pt", "2 pts": the view's `rules.worth`, nothing computed here); at the foot the count as the feed shows it,
  *                 in large type, with "players, 10 s ago" under it; the count is the view's,
  *                 never a live one, held back only for the players whose coins have not landed

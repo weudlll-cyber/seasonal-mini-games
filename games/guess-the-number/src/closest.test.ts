@@ -3,7 +3,8 @@
  * @module games/guess-the-number
  * @brief  "Closest to winning" (O110): each player's best guess by its distance to the number.
  *
- * Responsibility: the module's `closest` names one best guess per player who guessed, by the
+ * Responsibility: the module's `closest` (the platform's, derived from the module's `distance`,
+ *                 ./distance) names one best guess per player who guessed, by the
  *                 plain distance to the shared number or, in individual mode, to the player's
  *                 own; a solve is 0; equal ones keep the earlier guess; a player without a
  *                 guess is left out. The order is the platform's (packages/domain closest).

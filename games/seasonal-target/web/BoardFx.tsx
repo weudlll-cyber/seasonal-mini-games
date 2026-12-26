@@ -6,8 +6,8 @@
  * Responsibility: 02d §11.1 (O208). A layer over the grid, the grid's size, that carries no
  *                 meaning and takes no pointer: the viewer's own newest guess flies to its tile
  *                 as a dart. Another player's tile is never on the board during the round (O213
- *                 M5), so nothing reacts to it. Only a guess new since the last render reacts (`useFresh`: the first render, a reload,
- *                 shows none), each for `FX_MS`. Under `prefers-reduced-motion` (./measure
+ *                 M5), so nothing reacts to it. Only a guess new since the last render reacts
+ *                 (`useFresh`: the first render, a reload, shows none), each for `FX_MS`. Under `prefers-reduced-motion` (./measure
  *                 `useMotion`) nothing is drawn at all, and the motion itself is CSS under
  *                 `prefers-reduced-motion: no-preference` (./boardFx.css): a still frame.
  * Depends on:     react, @smg-game/seasonal-target (types), ./measure, ./boardFx.css
