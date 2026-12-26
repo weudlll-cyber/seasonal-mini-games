@@ -12,12 +12,13 @@
  *                 the links and the account with the dev menu inside, and Escape closes the
  *                 innermost menu, focus back on its button; a late first session answer never undoes a quick sign-in. Taken
  *                 over from Bingo and trimmed.
- * Depends on:     @testing-library/react, ./AppShell, ./router, ./session
+ * Depends on:     @testing-library/react, ./AppShell, ./router, ./session, ../testing/dom
  * Spec:           Bingo 05 §2.1; Bingo 01 §13
  */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { settle, stubMatchMedia } from '../testing/dom.js';
 import { AppShell } from './AppShell.js';
 import { hrefOf, parseRoute } from './router.js';
 import { SessionProvider } from './session.js';
@@ -47,12 +48,7 @@ function serve(permissions: readonly string[]): void {
       ),
     ),
   );
-  // jsdom has no matchMedia; the bar's theme toggle asks it for the system setting.
-  vi.stubGlobal('matchMedia', () => ({
-    matches: false,
-    addEventListener: () => undefined,
-    removeEventListener: () => undefined,
-  }));
+  stubMatchMedia();
 }
 
 async function renderShell(dev: boolean): Promise<void> {
@@ -61,10 +57,8 @@ async function renderShell(dev: boolean): Promise<void> {
       <AppShell dev={dev} />
     </SessionProvider>,
   );
-  // The session's answer arrives after a few turns of the event loop.
-  await act(async () => {
-    await new Promise((r) => setTimeout(r, 0));
-  });
+  // The session's answer arrives after a turn of the event loop.
+  await settle(1);
 }
 
 describe('routes', () => {
@@ -188,11 +182,7 @@ describe('the session after a quick sign-in', () => {
         return Promise.resolve(new Response(JSON.stringify(host)));
       }),
     );
-    vi.stubGlobal('matchMedia', () => ({
-      matches: false,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-    }));
+    stubMatchMedia();
     await renderShell(true);
     fireEvent.click(await screen.findByTestId('dev-menu'));
     fireEvent.click(screen.getByTestId('dev-sign-in-host'));

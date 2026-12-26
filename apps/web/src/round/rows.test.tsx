@@ -11,25 +11,21 @@
  *                 (jsdom has no layout: the rule itself is checked); the ring's ready state is
  *                 a check mark named "Ready"; "(you)" stands apart from the name it follows.
  * Depends on:     vitest, @testing-library/react, @smg/contracts, ./fakes, ./CooldownRing,
- *                 ./MatchStandings, ./RoundLog, ./roundRows.css (read as text)
+ *                 ./MatchStandings, ./RoundLog, ../testing/css, ./roundRows.css (read as text)
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/09-testing-strategy.md §2
  */
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
 import type { RoundStateView } from '@smg/contracts';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { readCss } from '../testing/css.js';
 import { CooldownRing } from './CooldownRing.js';
 import { ended } from './fakes.js';
 import { MatchStandings } from './MatchStandings.js';
 import { RoundLog, type LogProps } from './RoundLog.js';
 
 // The list's styles as text (jsdom computes no layout, so the rules themselves are checked).
-// (The test file's folder as noFixedColours.test.ts finds it: jsdom's import.meta.url is no file URL.)
-const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
-const logCss = readFileSync(path.join(HERE, 'roundRows.css'), 'utf8');
+const logCss = readCss(import.meta.url, 'roundRows.css');
 
 afterEach(() => {
   cleanup();

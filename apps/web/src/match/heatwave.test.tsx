@@ -9,16 +9,14 @@
  *                 5–300 s; the host's values go out with the round and come back in the next
  *                 round's form, like the other round settings; the next round starts from the
  *                 last round's season (T209).
- * Depends on:     vitest, @testing-library/react, @smg/game-sdk, @smg-game/registry/web,
- *                 ./HostMenu
+ * Depends on:     vitest, @testing-library/react, @smg/game-sdk, ./fakes, ./roundFields
  * Spec:           docs/spec/03-seasonal-specials.md §2.2; docs/spec/08-admin-settings.md §3
  */
-import { GAME_SCREENS } from '@smg-game/registry/web';
-import { PLATFORM_ROUND_SETTINGS, type SettingValue } from '@smg/game-sdk';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import type { SettingValue } from '@smg/game-sdk';
+import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { HostConsole } from './HostMenu.js';
+import { renderHostConsole } from './fakes.js';
 import { SEASON_CHOICE } from './roundFields.js';
 
 const posted: unknown[] = [];
@@ -39,38 +37,8 @@ afterEach(() => {
   posted.length = 0;
 });
 
-const defs = [...PLATFORM_ROUND_SETTINGS, ...(GAME_SCREENS['guess-the-number']?.settings ?? [])];
-const match = {
-  code: 'ABC123',
-  teamMatch: true,
-  youHost: true,
-  round: null,
-  nextRoundDefaults: {
-    id: 'game',
-    version: 1,
-    updatedAt: null,
-    defs,
-    overrides: {},
-    values: {},
-    editable: [],
-  },
-} as never;
-
 async function open(last: Record<string, SettingValue> | null, setLast = vi.fn()) {
-  render(
-    <HostConsole
-      match={match}
-      roundStatus={null}
-      reload={() => undefined}
-      last={last}
-      setLast={setLast}
-      close={() => undefined}
-    />,
-  );
-  // The season feed answers: no In Season, so Spring by hand.
-  await act(async () => {
-    await Promise.resolve();
-  });
+  await renderHostConsole(last, setLast);
   return setLast;
 }
 

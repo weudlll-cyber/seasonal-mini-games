@@ -11,20 +11,17 @@
  *                 form starts from the last round's limit and warning (`keptOf`, like the kept
  *                 season, T209); the Quick Test offers both fields, sends them by key, and
  *                 shows its refusal under the field too.
- * Depends on:     vitest, @testing-library/react, @smg/game-sdk, @smg-game/registry/web,
- *                 ./HostMenu, ./roundFields, ../round/fakes, ../shell/QuickTest,
- *                 ../shell/quickTestSettings
+ * Depends on:     vitest, @testing-library/react, ./fakes, ./roundFields, ../round/fakes,
+ *                 ../shell/QuickTest, ../shell/quickTestSettings
  * Spec:           docs/spec/02-game-guess-the-number.md §3, §5.3, §12; docs/spec/08-admin-settings.md §3
  */
-import { GAME_SCREENS } from '@smg-game/registry/web';
-import { PLATFORM_ROUND_SETTINGS, type SettingValue } from '@smg/game-sdk';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { ended } from '../round/fakes.js';
 import { QuickTest } from '../shell/QuickTest.js';
 import { bodyOf, START, type Extra } from '../shell/quickTestSettings.js';
-import { HostConsole } from './HostMenu.js';
+import { renderHostConsole } from './fakes.js';
 import { keptOf } from './roundFields.js';
 
 // The server's answer to the next POST: a refused setting, or a refusal without a field.
@@ -48,39 +45,6 @@ afterEach(() => {
 });
 
 const PAIR = 'The warning must be shorter than the limit.';
-const defs = [...PLATFORM_ROUND_SETTINGS, ...(GAME_SCREENS['guess-the-number']?.settings ?? [])];
-const match = {
-  code: 'ABC123',
-  teamMatch: true,
-  youHost: true,
-  round: null,
-  nextRoundDefaults: {
-    id: 'game',
-    version: 1,
-    updatedAt: null,
-    defs,
-    overrides: {},
-    values: {},
-    editable: [],
-  },
-} as never;
-
-async function hostForm(last: Record<string, SettingValue> | null) {
-  render(
-    <HostConsole
-      match={match}
-      roundStatus={null}
-      reload={() => undefined}
-      last={last}
-      setLast={() => undefined}
-      close={() => undefined}
-    />,
-  );
-  await act(async () => {
-    await Promise.resolve();
-  });
-}
-
 const field = (label: string) => screen.getByLabelText<HTMLInputElement>(label);
 // The problem line under a field: the one its control names in aria-describedby.
 const problemUnder = (label: string) => {
@@ -100,7 +64,7 @@ async function submit(testId: string) {
 describe('a refused setting in the host form (O74)', () => {
   it("shows the server's sentence under the field it names, announced", async () => {
     answer.refusal = { field: 'round.inactivityWarnS', detail: PAIR };
-    await hostForm(null);
+    await renderHostConsole(null);
     await submit('create-start');
     expect(problemUnder('Inactivity warning')).toBe(PAIR);
     expect(screen.getByText(PAIR).getAttribute('role')).toBe('alert');
@@ -111,7 +75,7 @@ describe('a refused setting in the host form (O74)', () => {
   });
 
   it('shows a refusal without a field as the form line', async () => {
-    await hostForm(null);
+    await renderHostConsole(null);
     await submit('create-start');
     expect(screen.getByRole('alert').textContent).toBe('These round settings are not allowed.');
   });
@@ -120,7 +84,7 @@ describe('a refused setting in the host form (O74)', () => {
 describe("the next round's form keeps the inactivity pair (O75)", () => {
   it("starts from the last round's limit and warning, like the kept season", async () => {
     const view = { ...ended, inactivityLimitMs: 45_000, inactivityWarnMs: 15_000 };
-    await hostForm(keptOf(view));
+    await renderHostConsole(keptOf(view));
     expect(field('Inactivity limit').value).toBe('45');
     expect(field('Inactivity warning').value).toBe('15');
     // A round made before O71 has no warning: the document's values stay.
