@@ -179,9 +179,7 @@ function sessionEndsOf(fastify: FastifyInstance): SessionEnds {
   });
 }
 
-// Website mode (O66): the one place that reads the mode.
 const isWebsite = (env: AppDeps['env']): boolean => env.SMG_AUTH_MODE === 'website';
-
 // Website mode's sign-in route (O66); null in local mode.
 function signInPathOf(env: AppDeps['env']): string | null {
   return isWebsite(env) ? `${env.SMG_BASE_PATH}auth/website` : null;
@@ -220,10 +218,10 @@ function registerSignIn(
   deps: AppDeps & { cookie: CookieConfig; features: Features; sessionEnds: SessionEnds },
 ): void {
   const { env, pool, cookie, features, sessionEnds } = deps;
-  const signInPath = signInPathOf(env);
   // One limiter for the two password checks of an account: its change and its deletion
   // (per account and address, owner decision O130).
   const passwordLimit = new RateLimiter(RATE_RULES.loginAccountIp);
+  const signInPath = signInPathOf(env);
   registerAuthRoutes(fastify, { pool, cookie, features, sessionEnds, signInPath, passwordLimit });
   // The own data as a file, in both modes (PROD-READINESS, docs/PRIVACY-DATA.md).
   registerAccountExport(fastify, { pool });
@@ -238,8 +236,6 @@ function registerSignIn(
 
 export async function buildApp(deps: AppDeps): Promise<App> {
   const fastify = createFastify(deps.env);
-  // Development features only with SMG_DEV=1 (fail closed).
-  const isDev = deps.env.SMG_DEV;
   const audit = new PgAuditLog(deps.pool);
   const documents = { ...PLATFORM_SETTINGS, ...gameDocuments(deps.games) };
   const rules = gameRules(deps.games);
@@ -254,7 +250,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   const metrics = createMetrics();
   const observe = metrics.rounds;
   registerBasics(fastify, deps, metrics);
-  const cookie = cookieConfig(!isDev, deps.env.SMG_BASE_PATH);
+  const cookie = cookieConfig(!deps.env.SMG_DEV, deps.env.SMG_BASE_PATH);
   const sessionEnds = sessionEndsOf(fastify);
   await registerSessions(fastify, deps.pool, cookie, sessionGuardOf(deps.env, embeds));
   const features = featuresFrom(deps.env);
@@ -276,7 +272,8 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   registerChatRoutes(fastify, { chat, audit });
   const integration = { ...deps, features, embeds, audit, cookie, sessionEnds, runtime };
   const webhooks = registerIntegration(fastify, integration);
-  if (isDev) {
+  // Development features only with SMG_DEV=1 (fail closed).
+  if (deps.env.SMG_DEV) {
     registerQuickTest(fastify, { play, pool: deps.pool, settings });
     registerClientError(fastify);
   }
