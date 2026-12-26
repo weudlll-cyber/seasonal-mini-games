@@ -7,13 +7,12 @@
  * Responsibility: Bingo's `chat` document (Bingo 11 §4) with Bingo 03 §12's defaults, adopted
  *                 by 08 §1, without `typingIndicator` (there is no typing indicator to switch).
  *                 Read by the server's chat pipeline; shown and edited in the admin app.
- * Depends on:     @smg/game-sdk (SettingDef)
+ * Depends on:     @smg/game-sdk (SettingDef), ./permissions
  * Used by:        ./platform
  * Spec:           docs/spec/08-admin-settings.md §1; docs/spec/07-integration.md §2; Bingo 11 §4, Bingo 03 §12
  */
 import type { SettingDef } from '@smg/game-sdk';
-
-const GAME_ADMIN = 'settings.game.edit';
+import { GAME_ADMIN } from './permissions.js';
 
 export const chat: readonly SettingDef[] = [
   {

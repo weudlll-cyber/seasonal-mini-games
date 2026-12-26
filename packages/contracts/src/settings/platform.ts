@@ -6,18 +6,15 @@
  * Responsibility: the catalogue of spec 08 §4–§6 as data (with ./security and ./chat), so the server validates with it
  *                 and the admin app renders it; one array of definitions per document.
  *                 Game settings live in each game module (games/<game>/src/settings).
- * Depends on:     @smg/game-sdk (SettingDef), ./chat, ./security
+ * Depends on:     @smg/game-sdk (SettingDef), ./chat, ./permissions, ./security
  * Used by:        ../index, apps/server (settings service), apps/admin
  * Spec:           docs/spec/08-admin-settings.md §4, §5 (and §6 through ./security)
  */
 import type { SettingDef } from '@smg/game-sdk';
 
 import { chat } from './chat.js';
+import { GAME_ADMIN, SEASON_ADMIN, SECURITY_ADMIN } from './permissions.js';
 import { rateLimits, security } from './security.js';
-
-const GAME_ADMIN = 'settings.game.edit';
-const SECURITY_ADMIN = 'settings.security.edit';
-const SEASON_ADMIN = 'season.manage';
 
 const matchmaking: readonly SettingDef[] = [
   {

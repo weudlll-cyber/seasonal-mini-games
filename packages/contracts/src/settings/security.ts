@@ -6,13 +6,12 @@
  * Responsibility: the anti-multi-account rules (owner decision O10), the abuse-signal
  *                 thresholds and every rate limit, with their bounds; changed only by a
  *                 security admin, effective at once.
- * Depends on:     @smg/game-sdk (SettingDef)
+ * Depends on:     @smg/game-sdk (SettingDef), ./permissions
  * Used by:        ./platform
  * Spec:           docs/spec/08-admin-settings.md §6; docs/spec/05-security-threat-model.md §5, §6
  */
 import type { SettingDef } from '@smg/game-sdk';
-
-const SECURITY_ADMIN = 'settings.security.edit';
+import { SECURITY_ADMIN } from './permissions.js';
 
 export const security: readonly SettingDef[] = [
   {
