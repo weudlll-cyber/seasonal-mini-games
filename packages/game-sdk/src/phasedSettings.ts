@@ -3,7 +3,8 @@
  * @module game-sdk
  * @brief  The platform's round keys that only a `phased` game's settings document carries.
  *
- * Responsibility: the hold before the result (`round.resultHoldS`, owner 2026-11-18, T384): a
+ * Responsibility: the hold before the result (`round.resultHoldS`, T384; the definition's status
+ *                 is `proposal`): a
  *                 phased round's result comes this long after its plan's end, so everyone sees
  *                 the last moves of play on the game screen first. Its lower bound is the old
  *                 settle of 1 s (T380): the last moves reach every page before the result. The

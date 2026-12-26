@@ -3,11 +3,11 @@
  * @module application/round
  * @brief  A round session from creation to result, recovery and the proof.
  *
- * Responsibility: a session commits to its seed, derives secrets once the
- *                 roster is frozen, shows a result only after the end and reveals the seed
- *                 there, and its results as RoundEnded gave them (T340); recovery from the log
- *                 continues where the live session was; the
- *                 fairness proof checks out, and a wrong seed or a round without proof fails.
+ * Responsibility: a session commits to its seed, derives secrets once the roster is frozen,
+ *                 shows a result only after the end and reveals the seed there, and its results
+ *                 as RoundEnded gave them (T340); recovery from the log continues where the
+ *                 live session was; the fairness proof checks out, and a wrong seed or a round
+ *                 without proof fails.
  * Depends on:     vitest, @smg/game-sdk/crypto, ./fakes, ./roundSession, ./roundSettings, ./verify
  * Spec:           docs/spec/02-game-guess-the-number.md §4, §10; docs/spec/04-software-architecture.md §5.3, §5.4
  */

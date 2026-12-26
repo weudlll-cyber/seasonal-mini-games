@@ -5,7 +5,7 @@
  *
  * Responsibility: every key's default fits its own definition (a phased game's hold too,
  *                 read as 5 000 ms, T384), and the defaults read as
- *                 the round config of 02 §3 and 02 §9 (10 s cooldown, 5 s countdown,
+ *                 the round config of 02 §3 and 02 §9 (10 s cooldown, 10 s countdown,
  *                 10 min, 2 s margin window, points 10 / 10-7-5-3 / 1, proof on); the
  *                 inactivity limit takes 0 (off) or 20–600 s and the warning only below it
  *                 (O71).

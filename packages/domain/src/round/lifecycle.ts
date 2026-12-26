@@ -10,8 +10,8 @@
  *                 specials that are due and ends a round whose time is up, before any command
  *                 runs, so a late timer never lets a guess in early or late (T32); with the
  *                 specials it times out the players whose inactivity limit and its grace
- *                 have passed, in time order, which may end the round (O71, O72). `nextDue` names the next of
- *                 these times for the round actor's timer. A phased round ends at its plan's
+ *                 have passed, in time order, which may end the round (O71, O72). `nextDue` names the
+ *                 next of these times for the round actor's timer. A phased round ends at its plan's
  *                 end (its longest time) with the results of the game's own rule (04 §4.8);
  *                 `roundResults` gives a round's results to RoundEnded and to its ended view.
  * Depends on:     @smg/game-sdk (types), ./builder, ./evolve, ./inactivity, ./results, ./specials,
