@@ -23,7 +23,7 @@
 import { spawnSync } from 'node:child_process';
 import { connect } from 'node:net';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -40,34 +40,14 @@ function args(argv) {
   return out;
 }
 
-// On Windows, pnpm by name is a .cmd shim, which node refuses to start without a shell (EINVAL).
-// No shell is wanted: the PATH is searched for `pnpm.exe`, or for a `pnpm.cmd` shim and what it
-// starts (`node_modules/pnpm/pnpm.exe` beside it, or its `bin/pnpm.cjs` run by node).
-function windowsPnpm() {
-  for (const dir of (process.env['PATH'] ?? '').split(';').filter(Boolean)) {
-    const exe = resolve(dir, 'pnpm.exe');
-    if (existsSync(exe)) return [exe, []];
-    if (!existsSync(resolve(dir, 'pnpm.cmd'))) continue;
-    const shimmed = resolve(dir, 'node_modules', 'pnpm', 'pnpm.exe');
-    if (existsSync(shimmed)) return [shimmed, []];
-    const script = resolve(dir, 'node_modules', 'pnpm', 'bin', 'pnpm.cjs');
-    if (existsSync(script)) return [process.execPath, [script]];
-  }
-  throw new Error('pnpm was not found on the PATH; start this script with `pnpm review:pictures`');
-}
-
-// pnpm, as the script was started (`npm_execpath`: its JS file run by node, or its own binary), else by
-// name (on Windows its own binary or script, see above).
+// pnpm, as `pnpm review:pictures` started this script (`npm_execpath`: its JS file run by node, or its own
+// binary). Without a shell, so no `.cmd` shim (node refuses one on Windows, EINVAL) is looked up by name.
 function pnpm(params, env = {}) {
   const exec = process.env['npm_execpath'];
-  const named = exec === undefined || !/pnpm/.test(exec);
-  const [file, head] = named
-    ? process.platform === 'win32'
-      ? windowsPnpm()
-      : ['pnpm', []]
-    : /\.[cm]?js$/.test(exec)
-      ? [process.execPath, [exec]]
-      : [exec, []];
+  if (exec === undefined || !/pnpm/.test(exec)) {
+    throw new Error('start this script with `pnpm review:pictures`');
+  }
+  const [file, head] = /\.[cm]?js$/.test(exec) ? [process.execPath, [exec]] : [exec, []];
   const run = spawnSync(file, [...head, ...params], {
     cwd: ROOT,
     stdio: 'inherit',
@@ -93,14 +73,18 @@ const listening = (port) =>
     probe.once('error', () => answer(false));
   });
 
+const QUIET_POLL_MS = 500; // between two looks at the preview's ports
+const QUIET_LIMIT_MS = 60_000; // how long the ports may stay busy before the run goes on
+const DROP_GRACE_MS = 3_000; // for the preview's last step, dropping its database
+
 // The preview stops after the run and drops its database as it does: a run started at once would find
 // its database dropped under it. Wait until both ports are quiet, then a moment for that last step.
 async function untilStopped(site) {
-  const end = Date.now() + 60_000;
+  const end = Date.now() + QUIET_LIMIT_MS;
   while (Date.now() < end && ((await listening(site)) || (await listening(site + 1)))) {
-    await sleep(500);
+    await sleep(QUIET_POLL_MS);
   }
-  await sleep(3_000);
+  await sleep(DROP_GRACE_MS);
 }
 
 // The kit build to put in: a tarball (`file:`) or a folder (`link:`), by one `overrides` line.
@@ -109,7 +93,11 @@ function useKit(kit) {
   const spec = `${statSync(kit).isDirectory() ? 'link' : 'file'}:${path}`;
   const file = resolve(ROOT, 'pnpm-workspace.yaml');
   const text = readFileSync(file, 'utf8');
-  writeFileSync(file, text.replace(/^overrides:\n/m, `overrides:\n  '@seasonal/kit': '${spec}'\n`));
+  const line = /^overrides:\r?\n/m;
+  if (!line.test(text))
+    throw new Error('pnpm-workspace.yaml has no `overrides:` key to put the kit in');
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  writeFileSync(file, text.replace(line, `overrides:${eol}  '@seasonal/kit': '${spec}'${eol}`));
 }
 
 const given = args(process.argv.slice(2));
