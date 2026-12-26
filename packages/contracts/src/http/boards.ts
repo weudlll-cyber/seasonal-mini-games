@@ -90,6 +90,7 @@ export interface PlayerProfileView {
     readonly gameId: string;
     readonly roundId: string;
     readonly endedAt: number;
+    // 'shared' also for a game without a secret (see RoundStateView in ./play).
     readonly secretMode: 'shared' | 'individual';
     readonly place: number | null;
     readonly solved: boolean;

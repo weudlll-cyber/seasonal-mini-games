@@ -10,11 +10,11 @@
  *                 computes no tier), drawn for the eye only: the tier's word stands beside it
  *                 where the bar is large. `Comment` is a guess's comment in "Just in" and the ranking.
  *                 Colours are ./studio.css.
- * Depends on:     react, @smg-game/guess-the-number (TIERS, TIER_WORDS)
+ * Depends on:     react, @smg-game/guess-the-number (TIERS)
  * Used by:        ./LedPanel, ./JustIn, ./RankLine
  * Spec:           docs/spec/02-game-guess-the-number.md §12, §12.1
  */
-import { TIER_WORDS, TIERS } from '@smg-game/guess-the-number';
+import { TIERS } from '@smg-game/guess-the-number';
 import type { CSSProperties, ReactElement } from 'react';
 
 export type Tier = (typeof TIERS)[number];
@@ -24,6 +24,18 @@ const ANSWERS: Readonly<Record<Feedback, readonly [string, string]>> = {
   higher: ['↑', 'higher'],
   lower: ['↓', 'lower'],
   correct: ['✓', 'correct'],
+};
+
+// A tier as a word on the round screen (the scenes' heat bars, 02 §12.1; 02d §5's words).
+const TIER_WORDS: Readonly<Record<Tier, string>> = {
+  wayOff: 'Way off',
+  cold: 'Cold',
+  cool: 'Cool',
+  warm: 'Warm',
+  hot: 'Hot',
+  burning: 'Burning',
+  justMissed: 'Just missed',
+  correct: 'Found',
 };
 
 // The tier's word ("Burning").
