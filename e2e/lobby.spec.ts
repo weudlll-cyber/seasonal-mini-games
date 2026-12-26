@@ -53,7 +53,8 @@ async function resultShown(page: Page): Promise<void> {
   const result = page.getByTestId('result');
   await expect(result).toBeVisible({ timeout: 60_000 });
   const closest = result.getByTestId('result-closest');
-  await expect(closest.getByRole('heading', { name: 'Closest to winning' })).toBeVisible();
+  // The panel's head stands above the box (the PanelHead slot), outside the card.
+  await expect(result.getByRole('heading', { name: 'Closest to winning' })).toBeVisible();
   await expect(closest.getByTestId('closest').locator('li').first()).toBeVisible();
   await expect(result.getByTestId('closest-miss')).toHaveCount(0);
 }

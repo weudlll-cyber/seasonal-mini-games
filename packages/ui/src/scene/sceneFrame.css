@@ -148,12 +148,10 @@
 }
 
 /* The list's box: it fills what the caption and the own row leave, scrolls inside, and keeps a
-   floor of rows in sight; the kit's "More below" is the box's own bottom border (kit v0.60.4), so the floor counts it. */
+   floor of rows in sight (the kit's foot shadow lies over the last row and takes no room). */
 .smg-scene-rank-box {
   flex: 1 1 0;
-  min-height: calc(
-    var(--smg-scene-floor-rows) * (var(--smg-scene-row) + 2px) + var(--sk-scroll-fade-height)
-  );
+  min-height: calc(var(--smg-scene-floor-rows) * (var(--smg-scene-row) + 2px));
   overflow-y: auto;
 }
 
