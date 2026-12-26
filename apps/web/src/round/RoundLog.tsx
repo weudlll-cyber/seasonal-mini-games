@@ -73,8 +73,6 @@ export interface LogProps {
   // The main list's banner line (./SpecialBanner) and its way to the All panel.
   readonly banner?: string | null;
   readonly more?: MoreRows;
-  // Individual mode on a phone: "+N more" of the others' line opens the Players panel.
-  readonly onOthers?: () => void;
 }
 
 // The guesses a list shows: in individual mode the viewer's own only.
@@ -217,9 +215,7 @@ export function RoundLog(p: LogProps): ReactElement {
       {p.kind === 'all' ? null : (
         <Head {...p} count={shown.length} all={shown.length + events.length} />
       )}
-      {showsOthers(p) ? (
-        <OthersLine state={p.state} viewerKey={p.viewerKey} onMore={p.onOthers} />
-      ) : null}
+      {showsOthers(p) ? <OthersLine state={p.state} viewerKey={p.viewerKey} /> : null}
       {rows.length === 0 ? (
         <p className="smg-muted round-log-empty">No {actionWords(p.state).many} yet.</p>
       ) : (

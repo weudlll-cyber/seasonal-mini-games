@@ -31,7 +31,7 @@ export { flashHighlight, lit, setHighlight, useHighlight, useHighlightRow } from
 export { PlayerMark, type MarkView } from './PlayerMark.js';
 export { Bust } from './Bust.js';
 export { KeptName } from './KeptName.js';
-export { RoomPanel } from './RoomPanel.js';
+export { PanelHead, RoomPanel } from './RoomPanel.js';
 export { movingOnTransition, stillAfterAnimation } from './movingMark.js';
 export { CheerRow, type Cheerer } from './scene/CheerRow.js';
 export { Figure, type FigureProps } from './scene/Figure.js';

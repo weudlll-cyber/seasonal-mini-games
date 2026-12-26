@@ -14,14 +14,15 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "react": "19.3.1"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.67.6",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#proto/simple-fit",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/react": "19.3.4",
-    "jsdom": "31.3.0",
-    "react-dom": "19.3.1"
+    "@types/react-dom": "19.3.0",
+    "jsdom": "31.3.0"
   }
 }

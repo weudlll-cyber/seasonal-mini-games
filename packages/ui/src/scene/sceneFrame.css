@@ -40,7 +40,7 @@
   display: grid;
   gap: var(--sk-space-2);
   padding: var(--sk-space-2);
-  overflow: hidden;
+  overflow: clip;
   color: var(--smg-scene-ink);
   background: var(--smg-scene-bg);
   border-radius: var(--sk-radius-card);
@@ -139,29 +139,19 @@
   gap: 0.15rem 0.5rem;
 }
 
-/* The viewer's own row, pinned and at its place: the gold tint, strong type. */
+/* The viewer's own row, held by the kit and at its place: the gold tint, strong type. */
 .smg-scene-row[data-own='true'] {
   color: var(--smg-scene-gold-ink);
-  /* An image, so the kit's pinned copy keeps the tint over its own ground (v0.65.2). */
+  /* An image, so the held row keeps the tint over its own ground (v0.65.2). */
   background-image: linear-gradient(var(--smg-scene-gold), var(--smg-scene-gold));
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* The viewer's row once more at the list's top edge, only while their own row is out of sight (O229; the
-   kit shows, hides and pins it, `data-sk-own-pin`): the rows scroll under it, none lies under it at rest. */
-.smg-scene-own {
-  display: flex;
-  align-items: center;
-  gap: var(--sk-space-1);
-}
-
 /* The list's box: it fills what the caption and the own row leave, scrolls inside, and keeps a
-   floor of rows in sight; the kit's "More below" is the box's own bottom border (kit v0.60.4), so the floor counts it. */
+   floor of rows in sight (the kit's foot shadow lies over the last row and takes no room). */
 .smg-scene-rank-box {
   flex: 1 1 0;
-  min-height: calc(
-    var(--smg-scene-floor-rows) * (var(--smg-scene-row) + 2px) + var(--sk-scroll-fade-height)
-  );
+  min-height: calc(var(--smg-scene-floor-rows) * (var(--smg-scene-row) + 2px));
   overflow-y: auto;
 }
 
@@ -262,4 +252,9 @@ html[data-sk-view='phone'] .smg-scene-standings {
   to {
     box-shadow: none;
   }
+}
+
+/* proto: the list ground the kit covers its shadow with. */
+.smg-scene {
+  --sk-list-ground: var(--smg-scene-panel);
 }

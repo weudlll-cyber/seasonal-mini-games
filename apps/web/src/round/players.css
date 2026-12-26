@@ -94,8 +94,8 @@
 }
 
 /* Individual mode on a desktop (T260): the other players under the game's panel; at most 40 %
-   of the column, so a board game's list beside it keeps its room. The rows that fit whole,
-   then "+N more" (the kit's `useWholeItems`, O110): the list never scrolls and never cuts a row. The four
+   of the column, so a board game's list beside it keeps its room. Its list is a scroll box of
+   the kit (O110): every other player is a row, and it scrolls where they do not fit. The four
    columns are the list's own: marker, name, guesses, "solved". */
 .round-others {
   flex: 0 1 auto;
@@ -110,25 +110,6 @@
 .round-others > .round-player-list {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
-}
-
-.round-others-more {
-  grid-column: 1 / -1;
-  justify-self: start;
-}
-
-/* "+N more" of the others (here and the phone's line, ./OthersLine): a link-like button
-   that opens the Players panel. */
-.round-log-more {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: var(--sk-font-weight-strong);
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 /* One player of the phone's others line, whole on one line. */

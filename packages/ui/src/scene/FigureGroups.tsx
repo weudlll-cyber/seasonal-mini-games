@@ -101,9 +101,11 @@ export function FigureGroups(p: FigureGroupsProps): ReactElement {
     <div ref={root} className="smg-groups" data-testid={p.testId}>
       {p.groups.map((g) => (
         <section key={g.key} className="smg-group" data-group-key={g.key}>
-          <h4 className="smg-group-title">
-            {g.title} <span className="smg-group-count">{g.members.length}</span>
-          </h4>
+          {g.title === null ? null : (
+            <h4 className="smg-group-title">
+              {g.title} <span className="smg-group-count">{g.members.length}</span>
+            </h4>
+          )}
           <ul className="smg-group-members">
             {g.members.map((m) => (
               <li key={m.key} className="smg-member" data-member={m.key} data-group={g.key}>

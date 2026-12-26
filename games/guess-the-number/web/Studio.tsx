@@ -123,7 +123,7 @@ export function Studio(p: StudioProps): ReactElement {
       object={<StudioObject {...p} rows={rows} led={led} />}
       standings={p.standings}
       viewerKey={p.viewerKey}
-      // A phone: two whole rows under the viewer's pinned own row, then "More below" (owner decision
+      // A phone: two whole rows under the viewer's held own row, then "More below" (owner decision
       // of 2026-12-17, O280; the floor was three, O208).
       ranking={{
         ...p.view.ranking,
@@ -133,9 +133,6 @@ export function Studio(p: StudioProps): ReactElement {
         phoneRows: 2,
       }}
       fitKey={fitKey.join('|')}
-      // Lines of text: where the object lacks the room it scrolls by whole rows, never half a
-      // line or half a heading ("Just in" gives way inside itself first, O247).
-      objectIsList
     />
   );
 }

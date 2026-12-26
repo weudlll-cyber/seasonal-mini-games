@@ -12,7 +12,7 @@
  * Used by:        ../lobby (Lobby, OpenMatch), ../match/WaitingArea
  * Spec:           docs/spec/02-game-guess-the-number.md §12
  */
-import { useScrollHint, useScrollTabStop } from '@seasonal/kit/react';
+import { useScrollTabStop } from '@seasonal/kit/react';
 import { useCallback, useRef } from 'react';
 
 import '@seasonal/kit/scroll-box.css';
@@ -20,7 +20,6 @@ import '@seasonal/kit/scroll-box.css';
 export function useScrollingBox(): (el: HTMLElement | null) => void {
   const stop = useScrollTabStop();
   const box = useRef<HTMLElement | null>(null);
-  useScrollHint(box);
   return useCallback(
     (el: HTMLElement | null) => {
       box.current = el;

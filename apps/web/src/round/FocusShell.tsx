@@ -26,7 +26,7 @@
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/07-integration.md §2
  */
-import { useFullscreen, usePanels, useScrollHint, type DockView } from '@seasonal/kit/react';
+import { useFullscreen, usePanels, type DockView } from '@seasonal/kit/react';
 import type { PlayerMark } from '@smg/game-sdk';
 import type { RoundStateView, TeamName } from '@smg/contracts';
 import { useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
@@ -122,17 +122,12 @@ export function FocusShell(p: FocusShellProps): ReactElement {
   // The chat's unread count: counted while its panel is closed, cleared on opening it; a host's
   // embedded chat counts itself and is told whether its panel is open (`sight`).
   const { unread, arrived, sight } = useChatArrivals(panels.open === 'chat');
-  // A scene round on a phone scrolls inside itself where its floors do not fit: the kit's "More
-  // below" (round 22). Elsewhere the container never scrolls and is not watched: a mark there would claim a sign it has not.
-  const unwatched = useRef<HTMLDivElement>(null);
-  const scrolls = p.view === 'phone' && p.layout === 'scene';
-  useScrollHint(scrolls ? box : unwatched);
   return (
     <ChatArrivals.Provider value={arrived}>
       <HostChatSight.Provider value={sight}>
         <div
           ref={box}
-          className={scrolls ? 'round-live sk-scroll-box' : 'round-live'}
+          className="round-live"
           style={p.style}
           data-testid="round-view"
           data-layout={p.layout}

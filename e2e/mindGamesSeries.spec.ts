@@ -49,10 +49,7 @@ const prefs = (p: Person, code: string, picks: Readonly<Record<string, string>>)
 
 // The match standings' row of a player: their points and wins.
 const standing = (host: Person, name: string) =>
-  // The natural rows only: the head holds a hidden copy of the viewer's row (O229).
-  host.page
-    .getByTestId('match-standings')
-    .locator('tbody tr:not([data-sk-own-pin])', { hasText: name });
+  host.page.getByTestId('match-standings').locator('tbody tr', { hasText: name });
 
 // Round 2: a third player joins in its join time and chooses Summer by a click.
 async function joinsAndChooses(p: Person, code: string): Promise<void> {

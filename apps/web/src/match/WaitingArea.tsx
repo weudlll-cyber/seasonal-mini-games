@@ -152,7 +152,7 @@ function Players({ match, viewerKey }: Props): ReactElement {
           members: match.players.filter((p) => p.team === null).map((p) => member(p, null)),
         },
       ]
-    : [{ key: 'all', title: 'Players', members: match.players.map((p) => member(p, null)) }];
+    : [{ key: 'all', title: null, members: match.players.map((p) => member(p, null)) }];
   return <FigureGroups groups={groups} testId="match-players" />;
 }
 
@@ -227,11 +227,19 @@ export function WaitingArea(p: Props): ReactElement {
         className="match-waiting-panel"
         bodyClassName="match-waiting-players"
         label="Players"
+        head={
+          match.teamMatch ? (
+            <h3 className="match-players-title">Players</h3>
+          ) : (
+            <h3 className="match-players-title">
+              Players <span className="smg-group-count">{match.players.length}</span>
+            </h3>
+          )
+        }
         rest={p.area}
         floor={p.area === true ? 1 : undefined}
       >
         {/* Over the team groups; a match without teams has one group, its title "Players". */}
-        {match.teamMatch ? <h3 className="match-players-title">Players</h3> : null}
         <Players {...p} />
       </RoomPanel>
     </section>

@@ -182,8 +182,7 @@ export function ownRows(page: Page): Locator {
   );
 }
 
-// The viewer's own row of a scene's ranking at its place in the list: always there for a player,
-// unlike its pinned copy, which is left out when the own row is the first (O209).
+// The viewer's own row of a scene's ranking at its place in the list: always there for a player.
 export function ownRankRow(page: Page): Locator {
   return page.getByTestId('ranking-rows').locator('li[data-own="true"]');
 }

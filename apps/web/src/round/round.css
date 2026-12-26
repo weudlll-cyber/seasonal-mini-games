@@ -114,8 +114,8 @@
 
 /* Individual mode: the others' line under the head is fixed too, one line of it with the head,
    the panel's padding and its 1 px border (owner decision of 2026-11-23, O141). Where the row
-   is short the line keeps that one line and shows the players that fit whole, then "+N more"
-   (./OthersLine, the kit's `useWholeItems`, O110), never a cut line. */
+   is short the line keeps that one line and the players that do not fit are cut with an ellipsis
+   (./OthersLine, O110); the Players panel holds every player. */
 .round-live[data-view='phone'][data-layout='board']:has(.round-log-others) {
   grid-template-rows:
     auto auto minmax(0, max-content)

@@ -2,13 +2,13 @@
 /**
  * @file   packages/ui/src/scene/sceneFrame.test.tsx
  * @module ui/scene
- * @brief  The guessing games' scene frame: the ranking's order, the pinned own row, the flash,
+ * @brief  The guessing games' scene frame: the ranking's order, the own row, the flash,
  *         the standings' first rows.
  *
  * Responsibility: the ranking shows the rows in the order given with their places (the frame sorts
- *                 nothing), the viewer's own row pinned above the list and again at its place,
- *                 both marked for the gold tint, no pinned copy when the own row is the first (O209);
- *                 a spectator has no pinned row. A row whose content
+ *                 nothing), the viewer's own row at its place only, marked for the
+ *                 gold tint and for the kit, which holds it (no copy of it, O209);
+ *                 a spectator has no own row. A row whose content
  *                 changed flashes once, the others and the first render not, and the flash ends.
  *                 The standings show the first three and the viewer's own row (K138), nothing
  *                 without standings. Every ranking row and standings line has the player's bust,
@@ -61,11 +61,11 @@ afterEach(() => {
 });
 
 describe('the ranking', () => {
-  it('keeps the order given, holds the own row’s copy for the box’s head and marks the row at its place', () => {
+  it('keeps the order given and marks the own row at its place', () => {
     render(scene(rows, rows[1] ?? null));
     expect(listed()).toEqual(['1c:4', '2a:2', '3b:0']);
-    const pinned = screen.getByTestId('ranking-own');
-    expect([pinned.textContent, pinned.dataset['own']]).toEqual(['2a:2', 'true']);
+    const own = screen.getByTestId('ranking-own');
+    expect([own.textContent, own.dataset['own']]).toEqual(['2a:2', 'true']);
     const marked = within(screen.getByTestId('ranking-rows'))
       .getAllByRole('listitem')
       .map((li) => li.dataset['own'] ?? null);
@@ -73,15 +73,16 @@ describe('the ranking', () => {
     expect(screen.getByTestId('scene').className).toBe('smg-scene test-look');
   });
 
-  it('puts the copy first in the box, pinned to its top, and marks the own row for the kit (O229)', () => {
+  it('marks the own row for the kit, which holds it, and builds no copy of it (O229)', () => {
     render(scene(rows, rows[0] ?? null));
-    const copy = screen.getByTestId('ranking-own');
-    expect(copy.getAttribute('data-sk-own-pin')).toBe('top');
     const first = within(screen.getByTestId('ranking-rows')).getAllByRole('listitem')[0];
     expect([first?.textContent, first?.hasAttribute('data-sk-own')]).toEqual(['1c:4', true]);
+    expect(first).toBe(screen.getByTestId('ranking-own'));
+    expect(document.querySelector('[data-sk-own-pin]')).toBeNull();
+    expect(listed()).toHaveLength(3);
   });
 
-  it('has no pinned row for a spectator', () => {
+  it('marks no own row for a spectator', () => {
     render(scene(rows, null));
     expect(screen.queryByTestId('ranking-own')).toBeNull();
     expect(listed()).toHaveLength(3);
