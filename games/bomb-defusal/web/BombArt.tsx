@@ -16,11 +16,11 @@
  *                 nothing about another player, no cut for a spectator. Meaning is in words and
  *                 numbers, never in colour alone. The digits and the tags are HTML over the drawing,
  *                 placed in its units, so their text keeps the 14 px floor (O209). The look is
- *                 ./bombArt.css, the motion ./bombMotion.css (none under reduced motion).
+ *                 ./bombArt.css, the motion ./bombMotion.css (none under reduced motion). The result
+ *                 shows the same bomb still (`end`, O214 N5): the dark "--:--" when it was defused,
+ *                 with the secret's cuts; "0:00" in smoke when it exploded.
  * Depends on:     react, @smg-game/bomb-defusal (types), ./BombSvg, ./bombGeometry, ./bombClock,
  *                 ./text (WIRE_COLORS)
- *                 The result shows the same bomb still (`end`, O214 N5): the dark "--:--" when it
- *                 was defused, with the secret's cuts; "0:00" in smoke when it exploded.
  * Used by:        ./Bunker, ./ResultPanel
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
