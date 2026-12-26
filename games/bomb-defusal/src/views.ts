@@ -82,12 +82,13 @@ export type PlayerView = z.infer<typeof viewSchemas.player>;
 export type SpectatorView = z.infer<typeof viewSchemas.spectator>;
 export type ResultView = z.infer<typeof viewSchemas.result>;
 
-const bombOf = (state: BdState) => ({
+// The bomb as every view names it; the player and spectator views add whether it is harmless.
+const bombSetup = (state: BdState) => ({
   wires: state.wires,
   cuts: state.cuts,
   penaltyS: state.penaltyMs / 1_000,
-  harmless: state.harmless,
 });
+const bombOf = (state: BdState) => ({ ...bombSetup(state), harmless: state.harmless });
 
 // How far a sequence is from defusing (02c §9, O110): the cuts after its correct start; 0
 // defused it.
@@ -110,9 +111,7 @@ export const views: GameViews<BdState, Secrets<Sequence>> = {
     ranking: boardOf(state, ctx, null, RANK),
   }),
   result: (state, secrets) => ({
-    wires: state.wires,
-    cuts: state.cuts,
-    penaltyS: state.penaltyMs / 1_000,
+    ...bombSetup(state),
     secret: secrets.mode === 'shared' ? secrets.value : null,
     secrets: secrets.mode === 'individual' ? secrets.byPlayer : null,
     guesses: resultGuesses(state),

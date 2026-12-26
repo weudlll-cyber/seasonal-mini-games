@@ -30,8 +30,8 @@ export const PALETTE = [
 export type Wire = (typeof PALETTE)[number];
 export type Sequence = readonly Wire[];
 
-// The most cuts a round can have (`bomb.cuts` max, 08 §3.2): the input never takes more.
-const MAX_CUTS = 6;
+// The most cuts a round can have (the `bomb.cuts` max in ./settings, 08 §3.2): the input never takes more.
+export const MAX_CUTS = 6;
 
 export const wireSchema = z.enum(PALETTE);
 export const sequenceSchema = z.array(wireSchema).max(MAX_CUTS).readonly();

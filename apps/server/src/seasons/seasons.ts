@@ -11,7 +11,7 @@
  *                 The current season is usable only while younger than `inSeason.staleAfterH`
  *                 (03 §3). Today is a halving day when `halving_days` lists the date of today
  *                 in `halving.timeZone` (03 §4). Unknown fields of the feed are ignored.
- * Depends on:     zod, @smg/application (settings), ../db/pool,
+ * Depends on:     zod, @smg/application (settings), @smg/contracts (the poll default), ../db/pool,
  *                 ../integration/outbound
  *                 `publicFeed` is the same contract as the game's own public answer
  *                 (`GET /api/v1/public/season`, 07 §5).
@@ -19,6 +19,7 @@
  * Spec:           docs/spec/03-seasonal-specials.md §3, §4; docs/spec/07-integration.md §5
  */
 import type { SettingsService } from '@smg/application';
+import { IN_SEASON_POLL_DEFAULT_S } from '@smg/contracts';
 import type { Season } from '@smg/game-sdk';
 import { z } from 'zod';
 
@@ -75,8 +76,17 @@ function dayIn(now: number, timeZone: string): string {
   }
 }
 
-// `inSeason.pollS`'s default (@smg/contracts settings/platform.ts), when the setting cannot be read.
-const DEFAULT_POLL_S = 300;
+// The stored answer if it is younger than `inSeason.staleAfterH`, else null.
+function freshOf(
+  state: FeedState,
+  values: Readonly<Record<string, unknown>>,
+  now: number,
+): InSeason | null {
+  const staleMs = (values['inSeason.staleAfterH'] as number) * 3_600_000;
+  return state.inSeason !== null && now - state.inSeason.fetchedAt <= staleMs
+    ? state.inSeason
+    : null;
+}
 
 export class Seasons {
   private timer: NodeJS.Timeout | null = null;
@@ -99,7 +109,7 @@ export class Seasons {
         (v) => v['inSeason.pollS'] as number,
         (error: unknown) => {
           console.error('[smg] season feed setting not read:', error);
-          return DEFAULT_POLL_S;
+          return IN_SEASON_POLL_DEFAULT_S;
         },
       );
       if (this.timer === null) return;
@@ -180,20 +190,15 @@ export class Seasons {
   // The In Season answer if it is fresh enough to use (03 §3), else null.
   async inSeason(now = Date.now()): Promise<InSeason | null> {
     const [state, values] = await Promise.all([this.feedState(), this.settings.values('seasons')]);
-    const staleMs = (values['inSeason.staleAfterH'] as number) * 3_600_000;
-    return state.inSeason !== null && now - state.inSeason.fetchedAt <= staleMs
-      ? state.inSeason
-      : null;
+    return freshOf(state, values, now);
   }
 
   // The public In Season feed (07 §5): the contract's body, from what this game knows. `inSeason`
   // is null where no fresh answer exists (03 §3); the halving days are today's and the coming
   // ones in `halving.timeZone`. Nothing here is personal: a season, tokens and dates.
   async publicFeed(now = Date.now()): Promise<PublicSeasonFeed> {
-    const [fresh, values] = await Promise.all([
-      this.inSeason(now),
-      this.settings.values('seasons'),
-    ]);
+    const [state, values] = await Promise.all([this.feedState(), this.settings.values('seasons')]);
+    const fresh = freshOf(state, values, now);
     const r = await this.pool.query<{ day: string; token: string }>(
       `SELECT to_char(day, 'YYYY-MM-DD') AS day, token FROM smg.halving_days
        WHERE day >= $1 ORDER BY day, token LIMIT 200`,

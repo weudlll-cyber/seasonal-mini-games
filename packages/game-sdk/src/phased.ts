@@ -47,6 +47,9 @@ export interface Series {
   readonly pauseMs: number;
 }
 
+// The server takes one save of a player's value per this long (04 §4.8 rule 8, RATE_LIMITED).
+export const PREFS_SAVE_INTERVAL_MS = 2_000;
+
 // A player's value for the whole match (04 §4.8 rule 8): checked against `schema` (at most 2 KiB),
 // it becomes the player's first action at each round's opening, or none.
 export interface PrefsHooks<A, Cfg> {

@@ -28,7 +28,10 @@ export const mindConformance: ConformanceKit<MindAction, MindConfig, null> = {
   }),
   sentinels: () => ({ secrets: null, marks: [] }),
   action: (n) => {
-    const k = Math.abs(n) % 10;
-    return { value: { choice: CHOICES[k % 5] ?? 'spring', hide: k >= 5 } };
+    // Every choice twice: once with the box clear, once with it ticked.
+    const k = Math.abs(n) % (2 * CHOICES.length);
+    return {
+      value: { choice: CHOICES[k % CHOICES.length] ?? 'spring', hide: k >= CHOICES.length },
+    };
   },
 };

@@ -60,7 +60,10 @@ export const mindDevPrefs: DevPrefs = (pick, rounds) =>
     ? null
     : {
         picks: Object.fromEntries(
-          Array.from({ length: rounds }, (_, i) => [String(i + 1), CHOICES[pick(5)] ?? 'spring']),
+          Array.from({ length: rounds }, (_, i) => [
+            String(i + 1),
+            CHOICES[pick(CHOICES.length)] ?? 'spring',
+          ]),
         ),
         hide: pick(2) === 1,
       };

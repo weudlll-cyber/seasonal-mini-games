@@ -74,10 +74,23 @@ export interface ChatSanctionView {
   readonly liftedAt: number | null;
 }
 
+// The lengths the chat's bodies allow; the chat's text fields in the player client read them too.
+export const CHAT_LIMITS = {
+  textMax: 300,
+  reportReasonMin: 1,
+  reportReasonMax: 300,
+  sanctionReasonMin: 3,
+  sanctionReasonMax: 500,
+} as const;
+
 export const ChatSendBody = z
-  .object({ roomId: z.uuid(), text: z.string().min(1).max(300) })
+  .object({ roomId: z.uuid(), text: z.string().min(1).max(CHAT_LIMITS.textMax) })
   .strict();
-export const ChatReportBody = z.object({ reason: z.string().trim().min(1).max(300) }).strict();
+export const ChatReportBody = z
+  .object({
+    reason: z.string().trim().min(CHAT_LIMITS.reportReasonMin).max(CHAT_LIMITS.reportReasonMax),
+  })
+  .strict();
 export const ChatSanctionBody = z
   .object({
     displayName: z.string().min(3).max(24),
@@ -85,7 +98,7 @@ export const ChatSanctionBody = z
     scope: z.union([z.literal('global'), z.uuid()]),
     // Minutes for a mute (presets 5, 60, 1440, or any up to 30 days); none for a ban.
     minutes: z.number().int().min(1).max(43_200).nullable(),
-    reason: z.string().trim().min(3).max(500),
+    reason: z.string().trim().min(CHAT_LIMITS.sanctionReasonMin).max(CHAT_LIMITS.sanctionReasonMax),
   })
   .strict()
   .refine((s) => (s.kind === 'ban') === (s.minutes === null), 'a mute has minutes, a ban none')
