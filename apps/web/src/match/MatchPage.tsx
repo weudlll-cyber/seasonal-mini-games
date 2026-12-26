@@ -42,7 +42,7 @@ import { useRoomChat } from '../chat/useRoomChat.js';
 import { useMatch } from '../live/useMatch.js';
 import { useRound, type RoundLive } from '../live/useRound.js';
 import { useSteadyRound } from '../live/useSteadyRound.js';
-import { chatBarOf, docksChat, gameName, useGameList, useGames } from '../lobby/games.js';
+import { gameLook, gameName, useGameList, useGames } from '../lobby/games.js';
 import { RoundScreen } from '../round/RoundScreen.js';
 import { DockedMatch } from './DockedMatch.js';
 import { HostConsole, HostMenu, hosts, type Values } from './HostMenu.js';
@@ -127,13 +127,14 @@ function afterNext(lobby: LobbyProps, live: RoundLive): ReactElement {
 // instead of the waiting area beside it, while the kit's result frame (O109) keeps the waiting
 // area beside it, the chat docked under both.
 function chatPlace(games: readonly GameInfoView[], gameId: string, phase: Phase) {
-  const docked = docksChat(games, gameId) && phase !== 'waiting';
+  const look = gameLook(games, gameId);
+  const docked = look.chatDock && phase !== 'waiting';
   const screens = GAME_SCREENS[gameId];
   // A result room also holds the waiting area when the chat is not docked (no game today), so no part of the
   // result lies outside the room (round 15, rule e); its chat stays in that area.
   const room = screens?.room !== undefined;
   const ownAfter = docked ? screens?.ownResult === true || room : room && phase === 'after';
-  return { docked, ownAfter, bar: chatBarOf(games, gameId) };
+  return { docked, ownAfter, bar: look.chatBar };
 }
 
 // The round view alone while a round runs, else the lobby with the last result and the

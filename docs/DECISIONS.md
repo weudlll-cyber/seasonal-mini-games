@@ -1,6 +1,6 @@
 # Decisions
 
-Active decisions, from 2026-12-14. Settled ones (O1–O298 and T-numbers, with their reasons) are in [archive/DECISIONS-settled.md](archive/DECISIONS-settled.md); the numbers in code comments and docs refer to that file or to this one. A decision is changed only by a task that says so; the old entry stays and is marked as superseded.
+Active decisions, from 2026-12-14. Settled ones (O1–O237 and T-numbers, with their reasons) are in [archive/DECISIONS-settled.md](archive/DECISIONS-settled.md); the numbers in code comments and docs refer to that file or to this one. A decision is changed only by a task that says so; the old entry stays and is marked as superseded.
 
 Each entry: its id, its date, its text, then where it is applied.
 
@@ -77,7 +77,7 @@ Each entry: its id, its date, its text, then where it is applied.
 - **O305** (2026-12-22, the owner): Read-only commands may be chained (git status/log/diff/show/grep, ls, cat, rg, wc and similar); anything that changes state stays blocked. _Applied in:_ .claude/hooks/command-guard.mjs, e2e/commandGuard.check.ts.
 - **O306** (2026-12-22, the owner): Decisions stay in one DECISIONS file. Settled ones move to docs/archive/; CLAUDE.md says where. _Applied in:_ docs/DECISIONS.md (entries before 2026-12-14 are in docs/archive/DECISIONS-settled.md), CLAUDE.md.
 - **O307** (2026-12-22, the owner): Mini Games stays installable standalone with its own login and stays embeddable. Embedded (`SMG_AUTH_MODE=website`), only the website’s login is reachable. In production, `SMG_AUTH_MODE` without a value refuses to start (audit A1.2). _Applied in:_ apps/server/src/env.ts, apps/server/src/http/routes/auth.ts.
-- **O308** (2026-12-22, the owner; with kit v0.67.0): A list’s minimum rows show whole, a half row under "More below" is allowed, and headings are never cut. _Applied in:_ none yet (with the adoption of kit v0.67.0).
+- **O308** (2026-12-22, the owner; with kit v0.67.0): A list’s minimum rows show whole, a half row under "More below" is allowed, and headings are never cut. _Applied in:_ `packages/ui/src/RoomPanel.tsx` and `games/guess-the-number/web/JustIn.tsx` (the kit's `useLeastRows`), docs/STOP-POINTS.md.
 - **O309** (2026-12-23, the owner): "Leave match" (and "Join match" for a viewer) moves into the "Next round" heading row, at its right end, in every game's docked next-round panel. Mind Games' next-round box has no heading of its own (MG-N7) and stays as it is (confirmed by the owner on 2026-12-23). _Applied in:_ apps/web/src/match/WaitingArea.tsx, apps/web/src/match/WaitingPage.tsx, apps/web/src/match/matchWaiting.css.
 - **O310** (2026-12-23, the owner; narrows O308): Half rows under "More below" apply to lists only. A game board or the play area (the Seasonal Target board, the bomb, the safe, the table) is always shown whole and never lies under the sign. _Applied in:_ none yet (a rule for what is fixed in a screen).
 - **O311** (2026-12-23, the owner; repeats the decision of 2026-12-22): the owner tests after the complete audit, not before. _Applied in:_ none (a working order). On 2026-12-23 the owner added: the test waits for the kit's fix of the "More below" sign over the half row.

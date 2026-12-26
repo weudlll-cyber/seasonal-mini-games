@@ -10,7 +10,7 @@
  *                 tick's distance from a whole second between consecutive room frames (p95 <
  *                 150 ms), and the released counts: each step's counts add up to its entrants,
  *                 and the last step's equal the result's (from the log). Usage: `node
- *                 mindStorm.mjs [players] [out.json]`. Not a gate: run once, numbers reported.
+ *                 load/mindStorm.mjs [players] [out.json]`. Not a gate: run once, numbers reported.
  * Depends on:     node:worker_threads, ./http, ./measure, ./stack
  * Spec:           docs/spec/09-testing-strategy.md §5 (L5)
  */

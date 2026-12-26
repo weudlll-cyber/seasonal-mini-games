@@ -11,8 +11,9 @@
  *                 page, so their values are sent whether it is open or closed, and a field the
  *                 browser finds invalid or the server refuses opens it and takes the focus. Sends
  *                 `POST /matches` and goes to the new match, a refusal in plain words. The form
- *                 is a Tab stop while it scrolls inside its column (`useScrollTabStop`).
+ *                 is a Tab stop while it scrolls inside its column (`useScrollingBox`).
  * Depends on:     react, @seasonal/kit/react, @smg/contracts, ../components/fields,
+ *                 ../components/useScrollingBox,
  *                 ../match/formHelp, ../round/roundText, ../shell/http, ../shell/router, ./games
  * Used by:        ./Lobby
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
@@ -41,9 +42,15 @@ import { api, ApiError } from '../shell/http.js';
 import { navigate } from '../shell/router.js';
 import { useGames } from './games.js';
 
+// A refusal in plain words, and whether it is about the players at most (the match too large).
+interface Refusal {
+  readonly text: string;
+  readonly tooLarge: boolean;
+}
+
 // Opens the match and goes to it; a refusal in plain words.
 function useOpenMatch() {
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Refusal | null>(null);
   const openWith = (body: {
     gameId: string;
     title: string;
@@ -58,7 +65,10 @@ function useOpenMatch() {
       .catch((error: unknown) => {
         const code = error instanceof ApiError ? error.code : '';
         const worded = code === 'MATCH_TOO_LARGE' || code === 'MAINTENANCE';
-        setProblem(worded ? codeText(code) : 'The match could not be opened.');
+        setProblem({
+          text: worded ? codeText(code) : 'The match could not be opened.',
+          tooLarge: code === 'MATCH_TOO_LARGE',
+        });
       });
   };
   return { problem, openWith };
@@ -116,14 +126,14 @@ function MoreSettings(p: {
 
 // Opens the fold and focuses the field behind it that the browser found invalid, or that the
 // server's refusal is about (the match too large: the players at most).
-function useFoldFocus(fold: Disclosure, problem: string | null) {
+function useFoldFocus(fold: Disclosure, problem: Refusal | null) {
   const panel = useRef<HTMLDivElement>(null);
   // The field to focus once the fold is open (it cannot take the focus while it is hidden).
   const [target, setTarget] = useState<HTMLElement | null>(null);
   const { open, show } = fold;
   // A refusal about the players at most (the first field of the fold).
   useEffect(() => {
-    if (problem === codeText('MATCH_TOO_LARGE')) {
+    if (problem?.tooLarge === true) {
       setTarget(panel.current?.querySelector('input') ?? null);
       show();
     }
@@ -167,8 +177,8 @@ function useOpenForm(games: ReturnType<typeof useGames>) {
 export function OpenMatch(): ReactElement {
   const games = useGames();
   const { choice, switches, problem, open } = useOpenForm(games);
-  // The form is a Tab stop while it scrolls inside its column (../shell/pageFits.css), and says
-  // "More below" where its content continues.
+  // The form is a Tab stop while it scrolls inside its column, and says "More below" where its
+  // content continues (../components/useScrollingBox).
   const attach = useScrollingBox();
   const fold = useDisclosure();
   const { panel, onInvalid } = useFoldFocus(fold, problem);
@@ -206,7 +216,7 @@ export function OpenMatch(): ReactElement {
       <MoreSettings {...{ choice, switches, fold, panel }} />
       {problem === null ? null : (
         <p role="alert" className="round-refusal">
-          {problem}
+          {problem.text}
         </p>
       )}
       <button

@@ -20,7 +20,7 @@ import type { RoundStateView } from '@smg/contracts';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ended } from './fakes.js';
+import { ended, rosterRow } from './fakes.js';
 import { othersLine } from './OthersLine.js';
 import { RoundLog, type LogProps } from './RoundLog.js';
 
@@ -117,35 +117,7 @@ describe('the main list', () => {
 
 describe('the individual-mode summary line', () => {
   it('reads "Others: bot-01: 8 guesses · bot-02: 5" without the viewer', () => {
-    const roster = [
-      {
-        playerKey: 'me',
-        team: null,
-        guesses: 3,
-        cooldownEndsAt: 0,
-        place: null,
-        solved: false,
-        timedOut: false,
-      },
-      {
-        playerKey: 'b1',
-        team: null,
-        guesses: 8,
-        cooldownEndsAt: 0,
-        place: null,
-        solved: false,
-        timedOut: false,
-      },
-      {
-        playerKey: 'b2',
-        team: null,
-        guesses: 5,
-        cooldownEndsAt: 0,
-        place: null,
-        solved: false,
-        timedOut: false,
-      },
-    ];
+    const roster = [rosterRow('me', 3), rosterRow('b1', 8), rosterRow('b2', 5)];
     const state = { ...open, roster, names: { me: 'Me', b1: 'bot-01', b2: 'bot-02' } };
     expect(othersLine(state, 'me')).toBe('Others: bot-01: 8 guesses · bot-02: 5');
     expect(othersLine({ ...state, roster: roster.slice(0, 1) }, 'me')).toBeNull();

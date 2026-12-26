@@ -18,7 +18,8 @@
  *                 (./DemoMatch). Every field has its one-line help
  *                 under it: the settings with the words and bounds of their definitions through
  *                 the host form's own `Field`, the rest from FORM_HELP, so both forms say the
- *                 same; a refused setting's sentence under its field (O74). Development builds only.
+ *                 same; a refused setting's sentence under its field (O74). Development builds and
+ *                 the local preview's build (VITE_SMG_DEMO=1) only.
  * Depends on:     react, @smg/contracts, @smg-game/registry/web, ./quickTestSettings,
  *                 ./quickTestSwitches, ./DemoMatch, ./http, ./router, ../season/season,
  *                 ../components/fields, ../lobby/games, ../match/* (and its form grid,

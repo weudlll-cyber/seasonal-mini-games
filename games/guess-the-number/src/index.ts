@@ -3,10 +3,10 @@
  * @module games/guess-the-number
  * @brief  Public entry point of @smg-game/guess-the-number: the module and its types.
  *
- * Responsibility: export the GameModule, its conformance kit and its development bot for
- *                 the registry, and the
- *                 types its screens and tests name, and the guess engine's tiers with their words
- *                 for its screens. Nothing here is imported by platform packages.
+ * Responsibility: export, for the registry, the GameModule, its conformance kit and its
+ *                 development bot; for its screens and tests, the types they name and the guess
+ *                 engine's tiers with their words (the screens may not import the engine
+ *                 themselves). Nothing here is imported by platform packages.
  * Depends on:     @smg/guess-engine (tiers), ./conformance, ./devBot, ./module, ./rules,
  *                 ./secrets, ./settings, ./state, ./views
  * Used by:        games/registry, games/guess-the-number/web

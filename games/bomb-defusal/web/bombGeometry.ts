@@ -38,8 +38,8 @@ export interface Cable {
 
 // The drawing's user units; every other number below is in them.
 export const VIEW = { w: 400, h: 230 } as const;
-// The display is wide (0.31 of the drawing), so its digits keep 14 px in a low drawing (./bombArt.css).
 export const TIMER = { x: 115, y: 4, w: 170, h: 56 } as const;
+// The display is wide (0.31 of the drawing), so its digits keep 14 px in a low drawing (./bombArt.css).
 export const DISPLAY = { x: 125, y: 12, w: 124, h: 40 } as const;
 export const STICK = { w: 18, gap: 2, top: 76, bottom: 190, cap: 10 } as const;
 // The tape bands' tops; each band is 10 high.

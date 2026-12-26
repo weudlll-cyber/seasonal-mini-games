@@ -14,7 +14,7 @@
  *                 options as cards in one row, each with its icon, name and final count on one
  *                 line and under it "✓ WINNER" or its reason ("not least chosen", "not chosen"),
  *                 no player names (O99). A winning card lifts and glows in its season's colour
- *                 and lights up for about 2 s with the platform's win glow (02e §11.1; not with
+ *                 and lights up for one 2.4 s cycle with the platform's win glow (02e §11.1; not with
  *                 reduced motion), never by colour alone. Its second part: every line the feed
  *                 showed, oldest first; never a hidden switch or a pre-pick (02e §6.3, §7).
  * Depends on:     react, @smg/game-sdk (ResultPanelProps), @smg-game/mind-games (options,
@@ -42,7 +42,7 @@ import { lineText } from './text.js';
 
 type Names = Readonly<Record<string, string>>;
 
-// How long the winning options light up (02e §11.1, about 2 s): one cycle of the glow.
+// How long the winning options light up (02e §11.1): one 2.4 s cycle of the glow.
 export const LIGHT_MS = 2_400;
 
 function OptionCard(p: {

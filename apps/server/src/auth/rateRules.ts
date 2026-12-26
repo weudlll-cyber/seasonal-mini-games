@@ -14,7 +14,7 @@
  */
 import type { RateRule } from '@seasonal/kit/server';
 
-// Defaults of 03 §13. Settings in admin (WP-20) replace these values later.
+// The values of 03 §13: deployment constants, read as they stand (no admin setting holds them).
 export const RATE_RULES = {
   // Per account and address: failed sign-ins (the kit's FailureBrake, T427), and every password
   // change or deletion (a RateLimiter, O130).

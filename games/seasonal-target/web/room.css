@@ -55,11 +55,10 @@
 }
 
 /* The waiting room grows with its list (a phone's is many screens high), so its floor is a strip
-   under the content, never a band behind names or the "More below" sign: the room's bottom border, outside its
-   padding (the strip was a gradient stop inside the box, and the kit's whole rows halve the room's padding to
-   give a row its room, so the list's "More below" stood 4 px on the strip at 1280 x 630). The padding is left
-   to the room and to the kit: the kit halves it in place (`closeFrames`, wholeRowsRoom.js), which a padding
-   of 0 here would take away (O300). */
+   under the content, never a band behind names or the "More below" sign: the room's bottom border,
+   outside its padding, so the kit's whole rows (which halve the room's padding to give a row its room)
+   never end on it. The padding is left to the room and to the kit: the kit halves it in place
+   (`closeFrames`, wholeRowsRoom.js), which a padding of 0 here would take away (O300). */
 .match-waiting.smg-room.st-room {
   --st-floor-at: 100%;
   border-bottom: var(--sk-space-1) solid var(--st-floor);
@@ -192,7 +191,7 @@ html[data-sk-view='desktop'] .st-plaque > .st-hint-note {
 /* A phone: the plaque on top, the board a square as wide as the screen that shrinks with its row. The
    ranking keeps the frame's floor of three rows under the board and the input (O227: it no longer gives
    its rows first, T394; the round scrolls as a whole where the board at its floor and the input do not
-   fit, ../../apps/web/src/round/roundScene.css). */
+   fit, ../../../apps/web/src/round/roundScene.css). */
 
 /* The object takes the scene's side padding too, so the grid keeps the stage's width less the
    board's slim frame: 18 px a tile or more on a 390 px phone (T144). */

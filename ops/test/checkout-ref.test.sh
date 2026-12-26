@@ -9,7 +9,7 @@
 #                 commit when the checkout is detached, and nothing outside a checkout (the
 #                 installer then falls back to master). Seconds; no root, no Docker.
 # Depends on:     bash, git, ../lib/common.sh, ../lib/config.sh
-# Used by:        the operator or a night run, by hand: bash ops/test/checkout-ref.test.sh
+# Used by:        CI (the `ops` job of .github/workflows/ci.yml); by hand: bash ops/test/checkout-ref.test.sh
 # Spec:           docs/spec/10-repository-structure.md §6; DECISIONS T244
 set -euo pipefail
 

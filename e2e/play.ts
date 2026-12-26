@@ -8,9 +8,9 @@
  *                 CSRF header (`attempt` for an answer that may be a refusal); a host opens a
  *                 match the players join and watch (the host plays too, O16; `playerRow` is a
  *                 player's row in the waiting area); the host menu's
- *                 form creates a round; `fitsScreen` checks the round view has no page
- *                 scrollbar; `ownRows` are the viewer's own rows of the round's guess list (O20)
- *                 or of Guess The Number's "Just in" (O208), `ownRankRow` the viewer's row in a
+ *                 form creates a round, and `endRound` presses its End round; `fitsScreen`
+ *                 checks the round view has no page scrollbar; `ownRows` are the viewer's own
+ *                 rows of the round's guess list (O20) or of Guess The Number's "Just in" (O208), `ownRankRow` the viewer's row in a
  *                 scene's ranking at its place (O209), `ANSWER` and `COMMENT` a
  *                 row's parts in either; `search` plays a player's round from the screen only — the middle of what the
  *                 range and the player's own answers (in a scene game the Log panel's list,
@@ -19,8 +19,8 @@
  *                 solved — exactly as a person reading the screen would.
  *                 Matches are aborted at the end, never deleted (CLAUDE.md).
  * Depends on:     @playwright/test, ./testStack, @seasonal/kit/testing
- * Used by:        ./rounds.spec, ./specials.spec, ./players.spec, ./access.spec, ./range.spec,
- *                 ./lobby.spec, ./chat.spec, ./sweepScreens
+ * Used by:        the journey specs (./rounds.spec, ./specials.spec, ./players.spec, ...), the
+ *                 helpers ./guessGames, ./mindGames and ./focusPanels, ./sweepScreens
  * Spec:           docs/spec/09-testing-strategy.md §4; docs/spec/02-game-guess-the-number.md §12
  */
 import {
@@ -95,7 +95,7 @@ export async function call<T>(
 }
 
 // A page of a person who was away loads the bundle, signs in and reads the match; on a runner
-// that is shared with other jobs the 5 s default was not always enough (CI run 47062467468, journey 40).
+// that is shared with other jobs the 5 s default was not always enough (journey 40 on CI).
 export async function visit(p: Person, code: string): Promise<void> {
   await p.page.goto(`./#/match/${code}`);
   await expect(p.page.getByTestId('match')).toBeVisible({ timeout: 20_000 });
@@ -143,6 +143,17 @@ export async function hostMenu(host: Person): Promise<void> {
   await expect(panel).toBeVisible();
 }
 
+// The host ends the running round from the menu. The secret's end may reach the host only now:
+// then "End round" is gone and the click would wait for good (1 run in 20), so its failure
+// counts only while `ended`, the result, is not yet in sight.
+export async function endRound(host: Person, ended: Locator): Promise<void> {
+  await hostMenu(host);
+  const end = host.page.getByTestId('host-console').getByTestId('end-round');
+  await end.click({ timeout: 10_000 }).catch(async (error: unknown) => {
+    if (!(await ended.isVisible())) throw error;
+  });
+}
+
 // The host fills the round form by the fields' labels, then creates and starts the round.
 export async function hostRound(
   host: Person,
@@ -158,12 +169,8 @@ export async function hostRound(
     else await field.fill(value);
   }
   await form.getByTestId('create-start').click();
-  await roundStarted(host.page);
-}
-
-// The round started: its view in focus mode, counting down (the intro, O36) or already open.
-async function roundStarted(page: Page): Promise<void> {
-  await expect(page.getByTestId('game-bar')).toBeVisible();
+  // The round started: its view in focus mode, counting down (the intro, O36) or already open.
+  await expect(host.page.getByTestId('game-bar')).toBeVisible();
 }
 
 // The round is open: the intro (10 s by default, OPEN (ab)) has given way to the round itself;
