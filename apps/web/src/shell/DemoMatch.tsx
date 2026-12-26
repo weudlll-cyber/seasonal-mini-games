@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/shell/DemoMatch.tsx
  * @module web/shell
- * @brief  Development only: the button that starts the chosen game's demo match (kit K171).
+ * @brief  Development and the local preview only: the button that starts the chosen game's demo match (kit K171).
  *
  * Responsibility: one press opens the demo match of the game chosen in the Quick Test form, with
  *                 the hard cases the server forces (apps/server ../dev/demoMatch), and goes to its

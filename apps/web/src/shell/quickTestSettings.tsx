@@ -11,7 +11,8 @@
  *                 the keys the form shows, and the body of `POST /dev/quicktest` with the
  *                 game's settings, the inactivity pair and a phased game's hold before the
  *                 result by key (DECISIONS T121, T384) and, for a summer round, Heatwave's step
- *                 and interval (O63, T208). Development builds only, with ./QuickTest.
+ *                 and interval (O63, T208). Where ./QuickTest is built (development and the local
+ *                 preview's build).
  * Depends on:     react, @smg/contracts, @smg/game-sdk (definitions), @smg-game/registry/web,
  *                 ../match/roundFields
  * Used by:        ./QuickTest

@@ -121,8 +121,7 @@ export function guessIntent(ctx: IntentContext, raw: unknown): Promise<Answer> {
   const round = ctx.deps.play.rounds.peek(body.data.roundId);
   if (round === null) return Promise.resolve({ ok: false, code: 'ROUND_NOT_OPEN' });
   const { limits } = ctx.deps;
-  if (!limits.allow(accountId, accountId))
-    return Promise.resolve({ ok: false, code: 'RATE_LIMITED' });
+  if (!limits.allow(accountId)) return Promise.resolve({ ok: false, code: 'RATE_LIMITED' });
   const at = Date.now();
   return round.guess(accountId, { value: body.data.value }).then((answer) => {
     limits.noteReply(accountId, answer, at);

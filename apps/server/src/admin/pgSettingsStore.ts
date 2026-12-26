@@ -16,9 +16,12 @@
 import type { NewVersion, SettingsStore, StoredDocument } from '@smg/application';
 import type { SettingOverride } from '@smg/game-sdk';
 
-import type { DbPool } from '../db/pool.js';
+import { inTransaction, type DbPool } from '../db/pool.js';
 
 const CACHE_MS = 1_000;
+
+// Thrown inside a save when the expected version is no longer the current one (a lost race).
+class VersionMoved extends Error {}
 
 export class PgSettingsStore implements SettingsStore {
   private readonly cache = new Map<string, { at: number; doc: StoredDocument | null }>();
@@ -55,9 +58,7 @@ export class PgSettingsStore implements SettingsStore {
   }
 
   async save(id: string, next: NewVersion): Promise<boolean> {
-    const client = await this.pool.connect();
-    try {
-      await client.query('BEGIN');
+    const saved = await inTransaction(this.pool, async (client) => {
       // Version 1 is "never saved": the first save creates the document row.
       await client.query(
         'INSERT INTO smg.settings_documents (id, current_version) VALUES ($1, 1) ON CONFLICT DO NOTHING',
@@ -68,10 +69,8 @@ export class PgSettingsStore implements SettingsStore {
          WHERE id = $1 AND current_version = $2`,
         [id, next.expectedVersion],
       );
-      if (moved.rowCount !== 1) {
-        await client.query('ROLLBACK');
-        return false;
-      }
+      // Another save moved the document on: end the transaction by throwing, so nothing stays.
+      if (moved.rowCount !== 1) throw new VersionMoved();
       await client.query(
         `INSERT INTO smg.settings_versions (document_id, version, document, created_by, comment)
          VALUES ($1, $2, $3, $4, $5)`,
@@ -83,14 +82,12 @@ export class PgSettingsStore implements SettingsStore {
           next.comment,
         ],
       );
-      await client.query('COMMIT');
-      this.cache.delete(id);
       return true;
-    } catch (error) {
-      await client.query('ROLLBACK');
+    }).catch((error: unknown) => {
+      if (error instanceof VersionMoved) return false;
       throw error;
-    } finally {
-      client.release();
-    }
+    });
+    if (saved) this.cache.delete(id);
+    return saved;
   }
 }

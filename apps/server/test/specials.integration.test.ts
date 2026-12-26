@@ -254,11 +254,7 @@ describe('halving days', () => {
     expect((await admin.get('/api/v1/admin/halving-days')).json<unknown>()).toMatchObject({
       days: [{ day: today, token: 'SPRING', source: 'admin' }],
     });
-    const removed = await kit.harness.built.fastify.inject({
-      method: 'DELETE',
-      url: `/api/v1/admin/halving-days/${today}/SPRING`,
-      headers: { cookie: admin.cookie, 'x-csrf-token': admin.csrf },
-    });
+    const removed = await admin.del(`/api/v1/admin/halving-days/${today}/SPRING`);
     expect(removed.statusCode).toBe(204);
   }, 40_000);
 

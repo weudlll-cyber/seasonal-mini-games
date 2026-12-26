@@ -18,7 +18,7 @@ import { randomBytes } from 'node:crypto';
 
 import type pg from 'pg';
 
-import type { DbPool } from '../db/pool.js';
+import { inTransaction, type DbPool } from '../db/pool.js';
 import { hashPassword } from './password.js';
 
 interface NewAccount {
@@ -32,33 +32,23 @@ type RegisterResult = { readonly ok: true; readonly id: string } | { readonly ok
 
 export async function registerAccount(pool: DbPool, input: NewAccount): Promise<RegisterResult> {
   const passwordHash = await hashPassword(input.password);
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
+  return inTransaction(pool, async (client) => {
     const inserted = await client.query<{ id: string }>(
       `INSERT INTO smg.accounts (email, password_hash, display_name, display_name_key)
        VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING RETURNING id`,
       [input.email, passwordHash, input.displayName, input.displayName],
     );
     const id = inserted.rows[0]?.id;
-    if (id === undefined) {
-      await client.query('ROLLBACK');
-      return { ok: false };
-    }
+    // Nothing was written when the e-mail or name is taken, so the empty transaction ends clean.
+    if (id === undefined) return { ok: false };
     for (const role of ['player', ...(input.roles ?? [])]) {
       await client.query('INSERT INTO smg.role_assignments (account_id, role_id) VALUES ($1, $2)', [
         id,
         role,
       ]);
     }
-    await client.query('COMMIT');
     return { ok: true, id };
-  } catch (error) {
-    await client.query('ROLLBACK');
-    throw error;
-  } finally {
-    client.release();
-  }
+  });
 }
 
 // A first login through a host's identity: no e-mail, no password, the `player` role, inside

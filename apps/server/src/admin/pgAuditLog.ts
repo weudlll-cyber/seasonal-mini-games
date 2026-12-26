@@ -16,7 +16,7 @@ import type { AuditActor, AuditEntry, AuditLog } from '@smg/application';
 import type { AuditEntryView } from '@smg/contracts';
 import { brokenLink, chainHash, type AuditRecord } from '@smg/domain';
 
-import type { DbPool } from '../db/pool.js';
+import { inTransaction, type DbPool } from '../db/pool.js';
 
 // pg_advisory_xact_lock key of the audit chain ("smg audit" as a number).
 const CHAIN_LOCK = 0x736d6761;
@@ -52,9 +52,7 @@ export class PgAuditLog implements AuditLog {
   constructor(private readonly pool: DbPool) {}
 
   async append(actor: AuditActor, entry: AuditEntry): Promise<void> {
-    const client = await this.pool.connect();
-    try {
-      await client.query('BEGIN');
+    await inTransaction(this.pool, async (client) => {
       await client.query('SELECT pg_advisory_xact_lock($1)', [CHAIN_LOCK]);
       const last = await client.query<{ hash: Buffer }>(
         'SELECT hash FROM smg.audit_log ORDER BY id DESC LIMIT 1',
@@ -90,13 +88,7 @@ export class PgAuditLog implements AuditLog {
           Buffer.from(hash),
         ],
       );
-      await client.query('COMMIT');
-    } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally {
-      client.release();
-    }
+    });
   }
 
   async list(filter: {

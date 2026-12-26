@@ -7,7 +7,8 @@
  *                 its thresholds and the trend; comment lines without an early repeat and with
  *                 the season's own lines (property); the public answers of the Leaf Fall rule
  *                 (O37) by mode, visibility and Frost cut; the distinct uniform draw (property);
- *                 the closest miss with ties and without a winner; the shared setting keys.
+ *                 the closest miss with ties and without a winner; each player's best guess with
+ *                 a tie; the shared setting keys.
  * Depends on:     fast-check, vitest, @smg/game-sdk (crypto entry), ./fakes, ./index
  * Spec:           docs/spec/04-software-architecture.md §4.7; docs/spec/09-testing-strategy.md §2
  */
@@ -18,6 +19,7 @@ import { describe, expect, it } from 'vitest';
 import { TOY_LINES, toyInput, ToyTable } from './fakes.js';
 import {
   allSecrets,
+  bestGuessesBy,
   closestMissBy,
   COMMENTS_DEF,
   commentPicker,
@@ -178,6 +180,26 @@ describe('the closest miss', () => {
     expect(closestMissBy(t.state, hit, () => 0)).toEqual({ playerId: 'a', value: 7, distance: 0 });
     t.play('a', 10);
     expect(closestMissBy(t.state, hit, () => 0)).toBeNull();
+  });
+});
+
+describe("each player's best guess", () => {
+  it('is the smallest distance of their guesses, the earlier on a tie, none without a guess', () => {
+    const t = new ToyTable(toyInput('shared', { repeatGuessRejected: false }), {
+      mode: 'shared',
+      value: 10,
+    });
+    t.play('a', 7);
+    t.play('a', 13);
+    t.play('b', 20);
+    t.play('b', 11);
+    const best = bestGuessesBy(t.state, (g) => Math.abs(g.value - 10));
+    // a's 7 and 13 are both 3 away: the first one (index 0) is kept; b's 11 beats its 20.
+    expect(best).toMatchObject([
+      { playerId: 'a', index: 0, distance: 3 },
+      { playerId: 'b', index: 1, distance: 1 },
+    ]);
+    expect(best.some((b) => b.playerId === 'c')).toBe(false);
   });
 });
 

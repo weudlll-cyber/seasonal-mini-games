@@ -151,11 +151,11 @@ export class GuessLimits {
   }
 
   // Socket and HTTP guesses of one account share this limit; HTTP adds its own per session.
-  allow(accountId: string | null, playerKey: string, httpSession?: string): boolean {
+  allow(accountId: string, httpSession?: string): boolean {
     const ok =
-      this.account.take(playerKey).allowed &&
+      this.account.take(accountId).allowed &&
       (httpSession === undefined || this.http.take(httpSession).allowed);
-    if (!ok && accountId !== null) this.signal(accountId, 'rateLimited', 'guess flood');
+    if (!ok) this.signal(accountId, 'rateLimited', 'guess flood');
     return ok;
   }
 

@@ -208,11 +208,7 @@ async function checkDeliveriesThenRemove(endpointId: string): Promise<void> {
   expect((await admin.get('/api/v1/admin/webhooks')).json<unknown>()).toMatchObject({
     endpoints: [{ lastDelivery: { status: 'delivered' } }],
   });
-  const removed = await kit.harness.built.fastify.inject({
-    method: 'DELETE',
-    url: `/api/v1/admin/webhooks/${endpointId}`,
-    headers: { cookie: admin.cookie, 'x-csrf-token': admin.csrf },
-  });
+  const removed = await admin.del(`/api/v1/admin/webhooks/${endpointId}`);
   expect(removed.statusCode).toBe(204);
 }
 
