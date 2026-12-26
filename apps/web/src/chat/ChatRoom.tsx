@@ -17,7 +17,8 @@
  *                 room's newest line of any kind for its bar; a screen that writes from
  *                 elsewhere gets the room's writing part, which it shows with this file's
  *                 `Writer` (the docked chat's phone bar, T363).
- * Depends on:     react, @seasonal/kit/react (useDockArrivals, useScrollTabStop),
+ * Depends on:     react, @seasonal/kit/react (useDockArrivals, useDockSight, useDockView,
+ *                 useScrollTabStop),
  *                 @smg/contracts (views), ../round/PlayerName, ../shell/session, ./chatArrivals,
  *                 ./ModActions, ./useChat
  * Used by:        ./ChatPanel, ../match/DockedMatch (Writer)

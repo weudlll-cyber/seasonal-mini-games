@@ -68,10 +68,6 @@ export const setupProblems = (error: unknown, shown: readonly string[]): FormPro
     error instanceof ApiError ? codeText(error.code) : 'The round could not be created.',
   );
 
-// One setting as a field, its label and help from the definition (the same words wherever it is
-// shown); the bounds are the document's when there is one, else the definition's. A number
-// is checked with the setting's own check, its sentence under the field (O74); `problem` is
-// the server's for this field.
 // A field's words and value with the game's word on it (T335).
 function shownOf(p: {
   def: SettingDef;
@@ -84,6 +80,10 @@ function shownOf(p: {
   return { common, value: p.state?.value ?? p.value };
 }
 
+// One setting as a field, its label and help from the definition (the same words wherever it is
+// shown); the bounds are the document's when there is one, else the definition's. A number
+// is checked with the setting's own check, its sentence under the field (O74); `problem` is
+// the server's for this field.
 export function Field(p: {
   def: SettingDef;
   doc?: Doc;
@@ -251,9 +251,9 @@ export const fieldStateOf = (
   values: Readonly<Record<string, SettingValue>>,
 ) => gameFieldState(match.gameId, values, match.series == null);
 
-// The host's fields of the round's season: Heatwave's only for summer (O63).
-// The settings document's bounds in force where there is one (the host menu); the Quick Test
-// has the definitions' own (T208).
+// The host's fields of the round's season (Heatwave's only for summer, O63), with the settings
+// document's bounds in force where there is one (the host menu); the Quick Test has the
+// definitions' own (T208).
 export function HostFields(p: {
   readonly fields: readonly SettingDef[];
   readonly doc?: MatchDetailsView['nextRoundDefaults'] & object;

@@ -123,7 +123,7 @@ html[data-sk-view='phone'] .sk-game-bar .round-season {
   min-height: var(--sk-hit-target);
 }
 
-/* The phone layout (./useRoundView): a panel is a sheet from the row under the bar to the one
+/* The phone layout (`data-view`, ./FocusShell): a panel is a sheet from the row under the bar to the one
    above the action dock (the grid's last), so the dock stays in view and usable (O48). */
 .round-live[data-view='phone'] > .focus-panel {
   z-index: 40;

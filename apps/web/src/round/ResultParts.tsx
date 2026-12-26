@@ -16,7 +16,6 @@
  *                 round's table has only Player and Points, its winners first, then the rest,
  *                 each in name order: nobody is placed, and no count of a player's choices is
  *                 shown, which would show their switches (02e §9, T343).
- *                 Moved out of ./ResultScreen to keep each file under the size limit.
  * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), @seasonal/kit/react (useDockView), @smg/ui (highlight),
  *                 ../season/*, ./PlayerName
  * Used by:        ./ResultScreen

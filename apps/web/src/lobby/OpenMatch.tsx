@@ -11,8 +11,9 @@
  *                 page, so their values are sent whether it is open or closed, and a field the
  *                 browser finds invalid or the server refuses opens it and takes the focus. Sends
  *                 `POST /matches` and goes to the new match, a refusal in plain words. The form
- *                 is a Tab stop while it scrolls inside its column (`useScrollTabStop`).
+ *                 is a Tab stop while it scrolls inside its column (`useScrollingBox`).
  * Depends on:     react, @seasonal/kit/react, @smg/contracts, ../components/fields,
+ *                 ../components/useScrollingBox,
  *                 ../match/formHelp, ../round/roundText, ../shell/http, ../shell/router, ./games
  * Used by:        ./Lobby
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
@@ -161,8 +162,8 @@ function useOpenForm(games: ReturnType<typeof useGames>) {
 export function OpenMatch(): ReactElement {
   const games = useGames();
   const { choice, switches, problem, open } = useOpenForm(games);
-  // The form is a Tab stop while it scrolls inside its column (../shell/pageFits.css), and says
-  // "More below" where its content continues.
+  // The form is a Tab stop while it scrolls inside its column, and says "More below" where its
+  // content continues (../components/useScrollingBox).
   const attach = useScrollingBox();
   const fold = useDisclosure();
   const { panel, onInvalid } = useFoldFocus(fold, problem);

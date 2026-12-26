@@ -10,7 +10,7 @@
  *                 commits are made or the branch changes names what it serves now, not what was
  *                 checked out at its start. A tree with changes to tracked files is marked: pictures
  *                 taken before their work was committed named the commit before it, as if they
- *                 showed that one (the fix round's item 1). A Docker build has no .git: the release
+ *                 showed that one. A Docker build has no .git: the release
  *                 passes the commit in SMG_BUILD_COMMIT and the tree counts as unchanged.
  * Depends on:     vite, node:child_process, git
  * Used by:        ./vite.config.ts

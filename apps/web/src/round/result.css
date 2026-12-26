@@ -116,14 +116,14 @@ html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-table td:firs
 
 /* The name block starts on the icon's line (its narrowest) and grows to the cell's width, and wraps
    its steps under the name where that is not enough; the bust stays beside them. No `max-width:
-   max-content`: WebKit takes the widest item for it (journey 19). */
+   max-content`: WebKit takes the widest item for it. */
 .round-player .player-named {
   flex: 1 1 min-content;
 }
 
 /* The name, "(you)" and the steps flow as inline boxes, which wrap where the cell is narrow: a wrapping
    flex container's max-content is the widest item in WebKit (the sum in Chromium), so the label shrank to
-   the name and the steps always went to a line of their own there (journey 19). `top` keeps the line as
+   the name and the steps always went to a line of their own there. `top` keeps the line as
    high as its tallest box. */
 .round-player .player-label {
   display: block;
@@ -232,7 +232,7 @@ html[data-sk-view='phone'] .round-short {
   display: inline;
 }
 
-/* The icon, the name and "(you)" closer: "dev-host (you)" whole at 390 px (night 8). */
+/* The icon, the name and "(you)" closer: "dev-host (you)" whole at 390 px. */
 html[data-sk-view='phone'] .round-player {
   gap: 0.25rem;
 }

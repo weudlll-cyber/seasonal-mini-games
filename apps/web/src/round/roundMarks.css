@@ -7,8 +7,7 @@
  *                 one, hollow for a miss, in the answer's colour) and a guess drawn as colour
  *                 dots in order (T143), each with one grey ring for every colour, as on the wire
  *                 swatches (T139); a tagged row's highlight (O62): the highlighted player's
- *                 rows ringed, the others faded. Moved out of the list's styles (now ./roundRows.css) to keep each file under the size
- *                 limit. Colours only from @smg/ui tokens and the game's own fills.
+ *                 rows ringed, the others faded. Colours only from @smg/ui tokens and the game's own fills.
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/02b-game-safecracker.md §10
  */
 /* Pegs before an answer's words: filled for a hit, ringed for a near one, hollow for a miss. */

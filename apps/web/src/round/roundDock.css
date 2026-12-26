@@ -3,9 +3,8 @@
  * @module web/round
  * @brief  The round view's special line, the phone's info line, the action dock and its notices.
  *
- * Responsibility: the second half of ./round.css, moved out to keep each file under the size
- *                 limit; its rules are unchanged and in the same order, and it is imported right
- *                 after ./round.css (./RoundScreen). The special's sentence in the season's frame
+ * Responsibility: the second half of ./round.css, imported right
+ *                 after it (./RoundScreen). The special's sentence in the season's frame
  *                 (the info column's line and the phone sheet's), the phone's info line (48 px,
  *                 its parts side by side and never cut, T150, T449), the dock the game's input
  *                 sits in, the solved or timed-out notice (O25, O71), the inactivity countdown
