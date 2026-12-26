@@ -17,24 +17,22 @@
  *                 phone's others' line breaks between players, never inside one, and beside a
  *                 board keeps one line's room, the rest "+N more" (O141).
  * Depends on:     vitest, @testing-library/react, @smg/contracts, ./fakes, ./InputRow,
- *                 ./OthersLine, ./roundText, ./roundRows.css and ./round.css (read as text)
+ *                 ./OthersLine, ./roundText, ../testing/css, ./roundRows.css and ./round.css (read
+ *                 as text)
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12; docs/spec/02d-game-seasonal-target.md §9, §11
  */
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
 import type { RoundStateView } from '@smg/contracts';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { readCss } from '../testing/css.js';
 import { ended } from './fakes.js';
 import { InputRow } from './InputRow.js';
 import { OthersLine } from './OthersLine.js';
 import { codeText, endHeadline, guessRefusal, marginText, platformLine } from './roundText.js';
 
-const HERE = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
-const logCss = readFileSync(path.join(HERE, 'roundRows.css'), 'utf8');
-const roundCss = readFileSync(path.join(HERE, 'round.css'), 'utf8');
+const logCss = readCss(import.meta.url, 'roundRows.css');
+const roundCss = readCss(import.meta.url, 'round.css');
 
 afterEach(() => {
   cleanup();

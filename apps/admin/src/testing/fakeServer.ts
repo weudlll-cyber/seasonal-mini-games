@@ -1,15 +1,17 @@
 /**
- * @file   apps/admin/src/integration/fakeServer.ts
- * @module admin/integration
- * @brief  For the Integration area's tests: a fake API in place of `fetch`, and the steps
- *         a test takes on the page.
+ * @file   apps/admin/src/testing/fakeServer.ts
+ * @module admin/testing
+ * @brief  For the admin app's tests: a fake API in place of `fetch`, and the steps a test takes
+ *         on the page.
  *
  * Responsibility: answer each call with what the test's handler returns for its method and
  *                 path (204 without a body by default) and record every call with its body,
  *                 so a test checks what the screen sent; type into a labelled field, click a
  *                 button by its name, confirm the open dialog, and let the answers arrive.
  * Depends on:     vitest, @testing-library/react
- * Used by:        ./providers.test, ./origins.test, ./webhooks.test, ../audit/audit.test
+ * Used by:        ../integration/providers.test, ../integration/origins.test,
+ *                 ../integration/webhooks.test, ../audit/audit.test, ../live/livePage.test,
+ *                 ../live/roundPanel.test, ../admin.test
  * Spec:           docs/spec/09-testing-strategy.md §1
  */
 import { act, fireEvent, screen } from '@testing-library/react';
@@ -37,7 +39,7 @@ export function fakeServer(answer: (call: Call) => Answer | undefined): Call[] {
     };
     calls.push(call);
     const a = answer(call) ?? { status: 204 };
-    // What ../http reads of a response, settled in microtasks: a real `Response` parses its
+    // What ../http.ts reads of a response, settled in microtasks: a real `Response` parses its
     // body through a stream over several turns of the event loop, more on a busy machine,
     // so `flush` let a full test run miss an answer (play-test clean state, piece 3).
     const reply = {

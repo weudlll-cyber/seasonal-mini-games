@@ -8,12 +8,13 @@
  *                 viewer's highlighted, the viewer's neighbourhood when the viewer is not on
  *                 the first page, the team board, "Show more", a board for one game (O44) and
  *                 the empty sentence.
- * Depends on:     vitest, @testing-library/react, ./fakes, ./LeaderboardPage
+ * Depends on:     vitest, @testing-library/react, ./fakes, ./LeaderboardPage, ../testing/dom
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §10; docs/spec/09-testing-strategy.md §2
  */
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { cleanup, fireEvent, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { settle } from '../testing/dom.js';
 import { allTime, row, rowsOf, serve, show, winter } from './fakes.js';
 import { LeaderboardPage } from './LeaderboardPage.js';
 
@@ -68,9 +69,7 @@ describe('the leaderboard', () => {
       ],
     });
     fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 0));
-    });
+    await settle(1);
     expect(rowsOf('board')).toEqual(['1Walter30123', '51Anna (you)2123']);
     expect(screen.queryByRole('button', { name: 'Show more' })).toBeNull();
     expect(screen.queryByTestId('board-around')).toBeNull();

@@ -93,8 +93,8 @@ describe('a game that draws its own result', () => {
   });
 });
 
-// 160 players, the viewer far down: a desktop's panel opens at its top with their row stuck to its
-// foot; a phone's starts with their own line and does not scroll.
+// 160 players, the viewer far down: a desktop's panel opens at its top (scrollTop 0), the viewer's
+// row pinned by the kit's copy; a phone's starts with their own line and does not scroll.
 describe('the standings of 160 players (MG-N8)', () => {
   const many: MatchStandingView[] = Array.from({ length: 160 }, (_, i) => ({
     playerKey: `p${String(i + 1)}`,

@@ -8,15 +8,16 @@
  *                 settle; `rowsOf` reads a table's rows; the all-time and a season's period and
  *                 a board row. Split out of the former boards.test so each test file keeps to
  *                 one subject (night 7).
- * Depends on:     vitest, @testing-library/react, ../shell/session
+ * Depends on:     vitest, @testing-library/react, ../shell/session, ../testing/dom
  * Used by:        ./leaderboard.test, ./profile.test, ./verify.test
  * Spec:           docs/spec/09-testing-strategy.md §2
  */
-import { act, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { vi } from 'vitest';
 
 import { SessionProvider } from '../shell/session.js';
+import { settle } from '../testing/dom.js';
 
 export type Answer = readonly [status: number, body: unknown];
 
@@ -45,11 +46,7 @@ export function serve(routes: Readonly<Record<string, Answer>>): string[] {
 export async function show(page: ReactElement): Promise<void> {
   render(<SessionProvider>{page}</SessionProvider>);
   // Let the loads and the browser's hash settle.
-  for (let i = 0; i < 5; i += 1) {
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 0));
-    });
-  }
+  await settle(5);
 }
 
 export const rowsOf = (testId: string) =>

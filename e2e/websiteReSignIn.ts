@@ -6,8 +6,8 @@
  * Responsibility: the open page signs in on its own when an answer tells it the session ended
  *                 (an answer with the ended-session header sends it through the sign-in route,
  *                 DECISIONS T282); else its next load does. A reload while that navigation runs
- *                 aborts it ("Not attached to an active page", CI on b53055e; and the page
- *                 stayed a guest after the abort, CI run 46983596551: the page's own request to
+ *                 aborts it ("Not attached to an active page"; and the page
+ *                 stayed a guest after the abort: the page's own request to
  *                 the sign-in route "aborted" in the same moment as the first reload). Signed out
  *                 is exactly the moment the page starts its own navigation, so the page gets a
  *                 few seconds of its own first; only then the next load is made, and a failed
