@@ -15,6 +15,10 @@ import type { SettingDef } from '@smg/game-sdk';
 
 const GAME_ADMIN = 'settings.game.edit';
 
+// The seconds a new account (younger than `chat.newAccountSlowModeHours`) waits between messages;
+// the server's spam control and the setting's help text both say it.
+export const NEW_ACCOUNT_GAP_S = 10;
+
 export const chat: readonly SettingDef[] = [
   {
     key: 'chat.maxLength',
@@ -92,7 +96,7 @@ export const chat: readonly SettingDef[] = [
     key: 'chat.newAccountSlowModeHours',
     kind: 'int',
     label: 'Slow mode for new accounts',
-    help: 'Accounts younger than this wait 10 s between messages; 0 is off.',
+    help: `Accounts younger than this wait ${String(NEW_ACCOUNT_GAP_S)} s between messages; 0 is off.`,
     default: 24,
     min: 0,
     max: 168,

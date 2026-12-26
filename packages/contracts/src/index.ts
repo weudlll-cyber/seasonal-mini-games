@@ -19,6 +19,7 @@
 // First, before any schema is created (DECISIONS T178).
 import './withoutEval.js';
 
+export { NEW_ACCOUNT_GAP_S } from './settings/chat.js';
 export {
   IN_SEASON_POLL_DEFAULT_S,
   MATCH_PLAYERS_MAX,
