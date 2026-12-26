@@ -10,7 +10,8 @@
  *                 that cuts never exceed wires; and that this game has no halving (02c §8.5): a
  *                 halving day runs a normal season round. The platform's round keys come first
  *                 in the document (game-sdk).
- * Depends on:     @smg/game-sdk (SettingDef, GameSettings), @smg/guess-engine (shared keys)
+ * Depends on:     @smg/game-sdk (SettingDef, GameSettings), @smg/guess-engine (shared keys),
+ *                 ./wires (PALETTE, MAX_CUTS: the limits of the two keys)
  * Used by:        ./module, ./state, ./index, ../web/index (forms)
  * Spec:           docs/spec/08-admin-settings.md §3.2; docs/spec/02c-game-bomb-defusal.md §3, §8.5
  */
@@ -23,6 +24,8 @@ import {
   visibilityDef,
   type GuessConfig,
 } from '@smg/guess-engine';
+
+import { MAX_CUTS, PALETTE } from './wires.js';
 
 export interface BdConfig extends GuessConfig {
   readonly wires: number;
@@ -41,10 +44,10 @@ const defs: readonly SettingDef[] = [
     key: 'bomb.wires',
     kind: 'int',
     label: 'Wires',
-    help: 'How many wires the bomb has: the first ones of red, blue, yellow, green, white, black, orange, purple.',
+    help: `How many wires the bomb has: the first ones of ${PALETTE.join(', ')}.`,
     default: 6,
     min: 4,
-    max: 8,
+    max: PALETTE.length,
     unit: '',
     ...confirmed,
     ...host,
@@ -56,7 +59,7 @@ const defs: readonly SettingDef[] = [
     help: 'How many different wires must be cut in the right order; at most the number of wires.',
     default: 4,
     min: 3,
-    max: 6,
+    max: MAX_CUTS,
     unit: '',
     ...confirmed,
     ...host,
@@ -70,10 +73,8 @@ const defs: readonly SettingDef[] = [
     min: 0,
     max: 30,
     unit: 's',
-    status: 'owner',
     // The host chooses it (O40), for each round (O65).
-    decision: 'O65',
-    spec: '08 §3.2',
+    ...confirmed,
     ...host,
   },
   visibilityDef(
