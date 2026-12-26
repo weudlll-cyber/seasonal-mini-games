@@ -9,7 +9,7 @@
  *                 unique display name from `name`; `last_claims` keeps `name` and `links` (07 §4)
  *                 and mapped roles are recomputed, never security_admin or super_admin (Bingo 07 §2.1).
  * Depends on:     pg, ../db/pool, ../auth/accounts, ./jwt, ./keys, ./providers
- * Used by:        ../http/routes/handoff, ../auth/websiteAccounts (nameCandidates, applyRoles)
+ * Used by:        ../http/routes/handoff, ../auth/websiteAccounts (claimName, applyRoles)
  * Spec:           docs/spec/07-integration.md §1, §4; Bingo 07 §2.1, §2.2; Bingo 03 §4
  */
 import { randomBytes } from 'node:crypto';
@@ -67,14 +67,28 @@ async function spend(c: pg.PoolClient, issuer: string, claims: HandoffClaims): P
   if (r.rowCount === 0) throw new HandoffRefused('token already used');
 }
 
-async function newAccount(c: pg.PoolClient, name: string | null): Promise<string> {
+// How many taken names are tried before giving up (the first is the plain name, then -2 … -20).
+const MAX_NAME_TRIES = 30;
+
+// The first of the name candidates for `wanted` that `tryOne` takes (it returns null for a name
+// that is taken); null when the tries run out.
+export async function claimName<T>(
+  wanted: string | null,
+  tryOne: (candidate: string) => Promise<T | null>,
+): Promise<T | null> {
   let tries = 0;
-  for (const candidate of nameCandidates(name)) {
-    const id = await createLinkedAccount(c, candidate);
-    if (id !== null) return id;
-    if ((tries += 1) > 30) break;
+  for (const candidate of nameCandidates(wanted)) {
+    const got = await tryOne(candidate);
+    if (got !== null) return got;
+    if ((tries += 1) > MAX_NAME_TRIES) break;
   }
-  throw new HandoffRefused('no free display name');
+  return null;
+}
+
+async function newAccount(c: pg.PoolClient, name: string | null): Promise<string> {
+  const id = await claimName(name, (candidate) => createLinkedAccount(c, candidate));
+  if (id === null) throw new HandoffRefused('no free display name');
+  return id;
 }
 
 // The linked account (created on first login) with the claims of this login stored.
