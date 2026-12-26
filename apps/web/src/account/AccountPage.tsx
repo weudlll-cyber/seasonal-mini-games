@@ -20,7 +20,7 @@ import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { api } from '../shell/http.js';
 import { useSession } from '../shell/session.js';
-import { accountError, passwordText } from './accountText.js';
+import { PASSWORD_HINT, accountError, passwordLength, passwordText } from './accountText.js';
 import { DeleteAccount } from './DeleteAccount.js';
 import { ExportData } from './ExportData.js';
 import { AccountField, FormError } from './formParts.js';
@@ -36,8 +36,10 @@ interface Passwords {
 const EMPTY: Passwords = { current: '', next: '', again: '' };
 
 function problem(p: Passwords): string | null {
-  const length = p.next.length < 12 ? 'tooShort' : p.next.length > 128 ? 'tooLong' : null;
-  return passwordText(length) ?? (p.next === p.again ? null : 'The two new passwords differ.');
+  return (
+    passwordText(passwordLength(p.next)) ??
+    (p.next === p.again ? null : 'The two new passwords differ.')
+  );
 }
 
 export function AccountPage(): ReactElement {
@@ -133,7 +135,7 @@ function PasswordFields(p: {
         autoComplete="new-password"
         value={p.values.next}
         testId="password-next"
-        hint="At least 12 characters."
+        hint={`${PASSWORD_HINT}.`}
         onChange={set('next')}
       />
       <AccountField

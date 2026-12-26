@@ -31,14 +31,27 @@ export function registerProblem(v: RegisterValues): string | null {
     return 'The display name needs 3 to 24 letters or digits (also _ . or -), no spaces.';
   }
   if (!EMAIL.test(v.email.trim())) return 'Please enter an e-mail address.';
-  return passwordText(
-    v.password.length < 12 ? 'tooShort' : v.password.length > 128 ? 'tooLong' : null,
-  );
+  return passwordText(passwordLength(v.password));
 }
 
+// The server's length rule for a password (it also refuses common ones), the one place here.
+export const PASSWORD_MIN = 12;
+export const PASSWORD_MAX = 128;
+
+export function passwordLength(password: string): 'tooShort' | 'tooLong' | null {
+  if (password.length < PASSWORD_MIN) return 'tooShort';
+  return password.length > PASSWORD_MAX ? 'tooLong' : null;
+}
+
+export const PASSWORD_HINT = `At least ${String(PASSWORD_MIN)} characters`;
+
 export function passwordText(reason: string | null): string | null {
-  if (reason === 'tooShort') return 'The password needs at least 12 characters.';
-  if (reason === 'tooLong') return 'The password can have at most 128 characters.';
+  if (reason === 'tooShort') {
+    return `The password needs at least ${String(PASSWORD_MIN)} characters.`;
+  }
+  if (reason === 'tooLong') {
+    return `The password can have at most ${String(PASSWORD_MAX)} characters.`;
+  }
   if (reason === 'tooCommon') return 'This password is too common. Please choose another.';
   return null;
 }
