@@ -93,14 +93,18 @@ const listening = (port) =>
     probe.once('error', () => answer(false));
   });
 
+const QUIET_POLL_MS = 500; // between two looks at the preview's ports
+const QUIET_LIMIT_MS = 60_000; // how long the ports may stay busy before the run goes on
+const DROP_GRACE_MS = 3_000; // for the preview's last step, dropping its database
+
 // The preview stops after the run and drops its database as it does: a run started at once would find
 // its database dropped under it. Wait until both ports are quiet, then a moment for that last step.
 async function untilStopped(site) {
-  const end = Date.now() + 60_000;
+  const end = Date.now() + QUIET_LIMIT_MS;
   while (Date.now() < end && ((await listening(site)) || (await listening(site + 1)))) {
-    await sleep(500);
+    await sleep(QUIET_POLL_MS);
   }
-  await sleep(3_000);
+  await sleep(DROP_GRACE_MS);
 }
 
 // The kit build to put in: a tarball (`file:`) or a folder (`link:`), by one `overrides` line.
@@ -109,7 +113,11 @@ function useKit(kit) {
   const spec = `${statSync(kit).isDirectory() ? 'link' : 'file'}:${path}`;
   const file = resolve(ROOT, 'pnpm-workspace.yaml');
   const text = readFileSync(file, 'utf8');
-  writeFileSync(file, text.replace(/^overrides:\n/m, `overrides:\n  '@seasonal/kit': '${spec}'\n`));
+  const line = /^overrides:\r?\n/m;
+  if (!line.test(text))
+    throw new Error('pnpm-workspace.yaml has no `overrides:` key to put the kit in');
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  writeFileSync(file, text.replace(line, `overrides:${eol}  '@seasonal/kit': '${spec}'${eol}`));
 }
 
 const given = args(process.argv.slice(2));
