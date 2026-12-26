@@ -14,7 +14,7 @@
  * Used by:        ./ModerationPage
  * Spec:           Bingo 11 §1, §3.5; Bingo 03 §12; Bingo 05 §3
  */
-import type { ChatSanctionView } from '@smg/contracts';
+import { DISPLAY_NAME_MAX, type ChatSanctionView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
@@ -110,7 +110,13 @@ function NewSanction({ open }: { readonly open: (r: ConfirmRequest) => void }): 
   const where = kind === 'mute' || scope.trim() === '' ? 'global' : scope.trim();
   return (
     <div className="smg-row">
-      <TextInput label="Display name" visible value={name} onChange={setName} maxLength={24} />
+      <TextInput
+        label="Display name"
+        visible
+        value={name}
+        onChange={setName}
+        maxLength={DISPLAY_NAME_MAX}
+      />
       <label className="sk-field">
         <span>Kind</span>
         <select

@@ -14,7 +14,12 @@
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1, §3.2; Bingo 05 §2.4, §3
  */
 import type { AuditLog } from '@smg/application';
-import { AdjustmentBody, type LeaderboardPageView } from '@smg/contracts';
+import {
+  AdjustmentBody,
+  DISPLAY_NAME_MAX,
+  DISPLAY_NAME_MIN,
+  type LeaderboardPageView,
+} from '@smg/contracts';
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import { z } from 'zod';
 
@@ -42,7 +47,9 @@ const boardOf = (periodId: string, game: string | undefined) => ({
   periodId,
   game: game ?? null,
 });
-const playerParams = z.object({ displayName: z.string().min(3).max(24) });
+const playerParams = z.object({
+  displayName: z.string().min(DISPLAY_NAME_MIN).max(DISPLAY_NAME_MAX),
+});
 
 interface LeaderboardRouteDeps {
   readonly pool: DbPool;

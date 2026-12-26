@@ -8,12 +8,13 @@
  *                 (provider, sub) only, never by e-mail, or created on first login with a valid,
  *                 unique display name from `name`; `last_claims` keeps `name` and `links` (07 §4)
  *                 and mapped roles are recomputed, never security_admin or super_admin (Bingo 07 §2.1).
- * Depends on:     pg, ../db/pool, ../auth/accounts, ./jwt, ./keys, ./providers
+ * Depends on:     pg, @smg/contracts (display-name bounds), ../db/pool, ../auth/accounts, ./jwt, ./keys, ./providers
  * Used by:        ../http/routes/handoff, ../auth/websiteAccounts (claimName, applyRoles)
  * Spec:           docs/spec/07-integration.md §1, §4; Bingo 07 §2.1, §2.2; Bingo 03 §4
  */
 import { randomBytes } from 'node:crypto';
 
+import { DISPLAY_NAME_MAX, DISPLAY_NAME_MIN } from '@smg/contracts';
 import type pg from 'pg';
 
 import { createLinkedAccount } from '../auth/accounts.js';
@@ -43,19 +44,28 @@ export function mappedRoles(
   return [...new Set(roles)];
 }
 
-// Display names to try for a new account: the `name` claim made valid (3–24 letters, digits,
-// `_.-`), then with -2, -3, …, then with a random suffix.
+// Names tried with a number after the plain one: -2 … -20.
+const LAST_NUMBER = 20;
+// The random suffix: "-" and six hex digits, which the base leaves room for.
+const SUFFIX_BYTES = 3;
+const SUFFIX_LENGTH = 1 + SUFFIX_BYTES * 2;
+
+// Display names to try for a new account: the `name` claim made valid (the display-name rule of
+// @smg/contracts), then with -2, -3, …, then with a random suffix.
 export function* nameCandidates(name: string | null): Generator<string> {
   const cleaned = (name ?? '')
     .normalize('NFKC')
     .trim()
     .replace(/\s+/g, '_')
     .replace(/[^\p{L}\p{N}_.-]/gu, '')
-    .slice(0, 24);
-  const base = cleaned.length >= 3 ? cleaned : 'player';
+    .slice(0, DISPLAY_NAME_MAX);
+  const base = cleaned.length >= DISPLAY_NAME_MIN ? cleaned : 'player';
   yield base;
-  for (let n = 2; n <= 20; n += 1) yield `${base.slice(0, 24 - String(n).length - 1)}-${String(n)}`;
-  for (;;) yield `${base.slice(0, 17)}-${randomBytes(3).toString('hex')}`;
+  for (let n = 2; n <= LAST_NUMBER; n += 1) {
+    yield `${base.slice(0, DISPLAY_NAME_MAX - String(n).length - 1)}-${String(n)}`;
+  }
+  const room = DISPLAY_NAME_MAX - SUFFIX_LENGTH;
+  for (;;) yield `${base.slice(0, room)}-${randomBytes(SUFFIX_BYTES).toString('hex')}`;
 }
 
 async function spend(c: pg.PoolClient, issuer: string, claims: HandoffClaims): Promise<void> {
@@ -67,7 +77,8 @@ async function spend(c: pg.PoolClient, issuer: string, claims: HandoffClaims): P
   if (r.rowCount === 0) throw new HandoffRefused('token already used');
 }
 
-// How many taken names are tried before giving up (the first is the plain name, then -2 … -20).
+// How many taken names are tried before giving up (the first is the plain name, then -2 … -20,
+// then random suffixes).
 const MAX_NAME_TRIES = 30;
 
 // The first of the name candidates for `wanted` that `tryOne` takes (it returns null for a name

@@ -25,7 +25,7 @@
  * Spec:           docs/spec/05-security-threat-model.md §1, §2; Bingo 05 §2.1; Bingo 03 §2.1, §2.3, §3, §13
  */
 import { FailureBrake, RateLimiter, type SessionEnds, type Attempt } from '@seasonal/kit/server';
-import type { SessionView } from '@smg/contracts';
+import { DISPLAY_NAME, type SessionView } from '@smg/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { createHash } from 'node:crypto';
 
@@ -69,10 +69,7 @@ interface AuthDeps {
 
 const registerBody = z.object({
   email: z.email().max(254),
-  displayName: z
-    .string()
-    .trim()
-    .regex(/^[\p{L}\p{N}_.-]{3,24}$/u),
+  displayName: z.string().trim().regex(DISPLAY_NAME),
   password: z.string(),
 });
 const loginBody = z.object({ email: z.email().max(254), password: z.string().max(128) });
