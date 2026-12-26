@@ -31,6 +31,7 @@ import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { axeFinder, PHONE } from '@seasonal/kit/testing';
 
+import { WIDE } from './guessGames.js';
 import {
   feedHead,
   guessHttp,
@@ -50,7 +51,6 @@ import {
   type Person,
 } from './play.js';
 
-const WIDE = { width: 1280, height: 720 };
 const DRAFT = 'half a sentence';
 const list = (page: Page) => page.locator('.round-main');
 const choice = (page: Page, name: string) => page.getByRole('radio', { name: new RegExp(name) });
