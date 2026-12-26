@@ -25,7 +25,8 @@ import type { RoundRng } from './random.js';
 import type { SettingDef, SettingIssue, SettingValue } from './settings.js';
 
 export type SecretMode = 'shared' | 'individual';
-export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
+export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
+export type Season = (typeof SEASONS)[number];
 
 export interface GameMeta {
   // URL- and DB-safe, never reused.

@@ -37,6 +37,7 @@ export type {
   SpecialHooks,
   ViewCtx,
 } from './module.js';
+export { SEASONS } from './module.js'; // the four season names, the one list
 export { formatNumber } from './format.js';
 export { compareNames } from './names.js';
 export {

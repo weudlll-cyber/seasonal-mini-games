@@ -9,12 +9,13 @@
  *                 setting's key and sentence (ROUND_SETTINGS_INVALID, O74). Registered only
  *                 in development builds (SMG_DEV=1), like every development route. Replaces
  *                 Bingo's in-memory runner of the same name.
- * Depends on:     fastify, zod, ../../dev/demoMatch, ../../dev/quickTest, ../../match/play,
+ * Depends on:     fastify, zod, @smg/game-sdk (SEASONS), ../../dev/demoMatch, ../../dev/quickTest, ../../match/play,
  *                 ./heatwaveBody, ./inactivityBody, ./settingsBody
  * Used by:        ../app
  * Spec:           docs/spec/11-roadmap.md (phase 1 Quick Test); docs/spec/09-testing-strategy.md §1
  */
 import type { SettingsService } from '@smg/application';
+import { SEASONS } from '@smg/game-sdk';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 
@@ -56,7 +57,7 @@ export const quickTestBody = z
     // Bots wait this much longer after each guess (T154): a busy round with no early winner.
     botDelayS: z.number().int().min(0).max(120).default(0),
     seedText: z.string().trim().min(1).max(64).optional(),
-    season: z.enum(['spring', 'summer', 'autumn', 'winter']).optional(),
+    season: z.enum(SEASONS).optional(),
     // The chosen game's own round settings (O41); each is checked against the game's
     // definitions when the round is created, an unknown key refused (T121).
     // Heatwave's two in range as in the round form (O63, ./heatwaveBody, T208), and the

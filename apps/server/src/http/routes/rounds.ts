@@ -11,12 +11,13 @@
  *                 their number in the match, never by account id; the state adds `you`, the
  *                 viewer's own number (T104). Codes map to 409 / 422 / 429; a refused setting
  *                 answers 422 ROUND_SETTINGS_INVALID with its key and sentence (O74).
- * Depends on:     fastify, zod, ./heatwaveBody, ./inactivityBody, ./settingsBody, ../../match/*,
+ * Depends on:     fastify, zod, @smg/game-sdk (SEASONS), ./heatwaveBody, ./inactivityBody, ./settingsBody, ../../match/*,
  *                 ../../round/*
  * Used by:        ../app
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1, §4.3; docs/spec/02-game-guess-the-number.md §4, §10, §11
  */
 import type { Reply } from '@smg/domain';
+import { SEASONS } from '@smg/game-sdk';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 
@@ -32,8 +33,6 @@ import type { PgRoundStore } from '../../round/pgRoundStore.js';
 import { heatwaveSettings } from './heatwaveBody.js';
 import { inactivitySettings, warnBelowLimit } from './inactivityBody.js';
 import { settingsRefusal } from './settingsBody.js';
-
-const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 
 export const createRoundBody = z
   .object({

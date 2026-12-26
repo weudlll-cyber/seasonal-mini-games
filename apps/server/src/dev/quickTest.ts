@@ -27,7 +27,12 @@
  */
 import { createHash, randomBytes } from 'node:crypto';
 
-import { PHASED_ROUND_SETTINGS, PLATFORM_ROUND_SETTINGS, type Season } from '@smg/game-sdk';
+import {
+  PHASED_ROUND_SETTINGS,
+  PLATFORM_ROUND_SETTINGS,
+  SEASONS,
+  type Season,
+} from '@smg/game-sdk';
 import { roundRng } from '@smg/game-sdk/crypto';
 
 import { currentRoundId, matchById, openMatch, type MatchRow } from '../match/matches.js';
@@ -37,7 +42,6 @@ import { runBots, seededDraws } from './bots.js';
 import { DEMO_NAMES } from './demoMatch.js';
 import { botPlan, botPrefs } from './phasedBots.js';
 
-const SEASONS: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
 // From the lobby, the bots arrive one after another within about this time.
 const ARRIVAL_MS = 2_000;
 

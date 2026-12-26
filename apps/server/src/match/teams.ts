@@ -11,18 +11,16 @@
  *                 so anyone can recompute the placement (DECISIONS T82). The placed team is
  *                 then stored and fixed like a chosen one. A match without teams (O34) places
  *                 nobody, and its rounds run with the round setting `round.teamsOn` off.
- * Depends on:     node:crypto, @smg/game-sdk (RosterPlayer), ../db/pool, ./matches (types)
+ * Depends on:     node:crypto, @smg/game-sdk (RosterPlayer, SEASONS), ../db/pool, ./matches (types)
  * Used by:        ./play
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/03-seasonal-specials.md §5
  */
 import { createHash } from 'node:crypto';
 
-import type { RosterPlayer } from '@smg/game-sdk';
+import { SEASONS, type RosterPlayer } from '@smg/game-sdk';
 
 import type { DbPool } from '../db/pool.js';
 import type { MatchRow, PlayerRow, Team } from './matches.js';
-
-const TEAMS: readonly Team[] = ['spring', 'summer', 'autumn', 'winter'];
 
 export async function setTeam(
   pool: DbPool,
@@ -57,14 +55,14 @@ function placeTeams(
   roundId: string,
 ): { roster: RosterPlayer[]; placed: { playerKey: string; team: Team }[] } {
   const stored = new Map(players.map((p) => [p.playerKey, p.team]));
-  const size = new Map<Team, number>(TEAMS.map((t) => [t, 0]));
+  const size = new Map<Team, number>(SEASONS.map((t) => [t, 0]));
   for (const p of players) if (p.team !== null) size.set(p.team, (size.get(p.team) ?? 0) + 1);
   const placed: { playerKey: string; team: Team }[] = [];
   const out = roster.map((p) => {
     const team = stored.get(p.playerId) ?? (p.team as Team | null);
     if (team !== null) return { ...p, team };
     const least = Math.min(...size.values());
-    const smallest = TEAMS.filter((t) => size.get(t) === least);
+    const smallest = SEASONS.filter((t) => size.get(t) === least);
     const pick = smallest[tieBreak(roundId, p.playerId, smallest.length)] ?? 'spring';
     size.set(pick, least + 1);
     placed.push({ playerKey: p.playerId, team: pick });
