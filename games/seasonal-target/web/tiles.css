@@ -25,6 +25,9 @@
   --st-gap: var(--art-d9d3c2);
   --st-ink: var(--art-14171c);
   --st-hatch: var(--art-4f5663);
+  /* The opacity of a faded tile: outside the target area after a halving and the tiles of
+     the players a highlight leaves out. */
+  --st-fade: 0.3;
   /* Spring's quarter, the same in both themes: ink 8.5:1 on the green, so "…" and the tag
      read on it; 1.9:1 against the light empty tile and 7.2:1 against the dark one, apart from
      the hatch (a pattern) and the dimmed area (faded). */
@@ -163,13 +166,13 @@
 /* Outside the target area after a halving: an empty tile dimmed; a guessed one keeps its
    colour and number, readable in both themes (T151). */
 .st-tile[data-out='true']:not([data-step]) {
-  opacity: 0.3;
+  opacity: var(--st-fade);
 }
 
 /* Dark: the empty tile is close to the grid's own colour, so 30 % hid the area's edge
    (night-7 review); fainter outside, the target area stands out. */
 :root[data-theme='dark'] .st-tile[data-out='true']:not([data-step]) {
-  opacity: 0.12;
+  --st-fade: 0.12;
 }
 
 /* The viewer's own tiles: an outer ring in the ink colour (high contrast on every fill and
@@ -227,7 +230,7 @@
 }
 
 .st-tile[data-hl='off'] {
-  opacity: 0.3;
+  opacity: var(--st-fade);
 }
 
 /* The selection: a thick outline outside the tile, unlike the own frame inside it. */

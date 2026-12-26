@@ -106,9 +106,9 @@
   font-style: italic;
 }
 
-/* A ranking row's parts (after the frame's place). */
-/* The name keeps its first ten characters and ends in an ellipsis (the kit's name rule K177); the
-   viewer's "(you)" stands right after it and keeps its room. */
+/* A ranking row's parts (after the frame's place): the name keeps its first ten characters and
+   ends in an ellipsis (the kit's name rule K177); the viewer's "(you)" stands right after it and
+   keeps its room. */
 .gtn-rank-name {
   display: flex;
   align-items: center;
