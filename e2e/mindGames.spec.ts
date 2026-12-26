@@ -194,9 +194,10 @@ async function result(p: Person): Promise<void> {
   const lit = () => p.page.evaluate(() => (window as unknown as { lit: boolean }).lit);
   await expect.poll(lit, { message: 'a winning option lit up' }).toBe(true);
   await expect(options.getByText('✓ WINNER').first()).toBeVisible();
-  // The winners' table gives way in the desktop view (O247 amended, an interim); the winners stay in
-  // the headline, on the cards and in the standings, all read below.
-  await expect(p.page.getByTestId('winners')).toBeHidden();
+  // The winners' table no longer gives way in the desktop view: the kit's give-way step is gone (K261), the
+  // table stays and the fit scales it with the rest. The winners are also in the headline, on the cards and
+  // in the standings, all read below.
+  await expect(p.page.getByTestId('winners')).toBeVisible();
   // Every winner's points are the standings' "This round", every other player's 0 there, and
   // after one round the totals the same (T340).
   const got = await resultPoints(p.page);
