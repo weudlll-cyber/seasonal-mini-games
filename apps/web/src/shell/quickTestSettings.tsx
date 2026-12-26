@@ -32,12 +32,11 @@ import { Field, gameFieldState, seasonalDefs, type FormProblems } from '../match
 
 // The round settings the Quick Test offers for every game, in the form's order; the chosen
 // game's own host settings follow (O41). Its own starting values where they differ.
-export const KEYS = [
-  'round.secretMode',
-  'round.feedbackVisibility',
-  'round.cooldownS',
-  'round.countdownS',
-] as const;
+// The form places them in three groups: before the season, after it, then the rest.
+export const BEFORE_SEASON = ['round.secretMode'] as const;
+export const AFTER_SEASON = ['round.feedbackVisibility'] as const;
+export const AFTER_BOTS = ['round.cooldownS', 'round.countdownS'] as const;
+export const KEYS = [...BEFORE_SEASON, ...AFTER_SEASON, ...AFTER_BOTS] as const;
 export const START: Readonly<Record<string, SettingValue>> = {
   'round.secretMode': 'shared',
   'round.feedbackVisibility': 'full',
@@ -132,9 +131,9 @@ export function bodyOf(values: Values, extra: Extra) {
   const valueOf = (key: string) => values[key] ?? defs.find((d) => d.key === key)?.default;
   return {
     gameId: extra.gameId,
-    mode: values['round.secretMode'],
+    mode: valueOf('round.secretMode'),
     visibility: valueOf('round.feedbackVisibility'),
-    cooldownS: values['round.cooldownS'],
+    cooldownS: valueOf('round.cooldownS'),
     // The intro screen as long as in a normal round: the setting's default unless changed.
     countdownS: valueOf('round.countdownS'),
     settings: {
