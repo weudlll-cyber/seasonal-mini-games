@@ -7,10 +7,12 @@
  *                 encoded hash, so they can be raised later); verify in constant time;
  *                 check length 12–128 and a small bundled list of common passwords. No
  *                 composition rules. The full offline top-100k breached list is backlog.
- * Depends on:     @node-rs/argon2
+ * Depends on:     node:crypto, @node-rs/argon2
  * Used by:        ./accounts, ../http/routes/auth, ../cli
  * Spec:           Bingo 03 §2.1
  */
+import { randomBytes } from 'node:crypto';
+
 import { hash, verify } from '@node-rs/argon2';
 
 const ARGON2ID = {
@@ -60,6 +62,6 @@ export async function verifyPassword(encoded: string, password: string): Promise
 // so the answer takes as long as for a known account (no enumeration, 03 §2.1).
 let dummyHash: Promise<string> | null = null;
 export function dummyPasswordHash(): Promise<string> {
-  dummyHash ??= hashPassword(`dummy-${String(Math.random())}-password`);
+  dummyHash ??= hashPassword(randomBytes(32).toString('hex'));
   return dummyHash;
 }
