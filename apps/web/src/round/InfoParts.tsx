@@ -3,7 +3,7 @@
  * @module web/round
  * @brief  The round's info parts: the game's panel, the desktop's special line, the phone's line.
  *
- * Responsibility: the game's panel (`GamePart`: a roster player's range, digits, wires or
+ * Responsibility: the game's panel (`RoundGamePanel`: a roster player's range, digits, wires or
  *                 legend with the hint and what has fallen, or a
  *                 spectator's; both get the open round's end and the server's time); on a desktop
  *                 the special line at the top of the info column, the special's name and its
@@ -39,7 +39,7 @@ export const timingOf = (state: RoundStateView): PhasedTiming | undefined =>
 
 // The game's panel: a roster player's (it only shows; guesses go through the dock), or the
 // spectator's.
-export function GamePart(p: {
+export function RoundGamePanel(p: {
   readonly state: RoundStateView;
   readonly game: GameWeb | null;
   // The match's standings, for a game that draws them beside its round (O200).
@@ -77,14 +77,20 @@ export function GamePart(p: {
   );
 }
 
-// The desktop's special line: the whole sentence; none without a special.
+// The special's sentence, whole: the desktop's special line (the default) or, with its own
+// class, the phone sheet's; none without a special.
 export function SpecialLine(p: {
   readonly state: RoundStateView;
   readonly rule: string;
+  readonly className?: string;
 }): ReactElement | null {
   if (!p.state.specialOn) return null;
+  const sheet = p.className !== undefined;
   return (
-    <p className="round-special-line" data-testid="special-line">
+    <p
+      className={p.className ?? 'round-special-line'}
+      data-testid={sheet ? undefined : 'special-line'}
+    >
       <strong>{SPECIALS[p.state.season].name}:</strong> {p.rule}
     </p>
   );
@@ -133,12 +139,8 @@ export function PhoneLine(p: {
         onClose={panels.close}
         testId="game-sheet"
       >
-        {state.specialOn ? (
-          <p className="round-sheet-special">
-            <strong>{SPECIALS[state.season].name}:</strong> {p.rule}
-          </p>
-        ) : null}
-        <GamePart state={state} game={game} />
+        <SpecialLine state={state} rule={p.rule} className="round-sheet-special" />
+        <RoundGamePanel state={state} game={game} />
       </FocusPanel>
     </>
   );

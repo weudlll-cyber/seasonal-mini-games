@@ -39,10 +39,10 @@ import { Placings } from './ResultParts.js';
 import { TeamLine, Teams } from './ResultTeams.js';
 import {
   closestOf,
-  GamePart,
   Guesses,
   headlineOf,
   Proof,
+  ResultGamePart,
   type ResultProps,
 } from './ResultPieces.js';
 import { isBoardResult, TOP_PLACES } from './resultRules.js';
@@ -59,7 +59,7 @@ type RoomProps = ResultProps & { readonly game: GameWeb };
 
 // A part the game draws: its object revealed, or every guess.
 function partOf(p: RoomProps, which: 'reveal' | 'history'): ReactElement {
-  return <GamePart state={p.state} game={p.game} viewerKey={p.viewerKey} part={which} />;
+  return <ResultGamePart state={p.state} game={p.game} viewerKey={p.viewerKey} part={which} />;
 }
 
 // A list's floor in rows: the placings' first places (`TOP_PLACES`) are always whole, the other

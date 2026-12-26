@@ -32,10 +32,10 @@ import { Placings } from './ResultParts.js';
 import { TeamLine, Teams } from './ResultTeams.js';
 import {
   closestOf,
-  GamePart,
   Guesses,
   headlineOf,
   Proof,
+  ResultGamePart,
   type ResultProps,
 } from './ResultPieces.js';
 import { isBoardResult } from './resultRules.js';
@@ -55,7 +55,7 @@ import './resultClosest.css';
 function OwnResult(p: ResultProps & { readonly game: GameWeb }): ReactElement {
   const { state } = p;
   const part = (which: 'reveal' | 'history') => (
-    <GamePart state={state} game={p.game} viewerKey={p.viewerKey} part={which} />
+    <ResultGamePart state={state} game={p.game} viewerKey={p.viewerKey} part={which} />
   );
   // The grid fills the height above the chat. On a desktop its fixed parts are a hidden box, the
   // rows of the game's reveal (the headline, the winners, the cards), and the standings at their floor in
@@ -101,7 +101,7 @@ export function ResultScreen(props: ResultProps): ReactElement {
   if (game?.ownResult === true) return <OwnResult {...props} game={game} />;
   if (game?.room !== undefined) return <RoomResult {...props} game={game} />;
   const part = (which: 'reveal' | 'history') => (
-    <GamePart state={state} game={game} viewerKey={viewerKey} part={which} />
+    <ResultGamePart state={state} game={game} viewerKey={viewerKey} part={which} />
   );
   const closest = closestOf(state, game);
   const { headline, lines } = headlineOf(state, game);

@@ -45,7 +45,7 @@ import {
 
 import type { RoundLive } from '../live/useRound.js';
 import { FocusPanel } from './FocusPanel.js';
-import { GamePart, PhoneLine, SpecialLine } from './InfoParts.js';
+import { PhoneLine, RoundGamePanel, SpecialLine } from './InfoParts.js';
 import { InputRow } from './InputRow.js';
 import { roundMarks } from './playerMarks.js';
 import { RoundLog } from './RoundLog.js';
@@ -85,9 +85,11 @@ function partsOf(
   // input is the bar under it (O208); a board or split game's input draws into the stage.
   const scene = game?.layout === 'scene';
   const watching =
-    playing === null || scene ? <GamePart state={state} game={game} standings={standings} /> : null;
+    playing === null || scene ? (
+      <RoundGamePanel state={state} game={game} standings={standings} />
+    ) : null;
   const panel =
-    playing === null ? null : <GamePart state={state} game={playing} standings={standings} />;
+    playing === null ? null : <RoundGamePanel state={state} game={playing} standings={standings} />;
   return { playing, inStage: !scene, watching, panel };
 }
 
