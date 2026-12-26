@@ -19,7 +19,18 @@ import { Worker } from 'node:worker_threads';
 
 import { latencies } from '@seasonal/kit/testing';
 
-import { BASE, FROM_THE_PAGE, call, inGroups, problems, signIn } from './http.mjs';
+import {
+  BASE,
+  FROM_THE_PAGE,
+  JOIN_GROUP,
+  MAX_PLAYERS,
+  SIGN_IN_GROUP,
+  SIGN_IN_PAUSE_MS,
+  call,
+  inGroups,
+  problems,
+  signIn,
+} from './http.mjs';
 import { sampleServer } from './measure.mjs';
 import { withLoadStack } from './stack.mjs';
 
@@ -74,15 +85,15 @@ async function setUp(host) {
     { length: PLAYERS + SPECTATORS },
     (_, i) => `load-${String(i + 1).padStart(4, '0')}`,
   );
-  const clients = await inGroups(names, 9, signIn, 1_000);
+  const clients = await inGroups(names, SIGN_IN_GROUP, signIn, SIGN_IN_PAUSE_MS);
   const [players, spectators] = [clients.slice(0, PLAYERS), clients.slice(PLAYERS)];
   const match = await call(host, 'POST', '/matches', {
     gameId: 'mind-games',
     title: `load mind ${String(PLAYERS)}`,
-    maxPlayers: Math.min(1_000, PLAYERS + 1),
+    maxPlayers: Math.min(MAX_PLAYERS, PLAYERS + 1),
     countsForLeaderboard: false,
   });
-  await inGroups(players, 25, (c) => call(c, 'POST', `/matches/${match.code}/join`, {}));
+  await inGroups(players, JOIN_GROUP, (c) => call(c, 'POST', `/matches/${match.code}/join`, {}));
   return { match, players, spectators };
 }
 
@@ -127,7 +138,7 @@ async function main() {
   await call(ctx.admin, 'PUT', '/admin/settings/matchmaking', {
     version: mm.version,
     comment: 'load check',
-    overrides: { ...mm.overrides, 'match.maxPlayers': { value: 1_000 } },
+    overrides: { ...mm.overrides, 'match.maxPlayers': { value: MAX_PLAYERS } },
   });
   try {
     const { match, players, spectators } = await setUp(ctx.host);
