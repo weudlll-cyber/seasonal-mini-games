@@ -10,13 +10,14 @@
  *                 numbers than fell, "+N more" opens all of them as a sheet that Escape closes;
  *                 "None yet." before the first fall; the phone's line names the count and the
  *                 newest three, newest first; the Leaf Fall row is the special's (`special`).
- * Depends on:     vitest, @testing-library/react, ./InfoLine, ./PlayerPanel, ./SpectatorPanel,
+ * Depends on:     vitest, @testing-library/react, ./fixtures, ./InfoLine, ./PlayerPanel, ./SpectatorPanel,
  *                 ./text
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §2.3
  */
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { bare, bareWho } from './fixtures.js';
 import { InfoLine } from './InfoLine.js';
 import { PlayerPanel } from './PlayerPanel.js';
 import { SpectatorPanel } from './SpectatorPanel.js';
@@ -27,20 +28,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const view = {
-  range: { low: 1, high: 1_000 },
-  removed: [5, 6],
-  newest: [5, 6],
-  guesses: [],
-  log: [],
-  hint: null,
-  ranking: { rows: [], own: null },
-};
-
 // The platform's per-player props: no cooldown running, no names or colours needed here.
-const who = { waitS: null, names: {}, colors: {} };
-const base = { act: vi.fn(), canAct: false, frostDelayMs: null, now: () => 0, ...who };
-const fallen = { ...view, removed: [7, 1_500, 250_000], newest: [250_000, 7, 1_500] };
+const base = { act: vi.fn(), canAct: false, frostDelayMs: null, now: () => 0, ...bareWho };
+const fallen = { ...bare, removed: [7, 1_500, 250_000], newest: [250_000, 7, 1_500] };
 
 // A laid-out box: 80 px high, rows of 28 px, four items a row, so the items of the first three
 // rows fit: eleven chips and the count line.
@@ -88,7 +78,7 @@ describe('the fallen numbers in the panel (O58)', () => {
     const removed = Array.from({ length: 20 }, (_, i) => (i + 1) * 10);
     render(
       <SpectatorPanel
-        view={{ ...view, removed }}
+        view={{ ...bare, removed }}
         names={{}}
         colors={{}}
         season="autumn"
@@ -106,7 +96,7 @@ describe('the fallen numbers in the panel (O58)', () => {
   });
 
   it('says so while nothing has fallen', () => {
-    render(<PlayerPanel {...base} view={{ ...view, removed: [] }} season="autumn" specialOn />);
+    render(<PlayerPanel {...base} view={{ ...bare, removed: [] }} season="autumn" specialOn />);
     expect(screen.getByTestId('fallen-panel').textContent).toContain('None yet.');
   });
 });
@@ -117,7 +107,12 @@ describe("the fallen numbers on the phone's line (O58)", () => {
     expect(screen.getByTestId('gtn-line-fallen').textContent).toBe('Fallen 3: 1,500, 7, 250,000');
     cleanup();
     render(
-      <InfoLine view={{ ...view, removed: [], newest: [] }} {...who} season="autumn" specialOn />,
+      <InfoLine
+        view={{ ...bare, removed: [], newest: [] }}
+        {...bareWho}
+        season="autumn"
+        specialOn
+      />,
     );
     expect(screen.getByTestId('gtn-line-fallen').textContent).toBe('Fallen 0');
   });
