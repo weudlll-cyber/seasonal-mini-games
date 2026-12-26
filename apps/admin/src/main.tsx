@@ -3,11 +3,11 @@
  * @module admin
  * @brief  Entry point of the admin app: design system and the app.
  *
- * Responsibility: load the design system (the kit's fonts, shared tokens, shell parts (the
- *                 focus ring), base components and the plain look (captions, plain lists), then
- *                 the game's tokens and base styles from @smg/ui, and every panel frameless,
- *                 @smg/ui frameless.css, N8; no page zoom, O221), then render the app. Development builds offer the quick admin
- *                 sign-in.
+ * Responsibility: load the design system, then render the app. The kit's fonts, tokens, shell
+ *                 parts (the focus ring), base components and plain look (captions, plain
+ *                 lists) come first; then the game's tokens and base styles from @smg/ui and
+ *                 its frameless.css (every panel frameless; no page zoom, O221). Development
+ *                 builds offer the quick admin sign-in.
  * Depends on:     react-dom, @seasonal/kit (CSS), @smg/ui (CSS), ./App
  * Spec:           docs/spec/08-admin-settings.md §1
  */

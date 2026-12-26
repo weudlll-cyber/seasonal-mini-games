@@ -2,29 +2,29 @@
 # @module ci
 # @brief  CI: verify, security scans, docs links, browser tests and the container image.
 #
-# Responsibility: run what "pnpm verify" runs and the domain/application coverage, the
-#                 dependency/secret scans, the license check of the production
-#                 dependencies, the markdown link check, the installer's own checks (`ops`), the Playwright suite in Chromium without
-#                 the layout sweep, in parallel jobs (`e2e` the specs that run side by side,
-#                 `e2e-timing` the timing specs on five runners; the sweep has its own
-#                 workflow, ./sweep.yml, DECISIONS O170), and the image build, scan and size
-#                 check, on every pull request to master and on every push to master (the merge
-#                 gate is verify plus Chromium; Firefox and WebKit run nightly in ./browsers.yml,
-#                 DECISIONS O103, amending O69). Beside them the kit's security scan (job
-#                 `scan`, K108): Trivy over the image and the lockfile and a ZAP baseline
-#                 against the started app; it blocks on a high or critical finding and on a scan
-#                 that could not run (K113, T453, T465), so the image job has no Trivy step. A push to any
-#                 other branch runs nothing: its pull request's run is its only run (DECISIONS
-#                 O156). Any other red job blocks merge. Every job sets `timeout-minutes`, several
-#                 times its longest green run and never under 20 (PROD-READINESS, 2026-12-02).
-#                 The check tiers (kit HANDBOOK "Check tiers", K150, CLAUDE.md): the kit's
-#                 change detection runs first (job `changes`, fails closed); a docs-only change
-#                 runs only `docs` (with the changed files' format check) and `security` (gitleaks
+# Responsibility: on every pull request to master and every push to master, run what
+#                 "pnpm verify" runs and the domain/application coverage, the dependency and
+#                 secret scans, the license check of the production dependencies, the markdown
+#                 link check, the installer's own checks (`ops`), the Playwright suite in
+#                 Chromium without the layout sweep (jobs `e2e`, the specs that run side by
+#                 side, and `e2e-timing`, the timing specs on five runners), and the image
+#                 build, scan and size check. The merge gate is verify plus Chromium; the sweep
+#                 has its own workflow (./sweep.yml), Firefox and WebKit run nightly in
+#                 ./browsers.yml (DECISIONS O103, O170). Beside them runs the kit's security
+#                 scan (job `scan`): Trivy over the image and the lockfile and a ZAP baseline
+#                 against the started app; it blocks on a high or critical finding and on a
+#                 scan that could not run, so the image job has no Trivy step. A push to any
+#                 other branch runs nothing: its pull request's run is its only run (O156).
+#                 Any other red job blocks merge. Every job sets `timeout-minutes`, several
+#                 times its longest green run and never under 20.
+#                 Check tiers (kit HANDBOOK "Check tiers", CLAUDE.md): the kit's change
+#                 detection runs first (job `changes`, fails closed); a docs-only change runs
+#                 only `docs` (with the changed files' format check) and `security` (gitleaks
 #                 among it); the size-budget job `image` runs only when a Dockerfile, a compose
-#                 file or the lockfile changed. The kit's `scan` stays on every change that is not
-#                 docs only. It also runs on master every night (04:17 UTC) and by hand, whole,
-#                 so the audit, the scans and the Chromium suite always check the current state
-#                 (owner rule of 2026-12-15, DECISIONS O257).
+#                 file or the lockfile changed; the kit's `scan` runs on every change that is
+#                 not docs only. The whole workflow also runs on master every night (04:17 UTC)
+#                 and by hand, so the audit, the scans and the Chromium suite always check the
+#                 current state (O257).
 # Depends on:     .github/actions/setup, Dockerfile, osv-scanner.toml, e2e/, the kit's scan.yml
 #                 and changes.yml
 # Spec:           Bingo 08 §3–§4, Bingo 03 §18

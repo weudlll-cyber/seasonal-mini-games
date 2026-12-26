@@ -6,7 +6,7 @@
  * Responsibility: two compact number fields that show the selection and set it, and the
  *                 N/W/E/S buttons (44 × 44 px, "Move north" … for screen readers) that move it
  *                 a tile that way (the caller steps past fallen tiles and refuses a tile it
- *                 cannot select, T151). On a desktop behind the
+ *                 cannot select). On a desktop behind the
  *                 input row's "Type coordinates" toggle, closed at first (`TypedSteer`,
  *                 `useDisclosure` of the kit as the loupe; Escape closes it, O51); inside the
  *                 loupe on a phone (02d §11).

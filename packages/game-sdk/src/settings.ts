@@ -16,7 +16,7 @@
  * Spec:           docs/spec/08-admin-settings.md §1–§3
  */
 
-// owner = decided by the owner (with its decision number), proposal = listed in OPEN.md.
+// owner = decided by the owner (with its decision number), proposal = a value the owner has not given yet (spec 08 §1).
 export type SettingStatus = 'owner' | 'proposal' | 'technical' | 'adopted';
 export type RunningEffect = 'frozen' | 'immediate' | 'next';
 export type SettingValue = number | boolean | string | readonly number[];

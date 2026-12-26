@@ -9,8 +9,9 @@
  *                 SMG_VITE_PORT and SMG_VITE_SERVER, 09 §1.1), write the build badge's values
  *                 into the page (./buildBadge), and the kit's build stamp (game and commit) for its
  *                 measuring tools, keep HMR local, and send
- *                 the server's embed allowlist as `frame-ancestors`, as the server does in production. The build target is
- *                 modern browsers only (ES2023 lib); the kit's themeInit() serves the early
+ *                 the server's embed allowlist as `frame-ancestors`, as the server does in production. The code
+ *                 is written for modern browsers only (the ES2023 lib of the tsconfig; this config
+ *                 sets no `build.target`); the kit's themeInit() serves the early
  *                 theme script; the built files carry no developer comments
  *                 (./productionFiles, O128). As the Vitest project config it lets tests read
  *                 the motion file and the design tokens, the kit's and the game's (Vitest

@@ -3,7 +3,7 @@
  * @module web/round
  * @brief  The match standings under a game's own result: a plain ranking by the match total.
  *
- * Responsibility: the owner's reference of 2026-11-15 (MG-N8, O99): "Standings after round 3"
+ * Responsibility: the owner's reference (O99): "Standings after round 3"
  *                 with the number of players beside it, then every player in the server's rank
  *                 and order (02 §9; the client ranks nothing), each row the place, the
  *                 player's bust (O212 K2), the name (one line on a
@@ -11,10 +11,10 @@
  *                 for a player not in it) and the total; the viewer's row in amber, nothing in a
  *                 winner's colour. On a desktop the rows run in two columns in a panel that
  *                 is never lower than its head and first three places and scrolls inside itself when the rows
- *                 do not fit (@smg/ui RoomPanel `floor`: the body scrolls and "More below" is the kit's line,
- *                 round 17), opening at its top with the head above the scrolling body and the viewer's own
- *                 line under it while their row is out of sight (round 20, kit v0.65.2; it was stuck to the foot
- *                 and covered a row, O207). On a phone the panel is part of the page, without a
+ *                 do not fit (@smg/ui RoomPanel `floor`: the body scrolls and "More below" is the kit's line),
+ *                 opening at its top with the head above the scrolling body and the viewer's own
+ *                 line under it while their row is out of sight (not stuck to the foot, where it
+ *                 covered a row, O207). On a phone the panel is part of the page, without a
  *                 height or a scroll of its own, and starts with the viewer's own line ("You ·
  *                 place 37", T361) above every row. The full table with wins stays on the match
  *                 summary (./MatchStandings).

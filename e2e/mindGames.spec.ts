@@ -16,7 +16,8 @@
  *                 `JOIN_CLOSED`; from 40 s the feed says every change is now a switch; at 50 s the
  *                 buttons are off and the feed says choices are closed while the reveal runs; the
  *                 result names the least chosen option under a headline ("Winter wins!") and
- *                 its line, lights it up, lists the winners in a panel of their own and no
+ *                 its line, lights it up, has no winners' table on a desktop (hidden,
+ *                 O247 amended; the winners stay in the headline and the standings) and no
  *                 names in the cards, the winners' points equal to the standings' "This round"
  *                 and the totals (T340, O99); the round view fits 1280 × 720 with the chat docked
  *                 under it and no Chat button in the bar (O97), the flight band over no button,

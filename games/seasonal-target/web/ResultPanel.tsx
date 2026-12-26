@@ -68,8 +68,7 @@ function modeOf(v: ResultView): 'closeness' | 'distance' {
   return answers.some((g) => g.feedback.kind === 'closeness') ? 'closeness' : 'distance';
 }
 
-// The legend of the round's mode over the grid with the target and every guess: under the grid it lay
-// on the room's floor band.
+// The reveal: the grid with the target and every guess, and the legend of the round's mode.
 function Reveal(props: ResultPanelProps): ReactElement {
   const { view, viewerKey } = props;
   const v = view as ResultView;

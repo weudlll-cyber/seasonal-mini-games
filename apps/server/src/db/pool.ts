@@ -5,9 +5,8 @@
  *
  * Responsibility: create and dispose a pg.Pool (which logs a lost idle connection and goes
  *                 on), run one transaction (`inTransaction`; a connection lost while it holds
- *                 one becomes its error), expose
- *                 a readiness probe used by /readyz. The pool is kept small for dev (max 10) and left to the
- *                 operator to tune for production via DATABASE_URL's `max=` query.
+ *                 one becomes its error), expose a readiness probe used by /readyz. The pool
+ *                 size is fixed at 10 connections; no setting changes it.
  * Depends on:     pg
  * Used by:        ../main, ../http/app, ./migrator, ../cli, ../index, ../auth/*, ../admin/*,
  *                 ../http/routes/*, ../match/*, ../round/*, ../realtime/*, ../dev/quickTest

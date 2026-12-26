@@ -6,8 +6,7 @@
  * Responsibility: `serve` answers the API by path (the session signed in as Anna) and returns
  *                 the paths asked; `show` renders a page inside the session and lets its loads
  *                 settle; `rowsOf` reads a table's rows; the all-time and a season's period and
- *                 a board row. Split out of the former boards.test so each test file keeps to
- *                 one subject (night 7).
+ *                 a board row, shared so each test file keeps to one subject.
  * Depends on:     vitest, @testing-library/react, ../shell/session
  * Used by:        ./leaderboard.test, ./profile.test, ./verify.test
  * Spec:           docs/spec/09-testing-strategy.md §2

@@ -8,7 +8,7 @@
  *                 it (found first, then the nearer tier, then the smaller distance) gives the
  *                 tile its colour step from the server's tier (cold 1 … hot 5 in `distance` and
  *                 `direction` mode, a step of its own for each of the seven tiers in
- *                 `closeness` mode, k1 … k7, T151; or `correct`, O45; nothing is computed
+ *                 `closeness` mode, k1 … k7; or `correct`, O45; nothing is computed
  *                 here), the viewer's own guess its frame, a pending own
  *                 answer under Frost the "…", another player's guess the corner mark in their
  *                 list colour (`colors`, T125), and every guess on the tile its words for the

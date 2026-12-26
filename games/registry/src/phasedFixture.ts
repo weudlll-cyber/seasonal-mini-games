@@ -4,13 +4,14 @@
  * @brief  A small `phased` game for the platform's tests: three sides, the least taken wins.
  *
  * Responsibility: the fixture module 11 §4 names for P7 (09 §3), and for the server's tests
- *                 of the phased class (04 §4.8), until a real phased game is registered. Each
+ *                 of the phased class (04 §4.8): the cheap, short, controlled phased game,
+ *                 beside the registered Mind Games. Each
  *                 player picks side a, b or c and may switch; the player's own pick is live in
  *                 their own view, everything about the others (the counts, the lines) only as
  *                 it was at the view's `releasedBefore`. Its room event carries the counts right
  *                 after it, so no client counts. The least taken side wins a point. Its plan is
  *                 short and fixed (join 6 s, play until 8 s, end at 10 s, everyone sees 2 s late),
- *                 so a test round runs in seconds; a match is a series of two rounds 3 s apart.
+ *                 so a test round runs in seconds; a match is a series of two rounds 10 s apart.
  *                 A player may fix a side per round in advance (prefs `{ picks: { "1": "a" } }`,
  *                 04 §4.8 rule 8); the pick `x`, a side no round offers, is refused like Mind
  *                 Games' All in a round without it, so a test can see a refused pre-pick. Some

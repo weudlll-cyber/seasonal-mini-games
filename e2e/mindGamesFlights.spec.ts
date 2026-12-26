@@ -27,7 +27,7 @@ import { probeScript, type ProbeResult } from './flightProbe.js';
 import { mindQuickTest, startRound } from './mindGames.js';
 import { abortMatch, closeAll, person, visit, type Person } from './play.js';
 
-// A flight's fixed times (games/mind-games/web/flights.ts FADE_MS, GONE_MS); the probe reads
+// A flight's fixed times (games/mind-games/web/flightTimes.ts FADE_MS, GONE_MS); the probe reads
 // each wave's flight and stand from its CSS, shortened near the round's end.
 const TIMES = { fade: 300, gone: 150 };
 const SIZES = [{ width: 1440, height: 900 }, { width: 1280, height: 720 }, PHONE] as const;

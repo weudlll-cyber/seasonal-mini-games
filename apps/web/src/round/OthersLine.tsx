@@ -10,7 +10,6 @@
  *                 every player and their count (the kit's `useWholeItems`, O110); a line breaks between two
  *                 players, never inside one, and on a short phone screen beside a board the
  *                 line has one line's room (../round.css, O141). The whole line is its title.
- *                 Moved out of ./RoundLog to keep each file under the size limit.
  * Depends on:     react, @seasonal/kit/react, @smg/contracts, ./PlayerName, ./RoundSide (guessCount)
  * Used by:        ./RoundLog
  * Spec:           docs/spec/02-game-guess-the-number.md §12

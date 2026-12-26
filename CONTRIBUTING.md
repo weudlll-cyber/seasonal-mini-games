@@ -33,7 +33,7 @@ pnpm dev                                                                       #
 
 ## Commits
 
-[Conventional Commits](https://www.conventionalcommits.org/): `feat(round): …`, `fix(auth): …`, `docs(spec): …`, `chore(repo): …`, `test(domain): …`. Small logical steps; code, header comments, docs, `docs/BACKLOG.md` and `docs/OPEN.md` change in the same commit ([10 §5](docs/spec/10-repository-structure.md)).
+[Conventional Commits](https://www.conventionalcommits.org/): `feat(round): …`, `fix(auth): …`, `docs(spec): …`, `chore(repo): …`, `test(domain): …`. Small logical steps; code, header comments, docs, and `docs/BACKLOG.md` change in the same commit ([10 §5](docs/spec/10-repository-structure.md)).
 
 The pre-commit hook formats staged files with Prettier. Lint, typecheck and tests run in `pnpm verify` and CI.
 

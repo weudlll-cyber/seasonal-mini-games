@@ -6,8 +6,9 @@
  * Responsibility: the fixed, hardest states agreed on 2026-12-17 (seed "look", 29 bots, the Quick Test's
  *                 quiet bots), by name: for each game its waiting area, running round, result (as a player, as
  *                 a spectator, and as the host, whose "Next round" panel has the start button), and the
- *                 closed match's summary (29 of the 30 names can be made: NOT_PRODUCIBLE names the other). A name is `<game>-<screen>`; the screens are named as the
- *                 sweep's (../sweepScreens: waiting, round, result, match over). `parseWindows` reads
+ *                 closed match's summary, and the idle round of two games (31 of the 32 names can be made:
+ *                 NOT_PRODUCIBLE names the other). A name is `<game>-<screen>`; the screens are
+ *                 named as the sweep's (../sweepScreens: waiting, round, result, match over). `parseWindows` reads
  *                 `<width>x<height>[@<dpr>]`, the owner's three by default.
  * Depends on:     none
  * Used by:        ../review.spec, ../../scripts/review-pictures.mjs (the names are printed from here)

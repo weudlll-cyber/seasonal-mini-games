@@ -5,17 +5,17 @@
  *
  * Responsibility: load the session; without an account a sign-in form (and, in development
  *                 builds, "Sign in as admin"), in website mode a link to the website's sign-in
- *                 instead, back to this page (O66, T282); with one the areas its permissions allow —
- *                 Live rounds and Settings (`admin.view`), Accounts (`account.view`), Seasons
- *                 (`season.manage`), Moderation (`chat.moderate`), Abuse (`abuse.view`), Audit
- *                 log (`audit.read`), Integration (`integration.manage`) and Two-factor (every
- *                 account) — chosen with the
- *                 address's hash (08 §1, §2); the step-up dialog (./StepUp) for writes that
- *                 need a fresh two-factor check. The server checks every permission again.
- * Depends on:     react, @seasonal/kit (websiteSignInHref), ./http, ./SignIn, ./StepUp, ./live/LivePage, ./accounts/AccountsPage,
- *                 ./settings/SettingsPage, ./seasons/SeasonsPage, ./moderation/ModerationPage,
- *                 ./abuse/AbusePage, ./audit/AuditPage, ./integration/IntegrationPage,
- *                 ./twofactor/TwoFactorPage
+ *                 instead, back to this page (O66, T282); with one the areas its permissions
+ *                 allow, chosen with the address's hash (08 §1, §2): Live and Settings
+ *                 (`admin.view`), Accounts (`account.view`), Seasons (`season.manage`),
+ *                 Moderation (`chat.moderate`), Abuse (`abuse.view`), Audit log (`audit.read`),
+ *                 Integration (`integration.manage`) and Two-factor (every account); the
+ *                 step-up dialog (./StepUp) for writes that need a fresh two-factor check. The
+ *                 server checks every permission again.
+ * Depends on:     react, @seasonal/kit (websiteSignInHref), ./http, ./SignIn, ./StepUp,
+ *                 ./live/LivePage, ./accounts/AccountsPage, ./settings/SettingsPage,
+ *                 ./seasons/SeasonsPage, ./moderation/ModerationPage, ./abuse/AbusePage,
+ *                 ./audit/AuditPage, ./integration/IntegrationPage, ./twofactor/TwoFactorPage
  * Used by:        ./main
  * Spec:           docs/spec/08-admin-settings.md §1, §2; Bingo 11 §1, §2
  */

@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/round/RoundScreen.tsx
  * @module web/round
- * @brief  A running round in focus mode: the intro, then the round's body in one of two layouts.
+ * @brief  A running round in focus mode: the intro, then the round's body in the desktop or the phone layout.
  *
  * Responsibility: the round view everyone gets alike, the host included (O16), inside the
  *                 focus mode (./FocusShell, O46: the slim bar, the panels on demand, full

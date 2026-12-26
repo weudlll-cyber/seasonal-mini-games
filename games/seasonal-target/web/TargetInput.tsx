@@ -14,7 +14,7 @@
  *                 selection stays and the view says "That tile fell." or that it is outside;
  *                 the arrows (keys and buttons) step past fallen tiles and stop at the area's
  *                 edge; Guess is disabled while the selected tile cannot be guessed, e.g. once
- *                 it fell (T151). On a phone whose tiles are under 44 px the first tap opens the loupe
+ *                 it fell. On a phone whose tiles are under 44 px the first tap opens the loupe
  *                 (./Loupe) and the fields and arrows live only there; with larger tiles a tap
  *                 selects directly. The controls are the bar across the scene's foot (02 §12.1),
  *                 in order: "Selected: column 12, row 7", read out live; the platform's
@@ -61,7 +61,7 @@ const middle = (a: Area): Cell => ({
   y: Math.floor((a.top + a.bottom) / 2),
 });
 
-// Why a tile cannot be selected (T151), or null: it fell, or it lies outside the target area.
+// Why a tile cannot be selected, or null: it fell, or it lies outside the target area.
 const FELL = 'That tile fell.';
 function unselectable(v: PlayerView, c: Cell): string | null {
   if (!inArea(v.area, c)) return CODES['OUT_OF_AREA'] ?? null;
