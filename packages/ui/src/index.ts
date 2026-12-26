@@ -18,13 +18,10 @@
  *                 One list box (./RoomPanel, round 16): a panel whose body scrolls and says so on a line of its own.
  *                 The mark on a part while it moves (./movingMark, kit K171).
  * Depends on:     ./SignToggle, ./PlayerMark, ./Bust, ./highlight, ./RoomPanel, ./movingMark, ./scene/*
- * Used by:        ./index.test, apps/web, apps/admin, games/guess-the-number/web,
+ * Used by:        apps/web, apps/admin, games/guess-the-number/web,
  *                 games/mind-games/web
  * Spec:           docs/spec/10-repository-structure.md §1
  */
-
-// Package identity, so the shell is importable and the test runner has something to check.
-export const PACKAGE_NAME = '@smg/ui';
 
 export { flipSign, SignToggle } from './SignToggle.js';
 export { flashHighlight, lit, setHighlight, useHighlight, useHighlightRow } from './highlight.js';

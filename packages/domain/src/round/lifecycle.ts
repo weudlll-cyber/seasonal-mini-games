@@ -32,7 +32,7 @@ import { fail, Step } from './builder.js';
 import { initialRound } from './evolve.js';
 import { heldEnd, leftEnd, nextTimeout } from './inactivity.js';
 import { phasedResults, playerResults, teamResults } from './results.js';
-import { fireDue, nextSpecialAt, springHerald } from './specials.js';
+import { fireDue, nextSpecialAt, springHerald, type SpecialSchedule } from './specials.js';
 import type {
   EndReason,
   PlayerResult,
@@ -96,10 +96,7 @@ function runDue<S, A, E, Cfg, Sec>(step: Step<S, A, E, Cfg, Sec>, at: number): v
 
 // The next time this round must run without any player action: the open, a special, a
 // timeout or the end (the round actor's one timer, 04 §5.2).
-export function nextDue<S, Cfg>(
-  state: RoundState<S, Cfg>,
-  module: Parameters<typeof nextSpecialAt>[1],
-): number | null {
+export function nextDue<S, Cfg>(state: RoundState<S, Cfg>, module: SpecialSchedule): number | null {
   if (state.status === 'countdown') return state.opensAt;
   if (state.status !== 'open') return null;
   const times = [nextSpecialAt(state, module), nextTimeout(state)?.at, state.endsAt];
