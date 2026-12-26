@@ -7,7 +7,8 @@
  *                 input row, its phone info line (the registry's contract; the scene layout
  *                 shows none), its result panel and the podium's backdrop (./Stage, O213 M4),
  *                 its text and its setting definitions (for the
- *                 forms' labels and help), for one line in the registry's web half (04 §4.6).
+ *                 forms' labels and help), as one `GameWeb` line for the registry's web half
+ *                 (04 §4.6), like the other four games'.
  * Depends on:     @smg-game/guess-the-number (settings), ./InfoLine, ./PlayerPanel,
  *                 ./SpectatorPanel, ./ResultPanel, ./Stage, ./text, ./gtn.css, ./studio.css,
  *                 ./studioLists.css, ./studioFit.css
@@ -16,17 +17,31 @@
  */
 import { gtnSettings } from '@smg-game/guess-the-number';
 
+import { InfoLine } from './InfoLine.js';
+import { GuessInput, PlayerPanel } from './PlayerPanel.js';
+import { ResultPanel } from './ResultPanel.js';
+import { SpectatorPanel } from './SpectatorPanel.js';
+import { Stage } from './Stage.js';
+import { gtnText } from './text.js';
+
 import './gtn.css';
 import './studio.css';
 import './studioLists.css';
 import './studioFit.css';
 
-// The game's own setting definitions (labels and help), for the client's forms.
-export const gtnSettingDefs = gtnSettings.defs;
-
-export { InfoLine } from './InfoLine.js';
-export { GuessInput, PlayerPanel } from './PlayerPanel.js';
-export { ResultPanel } from './ResultPanel.js';
-export { SpectatorPanel } from './SpectatorPanel.js';
-export { Stage } from './Stage.js';
-export { gtnText } from './text.js';
+export const gtnWeb = {
+  Player: PlayerPanel,
+  Input: GuessInput,
+  Spectator: SpectatorPanel,
+  Line: InfoLine,
+  Result: ResultPanel,
+  text: gtnText,
+  // The game's own setting definitions (labels and help), for the client's forms.
+  settings: gtnSettings.defs,
+  // The studio scene (O208, 02 §12.1), its room also round "Before the round" (O213 M3).
+  layout: 'scene' as const,
+  room: 'gtn-studio',
+  darkRoom: true,
+  // The spotlights on the winner behind the result's podium (O213 M4).
+  Stage,
+};
