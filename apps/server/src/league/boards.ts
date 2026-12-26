@@ -60,7 +60,22 @@ async function matchStandings(pool: DbPool, matchId: string): Promise<MatchStand
   // rank and the player number fix the order, as the query gives it.
   const game = r.rows[0]?.game_id ?? '';
   const listed = tiesOf(game) === 'shared-by-name' ? byRankThenName(rows) : rows;
-  return listed.map((x) => ({
+  return listed.map((x) => standingView(x, steps, figures));
+}
+
+// One standings row of the wire: the player with their steps and figure.
+function standingView(
+  x: {
+    readonly rank: number;
+    readonly key: string;
+    readonly name: string;
+    readonly points: number;
+    readonly wins: number;
+  },
+  steps: Awaited<ReturnType<typeof playerSteps>>,
+  figures: FiguresByKey,
+): MatchStandingView {
+  return {
     rank: x.rank,
     playerKey: x.key,
     name: x.name,
@@ -68,7 +83,7 @@ async function matchStandings(pool: DbPool, matchId: string): Promise<MatchStand
     ...withFigure(figures[x.key]),
     points: x.points,
     wins: x.wins,
-  }));
+  };
 }
 
 // Before a round has ended nobody has points. A game whose equal totals share a place (Seasonal
@@ -83,15 +98,9 @@ export function openingStandings(
 ): MatchStandingView[] {
   if (tiesOf(gameId) !== 'shared-by-name') return [];
   const rows = players.map((p) => ({ rank: 1, key: p.playerKey, name: p.name }));
-  return byRankThenName(rows).map((x) => ({
-    rank: x.rank,
-    playerKey: x.key,
-    name: x.name,
-    ...withSteps(steps[x.key]),
-    ...withFigure(figures[x.key]),
-    points: 0,
-    wins: 0,
-  }));
+  return byRankThenName(rows).map((x) =>
+    standingView({ ...x, points: 0, wins: 0 }, steps, figures),
+  );
 }
 
 // The match's standings: the ended rounds' totals, or, once a round has begun and none has ended,
@@ -185,6 +194,12 @@ const ranked = (game: string | null) =>
   FROM ${entries(game)} e JOIN smg.accounts a ON a.id = e.account_id
   WHERE e.period_id = $1 AND a.status <> 'deleted'`;
 
+// The game of a board as a query parameter: the placeholder `$n` the entries splice in and the
+// value to pass for it, or neither for the total over every game (the SQL then has no `$n`).
+function gameParam(game: string | null, n: number): { ref: string | null; args: string[] } {
+  return game === null ? { ref: null, args: [] } : { ref: `$${String(n)}`, args: [game] };
+}
+
 const rowView =
   (viewer: string | null) =>
   (e: EntryRow): LeaderboardRowView => ({
@@ -210,10 +225,10 @@ export async function boardPage(
   offset: number,
   viewer: string | null,
 ): Promise<{ rows: LeaderboardRowView[]; next: number | null }> {
-  const game = board.game === null ? [] : [board.game];
+  const game = gameParam(board.game, 4);
   const r = await pool.query<EntryRow>(
-    `SELECT * FROM (${ranked(board.game === null ? null : '$4')}) x ORDER BY pos OFFSET $2 LIMIT $3`,
-    [board.periodId, offset, PAGE + 1, ...game],
+    `SELECT * FROM (${ranked(game.ref)}) x ORDER BY pos OFFSET $2 LIMIT $3`,
+    [board.periodId, offset, PAGE + 1, ...game.args],
   );
   const more = r.rows.length > PAGE;
   return { rows: r.rows.slice(0, PAGE).map(rowView(viewer)), next: more ? offset + PAGE : null };
@@ -225,12 +240,12 @@ export async function boardAround(
   board: BoardOf,
   viewer: string,
 ): Promise<LeaderboardRowView[]> {
-  const game = board.game === null ? [] : [board.game];
+  const game = gameParam(board.game, 3);
   const r = await pool.query<EntryRow>(
-    `WITH ranked AS (${ranked(board.game === null ? null : '$3')})
+    `WITH ranked AS (${ranked(game.ref)})
      SELECT ranked.* FROM ranked, (SELECT pos FROM ranked WHERE account_id = $2) me
      WHERE ranked.pos BETWEEN me.pos - 5 AND me.pos + 5 ORDER BY ranked.pos`,
-    [board.periodId, viewer, ...game],
+    [board.periodId, viewer, ...game.args],
   );
   return r.rows.map(rowView(viewer));
 }
@@ -244,12 +259,12 @@ const teamEntries = (game: string | null): string =>
         WHERE m.game_id = ${game} GROUP BY ta.period_id, ta.team)`;
 
 export async function teamBoard(pool: DbPool, board: BoardOf): Promise<TeamLeagueRowView[]> {
-  const game = board.game === null ? [] : [board.game];
+  const game = gameParam(board.game, 2);
   const r = await pool.query<{ rank: string; team: TeamName; points: number; wins: number }>(
     `SELECT rank() OVER (ORDER BY points DESC, wins DESC) AS rank, team, points, wins
-     FROM ${teamEntries(board.game === null ? null : '$2')} t WHERE period_id = $1
+     FROM ${teamEntries(game.ref)} t WHERE period_id = $1
      ORDER BY rank, team`,
-    [board.periodId, ...game],
+    [board.periodId, ...game.args],
   );
   return r.rows.map((t) => ({
     rank: Number(t.rank),
