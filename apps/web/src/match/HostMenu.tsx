@@ -33,7 +33,7 @@ import { useState, type ReactElement, type SyntheticEvent } from 'react';
 import { useDisclosure } from '@seasonal/kit/react';
 
 import { ActionButton, Problem } from '../components/fields.js';
-import { useShowsSeason } from '../lobby/games.js';
+import { gameLook, useGames } from '../lobby/games.js';
 import { api } from '../shell/http.js';
 import { EndMatch } from './EndMatch.js';
 import { RunningControls } from './RunningControls.js';
@@ -76,7 +76,7 @@ function RoundForm({ match, doc, last, done }: RoundFormProps): ReactElement {
     Object.fromEntries(fields.map((d) => [d.key, last?.[d.key] ?? doc.values[d.key] ?? d.default])),
   );
   // A game whose rounds show no season has nothing about one here (O93).
-  const choice = useSeasonChoice(last, useShowsSeason(match.gameId));
+  const choice = useSeasonChoice(last, gameLook(useGames(), match.gameId).seasons);
   const { season, halving } = choice;
   const [problems, setProblems] = useState<FormProblems>(NO_PROBLEMS);
   const create = (startNow: boolean): void => {

@@ -36,9 +36,15 @@ import { api, ApiError } from '../shell/http.js';
 import { navigate } from '../shell/router.js';
 import { useGames } from './games.js';
 
+// A refusal in plain words, and whether it is about the players at most (the match too large).
+interface Refusal {
+  readonly text: string;
+  readonly tooLarge: boolean;
+}
+
 // Opens the match and goes to it; a refusal in plain words.
 function useOpenMatch() {
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Refusal | null>(null);
   const openWith = (body: {
     gameId: string;
     title: string;
@@ -53,7 +59,10 @@ function useOpenMatch() {
       .catch((error: unknown) => {
         const code = error instanceof ApiError ? error.code : '';
         const worded = code === 'MATCH_TOO_LARGE' || code === 'MAINTENANCE';
-        setProblem(worded ? codeText(code) : 'The match could not be opened.');
+        setProblem({
+          text: worded ? codeText(code) : 'The match could not be opened.',
+          tooLarge: code === 'MATCH_TOO_LARGE',
+        });
       });
   };
   return { problem, openWith };
@@ -111,14 +120,14 @@ function MoreSettings(p: {
 
 // Opens the fold and focuses the field behind it that the browser found invalid, or that the
 // server's refusal is about (the match too large: the players at most).
-function useFoldFocus(fold: Disclosure, problem: string | null) {
+function useFoldFocus(fold: Disclosure, problem: Refusal | null) {
   const panel = useRef<HTMLDivElement>(null);
   // The field to focus once the fold is open (it cannot take the focus while it is hidden).
   const [target, setTarget] = useState<HTMLElement | null>(null);
   const { open, show } = fold;
   // A refusal about the players at most (the first field of the fold).
   useEffect(() => {
-    if (problem === codeText('MATCH_TOO_LARGE')) {
+    if (problem?.tooLarge === true) {
       setTarget(panel.current?.querySelector('input') ?? null);
       show();
     }
@@ -200,7 +209,7 @@ export function OpenMatch(): ReactElement {
       <MoreSettings {...{ choice, switches, fold, panel }} />
       {problem === null ? null : (
         <p role="alert" className="round-refusal">
-          {problem}
+          {problem.text}
         </p>
       )}
       <button

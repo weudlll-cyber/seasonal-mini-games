@@ -21,14 +21,16 @@
  *                 and "locked" beside its label, with the shared locked look of @smg/ui
  *                 base.css (O97). Same pattern as
  *                 ../account/formParts AccountField.
- * Depends on:     react, @smg/ui (sign toggle), ./LockMark
+ *                 The typed text and its rules are ./useNumberDraft.
+ * Depends on:     react, @smg/ui (sign toggle), ./LockMark, ./useNumberDraft
  * Used by:        ../lobby/Lobby, ../match/HostMenu, ../shell/QuickTest
  * Spec:           Bingo 01 §13 (forms); docs/spec/02-game-guess-the-number.md §12 (keyboard play)
  */
 import { flipSign, SignToggle } from '@smg/ui';
-import { cloneElement, useId, useState, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, useId, type ReactElement, type ReactNode } from 'react';
 
 import { LockMark } from './LockMark.js';
+import { useNumberDraft } from './useNumberDraft.js';
 
 interface Base {
   readonly label: string;
@@ -128,47 +130,8 @@ type NumberProps = Base & {
   readonly onChange: (v: number) => void;
 };
 
-// The typed text as a number, or null while it is none yet ("" — a number input reports a
-// lone "-" as "" too).
-function numberOf(text: string): number | null {
-  if (text.trim() === '') return null;
-  const n = Number(text);
-  return Number.isFinite(n) ? n : null;
-}
-
-// The field's own text. Passing the number straight back (Number("") is 0) turned a typed
-// "-" into 0; now the text stays as typed and only a number within the bounds reaches the form.
-function useDraft(p: NumberProps) {
-  const [text, setText] = useState(String(p.value));
-  const [seen, setSeen] = useState(p.value);
-  // The form changed the value itself (a prefill, a reset): show it, unless the text says so already.
-  if (p.value !== seen) {
-    setSeen(p.value);
-    if (numberOf(text) !== p.value) setText(String(p.value));
-  }
-  const n = numberOf(text);
-  const fits = (v: number): boolean =>
-    p.check === undefined ? v >= p.min && v <= p.max : p.check(v) === null;
-  const edit = (next: string): void => {
-    setText(next);
-    const v = numberOf(next);
-    if (v !== null && fits(v)) p.onChange(v);
-  };
-  const settle = (): void => {
-    const kept = n === null ? p.value : fits(n) ? n : Math.min(p.max, Math.max(p.min, n));
-    setText(String(kept));
-    if (kept !== p.value) p.onChange(kept);
-  };
-  // While the text is outside: the check's sentence, else the bounds.
-  const outside =
-    n === null || fits(n)
-      ? null
-      : (p.check?.(n) ?? `Allowed: ${String(p.min)} to ${String(p.max)}.`);
-  return { text, outside, edit, settle };
-}
-
 export function NumberField(p: NumberProps): ReactElement {
-  const { text, outside, edit, settle } = useDraft(p);
+  const { text, outside, edit, settle } = useNumberDraft(p);
   // The server's sentence after a refused save wins over the field's own while typing.
   const problem = p.problem ?? outside ?? undefined;
   const sign =

@@ -28,7 +28,7 @@ import type { Socket } from 'socket.io';
 import { z } from 'zod';
 
 import { RateLimiter } from '@seasonal/kit/server';
-import { activePlayers, findMatch, matchById, type MatchRow } from '../match/matches.js';
+import { activePlayers, findMatch, matchById } from '../match/matches.js';
 import { PlayError } from '../match/playError.js';
 import { chatIntent } from './chatIntents.js';
 import type { GatewayDeps, SocketData } from './gateway.js';
@@ -177,7 +177,7 @@ async function chooseTeam(ctx: IntentContext, body: z.infer<typeof teamData>): P
   if (accountId === null) return { ok: false, code: 'SIGN_IN_REQUIRED' };
   if (!permissions.includes('match.join')) return { ok: false, code: 'FORBIDDEN' };
   if (!ctx.deps.limits.allowTeam(accountId)) return { ok: false, code: 'RATE_LIMITED' };
-  const match = await matchOr(ctx, body.code);
+  const match = await findMatch(ctx.deps.pool, body.code);
   if (match === null) return { ok: false, code: 'NOT_FOUND' };
   const ok = await ctx.deps.play.chooseTeam(match, accountId, body.team);
   return ok ? { ok: true } : { ok: false, code: 'NOT_IN_MATCH' };
@@ -187,7 +187,7 @@ async function chooseTeam(ctx: IntentContext, body: z.infer<typeof teamData>): P
 async function savePrefs(ctx: IntentContext, body: z.infer<typeof prefsData>): Promise<Answer> {
   const { accountId } = ctx.data.session;
   if (accountId === null) return { ok: false, code: 'SIGN_IN_REQUIRED' };
-  const match = await matchOr(ctx, body.code);
+  const match = await findMatch(ctx.deps.pool, body.code);
   if (match === null) return { ok: false, code: 'NOT_FOUND' };
   const refused = await ctx.deps.play.prefs.save(match, accountId, body.prefs);
   return refused === null ? { ok: true } : { ok: false, code: refused };
@@ -201,14 +201,10 @@ function timeSync(ctx: IntentContext, data: unknown): Answer {
   return { ok: true, data: { serverTime: Date.now() } };
 }
 
-async function matchOr(ctx: IntentContext, code: string): Promise<MatchRow | null> {
-  return findMatch(ctx.deps.pool, code);
-}
-
 async function watch(ctx: IntentContext, code: string): Promise<Answer> {
   const session = ctx.data.session;
   if (!session.permissions.includes('match.watch')) return { ok: false, code: 'FORBIDDEN' };
-  const match = await matchOr(ctx, code);
+  const match = await findMatch(ctx.deps.pool, code);
   if (match === null) return { ok: false, code: 'NOT_FOUND' };
   if (!ctx.data.rooms.has(match.id) && ctx.data.rooms.size >= MAX_ROOMS) {
     return { ok: false, code: 'TOO_MANY_ROOMS' };
@@ -229,7 +225,7 @@ async function watch(ctx: IntentContext, code: string): Promise<Answer> {
 }
 
 async function unwatch(ctx: IntentContext, code: string): Promise<Answer> {
-  const match = await matchOr(ctx, code);
+  const match = await findMatch(ctx.deps.pool, code);
   if (match === null || !ctx.data.rooms.has(match.id)) return { ok: true };
   const key = ctx.data.rooms.get(match.id) ?? null;
   if (key !== null) {

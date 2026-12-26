@@ -101,12 +101,7 @@ export class TwoFactor {
   // the code is wrong or there is nothing to confirm.
   async confirm(accountId: string, sessionId: string, code: string): Promise<string[] | null> {
     return inTransaction(this.pool, async (c) => {
-      const f = await c.query<{ secret_enc: Buffer; last_step: string }>(
-        `SELECT secret_enc, last_step FROM smg.totp_factors
-         WHERE account_id = $1 AND confirmed_at IS NULL FOR UPDATE`,
-        [accountId],
-      );
-      const row = f.rows[0];
+      const row = await lockFactor(c, accountId, false);
       if (row === undefined) return null;
       const secret = openSeed(row.secret_enc, this.keys.secrets);
       const step = matchingStep(secret, code, this.now(), Number(row.last_step));
@@ -131,12 +126,7 @@ export class TwoFactor {
   // A TOTP code (a step used once) or an unused recovery code; a right one stamps the session.
   async check(accountId: string, sessionId: string, code: string): Promise<CheckResult> {
     return inTransaction(this.pool, async (c) => {
-      const f = await c.query<{ secret_enc: Buffer; last_step: string }>(
-        `SELECT secret_enc, last_step FROM smg.totp_factors
-         WHERE account_id = $1 AND confirmed_at IS NOT NULL FOR UPDATE`,
-        [accountId],
-      );
-      const row = f.rows[0];
+      const row = await lockFactor(c, accountId, true);
       if (row === undefined) return 'notEnrolled';
       const result = looksLikeRecoveryCode(code)
         ? await useRecoveryCode(c, accountId, recoveryLookups(code, STYLE, this.keys.recovery))
@@ -178,6 +168,17 @@ export class TwoFactor {
 }
 
 type Db = pg.PoolClient;
+
+// The account's factor, locked for the transaction: the confirmed one (`check`) or the one
+// still waiting for its first code (`confirm`).
+async function lockFactor(c: Db, accountId: string, confirmed: boolean) {
+  const f = await c.query<{ secret_enc: Buffer; last_step: string }>(
+    `SELECT secret_enc, last_step FROM smg.totp_factors
+     WHERE account_id = $1 AND confirmed_at IS ${confirmed ? 'NOT NULL' : 'NULL'} FOR UPDATE`,
+    [accountId],
+  );
+  return f.rows[0];
+}
 
 async function useStep(c: Db, accountId: string, step: number | null): Promise<CheckResult> {
   if (step === null) return 'invalid';
