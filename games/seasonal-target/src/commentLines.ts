@@ -7,9 +7,9 @@
  *                 trend pool, plus three lines per pool that only a round of their season uses
  *                 (02d §7). Seasonal and outdoors (meadows, forests, weather): no sailing,
  *                 pirates, islands or captains. Friendly, never insulting, never about a name,
- *                 no digits, and no compass word or anything else that says where the target
- *                 lies: in `distance` and `closeness` mode no direction may leak (O43;
- *                 ./comments.test checks).
+ *                 no digits, and no direction word (north, south, east, west, above, below)
+ *                 or anything else that says where the target lies: in `distance` and
+ *                 `closeness` mode no direction may leak (O43; ./comments.test checks the words).
  *                 `stComments` binds the engine's reproducible, repeat-free picking to them.
  * Depends on:     @smg/guess-engine (CommentLines, commentPicker)
  * Used by:        ./module, ./comments.test
