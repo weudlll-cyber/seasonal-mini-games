@@ -102,7 +102,7 @@ async function unfold(page: Page, button: string): Promise<void> {
   if (await control.isVisible()) await control.click();
 }
 
-// A screen's open from one that says whether it loaded the page.
+// A screen's open as a function that returns nothing: the result of `open` is dropped.
 const opening =
   (open: (page: Page) => Promise<unknown>) =>
   async (page: Page): Promise<void> => {
@@ -127,8 +127,9 @@ const COUNTDOWN: IntendedMotion = { selector: '.next-round-fill', decision: 'O99
 const stageOverlaps = (game: string) => stageOverlapsOf(game, game in ROWS);
 
 // O179, K138 (as amended by kit v0.50.1): every result keeps its first three placings wholly in
-// view at every size and font. No size list: the sweep measures where head, the reveal's 4 rem and
-// three real rows do not fit and accepts the result's own scroll exactly there. Amended by the owner's
+// view at every size and font. The sizes below are the owner's windows and the narrow and low
+// ones; where head, the reveal's 4 rem and three real rows do not fit, the sweep accepts the
+// result's own scroll exactly there. Amended by the owner's
 // rule of 2026-12-14 (O254, O255, O257): at the kit's floor (1024 x 600, where the fit is at 0.6) the
 // lists give way to their first row under "More below", by the kit's `data-sk-fit-floor`
 // so there the floor is one row; at every other size it stays three.

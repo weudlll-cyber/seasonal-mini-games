@@ -9,8 +9,7 @@
  *                 pre-picks in the waiting area, saved before the host starts; the round's id
  *                 from the match; a guess through the HTTP fallback.
  * Depends on:     @playwright/test, ./play
- * Used by:        ./mindGames.spec, ./mindGamesSeries.spec, ./mindGamesPrePicks.spec,
- *                 ./mindGamesDelay.spec
+ * Used by:        ./mindGames.spec and the other ./mindGames*.spec files, ./access.spec
  * Spec:           docs/spec/09-testing-strategy.md §4 (journeys 38–41), §4.2
  */
 import { expect, type Page } from '@playwright/test';
