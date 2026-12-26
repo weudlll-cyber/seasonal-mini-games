@@ -4,8 +4,8 @@
  *
  * Responsibility: one set of compiler checks for the whole repo; NodeNext resolution for
  *                 the server and the shared packages. Browser projects use tsconfig.bundler.json.
- * Used by:        tsconfig.bundler.json, packages/{game-sdk,domain,application,contracts},
- *                 games/*, apps/server
+ * Used by:        tsconfig.bundler.json and the NodeNext workspace projects (packages/*,
+ *                 games/*, apps/server)
  * Spec:           Bingo 02 §9, docs/spec/10-repository-structure.md §2
  */
 {

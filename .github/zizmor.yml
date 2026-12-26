@@ -3,9 +3,11 @@
 # @brief  zizmor's configuration: the one rule this repository does not follow, with the reason.
 #
 # Responsibility: `self-repository` (Low) asks for GitHub's dedicated self-repository syntax instead
-#                 of a pinned `actions/checkout` step. The workflows are copies of the kit's templates
-#                 and keep the pinned checkout that Renovate updates; the owner decided on 2026-12-23
-#                 to ignore the finding. Every other rule stays on.
+#                 of a pinned `actions/checkout` step. The workflows (several are copies of the kit's
+#                 templates) keep the pinned checkout that Renovate updates; the owner decided on
+#                 2026-12-23 to ignore the finding. The files listed below are the ones this
+#                 rule was raised for; a new workflow with a pinned checkout is added to the
+#                 list. Every other rule stays on.
 # Used by:        .github/workflows/static-analysis.yml (zizmor, nightly)
 rules:
   self-repository:

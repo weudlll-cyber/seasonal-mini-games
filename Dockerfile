@@ -7,10 +7,11 @@
 #                 SMG_BASE_PATH; the admin app under /admin/) and the server bundle
 #                 (esbuild, apps/server/build.mjs) inside a full toolchain stage; ship a small
 #                 non-root runtime with the bundle, its npm dependencies, the client and the
-#                 admin app only. With NODE_ENV=production no development route is registered (apps/server/test/deployment.integration.test.ts). It
-#                 runs on a read-only root filesystem with /tmp in memory and /data as its
-#                 one writable volume (ops/compose.yml).
-# Used by:        .github/workflows/ci.yml (job image)
+#                 admin app only. With NODE_ENV=production no development route is registered
+#                 (apps/server/test/deployment.integration.test.ts). It runs on a read-only
+#                 root filesystem with /tmp in memory and /data as its one writable volume
+#                 (ops/compose.yml).
+# Used by:        .github/workflows/ci.yml (jobs image and scan), release.yml
 # Spec:           docs/spec/10-repository-structure.md §4, §5 (app port 3100); Bingo 08 §4, Bingo 03 §18
 
 # Base pinned by digest; Renovate keeps tag and digest current.
@@ -28,9 +29,8 @@ COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 RUN pnpm fetch
 
 # build: install offline from the store, build the client, the admin app and the server
-# bundle, then
-# collect the server's production files (package.json "files": dist), the client and the
-# admin app.
+# bundle, then collect the server's production files (package.json "files": dist), the
+# client and the admin app.
 FROM deps AS build
 # The build badge's commit (apps/web/vite.config.ts): the context has no .git, so the
 # installer and CI pass it; without it the badge says "unknown". The date is the build's own.

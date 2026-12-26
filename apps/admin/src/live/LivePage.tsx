@@ -3,12 +3,11 @@
  * @module admin/live
  * @brief  The Live area: every running round, refreshed every few seconds, and one opened.
  *
- * Responsibility: list the running rounds (`GET /admin/rounds/live`: match, host, mode —
- *                 "—" for a game without a secret, T354 — players, connected, guesses — "—" for
- *                 a phased round, T348 — times; never a
- *                 secret) every 3 seconds; open
- *                 one into ./RoundPanel, which stays open after the round ended so a result
- *                 can be removed. The server checks every permission again.
+ * Responsibility: list the running rounds every 3 seconds (`GET /admin/rounds/live`: match,
+ *                 host, mode ("—" for a game without a secret), players, connected, guesses
+ *                 ("—" for a phased round), times; never a secret); open one into ./RoundPanel,
+ *                 which stays open after the round ended so a result can be removed. The
+ *                 server checks every permission again.
  * Depends on:     react, @smg/contracts (LiveRoundView), ../http, ./RoundPanel
  * Used by:        ../App
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.2; Bingo 11 §3.2
