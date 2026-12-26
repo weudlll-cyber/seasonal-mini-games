@@ -71,9 +71,11 @@ export function resultLine(r: ResultView): string {
 export function winnersTitle(r: ResultView): string | null {
   const n = winningPlayers(r);
   if (n === 0) return null;
-  const seasons = r.winners.some((c) => c !== 'all');
-  const one = seasons ? (n === 1 ? '+1' : '+1 each') : '';
-  const all = r.winners.includes('all') ? '+2 for All' : '';
+  // The worths are the view's, as the cards show them (./choices `worths`).
+  const worth = r.rules.worth;
+  const season = r.winners.find((c) => c !== 'all');
+  const one = season === undefined ? '' : `+${String(worth[season])}${n === 1 ? '' : ' each'}`;
+  const all = r.winners.includes('all') ? `+${String(worth.all)} for All` : '';
   return `${String(n)} ${n === 1 ? 'winner' : 'winners'} · ${[one, all].filter(Boolean).join(', ')}`;
 }
 
