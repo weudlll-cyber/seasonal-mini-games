@@ -114,6 +114,9 @@ const matchmaking: readonly SettingDef[] = [
   },
 ];
 
+// `inSeason.pollS`'s default; the server's poller also waits this long when the setting cannot be read.
+export const IN_SEASON_POLL_DEFAULT_S = 300;
+
 const seasons: readonly SettingDef[] = [
   {
     key: 'seasons.feedUrl',
@@ -134,7 +137,7 @@ const seasons: readonly SettingDef[] = [
     kind: 'int',
     label: 'Ask the feed every',
     help: 'How often the server reads the In Season feed.',
-    default: 300,
+    default: IN_SEASON_POLL_DEFAULT_S,
     min: 60,
     max: 3_600,
     unit: 's',

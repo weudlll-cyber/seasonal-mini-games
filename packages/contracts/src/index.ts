@@ -19,7 +19,7 @@
 // First, before any schema is created (DECISIONS T178).
 import './withoutEval.js';
 
-export { PLATFORM_SETTINGS } from './settings/platform.js';
+export { IN_SEASON_POLL_DEFAULT_S, PLATFORM_SETTINGS } from './settings/platform.js';
 export {
   AccountQuery,
   AuditQuery,
