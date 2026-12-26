@@ -23,13 +23,14 @@
  *                 also when a round ends or is aborted, so pages load the new standings.
  *                 Chat events go to `chat:<roomId>` as `chat` frames (ChatEventView).
  *                 Adapted from Bingo's gateway.ts.
- * Depends on:     socket.io, node:http, ../auth/*, ../chat/chat (types), ../match/*, ../round/*,
+ * Depends on:     socket.io, @fastify/cookie (parse), node:http, ../auth/*, ../chat/chat (types), ../match/*, ../round/*,
  *                 ./intents, ./inOrder, ./perKeyAtMost, ./roomFrames
  * Used by:        ../main, test/*
  * Spec:           docs/spec/06-data-model-api-realtime.md §4; docs/spec/04-software-architecture.md §4.8, §5.2
  */
 import type { Server as HttpServer } from 'node:http';
 
+import { fastifyCookie } from '@fastify/cookie';
 import { Server, type Socket } from 'socket.io';
 
 import type { SessionEnds } from '@seasonal/kit/server';
@@ -246,16 +247,9 @@ async function authenticate(socket: Socket, deps: GatewayDeps): Promise<Session>
   const allowed =
     origin !== undefined && (deps.allowedOrigins.includes(origin) || deps.embeds.allows(origin));
   if (!allowed) throw new Error('ORIGIN_NOT_ALLOWED');
-  const token = cookieValue(socket.handshake.headers.cookie, deps.cookieName);
-  const session = token === null ? null : await findSession(deps.pool, token);
+  // The same parse as the HTTP side's cookie plugin; a bad escape stays as it is, so no session.
+  const token = fastifyCookie.parse(socket.handshake.headers.cookie ?? '')[deps.cookieName];
+  const session = token === undefined ? null : await findSession(deps.pool, token);
   if (session === null) throw new Error('UNAUTHORIZED');
   return session;
-}
-
-function cookieValue(header: string | undefined, name: string): string | null {
-  for (const part of (header ?? '').split(';')) {
-    const [key, ...rest] = part.trim().split('=');
-    if (key === name) return decodeURIComponent(rest.join('='));
-  }
-  return null;
 }
