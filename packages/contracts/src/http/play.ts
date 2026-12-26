@@ -157,6 +157,8 @@ export interface RoundStateView {
   readonly roundId: string;
   readonly status: 'created' | 'countdown' | 'open' | 'ended' | 'aborted';
   readonly season: SeasonName;
+  // A round of a game without a secret (a phased one) reports 'shared': the rounds table holds
+  // a mode for every round; only the live-round view of the admin says null (T354).
   readonly secretMode: 'shared' | 'individual';
   // Season teams play this round (shared mode with teams on).
   readonly teamsOn: boolean;
