@@ -35,7 +35,7 @@ const NOT_YET_S = 2;
 interface ActionRow {
   id: string;
   round_id: string;
-  kind: 'round_open' | 'round_time_up' | 'special' | 'match_autostart';
+  kind: 'round_open' | 'round_time_up' | 'match_autostart';
   attempts: number;
 }
 
@@ -87,11 +87,11 @@ export class RoundScheduler {
 
   private async runOne(row: ActionRow): Promise<void> {
     try {
-      if (row.kind === 'match_autostart') await this.autostart(row.id);
-      const round = row.kind === 'match_autostart' ? null : await this.rounds.get(row.round_id);
-      // Specials join with the seasonal specials; until then no row of that kind exists.
-      if (round !== null && row.kind !== 'special') {
-        await round.run({ type: row.kind === 'round_open' ? 'open' : 'timeUp' });
+      if (row.kind === 'match_autostart') {
+        await this.autostart(row.id);
+      } else {
+        const round = await this.rounds.get(row.round_id);
+        await round?.run({ type: row.kind === 'round_open' ? 'open' : 'timeUp' });
       }
       await this.pool.query('UPDATE smg.scheduled_actions SET done_at = now() WHERE id = $1', [
         row.id,
