@@ -9,7 +9,9 @@
  *                 `play-through.txt`, builds an orphan commit of it with git plumbing (no checkout, no worktree), pushes it to `shots/<night>`,
  *                 then deletes every other `shots/*` branch on origin and locally, the older images
  *                 under `reports/` and every older version folder of `SeasonalCompare/mini-games`.
- * Depends on:     node:child_process, node:fs, node:os, node:path, ./folder, ./pages
+ *                 The commit message lists the owner's windows from ../ownerWindows; a
+ *                 `Co-Authored-By` line is added only when SMG_SHOTS_TRAILER holds one.
+ * Depends on:     node:child_process, node:fs, node:os, node:path, ../ownerWindows, ./folder, ./pages
  * Spec:           docs/HOW-TO-CHECK.md §8
  */
 import { execFileSync } from 'node:child_process';
@@ -26,6 +28,7 @@ import {
 import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 
+import { OWNER_SIZES } from '../ownerWindows.js';
 import { PLAY_FOLDER as PLAY, ROOT } from './folder.js';
 import { extract } from './pages.js';
 
@@ -81,14 +84,15 @@ function treeOf(dir: string): string {
 
 function commitPictures(): string {
   const head = git(['rev-parse', '--short', 'HEAD']);
+  const windows = OWNER_SIZES.map((s) => `${String(s.width)} x ${String(s.height)}`).join(', ');
+  const trailer = process.env['SMG_SHOTS_TRAILER'];
   const message = [
     `shots: the played matches of ${head} (DECISIONS O233)`,
     '',
-    "Each game's demo match watched as host, player, player out and spectator at 1280 x 630 and",
-    "1279 x 663 (150 %) and 390 x 844; findings.json holds the kit probe's findings. Only the",
-    'latest run is kept (O231).',
-    '',
-    'Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>',
+    `Each game's demo match watched as host, player, player out and spectator at ${windows}`,
+    "(the owner's windows); findings.json holds the kit probe's findings. Only the latest run is",
+    'kept (O231).',
+    ...(trailer ? ['', trailer] : []),
   ].join('\n');
   return git(['commit-tree', treeOf(PICTURES), '-m', message]);
 }
