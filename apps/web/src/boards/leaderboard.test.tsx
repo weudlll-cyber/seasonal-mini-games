@@ -117,5 +117,3 @@ describe('an empty board', () => {
     expect(screen.getByTestId('board-empty').textContent).toBe('No points on this board yet.');
   });
 });
-
-// Anna's profile: one board, one round of a Safecracker match, one staff adjustment.

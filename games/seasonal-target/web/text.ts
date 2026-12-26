@@ -16,7 +16,7 @@
  *                 words for finding the target, "hit the target" (O136, O137).
  * Depends on:     @smg/game-sdk (GameText, GuessRow, FeedLine, formatNumber),
  *                 @smg-game/seasonal-target (types), ./words
- * Used by:        ./index, ./text.test
+ * Used by:        ./index, ./text.test, ./TargetInput (`CODES`)
  * Spec:           docs/spec/02d-game-seasonal-target.md §2, §4, §6, §8, §9
  */
 import {
@@ -45,7 +45,7 @@ import {
   tiles,
 } from './words.js';
 
-// The refusals; "outside the target area" is the input row's own, from the view (02d §4).
+// The refusals (02d §4); the input row (./TargetInput) reads `OUT_OF_AREA` from here too.
 export const CODES: Readonly<Record<string, string>> = {
   OUT_OF_MAP: 'That tile is not on the grid.',
   OUT_OF_AREA: 'That tile is outside the target area.',

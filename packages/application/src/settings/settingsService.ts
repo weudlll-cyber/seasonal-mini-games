@@ -10,9 +10,8 @@
  *                 limit, O71, so no saved default makes every round refused), refuses a stale
  *                 version, writes a new version and one audit entry with the before/after
  *                 diff (./diff); a SETTING_INVALID names the setting it belongs to (`field`)
- *                 with the field's sentence (O74); a
- *                 rollback is such an update with an earlier version's overrides, audited as
- *                 `settings.rollback`. A stored override of a setting that no longer exists
+ *                 with the field's sentence (O74); a rollback is such an update with an earlier
+ *                 version's overrides, audited as `settings.rollback`. A stored override of a setting that no longer exists
  *                 is left out of the view and of a rollback (`known`), so the next save drops
  *                 it instead of being refused for an unknown key. The documents
  *                 are passed in (platform ones from contracts, game ones from the registry),

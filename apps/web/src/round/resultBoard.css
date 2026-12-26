@@ -7,8 +7,7 @@
  *                 columns, a shared round's place a number or "–", "dev-host (you)" still
  *                 whole), so the game's column is wide enough for a square of the part's free
  *                 height and tiles of 20 px with their players' tags (T211); on a phone the
- *                 kit's one column (K138). Moved out of ./result.css to keep each file under the
- *                 size limit.
+ *                 kit's one column (K138).
  * Spec:           docs/spec/02d-game-seasonal-target.md §11
  */
 /* A desktop: the placings column at its narrowest beside the board. */

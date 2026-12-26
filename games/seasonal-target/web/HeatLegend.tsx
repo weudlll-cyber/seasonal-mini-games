@@ -5,7 +5,7 @@
  *
  * Responsibility: the scale a guessed tile's fill is read on (O45), the same swatches as the
  *                 tiles (./heat.css): five steps in `distance` and `direction` mode, seven in
- *                 `closeness` mode, one a tier (T151); the words written out so colour is
+ *                 `closeness` mode, one a tier; the words written out so colour is
  *                 never alone; every answer is also in words on its tile's label and in the
  *                 guess list.
  * Depends on:     react, @smg-game/seasonal-target (types)
