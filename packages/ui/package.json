@@ -13,10 +13,13 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
-  "dependencies": {
-    "react": "19.3.1"
+  "peerDependencies": {
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.67.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "react": "19.3.1",
     "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#v0.67.6",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
