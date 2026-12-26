@@ -15,7 +15,7 @@
  * Spec:           docs/spec/02e-game-mind-games.md §1, §8
  */
 
-const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
+export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
 export const CHOICES = [...SEASONS, 'all'] as const;
 export type Choice = (typeof CHOICES)[number];
 export type Counts = Readonly<Record<Choice, number>>;

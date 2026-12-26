@@ -198,6 +198,14 @@ export const mindSettings: GameSettings<MindConfig> = {
   problem,
 };
 
+// The config by its settings' keys (08 §3.4), what `read` reads: each def's key is "mind." and
+// the config field.
+const KEY_PREFIX = 'mind.';
+export const valuesOf = (cfg: MindConfig): Record<string, number | boolean | string> =>
+  Object.fromEntries(
+    mindSettings.defs.map((d) => [d.key, cfg[d.key.slice(KEY_PREFIX.length) as keyof MindConfig]]),
+  );
+
 // The round's timeline (02e §4): joining until J, choices until T − D, the end at T.
 export const planOf = (cfg: MindConfig): PhasePlan => ({
   entryEndMs: joinOf(cfg) * 1_000,
