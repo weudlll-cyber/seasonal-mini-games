@@ -19,6 +19,12 @@ const GAME_ADMIN = 'settings.game.edit';
 const SECURITY_ADMIN = 'settings.security.edit';
 const SEASON_ADMIN = 'season.manage';
 
+// The players a match may have (`match.maxPlayers` and the host's choice when opening one) and the
+// longest title it may carry; the server's open-match body and the host's form read them too.
+export const MATCH_PLAYERS_MIN = 2;
+export const MATCH_PLAYERS_MAX = 1_000;
+export const MATCH_TITLE_MAX = 80;
+
 const matchmaking: readonly SettingDef[] = [
   {
     key: 'match.minPlayersPerRound',
@@ -42,8 +48,8 @@ const matchmaking: readonly SettingDef[] = [
     label: 'Players per match at most',
     help: 'The host may pick a lower limit when opening a match.',
     default: 500,
-    min: 2,
-    max: 1_000,
+    min: MATCH_PLAYERS_MIN,
+    max: MATCH_PLAYERS_MAX,
     unit: '',
     status: 'owner',
     decision: 'O15',

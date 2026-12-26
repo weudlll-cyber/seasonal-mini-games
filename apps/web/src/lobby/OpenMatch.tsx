@@ -18,7 +18,12 @@
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
  */
 import { useDisclosure, type Disclosure } from '@seasonal/kit/react';
-import type { MatchSummaryView } from '@smg/contracts';
+import {
+  MATCH_PLAYERS_MAX,
+  MATCH_PLAYERS_MIN,
+  MATCH_TITLE_MAX,
+  type MatchSummaryView,
+} from '@smg/contracts';
 import {
   useEffect,
   useRef,
@@ -93,8 +98,8 @@ function MoreSettings(p: {
         <NumberField
           label="Players at most"
           value={choice.maxPlayers}
-          min={2}
-          max={1_000}
+          min={MATCH_PLAYERS_MIN}
+          max={MATCH_PLAYERS_MAX}
           onChange={choice.setMaxPlayers}
         />
         <SwitchField
@@ -144,6 +149,7 @@ function useOpenForm(games: ReturnType<typeof useGames>) {
   // The host's choice, or the first game until they choose (O41).
   const [chosen, setChosen] = useState('');
   const [title, setTitle] = useState('');
+  // The form starts at 50 players; the setting `match.maxPlayers` defaults to 500 (the host may lower it).
   const [maxPlayers, setMaxPlayers] = useState(50);
   const [teamMatch, setTeamMatch] = useState(true);
   const [showOnWebsite, setShowOnWebsite] = useState(true);
@@ -186,7 +192,7 @@ export function OpenMatch(): ReactElement {
       <TextField
         label="Title"
         value={choice.title}
-        maxLength={80}
+        maxLength={MATCH_TITLE_MAX}
         testId="match-title"
         onChange={choice.setTitle}
       />

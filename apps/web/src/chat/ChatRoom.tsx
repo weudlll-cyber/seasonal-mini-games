@@ -24,7 +24,7 @@
  * Spec:           docs/spec/07-integration.md §2; Bingo 06 §7, Bingo 03 §12
  */
 import { useDockArrivals, useDockSight, useDockView, useScrollTabStop } from '@seasonal/kit/react';
-import type { ChatMessageView, ChatRoomView } from '@smg/contracts';
+import { CHAT_LIMITS, type ChatMessageView, type ChatRoomView } from '@smg/contracts';
 import {
   useCallback,
   useContext,
@@ -104,7 +104,7 @@ export function Writer(p: {
           className="sk-input"
           aria-label="Message"
           placeholder={p.placeholder ?? 'Write a message'}
-          maxLength={300}
+          maxLength={CHAT_LIMITS.textMax}
           value={text}
           data-testid="chat-input"
           onChange={(e) => {
