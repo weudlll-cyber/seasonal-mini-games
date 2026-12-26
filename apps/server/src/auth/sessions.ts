@@ -10,7 +10,8 @@
  *                 refuses revoked, expired and idle-expired sessions. Idle 7 days, absolute
  *                 30 days for players and guests (7 days in website mode, as Bingo); idle 30
  *                 minutes, absolute 8 hours for accounts with an admin role in either mode.
- *                 `endedAccountSession` tells an ended account session from no session. Dead sessions are purged by the retention job.
+ *                 `endedAccountSession` tells an ended account session from no session.
+ *                 Dead sessions are purged by the retention job.
  * Depends on:     node:crypto, pg (types), ../db/pool
  * Used by:        ./sessionPlugin, ../http/routes/auth, ../http/routes/devSignIn, ./retention,
  *                 ../http/routes/adminAccounts, ../integration/accountChanges, ./superPromotion
@@ -144,30 +145,18 @@ export async function revokeSession(pool: DbPool, sessionId: string): Promise<vo
   await pool.query('UPDATE smg.sessions SET revoked_at = now() WHERE id = $1', [sessionId]);
 }
 
-// Every session of an account except one (a password change keeps only the current one).
-export async function revokeOtherSessions(
-  pool: DbPool,
-  accountId: string,
-  keepSessionId: string,
-): Promise<string[]> {
-  const r = await pool.query<{ id: string }>(
-    `UPDATE smg.sessions SET revoked_at = now()
-     WHERE account_id = $1 AND id <> $2 AND revoked_at IS NULL RETURNING id`,
-    [accountId, keepSessionId],
-  );
-  return r.rows.map((row) => row.id);
-}
-
 // Every live session of an account ends (the website locked it, changed its rights or
-// deleted it, O66); their ids, so their sockets close.
+// deleted it, O66); their ids, so their sockets close. `except`: one session that stays (a
+// password change keeps only the current one).
 export async function revokeAccountSessions(
   db: DbPool | pg.PoolClient,
   accountId: string,
+  options: { readonly except?: string } = {},
 ): Promise<string[]> {
   const r = await db.query<{ id: string }>(
     `UPDATE smg.sessions SET revoked_at = now()
-     WHERE account_id = $1 AND revoked_at IS NULL RETURNING id`,
-    [accountId],
+     WHERE account_id = $1 AND id IS DISTINCT FROM $2 AND revoked_at IS NULL RETURNING id`,
+    [accountId, options.except ?? null],
   );
   return r.rows.map((row) => row.id);
 }

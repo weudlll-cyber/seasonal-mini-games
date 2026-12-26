@@ -85,6 +85,7 @@ function CableArt(p: { readonly drawn: DrawnWire; readonly cable: Cable }): Reac
     <g
       className="bd-cable"
       data-wire={drawn.wire}
+      data-side={cable.side < 0 ? 'left' : 'right'}
       data-cut={cut ? 'true' : undefined}
       data-harmless={drawn.harmless ? 'true' : undefined}
       style={style}

@@ -17,7 +17,7 @@ import { z } from 'zod';
 
 import { passwordHashOf, setPassword } from '../../auth/accounts.js';
 import { passwordProblem, verifyPassword } from '../../auth/password.js';
-import { revokeOtherSessions } from '../../auth/sessions.js';
+import { revokeAccountSessions } from '../../auth/sessions.js';
 import type { DbPool } from '../../db/pool.js';
 
 const body = z.object({ current: z.string().max(128), next: z.string() }).strict();
@@ -44,7 +44,9 @@ export function registerPasswordChange(
     const problem = passwordProblem(parsed.data.next);
     if (problem !== null) return reply.status(400).send({ code: 'PASSWORD_WEAK', reason: problem });
     await setPassword(deps.pool, s.accountId, parsed.data.next);
-    void deps.sessionEnds.end(await revokeOtherSessions(deps.pool, s.accountId, s.id));
+    void deps.sessionEnds.end(
+      await revokeAccountSessions(deps.pool, s.accountId, { except: s.id }),
+    );
     return reply.status(204).send();
   });
 }

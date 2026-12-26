@@ -40,7 +40,6 @@ export const prefsSchema = z
     hide: z.boolean().optional(),
   })
   .strict();
-type MindPrefs = z.infer<typeof prefsSchema>;
 
 const current = (s: MindState, playerKey: string): Choice | null =>
   finalsBefore(s.moves, Infinity).get(playerKey) ?? null;
@@ -109,9 +108,11 @@ export function outcome(s: MindState): readonly OutcomeRow[] {
 }
 
 // The pre-pick for round `roundIndex` as the player's action, with their box; a pick of All in
-// a round without it is refused by `validate` like any choice (02e §7).
+// a round without it is refused by `validate` like any choice (02e §7). Prefs the schema does
+// not read give no pick (the value arrives as `unknown`).
 export function prePick(prefs: unknown, roundIndex: number): MindAction | null {
-  const p = prefs as MindPrefs;
-  const choice = p.picks[String(roundIndex)];
-  return choice === undefined ? null : { value: { choice, hide: p.hide ?? false } };
+  const parsed = prefsSchema.safeParse(prefs);
+  if (!parsed.success) return null;
+  const choice = parsed.data.picks[String(roundIndex)];
+  return choice === undefined ? null : { value: { choice, hide: parsed.data.hide ?? false } };
 }

@@ -100,6 +100,9 @@ describe('the drawn bomb (D4)', () => {
       el.querySelectorAll(`.bd-cable[data-wire="${w}"] .bd-cable-core`);
     expect(strands('yellow')).toHaveLength(2);
     expect(strands('blue')).toHaveLength(1);
+    // The cables swing out left and right in turn; the sway's direction follows that side.
+    const sides = [...el.querySelectorAll<SVGGElement>('.bd-cable')].map((g) => g.dataset['side']);
+    expect(sides).toEqual(['left', 'right', 'left', 'right', 'left', 'right']);
     // Without a round end from the platform the timer reads "--:--".
     expect(art.getByTestId('bomb-timer').textContent).toBe('--:--');
   });
