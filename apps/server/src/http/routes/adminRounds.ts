@@ -14,7 +14,7 @@
  *                 the end: standings and league awards without that result). Every action is
  *                 audited with its reason.
  * Depends on:     fastify, @smg/application, @smg/contracts, ../../admin/liveRounds,
- *                 ../../league/rules, ../../match/*, ../../db/pool, ./adminGuard, ./rounds
+ *                 ../../league/rules, ../../match/*, ../../round/liveView, ../../db/pool, ./adminGuard, ./rounds
  * Used by:        ../app
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.2; Bingo 11 §1, §3.2; Bingo 05 §3
  */
@@ -27,6 +27,7 @@ import type { DbPool } from '../../db/pool.js';
 import { leagueRules } from '../../league/rules.js';
 import { activePlayers, displayNames, matchById } from '../../match/matches.js';
 import type { Play } from '../../match/play.js';
+import { rosterKeys, viewOf } from '../../round/liveView.js';
 import { permitted } from './adminGuard.js';
 import { sendReply } from './rounds.js';
 
@@ -59,9 +60,9 @@ export function registerAdminRounds(app: FastifyInstance, deps: Deps): void {
     const round = await roundOf(deps, request, reply);
     if (round === null) return reply;
     const match = await matchById(deps.pool, round.matchId);
-    const view = round.view(null) as { roster: { playerKey: string }[] };
+    const view = viewOf(round, null);
     const players = (await activePlayers(deps.pool, round.matchId)).map((p) => p.playerKey);
-    const keys = [...new Set([...view.roster.map((r) => r.playerKey), ...players])];
+    const keys = [...new Set([...rosterKeys(view), ...players])];
     return {
       ...view,
       names: await displayNames(deps.pool, keys),
