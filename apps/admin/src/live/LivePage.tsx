@@ -17,10 +17,9 @@ import type { LiveRoundView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { api } from '../http.js';
-import { RoundPanel, type Rights } from './RoundPanel.js';
+import { REFRESH_MS, RoundPanel, type Rights } from './RoundPanel.js';
 import { AdminTable } from '../AdminTable.js';
 
-const REFRESH_MS = 3_000;
 const COLUMNS = [
   'Match',
   'Host',

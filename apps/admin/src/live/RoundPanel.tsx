@@ -41,7 +41,8 @@ interface StaffRound {
   readonly removed: readonly string[];
 }
 
-const REFRESH_MS = 3_000;
+// How often the live page and an open round's panel read their data again.
+export const REFRESH_MS = 3_000;
 const RUNNING = new Set(['created', 'countdown', 'open']);
 const REASON = { label: 'Reason (goes into the audit log)', minLength: 3 };
 
