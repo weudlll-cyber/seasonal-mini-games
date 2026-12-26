@@ -23,6 +23,7 @@ export {
   type CommentLines,
   type CommentPicker,
   type Pool,
+  type TrendPool,
   type UsedLines,
 } from './comments.js';
 export { guessModule, type GuessGame } from './module.js';

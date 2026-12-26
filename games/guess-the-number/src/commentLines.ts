@@ -4,19 +4,22 @@
  * @brief  The closeness comments: every English line a guess can get, by tier and by trend (O21).
  *
  * Responsibility: data only, easy to extend: at least 25 lines per tier, 15 for a correct
- *                 guess and 10 per trend direction, plus a few lines that only a round of
- *                 their season uses. Friendly and playful, teasing at the far end, never
+ *                 guess and (./trendLines) 4 per trend direction and tier, plus a few lines
+ *                 that only a round of their season uses. Friendly and playful, teasing at the far end, never
  *                 insulting, never about a name, no profanity, no digits, and no word about the
  *                 range or its size (a hidden range must stay hidden; ./comments.test checks).
  *                 Every line fits the seasonal theme (weather, nature, the seasons): no sea,
  *                 ships, islands, captains or space. Within a tier lines are drawn at random,
  *                 so two guesses of one tier may get lines that sound a little nearer or
- *                 farther than each other; only the tier says how close a guess is.
- * Depends on:     @smg/guess-engine (CommentLines, Pool)
+ *                 farther than each other; only the tier says how close a guess is, and no
+ *                 line contradicts the tier beside it.
+ * Depends on:     @smg/guess-engine (CommentLines, Pool), ./trendLines
  * Used by:        ./comments, ./comments.test
  * Spec:           docs/spec/02-game-guess-the-number.md §6.3
  */
 import type { CommentLines } from '@smg/guess-engine';
+
+import { TREND_LINES } from './trendLines.js';
 
 // A tier's lines, or the trend lines for a guess closer or farther than the player's last.
 export type { Pool } from '@smg/guess-engine';
@@ -241,32 +244,8 @@ export const COMMENT_LINES: CommentLines = {
     { text: 'Found it under the leaves!', season: 'autumn' },
     { text: 'Found it — snow problem!', season: 'winter' },
   ],
-  closer: [
-    'Getting warmer!',
-    'Closer than last time.',
-    'That’s an improvement.',
-    'Heading the right way.',
-    'Better! Keep going that way.',
-    'Warmer than before.',
-    'Progress!',
-    'Now that’s more like it.',
-    'Closing the gap.',
-    'The right direction, finally.',
-    'Warming up nicely.',
-    'You’re zeroing in.',
-  ],
-  farther: [
-    'That went the wrong way.',
-    'Colder than last time.',
-    'Oops — further away now.',
-    'Wrong turn on the woodland path.',
-    'A step backwards.',
-    'Your last one was closer.',
-    'Drifting away.',
-    'Hmm, that’s a step back.',
-    'Cooler than before.',
-    'Turn around!',
-    'Further off than your last.',
-    'That one went for a walk.',
-  ],
+  // No general trend lines: a line beside a tier badge must be true to that tier (./trendLines).
+  closer: [],
+  farther: [],
+  ...TREND_LINES,
 };

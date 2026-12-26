@@ -4,8 +4,9 @@
  * @brief  The comment catalogue and the choice of a line: sizes, tone rules, no early repeats.
  *
  * Responsibility: every tier has at least 25 general lines, a correct guess 15, each trend
- *                 direction 10; no line has a digit or names the range, and none repeats in
- *                 its pool; every line keeps to the seasonal theme; a season's own lines
+ *                 direction and tier a guess can end in 4, each naming its own tier's heat and
+ *                 never a hotter one (closer) or colder one (farther) than the badge; no line
+ *                 has a digit or names the range, and none repeats in its pool; every line keeps to the seasonal theme; a season's own lines
  *                 appear only in its rounds; two guesses of one tier get that tier's lines
  *                 (the Quick Test seed `acorn`, 500 then 502); within a round no
  *                 line of a pool comes back until the pool is used up (T72); the same seed
@@ -19,7 +20,7 @@ import { createHash } from 'node:crypto';
 import { createDrbg, roundRng, SEED_BYTES } from '@smg/game-sdk/crypto';
 import { describe, expect, it } from 'vitest';
 
-import { TIERS } from './closeness.js';
+import { TIERS, type Tier } from './closeness.js';
 import { COMMENT_LINES, type Pool } from './commentLines.js';
 import { linesOf, noteUsed, pickComment, type UsedLines } from './comments.js';
 import { input, Table } from './fakes.js';
@@ -27,13 +28,24 @@ import { guessTheNumber } from './module.js';
 
 const general = (pool: Pool) => COMMENT_LINES[pool].filter((l) => typeof l === 'string');
 
+// The words that name a tier's heat; a trend line must name its own tier's (comparatives such as
+// "warmer" or "cooler" name no state).
+const HEAT_WORDS: Record<Tier, RegExp> = {
+  wayOff: /way off|wandered|long way/i,
+  cold: /\b(cold|chill\w*|frozen|shiver\w*|brr)\b/i,
+  cool: /\b(cool|breeze)\b/i,
+  warm: /\b(warm|warmth)\b/i,
+  hot: /\b(hot|heat|heated|heating)\b/i,
+  burning: /\b(burning|blazing|scorching|fire)\b/i,
+  justMissed: /\b(missed|beside|brushed|near|nearer)\b/i,
+  correct: /(?!)/,
+};
+
 describe('the catalogue', () => {
   it('has enough lines in every pool', () => {
     for (const tier of TIERS) {
       expect(general(tier).length, tier).toBeGreaterThanOrEqual(tier === 'correct' ? 15 : 25);
     }
-    expect(general('closer').length).toBeGreaterThanOrEqual(10);
-    expect(general('farther').length).toBeGreaterThanOrEqual(10);
   });
 
   it('has no digits, no word about the range, and no repeats within a pool', () => {
@@ -58,6 +70,38 @@ describe('the catalogue', () => {
   it('offers a season’s own lines only in its rounds', () => {
     expect(linesOf('correct', 'winter')).toContain('Found it — snow problem!');
     expect(linesOf('correct', 'summer')).not.toContain('Found it — snow problem!');
+  });
+});
+
+describe('the trend lines', () => {
+  it('has at least 4 for every tier a trend can end in', () => {
+    for (const trend of ['closer', 'farther'] as const) {
+      const reachable = TIERS.filter(
+        (t) => t !== 'correct' && t !== (trend === 'closer' ? 'wayOff' : 'justMissed'),
+      );
+      for (const tier of reachable) {
+        const lines = COMMENT_LINES[`${trend}.${tier}`] ?? [];
+        expect(lines.length, `${trend}.${tier}`).toBeGreaterThanOrEqual(4);
+      }
+    }
+    expect(Object.keys(COMMENT_LINES).filter((k) => k.includes('.'))).toHaveLength(12);
+    expect(COMMENT_LINES.closer).toEqual([]);
+    expect(COMMENT_LINES.farther).toEqual([]);
+  });
+
+  it('never contradicts the tier beside it: names its own heat, never a hotter one when closer or a colder one when farther', () => {
+    for (const [pool, lines] of Object.entries(COMMENT_LINES)) {
+      const [trend, tier] = pool.split('.') as [string, Tier | undefined];
+      if (tier === undefined) continue;
+      const own = TIERS.indexOf(tier);
+      for (const text of lines as readonly string[]) {
+        expect(text, `${pool}: ${text}`).toMatch(HEAT_WORDS[tier]);
+        const wrong = TIERS.filter((t) =>
+          trend === 'closer' ? TIERS.indexOf(t) > own : TIERS.indexOf(t) < own,
+        );
+        for (const t of wrong) expect(text, `${pool}: ${text}`).not.toMatch(HEAT_WORDS[t]);
+      }
+    }
   });
 });
 
@@ -110,7 +154,7 @@ describe('choosing a line', () => {
     const pools = new Set(
       Array.from({ length: 60 }, () => pickComment('warm', 'cold', round, rng).pool),
     );
-    expect([...pools].sort()).toEqual(['closer', 'warm']);
+    expect([...pools].sort()).toEqual(['closer.warm', 'warm']);
     expect(pickComment('correct', 'cold', round, rng).pool).toBe('correct');
     expect(pickComment('warm', 'warm', round, rng).pool).toBe('warm');
     const never = { ...round, trendPercent: 0 };
