@@ -14,17 +14,12 @@ import type { Quarter } from '@smg-game/seasonal-target';
 import { cleanup, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { plainScreen, playerView, renderInput } from './fixtures.js';
+import { plainScreen, playerView, renderInput, tileAt } from './fixtures.js';
 
 afterEach(() => {
   cleanup();
   plainScreen();
 });
-
-const tile = (x: number, y: number) =>
-  screen
-    .getAllByTestId('tile')
-    .find((t) => t.dataset['x'] === String(x) && t.dataset['y'] === String(y)) as HTMLElement;
 
 describe('fallen, area and quarter', () => {
   it('hatches fallen tiles, dims tiles outside the area and tints both quarters', () => {
@@ -45,15 +40,15 @@ describe('fallen, area and quarter', () => {
     expect(tags.map((t) => t.dataset['corner'])).toEqual(['north-east', 'south-west']);
     expect(tags[0]?.closest<HTMLElement>('[data-x]')?.dataset['x']).toBe('15');
     expect(tags[0]?.closest<HTMLElement>('[data-x]')?.dataset['y']).toBe('1');
-    expect(tile(3, 12).dataset['fallen']).toBe('true');
-    expect(tile(3, 12).title).toBe('column 3, row 12: fallen');
-    expect(tile(4, 12).dataset['fallen']).toBe('false');
-    expect(tile(16, 1).dataset['out']).toBe('true');
-    expect(tile(16, 1).title).toBe('column 16, row 1: outside the target area');
-    expect(tile(15, 1).dataset['out']).toBe('false');
-    expect(tile(11, 10).dataset['quarter']).toBe('true');
-    expect(tile(10, 10).dataset['quarter']).toBe('false');
-    expect(tile(11, 11).dataset['quarter']).toBe('false');
-    expect(tile(4, 13).dataset['quarter']).toBe('true');
+    expect(tileAt(3, 12).dataset['fallen']).toBe('true');
+    expect(tileAt(3, 12).title).toBe('column 3, row 12: fallen');
+    expect(tileAt(4, 12).dataset['fallen']).toBe('false');
+    expect(tileAt(16, 1).dataset['out']).toBe('true');
+    expect(tileAt(16, 1).title).toBe('column 16, row 1: outside the target area');
+    expect(tileAt(15, 1).dataset['out']).toBe('false');
+    expect(tileAt(11, 10).dataset['quarter']).toBe('true');
+    expect(tileAt(10, 10).dataset['quarter']).toBe('false');
+    expect(tileAt(11, 11).dataset['quarter']).toBe('false');
+    expect(tileAt(4, 13).dataset['quarter']).toBe('true');
   });
 });

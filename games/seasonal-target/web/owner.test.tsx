@@ -19,29 +19,23 @@
  * Spec:           docs/spec/02d-game-seasonal-target.md §9, §11
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { FallenCells } from './FallenCells.js';
-import { ne, own, playerView, props, renderInput, roster } from './fixtures.js';
+import { ne, own, playerView, props, renderInput, roster, tileAt } from './fixtures.js';
 import { PlayerPanel } from './PlayerPanel.js';
 import { ResultPanel } from './ResultPanel.js';
 import { stText } from './text.js';
-
-// A 20 × 20 grid renders 400 tiles: past 5 s in a full run's parallel files (as ./input.test).
-vi.setConfig({ testTimeout: 20_000 });
 
 afterEach(() => {
   cleanup();
 });
 
-const tileAt = (x: number, y: number) =>
-  document.querySelector(`[data-testid="tile"][data-x="${String(x)}"][data-y="${String(y)}"]`);
-
 describe('a tile’s name (O135)', () => {
   it('starts with the number the tile shows, then its position', () => {
     renderInput(playerView({ guesses: [own(1, 4, 4, ne)] }));
-    expect(tileAt(4, 4)?.getAttribute('aria-label')).toMatch(/^9, you, column 4, row 4: You — /);
-    expect(tileAt(5, 5)?.getAttribute('aria-label')).toBe('column 5, row 5');
+    expect(tileAt(4, 4).getAttribute('aria-label')).toMatch(/^9, you, column 4, row 4: You — /);
+    expect(tileAt(5, 5).getAttribute('aria-label')).toBe('column 5, row 5');
   });
 });
 
@@ -51,8 +45,8 @@ describe('the board of a player who hit their target (O136)', () => {
     // The platform shows its notice instead of the input: the room draws the board itself.
     render(<PlayerPanel {...props(view, false)} />);
     expect(screen.getByTestId('tile-grid').getAttribute('aria-readonly')).toBe('true');
-    expect(tileAt(7, 7)?.textContent).toContain('◎');
-    expect(tileAt(4, 4)?.getAttribute('aria-label')).toMatch(/^9, you, column 4, row 4/);
+    expect(tileAt(7, 7).textContent).toContain('◎');
+    expect(tileAt(4, 4).getAttribute('aria-label')).toMatch(/^9, you, column 4, row 4/);
     expect(screen.queryByTestId('guess-button')).toBeNull();
     expect(screen.queryByTestId('selected')).toBeNull();
     expect(screen.queryByTestId('st-input')).toBeNull();
@@ -84,8 +78,8 @@ function showResult() {
 describe('the decisions of 2026-11-23 on the tiles (O140)', () => {
   it('names the corner tag after the number', () => {
     showResult();
-    expect(tileAt(4, 14)?.getAttribute('aria-label')).toMatch(/^9, you, column 4, row 14: /);
-    expect(tileAt(12, 10)?.getAttribute('aria-label')).toMatch(/^a, column 12, row 10: /);
+    expect(tileAt(4, 14).getAttribute('aria-label')).toMatch(/^9, you, column 4, row 14: /);
+    expect(tileAt(12, 10).getAttribute('aria-label')).toMatch(/^a, column 12, row 10: /);
   });
 
   it('makes the result grid one focus stop whose arrow keys move between the tiles', () => {
@@ -95,11 +89,11 @@ describe('the decisions of 2026-11-23 on the tiles (O140)', () => {
     expect(grid.getAttribute('aria-label')).toMatch(/Arrow keys move between the tiles\.$/);
     fireEvent.focus(grid);
     // The cursor starts on the target, shown as the selection while the grid has the focus.
-    expect(grid.getAttribute('aria-activedescendant')).toBe(tileAt(12, 10)?.id);
+    expect(grid.getAttribute('aria-activedescendant')).toBe(tileAt(12, 10).id);
     fireEvent.keyDown(grid, { key: 'ArrowRight' });
     fireEvent.keyDown(grid, { key: 'ArrowDown' });
-    expect(grid.getAttribute('aria-activedescendant')).toBe(tileAt(13, 11)?.id);
-    expect(tileAt(13, 11)?.getAttribute('data-selected')).toBe('true');
+    expect(grid.getAttribute('aria-activedescendant')).toBe(tileAt(13, 11).id);
+    expect(tileAt(13, 11).getAttribute('data-selected')).toBe('true');
     fireEvent.blur(grid);
     expect(grid.getAttribute('aria-activedescendant')).toBeNull();
   });
