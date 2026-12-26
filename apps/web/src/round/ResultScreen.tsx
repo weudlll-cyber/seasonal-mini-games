@@ -17,7 +17,7 @@
  *                 match standings (O54).
  * Depends on:     react, @seasonal/kit/react (ResultFrame, useFitScale), ./ResultPieces,
  *                 ./MatchStandings, ./ResultParts, ./ResultTeams, ./RoomResult, ./RoundStandings, ./playerMarks,
- *                 ./result.css, ./resultBoard.css, ./resultOwn.css, ./resultOwnPhone.css,
+ *                 ./resultRules, ./result.css, ./resultBoard.css, ./resultOwn.css, ./resultOwnPhone.css,
  *                 ./resultLines.css, ./resultClosest.css
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §8, §9, §10; docs/spec/03-seasonal-specials.md §5
@@ -38,6 +38,7 @@ import {
   Proof,
   type ResultProps,
 } from './ResultPieces.js';
+import { isBoardResult } from './resultRules.js';
 import { RoomResult } from './RoomResult.js';
 import { RoundStandings } from './RoundStandings.js';
 import './result.css';
@@ -129,7 +130,7 @@ export function ResultScreen(props: ResultProps): ReactElement {
         </>
       }
       // A board game's grid gets the free height of the first part (./resultBoard.css).
-      layout={game?.layout === 'board' || game?.resultLayout === 'board' ? 'board' : 'list'}
+      layout={isBoardResult(game) ? 'board' : 'list'}
       // A game with "Closest to winning" fits its first part and that card to the screen.
       fitted={closest !== null}
       signature={`${state.roundId}|${String(state.closest?.length)}`}

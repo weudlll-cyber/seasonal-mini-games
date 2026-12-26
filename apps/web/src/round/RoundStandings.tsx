@@ -20,7 +20,7 @@
  *                 summary (./MatchStandings).
  * Depends on:     react, @smg/ui (RoomPanel),
  *                 @smg/contracts (MatchStandingView, PlayerResultView),
- *                 @smg/game-sdk (formatNumber), ./PlayerName
+ *                 @smg/game-sdk (formatNumber), ./PlayerName, ./resultRules
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02e-game-mind-games.md §9; docs/spec/02-game-guess-the-number.md §9
  */
@@ -29,10 +29,8 @@ import { formatNumber } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
 import { PlayerName } from './PlayerName.js';
+import { TOP_PLACES } from './resultRules.js';
 import { RoomPanel } from '@smg/ui';
-
-// The places that are always whole (the owner's rule of 2026-12-03).
-const PLACES = 3;
 
 // This round's points as the reference writes them: "+1", "0", "—" when not in the round.
 const roundText = (points: number | undefined): string =>
@@ -119,7 +117,7 @@ export function RoundStandings(p: {
       label="Standings"
       aria-labelledby="round-standings-title"
       data-testid="round-standings"
-      floor={p.boxed ? PLACES : undefined}
+      floor={p.boxed ? TOP_PLACES : undefined}
       data-sk-fit-fixed={p.boxed ? '' : undefined}
       head={<Head title={title} count={n} />}
     >

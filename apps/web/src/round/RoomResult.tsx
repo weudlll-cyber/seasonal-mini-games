@@ -24,7 +24,7 @@
  *                 its parts above the chat's dock and the page scrolls on to the rest (O271).
  * Depends on:     react, @seasonal/kit/react (useDockView, useFitScale), @smg-game/registry/web (types),
  *                 ./ResultPieces, ./ResultParts, ./ResultTeams, ./ResultStage, @smg/ui (RoomPanel, useFloorFits), ./MatchStandings,
- *                 ./playerMarks, ./roomResult.css, ./roomResultTables.css, ./roomResultBoard.css, ./roomResultFit.css,
+ *                 ./playerMarks, ./resultRules, ./roomResult.css, ./roomResultTables.css, ./roomResultBoard.css, ./roomResultFit.css,
  *                 ./roomResultPhone.css, ./roomResultSide.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
@@ -45,6 +45,7 @@ import {
   Proof,
   type ResultProps,
 } from './ResultPieces.js';
+import { isBoardResult, TOP_PLACES } from './resultRules.js';
 import { ResultStage } from './ResultStage.js';
 import { RoomPanel } from '@smg/ui';
 import './roomResult.css';
@@ -61,9 +62,8 @@ function partOf(p: RoomProps, which: 'reveal' | 'history'): ReactElement {
   return <GamePart state={p.state} game={p.game} viewerKey={p.viewerKey} part={which} />;
 }
 
-// A list's floor in rows: the placings' first three places are always whole (the owner's rule of
-// 2026-12-03), the other lists keep one row. All grow with the room.
-const PLACES = 3;
+// A list's floor in rows: the placings' first places (`TOP_PLACES`) are always whole, the other
+// lists keep one row. All grow with the room.
 const ONE = 1;
 
 // The first part: the end in words with the proof, the stage, the placings.
@@ -85,7 +85,7 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
         className="room-result-placings"
         label="Placings"
         aria-labelledby="placings-title"
-        floor={lists ? PLACES : undefined}
+        floor={lists ? TOP_PLACES : undefined}
         data-sk-fit-fixed=""
       >
         <Placings
@@ -154,7 +154,7 @@ function RoomLists(
 export function RoomResult(p: RoomProps): ReactElement {
   const { state, game } = p;
   const hasNext = p.next !== undefined;
-  const board = game.layout === 'board' || game.resultLayout === 'board';
+  const board = isBoardResult(game);
   // The grid fills the height above the chat on a desktop; its scale (O111) follows the screen.
   // A phone's result is as tall as its parts and the page scrolls: it is not fitted.
   const phone = useDockView() === 'phone';
