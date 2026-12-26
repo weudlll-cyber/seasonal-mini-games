@@ -57,29 +57,20 @@ const RANK: BoardRank<number, Feedback> = {
   solved: (g) => g.feedback === 'correct',
 };
 
+// What the player's and the spectator's view both carry.
+const shared = {
+  range: range.nullable(),
+  removed: z.array(z.number().int()),
+  newest: z.array(z.number().int()).max(NEWEST_FALLEN),
+  hint,
+  // The other players' guesses, oldest first.
+  log: z.array(guesses.other),
+  ranking,
+};
+
 export const viewSchemas = {
-  player: z
-    .object({
-      range: range.nullable(),
-      removed: z.array(z.number().int()),
-      newest: z.array(z.number().int()).max(NEWEST_FALLEN),
-      guesses: z.array(guesses.own),
-      // The other players' guesses, oldest first.
-      log: z.array(guesses.other),
-      hint,
-      ranking,
-    })
-    .strict(),
-  spectator: z
-    .object({
-      range: range.nullable(),
-      removed: z.array(z.number().int()),
-      newest: z.array(z.number().int()).max(NEWEST_FALLEN),
-      hint,
-      log: z.array(guesses.other),
-      ranking,
-    })
-    .strict(),
+  player: z.object({ ...shared, guesses: z.array(guesses.own) }).strict(),
+  spectator: z.object(shared).strict(),
   result: z
     .object({
       range,
