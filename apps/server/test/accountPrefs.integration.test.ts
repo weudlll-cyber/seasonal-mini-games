@@ -24,6 +24,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PREFS_LOCK_SHARED_SQL } from '../src/match/prefs.js';
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { startSocketKit, type SocketKit, type Who } from './socketKit.js';
+import { sleep } from './waitKit.js';
 
 let kit: SocketKit;
 const codes: string[] = [];
@@ -38,8 +39,6 @@ afterAll(async () => {
   await kit.harness.pool.query('DELETE FROM smg.account_game_prefs');
   await kit.close();
 });
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, Math.max(0, ms)));
 
 // A new match of the host's, joined by the players named.
 async function match(gameId: string, players: readonly Who[]): Promise<string> {
