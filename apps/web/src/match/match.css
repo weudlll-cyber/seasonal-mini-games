@@ -9,9 +9,8 @@
  *                 slim result bar (T79, T145; the result one screen whose area under the bar
  *                 scrolls, never the page, O111), and the slim bar itself (with the way back to the website in website mode). The waiting area's
  *                 player rows, the match chat's own panel, the host menu's panel and the grid of
- *                 the host's round form and the Quick Test are ./matchWaiting.css (moved out to
- *                 keep each file under the size limit; its rules are unchanged and in the same
- *                 order, imported right after this one). Colours only from @smg/ui tokens.
+ *                 the host's round form and the Quick Test are in ./matchWaiting.css, imported
+ *                 right after this one. Colours only from @smg/ui tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §11; docs/spec/03-seasonal-specials.md §5
  */
 .match-head {

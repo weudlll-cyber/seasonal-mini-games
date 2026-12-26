@@ -17,7 +17,17 @@ import { Worker } from 'node:worker_threads';
 
 import { latencies } from '@seasonal/kit/testing';
 
-import { BASE, FROM_THE_PAGE, call, inGroups, signIn } from './http.mjs';
+import {
+  BASE,
+  FROM_THE_PAGE,
+  JOIN_GROUP,
+  MAX_PLAYERS,
+  SIGN_IN_GROUP,
+  SIGN_IN_PAUSE_MS,
+  call,
+  inGroups,
+  signIn,
+} from './http.mjs';
 import { firedSpecials, integrity, sampleServer } from './measure.mjs';
 
 // `count` load accounts from number `from` on (load-0001 …), signed in in paced groups.
@@ -26,7 +36,7 @@ export function signInLoad(from, count) {
     { length: count },
     (_, i) => `load-${String(from + i + 1).padStart(4, '0')}`,
   );
-  return inGroups(names, 9, signIn, 1_000);
+  return inGroups(names, SIGN_IN_GROUP, signIn, SIGN_IN_PAUSE_MS);
 }
 
 // A Guess The Number match of the host's, joined by the players, each knowing its number in
@@ -36,10 +46,10 @@ export async function joinedMatch(host, players, title) {
     gameId: 'guess-the-number',
     title,
     // The host is a player of their own match too (O16).
-    maxPlayers: Math.min(1_000, players.length + 1),
+    maxPlayers: Math.min(MAX_PLAYERS, players.length + 1),
     countsForLeaderboard: false,
   });
-  await inGroups(players, 25, async (c) => {
+  await inGroups(players, JOIN_GROUP, async (c) => {
     await call(c, 'POST', `/matches/${match.code}/join`, {});
     c.num = (await call(c, 'GET', `/matches/${match.code}`))?.you ?? null;
   });
@@ -53,7 +63,7 @@ export async function raiseLimit(admin) {
   await call(admin, 'PUT', '/admin/settings/matchmaking', {
     version: before.version,
     comment: 'load check',
-    overrides: { ...before.overrides, 'match.maxPlayers': { value: 1_000 } },
+    overrides: { ...before.overrides, 'match.maxPlayers': { value: MAX_PLAYERS } },
   });
   return before;
 }

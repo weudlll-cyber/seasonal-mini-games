@@ -1,0 +1,18 @@
+/**
+ * @file   tsconfig.game-web.json
+ * @brief  The settings every game's web half (games/<game>/web) shares.
+ *
+ * Responsibility: the bundler settings with React's JSX, no emit and the Vite client types; a
+ *                 game's web/tsconfig.json extends this and adds only its `include`.
+ * Depends on:     tsconfig.bundler.json
+ * Used by:        games/<game>/web/tsconfig.json
+ * Spec:           docs/spec/10-repository-structure.md §2
+ */
+{
+  "extends": "./tsconfig.bundler.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "types": ["vite/client"]
+  }
+}

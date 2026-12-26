@@ -12,10 +12,11 @@
  *                 either side), every shown seat spread evenly so the rest glide together when the
  *                 number changes; the figures narrow as far as their number needs (`figureScale`);
  *                 where the leaning names would touch (`placesOf`: the rim over the least distance of
- *                 two neighbours' names) fewer players sit and the chip counts the rest (round 11).
+ *                 two neighbours' names) fewer players sit and the chip counts the rest.
  *                 Pure: no clock, no DOM, no game knowledge.
  * Depends on:     (none)
- * Used by:        ./SeatRing, ./CheerRow (the fit is its own), games/mind-games/web/seats
+ * Used by:        ./SeatRing, ../index (the `SeatSpec` type), games/mind-games/web/seats and
+ *                 ./ringMath.test (which also tests `cheerFit` of ./CheerRow, a fit of its own)
  * Spec:           docs/spec/04-software-architecture.md §4; docs/spec/02e-game-mind-games.md §11
  */
 export interface SeatSpec {

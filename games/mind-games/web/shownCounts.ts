@@ -29,11 +29,6 @@ type Counts = SpectatorView['counts'];
 export function shownCounts(counts: Counts, airborne: readonly (readonly Flight[])[]): Counts {
   const shown = { ...counts };
   for (const wave of airborne) for (const f of wave) shown[f.to] -= f.count;
-  return {
-    spring: Math.max(0, shown.spring),
-    summer: Math.max(0, shown.summer),
-    autumn: Math.max(0, shown.autumn),
-    winter: Math.max(0, shown.winter),
-    all: Math.max(0, shown.all),
-  };
+  for (const key of Object.keys(shown) as (keyof Counts)[]) shown[key] = Math.max(0, shown[key]);
+  return shown;
 }

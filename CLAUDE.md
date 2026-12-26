@@ -15,7 +15,7 @@ Taking over from another session: read [docs/HANDOVER.md](docs/HANDOVER.md) firs
 - Layers: `domain` ← `application` ← `apps/server`. `domain` and every `games/<game>/src` have no I/O, no clock, no randomness except injected ports. `contracts` holds every shape shared across the wire.
 - A game plugs in through the game-module contract (spec 04 §4). Adding a game never changes platform code; if it seems to, stop and report it.
 - The client never computes feedback, cooldowns, placings or standings, and never receives a secret before the round has ended.
-- File ≤ 300 lines, function ≤ 60 lines, complexity ≤ 12 (lint enforces them). Every source file starts with the standard header (spec 10 §3).
+- File ≤ 300 lines (test files and `e2e/**/*.spec.ts` ≤ 400), function ≤ 60 lines, complexity ≤ 12 (lint enforces them). Every source file starts with the standard header (spec 10 §3).
 - Colours come from tokens (`packages/ui/src/tokens.css`, `var(--…)`), never a literal in a rule (`noFixedColours.test.ts`).
 - Login: standalone has its own login; embedded (`SMG_AUTH_MODE=website`) only the website's login is reachable; in production `SMG_AUTH_MODE` without a value refuses to start (O307).
 

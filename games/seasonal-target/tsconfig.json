@@ -3,7 +3,7 @@
  * @module games/seasonal-target
  * @brief  TypeScript settings for the Seasonal Target module.
  *
- * Responsibility: extend the shared strict base and limit the program to src/. node types
+ * Responsibility: extend the shared strict base and limit the program to src/ and the Vitest config. node types
  *                 are included for the tests, which build round randomness with the SDK's
  *                 crypto entry; the module itself only receives a RoundRng.
  * Spec:           docs/spec/10-repository-structure.md §2
@@ -13,5 +13,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["src"]
+  "include": ["src", "vitest.config.ts"]
 }

@@ -26,7 +26,7 @@ import type { Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { deleteAccount, registerAccount } from '../src/auth/accounts.js';
-import { purgeDeadSessions } from '../src/auth/sessions.js';
+import { ADMIN_ABSOLUTE_H, ADMIN_IDLE_MIN, purgeDeadSessions } from '../src/auth/sessions.js';
 import { buildOn, SUITE_TIMEOUT_MS } from './harness.js';
 import { signIn } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
@@ -204,8 +204,8 @@ describe('lifetimes, headers and metrics', () => {
     expect(rows.rows.length).toBeGreaterThan(0);
     for (const s of rows.rows) {
       expect(s.kind).toBe('admin');
-      expect(s.idle).toBeLessThanOrEqual(30 * 60);
-      expect(s.absolute).toBeLessThanOrEqual(8 * 3600);
+      expect(s.idle).toBeLessThanOrEqual(ADMIN_IDLE_MIN * 60);
+      expect(s.absolute).toBeLessThanOrEqual(ADMIN_ABSOLUTE_H * 3600);
     }
   });
 

@@ -9,9 +9,7 @@
  *                 quarters as a highlighted "Free hint: …" line (02d §8.1, O35, O61); the whole
  *                 grid's size is not repeated, the grid shows it. `InfoLine`, the phone's info line
  *                 of the registry's contract (T141): the halved area, else the hint in a few words,
- *                 else the heat legend (the scene layout shows none; the room's plaque says it).
- *                 Moved out of ./PlayerPanel, which now draws the room that uses these.
- * Depends on:     react, @smg/game-sdk (props), @smg-game/seasonal-target (types), ./HeatLegend,
+ *                 else the heat legend (the scene layout shows none; the room's plaque says it). * Depends on:     react, @smg/game-sdk (props), @smg-game/seasonal-target (types), ./HeatLegend,
  *                 ./words
  * Used by:        ./Room, ./index
  * Spec:           docs/spec/02d-game-seasonal-target.md §8, §11, §11.1

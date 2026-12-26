@@ -36,6 +36,9 @@ let seq = 0;
 // Server time minus this page's time; null until the first measurement.
 let offsetMs: number | null = null;
 const offsetListeners = new Set<() => void>();
+// How long an intent waits for the server's answer, and how many round trips measure the clock.
+const ACK_TIMEOUT_MS = 5_000;
+const CLOCK_SAMPLES = 3;
 
 export function gameSocket(): Socket {
   if (socket === null) {
@@ -62,7 +65,7 @@ export async function intent(t: string, data: unknown): Promise<IntentAnswer> {
   seq += 1;
   try {
     return (await gameSocket()
-      .timeout(5_000)
+      .timeout(ACK_TIMEOUT_MS)
       .emitWithAck('intent', { t, seq, data })) as IntentAnswer;
   } catch {
     return { ok: false, code: 'NO_ANSWER' };
@@ -89,7 +92,7 @@ export function useClockOffset(): number | null {
 async function syncClock(): Promise<void> {
   const samples: ClockSample[] = [];
   let last: number | undefined;
-  for (let i = 0; i < 3; i += 1) {
+  for (let i = 0; i < CLOCK_SAMPLES; i += 1) {
     const sent = Date.now();
     // The previous round trip goes along: the server keeps it as a metric only.
     const answer = await intent('time.sync', last === undefined ? {} : { rttMs: last });

@@ -9,12 +9,13 @@
  *                 starts with the kit's BackLink to /games (GAME-INTEGRATION §8); a session of
  *                 local mode (a standalone server, even under that address) keeps none, and a
  *                 screen rendered with no provider is standalone.
- * Depends on:     vitest, @testing-library/react, ./session
+ * Depends on:     vitest, @testing-library/react, ./session, ../testing/dom
  * Spec:           Seasonal Entertainment docs/GAME-INTEGRATION.md §8; DECISIONS O181
  */
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { settle } from '../testing/dom.js';
 import { SessionProvider, useWebsiteMode } from './session.js';
 
 vi.mock('./http.js', async (original) => ({
@@ -29,14 +30,6 @@ afterEach(() => {
 
 function Probe(): React.ReactElement {
   return <p data-testid="mode">{useWebsiteMode() ? 'website' : 'standalone'}</p>;
-}
-
-async function settle(): Promise<void> {
-  for (let i = 0; i < 4; i += 1) {
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 0));
-    });
-  }
 }
 
 const answer = (authMode: 'website' | 'local', kind: string | null) =>

@@ -12,10 +12,13 @@
  *                 afterwards when the check added it. Special timings stay the game
  *                 document's (Heatwave 30 s, Leaf Fall 20 s, halving 60 s, Frost 3 s by default).
  * Depends on:     ./http
- * Used by:        ./guessStorm, ./parallelStorm
+ * Used by:        ./guessStorm, ./parallelStorm, ./stormWorker (RANGE_HIGH)
  * Spec:           docs/spec/09-testing-strategy.md §5 (L1, L2, L3); docs/spec/03-seasonal-specials.md §2, §4
  */
 import { call } from './http.mjs';
+
+// The top of the range the load rounds play in; the guessing worker searches 1 to this.
+export const RANGE_HIGH = 1_000_000;
 
 const BASE_SETTINGS = {
   'round.secretMode': 'shared',
@@ -23,7 +26,7 @@ const BASE_SETTINGS = {
   'round.countdownS': 5,
   'round.maxDurationMin': 3,
   'round.rangeLow': 1,
-  'round.rangeHigh': 1_000_000,
+  'round.rangeHigh': RANGE_HIGH,
   'round.teamsOn': false,
 };
 

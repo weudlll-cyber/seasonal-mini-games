@@ -6,18 +6,21 @@
  * Responsibility: the catalogue of spec 08 §4–§6 as data (with ./security and ./chat), so the server validates with it
  *                 and the admin app renders it; one array of definitions per document.
  *                 Game settings live in each game module (games/<game>/src/settings).
- * Depends on:     @smg/game-sdk (SettingDef), ./chat, ./security
+ * Depends on:     @smg/game-sdk (SettingDef), ./chat, ./permissions, ./security
  * Used by:        ../index, apps/server (settings service), apps/admin
  * Spec:           docs/spec/08-admin-settings.md §4, §5 (and §6 through ./security)
  */
 import type { SettingDef } from '@smg/game-sdk';
 
 import { chat } from './chat.js';
+import { BY_GAME_ADMIN, BY_SEASON_ADMIN, BY_SECURITY_ADMIN } from './permissions.js';
 import { rateLimits, security } from './security.js';
 
-const GAME_ADMIN = 'settings.game.edit';
-const SECURITY_ADMIN = 'settings.security.edit';
-const SEASON_ADMIN = 'season.manage';
+// The players a match may have (`match.maxPlayers` and the host's choice when opening one) and the
+// longest title it may carry; the server's open-match body and the host's form read them too.
+export const MATCH_PLAYERS_MIN = 2;
+export const MATCH_PLAYERS_MAX = 1_000;
+export const MATCH_TITLE_MAX = 80;
 
 const matchmaking: readonly SettingDef[] = [
   {
@@ -31,8 +34,7 @@ const matchmaking: readonly SettingDef[] = [
     unit: '',
     status: 'owner',
     decision: 'O15',
-    editPermission: GAME_ADMIN,
-    hostChooses: false,
+    ...BY_GAME_ADMIN,
     running: 'next',
     spec: '08 §4',
   },
@@ -42,12 +44,12 @@ const matchmaking: readonly SettingDef[] = [
     label: 'Players per match at most',
     help: 'The host may pick a lower limit when opening a match.',
     default: 500,
-    min: 2,
-    max: 1_000,
+    min: MATCH_PLAYERS_MIN,
+    max: MATCH_PLAYERS_MAX,
     unit: '',
     status: 'owner',
     decision: 'O15',
-    editPermission: GAME_ADMIN,
+    ...BY_GAME_ADMIN,
     hostChooses: true,
     running: 'next',
     spec: '08 §4',
@@ -63,8 +65,7 @@ const matchmaking: readonly SettingDef[] = [
     unit: 'min',
     status: 'owner',
     decision: 'O15',
-    editPermission: GAME_ADMIN,
-    hostChooses: false,
+    ...BY_GAME_ADMIN,
     running: 'immediate',
     spec: '08 §4',
   },
@@ -78,8 +79,7 @@ const matchmaking: readonly SettingDef[] = [
     max: 100,
     unit: '',
     status: 'technical',
-    editPermission: GAME_ADMIN,
-    hostChooses: false,
+    ...BY_GAME_ADMIN,
     running: 'next',
     spec: '08 §4',
   },
@@ -94,8 +94,7 @@ const matchmaking: readonly SettingDef[] = [
     unit: '',
     status: 'owner',
     decision: 'O11',
-    editPermission: GAME_ADMIN,
-    hostChooses: false,
+    ...BY_GAME_ADMIN,
     running: 'next',
     spec: '08 §4',
   },
@@ -107,12 +106,14 @@ const matchmaking: readonly SettingDef[] = [
     default: false,
     status: 'owner',
     decision: 'O31',
-    editPermission: GAME_ADMIN,
-    hostChooses: false,
+    ...BY_GAME_ADMIN,
     running: 'immediate',
     spec: '08 §4',
   },
 ];
+
+// `inSeason.pollS`'s default; the server's poller also waits this long when the setting cannot be read.
+export const IN_SEASON_POLL_DEFAULT_S = 300;
 
 const seasons: readonly SettingDef[] = [
   {
@@ -124,8 +125,7 @@ const seasons: readonly SettingDef[] = [
     maxLength: 300,
     pattern: '^https://[^\\s]+$',
     status: 'technical',
-    editPermission: SECURITY_ADMIN,
-    hostChooses: false,
+    ...BY_SECURITY_ADMIN,
     running: 'next',
     spec: '08 §5',
   },
@@ -134,13 +134,12 @@ const seasons: readonly SettingDef[] = [
     kind: 'int',
     label: 'Ask the feed every',
     help: 'How often the server reads the In Season feed.',
-    default: 300,
+    default: IN_SEASON_POLL_DEFAULT_S,
     min: 60,
     max: 3_600,
     unit: 's',
     status: 'technical',
-    editPermission: SEASON_ADMIN,
-    hostChooses: false,
+    ...BY_SEASON_ADMIN,
     running: 'immediate',
     spec: '08 §5',
   },
@@ -155,8 +154,7 @@ const seasons: readonly SettingDef[] = [
     unit: 'h',
     status: 'owner',
     decision: 'O15',
-    editPermission: SEASON_ADMIN,
-    hostChooses: false,
+    ...BY_SEASON_ADMIN,
     running: 'next',
     spec: '08 §5',
   },
@@ -170,8 +168,7 @@ const seasons: readonly SettingDef[] = [
     pattern: '^[A-Za-z_]+(/[A-Za-z0-9_+-]+)*$',
     status: 'owner',
     decision: 'O15',
-    editPermission: SEASON_ADMIN,
-    hostChooses: false,
+    ...BY_SEASON_ADMIN,
     running: 'next',
     spec: '08 §5',
   },
@@ -186,8 +183,7 @@ const integrations: readonly SettingDef[] = [
     default: 'builtin',
     options: ['none', 'builtin', 'hostEmbed'],
     status: 'technical',
-    editPermission: SECURITY_ADMIN,
-    hostChooses: false,
+    ...BY_SECURITY_ADMIN,
     running: 'immediate',
     spec: '08 §5',
   },
@@ -200,8 +196,7 @@ const integrations: readonly SettingDef[] = [
     maxLength: 300,
     pattern: '^https://[^\\s]+$',
     status: 'adopted',
-    editPermission: SECURITY_ADMIN,
-    hostChooses: false,
+    ...BY_SECURITY_ADMIN,
     running: 'immediate',
     spec: '08 §5',
   },

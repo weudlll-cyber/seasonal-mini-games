@@ -7,7 +7,7 @@
  *                 but the server's, then the server's own unit tests (`src/`), then its
  *                 integration tests (`test/`, a Docker database each), each run on half the
  *                 cores but at most four (as Bingo, T206). "pnpm test:coverage"
- *                 measures game-sdk, domain, application and the game modules against the
+ *                 (the projects of "pnpm test:unit" plus coverage) measures game-sdk, domain, application and the game modules against the
  *                 targets of docs/spec/09-testing-strategy.md §1.
  * Spec:           docs/spec/09-testing-strategy.md §1, §2; docs/spec/10-repository-structure.md §1
  */

@@ -6,8 +6,7 @@
  * Responsibility: a 52 px ring on a track of half the text colour, whose arc in the season
  *                 colour closes as the cooldown runs,
  *                 with the seconds or, once ready, a check mark in its middle; the arc moves without a
- *                 transition when the person asked for reduced motion. Moved out of
- *                 ./round.css to keep each file under the size limit. Colours only from
+ *                 transition when the person asked for reduced motion. Colours only from
  *                 @smg/ui tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §7, §12
  */

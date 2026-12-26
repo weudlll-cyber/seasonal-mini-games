@@ -41,6 +41,9 @@ export interface MindConfig {
 
 const owner = (decision: string) => ownerOf(decision, '08 §3.4');
 
+/** The most rounds a match may have; round keys in a player's pre-picks run 1 to this (rules.ts). */
+export const MAX_ROUNDS = 20;
+
 const lengths: readonly SettingDef[] = [
   {
     key: 'mind.totalS',
@@ -137,7 +140,7 @@ const rules: readonly SettingDef[] = [
     help: "The match's number of rounds, chosen in its first round; it holds for the whole match.",
     default: 6,
     min: 1,
-    max: 20,
+    max: MAX_ROUNDS,
     unit: '',
     ...owner('O85'),
     ...host,

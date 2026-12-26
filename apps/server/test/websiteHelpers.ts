@@ -11,7 +11,8 @@
  *                 adjustable), the session cookie of a response, GET /session and a signed-in
  *                 client's write. Adapted from Bingo's websiteHelpers.ts.
  * Depends on:     fastify (types), @smg/contracts (types), ../src/index (types)
- * Used by:        ./websiteFeed.integration.test, ./websiteIdle.integration.test,
+ * Used by:        ./websiteFeed.integration.test, ./websiteHealth.integration.test,
+ *                 ./websiteIdle.integration.test,
  *                 ./websiteSecurity.integration.test, ./websiteSessions.integration.test,
  *                 ./websiteSignIn.integration.test, ./authzMatrix.integration.test,
  *                 ./superPromotion.integration.test

@@ -13,7 +13,7 @@
  * Used by:        ./ChatRoom
  * Spec:           Bingo 06 §7, Bingo 03 §12, Bingo 05 §2.5, §3
  */
-import type { ChatMessageView } from '@smg/contracts';
+import { CHAT_LIMITS, type ChatMessageView } from '@smg/contracts';
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { api, ApiError } from '../shell/http.js';
@@ -100,7 +100,8 @@ function Confirm(p: {
 }): ReactElement {
   const [reason, setReason] = useState('');
   const asks = needsReason(p.step);
-  const minReason = p.step === 'report' ? 1 : 3;
+  const minReason =
+    p.step === 'report' ? CHAT_LIMITS.reportReasonMin : CHAT_LIMITS.sanctionReasonMin;
   return (
     <form
       className="chat-confirm"
@@ -119,7 +120,9 @@ function Confirm(p: {
           className="sk-input"
           aria-label="Reason"
           placeholder="Reason"
-          maxLength={p.step === 'report' ? 300 : 500}
+          maxLength={
+            p.step === 'report' ? CHAT_LIMITS.reportReasonMax : CHAT_LIMITS.sanctionReasonMax
+          }
           value={reason}
           onChange={(e) => {
             setReason(e.target.value);
