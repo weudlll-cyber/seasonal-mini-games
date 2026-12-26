@@ -8,12 +8,13 @@
  *                 phased round's show Player, Points and Action only, so no count of a
  *                 player's choices (which would show their switches) and no place reach the
  *                 admin screen (02e §9, DECISIONS T343).
- * Depends on:     vitest, @testing-library/react, ./RoundPanel
+ * Depends on:     vitest, @testing-library/react, ./RoundPanel, ../testing/fakeServer
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.2; docs/spec/02e-game-mind-games.md §9
  */
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { fakeServer, flush } from '../testing/fakeServer.js';
 import { RoundPanel } from './RoundPanel.js';
 
 afterEach(() => {
@@ -44,14 +45,9 @@ const view = (plan?: object) => ({
 });
 
 async function shown(body: object): Promise<string[][]> {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(() => Promise.resolve(new Response(JSON.stringify(body), { status: 200 }))),
-  );
+  fakeServer(() => ({ status: 200, body }));
   render(<RoundPanel roundId="r1" rights={RIGHTS} close={() => undefined} />);
-  await act(async () => {
-    await new Promise((done) => setTimeout(done, 0));
-  });
+  await flush();
   return screen
     .getAllByRole('row')
     .map((r) => [...r.querySelectorAll('th, td')].map((c) => c.textContent));

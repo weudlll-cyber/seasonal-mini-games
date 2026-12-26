@@ -6,12 +6,13 @@
  *
  * Responsibility: a running guess round shows its guesses; a phased round, which counts none
  *                 (`guesses: null`), shows "—" in that column, never a 0 (DECISIONS T348).
- * Depends on:     vitest, @testing-library/react, ./LivePage
+ * Depends on:     vitest, @testing-library/react, ./LivePage, ../testing/fakeServer
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.2; docs/spec/02e-game-mind-games.md §9
  */
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { fakeServer, flush } from '../testing/fakeServer.js';
 import { LivePage } from './LivePage.js';
 
 afterEach(() => {
@@ -41,14 +42,9 @@ const round = (code: string, guesses: number | null, secretMode: string | null =
 describe('the live list (T348, T354)', () => {
   it("shows a guess round's guesses and mode, and neither for a phased game without a secret", async () => {
     const items = [round('GUESS1', 7), round('PHASE1', null, null)];
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(() => Promise.resolve(new Response(JSON.stringify({ items }), { status: 200 }))),
-    );
+    fakeServer(() => ({ status: 200, body: { items } }));
     render(<LivePage rights={RIGHTS} />);
-    await act(async () => {
-      await new Promise((done) => setTimeout(done, 0));
-    });
+    await flush();
     const column = [...screen.getAllByRole('columnheader')].findIndex(
       (h) => h.textContent === 'Guesses',
     );

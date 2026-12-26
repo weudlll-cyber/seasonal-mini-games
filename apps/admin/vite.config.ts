@@ -8,7 +8,7 @@
  *                 passes its own port and server in SMG_VITE_PORT and SMG_VITE_SERVER, 09 §1.1); relative asset
  *                 paths so one build serves at "/" or under a base path; the built page
  *                 carries no developer comments (O128). Tests run in jsdom
- *                 where a file asks for it.
+ *                 where a file asks for it, and may take 20 s each.
  * Depends on:     vite, @vitejs/plugin-react
  * Spec:           docs/spec/10-repository-structure.md §4; docs/spec/08-admin-settings.md §1
  */
@@ -47,5 +47,7 @@ export default defineConfig({
     proxy: { '/api': { target: SERVER, changeOrigin: false } },
   },
   preview: { host: '127.0.0.1', port: PORT, strictPort: true },
-  test: { css: false },
+  // 20 s a test: each admin screen test renders the screen and walks its forms (up to 1.8 s alone
+  // on the development laptop), past the default 5 s in a full run's parallel files (T206).
+  test: { css: false, testTimeout: 20_000 },
 });
