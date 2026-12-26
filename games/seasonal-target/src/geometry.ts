@@ -148,11 +148,14 @@ function tierBy(n: number, touching: boolean, map: MapSize): MissTier {
   return 'burning';
 }
 
+// Two cells next to each other, a diagonal neighbour too (the "just missed" tier).
+export const touching = (g: Cell, s: Cell): boolean =>
+  Math.max(Math.abs(s.x - g.x), Math.abs(s.y - g.y)) === 1;
+
 // The exact tier of guess `g` for target `s`.
 export function tierOf(g: Cell, s: Cell, map: MapSize): Tier {
   if (sameCell(g, s)) return 'correct';
-  const touching = Math.max(Math.abs(s.x - g.x), Math.abs(s.y - g.y)) === 1;
-  return tierBy(squared(g, s), touching, map);
+  return tierBy(squared(g, s), touching(g, s), map);
 }
 
 // The tier as the answer shows it (DECISIONS T152): in `distance` and `direction` mode from the

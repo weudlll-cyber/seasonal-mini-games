@@ -44,6 +44,7 @@ import {
   inArea,
   roundedDistance,
   squared,
+  touching,
   type Area,
   type Cell,
   type Feedback,
@@ -187,13 +188,11 @@ export function closestMiss(state: StState, target: Cell): ResultView['closestMi
     (g) => squared(g.value, target),
   );
   if (miss === null) return null;
-  const touching =
-    Math.max(Math.abs(miss.value.x - target.x), Math.abs(miss.value.y - target.y)) === 1;
   return {
     playerId: miss.playerId,
     value: miss.value,
     distance: roundedDistance(miss.distance),
-    touching,
+    touching: touching(miss.value, target),
   };
 }
 
