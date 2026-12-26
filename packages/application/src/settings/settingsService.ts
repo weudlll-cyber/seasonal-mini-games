@@ -17,14 +17,14 @@
  *                 it instead of being refused for an unknown key. The documents
  *                 are passed in (platform ones from contracts, game ones from the registry),
  *                 so this layer never names a game.
- * Depends on:     @smg/game-sdk (checks), @smg/contracts (shapes), ./ports, ./diff, ../audit/ports
+ * Depends on:     @smg/game-sdk (checks), @smg/contracts (shapes), ./ports, ./diff, ./documentIssue,
+ *                 ../audit/ports
  * Used by:        ../index, apps/server (settings routes, round creation)
  * Spec:           docs/spec/08-admin-settings.md §1, §2; Bingo 02 §6, Bingo 11 §1
  */
 import type { SettingsDocumentView, SettingsUpdate } from '@smg/contracts';
 import {
   boundsProblem,
-  inactivityIssue,
   resolveSettings,
   settingIssue,
   type SettingDef,
@@ -34,12 +34,9 @@ import {
 } from '@smg/game-sdk';
 
 import type { AuditActor, AuditLog } from '../audit/ports.js';
-import { overrideChanges } from './diff.js';
+import { overrideChanges, overridesEqual } from './diff.js';
+import { documentIssue, type DocumentRule } from './documentIssue.js';
 import type { SettingsStore, StoredDocument } from './ports.js';
-
-// A game's own cross-key rule over a document's resulting values (its module's `problem`):
-// the sentence, with the setting it names if any.
-export type DocumentRule = (values: Record<string, SettingValue>) => string | SettingIssue | null;
 
 // `field`: for SETTING_INVALID the setting the sentence belongs to (O74), else null.
 export class SettingsError extends Error {
@@ -104,13 +101,10 @@ export class SettingsService {
     if (before.version !== change.version) throw new SettingsError('CONFIG_VERSION_CONFLICT');
     const next = this.checked(defs, before.overrides, change.overrides, actor.permissions);
     // The defaults a round starts from must pass the round's own cross-key rule (O71).
-    const pair = inactivityIssue(resolveSettings(defs, next));
-    if (pair !== null) throw new SettingsError('SETTING_INVALID', pair.message, pair.key);
-    // The game's own rule over the same defaults, as a round start checks it.
+    // Then the game's own rule over the same defaults, as a round start checks it.
     const rule = Object.hasOwn(this.rules, id) ? this.rules[id] : undefined;
-    const own = rule?.(resolveSettings(defs, next)) ?? null;
-    if (typeof own === 'string') throw new SettingsError('SETTING_INVALID', own);
-    if (own !== null) throw new SettingsError('SETTING_INVALID', own.message, own.key);
+    const issue = documentIssue(resolveSettings(defs, next), rule);
+    if (issue !== null) throw new SettingsError('SETTING_INVALID', issue.message, issue.key);
     const saved = await this.store.save(id, {
       expectedVersion: before.version,
       overrides: next,
@@ -147,7 +141,7 @@ export class SettingsService {
       if (def === undefined) {
         throw new SettingsError('SETTING_INVALID', `${key} is not a setting here.`, key);
       }
-      if (JSON.stringify(before[key] ?? {}) !== JSON.stringify(o)) mayEdit(def, permissions);
+      if (!overridesEqual(before[key], o)) mayEdit(def, permissions);
       const issue = boundsIssue(def, o) ?? valueIssue(def, o);
       if (issue !== null) throw new SettingsError('SETTING_INVALID', issue.message, key);
       if (Object.keys(o).length > 0) next[key] = o;
