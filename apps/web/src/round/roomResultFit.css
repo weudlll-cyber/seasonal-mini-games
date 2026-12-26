@@ -6,7 +6,7 @@
  * Responsibility: DECISIONS O216 P1, O221. The result room is a fitted root of the kit (`useFitScale`):
  *                 the box fills the height above the chat, the room inside it takes the box's width and
  *                 height, and the kit's `--fit` (0.6 to 1.5) sizes what the room multiplies by it. There
- *                 is no page zoom and no un-zoom here any more (the page zoom of N1 is gone, O221). A
+ *                 is no page zoom and no un-zoom here (O221). A
  *                 desktop's grid gives way to the height above the chat (the list scrolls inside its box);
  *                 a phone's room is as tall as its content, so a box under it is never overlapped.
  * Used by:        ./RoomResult
@@ -29,9 +29,8 @@
 }
 
 /* Only a desktop's grid gives way to the height above the chat (it scrolls inside); a phone's room is
-   as tall as its content, so a box under it (the waiting area) is never overlapped (sweep run
-   48302106309: the board result's head and "All placings" over "Next round" at 320 to 900 px). The
-   kit's view mark on <html> (K167), no media query of our own (K155). */
+   as tall as its content, so a box under it (the waiting area) is never overlapped (otherwise the board result's head and "All placings" lie over "Next
+   round" at 320 to 900 px). The kit's view mark on <html> (K167), no media query of our own (K155). */
 html[data-sk-view='desktop'] .round-result-fit,
 html[data-sk-view='desktop'] .round-result-fit > .round-result--room {
   min-height: 0;

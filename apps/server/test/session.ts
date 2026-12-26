@@ -17,6 +17,7 @@ export interface Client {
   post(url: string, body: unknown): Promise<LightMyRequestResponse>;
   put(url: string, body: unknown): Promise<LightMyRequestResponse>;
   get(url: string): Promise<LightMyRequestResponse>;
+  del(url: string): Promise<LightMyRequestResponse>;
 }
 
 export async function signIn(
@@ -34,5 +35,6 @@ export async function signIn(
     post: (url, body) => app.inject({ method: 'POST', url, payload: body as object, headers }),
     put: (url, body) => app.inject({ method: 'PUT', url, payload: body as object, headers }),
     get: (url) => app.inject({ method: 'GET', url, headers }),
+    del: (url) => app.inject({ method: 'DELETE', url, headers }),
   };
 }

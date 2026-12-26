@@ -11,7 +11,8 @@
  *                 digits are sized from their box and, like the tags, keep the kit's 14 px floor.
  *                 On a phone the drawing is a little lower and the names are for screen readers and
  *                 tooltips only (T193). The SVG's parts are ./bombSvg.css, the motion
- *                 ./bombMotion.css; the tokens are ./bunker.css's.
+ *                 ./bombMotion.css; the `--art-*` colours are packages/ui/src/tokens.css's, the
+ *                 `--bd-*` and `--smg-scene-*` ones ./bunker.css's.
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
 /* The drawn bomb: the drawing with its tags, the warning stripe under it. */

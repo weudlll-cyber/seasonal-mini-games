@@ -17,8 +17,7 @@
  *                 (04 §4.8) every match player gets the input, also before the delayed roster
  *                 lists them (it shows a player only once their entry is one delay old), with no
  *                 ring, and acting ends at the plan's play end; the server decides every choice
- *                 (DECISIONS T326). Moved out of ./RoundScreen to keep each file under the size
- *                 limit.
+ *                 (DECISIONS T326).
  * Depends on:     react, @smg/contracts, @smg/game-sdk (ActReply), @smg-game/registry/web
  *                 (types), ../live/socket, ./CooldownRing, ./InactivityLine, ./RoundSide
  *                 (colours), ./roundText

@@ -9,19 +9,16 @@
  *                 with its key, algorithms and role mapping; a change of a provider with a
  *                 pinned key leaves the key out unless one is pasted (DECISIONS T175); Disable
  *                 and Remove go through the confirm dialog, Enable does not.
- * Depends on:     vitest, @testing-library/react, @smg/contracts, ./ProvidersPanel, ./fakeServer
+ * Depends on:     vitest, @testing-library/react, @smg/contracts, ./ProvidersPanel,
+ *                 ../testing/fakeServer
  * Spec:           docs/spec/07-integration.md §1; Bingo 07 §2.1; Bingo 11 §1
  */
 import type { IdentityProviderView } from '@smg/contracts';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { click, confirm, fakeServer, flush, type, writes } from './fakeServer.js';
+import { click, confirm, fakeServer, flush, type, writes } from '../testing/fakeServer.js';
 import { ProvidersPanel } from './ProvidersPanel.js';
-
-// Each test renders the screen and walks its forms: up to 1.5 s alone on the development
-// laptop, past 5 s in a full run's parallel files (DECISIONS T206).
-vi.setConfig({ testTimeout: 20_000 });
 
 afterEach(() => {
   cleanup();

@@ -8,8 +8,7 @@
  *                 name, team and guesses, the viewer's on their own colour's tint at the
  *                 theme's strength (`--own-tint`, T261); in individual mode on a desktop the
  *                 info column's Others panel, the same rows with guesses and "solved" (T260),
- *                 never taller than its share of the column. Moved out of
- *                 ./round.css to keep each file under the size limit. Colours only from @smg/ui
+ *                 never taller than its share of the column. Colours only from @smg/ui
  *                 tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/03-seasonal-specials.md §5
  */

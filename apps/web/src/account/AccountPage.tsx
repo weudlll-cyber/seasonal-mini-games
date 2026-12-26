@@ -9,8 +9,9 @@
  *                 success the page says that every other device was signed out. An account
  *                 the website's handoff made has no password: no form, one line saying it
  *                 signs in through the website. Below either "Download my data"
- *                 (./ExportData) and "Delete my account" (./DeleteAccount). Signed out, the page points to Sign in (./SignIn
- *                 SignInLink: the website's sign-in in website mode).
+ *                 (./ExportData) and "Delete my account" (./DeleteAccount). Signed out, the
+ *                 page points to Sign in (`SignInLink` of ./SignIn: the website's sign-in in
+ *                 website mode).
  * Depends on:     react, ../shell/http, ../shell/session, ./formParts, ./SignIn,
  *                 ./accountText, ./DeleteAccount, ./ExportData, ./account.css
  * Used by:        ../shell/AppShell

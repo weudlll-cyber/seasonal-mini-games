@@ -19,11 +19,20 @@
 // First, before any schema is created (DECISIONS T178).
 import './withoutEval.js';
 
-export { PLATFORM_SETTINGS } from './settings/platform.js';
+export { NEW_ACCOUNT_GAP_S } from './settings/chat.js';
 export {
+  IN_SEASON_POLL_DEFAULT_S,
+  MATCH_PLAYERS_MAX,
+  MATCH_PLAYERS_MIN,
+  MATCH_TITLE_MAX,
+  PLATFORM_SETTINGS,
+} from './settings/platform.js';
+export {
+  ACCOUNT_QUERY_MAX,
   AccountQuery,
   AuditQuery,
   KickBody,
+  REASON_LIMITS,
   ReasonBody,
   RoleBody,
   SettingsRollbackBody,
@@ -46,6 +55,7 @@ export {
   ChatRoomPatchBody,
   ChatSanctionBody,
   ChatSendBody,
+  CHAT_LIMITS,
   WordListBody,
   type ChatConfigView,
   type ChatEventView,

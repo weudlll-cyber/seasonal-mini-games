@@ -11,7 +11,7 @@
  *                 confirm dialog; a Remove answered AUTH_STEP_UP_REQUIRED asks for a code
  *                 (../StepUp) and is sent again; Deliveries lists an endpoint's deliveries.
  * Depends on:     vitest, @testing-library/react, @smg/contracts, ../StepUp, ./WebhooksPanel,
- *                 ./fakeServer
+ *                 ../testing/fakeServer
  * Spec:           docs/spec/07-integration.md §3.2; Bingo 07 §5; Bingo 11 §1
  */
 import type { WebhookEndpointView } from '@smg/contracts';
@@ -28,13 +28,8 @@ import {
   writes,
   type Answer,
   type Call,
-} from './fakeServer.js';
+} from '../testing/fakeServer.js';
 import { WebhooksPanel } from './WebhooksPanel.js';
-
-// Each test renders the screen with the step-up dialog and walks it: up to 1.8 s alone on the
-// development laptop, past 5 s in a full run's parallel files; a test past its time keeps
-// running into the next one (DECISIONS T206).
-vi.setConfig({ testTimeout: 20_000 });
 
 afterEach(() => {
   cleanup();

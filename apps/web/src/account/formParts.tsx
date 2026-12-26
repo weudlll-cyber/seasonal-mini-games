@@ -1,13 +1,13 @@
 /**
  * @file   apps/web/src/account/formParts.tsx
  * @module web/account
- * @brief  What the sign-in and register forms share: a labelled field and the submit flow.
+ * @brief  What the account forms share: a labelled field and the submit flow.
  *
  * Responsibility: `AccountField` — label, input, optional hint; `useAccountSubmit` — runs the
  *                 server call once (busy while it runs), shows the refusal as a sentence
  *                 (./accountText) and goes to the lobby when it succeeds; `FormError`.
  * Depends on:     react, ../shell/router, ./accountText
- * Used by:        ./SignIn, ./Register
+ * Used by:        ./SignIn, ./Register, ./AccountPage, ./DeleteAccount, ./ExportData
  * Spec:           Bingo 05 §2.1
  */
 import { useState, type ReactElement, type SyntheticEvent } from 'react';

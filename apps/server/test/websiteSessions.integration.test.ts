@@ -8,11 +8,19 @@
  *                 after they start, the same as Bingo's; an admin session from the website
  *                 keeps 8 hours absolute and 30 minutes idle; a local player and a local guest
  *                 keep 30 days. The cookie's Max-Age is the session's length (T430).
- * Depends on:     vitest, ../src/index (types), ./harness, ./websiteHelpers
+ * Depends on:     vitest, ../src/auth/sessions (the lifetimes), ../src/index (types), ./harness,
+ *                 ./websiteHelpers
  * Spec:           docs/spec/07-integration.md §7; Bingo 03 §3
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
+import {
+  ADMIN_ABSOLUTE_H,
+  ADMIN_IDLE_MIN,
+  PLAYER_ABSOLUTE_DAYS,
+  PLAYER_IDLE_DAYS,
+  WEBSITE_SESSION_DAYS,
+} from '../src/auth/sessions.js';
 import type { App } from '../src/index.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
 import { BASE, signedIn, WEBSITE } from './websiteHelpers.js';
@@ -50,18 +58,27 @@ async function lifetime(accountId: string | null): Promise<Lifetime | undefined>
 }
 
 const DAY_H = 24;
+const MINUTES_PER_DAY = 1440;
 
 describe('session lifetimes in website mode (T280)', () => {
   it('ends a player session 7 days after the website sign-in', async () => {
     const who = await signedIn(harness.built, { id: '301', name: 'Weekly' });
     const id = who.session.account?.id ?? null;
-    expect(await lifetime(id)).toEqual({ kind: 'player', hours: 7 * DAY_H, idleMinutes: 7 * 1440 });
+    expect(await lifetime(id)).toEqual({
+      kind: 'player',
+      hours: WEBSITE_SESSION_DAYS * DAY_H,
+      idleMinutes: PLAYER_IDLE_DAYS * MINUTES_PER_DAY,
+    });
   });
 
   it('keeps an admin session at 8 hours and 30 minutes idle', async () => {
     const who = await signedIn(harness.built, { id: '302', name: 'Admina', roles: 'admin' });
     const id = who.session.account?.id ?? null;
-    expect(await lifetime(id)).toEqual({ kind: 'admin', hours: 8, idleMinutes: 30 });
+    expect(await lifetime(id)).toEqual({
+      kind: 'admin',
+      hours: ADMIN_ABSOLUTE_H,
+      idleMinutes: ADMIN_IDLE_MIN,
+    });
   });
 
   it('ends a website guest session after 7 days and a local guest after 30', async () => {
@@ -71,16 +88,16 @@ describe('session lifetimes in website mode (T280)', () => {
       payload: {},
     });
     expect(guest.statusCode).toBe(201);
-    expect((await lifetime(null))?.hours).toBe(7 * DAY_H);
-    expect(guest.cookies[0]?.maxAge).toBe(7 * DAY_H * 3600);
+    expect((await lifetime(null))?.hours).toBe(WEBSITE_SESSION_DAYS * DAY_H);
+    expect(guest.cookies[0]?.maxAge).toBe(WEBSITE_SESSION_DAYS * DAY_H * 3600);
     const there = await local.fastify.inject({
       method: 'POST',
       url: '/api/v1/auth/guest',
       payload: {},
     });
     expect(there.statusCode).toBe(201);
-    expect((await lifetime(null))?.hours).toBe(30 * DAY_H);
-    expect(there.cookies[0]?.maxAge).toBe(30 * DAY_H * 3600);
+    expect((await lifetime(null))?.hours).toBe(PLAYER_ABSOLUTE_DAYS * DAY_H);
+    expect(there.cookies[0]?.maxAge).toBe(PLAYER_ABSOLUTE_DAYS * DAY_H * 3600);
   });
 
   it('keeps 30 days for a local player', async () => {
@@ -97,8 +114,8 @@ describe('session lifetimes in website mode (T280)', () => {
     const id = r.json<{ accountId: string }>().accountId;
     expect(await lifetime(id)).toEqual({
       kind: 'player',
-      hours: 30 * DAY_H,
-      idleMinutes: 7 * 1440,
+      hours: PLAYER_ABSOLUTE_DAYS * DAY_H,
+      idleMinutes: PLAYER_IDLE_DAYS * MINUTES_PER_DAY,
     });
     await harness.pool.query('DELETE FROM smg.accounts WHERE id = $1', [id]);
   });
