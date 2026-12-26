@@ -83,23 +83,6 @@ function play(text: string, mode: SecretMode, visibility: Visibility): unknown[]
   return run.record;
 }
 
-interface Recorded {
-  readonly seed: string;
-  readonly mode: string;
-  readonly visibility: string;
-  readonly record: readonly unknown[];
-}
-
-// Valid JSON with one run's header and then one record entry (a guess, a fall, the views) per line,
-// so a change shows as a line and the file stays short.
-function written(all: readonly Recorded[]): string {
-  const runs = all.map(({ record, ...head }) => {
-    const lines = record.map((entry) => `  ${JSON.stringify(entry)}`).join(',\n');
-    return `${JSON.stringify(head).slice(0, -1)},"record":[\n${lines}\n]}`;
-  });
-  return `[\n${runs.join(',\n')}\n]\n`;
-}
-
 describe('the golden run (DECISIONS T118)', () => {
   it('gives the recorded secrets, answers, comments, falls, halvings and views', async () => {
     const all = SEEDS.flatMap((seed) =>
@@ -112,6 +95,6 @@ describe('the golden run (DECISIONS T118)', () => {
         })),
       ),
     );
-    await expect(written(all)).toMatchFileSnapshot('./golden.recorded.txt');
+    await expect(JSON.stringify(all, null, 1)).toMatchFileSnapshot('./golden.recorded.txt');
   });
 });
