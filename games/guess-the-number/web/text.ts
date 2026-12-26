@@ -6,8 +6,8 @@
  * Responsibility: the game's refusals, the Spring Herald hint (and its highlighted "Free
  *                 hint: the number ends in 7." in the range block, O35), one line per room event for
  *                 the round's list (02 §12; 03 §2): Leaf Fall with the fallen numbers named and
- *                 halving (the hint shows once, in the range block, O47), and the shorter banner when Leaf Fall or
- *                 halving strikes ("Leaf Fall: 10 numbers fell.", O35); the list's guess rows from the player or
+ *                 halving (the hint shows once, in the range block, O47), and the banner when Leaf Fall or
+ *                 halving strikes, the same sentence in short form ("Leaf Fall: 10 numbers fell.", O35); the list's guess rows from the player or
  *                 spectator view, own guesses and the others' at the round's visibility, with
  *                 answers and comments as far as the view carries them (O20, O21); a row of
  *                 the result's "Closest to winning" (the
@@ -71,40 +71,30 @@ function listOf(numbers: readonly number[]): string {
 // A line about the round as a whole.
 const roundLine = (text: string): FeedLine => ({ text, playerId: null });
 
-function eventText(e: GtnEvent): FeedLine | null {
-  switch (e.type) {
-    // The fallen numbers by name, a row in the season colour (T115); with a hidden range it
-    // and the Fallen numbers panel are where they are named (T54).
-    case 'NumbersRemoved':
-      return { ...roundLine(`Leaf Fall: ${listOf(e.numbers)} fell.`), special: true };
-    // The hint shows once, in the range block; the platform's row says that it came (O47).
-    case 'HintGiven':
-      return null;
-    case 'RangeHalved':
-      if (e.range === null)
-        return roundLine(`Halving: every range is now ${formatNumber(e.size)} numbers.`);
-      return roundLine(
-        `Halving: the range is now ${formatNumber(e.range.low)}–${formatNumber(e.range.high)}.`,
-      );
-    // Guesses are rows of their own, from the view (`guessRows`), so they survive a reload.
-    case 'GuessFed':
-    case 'FeedbackGiven':
-      return null;
-  }
-}
-
-// The banner when Leaf Fall or halving strikes (O35); the list row keeps the details.
-function banner(event: unknown): string | null {
-  const e = event as GtnEvent;
+// The one sentence of a Leaf Fall or halving event; the banner's short form is the same sentence
+// with the fallen numbers counted instead of named (S17-8). The hint shows once, in the range
+// block (O47), and guesses are rows of their own, from the view (`guessRows`): no sentence here.
+function sentence(e: GtnEvent, short: boolean): string | null {
   if (e.type === 'NumbersRemoved') {
     const n = e.numbers.length;
-    return `Leaf Fall: ${formatNumber(n)} ${n === 1 ? 'number' : 'numbers'} fell.`;
+    const what = short ? `${formatNumber(n)} ${n === 1 ? 'number' : 'numbers'}` : listOf(e.numbers);
+    return `Leaf Fall: ${what} fell.`;
   }
   if (e.type !== 'RangeHalved') return null;
-  if (e.range === null) return `Range halved: every range is now ${formatNumber(e.size)} numbers.`;
-  const whose = e.playerId === null ? 'the number is' : 'your number is';
-  return `Range halved: ${whose} between ${formatNumber(e.range.low)} and ${formatNumber(e.range.high)}.`;
+  if (e.range === null) return `Halving: every range is now ${formatNumber(e.size)} numbers.`;
+  return `Halving: the range is now ${formatNumber(e.range.low)}–${formatNumber(e.range.high)}.`;
 }
+
+function eventText(e: GtnEvent): FeedLine | null {
+  const text = sentence(e, false);
+  if (text === null) return null;
+  // The fallen numbers by name, a row in the season colour (T115); with a hidden range it
+  // and the Fallen numbers panel are where they are named (T54).
+  return e.type === 'NumbersRemoved' ? { ...roundLine(text), special: true } : roundLine(text);
+}
+
+// The banner when Leaf Fall or halving strikes (O35): the row's sentence in its short form.
+const banner = (event: unknown): string | null => sentence(event as GtnEvent, true);
 
 type Seen = PlayerView['log'][number];
 
