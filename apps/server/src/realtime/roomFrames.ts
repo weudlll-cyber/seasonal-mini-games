@@ -11,11 +11,13 @@
  *                 with all their events in order and the last `s`. A `late` frame (Frost's held
  *                 events, which repeat earlier seqs) is never merged: what is waiting goes out
  *                 first, then the late frame on its own. Order is kept; nothing is dropped.
- *                 Timers never keep the process alive (DECISIONS T49).
- * Depends on:     nothing
+ *                 The window itself is ./perKeyAtMost, keyed by the round; timers never keep the
+ *                 process alive (DECISIONS T49).
+ * Depends on:     ./perKeyAtMost
  * Used by:        ./gateway
  * Spec:           docs/spec/04-software-architecture.md §5.3; docs/spec/06-data-model-api-realtime.md §4.4
  */
+import { perKeyAtMost } from './perKeyAtMost.js';
 
 export interface RoomFrame {
   readonly roundId: string;
@@ -28,38 +30,30 @@ export function roomFrames(
   windowMs: number,
   emit: (matchId: string, frame: RoomFrame) => void,
 ): (matchId: string, frame: RoomFrame) => void {
-  // A round with an open window: the events waiting for its end, and whether any came.
-  const open = new Map<string, { s: number; events: unknown[]; again: boolean }>();
-  function flush(matchId: string, roundId: string): void {
-    const waiting = open.get(roundId);
-    if (waiting === undefined || waiting.events.length === 0) return;
-    emit(matchId, { roundId, s: waiting.s, events: waiting.events });
-    waiting.events = [];
+  // A round's frames waiting for the end of its window, merged: its match, the last `s` and
+  // the events in order.
+  const waiting = new Map<string, { matchId: string; s: number; events: unknown[] }>();
+  function flush(roundId: string): void {
+    const merged = waiting.get(roundId);
+    if (merged === undefined) return;
+    waiting.delete(roundId);
+    emit(merged.matchId, { roundId, s: merged.s, events: merged.events });
   }
-  function startWindow(matchId: string, roundId: string): void {
-    open.set(roundId, { s: 0, events: [], again: false });
-    setTimeout(() => {
-      const again = open.get(roundId)?.again === true;
-      flush(matchId, roundId);
-      open.delete(roundId);
-      // Frames came in during the window: keep merging for one more window.
-      if (again) startWindow(matchId, roundId);
-    }, windowMs).unref();
-  }
+  // The window: the first call flushes at once, the frames of the window go out at its end.
+  const windowed = perKeyAtMost(windowMs, flush);
   return (matchId, frame) => {
-    const waiting = open.get(frame.roundId);
     if (frame.late === true) {
-      flush(matchId, frame.roundId);
+      flush(frame.roundId);
       emit(matchId, frame);
       return;
     }
-    if (waiting === undefined) {
-      emit(matchId, frame);
-      startWindow(matchId, frame.roundId);
-      return;
+    const merged = waiting.get(frame.roundId);
+    if (merged === undefined) {
+      waiting.set(frame.roundId, { matchId, s: frame.s, events: [...frame.events] });
+    } else {
+      merged.s = frame.s;
+      merged.events.push(...frame.events);
     }
-    waiting.s = frame.s;
-    waiting.events.push(...frame.events);
-    waiting.again = true;
+    windowed(frame.roundId);
   };
 }
