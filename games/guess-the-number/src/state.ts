@@ -56,12 +56,15 @@ export interface GtnState extends GuessBase<number, Feedback> {
   readonly range: Range;
   // Numbers no one may guess any more (Leaf Fall), ascending.
   readonly removed: readonly number[];
-  // The last three numbers to fall, in the order they fell (the phone's line, O58).
+  // The last NEWEST_FALLEN numbers to fall, in the order they fell (the phone's line, O58).
   readonly newest: readonly number[];
   readonly players: Readonly<Record<string, PlayerState>>;
   // Shared mode: the one hint everyone got.
   readonly hint: Hint | null;
 }
+
+/** How many of the newest fallen numbers the state keeps and a view may carry (the phone's line, O58). */
+export const NEWEST_FALLEN = 3;
 
 // The game's own events, beside the engine's answers and room lines.
 type GtnOwnEvent =
@@ -116,7 +119,7 @@ export function evolveGame(state: GtnState, event: GtnOwnEvent): GtnState {
       return {
         ...state,
         removed: [...state.removed, ...event.numbers].sort((a, b) => a - b),
-        newest: [...state.newest, ...event.numbers].slice(-3),
+        newest: [...state.newest, ...event.numbers].slice(-NEWEST_FALLEN),
       };
     case 'RangeHalved':
       return halved(state, event);

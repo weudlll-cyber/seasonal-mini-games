@@ -34,7 +34,7 @@ import { z } from 'zod';
 
 import type { Feedback } from './feedback.js';
 import type { Secrets } from './secrets.js';
-import type { GtnState } from './state.js';
+import { NEWEST_FALLEN, type GtnState } from './state.js';
 
 // The newest guesses of others a view carries, named for the game's tests (DECISIONS T74).
 export { LOG_LIMIT } from '@smg/guess-engine';
@@ -62,7 +62,7 @@ export const viewSchemas = {
     .object({
       range: range.nullable(),
       removed: z.array(z.number().int()),
-      newest: z.array(z.number().int()).max(3),
+      newest: z.array(z.number().int()).max(NEWEST_FALLEN),
       guesses: z.array(guesses.own),
       // The other players' guesses, oldest first.
       log: z.array(guesses.other),
@@ -74,7 +74,7 @@ export const viewSchemas = {
     .object({
       range: range.nullable(),
       removed: z.array(z.number().int()),
-      newest: z.array(z.number().int()).max(3),
+      newest: z.array(z.number().int()).max(NEWEST_FALLEN),
       hint,
       log: z.array(guesses.other),
       ranking,
