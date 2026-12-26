@@ -21,7 +21,7 @@
  *                 match without teams, and its bots play by the seed's plans, some by pre-picks
  *                 (./phasedBots, 09 §4.2). Development builds only (the route exists only with
  *                 SMG_DEV=1).
- * Depends on:     node:crypto, @smg/game-sdk (crypto), ../match/*, ../round/liveRound (types), ./bots, ./demoMatch, ./phasedBots
+ * Depends on:     node:crypto, @smg/game-sdk (crypto), ../match/*, ../round/liveRound (types), ../http/routes/quickTest (QuickTestBody, a type), ./bots, ./demoMatch, ./phasedBots
  * Used by:        ../http/routes/quickTest
  * Spec:           docs/spec/11-roadmap.md (phase 1 Quick Test); docs/spec/09-testing-strategy.md §1, §5
  */
@@ -37,6 +37,7 @@ import { roundRng } from '@smg/game-sdk/crypto';
 
 import { currentRoundId, matchById, openMatch, type MatchRow } from '../match/matches.js';
 import type { Play } from '../match/play.js';
+import type { QuickTestBody } from '../http/routes/quickTest.js';
 import type { LiveRound } from '../round/liveRound.js';
 import { runBots, seededDraws } from './bots.js';
 import { DEMO_NAMES } from './demoMatch.js';
@@ -45,37 +46,13 @@ import { botPlan, botPrefs } from './phasedBots.js';
 // From the lobby, the bots arrive one after another within about this time.
 const ARRIVAL_MS = 2_000;
 
-interface QuickTestInput {
+// The request's checked body (its fields and their comments are the route's schema) and the
+// signed-in host with the normal match's seats (`match.maxPlayers`): people may join beside
+// the bots (T336).
+type QuickTestInput = Readonly<QuickTestBody> & {
   readonly playerId: string;
-  readonly gameId: string;
-  readonly mode: 'shared' | 'individual';
-  readonly bots: number;
-  readonly cooldownS: number;
-  readonly visibility: 'own' | 'numbers' | 'full';
-  readonly rangeLow: number;
-  readonly rangeHigh: number;
-  readonly rangeVisible: boolean;
-  readonly comments: boolean;
-  readonly fast: boolean;
-  // A halving round; only on a halving day, as for every round.
-  readonly halving: boolean;
-  // Through the waiting area: the host starts the round (O24).
-  readonly lobby: boolean;
-  // The demo match: its bots' long names (./demoMatch).
-  readonly demo: boolean;
-  // A team match (O34): without it the bots join without a team.
-  readonly teamMatch: boolean;
-  // The round's countdown, the intro screen (O36).
-  readonly countdownS: number;
-  // Seconds a bot waits after each guess beyond its cooldown (T154); 0 plays at the cooldown.
-  readonly botDelayS: number;
-  readonly seedText?: string | undefined;
-  readonly season?: Season | undefined;
-  // The chosen game's own round settings by key (O41); the settings layer checks them.
-  readonly settings: Readonly<Record<string, string | number | boolean>>;
-  // The normal match's seats (`match.maxPlayers`): people may join beside the bots (T336).
   readonly seats: number;
-}
+};
 
 interface QuickTestStarted {
   readonly matchCode: string;

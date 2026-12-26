@@ -73,6 +73,8 @@ export const quickTestBody = z
   // At least 10 numbers, as for every round (08 §3).
   .refine((b) => b.rangeHigh >= b.rangeLow + 9);
 
+export type QuickTestBody = z.infer<typeof quickTestBody>;
+
 // A request for the demo match gets the demo's settings for its game, its own fields over them.
 export function withDemo(body: unknown): unknown {
   if (typeof body !== 'object' || body === null || (body as { demo?: unknown }).demo !== true) {
