@@ -18,12 +18,13 @@
  *                 lock that every save holds shared: a save committed before the opening plays in
  *                 that round, one after it from the next round on (O117).
  *                 A value is never logged: the logger redacts `prefs`.
- * Depends on:     pg (types), @seasonal/kit/server (RateLimiter), ../db/pool, ../round/* (types), ./accountPrefs, ./matches
+ * Depends on:     pg (types), @seasonal/kit/server (RateLimiter), @smg/game-sdk (PREFS_SAVE_INTERVAL_MS), ../db/pool, ../round/* (types), ./accountPrefs, ./matches
  * Used by:        ../round/runtime, ./play, ../http/routes/prefs, ../realtime/*
  * Spec:           docs/spec/04-software-architecture.md §4.8 rule 8; docs/spec/06-data-model-api-realtime.md §2.2, §3.1, §4.3, §4.4
  */
 import type pg from 'pg';
 
+import { PREFS_SAVE_INTERVAL_MS } from '@smg/game-sdk';
 import { RateLimiter } from '@seasonal/kit/server';
 import { inTransaction, type DbPool } from '../db/pool.js';
 import type { LiveRound } from '../round/liveRound.js';
@@ -52,10 +53,11 @@ export interface OpeningPick {
   readonly game_id: string;
 }
 
-// A match's prefs lock (two-key advisory lock: "smpp" and the match): a save holds it shared,
+// A match's prefs lock (two-key advisory lock: PREFS_LOCK_KEY, "smpp" in ASCII, and the match): a save holds it shared,
 // an opening's read exclusively, so the two never overlap (O117). $1 is the match's id.
-const PREFS_LOCK_SQL = 'pg_advisory_xact_lock(1936552048, hashtext($1::text))';
-export const PREFS_LOCK_SHARED_SQL = PREFS_LOCK_SQL.replace('lock(', 'lock_shared(');
+const PREFS_LOCK_KEY = String(1_936_552_048);
+const PREFS_LOCK_SQL = `pg_advisory_xact_lock(${PREFS_LOCK_KEY}, hashtext($1::text))`;
+export const PREFS_LOCK_SHARED_SQL = `pg_advisory_xact_lock_shared(${PREFS_LOCK_KEY}, hashtext($1::text))`;
 
 // Inside the transaction that commits a round's opening: every active player's stored value,
 // in join order, as it stands at that commit (O117).
@@ -86,7 +88,7 @@ export async function deletePrefs(pool: DbPool, matchId: string, playerKey: stri
 }
 
 export class PlayerPrefs {
-  private readonly limiter = new RateLimiter({ limit: 1, windowMs: 2_000 });
+  private readonly limiter = new RateLimiter({ limit: 1, windowMs: PREFS_SAVE_INTERVAL_MS });
   private readonly listeners: RefusedListener[] = [];
 
   constructor(

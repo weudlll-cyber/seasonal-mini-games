@@ -15,7 +15,7 @@
  * Used by:        ./SettingsPage
  * Spec:           docs/spec/08-admin-settings.md §1; Bingo 11 §1
  */
-import type { SettingsVersionView } from '@smg/contracts';
+import { REASON_LIMITS, type SettingsVersionView } from '@smg/contracts';
 import type { SettingOverride } from '@smg/game-sdk';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
@@ -47,7 +47,7 @@ function rollbackRequest(p: HistoryProps, to: number): ConfirmRequest {
     effect: `A new version ${String(p.current + 1)} is saved with the values of version ${String(to)}; the history stays as it is.`,
     confirmLabel: 'Roll back',
     danger: true,
-    ask: { label: 'Comment (goes into the audit log)', minLength: 3 },
+    ask: { label: 'Comment (goes into the audit log)', minLength: REASON_LIMITS.min },
     action: (comment) =>
       api(`/admin/settings/${p.id}/rollback`, {
         method: 'POST',

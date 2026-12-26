@@ -22,11 +22,22 @@ export const ORIGIN = LOAD_ORIGIN;
 // What a browser's page says of its own write; the server refuses a write that names nobody.
 export const FROM_THE_PAGE = { 'sec-fetch-site': 'same-origin' };
 
+// The pacing every driver uses: sign-ins 9 at a time with a second between groups (about 540 a
+// minute, under the per-address limit of 600), joins 25 at a time.
+export const SIGN_IN_GROUP = 9;
+export const SIGN_IN_PAUSE_MS = 1_000;
+export const JOIN_GROUP = 25;
+// The most players a match may hold: the top of the setting `match.maxPlayers`.
+export const MAX_PLAYERS = 1_000;
+
 export const problems = { http: 0, socket: 0, examples: [] };
+const EXAMPLES_KEPT = 10;
 export function fail(kind, detail) {
   problems[kind] += 1;
-  if (problems.examples.length < 10) problems.examples.push(`${kind}: ${detail}`);
+  if (problems.examples.length < EXAMPLES_KEPT) problems.examples.push(`${kind}: ${detail}`);
 }
+// The HTTP problems of a run as its summary prints them (the socket ones are the workers').
+export const problemSummary = () => ({ http: problems.http, examples: [...problems.examples] });
 
 export async function signIn(as) {
   const r = await fetch(`${BASE}/api/v1/dev/sign-in`, {

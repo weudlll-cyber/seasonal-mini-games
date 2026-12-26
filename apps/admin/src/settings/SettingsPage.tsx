@@ -18,7 +18,7 @@
  * Used by:        ../App
  * Spec:           docs/spec/08-admin-settings.md §1–§6; Bingo 11 §1
  */
-import type { SettingsDocumentView } from '@smg/contracts';
+import { REASON_LIMITS, type SettingsDocumentView } from '@smg/contracts';
 import type { SettingOverride } from '@smg/game-sdk';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
@@ -125,7 +125,7 @@ function SaveBar(p: {
       <TextInput
         label="Comment"
         placeholder="Why (goes into the audit log)"
-        maxLength={200}
+        maxLength={REASON_LIMITS.max}
         value={p.comment}
         onChange={p.setComment}
       />

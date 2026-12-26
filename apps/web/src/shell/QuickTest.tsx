@@ -45,12 +45,14 @@ import { SEASON_NAMES, SEASONS } from '../season/season.js';
 import { DemoMatchButton } from './DemoMatch.js';
 import { api } from './http.js';
 import {
+  AFTER_BOTS,
+  AFTER_SEASON,
+  BEFORE_SEASON,
   bodyOf,
   defsOf,
   fieldStateFor,
   gameKeysOf,
   INACTIVITY_KEYS,
-  KEYS,
   PHASED_KEYS,
   SettingFields,
   shownKeysOf,
@@ -187,11 +189,11 @@ function QuickTestFields(p: {
       {more.lobby}
       {more.teamMatch}
       {more.seed}
-      {fields(KEYS.slice(0, 1))}
+      {fields(BEFORE_SEASON)}
       {more.season}
-      {fields(KEYS.slice(1, 2))}
+      {fields(AFTER_SEASON)}
       {more.bots}
-      {fields([...KEYS.slice(2), ...INACTIVITY_KEYS, ...gameKeysOf(extra.gameId)])}
+      {fields([...AFTER_BOTS, ...INACTIVITY_KEYS, ...gameKeysOf(extra.gameId)])}
       {/* Heatwave's step and interval for a summer round, the host form's own (O63, T208). */}
       <HostFields
         fields={seasonalDefs(defs)}

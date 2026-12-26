@@ -16,6 +16,12 @@
 import type { SettingDef, SettingOverride, SettingValue } from '@smg/game-sdk';
 import { z } from 'zod';
 
+// The lengths of what staff type: a reason or comment that goes into the audit log, and the
+// name search. The admin forms read these, so a form and its schema cannot drift apart.
+export const REASON_LIMITS = { min: 3, max: 200 } as const;
+export const ACCOUNT_QUERY_MAX = 40;
+const reasonText = z.string().trim().min(REASON_LIMITS.min).max(REASON_LIMITS.max);
+
 const settingValue = z.union([z.number(), z.boolean(), z.string().max(300), z.array(z.number())]);
 
 export const SettingsUpdateBody = z
@@ -23,7 +29,7 @@ export const SettingsUpdateBody = z
     // Expected current version: a stale form is refused instead of overwriting (Bingo 05 §5
     // CONFIG_VERSION_CONFLICT).
     version: z.number().int().min(1),
-    comment: z.string().trim().max(200).optional(),
+    comment: z.string().trim().max(REASON_LIMITS.max).optional(),
     overrides: z.record(
       z.string().max(80),
       z
@@ -91,12 +97,12 @@ export interface AccountView {
   readonly abuseScore: number;
 }
 
-export const AccountQuery = z.object({ query: z.string().trim().max(40).default('') }).strict();
-
-export const ReasonBody = z.object({ reason: z.string().trim().min(3).max(200) }).strict();
-export const RoleBody = z
-  .object({ role: z.string().max(40), reason: z.string().trim().min(3).max(200) })
+export const AccountQuery = z
+  .object({ query: z.string().trim().max(ACCOUNT_QUERY_MAX).default('') })
   .strict();
+
+export const ReasonBody = z.object({ reason: reasonText }).strict();
+export const RoleBody = z.object({ role: z.string().max(40), reason: reasonText }).strict();
 
 export interface AbuseRowView {
   readonly accountId: string;
@@ -130,7 +136,7 @@ export const SettingsRollbackBody = z
   .object({
     version: z.number().int().min(1),
     toVersion: z.number().int().min(1),
-    comment: z.string().trim().min(3).max(200),
+    comment: reasonText,
   })
   .strict();
 
@@ -156,7 +162,7 @@ export interface LiveRoundView {
 }
 
 export const KickBody = z
-  .object({ playerKey: z.string().min(1).max(64), reason: z.string().trim().min(3).max(200) })
+  .object({ playerKey: z.string().min(1).max(64), reason: reasonText })
   .strict();
 
 export interface TwoFactorStatusView {

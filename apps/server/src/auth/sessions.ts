@@ -26,6 +26,12 @@ import type { DbPool } from '../db/pool.js';
 // (03 §3); players and guests idle 7 days, absolute 30 days.
 const ADMIN_ROLES = ['super_admin', 'security_admin', 'game_admin', 'moderator'];
 
+// The lifetimes the statements below take as parameters (03 §3); the tests assert against these.
+export const ADMIN_IDLE_MIN = 30;
+export const ADMIN_ABSOLUTE_H = 8;
+export const PLAYER_IDLE_DAYS = 7;
+export const PLAYER_ABSOLUTE_DAYS = 30;
+
 type SessionKind = 'player' | 'admin' | 'guest';
 
 export interface Session {
@@ -61,22 +67,32 @@ export async function createSession(
   pool: DbPool,
   accountId: string | null,
   userAgent: string | null,
-  playerDays = 30,
+  playerDays = PLAYER_ABSOLUTE_DAYS,
 ): Promise<NewSession> {
   const token = randomBytes(32).toString('base64url');
   const csrfToken = randomBytes(32).toString('base64url');
   const made = await pool.query<{ lifetime_s: number }>(
     `INSERT INTO smg.sessions (account_id, token_hash, csrf_token, kind, expires_at, idle_expires_at, user_agent)
      SELECT $1, $2, $3, k.kind,
-       now() + CASE k.kind WHEN 'admin' THEN interval '8 hours' ELSE make_interval(days => $6) END,
-       now() + CASE k.kind WHEN 'admin' THEN interval '30 minutes' ELSE interval '7 days' END, $4
+       now() + CASE k.kind WHEN 'admin' THEN make_interval(hours => $7) ELSE make_interval(days => $6) END,
+       now() + CASE k.kind WHEN 'admin' THEN make_interval(mins => $8) ELSE make_interval(days => $9) END, $4
      FROM (SELECT CASE
        WHEN $1::uuid IS NULL THEN 'guest'
        WHEN EXISTS (SELECT 1 FROM smg.role_assignments ra
                      WHERE ra.account_id = $1::uuid AND ra.role_id = ANY($5)) THEN 'admin'
        ELSE 'player' END AS kind) k
      RETURNING extract(epoch FROM expires_at - now())::float8 AS lifetime_s`,
-    [accountId, tokenHash(token), csrfToken, userAgent, ADMIN_ROLES, playerDays],
+    [
+      accountId,
+      tokenHash(token),
+      csrfToken,
+      userAgent,
+      ADMIN_ROLES,
+      playerDays,
+      ADMIN_ABSOLUTE_H,
+      ADMIN_IDLE_MIN,
+      PLAYER_IDLE_DAYS,
+    ],
   );
   const lifetimeS = made.rows[0]?.lifetime_s;
   if (lifetimeS === undefined) throw new Error('no session was made');
@@ -98,7 +114,8 @@ interface SessionRow {
 export async function findSession(pool: DbPool, token: string): Promise<Session | null> {
   const result = await pool.query<SessionRow>(
     `UPDATE smg.sessions s SET last_seen_at = now(),
-       idle_expires_at = now() + CASE s.kind WHEN 'admin' THEN interval '30 minutes' ELSE interval '7 days' END
+       idle_expires_at = now() + CASE s.kind WHEN 'admin' THEN make_interval(mins => $2)
+                                              ELSE make_interval(days => $3) END
        WHERE s.token_hash = $1 AND s.revoked_at IS NULL
          AND s.expires_at > now() AND s.idle_expires_at > now()
      RETURNING s.id, s.account_id, s.kind, s.csrf_token,
@@ -110,7 +127,7 @@ export async function findSession(pool: DbPool, token: string): Promise<Session 
           WHERE rp.role_id = 'guest' AND s.account_id IS NULL
              OR rp.role_id IN (SELECT ra.role_id FROM smg.role_assignments ra WHERE ra.account_id = s.account_id)
        ) AS permissions`,
-    [tokenHash(token)],
+    [tokenHash(token), ADMIN_IDLE_MIN, PLAYER_IDLE_DAYS],
   );
   const row = result.rows[0];
   if (row === undefined) return null;

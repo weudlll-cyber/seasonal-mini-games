@@ -17,7 +17,7 @@
 import type { ChatSanctionView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
-import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
+import { REASON_ASK, useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { DisplayName } from '../DisplayName.js';
 import { api, failureText } from '../http.js';
 import { TextInput } from '../TextInput.js';
@@ -28,7 +28,6 @@ const DURATIONS = [
   { minutes: 60, label: '1 hour' },
   { minutes: 1440, label: '1 day' },
 ] as const;
-const REASON = { label: 'Reason (goes into the audit log)', minLength: 3 };
 
 const until = (s: ChatSanctionView) => {
   if (s.liftedAt !== null) return `lifted ${new Date(s.liftedAt).toLocaleString()}`;
@@ -62,7 +61,7 @@ function sanctionRequest({ name, kind, minutes, where }: Draft): ConfirmRequest 
         : `${name} cannot write in any room for ${String(minutes)} minutes.`,
     confirmLabel: kind === 'ban' ? 'Ban' : 'Mute',
     danger: true,
-    ask: REASON,
+    ask: REASON_ASK,
     action: (reason) =>
       api('/admin/chat/sanctions', {
         method: 'POST',

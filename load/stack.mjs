@@ -3,9 +3,11 @@
  * @module load
  * @brief  The load check's own server: port 3950 on a fresh database smg_load.
  *
- * Responsibility: `withLoadStack(work)` starts the test server (apps/server/tools/testServer:
- *                 the development PostgreSQL, the database smg_load recreated empty and
- *                 migrated, the development features on) on 3950, waits for /readyz, runs
+ * Responsibility: `runLoad(work)` is a driver script's entry: `withLoadStack` with a failure
+ *                 printed and the exit code 1. `withLoadStack(work)` starts the test server
+ *                 (apps/server/tools/testServer: the development PostgreSQL, the database
+ *                 smg_load recreated empty and migrated, the development features on) on 3950,
+ *                 waits for /readyz, runs
  *                 `work`, stops the server whatever happened, waiting for it to exit, and drops
  *                 the database (tools/dropTestDatabase, kit K125). With
  *                 `SMG_LOAD_CPU_PROF` set to a directory the server runs under V8's CPU profiler
@@ -60,6 +62,14 @@ function serverArgs() {
 }
 
 const SERVER_DIR = fileURLToPath(new URL('../apps/server', import.meta.url));
+
+// The entry of a driver script: the work on the load stack, a failure printed and the exit code 1.
+export function runLoad(work) {
+  withLoadStack(work).catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
 
 export async function withLoadStack(work) {
   const server = spawn(process.execPath, serverArgs(), {

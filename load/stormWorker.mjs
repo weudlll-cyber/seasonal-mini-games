@@ -14,7 +14,7 @@
  *                 on "stop", answer with the round's record and how busy its own event loop
  *                 was (so a saturated driver shows instead of passing for a slow server); the
  *                 sockets stay for the next round until the thread is terminated.
- * Depends on:     socket.io-client, node:worker_threads, node:perf_hooks, ./http
+ * Depends on:     socket.io-client, node:worker_threads, node:perf_hooks, ./http, ./scenarios (RANGE_HIGH)
  * Used by:        ./storm (./guessStorm, ./parallelStorm)
  * Spec:           docs/spec/09-testing-strategy.md §5; docs/spec/03-seasonal-specials.md §2, §4
  */
@@ -24,6 +24,7 @@ import { parentPort, workerData } from 'node:worker_threads';
 import { io } from 'socket.io-client';
 
 import { BASE, ORIGIN, problems, fail } from './http.mjs';
+import { RANGE_HIGH } from './scenarios.mjs';
 
 const { clients, players, code } = workerData;
 const fresh = () => ({
@@ -121,7 +122,7 @@ function pick(s) {
 function player(i, roundId, frostDelayMs, burst) {
   const socket = sockets[i];
   const rec = record;
-  const s = { rec, num: clients[i].num, low: 1, high: 1_000_000, removed: new Set() };
+  const s = { rec, num: clients[i].num, low: 1, high: RANGE_HIGH, removed: new Set() };
   Object.assign(s, { cooldownEndsAt: 0, sentAt: null, done: false, answered: null });
   handlers[i] = (frame) => {
     if (frame.roundId !== roundId) return;

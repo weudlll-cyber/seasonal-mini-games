@@ -19,6 +19,12 @@ const GAME_ADMIN = 'settings.game.edit';
 const SECURITY_ADMIN = 'settings.security.edit';
 const SEASON_ADMIN = 'season.manage';
 
+// The players a match may have (`match.maxPlayers` and the host's choice when opening one) and the
+// longest title it may carry; the server's open-match body and the host's form read them too.
+export const MATCH_PLAYERS_MIN = 2;
+export const MATCH_PLAYERS_MAX = 1_000;
+export const MATCH_TITLE_MAX = 80;
+
 const matchmaking: readonly SettingDef[] = [
   {
     key: 'match.minPlayersPerRound',
@@ -42,8 +48,8 @@ const matchmaking: readonly SettingDef[] = [
     label: 'Players per match at most',
     help: 'The host may pick a lower limit when opening a match.',
     default: 500,
-    min: 2,
-    max: 1_000,
+    min: MATCH_PLAYERS_MIN,
+    max: MATCH_PLAYERS_MAX,
     unit: '',
     status: 'owner',
     decision: 'O15',
@@ -114,6 +120,9 @@ const matchmaking: readonly SettingDef[] = [
   },
 ];
 
+// `inSeason.pollS`'s default; the server's poller also waits this long when the setting cannot be read.
+export const IN_SEASON_POLL_DEFAULT_S = 300;
+
 const seasons: readonly SettingDef[] = [
   {
     key: 'seasons.feedUrl',
@@ -134,7 +143,7 @@ const seasons: readonly SettingDef[] = [
     kind: 'int',
     label: 'Ask the feed every',
     help: 'How often the server reads the In Season feed.',
-    default: 300,
+    default: IN_SEASON_POLL_DEFAULT_S,
     min: 60,
     max: 3_600,
     unit: 's',

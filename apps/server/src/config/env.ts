@@ -23,6 +23,9 @@
 import { z } from 'zod';
 
 // An HTTP header name (the identity headers of website mode), lower-cased as Node gives them.
+// The default of SMG_ROOM_FRAME_MS: how long the room merges its frames (the tests use it too).
+export const ROOM_FRAME_MS_DEFAULT = 100;
+
 const headerName = (fallback: string) =>
   z
     .string()
@@ -103,7 +106,7 @@ const envSchema = z.object({
   SMG_ENGINE_BATCH_MAX: z.coerce.number().int().min(50).max(1_000).default(200),
   SMG_SCHEDULER_POLL_MS: z.coerce.number().int().min(50).max(1_000).default(100),
   // A round's room frames are merged over this window, the first sent at once (DECISIONS T49).
-  SMG_ROOM_FRAME_MS: z.coerce.number().int().min(0).max(250).default(100),
+  SMG_ROOM_FRAME_MS: z.coerce.number().int().min(0).max(250).default(ROOM_FRAME_MS_DEFAULT),
   // Development only (with SMG_DEV=1): a local In Season feed, plain HTTP allowed, used instead
   // of the `seasons.feedUrl` setting (which takes https addresses only).
   SMG_DEV_FEED_URL: z.url().optional(),
@@ -147,8 +150,10 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
+// The development player client's origin (its dev port is 5410); the tests' sockets come from it.
+export const DEV_CLIENT_ORIGIN = 'http://localhost:5410';
 const DEV_ORIGINS = [
-  'http://localhost:5410',
+  DEV_CLIENT_ORIGIN,
   'http://127.0.0.1:5410',
   'http://localhost:5411',
   'http://127.0.0.1:5411',

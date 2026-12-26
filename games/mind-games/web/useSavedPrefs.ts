@@ -16,11 +16,11 @@
  * Spec:           docs/spec/02e-game-mind-games.md §6.3, §7
  */
 import type { Choice } from '@smg-game/mind-games';
-import type { PrefsPanelProps } from '@smg/game-sdk';
+import { PREFS_SAVE_INTERVAL_MS, type PrefsPanelProps } from '@smg/game-sdk';
 import { useEffect, useRef, useState } from 'react';
 
-// Waits this long after the last change before saving (the server takes one save per 2 s).
-export const SAVE_AFTER_MS = 2_100;
+// Waits this long after the last change before saving: the server's save interval and 100 ms of margin.
+export const SAVE_AFTER_MS = PREFS_SAVE_INTERVAL_MS + 100;
 
 const REFUSALS: Readonly<Record<string, string>> = {
   PREFS_INVALID: 'That pre-pick is not allowed.',
