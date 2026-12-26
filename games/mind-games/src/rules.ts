@@ -19,7 +19,7 @@ import type { Decision, Emitted, OutcomeRow, PlayerAction } from '@smg/game-sdk'
 import { z } from 'zod';
 
 import { CHOICES, countsOf, isChoice, pointsOf, winnersOf, type Choice } from './choices.js';
-import type { MindConfig } from './settings.js';
+import { MAX_ROUNDS, type MindConfig } from './settings.js';
 import {
   finalsBefore,
   type MindAction,
@@ -33,14 +33,19 @@ export const actionSchema: z.ZodType<MindAction> = z
   .object({ value: z.object({ choice: z.string().max(16), hide: z.boolean() }).strict() })
   .strict();
 
+// A round number as a key: 1 to MAX_ROUNDS, no leading zero.
+const roundKey = z
+  .string()
+  .regex(/^[1-9][0-9]?$/)
+  .refine((key) => Number(key) <= MAX_ROUNDS);
+
 // A player's pre-picks, one choice or none per round number, and their box (02e §7, §6.3).
 export const prefsSchema = z
   .object({
-    picks: z.record(z.string().regex(/^(?:[1-9]|1[0-9]|20)$/), z.enum(CHOICES)),
+    picks: z.record(roundKey, z.enum(CHOICES)),
     hide: z.boolean().optional(),
   })
   .strict();
-type MindPrefs = z.infer<typeof prefsSchema>;
 
 const current = (s: MindState, playerKey: string): Choice | null =>
   finalsBefore(s.moves, Infinity).get(playerKey) ?? null;
@@ -109,9 +114,11 @@ export function outcome(s: MindState): readonly OutcomeRow[] {
 }
 
 // The pre-pick for round `roundIndex` as the player's action, with their box; a pick of All in
-// a round without it is refused by `validate` like any choice (02e §7).
+// a round without it is refused by `validate` like any choice (02e §7). Prefs the schema does
+// not read give no pick (the value arrives as `unknown`).
 export function prePick(prefs: unknown, roundIndex: number): MindAction | null {
-  const p = prefs as MindPrefs;
-  const choice = p.picks[String(roundIndex)];
-  return choice === undefined ? null : { value: { choice, hide: p.hide ?? false } };
+  const parsed = prefsSchema.safeParse(prefs);
+  if (!parsed.success) return null;
+  const choice = parsed.data.picks[String(roundIndex)];
+  return choice === undefined ? null : { value: { choice, hide: parsed.data.hide ?? false } };
 }

@@ -31,25 +31,17 @@ import {
   roster,
   screenOf,
   faceOf,
+  tileAt,
 } from './fixtures.js';
 import { NUMBER_MIN_PX } from './measure.js';
 import { PlayerPanel } from './PlayerPanel.js';
 import { ResultPanel } from './ResultPanel.js';
 import { SpectatorPanel } from './SpectatorPanel.js';
 
-// jsdom draws the 400 tiles of a 20 × 20 grid in every test: up to 2.5 s alone on the
-// development laptop (DECISIONS T206).
-vi.setConfig({ testTimeout: 20_000 });
-
 afterEach(() => {
   cleanup();
   plainScreen();
 });
-
-const tile = (x: number, y: number) =>
-  screen
-    .getAllByTestId('tile')
-    .find((t) => t.dataset['x'] === String(x) && t.dataset['y'] === String(y)) as HTMLElement;
 
 describe('tiles by answer mode', () => {
   it('fills a tile from the tier and shows distance and arrow, distance, or nothing', () => {
@@ -65,7 +57,7 @@ describe('tiles by answer mode', () => {
       }),
     );
     expect(screen.getAllByTestId('tile')).toHaveLength(400);
-    expect([2, 3, 4, 5, 6].map((k) => tile(k, k).dataset['step'])).toEqual([
+    expect([2, 3, 4, 5, 6].map((k) => tileAt(k, k).dataset['step'])).toEqual([
       '1',
       '3',
       // Closeness mode: a step of its own for every tier (T151).
@@ -73,12 +65,12 @@ describe('tiles by answer mode', () => {
       'k7',
       'correct',
     ]);
-    expect(faceOf(tile(2, 2))).toBe('9↗');
-    expect(faceOf(tile(3, 3))).toBe('4');
-    expect(faceOf(tile(4, 4))).toBe('');
-    expect(faceOf(tile(6, 6))).toBe('◎');
-    expect(tile(7, 7).dataset['step']).toBeUndefined();
-    expect(tile(4, 4).title).toBe('you, column 4, row 4: You — Hot');
+    expect(faceOf(tileAt(2, 2))).toBe('9↗');
+    expect(faceOf(tileAt(3, 3))).toBe('4');
+    expect(faceOf(tileAt(4, 4))).toBe('');
+    expect(faceOf(tileAt(6, 6))).toBe('◎');
+    expect(tileAt(7, 7).dataset['step']).toBeUndefined();
+    expect(tileAt(4, 4).title).toBe('you, column 4, row 4: You — Hot');
   });
 
   it('draws numbers from 20 px tiles up, and leaves them out below', () => {
@@ -86,14 +78,14 @@ describe('tiles by answer mode', () => {
     // 20 tiles of 20 px and 19 gaps of 2 px: 438 px of content.
     screenOf(438, false);
     renderInput(playerView({ guesses: [own(1, 2, 2, ne)] }));
-    expect(faceOf(tile(2, 2))).toBe('9↗');
+    expect(faceOf(tileAt(2, 2))).toBe('9↗');
     cleanup();
     // One pixel less: just under 20 px a tile, colour and marks only.
     screenOf(437, false);
     renderInput(playerView({ guesses: [own(1, 2, 2, ne)] }));
-    expect(faceOf(tile(2, 2))).toBe('');
-    expect(tile(2, 2).dataset['step']).toBe('1');
-    expect(tile(2, 2).title).toBe('column 2, row 2: You — 9 tiles away, to the north-east');
+    expect(faceOf(tileAt(2, 2))).toBe('');
+    expect(tileAt(2, 2).dataset['step']).toBe('1');
+    expect(tileAt(2, 2).title).toBe('column 2, row 2: You — 9 tiles away, to the north-east');
   });
 });
 
@@ -105,12 +97,12 @@ describe("own tiles, and no other player's", () => {
         log: [other('b', 2, 'cold'), other('c', 4, null), other('b', 5, null, true)],
       }),
     );
-    expect(tile(1, 1).dataset['own']).toBe('true');
-    expect(tile(2, 2).dataset['pending']).toBe('true');
-    expect(tile(2, 2).dataset['step']).toBeUndefined();
-    expect(faceOf(tile(2, 2))).toBe('…');
-    expect(tile(2, 2).title).toBe('you, column 2, row 2: You — answer arriving');
-    expect(tile(1, 1).querySelector('.smg-mark-tag')?.textContent).toBe('you');
+    expect(tileAt(1, 1).dataset['own']).toBe('true');
+    expect(tileAt(2, 2).dataset['pending']).toBe('true');
+    expect(tileAt(2, 2).dataset['step']).toBeUndefined();
+    expect(faceOf(tileAt(2, 2))).toBe('…');
+    expect(tileAt(2, 2).title).toBe('you, column 2, row 2: You — answer arriving');
+    expect(tileAt(1, 1).querySelector('.smg-mark-tag')?.textContent).toBe('you');
     // Only the viewer's own tiles are guessed tiles on the grid: a guessed tile's title names
     // its guesses after a colon.
     const guessed = screen.getAllByTestId('tile').filter((t) => t.title.includes(': '));
@@ -123,7 +115,7 @@ describe("own tiles, and no other player's", () => {
   it('shows the closest own answer on a tile guessed twice', () => {
     const warm = { kind: 'direction', distance: 4, direction: 'S', tier: 'warm' } as const;
     renderInput(playerView({ guesses: [own(1, 5, 5, ne), own(2, 5, 5, warm)] }));
-    const t = tile(5, 5);
+    const t = tileAt(5, 5);
     expect(t.dataset['step']).toBe('3');
     expect(faceOf(t)).toBe('4↓');
     expect(t.title).toBe(
@@ -188,9 +180,9 @@ describe('panels', () => {
     };
     render(<SpectatorPanel view={view} {...roster} season="autumn" specialOn />);
     expect(screen.getByTestId('area-line').textContent).toBe('Every target area: 10 × 20 tiles');
-    expect(tile(9, 9).title).toBe('column 9, row 9');
-    expect(tile(9, 9).dataset['step']).toBeUndefined();
-    expect(tile(9, 9).tabIndex).toBe(-1);
+    expect(tileAt(9, 9).title).toBe('column 9, row 9');
+    expect(tileAt(9, 9).dataset['step']).toBeUndefined();
+    expect(tileAt(9, 9).tabIndex).toBe(-1);
     expect(screen.getByTestId('tile-grid').getAttribute('aria-readonly')).toBe('true');
     expect(screen.getByTestId('fallen').textContent).toBe('Fallen (0)');
   });
@@ -222,9 +214,9 @@ describe('result panel, shared', () => {
       'correct',
     ]);
     expect(target?.title).toBe('a, column 12, row 10: the target; Walter — Target found!');
-    expect(tile(4, 14).dataset['own']).toBe('true');
-    expect(tile(12, 10).querySelector('.smg-mark-tag')?.textContent).toBe('a');
-    expect(tile(1, 1).dataset['fallen']).toBe('true');
+    expect(tileAt(4, 14).dataset['own']).toBe('true');
+    expect(tileAt(12, 10).querySelector('.smg-mark-tag')?.textContent).toBe('a');
+    expect(tileAt(1, 1).dataset['fallen']).toBe('true');
   });
 });
 
@@ -244,9 +236,9 @@ describe('result panel, individual', () => {
     expect(screen.getByTestId('target-tile').closest<HTMLElement>('[data-x]')?.dataset['x']).toBe(
       '5',
     );
-    expect(tile(4, 14).dataset['step']).toBe('1');
+    expect(tileAt(4, 14).dataset['step']).toBe('1');
     // Walter's guess was about his own target: not on the viewer's grid.
-    expect(tile(12, 10).dataset['step']).toBeUndefined();
+    expect(tileAt(12, 10).dataset['step']).toBeUndefined();
     cleanup();
     // The history below the first part (T150).
     render(<ResultPanel {...props} part="history" />);

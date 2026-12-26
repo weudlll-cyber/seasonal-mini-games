@@ -37,7 +37,8 @@ allowBuilds:
 # Forced versions for transitive dependencies. Remove an entry once its parent ships the fix.
 overrides:
   # socket.io-adapter 2.5.8 and engine.io-client 6.6.x (~8.21.0, no release with a newer range
-  # yet) pull ws 8.21.3 (GHSA-37g9-w4hg-h9qr); 8.23.2 fixes it.
+  # yet) pull ws 8.21.3 (GHSA-37g9-w4hg-h9qr); 8.23.2 and later fix it, the override pins
+  # 8.23.4 (both parents still resolve in pnpm-lock.yaml).
   ws@8.21.3: 8.23.4
   # semver 7.8.5 (fastify and others; GHSA-rfgr-cjwv-66j6) and minimatch 11.0.9 (ESLint, dev only;
   # GHSA-3924-r96c-gp9w); 7.8.6 and 11.0.10 fix them.

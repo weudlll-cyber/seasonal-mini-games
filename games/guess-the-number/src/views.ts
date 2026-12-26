@@ -34,7 +34,7 @@ import { z } from 'zod';
 
 import type { Feedback } from './feedback.js';
 import type { Secrets } from './secrets.js';
-import type { GtnState } from './state.js';
+import { NEWEST_FALLEN, type GtnState } from './state.js';
 
 // The newest guesses of others a view carries, named for the game's tests (DECISIONS T74).
 export { LOG_LIMIT } from '@smg/guess-engine';
@@ -57,29 +57,20 @@ const RANK: BoardRank<number, Feedback> = {
   solved: (g) => g.feedback === 'correct',
 };
 
+// What the player's and the spectator's view both carry.
+const shared = {
+  range: range.nullable(),
+  removed: z.array(z.number().int()),
+  newest: z.array(z.number().int()).max(NEWEST_FALLEN),
+  hint,
+  // The other players' guesses, oldest first.
+  log: z.array(guesses.other),
+  ranking,
+};
+
 export const viewSchemas = {
-  player: z
-    .object({
-      range: range.nullable(),
-      removed: z.array(z.number().int()),
-      newest: z.array(z.number().int()).max(3),
-      guesses: z.array(guesses.own),
-      // The other players' guesses, oldest first.
-      log: z.array(guesses.other),
-      hint,
-      ranking,
-    })
-    .strict(),
-  spectator: z
-    .object({
-      range: range.nullable(),
-      removed: z.array(z.number().int()),
-      newest: z.array(z.number().int()).max(3),
-      hint,
-      log: z.array(guesses.other),
-      ranking,
-    })
-    .strict(),
+  player: z.object({ ...shared, guesses: z.array(guesses.own) }).strict(),
+  spectator: z.object(shared).strict(),
   result: z
     .object({
       range,

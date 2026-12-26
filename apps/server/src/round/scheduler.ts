@@ -25,6 +25,11 @@ import { randomUUID } from 'node:crypto';
 import type { DbPool } from '../db/pool.js';
 import type { Rounds } from './rounds.js';
 
+// A claimed row is leased this long; a row at most this many are claimed per poll.
+const LEASE_S = 30;
+const CLAIM_LIMIT = 50;
+// A failing action runs again after (attempts so far) times this many seconds, up to MAX_ATTEMPTS.
+const RETRY_STEP_S = 1;
 const MAX_ATTEMPTS = 5;
 
 // An action that could not run yet and is to run again later without counting as a failure:
@@ -35,7 +40,7 @@ const NOT_YET_S = 2;
 interface ActionRow {
   id: string;
   round_id: string;
-  kind: 'round_open' | 'round_time_up' | 'special' | 'match_autostart';
+  kind: string; // 'round_open', 'round_time_up', 'match_autostart'; a stale 'special' may remain
   attempts: number;
 }
 
@@ -73,26 +78,29 @@ export class RoundScheduler {
 
   private async runDue(): Promise<void> {
     const claimed = await this.pool.query<ActionRow>(
-      `UPDATE smg.scheduled_actions SET lease_owner = $1, lease_until = now() + interval '30 seconds'
+      `UPDATE smg.scheduled_actions SET lease_owner = $1, lease_until = now() + make_interval(secs => $2)
        WHERE id IN (
          SELECT id FROM smg.scheduled_actions
          WHERE done_at IS NULL AND due_at <= now() AND (lease_until IS NULL OR lease_until < now())
-         ORDER BY due_at, id LIMIT 50 FOR UPDATE SKIP LOCKED)
+         ORDER BY due_at, id LIMIT $3 FOR UPDATE SKIP LOCKED)
        RETURNING id::text, round_id::text, kind, attempts`,
-      [this.owner],
+      [this.owner, LEASE_S, CLAIM_LIMIT],
     );
+    // The due order only decides which rows are claimed; they run in the order they were written.
     const rows = [...claimed.rows].sort((a, b) => Number(a.id) - Number(b.id));
     for (const row of rows) await this.runOne(row);
   }
 
   private async runOne(row: ActionRow): Promise<void> {
     try {
-      if (row.kind === 'match_autostart') await this.autostart(row.id);
-      const round = row.kind === 'match_autostart' ? null : await this.rounds.get(row.round_id);
-      // Specials join with the seasonal specials; until then no row of that kind exists.
-      if (round !== null && row.kind !== 'special') {
-        await round.run({ type: row.kind === 'round_open' ? 'open' : 'timeUp' });
+      if (row.kind === 'match_autostart') {
+        await this.autostart(row.id);
+      } else if (row.kind === 'round_open' || row.kind === 'round_time_up') {
+        const round = await this.rounds.get(row.round_id);
+        await round?.run({ type: row.kind === 'round_open' ? 'open' : 'timeUp' });
       }
+      // Any other kind (a stale row of the old 'special' kind, still allowed by the table's
+      // CHECK) runs nothing and is marked done.
       await this.pool.query('UPDATE smg.scheduled_actions SET done_at = now() WHERE id = $1', [
         row.id,
       ]);
@@ -112,10 +120,10 @@ export class RoundScheduler {
       );
       await this.pool.query(
         `UPDATE smg.scheduled_actions SET attempts = $2, lease_until = NULL,
-           due_at = now() + make_interval(secs => $2),
+           due_at = now() + make_interval(secs => $4),
            done_at = CASE WHEN $2 >= $3 THEN now() END
          WHERE id = $1`,
-        [row.id, attempts, MAX_ATTEMPTS],
+        [row.id, attempts, MAX_ATTEMPTS, attempts * RETRY_STEP_S],
       );
     }
   }

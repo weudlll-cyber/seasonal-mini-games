@@ -102,10 +102,10 @@ export interface MatchDetailsView extends MatchSummaryView {
   readonly nextRoundDefaults: SettingsDocumentView | null;
   // Once the match is closed or aborted, its summary; null before.
   readonly ended: MatchEndView | null;
-  // A series of rounds (04 §4.8 rule 7): its number of rounds, those played, and the server
-  // time its pause ends (null outside a pause); null for a match that is no series.
   // The viewer's own value for a phased game's match (its pre-picks, rule 8); null without one.
   readonly myPrefs?: unknown;
+  // A series of rounds (04 §4.8 rule 7): its number of rounds, those played, and the server
+  // time its pause ends (null outside a pause); null for a match that is no series.
   readonly series?: {
     readonly rounds: number;
     readonly played: number;
@@ -157,6 +157,8 @@ export interface RoundStateView {
   readonly roundId: string;
   readonly status: 'created' | 'countdown' | 'open' | 'ended' | 'aborted';
   readonly season: SeasonName;
+  // A round of a game without a secret (a phased one) reports 'shared': the rounds table holds
+  // a mode for every round; only the live-round view of the admin says null (T354).
   readonly secretMode: 'shared' | 'individual';
   // Season teams play this round (shared mode with teams on).
   readonly teamsOn: boolean;

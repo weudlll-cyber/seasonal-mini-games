@@ -18,6 +18,11 @@ import type { DevBot } from '@smg/game-sdk';
 import { GUESS_LIMIT, type GuessAction } from './rules.js';
 import type { PlayerView } from './views.js';
 
+/** The bot spreads its pick over this fraction (1 / n) of the window around the middle. */
+const SPREAD_DIVISOR = 10;
+/** The bot looks at most this many numbers on from its start for one it has not tried. */
+const PROBE_CAP = 10_000;
+
 // The numbers the bot's own answered guesses still allow.
 function window(view: PlayerView): { low: number; high: number } {
   let low = view.range?.low ?? -GUESS_LIMIT;
@@ -35,10 +40,10 @@ export const gtnDevBot: DevBot<GuessAction> = (view, pick) => {
   const tried = new Set([...v.guesses.map((g) => g.value), ...v.removed]);
   const { low, high } = window(v);
   const width = high - low;
-  // The middle, moved by up to a tenth of the window either way.
-  const spread = Math.floor(width / 10);
+  // The middle, moved by up to 1 / SPREAD_DIVISOR of the window either way.
+  const spread = Math.floor(width / SPREAD_DIVISOR);
   const start = low + Math.floor(width / 2) - spread + pick(2 * spread + 1);
-  for (let k = 0; k <= Math.min(width, 10_000); k += 1) {
+  for (let k = 0; k <= Math.min(width, PROBE_CAP); k += 1) {
     const value = low + ((start - low + k) % (width + 1));
     if (!tried.has(value)) return { value };
   }

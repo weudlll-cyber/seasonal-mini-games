@@ -18,6 +18,9 @@ import { api } from '../http.js';
 import { TextInput } from '../TextInput.js';
 import { AdminTable } from '../AdminTable.js';
 
+// Entries asked for at a time; a full page may have an older one behind it.
+const PAGE_SIZE = 50;
+
 function AuditTable({ items }: { readonly items: readonly AuditEntryView[] }): ReactElement {
   // Nothing in the table takes the focus, so the wrapper does: a keyboard can then scroll it
   // sideways on a narrow screen (WCAG 2.1.1, axe scrollable-region-focusable; audit B4).
@@ -67,7 +70,7 @@ export function AuditPage(): ReactElement {
   const [chain, setChain] = useState<string | null>(null);
   const load = useCallback(
     async (before?: string) => {
-      const q = new URLSearchParams({ limit: '50' });
+      const q = new URLSearchParams({ limit: String(PAGE_SIZE) });
       if (action.trim() !== '') q.set('action', action.trim());
       if (before !== undefined) q.set('before', before);
       const page = (await api<{ items: AuditEntryView[] }>(`/admin/audit?${q.toString()}`)).items;
@@ -104,7 +107,7 @@ export function AuditPage(): ReactElement {
       ) : (
         <AuditTable items={items} />
       )}
-      {items.length >= 50 ? (
+      {items.length >= PAGE_SIZE ? (
         <button type="button" className="sk-btn" onClick={() => void load(items.at(-1)?.id)}>
           Older
         </button>

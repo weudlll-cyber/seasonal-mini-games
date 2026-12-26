@@ -9,14 +9,14 @@
  *                 does, so a keyboard scrolls a wide table that way, audit B4); "Check the
  *                 chain" shows the server's answer in words.
  * Depends on:     vitest, @testing-library/react, @smg/contracts, ./AuditPage,
- *                 ../integration/fakeServer
+ *                 ../testing/fakeServer
  * Spec:           docs/spec/05-security-threat-model.md §8
  */
 import type { AuditEntryView } from '@smg/contracts';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { click, fakeServer, flush } from '../integration/fakeServer.js';
+import { click, fakeServer, flush } from '../testing/fakeServer.js';
 import { AuditPage } from './AuditPage.js';
 
 afterEach(() => {

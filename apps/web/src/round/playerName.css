@@ -5,8 +5,8 @@
  *         tables keep it on one line instead (@smg/ui KeptName).
  *
  * Responsibility: the name is always shown whole: a longer one wraps to a second line, and it
- *                 breaks inside a word only where the word alone is wider than its box. Moved out
- *                 of ./result.css (T202) since every place that shows a name uses it: the round's lists, the Players
+ *                 breaks inside a word only where the word alone is wider than its box. Every
+ *                 place that shows a name uses it (T202): the round's lists, the Players
  *                 panels, the result tables, the waiting area and the chat. A website
  *                 member's Discord steps beside the name are the kit's (@seasonal/kit/steps.css, O66).
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12; docs/spec/07-integration.md §7

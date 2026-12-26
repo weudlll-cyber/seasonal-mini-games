@@ -14,7 +14,7 @@ import { PLATFORM_SETTINGS } from '@smg/contracts';
 import { describe, expect, it } from 'vitest';
 
 import { loadEnv } from '../config/env.js';
-import { devIdleMinutes, idleMinutes } from './idleClose.js';
+import { DEV_IDLE_MINUTES, devIdleMinutes, idleMinutes } from './idleClose.js';
 
 const DB = { DATABASE_URL: 'postgres://u:p@localhost:5432/db', SMG_AUTH_MODE: 'local' };
 const settingDefault = (): number => {
@@ -37,7 +37,7 @@ describe('the idle close of an open match (O28, T505)', () => {
 
   it('is a day in a development stack (NODE_ENV development), or what it is told', () => {
     const dev = loadEnv({ ...DB, SMG_DEV: '1', NODE_ENV: 'development' });
-    expect(idleMinutes(60, devIdleMinutes(dev))).toBe(1_440);
+    expect(idleMinutes(60, devIdleMinutes(dev))).toBe(DEV_IDLE_MINUTES);
     // The tests (NODE_ENV test) keep the setting, which they lower themselves.
     expect(devIdleMinutes(loadEnv({ ...DB, SMG_DEV: '1', NODE_ENV: 'test' }))).toBeNull();
     const told = loadEnv({ ...DB, SMG_DEV: '1', SMG_DEV_LOBBY_IDLE_CLOSE_MIN: '90' });

@@ -26,8 +26,7 @@
  *                 hovering, focusing or (phone) tapping it highlights the player on the
  *                 game's board, a tap for 3 s; a row of the highlighted player stands out,
  *                 the others fade. Another player's Discord steps follow the name (website
- *                 mode, the kit's StepBadges). Moved out of ./RoundLog to keep each file under the size
- *                 limit.
+ *                 mode, the kit's StepBadges).
  * Depends on:     react, @seasonal/kit/react (SeasonIcon, StepBadges), @smg/contracts,
  *                 @smg/game-sdk (rows, formatNumber, marks), @smg/ui (KeptName, PlayerMark, highlight),
  *                 ./RoundSide (colours), ./roundMarks.css

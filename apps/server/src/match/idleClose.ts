@@ -25,6 +25,8 @@ import { matchById, type MatchEnd } from './matches.js';
 import type { Play } from './play.js';
 
 const SWEEP_MS = 60_000;
+// A development stack (NODE_ENV development) keeps an open match this many minutes: a day.
+export const DEV_IDLE_MINUTES = 24 * 60;
 const IDLE: MatchEnd = { status: 'closed', reason: 'idle', by: 'system' };
 
 // The time of a match's last activity, for a row `m` of smg.matches (O28): its creation, a
@@ -46,7 +48,9 @@ export const devIdleMinutes = (
   env: Pick<Env, 'SMG_DEV' | 'NODE_ENV' | 'SMG_DEV_LOBBY_IDLE_CLOSE_MIN'>,
 ): number | null => {
   if (!env.SMG_DEV) return null;
-  return env.SMG_DEV_LOBBY_IDLE_CLOSE_MIN ?? (env.NODE_ENV === 'development' ? 1_440 : null);
+  return (
+    env.SMG_DEV_LOBBY_IDLE_CLOSE_MIN ?? (env.NODE_ENV === 'development' ? DEV_IDLE_MINUTES : null)
+  );
 };
 
 // Matches idle since before `before`, with no round counting down or open.

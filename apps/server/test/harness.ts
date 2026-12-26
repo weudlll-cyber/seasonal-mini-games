@@ -11,7 +11,7 @@
  *                 stops its own container (Bingo 12 §7: data created by a test is removed),
  *                 also when a test failed; while it stops, the server's "terminating
  *                 connection" to a client the pool is still ending is expected, not an error.
- * Depends on:     @testcontainers/postgresql, ../src/index
+ * Depends on:     @testcontainers/postgresql, ../src/index, ../tools/aheadClock
  * Used by:        ./*.integration.test.ts
  * Spec:           Bingo 12 §2, §7
  */
@@ -22,7 +22,7 @@ import { vi } from 'vitest';
 
 import { buildApp, createPool, loadEnv, migrate, type App, type DbPool } from '../src/index.js';
 import { recoveryKeyFrom, roundKeyFrom } from '../src/config/roundKey.js';
-import { aheadClock } from '../src/round/guessLimits.js';
+import { aheadClock } from '../tools/aheadClock.js';
 
 // Integration tests hash passwords and share the machine with their databases: in a full run a
 // single test can pass Vitest's 5 s default while it is green alone (DECISIONS T39). A file's

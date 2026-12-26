@@ -4,7 +4,7 @@
  * @brief  Styles of the Seasonal Target panels: their lines, the input row, the result, the list.
  *
  * Responsibility: colours only from the design tokens (light and dark) and the heat steps of
- *                 ./tiles.css; the result as a flex column that gives the grid's box
+ *                 ./heat.css; the result as a flex column that gives the grid's box
  *                 (./tiles.css) the free height and the rest its natural height, never by
  *                 viewport arithmetic (the platform's boxes are of definite height; on a phone
  *                 the result room's first part, 02d §11); the hint

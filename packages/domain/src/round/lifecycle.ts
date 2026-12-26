@@ -10,8 +10,8 @@
  *                 specials that are due and ends a round whose time is up, before any command
  *                 runs, so a late timer never lets a guess in early or late (T32); with the
  *                 specials it times out the players whose inactivity limit and its grace
- *                 have passed, in time order, which may end the round (O71, O72). `nextDue` names the next of
- *                 these times for the round actor's timer. A phased round ends at its plan's
+ *                 have passed, in time order, which may end the round (O71, O72). `nextDue` names the
+ *                 next of these times for the round actor's timer. A phased round ends at its plan's
  *                 end (its longest time) with the results of the game's own rule (04 §4.8);
  *                 `roundResults` gives a round's results to RoundEnded and to its ended view.
  * Depends on:     @smg/game-sdk (types), ./builder, ./evolve, ./inactivity, ./results, ./specials,
@@ -32,7 +32,7 @@ import { fail, Step } from './builder.js';
 import { initialRound } from './evolve.js';
 import { heldEnd, leftEnd, nextTimeout } from './inactivity.js';
 import { phasedResults, playerResults, teamResults } from './results.js';
-import { fireDue, nextSpecialAt, springHerald } from './specials.js';
+import { fireDue, nextSpecialAt, springHerald, type SpecialSchedule } from './specials.js';
 import type {
   EndReason,
   PlayerResult,
@@ -96,10 +96,7 @@ function runDue<S, A, E, Cfg, Sec>(step: Step<S, A, E, Cfg, Sec>, at: number): v
 
 // The next time this round must run without any player action: the open, a special, a
 // timeout or the end (the round actor's one timer, 04 §5.2).
-export function nextDue<S, Cfg>(
-  state: RoundState<S, Cfg>,
-  module: Parameters<typeof nextSpecialAt>[1],
-): number | null {
+export function nextDue<S, Cfg>(state: RoundState<S, Cfg>, module: SpecialSchedule): number | null {
   if (state.status === 'countdown') return state.opensAt;
   if (state.status !== 'open') return null;
   const times = [nextSpecialAt(state, module), nextTimeout(state)?.at, state.endsAt];

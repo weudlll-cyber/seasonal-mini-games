@@ -26,7 +26,8 @@
     animation: bd-sway 4s ease-in-out infinite alternate;
   }
 
-  .bd-cable:nth-child(even) {
+  /* The left cables sway the other way round (data-side, set in BombSvg). */
+  .bd-cable[data-side='left'] {
     animation-duration: 5s;
     animation-direction: alternate-reverse;
   }

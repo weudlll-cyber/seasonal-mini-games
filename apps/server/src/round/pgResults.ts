@@ -18,7 +18,7 @@
  * Used by:        ./pgRoundStore, ../admin/liveRounds
  * Spec:           docs/spec/06-data-model-api-realtime.md §2.4, §2.5; docs/spec/02-game-guess-the-number.md §9
  */
-import { scoredPlayers, standings, type PlayerResult, type TeamResult } from '@smg/domain';
+import { standings, type PlayerResult, type TeamResult } from '@smg/domain';
 import type pg from 'pg';
 
 import { tiesOf } from '../league/standingsTies.js';
@@ -68,29 +68,22 @@ export async function refreshMatch(c: pg.PoolClient, matchId: string): Promise<v
 async function refreshStandings(c: pg.PoolClient, matchId: string) {
   const rows = await c.query<{
     player_key: string;
-    place: number | null;
     points: number;
     solve_at: Date | null;
     won: boolean;
   }>(
-    `SELECT rr.player_key, rr.place, rr.points, rr.solve_at, rr.won FROM smg.round_results rr
+    `SELECT rr.player_key, rr.points, rr.solve_at, rr.won FROM smg.round_results rr
      JOIN smg.rounds r ON r.id = rr.round_id WHERE r.match_id = $1
        AND NOT EXISTS (SELECT 1 FROM smg.round_result_removals x
                        WHERE x.round_id = rr.round_id AND x.player_key = rr.player_key)`,
     [matchId],
   );
-  const results: PlayerResult[] = rows.rows.map((r) => ({
-    playerId: r.player_key,
-    place: r.place,
-    solved: r.solve_at !== null,
-    solveSeq: null,
-    solveAt: r.solve_at?.getTime() ?? null,
-    guesses: 0,
-    team: null,
+  // Only points and wins count for the standings; a timed-out row has neither (O71).
+  const scores = rows.rows.map((r) => ({
+    key: r.player_key,
     points: r.points,
-    // Only points and wins count for the standings; a timed-out row has neither (O71).
-    timedOut: false,
     won: r.won,
+    at: r.solve_at?.getTime() ?? null,
   }));
   // The game's rule for equal totals (`meta.standingsTies`, O100).
   const game = await c.query<{ game_id: string }>('SELECT game_id FROM smg.matches WHERE id = $1', [
@@ -98,7 +91,7 @@ async function refreshStandings(c: pg.PoolClient, matchId: string) {
   ]);
   const ties = tiesOf(game.rows[0]?.game_id ?? '');
   await c.query('DELETE FROM smg.match_standings WHERE match_id = $1', [matchId]);
-  for (const s of standings(scoredPlayers(results), ties)) {
+  for (const s of standings(scores, ties)) {
     await c.query(
       `INSERT INTO smg.match_standings (match_id, player_key, points, wins, first_win_at, rank)
        VALUES ($1, $2, $3, $4, $5, $6)`,

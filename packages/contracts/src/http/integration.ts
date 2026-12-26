@@ -152,6 +152,7 @@ export interface PublicCurrentRoundView {
   readonly roundId: string;
   readonly status: string;
   readonly season: SeasonName;
+  // 'shared' also for a game without a secret (see RoundStateView in ./play).
   readonly secretMode: 'shared' | 'individual';
   readonly halving: boolean;
   readonly opensAt: number | null;

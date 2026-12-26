@@ -18,11 +18,14 @@ import { tierByPercent, type Thresholds, type Tier } from '@smg/guess-engine';
 
 export { TIERS, trendOf, type Thresholds, type Tier } from '@smg/guess-engine';
 
+/** A guess this many numbers away or fewer, but not right, "just missed", whatever the range. */
+const JUST_MISSED_GAP = 2;
+
 export function tierOf(value: number, secret: number, range: Range, t: Thresholds): Tier {
   const gap = Math.abs(value - secret);
   if (gap === 0) return 'correct';
   // Only possible with a hidden range (a shown one refuses such a guess, 02 §5.1).
   if (value < range.low || value > range.high) return 'wayOff';
-  if (gap <= 2) return 'justMissed';
+  if (gap <= JUST_MISSED_GAP) return 'justMissed';
   return tierByPercent((gap / (range.high - range.low)) * 100, t);
 }

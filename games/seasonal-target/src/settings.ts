@@ -122,6 +122,6 @@ export const stSettings: GameSettings<StConfig> = {
     halvingMinCells: values['halving.minCells'] as number,
   }),
   problem: () => null,
-  // The grid is always shown, so a target area tells nothing a hidden setting would keep.
-  halvingAllowed: () => true,
+  // No `halvingAllowed`: the grid is always shown, so a target area tells nothing a hidden setting
+  // would keep, and the platform allows halving where a game does not rule it out.
 };
