@@ -140,6 +140,9 @@ export class GameRunner<S, A, E, Cfg, Sec> {
     },
   ): LiveRound {
     const { store, options } = this.deps;
+    // The three parts need each other (the actor's commits feed the delayed room and the round,
+    // the room's release needs the round, the room reads the actor), so `round` and `delayed`
+    // are filled in the order below: actor, room (phased rounds only), liveRound, held events.
     let round: LiveRound | null = null;
     let delayed: DelayedRoom | null = null;
     const { id, matchId } = ids;

@@ -13,7 +13,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { PickDriver } from './fakes.js';
-import { playerResults, scoredPlayers, standings, teamResults } from './results.js';
+import { playerResults, standings, teamResults } from './results.js';
 
 describe('round results', () => {
   it('give further solvers their points and no team results with teams off', () => {
@@ -28,16 +28,6 @@ describe('round results', () => {
     const off = new PickDriver({ teamsOn: false });
     off.start(['a'], ['red']);
     expect(teamResults(off.state)).toEqual([]);
-  });
-
-  it('read a round into standings rows', () => {
-    const d = new PickDriver();
-    const t = d.start(['a', 'b']);
-    d.guess('b', 7, t);
-    expect(scoredPlayers(playerResults(d.state))).toEqual([
-      { key: 'b', points: 10, won: true, at: t },
-      { key: 'a', points: 0, won: false, at: null },
-    ]);
   });
 });
 

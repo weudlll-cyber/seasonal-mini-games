@@ -66,11 +66,11 @@ function rosterPart<S, Cfg>(state: RoundState<S, Cfg>, cut: number) {
 }
 
 function platformPart<S, Cfg>(state: RoundState<S, Cfg>, cut: number) {
-  const ended = state.status === 'ended' && !announcedEnd(state, cut) ? 'open' : state.status;
+  const shownStatus = state.status === 'ended' && !announcedEnd(state, cut) ? 'open' : state.status;
   const winner = shown(state.winnerAt, cut) ? state.winner : null;
   return {
     roundId: state.roundId,
-    status: ended,
+    status: shownStatus,
     season: state.season,
     secretMode: state.config.secretMode,
     // Teams play in shared rounds only (03 §5).
@@ -81,14 +81,14 @@ function platformPart<S, Cfg>(state: RoundState<S, Cfg>, cut: number) {
     commitment: state.commitment,
     opensAt: state.opensAt,
     endsAt: state.endsAt,
-    endedAt: ended === 'ended' ? state.endedAt : null,
+    endedAt: shownStatus === 'ended' ? state.endedAt : null,
     // A phased round has no cooldown (04 §4.8 rule 4).
     cooldownMs: state.plan === undefined ? state.cooldownMs : 0,
     // The round's own limit and warning for the next round's form (O75); a round frozen
     // before O71 has no key and the limit off.
     inactivityLimitMs: state.config.inactivityLimitMs > 0 ? state.config.inactivityLimitMs : 0,
     inactivityWarnMs: state.config.inactivityWarnMs > 0 ? state.config.inactivityWarnMs : 0,
-    endReason: ended === 'ended' ? state.endReason : null,
+    endReason: shownStatus === 'ended' ? state.endReason : null,
     abortReason: state.abortReason,
     winner,
     margin: winner === null ? null : state.margin,

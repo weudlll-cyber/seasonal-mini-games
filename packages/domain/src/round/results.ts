@@ -137,13 +137,3 @@ function earlier(a: number | null, b: number | null): number {
   if (b === null) return -1;
   return a - b;
 }
-
-// One round's contribution to the match standings.
-export function scoredPlayers(results: readonly PlayerResult[]): Scored[] {
-  return results.map((r) => ({
-    key: r.playerId,
-    points: r.points,
-    won: r.won ?? r.place === 1,
-    at: r.solveAt,
-  }));
-}
