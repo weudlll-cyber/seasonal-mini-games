@@ -29,7 +29,7 @@ import {
 } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
-import { runningText, statusText, valueText, whoText } from './settingText.js';
+import { plainText, runningText, statusText, valueText, whoText } from './settingText.js';
 
 interface SettingRowProps {
   readonly def: SettingDef;
@@ -58,12 +58,7 @@ function parse(def: SettingDef, text: string): SettingValue | undefined {
   return text;
 }
 
-function shown(v: SettingValue | undefined): string {
-  if (v === undefined) return '';
-  if (Array.isArray(v)) return v.join(', ');
-  if (typeof v === 'boolean') return v ? 'on' : 'off';
-  return String(v);
-}
+const shown = (v: SettingValue | undefined): string => (v === undefined ? '' : plainText(v));
 
 type EditorProps = Pick<SettingRowProps, 'def' | 'override' | 'change'> & {
   readonly disabled?: boolean;

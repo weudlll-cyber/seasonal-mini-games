@@ -50,10 +50,17 @@ export function documentName(id: string): string {
   return DOCUMENTS[id] ?? id;
 }
 
-export function valueText(value: SettingValue | undefined, def: SettingDef): string {
-  if (value === undefined) return '—';
+// A value as plain text: a list joined by ", ", a flag as on/off, the rest as it is. The editor's
+// input text (SettingRow) and the table's text (`valueText`) both start from it.
+export function plainText(value: SettingValue): string {
   if (Array.isArray(value)) return value.join(', ');
   if (typeof value === 'boolean') return value ? 'on' : 'off';
+  return String(value);
+}
+
+export function valueText(value: SettingValue | undefined, def: SettingDef): string {
+  if (value === undefined) return '—';
+  if (Array.isArray(value) || typeof value === 'boolean') return plainText(value);
   const unit = 'unit' in def && def.unit !== '' ? ` ${def.unit}` : '';
   return value === '' ? '(empty)' : `${String(value)}${unit}`;
 }
