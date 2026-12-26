@@ -161,7 +161,7 @@ function registerBasics(fastify: FastifyInstance, deps: AppDeps, metrics: Metric
   // `smg maintenance on`: no new match or round while the flag file exists (10 §6).
   registerMaintenance(fastify, maintenanceFlag(deps.env.SMG_DATA_DIR));
   registerMetrics(fastify, metrics);
-  registerHealth(fastify, deps.pool, deps.env.SMG_AUTH_MODE === 'website');
+  registerHealth(fastify, deps.pool, isWebsite(deps.env));
   // The stylesheet of the pages the server writes itself (the CSP allows no inline style).
   registerServerPageStyles(fastify);
   // The built client in the image; the placeholder page in development (Vite serves it).
@@ -179,19 +179,21 @@ function sessionEndsOf(fastify: FastifyInstance): SessionEnds {
   });
 }
 
+// Website mode (O66): the one place that reads the mode.
+const isWebsite = (env: AppDeps['env']): boolean => env.SMG_AUTH_MODE === 'website';
+
 // Website mode's sign-in route (O66); null in local mode.
 function signInPathOf(env: AppDeps['env']): string | null {
-  return env.SMG_AUTH_MODE === 'website' ? `${env.SMG_BASE_PATH}auth/website` : null;
+  return isWebsite(env) ? `${env.SMG_BASE_PATH}auth/website` : null;
 }
 
 // What the session hook checks requests against; checkWebsiteMode (../config/env) makes sure
 // website mode has its public address.
 function sessionGuardOf(env: AppDeps['env'], embeds: EmbedAllowlist): SessionGuard {
-  const website = env.SMG_AUTH_MODE === 'website';
   return {
     signInPath: signInPathOf(env),
     trustedProxies: env.SMG_TRUSTED_PROXIES,
-    publicHost: website ? new URL(env.SMG_PUBLIC_URL ?? '').host : null,
+    publicHost: isWebsite(env) ? new URL(env.SMG_PUBLIC_URL ?? '').host : null,
     handoffOrigins: () => embeds.config().handoffOrigins,
   };
 }
@@ -201,7 +203,7 @@ function sessionGuardOf(env: AppDeps['env'], embeds: EmbedAllowlist): SessionGua
 // standalone, the allowlisted sites frame the game. Everything but development is behind TLS,
 // as the session cookie is told.
 function headerRulesOf(env: AppDeps['env'], embeds: EmbedAllowlist, chat: () => string) {
-  const website = env.SMG_AUTH_MODE === 'website';
+  const website = isWebsite(env);
   return {
     mode: website ? ('website' as const) : ('standalone' as const),
     secure: !env.SMG_DEV,
@@ -218,7 +220,6 @@ function registerSignIn(
   deps: AppDeps & { cookie: CookieConfig; features: Features; sessionEnds: SessionEnds },
 ): void {
   const { env, pool, cookie, features, sessionEnds } = deps;
-  const website = env.SMG_AUTH_MODE === 'website';
   const signInPath = signInPathOf(env);
   // One limiter for the two password checks of an account: its change and its deletion
   // (per account and address, owner decision O130).
@@ -226,7 +227,7 @@ function registerSignIn(
   registerAuthRoutes(fastify, { pool, cookie, features, sessionEnds, signInPath, passwordLimit });
   // The own data as a file, in both modes (PROD-READINESS, docs/PRIVACY-DATA.md).
   registerAccountExport(fastify, { pool });
-  if (website) {
+  if (isWebsite(env)) {
     registerWebsiteSignIn(fastify, { env, pool, cookie, sessionEnds });
     return;
   }
@@ -247,7 +248,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   const embeds = new EmbedAllowlist(deps.pool);
   await embeds.list();
   const chatFallback = chatDefault(deps.env);
-  const website = deps.env.SMG_AUTH_MODE === 'website';
+  const website = isWebsite(deps.env);
   const chatSource = hostChatSource(settings, chatFallback, deps.env.SMG_PUBLIC_URL);
   await registerSecurityHeaders(fastify, headerRulesOf(deps.env, embeds, chatSource));
   const metrics = createMetrics();
@@ -275,8 +276,10 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   registerChatRoutes(fastify, { chat, audit });
   const integration = { ...deps, features, embeds, audit, cookie, sessionEnds, runtime };
   const webhooks = registerIntegration(fastify, integration);
-  if (isDev) registerQuickTest(fastify, { play, pool: deps.pool, settings });
-  if (isDev) registerClientError(fastify);
+  if (isDev) {
+    registerQuickTest(fastify, { play, pool: deps.pool, settings });
+    registerClientError(fastify);
+  }
   fastify.addHook('onClose', () => runtime.stop());
   return {
     fastify,
