@@ -17,14 +17,10 @@
 import { marksOf } from '@smg/game-sdk';
 import { setHighlight, useHighlight } from '@smg/ui';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
-import { plainScreen, screenOf } from './fixtures.js';
+import { plainScreen, screenOf, tileAt } from './fixtures.js';
 import { ResultPanel } from './ResultPanel.js';
-
-// jsdom draws the 400 tiles of a 20 × 20 grid with 22 players' tags: up to 2 s a test alone on
-// the development laptop (DECISIONS T206).
-vi.setConfig({ testTimeout: 20_000 });
 
 afterEach(() => {
   act(() => {
@@ -75,11 +71,7 @@ function renderBusy(): void {
   );
 }
 
-const tile = (x: number, y: number) =>
-  screen
-    .getAllByTestId('tile')
-    .find((t) => t.dataset['x'] === String(x) && t.dataset['y'] === String(y)) as HTMLElement;
-const tagOn = (x: number, y: number) => tile(x, y).querySelector('.smg-mark-tag')?.textContent;
+const tagOn = (x: number, y: number) => tileAt(x, y).querySelector('.smg-mark-tag')?.textContent;
 
 describe('tags on the tiles (O62)', () => {
   it('tags every guessed tile with its guesser, each marker its own', () => {
@@ -87,7 +79,7 @@ describe('tags on the tiles (O62)', () => {
     expect(tagOn(1, 2)).toBe('b1');
     expect(tagOn(1, 3)).toBe('b21');
     expect(tagOn(20, 20)).toBe('you');
-    expect(tile(5, 5).dataset['marked']).toBe('false');
+    expect(tileAt(5, 5).dataset['marked']).toBe('false');
     const shapes = screen
       .getAllByTestId('tile')
       .flatMap((t) => [...t.querySelectorAll<HTMLElement>('.smg-mark-shape')])
@@ -100,8 +92,8 @@ describe('tags on the tiles (O62)', () => {
     // 20 tiles in 380 px, less the gaps: 17.1 px a tile.
     screenOf(380, false);
     renderBusy();
-    expect(tile(1, 2).querySelector('.smg-mark-tag')).toBeNull();
-    expect(tile(1, 2).dataset['marked']).toBe('false');
+    expect(tileAt(1, 2).querySelector('.smg-mark-tag')).toBeNull();
+    expect(tileAt(1, 2).dataset['marked']).toBe('false');
   });
 });
 
@@ -111,10 +103,10 @@ describe('the highlighted player', () => {
     act(() => {
       setHighlight('bot-03');
     });
-    expect(tile(3, 2).dataset['hl']).toBe('on');
-    expect(tile(1, 2).dataset['hl']).toBe('off');
-    expect(tile(20, 20).dataset['hl']).toBe('off');
-    expect(tile(5, 5).dataset['hl']).toBeUndefined();
+    expect(tileAt(3, 2).dataset['hl']).toBe('on');
+    expect(tileAt(1, 2).dataset['hl']).toBe('off');
+    expect(tileAt(20, 20).dataset['hl']).toBe('off');
+    expect(tileAt(5, 5).dataset['hl']).toBeUndefined();
   });
 
   it('is set by hovering a tile and cleared by leaving the grid', () => {
@@ -125,7 +117,7 @@ describe('the highlighted player', () => {
     }
     render(<Spy />);
     renderBusy();
-    fireEvent.mouseOver(tile(4, 2));
+    fireEvent.mouseOver(tileAt(4, 2));
     expect(seen).toBe('bot-04');
     fireEvent.mouseLeave(screen.getByTestId('tile-grid'));
     expect(seen).toBeNull();
@@ -160,7 +152,7 @@ describe('the result grid (T211)', () => {
     act(() => {
       setHighlight('bot-01');
     });
-    expect(tile(3, 3).dataset['hl']).toBe('on');
-    expect(tile(5, 5).dataset['hl']).toBe('off');
+    expect(tileAt(3, 3).dataset['hl']).toBe('on');
+    expect(tileAt(5, 5).dataset['hl']).toBe('off');
   });
 });

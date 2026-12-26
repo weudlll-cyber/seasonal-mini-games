@@ -34,14 +34,10 @@ import {
   props,
   renderInput,
   screenOf,
+  tileAt,
 } from './fixtures.js';
 import { PlayerPanel } from './PlayerPanel.js';
 import { TargetInput } from './TargetInput.js';
-
-// jsdom draws the 400 tiles of a 20 × 20 grid on every selection and answer: up to 3.4 s a test
-// alone on the development laptop, so a full run's parallel files would pass 5 s (DECISIONS
-// T206).
-vi.setConfig({ testTimeout: 20_000 });
 
 afterEach(() => {
   cleanup();
@@ -52,10 +48,6 @@ const selected = () => screen.getByTestId('selected').textContent;
 const typeCoordinates = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Type coordinates' }));
 };
-const tile = (x: number, y: number, id = 'tile') =>
-  screen
-    .getAllByTestId(id)
-    .find((t) => t.dataset['x'] === String(x) && t.dataset['y'] === String(y));
 
 describe('layout', () => {
   it("draws the grid on the room's board and keeps the controls in the bar (O208)", () => {
@@ -101,8 +93,8 @@ describe('selecting', () => {
     fireEvent.keyDown(grid, { key: 'ArrowRight' });
     fireEvent.keyDown(grid, { key: 'a' });
     expect(selected()).toBe('Selected: column 11, row 9');
-    expect(tile(11, 9)?.dataset['selected']).toBe('true');
-    expect(grid.getAttribute('aria-activedescendant')).toBe(tile(11, 9)?.id);
+    expect(tileAt(11, 9).dataset['selected']).toBe('true');
+    expect(grid.getAttribute('aria-activedescendant')).toBe(tileAt(11, 9).id);
     typeCoordinates();
     fireEvent.click(screen.getByRole('button', { name: 'Move south' }));
     fireEvent.click(screen.getByRole('button', { name: 'Move west' }));
@@ -123,9 +115,9 @@ describe('selecting', () => {
 
   it('selects the clicked tile, never one outside the area', () => {
     renderInput(playerView({ area: { left: 6, right: 15, top: 1, bottom: 20 } }));
-    fireEvent.click(tile(12, 7) as HTMLElement);
+    fireEvent.click(tileAt(12, 7));
     expect(selected()).toBe('Selected: column 12, row 7');
-    fireEvent.click(tile(2, 7) as HTMLElement);
+    fireEvent.click(tileAt(2, 7));
     expect(selected()).toBe('Selected: column 12, row 7');
     expect(screen.getByRole('status').textContent).toBe('That tile is outside the target area.');
     expect(screen.queryByTestId('loupe')).toBeNull();
@@ -140,7 +132,7 @@ describe('selecting', () => {
         ],
       }),
     );
-    fireEvent.click(tile(12, 7) as HTMLElement);
+    fireEvent.click(tileAt(12, 7));
     expect(selected()).toBe('Selected: column 10, row 10');
     expect(screen.getByRole('status').textContent).toBe('That tile fell.');
     fireEvent.keyDown(screen.getByTestId('tile-grid'), { key: 'ArrowRight' });
@@ -200,16 +192,16 @@ describe('the loupe on a phone', () => {
     // On a phone the fields and arrows live in the loupe only.
     expect(screen.queryByLabelText('Column')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Type coordinates' })).toBeNull();
-    fireEvent.click(tile(8, 8) as HTMLElement);
+    fireEvent.click(tileAt(8, 8));
     const loupe = screen.getByTestId('loupe');
     const tiles = within(loupe).getAllByTestId('loupe-tile');
     expect(tiles).toHaveLength(25);
     expect([tiles[0]?.dataset['x'], tiles[0]?.dataset['y']]).toEqual(['6', '6']);
     // The same fill and number as on the grid, though the grid's tiles are too small for it.
-    expect(tile(9, 9, 'loupe-tile')?.dataset['step']).toBe('1');
-    expect(faceOf(tile(9, 9, 'loupe-tile'))).toBe('9↗');
-    expect(faceOf(tile(9, 9))).toBe('');
-    fireEvent.click(tile(10, 7, 'loupe-tile') as HTMLElement);
+    expect(tileAt(9, 9, 'loupe-tile').dataset['step']).toBe('1');
+    expect(faceOf(tileAt(9, 9, 'loupe-tile'))).toBe('9↗');
+    expect(faceOf(tileAt(9, 9))).toBe('');
+    fireEvent.click(tileAt(10, 7, 'loupe-tile'));
     expect(selected()).toBe('Selected: column 10, row 7');
     // The window stays put while the selection is inside it.
     expect(within(loupe).getAllByTestId('loupe-tile')[0]?.dataset['x']).toBe('6');
@@ -227,7 +219,7 @@ describe('the loupe on a phone', () => {
   it('clamps the window at the edges and closes with Close', () => {
     screenOf(240, true);
     renderInput(playerView());
-    fireEvent.click(tile(1, 20) as HTMLElement);
+    fireEvent.click(tileAt(1, 20));
     const tiles = within(screen.getByTestId('loupe')).getAllByTestId('loupe-tile');
     expect(tiles.map((t) => `${t.dataset['x'] ?? ''},${t.dataset['y'] ?? ''}`).slice(0, 2)).toEqual(
       ['1,16', '2,16'],
@@ -243,7 +235,7 @@ describe('the loupe on a phone', () => {
     // 20 tiles across 1 000 px: 50 px a tile.
     screenOf(1_000, true);
     renderInput(playerView());
-    fireEvent.click(tile(3, 4) as HTMLElement);
+    fireEvent.click(tileAt(3, 4));
     expect(selected()).toBe('Selected: column 3, row 4');
     expect(screen.queryByTestId('loupe')).toBeNull();
   });

@@ -12,7 +12,7 @@
  *                 permissions allow (and Two-factor for every account), and asks to sign in
  *                 without an account: with the form, in website mode only through a link to
  *                 the website's sign-in route back to the page (T282).
- * Depends on:     vitest, @testing-library/react, @smg/contracts, ./App, ./settings/*
+ * Depends on:     vitest, @testing-library/react, @smg/contracts, ./App, ./settings/*, ./testing/fakeServer
  * Spec:           docs/spec/08-admin-settings.md §1, §2
  */
 import { PLATFORM_SETTINGS } from '@smg/contracts';
@@ -23,6 +23,7 @@ import { App } from './App.js';
 import { chainText } from './audit/AuditPage.js';
 import { SettingRow } from './settings/SettingRow.js';
 import { documentName, runningText, statusText, whoText } from './settings/settingText.js';
+import { fakeServer } from './testing/fakeServer.js';
 
 afterEach(() => {
   cleanup();
@@ -117,20 +118,12 @@ describe('the words', () => {
 const SIGN_IN = '/games/mini-games/auth/website';
 
 function serve(session: unknown): void {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn((url: string) =>
-      Promise.resolve(
-        new Response(
-          JSON.stringify(
-            url.endsWith('/session')
-              ? session
-              : { ids: [], items: [], days: [], inSeason: null, fetchedAt: null, lastError: null },
-          ),
-        ),
-      ),
-    ),
-  );
+  fakeServer((call) => ({
+    status: 200,
+    body: call.path.endsWith('/session')
+      ? session
+      : { ids: [], items: [], days: [], inSeason: null, fetchedAt: null, lastError: null },
+  }));
 }
 
 async function renderApp(): Promise<void> {
