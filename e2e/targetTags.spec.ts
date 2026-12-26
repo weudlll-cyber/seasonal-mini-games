@@ -11,13 +11,13 @@
  *                 guessed tile makes only its guesser's tiles bright, every other guessed tile
  *                 faded, and the bright tiles that draw a tag show the hovered one's; leaving
  *                 the grid clears it. The match is aborted.
- * Depends on:     @playwright/test, ./guessGames, ./play (hostMenu)
+ * Depends on:     @playwright/test, ./guessGames, ./play (endRound)
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 34); docs/spec/02d-game-seasonal-target.md §11, §11.1
  */
 import { expect, test } from '@playwright/test';
 
 import { WIDE } from './guessGames.js';
-import { abortMatch, call, closeAll, hostMenu, person, type Person } from './play.js';
+import { abortMatch, call, closeAll, endRound, person, type Person } from './play.js';
 
 const ROUND = {
   seedText: 'acorn',
@@ -46,11 +46,7 @@ async function endedRound(p: Person, matchCode: string): Promise<void> {
     // none, so no tile names a guesser.
     if (!(await result.isVisible())) {
       await expect(page.locator('[data-testid="tile"][data-who]')).toHaveCount(0);
-      await hostMenu(p);
-      const end = page.getByTestId('host-console').getByTestId('end-round');
-      await end.click({ timeout: 10_000 }).catch(async (error: unknown) => {
-        if (!(await result.isVisible())) throw error;
-      });
+      await endRound(p, result);
     }
   }
   await expect(result).toBeVisible({ timeout: 15_000 });
