@@ -14,7 +14,15 @@
  * Used by:        ./module, ./rules, ./views, ./conformance, ./index
  * Spec:           docs/spec/08-admin-settings.md §3.4; docs/spec/02e-game-mind-games.md §2–§4
  */
-import type { GameSettings, PhasePlan, Series, SettingDef, SettingIssue } from '@smg/game-sdk';
+import {
+  host,
+  owner as ownerOf,
+  type GameSettings,
+  type PhasePlan,
+  type Series,
+  type SettingDef,
+  type SettingIssue,
+} from '@smg/game-sdk';
 
 type SwitchVisibility = 'hidden' | 'visible' | 'perPlayer';
 
@@ -31,9 +39,7 @@ export interface MindConfig {
   readonly pauseS: number;
 }
 
-const GAME_ADMIN = 'settings.game.edit';
-const host = { editPermission: GAME_ADMIN, hostChooses: true, running: 'frozen' } as const;
-const owner = (decision: string) => ({ status: 'owner', decision, spec: '08 §3.4' }) as const;
+const owner = (decision: string) => ownerOf(decision, '08 §3.4');
 
 const lengths: readonly SettingDef[] = [
   {

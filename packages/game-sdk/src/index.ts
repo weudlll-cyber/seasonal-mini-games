@@ -10,7 +10,7 @@
  *                 node:crypto, so browser code may import it.
  *                 The DRBG and the commitment are the separate entry @smg/game-sdk/crypto.
  * Depends on:     ./format, ./names, ./module, ./phased, ./phasedSettings, ./range, ./random,
- *                 ./roundSettings, ./settings, ./specialSettings, ./web
+ *                 ./roundSettings, ./settingBundles, ./settings, ./specialSettings, ./web
  * Used by:        packages/domain, packages/contracts, games/*, apps/server, apps/web
  * Spec:           docs/spec/04-software-architecture.md §3, §4
  */
@@ -59,6 +59,7 @@ export {
   type PlayerMark,
 } from './marks.js';
 export { sentinelViews } from './sentinel.js';
+export { admin, GAME_ADMIN, host, owner, proposal } from './settingBundles.js';
 export { buttonText, closestLabel, NO_GUESSES } from './web.js';
 export { inRange, rangeSize, type Range } from './range.js';
 export type { Drbg, RoundRng } from './random.js';
