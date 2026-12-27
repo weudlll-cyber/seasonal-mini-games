@@ -6,13 +6,14 @@
  * Responsibility: "Join match" for a signed-in viewer who may join and is not in the match,
  *                 "Leave match" for a player in it; nothing for the host or once the match is
  *                 closed or aborted (02 §2). The server decides; the page reloads the match.
- * Depends on:     react, @smg/contracts, ../round/roundText, ../shell/http, ../shell/session
+ * Depends on:     react, @smg/contracts, ../components/fields, ../round/roundText, ../shell/http, ../shell/session
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2
  */
 import type { MatchDetailsView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
 
+import { Problem } from '../components/fields.js';
 import { codeText } from '../round/roundText.js';
 import { api, ApiError } from '../shell/http.js';
 import { useSession } from '../shell/session.js';
@@ -38,7 +39,7 @@ export function JoinLeave({
       await api(`/matches/${match.code}/${what}`, { method: 'POST', body: {} });
       setProblem(null);
     } catch (error) {
-      setProblem(error instanceof ApiError ? codeText(error.code) : 'That did not work.');
+      setProblem(codeText(error instanceof ApiError ? error.code : undefined));
     }
     reload();
   };
@@ -58,11 +59,7 @@ export function JoinLeave({
           Join match
         </button>
       )}
-      {problem === null ? null : (
-        <p role="alert" className="round-refusal">
-          {problem}
-        </p>
-      )}
+      <Problem text={problem} />
     </div>
   );
 }

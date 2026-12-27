@@ -21,7 +21,8 @@
  *                 the special's one plain sentence, the game's own or the platform's (`ruleOf`,
  *                 T119).
  * Depends on:     @smg/contracts (shapes), @seasonal/kit (clockText), @smg/game-sdk (FeedLine, formatNumber),
- *                 @smg-game/registry/web (types), ../season/season (SPECIALS)
+ *                 @smg-game/registry/web (types), ../season/season (SPECIALS),
+ *                 ../components/codeSentences (the shared code sentences)
  * Used by:        ./RoundScreen, ./ResultScreen, ./RoundLog, ./SpecialBanner, ./RoundIntro, ./InputRow,
  *                 ./InactivityLine, ./FocusBar, ../match/HostMenu
  * Spec:           docs/spec/02-game-guess-the-number.md §8, §9, §12; docs/spec/03-seasonal-specials.md §2
@@ -31,6 +32,7 @@ import type { RoundStateView, SeasonName } from '@smg/contracts';
 import { clockText } from '@seasonal/kit';
 import { formatNumber, type FeedLine } from '@smg/game-sdk';
 
+import { sentenceFor } from '../components/codeSentences.js';
 import { SPECIALS } from '../season/season.js';
 
 const CODES: Readonly<Record<string, string>> = {
@@ -39,13 +41,11 @@ const CODES: Readonly<Record<string, string>> = {
   NOT_IN_ROUND: 'You are watching this round. You can play from the next one.',
   ALREADY_SOLVED: 'You found your number already.',
   TIMED_OUT: 'Out of time this round. You can play the next round.',
-  // A host's round command or a team change too soon after the last (O138); a guess has its
-  // own words (guessRefusal).
-  RATE_LIMITED: 'Slow down a little — try again in a moment.',
+  // RATE_LIMITED (a host's round command or a team change too soon, O138) is the shared
+  // sentence; a guess has its own words (guessRefusal).
   ROUND_BUSY: 'The round is very busy. Try again in a moment.',
   // More rounds running on this server than `match.maxConcurrentRounds` (08 §4).
   SERVER_BUSY: 'The server is running as many rounds as it can. Try again in a moment.',
-  NO_ANSWER: 'No answer from the server. Check your connection and try again.',
   ROUND_RUNNING: 'A round is running already.',
   ROUND_SETTINGS_INVALID: 'These round settings are not allowed.',
   NOT_A_HALVING_DAY: 'Today is not a halving day.',
@@ -74,7 +74,7 @@ export function codeText(code: string | undefined, until?: number, now?: number)
       ? 'Your cooldown is running.'
       : `Your cooldown is running — ${String(left)} s left.`;
   }
-  return CODES[code ?? ''] ?? 'That did not work. Please try again.';
+  return sentenceFor(code, CODES);
 }
 
 // A guess's refusal: going too fast in a guess's words (O138), and where a game names finding

@@ -6,10 +6,11 @@
  * Responsibility: one sentence per refusal code of the send pipeline (with the time left for
  *                 a mute, slow mode or the rate limit), of a report and of the moderators'
  *                 actions; the confirm sentence of a moderator's action (who, what, how long).
- * Depends on:     nothing
+ * Depends on:     ../components/codeSentences (the shared code sentences)
  * Used by:        ./ChatRoom, ./ModActions, ./chat.test
  * Spec:           docs/spec/07-integration.md §2; Bingo 03 §12; docs/spec/02-game-guess-the-number.md §12
  */
+import { sentenceFor } from '../components/codeSentences.js';
 
 const CODES: Readonly<Record<string, string>> = {
   CHAT_BANNED: 'You are banned from the chat.',
@@ -22,8 +23,6 @@ const CODES: Readonly<Record<string, string>> = {
   SIGN_IN_REQUIRED: 'Sign in to write in the chat.',
   FORBIDDEN: 'Only the players and the host of this match can write here.',
   ALREADY_REPORTED: 'You reported this message already.',
-  NOT_FOUND: 'That message or person is gone.',
-  NO_ANSWER: 'No answer from the server. Check your connection and try again.',
 };
 
 // "5 s", "3 min", "2 h": how long until `until`.
@@ -48,7 +47,7 @@ export function chatCodeText(code: string | undefined, until?: number, now = Dat
         ? 'You are writing too fast.'
         : `You are writing too fast. Try again in ${left}.`;
     default:
-      return CODES[code ?? ''] ?? 'That did not work. Please try again.';
+      return sentenceFor(code, CODES);
   }
 }
 

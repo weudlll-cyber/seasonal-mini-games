@@ -7,17 +7,18 @@
  *                 (./accountText), the server's refusal in plain words, then the lobby
  *                 (the server signs the new account in). E-mail verification stays behind
  *                 its feature flag. A link leads to Sign in.
- * Depends on:     react, ../shell/session, ../shell/router, ./accountText, ./formParts,
+ * Depends on:     react, ../components/fields, ../shell/session, ../shell/router, ./accountText, ./formParts,
  *                 ./account.css
  * Used by:        ../shell/AppShell
  * Spec:           Bingo 05 §2.1; Bingo 03 §2.1
  */
 import { useState, type ReactElement } from 'react';
 
+import { Problem, TextField } from '../components/fields.js';
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { PASSWORD_HINT, registerProblem, type RegisterValues } from './accountText.js';
-import { AccountField, FormError, useAccountSubmit } from './formParts.js';
+import { useAccountSubmit } from './formParts.js';
 import './account.css';
 
 export function Register(): ReactElement {
@@ -33,34 +34,34 @@ export function Register(): ReactElement {
   return (
     <form className="sk-panel account-form" onSubmit={submit} data-testid="register-form">
       <h1>Register</h1>
-      <AccountField
+      <TextField
         label="Display name"
         type="text"
         autoComplete="nickname"
         value={v.displayName}
         testId="register-displayName"
-        hint="3 to 24 letters or digits; shown to other players"
+        help="3 to 24 letters or digits; shown to other players"
         onChange={set('displayName')}
       />
-      <AccountField
+      <TextField
         label="E-mail"
         type="email"
         autoComplete="email"
         value={v.email}
         testId="register-email"
-        hint="Never shown to other players"
+        help="Never shown to other players"
         onChange={set('email')}
       />
-      <AccountField
+      <TextField
         label="Password"
         type="password"
         autoComplete="new-password"
         value={v.password}
         testId="register-password"
-        hint={PASSWORD_HINT}
+        help={PASSWORD_HINT}
         onChange={set('password')}
       />
-      <FormError text={error} testId="register-error" />
+      <Problem text={error} testId="register-error" />
       <button
         type="submit"
         className="sk-btn sk-btn--primary"

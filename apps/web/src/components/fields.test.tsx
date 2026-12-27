@@ -16,7 +16,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useState, type ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { NumberField, SwitchField } from './fields.js';
+import { NumberField, Problem, SwitchField, TextField } from './fields.js';
 
 afterEach(cleanup);
 
@@ -130,5 +130,39 @@ describe('a locked field (O97)', () => {
     // Only the locked field has the mark.
     expect(screen.getAllByTestId('field-lock')).toHaveLength(1);
     expect(screen.getByLabelText('Hide')).toHaveProperty('disabled', false);
+  });
+});
+
+describe('the one error line and the one text field (S07-5)', () => {
+  it('shows a refusal as an alert with the test id it is given, and nothing for null', () => {
+    const { rerender } = render(
+      <Problem text="Wrong e-mail or password." testId="sign-in-error" />,
+    );
+    const line = screen.getByTestId('sign-in-error');
+    expect(line.getAttribute('role')).toBe('alert');
+    expect(line.className).toBe('round-refusal');
+    expect(line.textContent).toBe('Wrong e-mail or password.');
+    rerender(<Problem text={null} testId="sign-in-error" />);
+    expect(screen.queryByTestId('sign-in-error')).toBeNull();
+  });
+
+  it('takes the account forms type and autofill, its help describing the input', () => {
+    render(
+      <TextField
+        label="Password"
+        type="password"
+        autoComplete="new-password"
+        help="At least 12 characters"
+        value=""
+        testId="pw"
+        onChange={vi.fn()}
+      />,
+    );
+    const input = screen.getByLabelText('Password');
+    expect(input.getAttribute('type')).toBe('password');
+    expect(input.getAttribute('autocomplete')).toBe('new-password');
+    expect(input.hasAttribute('maxlength')).toBe(false);
+    const help = screen.getByText('At least 12 characters');
+    expect(input.getAttribute('aria-describedby')).toBe(help.id);
   });
 });

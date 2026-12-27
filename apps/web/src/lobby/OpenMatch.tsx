@@ -34,7 +34,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 
-import { ChoiceField, NumberField, SwitchField, TextField } from '../components/fields.js';
+import { ChoiceField, NumberField, Problem, SwitchField, TextField } from '../components/fields.js';
 import { useScrollingBox } from '../components/useScrollingBox.js';
 import { FORM_HELP } from '../match/formHelp.js';
 import { codeText } from '../round/roundText.js';
@@ -214,11 +214,7 @@ export function OpenMatch(): ReactElement {
         onChange={switches.setTeamMatch}
       />
       <MoreSettings {...{ choice, switches, fold, panel }} />
-      {problem === null ? null : (
-        <p role="alert" className="round-refusal">
-          {problem.text}
-        </p>
-      )}
+      <Problem text={problem?.text ?? null} />
       <button
         type="submit"
         className="sk-btn sk-btn--primary"

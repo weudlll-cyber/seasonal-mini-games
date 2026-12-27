@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/components/fields.tsx
  * @module web/components
- * @brief  Labelled form fields (text, number, choice, switch), an action button, a problem line.
+ * @brief  Labelled form fields (text, number, choice, switch), an action button, the error line.
  *
  * Responsibility: one look and one accessible structure for the forms of the lobby, the
  *                 host console and the Quick Test (label wraps its control, the optional help
@@ -19,8 +19,8 @@
  *                 line, announced as an alert (O74). A field that cannot be changed now (it
  *                 follows another value, or holds for the match) is disabled and shows a padlock
  *                 and "locked" beside its label, with the shared locked look of @smg/ui
- *                 base.css (O97). Same pattern as
- *                 ../account/formParts AccountField.
+ *                 base.css (O97). The account forms use TextField too (type, autoComplete),
+ *                 and every form and page shows its refusal as the one `Problem` line (S07-5).
  *                 The typed text and its rules are ./useNumberDraft.
  * Depends on:     react, @smg/ui (sign toggle), ./LockMark, ./useNumberDraft
  * Used by:        the forms of ../lobby, ../match, ../account, ../boards and ../shell/QuickTest
@@ -94,8 +94,11 @@ function Labelled({
 export function TextField(
   p: Base & {
     readonly value: string;
-    readonly maxLength: number;
+    readonly maxLength?: number;
     readonly placeholder?: string;
+    // An account form's e-mail or password field (the browser's autofill and masking).
+    readonly type?: 'text' | 'email' | 'password';
+    readonly autoComplete?: string;
     readonly onChange: (v: string) => void;
   },
 ): ReactElement {
@@ -103,6 +106,8 @@ export function TextField(
     <Labelled label={p.label} help={p.help} problem={p.problem} disabled={p.disabled}>
       <input
         className="sk-input"
+        type={p.type}
+        autoComplete={p.autoComplete}
         value={p.value}
         maxLength={p.maxLength}
         placeholder={p.placeholder}
@@ -243,10 +248,17 @@ export function ActionButton(p: {
   );
 }
 
-// A refusal or problem in plain words, announced to screen readers.
-export function Problem({ text }: { readonly text: string | null }): ReactElement | null {
+// The one error line of a form or a page: a refusal or problem in plain words, announced to
+// screen readers.
+export function Problem({
+  text,
+  testId,
+}: {
+  readonly text: string | null;
+  readonly testId?: string;
+}): ReactElement | null {
   return text === null ? null : (
-    <p role="alert" className="round-refusal">
+    <p role="alert" className="round-refusal" data-testid={testId}>
       {text}
     </p>
   );
