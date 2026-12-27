@@ -69,10 +69,12 @@ html[data-sk-view='desktop'] .bd-result {
   pointer-events: none;
 }
 
+/* Each puff as high as the smoke's box allows, its width from its height: sized by the bomb's width, a wide bomb (large
+   text) sent the raised puff past the result's top edge (sweep "clipped fitted root", 32 px). */
 .bd-result-smoke > span {
   position: absolute;
   bottom: 0;
-  width: 45%;
+  height: 64%;
   aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(
