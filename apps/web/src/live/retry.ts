@@ -21,9 +21,11 @@ import { useTimerSlot } from './useTimerSlot.js';
 const RETRY_MS = 1_000;
 
 // A refusal that passes (rate limit, server trouble, the network) rather than a final answer.
+// No answer at all is the kit's status 0 (`NO_ANSWER`): a lost connection or a call past the
+// kit's time limit, which a busy server's round end can reach; never final.
 export function retryable(error: unknown): boolean {
   if (!(error instanceof ApiError)) return true;
-  return error.status === 429 || error.status >= 500;
+  return error.status === 0 || error.status === 429 || error.status >= 500;
 }
 
 interface Retry {
