@@ -3,7 +3,7 @@
  * @module admin/integration
  * @brief  What the Integration area's forms share: a checkbox, a text area, the words for a
  *         body the shared contract refused, the form's buttons, the "New …" button that
- *         gives way to the open form, and a table with its head.
+ *         gives way to the open form.
  *
  * Responsibility: every form of the area checks its body with the contract's zod schema
  *                 before sending; `issueText` names the first problem with the field's
@@ -12,8 +12,7 @@
  * Used by:        ./ProviderForm, ./ProvidersPanel, ./OriginsPanel, ./WebhookForm, ./WebhooksPanel
  * Spec:           Bingo 01 §13 (forms); Bingo 11 §1
  */
-import type { ReactElement, ReactNode } from 'react';
-import { AdminTable } from '../AdminTable.js';
+import type { ReactElement } from 'react';
 
 interface Issue {
   readonly path: readonly PropertyKey[];
@@ -104,24 +103,5 @@ export function NewOrForm(p: {
     <button type="button" className="sk-btn sk-btn--primary" onClick={p.start}>
       {p.label}
     </button>
-  );
-}
-
-// A list as a table that scrolls inside its panel.
-export function Table(p: {
-  readonly head: readonly string[];
-  readonly children: ReactNode;
-}): ReactElement {
-  return (
-    <AdminTable>
-      <thead>
-        <tr>
-          {p.head.map((h) => (
-            <th key={h}>{h}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>{p.children}</tbody>
-    </AdminTable>
   );
 }

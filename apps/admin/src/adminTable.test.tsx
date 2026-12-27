@@ -18,21 +18,17 @@ import { AdminTable } from './AdminTable.js';
 afterEach(cleanup);
 
 const table = (rows: readonly string[]) => (
-  <AdminTable data-testid="t" wrap={{ role: 'region', 'aria-label': 'Rows' }}>
-    <thead>
-      <tr>
-        <th scope="col">Host</th>
-        <th scope="col">Status</th>
+  <AdminTable
+    data-testid="t"
+    head={['Host', 'Status']}
+    wrap={{ role: 'region', 'aria-label': 'Rows' }}
+  >
+    {rows.map((r) => (
+      <tr key={r}>
+        <td>{r}</td>
+        <td>open</td>
       </tr>
-    </thead>
-    <tbody>
-      {rows.map((r) => (
-        <tr key={r}>
-          <td>{r}</td>
-          <td>open</td>
-        </tr>
-      ))}
-    </tbody>
+    ))}
   </AdminTable>
 );
 

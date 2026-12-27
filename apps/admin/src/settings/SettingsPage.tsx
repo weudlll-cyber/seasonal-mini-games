@@ -78,33 +78,22 @@ function Table({
   // The keys this account may change (the server named them from its permissions).
   const editable = new Set(doc.editable);
   return (
-    <AdminTable data-testid="settings-table">
-      <thead>
-        <tr>
-          {COLUMNS.map((h) => (
-            <th key={h} scope="col">
-              {h}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {doc.defs.map((def) => (
-          <SettingRow
-            key={def.key}
-            def={def}
-            value={doc.values[def.key]}
-            override={draft[def.key] ?? {}}
-            editable={editable.has(def.key)}
-            unavailable={doc.unavailable?.[def.key]}
-            inEffect={doc.inEffect?.[def.key]}
-            problem={problem?.key === def.key ? problem.text : undefined}
-            change={(o) => {
-              setDraft((d) => ({ ...d, [def.key]: o }));
-            }}
-          />
-        ))}
-      </tbody>
+    <AdminTable data-testid="settings-table" head={COLUMNS}>
+      {doc.defs.map((def) => (
+        <SettingRow
+          key={def.key}
+          def={def}
+          value={doc.values[def.key]}
+          override={draft[def.key] ?? {}}
+          editable={editable.has(def.key)}
+          unavailable={doc.unavailable?.[def.key]}
+          inEffect={doc.inEffect?.[def.key]}
+          problem={problem?.key === def.key ? problem.text : undefined}
+          change={(o) => {
+            setDraft((d) => ({ ...d, [def.key]: o }));
+          }}
+        />
+      ))}
     </AdminTable>
   );
 }

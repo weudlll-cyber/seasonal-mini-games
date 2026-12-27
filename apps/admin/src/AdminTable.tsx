@@ -7,16 +7,26 @@
  *                 sideways at 390 px). It draws the table in its scrolling wrapper as before; on a phone
  *                 (./admin.css) each row becomes a block whose cells show their column's heading in front
  *                 of the value, so nothing runs out of the screen and no name breaks at its hyphen. The
- *                 headings come from the table's own head: after each render every cell is given
- *                 `data-label` with the text of the heading of its column, so a table states its columns
- *                 once and a page keeps writing plain rows.
+ *                 table draws its head and its body from `head` (the headings) and its rows: after each
+ *                 render every cell is given `data-label` with the text of the heading of its column,
+ *                 so a table states its columns once and a page keeps writing plain rows.
  * Depends on:     react, ./admin.css
  * Used by:        the admin pages' lists (abuse, accounts, audit, integration, live, moderation, settings)
  * Spec:           docs/spec/08-admin-settings.md §1
  */
-import { useLayoutEffect, useRef, type ComponentPropsWithoutRef, type ReactElement } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  type ComponentPropsWithoutRef,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
-type Props = ComponentPropsWithoutRef<'table'> & {
+type Props = Omit<ComponentPropsWithoutRef<'table'>, 'children'> & {
+  // The column headings, in order; the table draws its head from them.
+  readonly head: readonly string[];
+  // The body's rows.
+  readonly children: ReactNode;
   // Attributes of the wrapper (a named region a keyboard reaches, where the list is long).
   readonly wrap?: ComponentPropsWithoutRef<'div'>;
 };
@@ -27,7 +37,7 @@ function headings(table: HTMLTableElement): string[] {
   return row === undefined ? [] : Array.from(row.cells, (c) => c.textContent.trim());
 }
 
-export function AdminTable({ wrap, children, ...table }: Props): ReactElement {
+export function AdminTable({ wrap, head, children, ...table }: Props): ReactElement {
   const ref = useRef<HTMLTableElement>(null);
   // After every render: the rows may have changed (a list reloaded, a row added).
   useLayoutEffect(() => {
@@ -47,7 +57,16 @@ export function AdminTable({ wrap, children, ...table }: Props): ReactElement {
   return (
     <div {...wrap} className="admin-table-wrap">
       <table {...table} ref={ref} className="admin-table">
-        {children}
+        <thead>
+          <tr>
+            {head.map((h) => (
+              <th key={h} scope="col">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>{children}</tbody>
       </table>
     </div>
   );

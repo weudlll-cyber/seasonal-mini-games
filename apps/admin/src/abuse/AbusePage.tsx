@@ -81,40 +81,33 @@ export function AbusePage({ canSuspend }: { readonly canSuspend: boolean }): Rea
       ) : rows.length === 0 ? (
         <p>No signals in the last 7 days.</p>
       ) : (
-        <AdminTable data-testid="abuse-table">
-          <thead>
-            <tr>
-              <th scope="col">Account</th>
-              <th scope="col">Score</th>
-              <th scope="col">Recent signals</th>
-              {canSuspend ? <th scope="col">Action</th> : null}
+        <AdminTable
+          data-testid="abuse-table"
+          head={['Account', 'Score', 'Recent signals', ...(canSuspend ? ['Action'] : [])]}
+        >
+          {rows.map((r) => (
+            <tr key={r.accountId}>
+              <td>
+                <DisplayName name={r.displayName} />
+              </td>
+              <td>{r.score}</td>
+              <td>
+                <ul className="sk-plain-list sk-plain-list--dense">
+                  {r.recent.map((s) => (
+                    <li key={`${s.kind}${s.at}`}>
+                      {KINDS[s.kind] ?? s.kind} · {new Date(s.at).toLocaleString()}{' '}
+                      {s.detail === '' ? '' : `· ${s.detail}`}
+                    </li>
+                  ))}
+                </ul>
+              </td>
+              {canSuspend ? (
+                <td>
+                  <Suspend row={r} done={() => void load()} />
+                </td>
+              ) : null}
             </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.accountId}>
-                <td>
-                  <DisplayName name={r.displayName} />
-                </td>
-                <td>{r.score}</td>
-                <td>
-                  <ul className="sk-plain-list sk-plain-list--dense">
-                    {r.recent.map((s) => (
-                      <li key={`${s.kind}${s.at}`}>
-                        {KINDS[s.kind] ?? s.kind} · {new Date(s.at).toLocaleString()}{' '}
-                        {s.detail === '' ? '' : `· ${s.detail}`}
-                      </li>
-                    ))}
-                  </ul>
-                </td>
-                {canSuspend ? (
-                  <td>
-                    <Suspend row={r} done={() => void load()} />
-                  </td>
-                ) : null}
-              </tr>
-            ))}
-          </tbody>
+          ))}
         </AdminTable>
       )}
     </section>

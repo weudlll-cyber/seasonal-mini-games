@@ -53,44 +53,33 @@ function Rows({
   readonly open: (id: string) => void;
 }): ReactElement {
   return (
-    <AdminTable data-testid="live-table">
-      <thead>
-        <tr>
-          {COLUMNS.map((h) => (
-            <th key={h} scope="col">
-              {h}
-            </th>
-          ))}
+    <AdminTable data-testid="live-table" head={COLUMNS}>
+      {rounds.map((r) => (
+        <tr key={r.roundId} data-testid={`live-${r.matchCode}`}>
+          <td>
+            {r.matchTitle} <span className="smg-muted">{r.matchCode}</span>
+          </td>
+          <td>{r.host ?? '—'}</td>
+          <td>{r.status}</td>
+          <ModeCell r={r} />
+          <td>{r.roster}</td>
+          <td>{r.connected}</td>
+          <td>{r.guesses ?? '—'}</td>
+          <td>{time(r.opensAt)}</td>
+          <td>{time(r.endsAt)}</td>
+          <td>
+            <button
+              type="button"
+              className="sk-btn"
+              onClick={() => {
+                open(r.roundId);
+              }}
+            >
+              Open
+            </button>
+          </td>
         </tr>
-      </thead>
-      <tbody>
-        {rounds.map((r) => (
-          <tr key={r.roundId} data-testid={`live-${r.matchCode}`}>
-            <td>
-              {r.matchTitle} <span className="smg-muted">{r.matchCode}</span>
-            </td>
-            <td>{r.host ?? '—'}</td>
-            <td>{r.status}</td>
-            <ModeCell r={r} />
-            <td>{r.roster}</td>
-            <td>{r.connected}</td>
-            <td>{r.guesses ?? '—'}</td>
-            <td>{time(r.opensAt)}</td>
-            <td>{time(r.endsAt)}</td>
-            <td>
-              <button
-                type="button"
-                className="sk-btn"
-                onClick={() => {
-                  open(r.roundId);
-                }}
-              >
-                Open
-              </button>
-            </td>
-          </tr>
-        ))}
-      </tbody>
+      ))}
     </AdminTable>
   );
 }
