@@ -8,7 +8,8 @@
  *                 /admin/chat/rooms/:id`, through the confirm dialog); show and replace the
  *                 block, mask and flag word lists, one term per line (`GET /admin/profanity-
  *                 lists`, `PUT …/:id`).
- * Depends on:     react, @smg/contracts (ChatRoomView), ../ConfirmDialog, ../http, ../TextInput
+ * Depends on:     react, @smg/contracts (ChatRoomView), ../ConfirmDialog, ../Fields, ../http,
+ *                 ../TextInput
  * Used by:        ./ModerationPage
  * Spec:           Bingo 11 §3.5; Bingo 03 §12; Bingo 05 §3
  */
@@ -16,6 +17,7 @@ import type { ChatRoomView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
 import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
+import { Checkbox } from '../Fields.js';
 import { api, failureText } from '../http.js';
 import { TextInput } from '../TextInput.js';
 
@@ -55,16 +57,7 @@ function RoomSettings(p: {
         onChange={setSlow}
         maxLength={4}
       />
-      <label className="smg-row">
-        <input
-          type="checkbox"
-          checked={locked}
-          onChange={(e) => {
-            setLocked(e.target.checked);
-          }}
-        />
-        <span>Locked</span>
-      </label>
+      <Checkbox label="Locked" checked={locked} onChange={setLocked} />
       <button
         type="button"
         className="sk-btn sk-btn--primary"

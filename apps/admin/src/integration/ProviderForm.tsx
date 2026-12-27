@@ -25,7 +25,8 @@ import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { api, failureText } from '../http.js';
 import { TextInput } from '../TextInput.js';
-import { Checkbox, FormEnd, issueText, TextArea } from './form.js';
+import { Checkbox, TextArea } from '../Fields.js';
+import { FormEnd, issueText } from './form.js';
 
 const LABELS = {
   name: 'Name',

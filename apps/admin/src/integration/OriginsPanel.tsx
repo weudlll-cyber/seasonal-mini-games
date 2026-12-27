@@ -22,7 +22,8 @@ import { AdminTable } from '../AdminTable.js';
 import type { ConfirmRequest } from '../ConfirmDialog.js';
 import { api, failureText } from '../http.js';
 import { TextInput } from '../TextInput.js';
-import { Checkbox, FormEnd, issueText, NewOrForm } from './form.js';
+import { Checkbox } from '../Fields.js';
+import { FormEnd, issueText, NewOrForm } from './form.js';
 import { useListed } from './useListed.js';
 
 const LABELS = { origin: 'Origin', label: 'Label', allowAuthHandoff: 'Sign-in handoff' };

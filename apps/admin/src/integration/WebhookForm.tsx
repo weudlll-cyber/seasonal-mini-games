@@ -22,7 +22,8 @@ import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { api, failureText } from '../http.js';
 import { TextInput } from '../TextInput.js';
-import { Checkbox, FormEnd, issueText } from './form.js';
+import { Checkbox } from '../Fields.js';
+import { FormEnd, issueText } from './form.js';
 
 const LABELS = { url: 'Address', events: 'Events', enabled: 'Enabled' };
 
