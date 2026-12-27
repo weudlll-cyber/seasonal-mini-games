@@ -21,9 +21,9 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
  */
-import { DockedScreen } from '@seasonal/kit/react';
+import { DockedScreen, useApiGet } from '@seasonal/kit/react';
 import type { MatchSummaryView } from '@smg/contracts';
-import { lazy, Suspense, useEffect, useState, type ReactElement } from 'react';
+import { lazy, Suspense, useState, type ReactElement } from 'react';
 
 import { SignInLink } from '../account/SignIn.js';
 import { useRoomChat } from '../chat/useRoomChat.js';
@@ -107,16 +107,10 @@ function Matches(): ReactElement {
   // The list of matches is a Tab stop while it scrolls inside its box (./lobby.css).
   const attach = useScrollingBox();
   const games = useGames();
-  const [matches, setMatches] = useState<readonly MatchSummaryView[] | null>(null);
-  useEffect(() => {
-    void api<{ matches: MatchSummaryView[] }>('/matches')
-      .then((r) => {
-        setMatches(r.matches);
-      })
-      .catch(() => {
-        setMatches([]);
-      });
-  }, []);
+  const loaded = useApiGet<{ matches: MatchSummaryView[] }>(api, '/matches');
+  // null while loading; a refused load shows the empty list.
+  const matches =
+    loaded.kind === 'ready' ? loaded.value.matches : loaded.kind === 'failed' ? [] : null;
   return (
     <section
       ref={attach}

@@ -9,12 +9,13 @@
  *                 when signed out (handoff hosts only), `smg:event` when a watched round ends; take
  *                 `smg:auth:token` and `smg:auth:logout` from that host's window only. Every
  *                 message names its target origin, never `*` (Bingo 07 §3.3).
- * Depends on:     react, @smg/contracts (EmbedConfigView), ../live/socket, ../shell/http, ../shell/session
+ * Depends on:     react, @seasonal/kit/react (useApiGet), @smg/contracts (EmbedConfigView), ../live/socket, ../shell/http, ../shell/session
  * Used by:        ./EmbedShell
  * Spec:           docs/spec/07-integration.md §1; Bingo 07 §3.3, §3.4
  */
 import type { EmbedConfigView } from '@smg/contracts';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useApiGet } from '@seasonal/kit/react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { gameSocket } from '../live/socket.js';
 import { api } from '../shell/http.js';
@@ -41,15 +42,10 @@ interface Host {
 }
 
 function useHost(): { state: HostState; host: Host | null } {
-  const [config, setConfig] = useState<EmbedConfigView | null>(null);
-  useEffect(() => {
-    api<EmbedConfigView>('/public/embed-config')
-      .then(setConfig)
-      .catch(() => {
-        setConfig({ origins: [], handoffOrigins: [] });
-      });
-  }, []);
-  if (config === null) return { state: 'checking', host: null };
+  const loaded = useApiGet<EmbedConfigView>(api, '/public/embed-config');
+  if (loaded.kind === 'idle' || loaded.kind === 'loading') return { state: 'checking', host: null };
+  // A refused load is an empty allowlist: no page is allowed.
+  const config = loaded.kind === 'ready' ? loaded.value : { origins: [], handoffOrigins: [] };
   const origin = parentOrigin();
   if (origin === null || !config.origins.includes(origin)) return { state: 'refused', host: null };
   return { state: 'allowed', host: { origin, handoff: config.handoffOrigins.includes(origin) } };
