@@ -8,7 +8,8 @@
  *                 (vite build) into temporary folders and fail when any shipped file (source maps
  *                 aside: they quote the sources, comments included) contains a marker of
  *                 development code: the Quick Test route or page, the dev sign-in menu,
- *                 or the development server address; and the server bundle imports no
+ *                 or the development server address (the client is built without VITE_SMG_DEMO,
+ *                 so the one Quick Test flag, web/src/shell/quickTestBuilt, is false); and the server bundle imports no
  *                 workspace package (@smg/*, @smg-game/*) and not the shared kit (@seasonal/kit,
  *                 a dev dependency), which the image does not ship.
  *                 The pages and the kit's early theme script, which Vite and the kit's
@@ -40,7 +41,9 @@ afterAll(() => {
 
 // As the Dockerfile builds: Vitest's NODE_ENV=test would make Vite build in development mode.
 function run(cwd: string, args: readonly string[]): void {
-  const env = { ...process.env, NODE_ENV: 'production' };
+  // VITE_SMG_DEMO of the caller's shell is dropped: it would keep the Quick Test in the client.
+  const { VITE_SMG_DEMO: _demo, ...inherited } = process.env;
+  const env = { ...inherited, NODE_ENV: 'production' };
   const result = spawnSync(process.execPath, args, { cwd, env, encoding: 'utf8' });
   expect(result.status, result.stderr).toBe(0);
 }

@@ -23,7 +23,8 @@
  *                 Under the screen, on every page, the build badge (./BuildBadge). Bingo's
  *                 shell, without its game screens.
  * Depends on:     react, @seasonal/kit/react (AppHeader), @seasonal/kit/header.css, ./router,
- *                 ./session, ./BuildBadge, ./DevTools (lazy, development only), ../lobby/Lobby,
+ *                 ./session, ./BuildBadge, ./quickTestBuilt, ./DevTools (lazy, development only),
+ *                 ./QuickTest (lazy, where quickTestBuilt says), ../lobby/Lobby,
  *                 ../account/*, ../match/MatchPage, ../boards/*, ./shell.css,
  *                 assets/brand/emblem.webp
  * Used by:        ../main
@@ -43,21 +44,18 @@ import { VerifyPage } from '../boards/VerifyPage.js';
 import { Lobby } from '../lobby/Lobby.js';
 import { MatchPage } from '../match/MatchPage.js';
 import { BuildBadge } from './BuildBadge.js';
+import { QuickTest } from './quickTestBuilt.js';
 import { hrefOf, useRoute, type Route } from './router.js';
 import { useSession, useWatchSession, useWebsiteMode } from './session.js';
 import '@seasonal/kit/header.css';
 import './shell.css';
 
 // Development tools load on demand. A production build replaces import.meta.env.DEV with
-// false, so this import and everything behind it stay out of the bundle. The local preview's
-// build keeps the Quick Test (VITE_SMG_DEMO), for its demo match.
+// false, so this import and everything behind it stay out of the bundle. The Quick Test
+// follows ./quickTestBuilt: the local preview's build keeps it, for its demo match.
 const DevSignIn = import.meta.env.DEV
   ? lazy(() => import('./DevTools.js').then((m) => ({ default: m.DevSignIn })))
   : null;
-const QuickTest =
-  import.meta.env.DEV || import.meta.env.VITE_SMG_DEMO === '1'
-    ? lazy(() => import('./QuickTest.js').then((m) => ({ default: m.QuickTest })))
-    : null;
 
 type ShellRoute = Exclude<Route, { name: 'embed' }>;
 
