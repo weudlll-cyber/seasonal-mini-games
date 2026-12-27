@@ -212,7 +212,7 @@ jobs:
 
   e2e-timing:
     # Chromium's timing specs, one at a time, on five runners side by side, each with its own
-    # stack; the five lists together are the config's TIMING list (e2e/ciJourneys.check.ts). The
+    # stack; the five lists together are the TIMING list of e2e/specClasses.ts (e2e/ciJourneys.check.ts). The
     # two big groups are split in halves of about the same minutes (the sheet of 2026-12-02,
     # part 3: timing 11.8 minutes of tests, Mind Games 11.9; here about 6 each).
     needs: changes

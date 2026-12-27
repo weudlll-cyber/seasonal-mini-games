@@ -10,20 +10,17 @@
  *                 (development only, ./host-page); a running `pnpm dev` (3910, 5410, 5411) is
  *                 neither reused nor touched, and a port already taken stops the run; the run's
  *                 server is stopped and its database dropped at its end (./globalTeardown). Then run
- *                 the specs in Chromium, Firefox and WebKit at a phone viewport. Specs listed in
- *                 TIMING (their checks depend on browser timers, or they change shared settings)
- *                 run afterwards, one at a time and one browser after the other, as Bingo learned
- *                 to (its NIGHT-3); WebKit records no trace there. Specs in CHROMIUM_ONLY run in
- *                 Chromium alone (journey 36 starts its own website-mode server and nginx,
- *                 ./websiteStack; journey 47, the layout sweep, its tests side by side, and
- *                 journey 48, the screens meant to fit). The layout sweep (SWEEP_SPEC) runs
- *                 only with SMG_SWEEP=1, off everywhere but in .github/workflows/sweep.yml
- *                 (DECISIONS O170).
- * Depends on:     @playwright/test, ./globalTeardown, ./testStack
+ *                 the specs in Chromium, Firefox and WebKit at a phone viewport. The specs that
+ *                 leave that plain run, each with its reason, are in ./specClasses: TIMING run
+ *                 afterwards, one at a time and one browser after the other, as Bingo learned
+ *                 to (its NIGHT-3); WebKit records no trace there. CHROMIUM_ONLY run in
+ *                 Chromium alone; LEFT_OUT are runs of their own.
+ * Depends on:     @playwright/test, ./globalTeardown, ./specClasses, ./testStack
  * Spec:           docs/spec/09-testing-strategy.md §1.1, §4; Bingo 12 §7
  */
 import { defineConfig, devices } from '@playwright/test';
 
+import { CHROMIUM_ONLY, LEFT_OUT, TIMING } from './specClasses.js';
 import {
   ADMIN_PORT,
   ADMIN_URL,
@@ -46,63 +43,6 @@ const ORIGINS = [CLIENT_PORT, ADMIN_PORT]
 // The Vite dev servers' port and the server they pass /api and /ws to (apps/*/vite.config.ts).
 const viteEnv = (port: number) => ({ SMG_VITE_PORT: String(port), SMG_VITE_SERVER: SERVER_URL });
 
-// Specs whose checks depend on timers firing on time (countdown, cooldown, specials, Frost):
-// they run after the others, one test at a time.
-const TIMING = [
-  'rounds.spec.ts',
-  'specials.spec.ts',
-  'seasons.spec.ts',
-  'leafFall.spec.ts',
-  // The guess games' journeys 20–22: specials and the explosion's cooldown.
-  'safecracker.spec.ts',
-  'bombDefusal.spec.ts',
-  'target.spec.ts',
-  // Journey 37: the inactivity countdown's seconds and the limit's timer (O71).
-  'inactivity.spec.ts',
-  // Journeys 24–27: each game in focus mode, a guess at each size after a cooldown.
-  'focus.spec.ts',
-  'players.spec.ts',
-  'access.spec.ts',
-  'range.spec.ts',
-  'lobby.spec.ts',
-  'boards.spec.ts',
-  // Not timing, but it changes platform-wide chat settings: never two browsers at once.
-  'chat.spec.ts',
-  // Changes and rolls back the game's settings document, and aborts a round.
-  'admin.spec.ts',
-  // Change the embed allowlist and the identity providers (journeys 8 and 29).
-  'embed.spec.ts',
-  'accountDeletion.spec.ts',
-  // Journeys 30–32: add and remove an identity provider, an embed origin and a webhook.
-  'integration.spec.ts',
-  // Journeys 38–41: Seasonal Mind Games' phases, the feed's delay and a series run on the clock.
-  'mindGames.spec.ts',
-  'mindGamesSeries.spec.ts',
-  'mindGamesPrePicks.spec.ts',
-  'mindGamesDelay.spec.ts',
-  // Journey 43: Mind Games on a phone, the content above the chat bar (MG-N8).
-  'mindGamesPhone.spec.ts',
-  // Journey 44: Mind Games' flights measured wave by wave (Chromium).
-  'mindGamesFlights.spec.ts',
-  // Journey 45: a click anywhere in a Mind Games card chooses, until choices close.
-  'mindGamesCards.spec.ts',
-  // Journey 46: the last switch the server accepts stands for the hold before the result.
-  'mindGamesLastMove.spec.ts',
-];
-// Specs that run in Chromium only: journey 36 starts its own server and nginx container, and
-// proves the server and the proxy, not the browser (DECISIONS T241); journeys 47 and 48 look at
-// the layout alone (T444, T451).
-// The layout sweep takes longer than every other journey together, so a run leaves it out
-// unless asked (.github/workflows/sweep.yml, DECISIONS O170).
-const SWEEP_SPEC = 'sweep.spec.ts';
-const CHROMIUM_ONLY = ['website.spec.ts', SWEEP_SPEC, 'fit.spec.ts'];
-// The played match and the review pictures are runs of their own (./play.config, `pnpm play`;
-// ./review.config, `pnpm review:pictures`).
-const LEFT_OUT = [
-  'play.spec.ts',
-  'review.spec.ts',
-  ...(process.env['SMG_SWEEP'] === '1' ? [] : [SWEEP_SPEC]),
-];
 const BROWSERS = [
   { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
   { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
