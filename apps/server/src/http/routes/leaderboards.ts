@@ -21,6 +21,7 @@ import {
   type LeaderboardPageView,
 } from '@smg/contracts';
 import type { FastifyInstance, FastifyReply } from 'fastify';
+import { signInRequired } from './refusals.js';
 import { z } from 'zod';
 
 import { inTransaction, type DbPool } from '../../db/pool.js';
@@ -81,7 +82,7 @@ export function registerLeaderboardRoutes(app: FastifyInstance, deps: Leaderboar
 
   app.get('/api/v1/leaderboards/:periodId/me', async (request, reply) => {
     const viewer = request.session?.accountId ?? null;
-    if (viewer === null) return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+    if (viewer === null) return signInRequired(reply);
     const p = await periodOr404(pool, request.params, reply);
     if (p === null) return reply;
     const q = gameQuery.safeParse(request.query);

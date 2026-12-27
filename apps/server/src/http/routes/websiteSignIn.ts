@@ -36,6 +36,7 @@ import {
   websiteSignInCheck,
 } from '@seasonal/kit/server';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { tooMany } from './refusals.js';
 
 import { RATE_RULES } from '../../auth/rateRules.js';
 import type { CookieConfig } from '../../auth/sessionPlugin.js';
@@ -60,10 +61,6 @@ function toLogin(reply: FastifyReply, env: Env, next: unknown) {
   reply.header('cache-control', 'no-store');
   const login = websiteLoginLocation(env.SMG_WEBSITE_LOGIN_PATH, env.SMG_BASE_PATH, next);
   return reply.redirect(login, 302);
-}
-
-function tooMany(reply: FastifyReply) {
-  return reply.status(429).send({ code: 'RATE_LIMITED' });
 }
 
 export function registerWebsiteSignIn(app: FastifyInstance, deps: WebsiteSignInDeps): void {

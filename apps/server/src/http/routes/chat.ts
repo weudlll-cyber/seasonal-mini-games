@@ -18,6 +18,7 @@
 import type { AuditLog } from '@smg/application';
 import { ChatReportBody } from '@smg/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { signInRequired } from './refusals.js';
 import { z } from 'zod';
 
 import type { Chat } from '../../chat/chat.js';
@@ -41,7 +42,7 @@ interface ChatRouteDeps {
 async function reader(chat: Chat, request: FastifyRequest, reply: FastifyReply) {
   const s = request.session;
   if (s === null) {
-    await reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+    await signInRequired(reply);
     return null;
   }
   const viewer: Viewer = { accountId: s.accountId, permissions: s.permissions };
@@ -90,7 +91,7 @@ function registerReport(app: FastifyInstance, chat: Chat): void {
   app.post('/api/v1/chat/messages/:id/report', async (request, reply) => {
     const s = request.session;
     if (s === null || s.accountId === null) {
-      return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+      return signInRequired(reply);
     }
     if (!s.permissions.includes('chat.send')) return reply.status(403).send({ code: 'FORBIDDEN' });
     if (!(await builtinOr409(chat, reply))) return reply;

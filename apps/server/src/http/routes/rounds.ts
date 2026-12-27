@@ -19,6 +19,7 @@
 import type { Reply } from '@smg/domain';
 import { SEASONS } from '@smg/game-sdk';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { signInRequired, tooMany } from './refusals.js';
 import { z } from 'zod';
 
 import { displayNames, findMatch, matchById, type MatchRow } from '../../match/matches.js';
@@ -74,9 +75,6 @@ export function sendReply(reply: FastifyReply, answer: Reply) {
   return reply.status(STATUS[answer.code] ?? 409).send(answer);
 }
 
-// A host's round command inside its interval (`rate.hostRoundCommandsPerMin`, 05 §5).
-export const tooFast = (reply: FastifyReply) => reply.status(429).send({ code: 'RATE_LIMITED' });
-
 async function roundOr404(deps: RoundRouteDeps, request: FastifyRequest, reply: FastifyReply) {
   const round = await deps.play.rounds.get((request.params as { id: string }).id).catch(() => null);
   if (round === null) await reply.status(404).send({ code: 'ROUND_NOT_FOUND' });
@@ -88,7 +86,7 @@ async function roundOr404(deps: RoundRouteDeps, request: FastifyRequest, reply: 
 export async function hostOf(request: FastifyRequest, reply: FastifyReply, match: MatchRow | null) {
   const accountId = request.session?.accountId ?? null;
   if (accountId === null) {
-    await reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+    await signInRequired(reply);
     return null;
   }
   const actor = { accountId };
@@ -121,7 +119,7 @@ function registerHostRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
     const match = await findMatch(deps.pool, (request.params as { code: string }).code);
     const actor = await hostOf(request, reply, match);
     if (actor === null || match === null) return reply;
-    if (!deps.limits.allowHost(actor.accountId)) return tooFast(reply);
+    if (!deps.limits.allowHost(actor.accountId)) return tooMany(reply);
     try {
       const round = await deps.play.createRound(match, actor.accountId, {
         choices: body.data.settings,
@@ -147,7 +145,7 @@ function registerHostRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
       const match = await matchById(deps.pool, round.matchId);
       const actor = await hostOf(request, reply, match);
       if (actor === null || match === null) return reply;
-      if (!deps.limits.allowHost(actor.accountId)) return tooFast(reply);
+      if (!deps.limits.allowHost(actor.accountId)) return tooMany(reply);
       return sendReply(reply, await run(round, match, request.body));
     });
   };
@@ -164,7 +162,7 @@ function registerReadRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
   app.get('/api/v1/rounds/:id/state', async (request, reply) => {
     // Guests watch too: a session with match.watch, with or without an account. No session
     // asks for a sign-in; a session without the permission is refused.
-    if (request.session === null) return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+    if (request.session === null) return signInRequired(reply);
     if (!request.session.permissions.includes('match.watch')) {
       return reply.status(403).send({ code: 'FORBIDDEN' });
     }
@@ -186,7 +184,7 @@ function registerReadRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
 
   app.post('/api/v1/rounds/:id/guesses', async (request, reply) => {
     const s = request.session;
-    if (s?.accountId == null) return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+    if (s?.accountId == null) return signInRequired(reply);
     const round = await roundOr404(deps, request, reply);
     if (round === null) return reply;
     if (!deps.limits.allow(s.accountId, s.id)) {

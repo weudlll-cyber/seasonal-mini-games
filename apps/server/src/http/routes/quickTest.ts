@@ -16,6 +16,7 @@
  */
 import type { SettingsService } from '@smg/application';
 import type { FastifyInstance } from 'fastify';
+import { signInRequired } from './refusals.js';
 
 import { demoBody } from '../../dev/demoMatch.js';
 import { quickTests } from '../../dev/quickTest.js';
@@ -45,7 +46,7 @@ export function registerQuickTest(
   const quick = quickTests(deps.play, deps.pool);
   app.post('/api/v1/dev/quicktest', async (request, reply) => {
     const accountId = request.session?.accountId ?? null;
-    if (accountId === null) return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+    if (accountId === null) return signInRequired(reply);
     const parsed = quickTestBody.safeParse(withDemo(request.body ?? {}));
     if (!parsed.success) {
       const refusal = settingsRefusal(parsed.error);

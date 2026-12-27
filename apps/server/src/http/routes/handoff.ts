@@ -15,6 +15,7 @@
 import { RateLimiter, type SessionEnds } from '@seasonal/kit/server';
 import { HandoffBody } from '@smg/contracts';
 import type { FastifyInstance } from 'fastify';
+import { tooMany } from './refusals.js';
 
 import { recordLogin } from '../../auth/accounts.js';
 import { RATE_RULES } from '../../auth/rateRules.js';
@@ -50,7 +51,7 @@ export function registerHandoffRoutes(app: FastifyInstance, deps: HandoffRouteDe
     if (!own && !allowCors(request, reply, handoffSite, true)) {
       return reply.status(403).send({ code: 'ORIGIN_NOT_ALLOWED' });
     }
-    if (!limit.take(request.ip).allowed) return reply.status(429).send({ code: 'RATE_LIMITED' });
+    if (!limit.take(request.ip).allowed) return tooMany(reply);
     const body = HandoffBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
     let accountId: string;

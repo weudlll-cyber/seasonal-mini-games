@@ -18,6 +18,7 @@
  */
 import type { AuditActor } from '@smg/application';
 import type { FastifyReply, FastifyRequest } from 'fastify';
+import { signInRequired } from './refusals.js';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -36,7 +37,7 @@ export async function permitted(
 ): Promise<(AuditActor & { readonly accountId: string }) | null> {
   const s = request.session;
   if (s === null || s.accountId === null) {
-    await reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+    await signInRequired(reply);
     return null;
   }
   if (!s.permissions.includes(permission)) {

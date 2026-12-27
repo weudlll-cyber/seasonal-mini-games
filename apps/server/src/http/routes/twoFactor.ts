@@ -22,6 +22,7 @@
 import type { AuditActor, AuditLog } from '@smg/application';
 import { TwoFactorCodeBody } from '@smg/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { signInRequired, tooMany } from './refusals.js';
 
 import { RateLimiter } from '@seasonal/kit/server';
 import { RATE_RULES } from '../../auth/rateRules.js';
@@ -49,7 +50,7 @@ interface Caller {
 async function caller(request: FastifyRequest, reply: FastifyReply): Promise<Caller | null> {
   const s = request.session;
   if (s === null || s.accountId === null) {
-    await reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+    await signInRequired(reply);
     return null;
   }
   return {
@@ -79,7 +80,7 @@ async function withCode(ctx: Ctx, request: FastifyRequest, reply: FastifyReply) 
     return null;
   }
   if (!ctx.limit.take(c.accountId).allowed) {
-    await reply.status(429).send({ code: 'RATE_LIMITED' });
+    await tooMany(reply);
     return null;
   }
   return { c, code: parsed.data.code };

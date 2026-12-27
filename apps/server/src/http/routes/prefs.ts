@@ -13,6 +13,7 @@
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1; docs/spec/04-software-architecture.md §4.8 rule 8
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { signInRequired } from './refusals.js';
 import { z } from 'zod';
 
 import { findMatch, type MatchRow } from '../../match/matches.js';
@@ -41,7 +42,7 @@ async function caller(
 ): Promise<{ match: MatchRow; key: string } | null> {
   const key = request.session?.accountId ?? null;
   if (key === null) {
-    await reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+    await signInRequired(reply);
     return null;
   }
   const match = await findMatch(deps.pool, (request.params as { code: string }).code);
