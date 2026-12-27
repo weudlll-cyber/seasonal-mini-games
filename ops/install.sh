@@ -118,7 +118,7 @@ default_source() {
   local origin
   origin=$(git -C "$OPS" remote get-url origin 2>/dev/null || true)
   SMG_REPO=${SMG_REPO:-$(env_value "$SMG_ETC/install.conf" SMG_REPO)}
-  SMG_REPO=${SMG_REPO:-${origin:-https://github.com/weudlll-cyber/seasonal-mini-games.git}}
+  SMG_REPO=${SMG_REPO:-${origin:-https://github.com/$SMG_GITHUB_REPO.git}}
   SMG_REF=${SMG_REF:-$(env_value "$SMG_ETC/install.conf" SMG_REF)}
   SMG_REF=${SMG_REF:-$(checkout_ref "$OPS")}
   SMG_REF=${SMG_REF:-master}
@@ -217,13 +217,13 @@ main() {
   info "Preparing the app"
   default_source
   fetch_image "$SMG_REPO" "$SMG_REF"
-  # The kit's scripts come out of the image, so they are the pinned kit version's.
-  install_kit_ops "$SMG_IMAGE"
+  # The stack files, the CLI and the kit's scripts (out of the image, so the pinned kit version's);
+  # operator_address reads the kit's scripts.
+  install_files "$OPS"
   operator_address
   write_env "$SMG_ENV"
   write_keys "$SMG_ENV"
   write_record
-  install_files "$OPS"
   start_database "$SMG_ENV"
   info "Starting the stack"
   run compose "$SMG_ENV" up -d --remove-orphans

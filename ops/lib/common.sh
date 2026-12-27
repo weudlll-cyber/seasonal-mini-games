@@ -16,6 +16,9 @@
 SMG_ROOT=${SMG_ROOT:-/opt/smg}
 SMG_ETC=${SMG_ETC:-/etc/smg}
 SMG_BACKUPS=${SMG_BACKUPS:-/var/backups/smg}
+# The one place the repository is named: the clone URL (install.sh) and the release image
+# (release.sh) are made from it.
+SMG_GITHUB_REPO=${SMG_GITHUB_REPO:-weudlll-cyber/seasonal-mini-games}
 SMG_CHANGES=0
 SMG_DRY_RUN=${SMG_DRY_RUN:-0}
 SMG_TMP_PATHS=()

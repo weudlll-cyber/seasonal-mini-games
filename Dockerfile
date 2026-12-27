@@ -14,8 +14,11 @@
 # Used by:        .github/workflows/ci.yml (jobs image and scan), release.yml
 # Spec:           docs/spec/10-repository-structure.md §4, §5 (app port 3100); Bingo 08 §4, Bingo 03 §18
 
-# Base pinned by digest; Renovate keeps tag and digest current.
-FROM mirror.gcr.io/library/node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS base
+# Node image pinned by digest, named once for the toolchain (base) and the runtime stages;
+# Renovate keeps tag and digest current.
+FROM mirror.gcr.io/library/node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS node
+
+FROM node AS base
 WORKDIR /app
 # CI=true keeps pnpm non-interactive and makes lefthook skip installing git hooks.
 ENV CI=true
@@ -47,7 +50,7 @@ RUN pnpm --filter @smg/server deploy --prod --legacy /out \
   && cp -r apps/admin/dist /out/admin
 
 # runtime: production files only, owned by root and therefore read-only for the app user.
-FROM mirror.gcr.io/library/node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 AS runtime
+FROM node AS runtime
 ENV NODE_ENV=production \
     SMG_WEB_DIR=/app/web \
     SMG_ADMIN_DIR=/app/admin \

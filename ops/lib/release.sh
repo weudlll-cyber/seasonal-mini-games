@@ -10,9 +10,10 @@
 #                 `sk_image_verify` takes the release's image only where the kit's release
 #                 workflow (.github/workflows/release.yml calls it) signed it in this repository
 #                 for the tag's commit; it is pulled by that digest. The server builds nothing
-#                 (kit K109, T454). SMG_IMAGE_NAME and SMG_IMAGE_REPOSITORY name another registry
+#                 (kit K109, T454). The image and its repository come from SMG_GITHUB_REPO
+#                 (common.sh); SMG_IMAGE_NAME and SMG_IMAGE_REPOSITORY name another registry
 #                 and repository.
-# Depends on:     ./common.sh (info, die), ./kitops.sh (the kit's image.sh out of its pinned ops
+# Depends on:     ./common.sh (info, die, SMG_GITHUB_REPO), ./kitops.sh (the kit's image.sh out of its pinned ops
 #                 bundle, fetched when a release is pulled), git, docker, curl
 # Used by:        ops/install.sh, ops/smg
 # Spec:           docs/spec/10-repository-structure.md §6; kit docs/OPERATIONS.md "Signed release
@@ -35,12 +36,12 @@ release_tag() {
 # pull_release <tag> <commit>: the tag's verified release image as $SMG_IMAGE.
 pull_release() {
   local tag=$1 commit=$2 verified
-  local name=${SMG_IMAGE_NAME:-ghcr.io/weudlll-cyber/seasonal-mini-games}
+  local name=${SMG_IMAGE_NAME:-ghcr.io/$SMG_GITHUB_REPO}
   info "  taking the release image of $tag (its signature is checked first)"
   # The kit's image functions come first, from the pinned bundle (./kitops.sh).
   fetch_kit_ops
   sk_cosign_install || die "cosign could not be installed (above)"
-  verified=$(SK_IMAGE_REPOSITORY=${SMG_IMAGE_REPOSITORY:-weudlll-cyber/seasonal-mini-games} \
+  verified=$(SK_IMAGE_REPOSITORY=${SMG_IMAGE_REPOSITORY:-$SMG_GITHUB_REPO} \
     SK_IMAGE_COMMIT=$commit sk_image_verify "$name:${tag#v}") ||
     die "the release image of $tag was refused (above); nothing was changed"
   docker pull --quiet "$verified" || die "the release image of $tag could not be pulled"
