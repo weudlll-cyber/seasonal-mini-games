@@ -12,7 +12,7 @@
  *                 the wait is reported and the database dropped anyway. Journey 36 drops its
  *                 own (./websiteStack).
  * Depends on:     ./testStack
- * Used by:        ./playwright.config.ts
+ * Used by:        ./playwright.config.ts, ./play.config.ts (`SMG_PLAY_MODE=standalone`)
  * Spec:           docs/spec/09-testing-strategy.md §1.1
  */
 import { rmSync, writeFileSync } from 'node:fs';

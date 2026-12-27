@@ -93,7 +93,7 @@ The sweep on a branch, by hand (never in full on this machine): `gh workflow run
 
 ## A played match
 
-Where the change can have altered what a match shows (O304): `pnpm play` (every game, lobby to result, as host, player, player out and spectator, at the owner's three windows). Its details and the comparison with the previous run: archive sheet §8.
+Where the change can have altered what a match shows (O304): `pnpm play` (every game, lobby to result, as host, player, player out and spectator, at the owner's three windows). Its details and the comparison with the previous run: archive sheet §8. `SMG_PLAY_GAMES=bomb-defusal,mind-games` plays only those, `SK_PLAY_OUT=<folder>` writes the report there. `SMG_PLAY_MODE=standalone` plays without the website: the browser tests' own server (3740, `smg_test`, dropped at the end) behind the player client on the game's fixed port 4410 (the only one sk-play measures), the members signed in as the development accounts host, player-1, player-2 (the one who leaves) and player-3 (the spectator); without it the run starts the preview on 3965/4410.
 
 ## Review pictures for the kit
 
