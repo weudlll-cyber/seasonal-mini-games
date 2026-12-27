@@ -148,16 +148,18 @@ pnpm review:pictures --out <folder> --port <free port> [--kit <tarball or folder
   older build. The spec also refuses to start without `SMG_PREVIEW_PORT`, so it never falls back to 4410
   (`e2e/play/stage.ts` keeps that fallback for `pnpm play`). `checkServerBuild` and `headCommit` come from
   `@seasonal/kit/testing` (exported since kit v0.66.8).
-- A round that a bot ended before it was seen open (Bomb Defusal, whose first success ends it) stops a run that
-  asks for that game's `round` screen; for its other screens the run goes on, says so, and the player has no
-  row of their own in the result.
+- A round that a bot ended before it was seen open, or that ended before its pictures, stops the run (a round
+  picture is never a copy of the result). Bomb Defusal, whose first success ends a round, has a seed of its own
+  (`SEEDS` in `e2e/review.spec.ts`): with "look" and the long names a bot's first cut is the code. The player's
+  first guess goes out from a page already open, so the round is pictured seconds after it opens, long before
+  the bots guess again (120 s, `botDelayS`).
 
 What it does, in order: `pnpm install` (frozen lockfile; with `--kit` not frozen, scripts off), Chromium,
 then `e2e/review.config.ts` (a Playwright run of `e2e/review.spec.ts`): `pnpm preview:website` builds both
 clients and starts the game in website mode (the docked chat strip is the preview's stand-in) with the kit's
 preview of the website on the port, on the throwaway database `smg_review_<port>` (one per port, recreated fresh, dropped at the
 end, like `smg_e2e_website`; so two runs back to back or on two ports never meet). For each game with a screen asked for, the Quick Test makes one match with 29
-bots on seed "look" (the sweep's quiet bots, `quickBody` in `e2e/sweepMatches.ts`) and the host's own buttons
+bots on seed "look" (Bomb Defusal its own; the sweep's quiet bots, `quickBody` in `e2e/sweepMatches.ts`) and the host's own buttons
 move it: the waiting area, then start-round, the player's first guess, end-round and the match's close. No match
 is played; a game takes under a minute. It reads and writes no `.env` file (the preview reads the tracked
 `apps/server/dev.env`), never touches the development database `smg` or the owner's `smg_preview`, and
@@ -177,13 +179,11 @@ Per game `<game>` in `guess-the-number`, `safecracker`, `bomb-defusal`, `seasona
 | `<game>-next-round`       | the same result as the host sees it: the "Next round" panel with its button | host      |
 | `<game>-match-over`       | the closed match's summary (the sweep's "match over")                       | player    |
 
-That is 30 names, `guess-the-number-waiting` to `mind-games-match-over`; 29 of them are made (`all` leaves out
-`bomb-defusal-round`, and asking for it by name stops the run with its reason). The windows and the 29 bots are
-the fixed hardest states agreed on 2026-12-17 (O277).
+and, for `safecracker` and `seasonal-target`, `<game>-round-idle` (the running round once the player's "N s left
+for your next guess" shows). That is 32 names, `guess-the-number-waiting` to `mind-games-match-over`, and `all`
+makes every one. The windows and the 29 bots are the fixed hardest states agreed on 2026-12-17 (O277).
 
-**Not producible (left out):** `bomb-defusal-round` (with 29 bots a first success ends the round within 1.5 s of
-its opening, `apps/server/src/dev/bots.ts:30-31`, before any page is on it; its result screens are made, without
-the player's own row), the second round running after "start next round", Mind Games' pause between
+**Not producible (left out):** the second round running after "start next round", Mind Games' pause between
 rounds (a series' clock) and the start card's countdown: each needs the clock or a second round to run, and
 no fast fixed setup reaches them (the sweep's `card` waits up to 30 s). A kit change that touches only those
 is looked at by the sweep or the played match, not by this command.
