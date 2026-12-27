@@ -6,8 +6,8 @@
  * Responsibility: the guesses whose answers every player can see — a shared secret with
  *                 visibility `full`, answered before the Frost cut `releasedBefore` — or none
  *                 (`own`, `numbers`, individual mode: DECISIONS T111); the values guessed so far;
- *                 and `n` distinct values of a list chosen uniformly with the DRBG it is given
- *                 (a partial Fisher–Yates shuffle). Which values a game's candidates are, and
+ *                 and `n` distinct ranks, or values of a list, chosen uniformly with the DRBG it is given
+ *                 (`pickRanks`, a sparse partial Fisher–Yates shuffle; `pickDistinct` reads a list by it). Which values a game's candidates are, and
  *                 what a public answer rules out, is each game's own (numbers, digits, wires,
  *                 cells).
  * Depends on:     @smg/game-sdk (Drbg), ./state
@@ -31,13 +31,20 @@ export function publicGuesses<V, F>(state: GuessBase<V, F>, releasedBefore: numb
 export const guessedValues = <V, F>(state: GuessBase<V, F>): V[] =>
   Object.values(state.players).flatMap((p) => p.guesses.map((g) => g.value));
 
-// `n` distinct values from `pool`, uniformly: a partial Fisher–Yates shuffle (reorders `pool`).
-export function pickDistinct<T>(pool: T[], n: number, rng: Drbg): T[] {
+// `n` distinct ranks of 0..(size - 1), uniformly: a partial Fisher–Yates shuffle, kept sparse
+// (only the swapped ranks are stored) so a huge `size` costs `n` steps, not `size`.
+export function pickRanks(size: number, n: number, rng: Drbg): number[] {
+  const swapped = new Map<number, number>();
+  const at = (i: number) => swapped.get(i) ?? i;
+  const picked: number[] = [];
   for (let i = 0; i < n; i += 1) {
-    const j = i + rng.nextInt(pool.length - i);
-    const a = pool[i] as T;
-    pool[i] = pool[j] as T;
-    pool[j] = a;
+    const j = i + rng.nextInt(size - i);
+    picked.push(at(j));
+    swapped.set(j, at(i));
   }
-  return pool.slice(0, n);
+  return picked;
 }
+
+// `n` distinct values from `pool`, uniformly (the ranks of `pickRanks`; `pool` is not changed).
+export const pickDistinct = <T>(pool: readonly T[], n: number, rng: Drbg): T[] =>
+  pickRanks(pool.length, n, rng).map((rank) => pool[rank] as T);

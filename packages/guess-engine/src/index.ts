@@ -15,7 +15,7 @@
  * Spec:           docs/spec/04-software-architecture.md §4.7
  */
 export { BOARD_LIMIT, boardOf, boardSchema, type BoardRank } from './board.js';
-export { guessedValues, pickDistinct, publicGuesses } from './candidates.js';
+export { guessedValues, pickDistinct, pickRanks, publicGuesses } from './candidates.js';
 export { bestGuessesBy, closestMissBy, type ClosestMiss } from './closestMiss.js';
 export {
   commentPicker,

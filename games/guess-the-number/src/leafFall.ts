@@ -11,16 +11,16 @@
  *                 guessed or fallen (DECISIONS T111). A fall removes `count` candidates chosen
  *                 uniformly, never a secret, and stops when the candidates would drop below
  *                 `minRemaining` (03 §2.3). One draw method for every range size (S17-5): a
- *                 sparse partial shuffle over the ranks of the free numbers. Every choice comes
+ *                 sparse partial shuffle (the engine's `pickRanks`) over the ranks of the free numbers. Every choice comes
  *                 from the DRBG it is given, so the same seed and the same guesses remove the
  *                 same numbers; rounds drawn before S17-5 do not recompute (DECISIONS O320).
  * Depends on:     @smg/game-sdk (ranges, Drbg), @smg/guess-engine (public answers, guessed
- *                 values, the secrets), ./secrets, ./state
+ *                 values, the ranks draw, the secrets), ./secrets, ./state
  * Used by:        ./specials
  * Spec:           docs/spec/03-seasonal-specials.md §2.3; docs/spec/05-security-threat-model.md §3
  */
 import { inRange, rangeSize, type Drbg, type Range } from '@smg/game-sdk';
-import { allSecrets, guessedValues, publicGuesses } from '@smg/guess-engine';
+import { allSecrets, guessedValues, pickRanks, publicGuesses } from '@smg/guess-engine';
 
 import type { Secrets } from './secrets.js';
 import type { GtnState } from './state.js';
@@ -53,32 +53,15 @@ export function candidatesOf(state: GtnState, releasedBefore: number): Candidate
   return { bounds, out, size: Math.max(0, rangeSize(bounds) - out.size) };
 }
 
-// `n` distinct values of `low`..`high` that are not in `excluded` (ascending), uniformly: the
-// partial Fisher–Yates shuffle of `pickDistinct` over the ranks 0..(free - 1) of the free
-// numbers, kept sparse (only the swapped ranks are stored) so a huge range costs `n` steps,
-// then each rank is turned into its number by stepping over the excluded ones below it.
-function drawFree(
-  pool: { readonly low: number; readonly free: number; readonly excluded: readonly number[] },
-  n: number,
-  rng: Drbg,
-) {
-  const { low, free, excluded } = pool;
-  const swapped = new Map<number, number>();
-  const at = (i: number) => swapped.get(i) ?? i;
-  const picked: number[] = [];
-  for (let i = 0; i < n; i += 1) {
-    const j = i + rng.nextInt(free - i);
-    picked.push(at(j));
-    swapped.set(j, at(i));
+// The number of rank `rank` among the free numbers from `low` up: the numbers of `excluded`
+// (ascending) are stepped over.
+function freeNumber(low: number, rank: number, excluded: readonly number[]): number {
+  let v = low + rank;
+  for (const e of excluded) {
+    if (e > v) break;
+    v += 1;
   }
-  return picked.map((rank) => {
-    let v = low + rank;
-    for (const e of excluded) {
-      if (e > v) break;
-      v += 1;
-    }
-    return v;
-  });
+  return v;
 }
 
 // The numbers one fall removes, ascending; none once the candidates are down to the minimum.
@@ -94,5 +77,7 @@ export function fallingNumbers(
   const n = Math.min(fall.count, size - state.specials.minRemaining, removable);
   if (n <= 0) return [];
   const excluded = [...out, ...secret].sort((a, b) => a - b);
-  return drawFree({ low: bounds.low, free: removable, excluded }, n, rng).sort((a, b) => a - b);
+  return pickRanks(removable, n, rng)
+    .map((rank) => freeNumber(bounds.low, rank, excluded))
+    .sort((a, b) => a - b);
 }
