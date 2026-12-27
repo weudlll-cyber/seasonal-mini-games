@@ -38,6 +38,9 @@ export interface Cheerer {
 // One winner's width in the row, in pixels, until the first one has been measured (a game's CSS may
 // make them smaller): the figure's and a little air.
 const CHEER_PX = 64;
+// The gap between two winners in pixels: `.smg-cheer`'s `gap: 0.25rem` in ./figure.css at a 16 px
+// root (the measure adds it to a winner's width).
+const CHEER_GAP_PX = 4;
 // The delay between two jumps, in milliseconds.
 const STAGGER_MS = 90;
 
@@ -61,8 +64,10 @@ export function CheerRow(p: CheerRowProps): ReactElement {
   const [slot, setSlot] = useState(CHEER_PX);
   useLayoutEffect(() => {
     const one = ref.current?.querySelector<HTMLElement>('.smg-cheerer');
-    if (one !== null && one !== undefined)
-      setSlot((s) => (s === one.offsetWidth + 4 ? s : one.offsetWidth + 4));
+    if (one !== null && one !== undefined) {
+      const measured = one.offsetWidth + CHEER_GAP_PX;
+      setSlot((s) => (s === measured ? s : measured));
+    }
   });
   const n = cheerFit(p.winners.length, width, slot);
   const shown = p.winners.slice(0, n);
