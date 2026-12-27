@@ -18,7 +18,8 @@
  *                 passes (T185: the intro stayed at "Opens in 0 s" when the load after the
  *                 opening's frame was refused). An answer for a round the page no longer shows
  *                 is dropped (T81). The client renders; the server decides.
- * Depends on:     react, @smg/contracts (shapes), ../shell/http, ./socket, ./retry, ./oneAtATime
+ * Depends on:     react, @smg/contracts (shapes), ../shell/http, ./socket, ./retry, ./oneAtATime,
+ *                 ./useTimerSlot
  * Used by:        ../match/MatchPage, ../round/RoundScreen
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1, §4.4, §4.5
  */
@@ -29,6 +30,7 @@ import { api } from '../shell/http.js';
 import { oneAtATime } from './oneAtATime.js';
 import { retryable, useRetry } from './retry.js';
 import { gameSocket } from './socket.js';
+import { useTimerSlot } from './useTimerSlot.js';
 
 export interface FeedItem {
   readonly key: string;
@@ -45,6 +47,12 @@ export interface RoundLive {
 }
 
 const FEED_LIMIT = 60;
+// A busy round's frames load the state at most four times a second.
+const FRAME_DEBOUNCE_MS = 250;
+// Frost's follow-up load comes this long after the delay that releases an answer.
+const FROST_SLACK_MS = 250;
+// A countdown's load comes this long after the round should have opened (clocks apart).
+const OPENING_SLACK_MS = 750;
 
 // The state of the round shown now: an answer for another one (a reload of the last round
 // still on its way when the next round loaded) is dropped, so it never shows over the new
@@ -115,8 +123,8 @@ function useStateLoad(roundId: string | null, take: (next: RoundStateView) => bo
 export function useRound(roundId: string | null): RoundLive {
   const { state, take, clear } = useShownState(roundId);
   const [feed, setFeed] = useState<readonly FeedItem[]>([]);
-  const pending = useRef<number | null>(null);
-  const later = useRef<number | null>(null);
+  const debounce = useTimerSlot();
+  const frost = useTimerSlot();
   const load = useStateLoad(roundId, take);
   const reload = useCallback(async () => {
     await load();
@@ -128,12 +136,8 @@ export function useRound(roundId: string | null): RoundLive {
     const next = await load();
     if (next === null) return;
     if (next.frostDelayMs === null || next.status !== 'open') return;
-    if (later.current !== null) window.clearTimeout(later.current);
-    later.current = window.setTimeout(() => {
-      later.current = null;
-      void reload();
-    }, next.frostDelayMs + 250);
-  }, [load, reload]);
+    frost.restart(next.frostDelayMs + FROST_SLACK_MS, () => void reload());
+  }, [load, reload, frost]);
   useEffect(() => {
     clear();
     setFeed([]);
@@ -143,10 +147,7 @@ export function useRound(roundId: string | null): RoundLive {
       if (frame.roundId !== roundId) return;
       const items = itemsOf(frame);
       setFeed((f) => [...items.reverse(), ...f].slice(0, FEED_LIMIT));
-      pending.current ??= window.setTimeout(() => {
-        pending.current = null;
-        void reloadAndFollow();
-      }, 250);
+      debounce.keep(FRAME_DEBOUNCE_MS, () => void reloadAndFollow());
     };
     const onConnect = (): void => {
       void reloadAndFollow();
@@ -156,21 +157,17 @@ export function useRound(roundId: string | null): RoundLive {
     return () => {
       socket.off('events', onFrame);
       socket.off('connect', onConnect);
-      for (const timer of [pending, later]) {
-        if (timer.current !== null) window.clearTimeout(timer.current);
-        timer.current = null;
-      }
+      debounce.cancel();
+      frost.cancel();
     };
-  }, [roundId, reloadAndFollow, clear]);
+  }, [roundId, reloadAndFollow, clear, debounce, frost]);
   useOpening(state, reload);
   return { state, feed: heldBy(feed, state), reload };
 }
 
 // A round counting down loads its state again just after it opens, so the intro never stays
-// at "Opens in 0 s" if the frame of the opening is missed (T127). A load the server refused
-// after the frame is retried by useStateLoad (T185); this is the only way out of a countdown
-// whose frame never comes (a reconnect at the opening, a watch the server refused), at one
-// load a round.
+// at "Opens in 0 s" if the frame of the opening is missed (T127): the way out of a countdown
+// whose frame never comes (a reconnect at the opening, a watch the server refused).
 function useOpening(state: RoundStateView | null, reload: () => Promise<void>): void {
   const opensAt = state?.status === 'countdown' ? (state.opensAt ?? null) : null;
   useEffect(() => {
@@ -179,12 +176,12 @@ function useOpening(state: RoundStateView | null, reload: () => Promise<void>): 
       () => {
         void reload();
       },
-      Math.max(0, opensAt - Date.now()) + 750,
+      Math.max(0, opensAt - Date.now()) + OPENING_SLACK_MS,
     );
     return () => {
       window.clearTimeout(timer);
     };
     // Each new state re-arms it: a load that still found the countdown (clocks apart) tries
-    // again 0.75 s later, until the round is open.
+    // again after OPENING_SLACK_MS, until the round is open.
   }, [opensAt, state, reload]);
 }

@@ -5,17 +5,18 @@
  *
  * Responsibility: say whether a failed request is worth trying again — the session's API
  *                 budget spent (429, 05 §5 / Bingo 03 §13), a server error, no answer at all —
- *                 or final (404, 403, …); and keep one pending retry, `RETRY_MS` later,
- *                 cancelled when the caller says so or the component goes. The per-session
+ *                 or final (404, 403, …); and keep one pending retry (a ./useTimerSlot), `RETRY_MS`
+ *                 later, cancelled when the caller says so or the component goes. The per-session
  *                 budget refills two requests a second and the socket's intents ten, so one
  *                 try a second gets through once the burst that spent it is over.
- * Depends on:     react, ../shell/http (ApiError)
+ * Depends on:     react, ../shell/http (ApiError), ./useTimerSlot
  * Used by:        ./useMatch, ./useRound
  * Spec:           docs/spec/05-security-threat-model.md §5; docs/spec/06-data-model-api-realtime.md §3.1
  */
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback } from 'react';
 
 import { ApiError } from '../shell/http.js';
+import { useTimerSlot } from './useTimerSlot.js';
 
 const RETRY_MS = 1_000;
 
@@ -32,17 +33,12 @@ interface Retry {
 }
 
 export function useRetry(): Retry {
-  const timer = useRef<number | null>(null);
-  const later = useCallback((again: () => void) => {
-    timer.current ??= window.setTimeout(() => {
-      timer.current = null;
-      again();
-    }, RETRY_MS);
-  }, []);
-  const cancel = useCallback(() => {
-    if (timer.current !== null) window.clearTimeout(timer.current);
-    timer.current = null;
-  }, []);
-  useEffect(() => cancel, [cancel]);
+  const { keep, cancel } = useTimerSlot();
+  const later = useCallback(
+    (again: () => void) => {
+      keep(RETRY_MS, again);
+    },
+    [keep],
+  );
   return { later, cancel };
 }
