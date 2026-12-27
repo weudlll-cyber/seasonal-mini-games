@@ -10,7 +10,7 @@
  *                 standings in as many columns as the width holds (O213 M6), taking the rest,
  *                 never lower than their head and first three places (K138, @smg/ui RoomPanel
  *                 `floor`), scrolling inside where they do not fit, under their opaque head with
- *                 the viewer's own line pinned while their row is out of sight (O229); right,
+ *                 the viewer's own row held at the box's edge by the kit while out of sight (O229); right,
  *                 376 px, the next-round box.
  *                 What both views share stands without a view; the desktop's under its view mark here,
  *                 the phone's in ./resultOwnPhone.css, so neither undoes the other. The viewer's row in
@@ -107,12 +107,6 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
 
 html[data-sk-view='desktop'] .round-standings {
   padding: calc(var(--fit, 1) * 10px) 18px;
-}
-
-.round-standings > .room-panel-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 
 .round-standings-head {
