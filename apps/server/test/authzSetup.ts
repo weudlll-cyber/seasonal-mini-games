@@ -83,9 +83,7 @@ async function rounds(kit: SocketKit, code: string): Promise<{ round: string; li
   const round = await startedRound(kit, code);
   await kit.clients.host.post(`/api/v1/rounds/${round}/abort`, { reason: 'authz: ended round' });
   const live = await startedRound(kit, code);
-  const state = await kit.clients.host.get(`/api/v1/rounds/${live}/state`);
-  const opensAt = state.json<{ opensAt: number }>().opensAt;
-  await new Promise((r) => setTimeout(r, Math.max(0, opensAt - Date.now()) + 50));
+  await kit.waitOpen(live);
   return { round, live };
 }
 

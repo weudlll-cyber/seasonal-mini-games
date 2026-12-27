@@ -79,19 +79,8 @@ async function until(id: string, done: (s: State) => boolean, ms = 40_000): Prom
   }
 }
 
-async function watching(code: string, who: readonly Who[]): Promise<Record<string, Socket>> {
-  const sockets: Record<string, Socket> = {};
-  for (const w of who) {
-    const s = kit.open(kit.clients[w].cookie);
-    expect(await kit.connected(s)).toBe('ok');
-    expect((await kit.send(s, 'match.watch', { code })).ok).toBe(true);
-    sockets[w] = s;
-  }
-  return sockets;
-}
-
 // A started shared round with the shortest limit, open by the time this returns.
-async function idleRound(code: string, s: Record<string, Socket>): Promise<string> {
+async function idleRound(code: string, s: { readonly host: Socket }): Promise<string> {
   const r = await kit.clients.host.post(`/api/v1/matches/${code}/rounds`, {
     settings: {
       'round.cooldownS': 3,
@@ -103,9 +92,8 @@ async function idleRound(code: string, s: Record<string, Socket>): Promise<strin
   });
   expect(r.statusCode).toBe(201);
   const id = r.json<{ id: string }>().id;
-  expect((await kit.send(s.host as Socket, 'round.start', { roundId: id })).ok).toBe(true);
-  const { opensAt } = await stateOf(id);
-  await sleep(Math.max(0, opensAt - Date.now()) + 50);
+  expect((await kit.send(s.host, 'round.start', { roundId: id })).ok).toBe(true);
+  await kit.waitOpen(id);
   return id;
 }
 
@@ -113,7 +101,7 @@ describe('the inactivity limit in a real round (O71)', () => {
   it('times idle players out by the round timer, refuses them, replays and ends', async () => {
     const code = await kit.openMatch(['player-1', 'player-2']);
     opened.push(code);
-    const s = await watching(code, ['host', 'player-1', 'player-2']);
+    const s = await kit.watchAll(code, ['host', 'player-1', 'player-2']);
     const id = await idleRound(code, s);
     const open = await stateOf(id);
     const idle = { warnAt: open.opensAt + 5_000, outAt: open.opensAt + 20_000 };
@@ -123,9 +111,8 @@ describe('the inactivity limit in a real round (O71)', () => {
     expect((await stateOf(id, 'player-3')).ownInactivity).toBeNull();
     // Player 1 guesses after 10 s: their clock starts again when the 3 s cooldown is over.
     await sleep(10_000);
-    const secrets = await kit.secretsOf(id);
-    const wrong = secrets.mode === 'shared' && secrets.value === 1 ? 2 : 1;
-    const p1 = s['player-1'] as Socket;
+    const wrong = (await kit.sharedSecret(id)) === 1 ? 2 : 1;
+    const p1 = s['player-1'];
     const guess = await kit.send(p1, 'guess', { roundId: id, value: wrong });
     expect(guess.ok).toBe(true);
     const p1Key = await kit.numberOf(code, 'player-1');
@@ -150,13 +137,13 @@ describe('the inactivity limit in a real round (O71)', () => {
     for (let tries = 0; tries < 50 && timedOut.length < 2; tries += 1) {
       const log = await kit.harness.built.runtime.store.log(id);
       timedOut = log.filter((e) => e.type === 'PlayerTimedOut');
-      if (timedOut.length < 2) await new Promise((r) => setTimeout(r, 100));
+      if (timedOut.length < 2) await sleep(100);
     }
     expect(timedOut.map((e) => (e.event as { at: number }).at)).toEqual([
       idle.outAt + INACTIVITY_GRACE_MS,
       idle.outAt + INACTIVITY_GRACE_MS,
     ]);
-    const late = await kit.send(s['player-2'] as Socket, 'guess', { roundId: id, value: wrong });
+    const late = await kit.send(s['player-2'], 'guess', { roundId: id, value: wrong });
     expect(late).toMatchObject({ ok: false, code: 'TIMED_OUT' });
 
     await sameOnSecondServer(id, out);

@@ -108,11 +108,7 @@ describe('the embed allowlist', () => {
 async function endedRound(): Promise<{ code: string; id: string }> {
   const code = await kit.openMatch(['player-1']);
   opened.push(code);
-  const sockets = [kit.open(kit.clients.host.cookie), kit.open(kit.clients['player-1'].cookie)];
-  for (const s of sockets) {
-    expect(await kit.connected(s)).toBe('ok');
-    expect((await kit.send(s, 'match.watch', { code })).ok).toBe(true);
-  }
+  const sockets = await kit.watchAll(code, ['host', 'player-1']);
   const r = await kit.clients.host.post(`/api/v1/matches/${code}/rounds`, {
     settings: { 'round.cooldownS': 3, 'round.countdownS': 3, 'round.specialOn': false },
     season: 'autumn',
@@ -130,14 +126,12 @@ async function endedRound(): Promise<{ code: string; id: string }> {
     halving: false,
     players: 2,
   });
-  const opensAt = current.json<{ opensAt: number }>().opensAt;
-  await new Promise((done) => setTimeout(done, Math.max(0, opensAt - Date.now()) + 50));
-  const secrets = await kit.secretsOf(id);
-  const value = secrets.mode === 'shared' ? secrets.value : 0;
-  expect(
-    await kit.send(sockets[0] ?? kit.open(null), 'guess', { roundId: id, value }),
-  ).toMatchObject({ ok: true });
-  for (const s of sockets) s.disconnect();
+  await kit.waitOpen(id);
+  const value = await kit.sharedSecret(id);
+  expect(await kit.send(sockets.host, 'guess', { roundId: id, value })).toMatchObject({
+    ok: true,
+  });
+  for (const s of Object.values(sockets)) s.disconnect();
   return { code, id };
 }
 

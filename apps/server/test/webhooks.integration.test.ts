@@ -13,7 +13,7 @@
  *                 purge removes those past their retention (O171).
  *                 The test delivers at the database's clock, which queued the deliveries, not at
  *                 its own: a delivery queued a moment before is then due (T374).
- * Depends on:     vitest, node:https, node:crypto, ../src/*, ./selfSignedCert, ./socketKit
+ * Depends on:     vitest, node:https, node:crypto, ../src/*, ./selfSignedCert, ./socketKit, ./waitKit
  * Spec:           docs/spec/07-integration.md §1, §3.2; Bingo 07 §5; docs/spec/09-testing-strategy.md §2
  */
 import { createHmac } from 'node:crypto';
@@ -31,6 +31,7 @@ import { SUITE_TIMEOUT_MS } from './harness.js';
 import { selfSignedCert } from './selfSignedCert.js';
 import { signIn, type Client } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
+import { pollUntil } from './waitKit.js';
 
 interface Received {
   readonly headers: Record<string, string | string[] | undefined>;
@@ -84,14 +85,8 @@ afterAll(async () => {
   await kit.close();
 }, SUITE_TIMEOUT_MS);
 
-async function until<T>(probe: () => Promise<T | null>): Promise<T> {
-  for (const end = Date.now() + 10_000; Date.now() < end;) {
-    const v = await probe();
-    if (v !== null) return v;
-    await new Promise((r) => setTimeout(r, 100));
-  }
-  throw new Error('timed out');
-}
+const until = <T>(probe: () => Promise<T | null>): Promise<T | null> =>
+  pollUntil(probe, (v) => v !== null, { ms: 10_000, pollMs: 100 });
 
 // The database's clock, rounded up to the millisecond: a delivery is due from its `next_at`,
 // the database's `now()` when it was queued, so every delivery queued before this call is due
@@ -145,30 +140,6 @@ async function createEndpoint(): Promise<{ id: string; secret: string }> {
   expect(audit.rows).toHaveLength(1);
   expect(JSON.stringify(audit.rows[0]?.diff)).not.toContain(made.secret);
   return made;
-}
-
-// A round of the match (the host and player 1 present) won by the host.
-async function wonRound(code: string): Promise<string> {
-  const [s, p1] = [kit.open(kit.clients.host.cookie), kit.open(kit.clients['player-1'].cookie)];
-  for (const socket of [s, p1]) {
-    expect(await kit.connected(socket)).toBe('ok');
-    expect((await kit.send(socket, 'match.watch', { code })).ok).toBe(true);
-  }
-  const r = await kit.clients.host.post(`/api/v1/matches/${code}/rounds`, {
-    settings: { 'round.cooldownS': 3, 'round.countdownS': 3, 'round.specialOn': false },
-    season: 'spring',
-    startNow: true,
-  });
-  const id = r.json<{ id: string }>().id;
-  const state = await kit.clients.host.get(`/api/v1/rounds/${id}/state`);
-  const opensAt = state.json<{ opensAt: number }>().opensAt;
-  await new Promise((done) => setTimeout(done, Math.max(0, opensAt - Date.now()) + 50));
-  const secrets = await kit.secretsOf(id);
-  const value = secrets.mode === 'shared' ? secrets.value : 0;
-  expect(await kit.send(s, 'guess', { roundId: id, value })).toMatchObject({ ok: true });
-  s.disconnect();
-  p1.disconnect();
-  return id;
 }
 
 // The round's countdown and end and the match's close, as the receiver got them.
@@ -228,7 +199,7 @@ describe('webhooks', () => {
     for (const r of received) checkSignature(r, endpoint.secret);
     expect(received[1]?.headers['x-smg-event']).toBe('match.opened');
 
-    const roundId = await wonRound(code);
+    const roundId = await kit.wonRound(code, { winner: 'host', via: 'socket' });
     await until(async () => ((await pending('round.ended')) > 0 ? true : null));
     await kit.clients.host.post(`/api/v1/matches/${code}/close`, {});
     await until(async () => ((await pending('match.closed')) > 0 ? true : null));

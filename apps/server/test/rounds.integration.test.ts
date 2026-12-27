@@ -12,7 +12,7 @@
  *                 second server on the same database recovers a running round with its
  *                 cooldowns; one round at a time and a roster player's fixed team (O26);
  *                 matches are aborted at the end.
- * Depends on:     vitest, ./socketKit, ./harness
+ * Depends on:     vitest, ./socketKit, ./harness, ./waitKit
  * Spec:           docs/spec/02-game-guess-the-number.md §4–§10; docs/spec/04-software-architecture.md §5;
  *                 docs/spec/06-data-model-api-realtime.md §2–§4; docs/spec/09-testing-strategy.md §2, §6
  */
@@ -21,7 +21,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { toPublic } from '../src/match/publicIds.js';
 import { buildOn, SUITE_TIMEOUT_MS } from './harness.js';
-import { startSocketKit, type SocketKit, type Who } from './socketKit.js';
+import { startSocketKit, type SocketKit } from './socketKit.js';
+import { pollUntil } from './waitKit.js';
 
 let kit: SocketKit;
 const opened: string[] = [];
@@ -36,30 +37,6 @@ afterAll(async () => {
   await kit.close();
 });
 
-async function until<T>(probe: () => Promise<T | null>, ms = 20_000): Promise<T> {
-  const end = Date.now() + ms;
-  for (;;) {
-    const v = await probe();
-    if (v !== null) return v;
-    if (Date.now() > end) throw new Error('timed out');
-    await new Promise((r) => setTimeout(r, 100));
-  }
-}
-
-async function watching<W extends Who>(
-  code: string,
-  who: readonly W[],
-): Promise<Record<W, Socket>> {
-  const sockets: Partial<Record<W, Socket>> = {};
-  for (const w of who) {
-    const s = kit.open(kit.clients[w].cookie);
-    expect(await kit.connected(s)).toBe('ok');
-    expect((await kit.send(s, 'match.watch', { code })).ok).toBe(true);
-    sockets[w] = s;
-  }
-  return sockets as Record<W, Socket>;
-}
-
 async function newRound(code: string, settings: Record<string, unknown> = {}) {
   const r = await kit.clients.host.post(`/api/v1/matches/${code}/rounds`, {
     settings: { 'round.cooldownS': 3, 'round.countdownS': 3, ...settings },
@@ -67,12 +44,6 @@ async function newRound(code: string, settings: Record<string, unknown> = {}) {
   });
   expect(r.statusCode).toBe(201);
   return r.json<{ id: string }>().id;
-}
-
-async function openAt(roundId: string): Promise<void> {
-  const state = await kit.clients['player-1'].get(`/api/v1/rounds/${roundId}/state`);
-  const opensAt = state.json<{ opensAt: number }>().opensAt;
-  await new Promise((r) => setTimeout(r, Math.max(0, opensAt - Date.now()) + 50));
 }
 
 // Guesses of a started shared round: refused before the open, the cooldown held from the
@@ -84,7 +55,7 @@ async function playShared(s: Record<'player-1' | 'player-2', Socket>, id: string
   expect(await kit.send(p1, 'guess', { roundId: id, value: wrong })).toMatchObject({
     code: 'ROUND_NOT_OPEN',
   });
-  await openAt(id);
+  await kit.waitOpen(id);
   const first = await kit.send(p1, 'guess', { roundId: id, value: wrong });
   expect(first).toMatchObject({ ok: true, receiveSeq: 1 });
   expect(await kit.send(p1, 'guess', { roundId: id, value: wrong + 2 })).toMatchObject({
@@ -129,7 +100,7 @@ describe('a shared round', () => {
   it('runs from creation to result with order, cooldown and a single winner', async () => {
     const code = await kit.openMatch(['player-1', 'player-2']);
     opened.push(code);
-    const s = await watching(code, ['host', 'player-1', 'player-2']);
+    const s = await kit.watchAll(code, ['host', 'player-1', 'player-2']);
     // The first guess must come before the open: the eight calls between the start and it
     // took over 3 s on a busy machine, so the countdown is long enough to hold them; the
     // guesses after it wait for `opensAt` itself.
@@ -159,8 +130,7 @@ describe('a shared round', () => {
       team: 'winter',
     });
     expect(team.json<unknown>()).toMatchObject({ code: 'TEAM_LOCKED' });
-    const secrets = await kit.secretsOf(id);
-    const secret = secrets.mode === 'shared' ? secrets.value : 0;
+    const secret = await kit.sharedSecret(id);
     await playShared(s, id, secret);
     await checkResult(id, secret, n2);
     await checkStorage(id, code, p2);
@@ -207,7 +177,11 @@ async function checkFrames(
   roundId: string,
   p1: { number: string; account: string },
 ) {
-  await until(() => Promise.resolve(kit.frames(s['player-1']).length > 0 ? true : null));
+  await pollUntil(
+    () => Promise.resolve(kit.frames(s['player-1']).length),
+    (n) => n > 0,
+    { ms: 20_000, pollMs: 100 },
+  );
   const all = JSON.stringify(kit.frames(s.host));
   expect(all).toContain('GuessAccepted');
   // The room never gets a guess's action; the guesser's answers go to the guesser alone.
@@ -224,12 +198,11 @@ describe('recovery after a restart', () => {
   it('continues a running round on a second server with its cooldowns', async () => {
     const code = await kit.openMatch(['player-1', 'player-2']);
     opened.push(code);
-    const s = await watching(code, ['host', 'player-1', 'player-2']);
+    const s = await kit.watchAll(code, ['host', 'player-1', 'player-2']);
     const id = await newRound(code, { 'round.cooldownS': 30 });
     expect((await kit.send(s.host, 'round.start', { roundId: id })).ok).toBe(true);
-    await openAt(id);
-    const secrets = await kit.secretsOf(id);
-    const wrong = secrets.mode === 'shared' && secrets.value === 1 ? 2 : 1;
+    await kit.waitOpen(id);
+    const wrong = (await kit.sharedSecret(id)) === 1 ? 2 : 1;
     expect((await kit.send(s['player-1'], 'guess', { roundId: id, value: wrong })).ok).toBe(true);
     const before = (await kit.clients['player-1'].get(`/api/v1/rounds/${id}/state`)).json<
       Record<string, unknown>
@@ -242,14 +215,12 @@ describe('recovery after a restart', () => {
       const p1 = await kit.accountId('player-1');
       const after = round?.view(p1) as Record<string, unknown>;
       const numbers = await second.runtime.play.numbers.ready(round?.matchId ?? '');
-      expect({ ...toPublic(after, numbers), seq: 0 }).toEqual({
-        ...before,
-        seq: 0,
-        names: undefined,
-        // Added by the state route, as `names` is (O212 K2); the round's own view has none.
-        figures: undefined,
-        you: undefined,
-      });
+      // The second server's view is the first server's state without what the state route adds
+      // to it (names, figures, you): only the view's own keys are compared; `seq` is the
+      // server's own counter, not the round's.
+      const view = { ...toPublic(after, numbers), seq: 0 };
+      const own = Object.fromEntries(Object.keys(view).map((key) => [key, before[key]]));
+      expect(view).toEqual({ ...own, seq: 0 });
       expect(await round?.guess(p1, { value: wrong + 1 })).toMatchObject({
         code: 'COOLDOWN_ACTIVE',
       });

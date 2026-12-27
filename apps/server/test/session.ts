@@ -32,6 +32,25 @@ export async function signIn(
   return clientOf(app, cookie, csrf);
 }
 
+export const MEMBER_PASSWORD = 'a long enough test passphrase';
+
+// A registered account (e-mail `<name>@example.org`) with its session: id, cookie and CSRF token.
+export async function registerMember(app: FastifyInstance, name: string) {
+  const made = await app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/register',
+    payload: { email: `${name}@example.org`, displayName: name, password: MEMBER_PASSWORD },
+  });
+  if (made.statusCode !== 201)
+    throw new Error(`registering ${name} answered ${String(made.statusCode)}`);
+  const value = made.cookies.find((c) => c.name === 'smg_session')?.value ?? '';
+  const cookie = `smg_session=${value}`;
+  const session = (
+    await app.inject({ method: 'GET', url: '/api/v1/session', headers: { cookie } })
+  ).json<{ csrfToken: string; account: { id: string } }>();
+  return { id: session.account.id, csrf: session.csrfToken, cookie };
+}
+
 // The client for a session's cookie and CSRF token; `base` is put before every url (website
 // mode serves the API under its base path).
 export function clientOf(app: FastifyInstance, cookie: string, csrf: string, base = ''): Client {

@@ -8,7 +8,7 @@
  *                 room, with the chat events it received; send a chat message; wait until a
  *                 condition holds (at most 6 s); a PATCH as the admin; remove the chat rows a
  *                 suite made (the lobby room stays, it belongs to the migration).
- * Depends on:     socket.io-client (types), ./session, ./socketKit
+ * Depends on:     socket.io-client (types), ./session, ./socketKit, ./waitKit
  * Used by:        ./chat.integration.test
  * Spec:           docs/spec/09-testing-strategy.md §2; Bingo 12 §7
  */
@@ -17,6 +17,7 @@ import type { Socket } from 'socket.io-client';
 
 import type { Client } from './session.js';
 import type { IntentAnswer, SocketKit } from './socketKit.js';
+import { pollUntil } from './waitKit.js';
 
 type Overrides = Record<string, { value: unknown }>;
 
@@ -80,11 +81,7 @@ export function say(kit: SocketKit, who: InRoom, roomId: string, text: string) {
 }
 
 export async function until(check: () => boolean | Promise<boolean>): Promise<void> {
-  for (let tries = 0; tries < 60; tries += 1) {
-    if (await check()) return;
-    await new Promise((done) => setTimeout(done, 100));
-  }
-  throw new Error('condition not met in time');
+  await pollUntil(async () => check(), Boolean, { ms: 6_000, pollMs: 100 });
 }
 
 export function patchAs(kit: SocketKit, admin: Client, url: string, body: object) {
