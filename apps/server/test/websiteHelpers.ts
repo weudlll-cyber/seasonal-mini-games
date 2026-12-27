@@ -9,8 +9,9 @@
  *                 the proxy's request
  *                 for GET <base>auth/website (peer, `next`, the proxy secret and extra headers
  *                 adjustable), the session cookie of a response, GET /session and a signed-in
- *                 client's write. Adapted from Bingo's websiteHelpers.ts.
- * Depends on:     fastify (types), @smg/contracts (types), ../src/index (types)
+ *                 member's client (`websiteClient`, the local mode's `Client` under the API
+ *                 path). Adapted from Bingo's websiteHelpers.ts.
+ * Depends on:     fastify (types), @smg/contracts (types), ../src/index (types), ./session
  * Used by:        ./websiteFeed.integration.test, ./websiteHealth.integration.test,
  *                 ./websiteIdle.integration.test,
  *                 ./websiteSecurity.integration.test, ./websiteSessions.integration.test,
@@ -22,6 +23,7 @@ import type { PlayerStepView, SessionView } from '@smg/contracts';
 import type { LightMyRequestResponse } from 'fastify';
 
 import type { App } from '../src/index.js';
+import { clientOf, type Client } from './session.js';
 
 export const BASE = '/games/mini-games/';
 export const ORIGIN = 'https://example.org';
@@ -115,18 +117,11 @@ export async function signedIn(app: App, m: Member) {
   return { cookie, session: await sessionOf(app, cookie) };
 }
 
-// A call with the session's cookie and CSRF token, as the client makes it: a GET, or a POST
-// with the payload.
-export function callWith(
+// The client of a signed-in member: cookie and CSRF token on every call, urls under the API
+// path (`get('matches')`, `post('matches/x/join', {})`).
+export function websiteClient(
   app: App,
   who: { readonly cookie: string | null; readonly session: SessionView },
-  path: string,
-  payload?: object,
-) {
-  return app.fastify.inject({
-    method: payload === undefined ? 'GET' : 'POST',
-    url: `${BASE}api/v1/${path}`,
-    headers: { cookie: who.cookie ?? '', 'x-csrf-token': who.session.csrfToken ?? '' },
-    ...(payload === undefined ? {} : { payload }),
-  });
+): Client {
+  return clientOf(app.fastify, who.cookie ?? '', who.session.csrfToken ?? '', `${BASE}api/v1/`);
 }

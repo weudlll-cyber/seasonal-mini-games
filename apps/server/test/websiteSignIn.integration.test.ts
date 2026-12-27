@@ -27,7 +27,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
 import {
   BASE,
-  callWith,
+  websiteClient,
   cookieOf,
   headersOf,
   SECRET,
@@ -205,18 +205,20 @@ describe('the player figure (O212 K2)', () => {
     const host = await signedIn(app(), { id: '33', name: 'Fritz', canHost: 'true' });
     const player = await signedIn(app(), { id: '30', name: 'Fiona', figure: changed });
     expect(await figureOf('30')).toBe(changed);
-    const made = await callWith(app(), host, 'matches', {
+    const asHost = websiteClient(app(), host);
+    const asPlayer = websiteClient(app(), player);
+    const made = await asHost.post('matches', {
       gameId: 'guess-the-number',
       title: 'figures',
       maxPlayers: 10,
     });
     const code = made.json<{ code: string }>().code;
-    expect((await callWith(app(), player, `matches/${code}/join`, {})).statusCode).toBe(204);
-    const details = await callWith(app(), player, `matches/${code}`);
+    expect((await asPlayer.post(`matches/${code}/join`, {})).statusCode).toBe(204);
+    const details = await asPlayer.get(`matches/${code}`);
     const players = details.json<{ players: { name: string; figure?: string }[] }>().players;
     expect(players.find((p) => p.name === 'Fiona')?.figure).toBe(changed);
     expect(players.find((p) => p.name === 'Fritz')?.figure).toBe(figureCode(randomFigure('33')));
-    await callWith(app(), host, `matches/${code}/abort`, { reason: 'test' });
+    await asHost.post(`matches/${code}/abort`, { reason: 'test' });
   });
 });
 
@@ -224,19 +226,21 @@ describe('Discord steps beside the name (O66)', () => {
   it("shows a member's steps in the match players and nobody else's", async () => {
     const host = await signedIn(app(), { id: '20', name: 'Stephan', canHost: 'true' });
     const player = await signedIn(app(), { id: '21', name: 'Petra', steps: STEPS });
-    const made = await callWith(app(), host, 'matches', {
+    const asHost = websiteClient(app(), host);
+    const asPlayer = websiteClient(app(), player);
+    const made = await asHost.post('matches', {
       gameId: 'guess-the-number',
       title: 'steps',
       maxPlayers: 10,
     });
     const code = made.json<{ code: string }>().code;
-    const joined = await callWith(app(), player, `matches/${code}/join`, {});
+    const joined = await asPlayer.post(`matches/${code}/join`, {});
     expect(joined.statusCode).toBe(204);
-    const details = await callWith(app(), player, `matches/${code}`);
+    const details = await asPlayer.get(`matches/${code}`);
     const players = details.json<{ players: { name: string; steps?: unknown }[] }>().players;
     expect(players.find((p) => p.name === 'Petra')?.steps).toEqual(STEPS);
     expect(players.find((p) => p.name === 'Stephan')).not.toHaveProperty('steps');
-    await callWith(app(), host, `matches/${code}/abort`, { reason: 'test' });
+    await asHost.post(`matches/${code}/abort`, { reason: 'test' });
   });
 
   it('shows them on the leaderboard rows, an anonymous visitor reading', async () => {

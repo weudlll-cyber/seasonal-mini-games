@@ -33,7 +33,7 @@ import type { App } from '../src/index.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
 import {
   BASE,
-  callWith,
+  websiteClient,
   ORIGIN,
   sessionOf,
   signedIn,
@@ -101,13 +101,13 @@ async function members() {
     ].map((m) => signedIn(harness.built, m)),
   );
   if (!host || !gone || !locked || !rights || !free) throw new Error('members');
-  const made = await callWith(harness.built, host, 'matches', {
+  const made = await websiteClient(harness.built, host).post('matches', {
     gameId: 'guess-the-number',
     title: 'feed',
     maxPlayers: 10,
   });
   const code = made.json<{ code: string }>().code;
-  await callWith(harness.built, gone, `matches/${code}/join`, {});
+  await websiteClient(harness.built, gone).post(`matches/${code}/join`, {});
   const period = await harness.pool.query<{ id: string }>(
     `INSERT INTO smg.league_entries (period_id, account_id, points, wins, solves, matches)
      SELECT id, $1, 7, 1, 1, 1 FROM smg.leaderboard_periods WHERE kind = 'all_time'
@@ -157,11 +157,11 @@ describe('the account-changes feed (O66)', () => {
     expect(asked.slice(-2)).toEqual(['0', '5']);
     const still = [m.gone, m.locked, m.rights, m.free].map((w) => signedInStill(w.cookie));
     expect(await Promise.all(still)).toEqual([false, false, false, true]);
-    const details = await callWith(harness.built, m.host, `matches/${m.code}`);
+    const details = await websiteClient(harness.built, m.host).get(`matches/${m.code}`);
     const names = details.json<{ players: { name: string }[] }>().players.map((p) => p.name);
     expect(names).toContain('Deleted player');
     expect(names).not.toContain('Goner');
-    const board = await callWith(harness.built, m.host, `leaderboards/${m.periodId}`);
+    const board = await websiteClient(harness.built, m.host).get(`leaderboards/${m.periodId}`);
     expect(board.json<{ rows: unknown[] }>().rows).toEqual([]);
     const kept = await harness.pool.query(
       'SELECT points FROM smg.league_entries WHERE account_id = $1',
@@ -170,7 +170,7 @@ describe('the account-changes feed (O66)', () => {
     expect(kept.rows).toEqual([{ points: 7 }]);
     expect(await rowsOf(m.gone.session.account?.id)).toEqual({ signals: 0, prefs: 0 });
     expect(await rowsOf(m.free.session.account?.id)).toEqual({ signals: 1, prefs: 1 });
-    await callWith(harness.built, m.host, `matches/${m.code}/abort`, { reason: 'test' });
+    await websiteClient(harness.built, m.host).post(`matches/${m.code}/abort`, { reason: 'test' });
     // Five sign-ins, a match and a league row: past the 20 s default under a full parallel run.
   }, 60_000);
 });
