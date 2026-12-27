@@ -6,7 +6,7 @@
  * Responsibility: append one entry per admin write inside a transaction that takes an
  *                 advisory lock, so the chain has one order even with concurrent writers;
  *                 each entry stores the previous hash and its own (packages/domain hashChain).
- *                 IPs are kept as given (truncation after 30 days is backlog). List newest
+ *                 The address arrives already coarse (its /24 or /48, adminGuard). List newest
  *                 first with optional action/actor filters and a cursor; verify the whole chain.
  * Depends on:     @smg/application (AuditLog port), @smg/domain (chainHash, brokenLink), ../db/pool
  * Used by:        ../http/app, ../http/routes/adminAudit

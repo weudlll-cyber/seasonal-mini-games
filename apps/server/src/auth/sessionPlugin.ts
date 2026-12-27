@@ -15,7 +15,7 @@
  *                 it: the handoff, from an allowlisted origin that may hand off a sign-in
  *                 (07 §1; the list as it is now). Limit every session
  *                 to 120 API calls a minute, and requests without a session to 600 a minute
- *                 per address. The cookie's name and attributes are the kit's (03 §3:
+ *                 per address (IPv6 by its /64). The cookie's name and attributes are the kit's (03 §3:
  *                 `__Host-` at the root, `__Secure-` with the base path, plain in development);
  *                 it lives as long as its session.
  *                 Website mode: a cookie that names an ended session of an active account
@@ -41,6 +41,7 @@ import { SESSION_ENDED_HEADER } from '@smg/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 
 import type { DbPool } from '../db/pool.js';
+import { limitKey } from '../http/clientAddress.js';
 import { RATE_RULES } from './rateRules.js';
 import { endedAccountSession, findSession, type NewSession, type Session } from './sessions.js';
 
@@ -105,7 +106,7 @@ export async function registerSessions(
     // A session is limited by its id, a request without one by its address (audit S3).
     const allowed =
       request.session === null
-        ? anonymousLimit.take(request.ip).allowed
+        ? anonymousLimit.take(limitKey(request.ip)).allowed
         : apiLimit.take(request.session.id).allowed;
     if (!allowed) return reply.status(429).send({ code: 'RATE_LIMITED' });
     const path = request.url.split('?')[0] ?? '';

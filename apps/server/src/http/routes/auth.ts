@@ -24,9 +24,16 @@
  * Used by:        ../app, ./handoff (startSession), ./websiteSignIn (openSession), ./devSignIn (endSession)
  * Spec:           docs/spec/05-security-threat-model.md §1, §2; Bingo 05 §2.1; Bingo 03 §2.1, §2.3, §3, §13
  */
-import { FailureBrake, RateLimiter, type SessionEnds, type Attempt } from '@seasonal/kit/server';
+import {
+  FailureBrake,
+  RateLimiter,
+  storedAddress,
+  type SessionEnds,
+  type Attempt,
+} from '@seasonal/kit/server';
 import { DISPLAY_NAME, type SessionView } from '@smg/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { limitKey } from '../clientAddress.js';
 import { signInRequired, tooMany } from './refusals.js';
 import { createHash } from 'node:crypto';
 
@@ -94,7 +101,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthDeps): void {
   app.delete('/api/v1/me', async (request, reply) => deleteMe(request, reply, deps));
   app.post('/api/v1/auth/guest', async (request, reply) => {
     if (!deps.features.guests) return reply.status(404).send({ code: 'NOT_FOUND' });
-    if (!limits.guest.take(request.ip).allowed) return tooMany(reply);
+    if (!limits.guest.take(limitKey(request.ip)).allowed) return tooMany(reply);
     // A guest session lives as long as a player's: 7 days in website mode (T280).
     const days = deps.signInPath === null ? undefined : WEBSITE_SESSION_DAYS;
     const userAgent = request.headers['user-agent'] ?? null;
@@ -105,7 +112,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthDeps): void {
   // Website mode: no registration and no password sign-in (the routes do not exist, 404).
   if (deps.signInPath !== null) return;
   app.post('/api/v1/auth/register', async (request, reply) => {
-    if (!limits.register.take(request.ip).allowed) return tooMany(reply);
+    if (!limits.register.take(limitKey(request.ip)).allowed) return tooMany(reply);
     return register(request, reply, deps);
   });
   app.post('/api/v1/auth/login', async (request, reply) => {
@@ -113,9 +120,9 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AuthDeps): void {
     if (!parsed.success) return reply.status(400).send(LOGIN_FAILED);
     // The brake's key is a hash: never a raw login name before sign-in (the kit's rule).
     const key = createHash('sha256')
-      .update(`${parsed.data.email.toLowerCase()}|${request.ip}`)
+      .update(`${parsed.data.email.toLowerCase()}|${limitKey(request.ip)}`)
       .digest('hex');
-    if (!limits.loginIp.take(request.ip).allowed) return tooMany(reply);
+    if (!limits.loginIp.take(limitKey(request.ip)).allowed) return tooMany(reply);
     // One of the key's places, held while the password is checked (T427, T441).
     const attempt = limits.signInFailures.reserve(key);
     if (attempt === null) return tooMany(reply);
@@ -170,7 +177,7 @@ async function login(
     await recordSignal(deps.pool, {
       accountId: account.id,
       kind: 'loginFailed',
-      detail: request.ip,
+      detail: storedAddress(request.ip) ?? 'no address',
       weight: 1,
     });
   }
@@ -257,7 +264,8 @@ async function deleteMe(request: FastifyRequest, reply: FastifyReply, deps: Auth
   const accountId = request.session?.accountId ?? null;
   if (accountId === null) return signInRequired(reply);
   // The password change's limiter: a deletion checks the password too (O130).
-  if (!deps.passwordLimit.take(`${accountId}|${request.ip}`).allowed) return tooMany(reply);
+  if (!deps.passwordLimit.take(`${accountId}|${limitKey(request.ip)}`).allowed)
+    return tooMany(reply);
   const confirmed = await deletionConfirmed(request, deps, accountId);
   if (confirmed !== 'ok') return reply.status(403).send({ code: confirmed });
   const sessions = await accountSessionIds(deps.pool, accountId);

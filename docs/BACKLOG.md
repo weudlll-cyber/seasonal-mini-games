@@ -54,7 +54,6 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 - S01-7, S01-9, S03-2, S07-21, S08-12, S10-5, S01-8: duplication or patch rows whose cure changes shared shapes or the look; the owner decides which copy is the one.
 - S02-9: embed sandbox on a same-origin host is an unsupported setup, not a defect; a decision.
 - S02-10: ship the real common-password list or drop the ten entries.
-- S02-11: the legacy SHA-256 recovery lookup stays until the owner says no stored code is plain (K27).
 - S03-7: merging `BotPlan` and `BotDraws` changes every seeded Quick Test move.
 - S03-9: `/metrics` fail-open changes the scraper setup; an operations decision.
 - S03-11 (a): public rate limits are their own job. (c) is standalone only (`openRounds.ts:63`; website mode requires `SMG_PUBLIC_URL`, `env.ts:182`).
@@ -76,7 +75,7 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 ### Migration or stored data
 
-- S02-13: a migration drops `ip_prefix`.
+- S02-13: a migration drops `ip_prefix`. The same migration may cut the whole addresses of rows written before `storedAddress` (audit log `ip`, abuse signal `detail`) to their /24 or /48.
 - S03-8: a comment in the immutable migration 0015.
 - S04-23: the view `smg.counted_round_results` needs a migration.
 - S05-1 rest: the `special` value stays in the CHECK of `scheduled_actions.kind`.
@@ -101,7 +100,6 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 ### Kit
 
 - S07-5 follow-on (O324): the games' own input message lines (gtn-message, bd-message, mg-refusal and the others) take the kit's message block with the B1 block round, kit v0.68.0 or later. The web's `Problem` in `components/fields.tsx` stays as it is.
-- S05-13 and S11-9 (owner decision 2026-12-25): the kit drops the legacy recovery-code hash and gets the address-prefix helper; Mini Games adopts both with that kit version, no game change before.
 - S07-3: (a) the sandbox string is kit decision K17; (b) and (c) are not reachable (`packages/contracts/src/settings/platform.ts:201` allows only `^https://`).
 - S02-8 rest: moving the linked-account code into the kit. S24-6: the kit has no width hook for `useBox`. S07-18: the leaderboard neighbourhood keeps its own effect, because the kit's `useApiGet` clears its answer on each request (kit `dist/react/useApiGet.js:41-43`); `useMatch`, `games.ts` and `ExportData` are not loads of that kind.
 - S04-17, S14-4, S20-12: webhook sealing, room and bomb-art colours the kit or a shared package already offers.
