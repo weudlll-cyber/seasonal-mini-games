@@ -14,23 +14,21 @@
  *                 P4 a rejected action changes nothing; P5 folding the emitted events from a
  *                 fresh round gives the live state; P6 every special's effect is the same for
  *                 every player.
- * Depends on:     vitest, fast-check, @smg/game-sdk, ./index
+ * Depends on:     vitest, fast-check, @smg/game-sdk, ./index, ./drive
  * Spec:           docs/spec/09-testing-strategy.md §2, §3 (P1–P6); docs/spec/04-software-architecture.md §4.5
  */
-import type { Emitted, GameEntry, GameModule, RoundRng, SecretMode } from '@smg/game-sdk';
+import type { Emitted, GameEntry, GameModule, SecretMode } from '@smg/game-sdk';
 import { roundRng } from '@smg/game-sdk/crypto';
 import * as fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
 
+import { drive, PLAYERS } from './drive.js';
 import { GAMES } from './index.js';
 
 // Each property plays 100 scripted rounds per game and mode: 1.2–4.3 s alone on the development
 // laptop, so a full run's parallel files would pass 5 s (DECISIONS T206).
 vi.setConfig({ testTimeout: 20_000 });
 
-const PLAYERS = ['p1', 'p2', 'p3'];
-// The secrets are given directly; the round's DRBG still draws what else a game picks.
-const RNG: RoundRng = roundRng(new Uint8Array(32).fill(9));
 const stream = fc.array(fc.tuple(fc.integer({ min: 0, max: 2 }), fc.integer()), {
   maxLength: 40,
 });
@@ -85,23 +83,13 @@ function play<S, A, E, Cfg, Sec>(
   let state = module.createRound(input);
   const events: E[] = [];
   for (const [k, [p, n]] of actions.entries()) {
-    const action = kit.action(n);
-    const act = { playerId: PLAYERS[p] ?? 'p1', receiveSeq: k + 1, receivedAt: k * 1_000, action };
-    const before = structuredClone(state);
-    const code = module.validate(state, act.playerId, action);
-    const ctx = { now: act.receivedAt, cooldownMs: 3_000, secrets, rng: RNG };
-    const decision =
-      code === null ? module.decide(state, act, ctx) : ({ ok: false, code } as const);
-    expect(leaks(decision)).toEqual([]);
-    expect(answerless(decision)).toEqual([]);
-    if (!decision.ok) {
-      expect(state).toEqual(before);
-      continue;
-    }
-    for (const e of decision.events) {
-      events.push(e.event);
-      state = module.evolve(state, e.event);
-    }
+    const turn = { playerId: PLAYERS[p] ?? 'p1', action: kit.action(n), seq: k + 1, at: k * 1_000 };
+    const driven = drive(module, state, secrets, { ...turn, cooldownMs: 3_000 });
+    expect(leaks(driven.decision)).toEqual([]);
+    expect(answerless(driven.decision)).toEqual([]);
+    if (!driven.decision.ok) continue;
+    for (const e of driven.decision.events) events.push(e.event);
+    state = driven.state;
     checkViews(module, state, leaks);
   }
   // Frost holding every answer of the stream: the views carry none, and no comment either.
@@ -151,13 +139,10 @@ function solvedPlayer<S, A, E, Cfg, Sec>(entry: GameEntry<S, A, E, Cfg, Sec>) {
       fc.property(stream, (actions) => {
         let state = module.createRound(input);
         const step = (playerId: string, action: A, k: number): readonly Emitted<E>[] => {
-          if (module.validate(state, playerId, action) !== null) return [];
-          const act = { playerId, receiveSeq: k + 1, receivedAt: k * 1_000, action };
-          const ctx = { now: act.receivedAt, cooldownMs: 3_000, secrets, rng: RNG };
-          const decision = module.decide(state, act, ctx);
-          if (!decision.ok) return [];
-          for (const e of decision.events) state = module.evolve(state, e.event);
-          return decision.events;
+          const turn = { playerId, action, seq: k + 1, at: k * 1_000, cooldownMs: 3_000 };
+          const driven = drive(module, state, secrets, turn);
+          state = driven.state;
+          return driven.decision.ok ? driven.decision.events : [];
         };
         const solving = step('p1', solve(secrets, 'p1'), 0);
         expect(leaks(solving.filter((e) => e.audience !== 'player:p1'))).toEqual([]);

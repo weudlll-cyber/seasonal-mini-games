@@ -19,7 +19,7 @@
  *                 chat.join / chat.leave / chat.send (./chatIntents).
  *                 Adapted from Bingo's intents.ts.
  * Depends on:     zod, @smg/game-sdk (SEASONS), socket.io (types), @seasonal/kit/server (RateLimiter), ../match/*, ./chatIntents,
- *                 ./gateway (types)
+ *                 ./gatewayTypes
  * Used by:        ./gateway
  * Spec:           docs/spec/06-data-model-api-realtime.md §4.1–§4.3; docs/spec/05-security-threat-model.md §5
  */
@@ -32,13 +32,7 @@ import { RateLimiter } from '@seasonal/kit/server';
 import { activePlayers, findMatch, matchById } from '../match/matches.js';
 import { PlayError } from '../match/playError.js';
 import { chatIntent } from './chatIntents.js';
-import type { GatewayDeps, SocketData } from './gateway.js';
-
-export interface IntentContext {
-  readonly socket: Socket;
-  readonly data: SocketData;
-  readonly deps: GatewayDeps;
-}
+import type { IntentContext } from './gatewayTypes.js';
 
 type Answer =
   | { readonly ok: true; readonly data?: unknown }

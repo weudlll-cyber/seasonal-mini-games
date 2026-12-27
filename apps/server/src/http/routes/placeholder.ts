@@ -6,12 +6,13 @@
  * Responsibility: answer GET / with a minimal page the owner can open in the browser
  *                 after `pnpm dev`. In development the dev badge "Mini Games · dev · <port>"
  *                 is embedded (08 §1.1); in production the badge is left out.
- * Depends on:     fastify, ./serverPageStyles
+ * Depends on:     fastify, ../../config/env (DEV_CLIENT_PORT), ./serverPageStyles
  * Used by:        ../app.ts
  * Spec:           docs/spec/10-repository-structure.md §4; Bingo 08 §1.1
  */
 import type { FastifyInstance } from 'fastify';
 
+import { DEV_CLIENT_PORT } from '../../config/env.js';
 import { STYLESHEET_LINK } from './serverPageStyles.js';
 
 interface PlaceholderOptions {
@@ -41,7 +42,7 @@ function renderPage(options: PlaceholderOptions): string {
   <main>
     <section class="card">
       <h1>Seasonal Mini Games</h1>
-      <p>Server is up. In development the player client runs on port 5410.</p>
+      <p>Server is up. In development the player client runs on port ${String(DEV_CLIENT_PORT)}.</p>
       <p><a href="/healthz">/healthz</a> &middot;
          <a href="/readyz">/readyz</a> &middot;
          <a href="/metrics">/metrics</a></p>

@@ -160,43 +160,35 @@ function Rows(p: {
 }): ReactElement {
   const { items, open } = p;
   return (
-    <AdminTable data-testid="sanctions-table">
-      <thead>
-        <tr>
-          {['Player', 'Kind', 'Where', 'Reason', 'By', 'Until', 'Action'].map((h) => (
-            <th key={h} scope="col">
-              {h}
-            </th>
-          ))}
+    <AdminTable
+      data-testid="sanctions-table"
+      head={['Player', 'Kind', 'Where', 'Reason', 'By', 'Until', 'Action']}
+    >
+      {items.map((s) => (
+        <tr key={s.id}>
+          <td>
+            <DisplayName name={s.displayName} />
+          </td>
+          <td>{s.kind}</td>
+          <td>{s.scope === 'global' ? 'every room' : s.scope}</td>
+          <td>{s.reason}</td>
+          <td>{s.by ?? '—'}</td>
+          <td>{until(s)}</td>
+          <td>
+            {s.liftedAt === null ? (
+              <button
+                type="button"
+                className="sk-btn"
+                onClick={() => {
+                  open(liftRequest(s));
+                }}
+              >
+                Lift
+              </button>
+            ) : null}
+          </td>
         </tr>
-      </thead>
-      <tbody>
-        {items.map((s) => (
-          <tr key={s.id}>
-            <td>
-              <DisplayName name={s.displayName} />
-            </td>
-            <td>{s.kind}</td>
-            <td>{s.scope === 'global' ? 'every room' : s.scope}</td>
-            <td>{s.reason}</td>
-            <td>{s.by ?? '—'}</td>
-            <td>{until(s)}</td>
-            <td>
-              {s.liftedAt === null ? (
-                <button
-                  type="button"
-                  className="sk-btn"
-                  onClick={() => {
-                    open(liftRequest(s));
-                  }}
-                >
-                  Lift
-                </button>
-              ) : null}
-            </td>
-          </tr>
-        ))}
-      </tbody>
+      ))}
     </AdminTable>
   );
 }

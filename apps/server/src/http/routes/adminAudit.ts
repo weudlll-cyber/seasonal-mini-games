@@ -15,14 +15,16 @@ import { AuditQuery } from '@smg/contracts';
 import type { FastifyInstance } from 'fastify';
 
 import type { PgAuditLog } from '../../admin/pgAuditLog.js';
-import { permitted } from './adminGuard.js';
+import { permitted, permittedWith } from './adminGuard.js';
 
 export function registerAdminAudit(app: FastifyInstance, audit: PgAuditLog): void {
   app.get('/api/v1/admin/audit', async (request, reply) => {
-    if ((await permitted(request, reply, 'audit.read')) === null) return reply;
-    const parsed = AuditQuery.safeParse(request.query);
-    if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
-    return { items: await audit.list(parsed.data) };
+    const input = await permittedWith(request, reply, 'audit.read', {
+      part: 'query',
+      schema: AuditQuery,
+    });
+    if (input === null) return reply;
+    return { items: await audit.list(input.data) };
   });
   app.get('/api/v1/admin/audit/verify', async (request, reply) => {
     if ((await permitted(request, reply, 'audit.read')) === null) return reply;

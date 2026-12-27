@@ -152,21 +152,10 @@ export function AccountsPage({ rights }: { readonly rights: AccountRights }): Re
       ) : items.length === 0 ? (
         <p>No account matches.</p>
       ) : (
-        <AdminTable data-testid="accounts-table">
-          <thead>
-            <tr>
-              {columns.map((h) => (
-                <th key={h} scope="col">
-                  {h}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((a) => (
-              <Row key={a.id} a={a} rights={rights} open={open} />
-            ))}
-          </tbody>
+        <AdminTable data-testid="accounts-table" head={columns}>
+          {items.map((a) => (
+            <Row key={a.id} a={a} rights={rights} open={open} />
+          ))}
         </AdminTable>
       )}
       {dialog}

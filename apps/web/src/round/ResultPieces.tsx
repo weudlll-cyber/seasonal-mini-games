@@ -10,7 +10,7 @@
  *                 for a game that names best guesses (O110), else every guess in full (T150).
  *                 Used by the kit's frame (./ResultScreen) and the result room (./RoomResult).
  * Depends on:     react, @smg-game/registry/web (types), @smg/contracts, ../shell/router,
- *                 ./ClosestToWinning, ./playerMarks, ./RoundSide, ./roundText
+ *                 ./ClosestToWinning, ./playerMarks, ./PlayerMarker, ./roundText
  * Used by:        ./ResultScreen, ./RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §8, §9, §10; docs/spec/03-seasonal-specials.md §5
  */
@@ -21,7 +21,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { hrefOf } from '../shell/router.js';
 import { ClosestToWinning } from './ClosestToWinning.js';
 import { roundMarks } from './playerMarks.js';
-import { colorsOf } from './RoundSide.js';
+import { colorsOf } from './PlayerMarker.js';
 import { endHeadline, marginText } from './roundText.js';
 
 export interface ResultProps {
@@ -29,8 +29,9 @@ export interface ResultProps {
   readonly game: GameWeb | null;
   readonly viewerKey: string | null;
   readonly standings: readonly MatchStandingView[];
-  // The page's box for the next round, at the result's right (the docked page, O97), if any.
-  readonly next?: ReactNode;
+  // The page's box for the next round, at the result's right (the docked page, O97), if any; it
+  // is drawn as the list's area (`area`) where the result holds it as a docked column.
+  readonly next?: ((area: boolean) => ReactNode) | undefined;
   // The round just ended, by its number in the match (a series'), for the standings' title.
   readonly roundNo?: number | null;
 }

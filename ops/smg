@@ -48,7 +48,7 @@ source "$HERE/lib/release.sh"
   SK_ADMIN_ETC=$SMG_ETC SK_ADMIN_STATE=${SMG_STATE:-/var/lib/smg} SK_ADMIN_ROOT=$SMG_ROOT
   SK_ADMIN_IMAGE_REPO=smg-app SK_ADMIN_IMAGE_KEY=SMG_IMAGE SK_ADMIN_REF_KEY=SMG_REF
   SK_ADMIN_DEFAULT_ENV=$(env_value "$SMG_ETC/install.conf" SMG_ENV)
-  SK_ADMIN_READY_URL=http://127.0.0.1:3100/readyz
+  SK_ADMIN_READY_URL=$SMG_READY_URL
   # Where a restore puts the backup's secret files back (the keys, ./lib/backup.sh).
   SK_ADMIN_SECRETS_DIR=$SMG_KEYS
   # What an update replaces and a rollback puts back, under the install root.

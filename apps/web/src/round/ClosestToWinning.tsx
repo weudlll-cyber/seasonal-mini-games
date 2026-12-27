@@ -13,7 +13,7 @@
  *                 game's history, T150) in place of the rows, as "All placings" opens the
  *                 placings; "Closest only" closes it.
  * Depends on:     react, @smg/contracts, @smg-game/registry/web (types), ./GuessLine
- *                 (GuessValue), ./RoundSide (playerColor), ../season/season (seasonColor),
+ *                 (GuessValue), ./PlayerMarker (playerColor), ../season/season (seasonColor),
  *                 ./closest.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
@@ -25,7 +25,7 @@ import { useState, type CSSProperties, type ReactElement, type ReactNode } from 
 
 import { GuessValue } from './GuessLine.js';
 import { seasonColor } from '../season/season.js';
-import { playerColor } from './RoundSide.js';
+import { playerColor } from './PlayerMarker.js';
 import './closest.css';
 
 // The rows the game words; a row it cannot word is left out.

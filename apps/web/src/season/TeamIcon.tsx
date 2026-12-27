@@ -8,7 +8,7 @@
  *                 name and title, so the name column keeps the width (T212); a player without
  *                 a team yet a dash named "no team yet".
  * Depends on:     react, @smg/contracts, @seasonal/kit/react (SeasonIcon), ./season
- * Used by:        ../match/WaitingArea, ../round/RoundSide
+ * Used by:        ../match/WaitingArea, ../round/PlayersPanel, ../round/TeamTiles
  * Spec:           docs/spec/03-seasonal-specials.md §5; docs/spec/02-game-guess-the-number.md §2
  */
 import { SeasonIcon } from '@seasonal/kit/react';

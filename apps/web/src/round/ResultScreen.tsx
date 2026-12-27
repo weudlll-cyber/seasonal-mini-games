@@ -86,7 +86,7 @@ function OwnResult(p: ResultProps & { readonly game: GameWeb }): ReactElement {
           boxed={!phone}
         />
       </div>
-      {p.next}
+      {p.next?.(false)}
       {phone ? null : <span className="round-own-rows" data-sk-fit-fixed="" aria-hidden="true" />}
     </section>
   );
@@ -124,7 +124,7 @@ export function ResultScreen(props: ResultProps): ReactElement {
       middle={<Guesses state={state} closest={closest} history={part('history')} />}
       more={
         <>
-          {props.next}
+          {props.next?.(false)}
           <Teams state={state} />
           <MatchStandings standings={standings} viewerKey={viewerKey} />
         </>

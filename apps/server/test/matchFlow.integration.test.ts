@@ -19,7 +19,6 @@
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/09-testing-strategy.md §2
  */
 import type { MatchDetailsView } from '@smg/contracts';
-import type { Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { IdleClose } from '../src/match/idleClose.js';
@@ -39,17 +38,6 @@ afterAll(async () => {
     await kit.clients.host.post(`/api/v1/matches/${code}/abort`, { reason: 'test done' });
   await kit.close();
 });
-
-async function watching(code: string, who: readonly Who[]): Promise<Socket[]> {
-  const sockets: Socket[] = [];
-  for (const w of who) {
-    const s = kit.open(kit.clients[w].cookie);
-    expect(await kit.connected(s)).toBe('ok');
-    expect((await kit.send(s, 'match.watch', { code })).ok).toBe(true);
-    sockets.push(s);
-  }
-  return sockets;
-}
 
 async function newRound(code: string): Promise<string> {
   const r = await kit.clients.host.post(`/api/v1/matches/${code}/rounds`, {
@@ -81,8 +69,7 @@ describe('the season team, once per match (O26)', () => {
   it('places a player without a team, then refuses a change on socket and HTTP', async () => {
     const code = await kit.openMatch(['player-1', 'player-2']);
     opened.push(code);
-    const [host, p1] = await watching(code, ['host', 'player-1', 'player-2']);
-    if (host === undefined || p1 === undefined) throw new Error('sockets');
+    const { host, 'player-1': p1 } = await kit.watchAll(code, ['host', 'player-1', 'player-2']);
     const chose = await kit.clients['player-1'].post(`/api/v1/matches/${code}/team`, {
       team: 'spring',
     });
@@ -123,21 +110,6 @@ describe('the season team, once per match (O26)', () => {
   }, 60_000);
 });
 
-// Guesses the shared secret until the round takes it, then waits for the round's end.
-async function win(s: Socket, id: string): Promise<void> {
-  const secrets = await kit.secretsOf(id);
-  const value = secrets.mode === 'shared' ? secrets.value : 0;
-  for (let tries = 0; tries < 80; tries += 1) {
-    if ((await kit.send(s, 'guess', { roundId: id, value })).ok) break;
-    await new Promise((done) => setTimeout(done, 100));
-  }
-  for (let tries = 0; tries < 50; tries += 1) {
-    const st = await kit.clients.host.get(`/api/v1/rounds/${id}/state`);
-    if (st.json<{ status: string }>().status === 'ended') return;
-    await new Promise((done) => setTimeout(done, 100));
-  }
-}
-
 describe('a match without teams (O34)', () => {
   it('refuses team choices and plays its rounds without teams or team points', async () => {
     const made = await kit.clients.host.post('/api/v1/matches', {
@@ -150,8 +122,7 @@ describe('a match without teams (O34)', () => {
     opened.push(code);
     for (const who of ['player-1', 'player-2'] as const)
       await kit.clients[who].post(`/api/v1/matches/${code}/join`, {});
-    const [, p1] = await watching(code, ['host', 'player-1', 'player-2']);
-    if (p1 === undefined) throw new Error('sockets');
+    const { 'player-1': p1 } = await kit.watchAll(code, ['host', 'player-1', 'player-2']);
     const http = await kit.clients['player-1'].post(`/api/v1/matches/${code}/team`, {
       team: 'spring',
     });
@@ -174,7 +145,7 @@ describe('a match without teams (O34)', () => {
     }>();
     expect(state.teamsOn).toBe(false);
     expect(state.roster.map((r) => r.team)).toEqual([null, null, null]);
-    await win(p1, id);
+    await kit.winWith(p1, id);
     expect(Object.values(await teamsOf(code))).toEqual([null, null, null]);
     const after = await details('player-1', code);
     expect(after).toMatchObject({ teamMatch: false, teamStandings: [] });
@@ -185,8 +156,7 @@ describe('a match without teams (O34)', () => {
 describe('End match (O27)', () => {
   it('aborts a round only set up, keeps the ended rounds and shows everyone the summary', async () => {
     const code = await kit.openMatch(['player-1']);
-    const [host] = await watching(code, ['host', 'player-1']);
-    if (host === undefined) throw new Error('sockets');
+    const { host } = await kit.watchAll(code, ['host', 'player-1']);
     const first = await newRound(code);
     expect((await kit.send(host, 'round.start', { roundId: first })).ok).toBe(true);
     expect((await kit.send(host, 'round.end', { roundId: first })).ok).toBe(true);
@@ -241,8 +211,7 @@ describe('the idle close (O28)', () => {
   it('never closes a running round, and aborts a round only set up', async () => {
     const code = await kit.openMatch(['player-1']);
     opened.push(code);
-    const [host] = await watching(code, ['host', 'player-1']);
-    if (host === undefined) throw new Error('sockets');
+    const { host } = await kit.watchAll(code, ['host', 'player-1']);
     const running = await newRound(code);
     expect((await kit.send(host, 'round.start', { roundId: running })).ok).toBe(true);
     const later = Date.now() + 120 * MIN;

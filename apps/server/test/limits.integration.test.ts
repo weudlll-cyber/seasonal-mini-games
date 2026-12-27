@@ -11,7 +11,7 @@
  *                 the host of a match whose host account is gone; sign-ins are braked by their
  *                 failures only (T427). Matches are aborted at the
  *                 end; the settings changed are restored.
- * Depends on:     vitest, ../src/auth/accounts, ./socketKit, ./chatKit, ./session
+ * Depends on:     vitest, ../src/auth/accounts, ./socketKit, ./chatKit, ./session, ./waitKit
  * Spec:           docs/spec/05-security-threat-model.md §5; docs/spec/08-admin-settings.md §4, §6
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -21,10 +21,10 @@ import { guestCookie, setSettings } from './chatKit.js';
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { signIn } from './session.js';
 import { startSocketKit, type SocketKit } from './socketKit.js';
+import { sleep } from './waitKit.js';
 
 let kit: SocketKit;
 const opened: string[] = [];
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 beforeAll(async () => {
   kit = await startSocketKit({}, undefined, Date.now);
@@ -32,7 +32,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   for (const code of opened) {
-    await wait(2_100);
+    await sleep(2_100);
     await kit.clients.host.post(`/api/v1/matches/${code}/abort`, { reason: 'test done' });
   }
   await kit.close();
@@ -68,9 +68,9 @@ describe('the play limits (05 §5)', () => {
     expect(await kit.send(socket, 'round.start', { roundId: id })).toMatchObject({
       code: 'RATE_LIMITED',
     });
-    await wait(2_100);
+    await sleep(2_100);
     expect(await kit.send(socket, 'round.start', { roundId: id })).toMatchObject({ ok: true });
-    await wait(2_100);
+    await sleep(2_100);
     const end = await kit.clients.host.post(`/api/v1/rounds/${id}/end`, {});
     expect(end.statusCode).toBe(200);
   }, 30_000);
@@ -83,7 +83,7 @@ describe('the play limits (05 §5)', () => {
     expect(first.statusCode).toBe(204);
     const second = await p1.post(`/api/v1/matches/${code}/team`, { team: 'autumn' });
     expect(second.statusCode).toBe(429);
-    await wait(5_100);
+    await sleep(5_100);
     const third = await p1.post(`/api/v1/matches/${code}/team`, { team: 'autumn' });
     expect(third.statusCode).toBe(204);
   }, 30_000);
@@ -129,7 +129,7 @@ describe('the host of a match whose host account is gone', () => {
 
 describe('the rounds running at once (08 §4)', () => {
   it('answers SERVER_BUSY beyond the limit and creates the round once one ended', async () => {
-    await wait(2_100);
+    await sleep(2_100);
     const admin = await signIn(kit.harness.built.fastify, 'admin');
     // Room for one more round than the earlier tests left running (their matches end last).
     const running = kit.harness.built.runtime.rounds.running();
@@ -140,15 +140,15 @@ describe('the rounds running at once (08 §4)', () => {
       const first = await match([]);
       const r = await create(first);
       expect(r.statusCode).toBe(201);
-      await wait(2_100);
+      await sleep(2_100);
       const second = await match([]);
       const busy = await create(second);
       expect([busy.statusCode, busy.json<{ code: string }>().code]).toEqual([503, 'SERVER_BUSY']);
-      await wait(2_100);
+      await sleep(2_100);
       const id = r.json<{ id: string }>().id;
       const abort = await kit.clients.host.post(`/api/v1/rounds/${id}/abort`, { reason: 'test' });
       expect(abort.statusCode).toBe(200);
-      await wait(2_100);
+      await sleep(2_100);
       expect((await create(second)).statusCode).toBe(201);
     } finally {
       await restore();

@@ -90,7 +90,7 @@ write_env() {
   # An install made before the recovery key gains it on its next run and keeps it after.
   [[ -n $recovery ]] || recovery=$(secret 32)
   if [[ $SMG_TYPE == website ]]; then
-    public="https://$SMG_WEBSITE_DOMAIN/games/mini-games/" base=/games/mini-games/ site='' tls=''
+    public="https://$SMG_WEBSITE_DOMAIN$SMG_BASE/" base="$SMG_BASE/" site='' tls=''
   else
     public="https://$SMG_ADDRESS/" base=/ site=$SMG_ADDRESS tls=''
     # An IP address gets Caddy's internal CA (browsers warn until a domain is set).

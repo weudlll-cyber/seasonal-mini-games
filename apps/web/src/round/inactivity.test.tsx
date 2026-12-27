@@ -12,7 +12,7 @@
  *                 "timed out"; the host form's limit field takes 0 (off) but not 1–19.
  * Depends on:     vitest, @testing-library/react, @smg/contracts, @smg/game-sdk,
  *                 @smg-game/registry/web, ./fakes, ./InputRow, ./ResultParts, ./RoundLog,
- *                 ./RoundSide, ./roundText, ../match/roundFields
+ *                 ./OthersPanel, ./roundText, ../match/roundFields
  * Spec:           docs/spec/02-game-guess-the-number.md §5.3, §9, §12; docs/spec/09-testing-strategy.md §2
  */
 import { GAME_SCREENS } from '@smg-game/registry/web';
@@ -26,7 +26,7 @@ import { ended } from './fakes.js';
 import { InputRow } from './InputRow.js';
 import { Placings } from './ResultParts.js';
 import { othersLine } from './OthersLine.js';
-import { OthersPanel } from './RoundSide.js';
+import { OthersPanel } from './OthersPanel.js';
 import { endHeadline, platformLine } from './roundText.js';
 
 afterEach(() => {

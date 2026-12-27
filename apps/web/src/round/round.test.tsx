@@ -17,7 +17,7 @@
  *                 refusal and event has its plain sentence (02 §12). The result screen has its
  *                 own tests (./result.test).
  * Depends on:     vitest, @testing-library/react, @smg/contracts, ./fakes, ./CooldownRing,
- *                 ./PlayerName, ./RoundLog, ./RoundScreen, ./RoundSide, ./roundText
+ *                 ./PlayerName, ./RoundLog, ./RoundScreen, ./PlayerMarker, ./TeamTiles, ./roundText
  * Spec:           docs/spec/02-game-guess-the-number.md §7, §9, §11, §12; docs/spec/09-testing-strategy.md §2
  */
 import type { RoundStateView } from '@smg/contracts';
@@ -29,7 +29,8 @@ import { ended } from './fakes.js';
 import { PlayerName } from './PlayerName.js';
 import { RoundLog } from './RoundLog.js';
 import { RoundScreen } from './RoundScreen.js';
-import { playerColor, TeamTiles } from './RoundSide.js';
+import { playerColor } from './PlayerMarker.js';
+import { TeamTiles } from './TeamTiles.js';
 import { codeText, endHeadline, marginText, platformLine } from './roundText.js';
 
 afterEach(() => {

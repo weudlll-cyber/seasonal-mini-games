@@ -27,6 +27,7 @@
 import { FailureBrake, RateLimiter, type SessionEnds, type Attempt } from '@seasonal/kit/server';
 import { DISPLAY_NAME, type SessionView } from '@smg/contracts';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { signInRequired, tooMany } from './refusals.js';
 import { createHash } from 'node:crypto';
 
 import { z } from 'zod';
@@ -254,7 +255,7 @@ async function deletionConfirmed(
 
 async function deleteMe(request: FastifyRequest, reply: FastifyReply, deps: AuthDeps) {
   const accountId = request.session?.accountId ?? null;
-  if (accountId === null) return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+  if (accountId === null) return signInRequired(reply);
   // The password change's limiter: a deletion checks the password too (O130).
   if (!deps.passwordLimit.take(`${accountId}|${request.ip}`).allowed) return tooMany(reply);
   const confirmed = await deletionConfirmed(request, deps, accountId);
@@ -264,8 +265,4 @@ async function deleteMe(request: FastifyRequest, reply: FastifyReply, deps: Auth
   void deps.sessionEnds.end(sessions);
   clearSessionCookie(reply, deps.cookie);
   return reply.status(204).send();
-}
-
-function tooMany(reply: FastifyReply) {
-  return reply.status(429).send({ code: 'RATE_LIMITED' });
 }

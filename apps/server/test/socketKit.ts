@@ -9,11 +9,13 @@
  *                 handshake, send intents with a rising seq, collect every frame a socket
  *                 receives (chat events as `{ chat }`); open a Guess The Number match and let players join; derive a
  *                 running round's secret from its sealed seed, as only the server can, so a
- *                 test can win on purpose; close every socket and the harness at the end.
+ *                 test can win on purpose (`watchAll`, `waitOpen`, `sharedSecret`, `winWith` and
+ *                 `wonRound`, the steps every suite that plays a round took by hand); close every
+ *                 socket and the harness at the end.
  *                 Adapted from Bingo's socketKit.ts.
  * Depends on:     socket.io-client, @smg-game/registry, @smg/domain, @smg/game-sdk/crypto,
  *                 ../src/config/env (the dev origin and the room frame default), ../src/index,
- *                 ./harness, ./session
+ *                 ./harness, ./session, ./waitKit
  * Used by:        the socket integration suites (every `*.integration.test` that opens a
  *                 socket), ./authzSetup, ./chatKit and ./leagueKit; ./websiteIdle.integration.test
  *                 takes only listening, socketOpener and connectedOf (a website-mode harness
@@ -29,6 +31,7 @@ import { DEV_CLIENT_ORIGIN, ROOM_FRAME_MS_DEFAULT } from '../src/config/env.js';
 import { attachGateway } from '../src/index.js';
 import { startHarness, stopHarness, type Harness } from './harness.js';
 import { signIn, type Client } from './session.js';
+import { sleep } from './waitKit.js';
 
 // The suites play Guess The Number, the registry's first game; its secrets are numbers.
 type Secrets =
@@ -57,6 +60,21 @@ export interface SocketKit {
   nextSeq(): number;
   // A Guess The Number match of the host with the given players joined.
   openMatch(players: readonly Who[]): Promise<string>;
+  // One connected socket per player, each watching the match.
+  watchAll<W extends Who>(code: string, who: readonly W[]): Promise<Record<W, Socket>>;
+  // Waits until the round's `opensAt` has passed.
+  waitOpen(roundId: string): Promise<void>;
+  // The one secret of a shared round.
+  sharedSecret(roundId: string): Promise<number>;
+  // Guesses the shared secret over the socket until the round takes it, then waits until the
+  // round is announced as ended (its result is written with RoundEnded).
+  winWith(socket: Socket, roundId: string): Promise<void>;
+  // A round of the match, the host and player-1 watching, started with the special off, won by
+  // `winner` (over the socket or HTTP); the round's id. The sockets are closed at the end.
+  wonRound(
+    code: string,
+    by: { winner: 'host' | 'player-1'; via: 'socket' | 'http' },
+  ): Promise<string>;
   accountId(who: Who): Promise<string>;
   // The player's number in a match, as every public answer names them (T104).
   numberOf(code: string, who: Who): Promise<string>;
@@ -136,6 +154,71 @@ export async function listening(harness: Harness) {
   return { io, url: `http://127.0.0.1:${String(port)}/play` };
 }
 
+interface RoundState {
+  readonly opensAt: number;
+  readonly status: string;
+}
+
+// The steps a suite takes to play a round, over the kit's clients, sockets and intents.
+function roundSteps(
+  harness: Harness,
+  clients: Record<Who, Client>,
+  opener: ReturnType<typeof socketOpener>,
+  send: SocketKit['send'],
+): Pick<SocketKit, 'watchAll' | 'waitOpen' | 'sharedSecret' | 'winWith' | 'wonRound'> {
+  const stateOf = async (roundId: string) =>
+    (await clients.host.get(`/api/v1/rounds/${roundId}/state`)).json<RoundState>();
+  const watchAll: SocketKit['watchAll'] = async (code, who) => {
+    const sockets: Record<string, Socket> = {};
+    for (const w of who) {
+      const s = opener.open(clients[w].cookie);
+      if ((await connectedOf(s)) !== 'ok') throw new Error(`${w} did not connect`);
+      if (!(await send(s, 'match.watch', { code })).ok) throw new Error(`${w} cannot watch`);
+      sockets[w] = s;
+    }
+    return sockets;
+  };
+  const waitOpen: SocketKit['waitOpen'] = async (roundId) => {
+    await sleep((await stateOf(roundId)).opensAt - Date.now() + 50);
+  };
+  const sharedSecret: SocketKit['sharedSecret'] = async (roundId) => {
+    const secrets = await secretsFrom(harness, roundId);
+    return secrets.mode === 'shared' ? secrets.value : 0;
+  };
+  const winWith: SocketKit['winWith'] = async (socket, roundId) => {
+    const value = await sharedSecret(roundId);
+    for (let tries = 0; tries < 80; tries += 1) {
+      if ((await send(socket, 'guess', { roundId, value })).ok) break;
+      await sleep(100);
+    }
+    for (let tries = 0; tries < 50; tries += 1) {
+      if ((await stateOf(roundId)).status === 'ended') return;
+      await sleep(100);
+    }
+  };
+  const wonRound: SocketKit['wonRound'] = async (code, { winner, via }) => {
+    const sockets = await watchAll(code, ['host', 'player-1']);
+    const started = await clients.host.post(`/api/v1/matches/${code}/rounds`, {
+      settings: { 'round.cooldownS': 3, 'round.countdownS': 3, 'round.specialOn': false },
+      season: 'spring',
+      startNow: true,
+    });
+    const id = started.json<{ id: string }>().id;
+    await waitOpen(id);
+    const value = await sharedSecret(id);
+    const answer =
+      via === 'http'
+        ? (
+            await clients[winner].post(`/api/v1/rounds/${id}/guesses`, { value })
+          ).json<IntentAnswer>()
+        : await send(sockets[winner], 'guess', { roundId: id, value });
+    if (!answer.ok) throw new Error(`the guess was refused: ${JSON.stringify(answer)}`);
+    for (const s of Object.values(sockets)) s.disconnect();
+    return id;
+  };
+  return { watchAll, waitOpen, sharedSecret, winWith, wonRound };
+}
+
 export async function startSocketKit(
   overrides: Record<string, string> = {},
   games?: readonly InstalledGame[],
@@ -154,15 +237,17 @@ export async function startSocketKit(
   const opener = socketOpener(url);
   let seq = 0;
   const nextSeq = (): number => (seq += 1);
+  const send: SocketKit['send'] = (s, t, data, at = nextSeq()) =>
+    s.emitWithAck('intent', { t, seq: at, data }) as Promise<IntentAnswer>;
   return {
     harness,
     clients,
     open: opener.open,
     connected: connectedOf,
-    send: (s, t, data, at = nextSeq()) =>
-      s.emitWithAck('intent', { t, seq: at, data }) as Promise<IntentAnswer>,
+    send,
     frames: opener.frames,
     nextSeq,
+    ...roundSteps(harness, clients, opener, send),
     openMatch: async (players) => {
       const r = await clients.host.post('/api/v1/matches', {
         gameId: 'guess-the-number',

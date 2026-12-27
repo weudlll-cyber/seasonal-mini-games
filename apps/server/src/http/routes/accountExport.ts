@@ -16,6 +16,7 @@
  */
 import { RateLimiter } from '@seasonal/kit/server';
 import type { FastifyInstance } from 'fastify';
+import { signInRequired, tooMany } from './refusals.js';
 
 import { accountExport } from '../../auth/accountExport.js';
 import { RATE_RULES } from '../../auth/rateRules.js';
@@ -25,9 +26,9 @@ export function registerAccountExport(app: FastifyInstance, deps: { readonly poo
   const limit = new RateLimiter(RATE_RULES.loginAccountIp);
   app.get('/api/v1/me/export', async (request, reply) => {
     const accountId = request.session?.accountId ?? null;
-    if (accountId === null) return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+    if (accountId === null) return signInRequired(reply);
     if (!limit.take(`${accountId}|${request.ip}`).allowed) {
-      return reply.status(429).send({ code: 'RATE_LIMITED' });
+      return tooMany(reply);
     }
     const data = await accountExport(deps.pool, accountId, new Date());
     if (data === null) return reply.status(404).send({ code: 'NOT_FOUND' });

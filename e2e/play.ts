@@ -18,7 +18,7 @@
  *                 the round ends or the player
  *                 solved — exactly as a person reading the screen would.
  *                 Matches are aborted at the end, never deleted (CLAUDE.md).
- * Depends on:     @playwright/test, ./testStack, @seasonal/kit/testing
+ * Depends on:     @playwright/test, ./play/stage (openHostConsole), ./testStack, @seasonal/kit/testing
  * Used by:        the journey specs (./rounds.spec, ./specials.spec, ./players.spec, ...), the
  *                 helpers ./guessGames, ./mindGames and ./focusPanels, ./sweepScreens
  * Spec:           docs/spec/09-testing-strategy.md §4; docs/spec/02-game-guess-the-number.md §12
@@ -32,6 +32,7 @@ import {
 } from '@playwright/test';
 import { DESKTOP } from '@seasonal/kit/testing';
 
+import { openHostConsole } from './play/stage.js';
 import { CLIENT_URL } from './testStack.js';
 
 export type Who = 'host' | 'admin' | 'player-1' | 'player-2' | 'player-3' | 'guest';
@@ -49,16 +50,21 @@ export const FROM_THE_PAGE = { 'sec-fetch-site': 'same-origin' };
 // The browser's pixel ratio: 1, or SK_SWEEP_DPR where a sweep looks at the owner's 150 % screen (O221).
 export const DPR = Number(process.env['SK_SWEEP_DPR'] || 1);
 
+// Signs a context in as that person (a guest session, or the development sign-in).
+export async function devSignIn(ctx: BrowserContext, who: Who): Promise<void> {
+  const [path, data] =
+    who === 'guest' ? ['api/v1/auth/guest', {}] : ['api/v1/dev/sign-in', { as: who }];
+  const r = await ctx.request.post(path, { data, headers: FROM_THE_PAGE });
+  expect(r.ok(), `${who} signed in`).toBe(true);
+}
+
 export async function person(browser: Browser, who: Who, viewport = DESKTOP): Promise<Person> {
   const ctx = await browser.newContext({
     baseURL: `${CLIENT_URL}/`,
     viewport,
     deviceScaleFactor: DPR,
   });
-  const [path, data] =
-    who === 'guest' ? ['api/v1/auth/guest', {}] : ['api/v1/dev/sign-in', { as: who }];
-  const r = await ctx.request.post(path, { data, headers: FROM_THE_PAGE });
-  expect(r.ok(), `${who} signed in`).toBe(true);
+  await devSignIn(ctx, who);
   const page = await ctx.newPage();
   await page.goto('./');
   return { who, ctx, page };
@@ -138,9 +144,7 @@ export async function fitsScreen(page: Page): Promise<void> {
 
 // The host menu open: the round form or the running round's controls (O16).
 export async function hostMenu(host: Person): Promise<void> {
-  const panel = host.page.getByTestId('host-console');
-  if (!(await panel.isVisible())) await host.page.getByTestId('host-menu').click();
-  await expect(panel).toBeVisible();
+  await expect(await openHostConsole(host.page)).toBeVisible();
 }
 
 // The host ends the running round from the menu. The secret's end may reach the host only now:

@@ -26,7 +26,7 @@
  *                 read-only one at its reading cursor (./readCursor, O140), and a click or tap
  *                 reports the tile; nothing here sends anything (05 §3.1).
  * Depends on:     react, @smg/game-sdk (formatNumber), @smg/ui (PlayerMark, highlight),
- *                 @smg-game/seasonal-target (types, helpers), ./heat, ./readCursor,
+ *                 @smg-game/seasonal-target (types, helpers), ./gridProps, ./heat, ./readCursor,
  *                 ./tileHighlight, ./words
  * Used by:        ./TargetInput, ./Loupe, ./PlayerPanel, ./SpectatorPanel, ./ResultPanel
  * Spec:           docs/spec/02d-game-seasonal-target.md §6, §8, §9, §11
@@ -38,51 +38,17 @@ import {
   wholeMap,
   type Area,
   type Cell,
-  type MapSize,
   type Quarter,
-  type QuarterPair,
 } from '@smg-game/seasonal-target';
 import { formatNumber } from '@smg/game-sdk';
 import { PlayerMark, useHighlight, type MarkView } from '@smg/ui';
-import {
-  useId,
-  type CSSProperties,
-  type KeyboardEvent,
-  type MouseEvent,
-  type ReactElement,
-  type Ref,
-} from 'react';
+import { useId, type CSSProperties, type MouseEvent, type ReactElement } from 'react';
 
+import type { TileGridProps } from './gridProps.js';
 import { NO_TILE, stepOf, tileKey, tileLabel, type Tile } from './heat.js';
 import { useGridKeys } from './readCursor.js';
 import { playerFacts } from './tileHighlight.js';
 import { ARROWS } from './words.js';
-
-export interface TileGridProps {
-  readonly map: MapSize;
-  // The cells drawn: the whole grid, or the loupe's window.
-  readonly shown?: Area;
-  // The target area; tiles outside it are dimmed. Null: nothing is dimmed.
-  readonly area: Area | null;
-  // Spring's two quarters, or null.
-  readonly quarters: QuarterPair | null;
-  readonly fallen: readonly Cell[];
-  readonly tiles: ReadonlyMap<string, Tile>;
-  // Every player's tag and marker by key (O62).
-  readonly marks: Readonly<Record<string, MarkView>>;
-  readonly numbers: boolean;
-  // Tiles of 20 px or more: the first guesser's tag in the corner.
-  readonly tags: boolean;
-  readonly label: string;
-  // How the grid is sized (./tiles.css): filling its box (the stage, the spectator's and the
-  // result's box), or the loupe's large tiles.
-  readonly variant: 'board' | 'loupe';
-  readonly selected?: Cell | null;
-  readonly target?: Cell | null;
-  readonly gridRef?: Ref<HTMLDivElement>;
-  readonly onTile?: (cell: Cell) => void;
-  readonly onKeyDown?: (e: KeyboardEvent<HTMLDivElement>) => void;
-}
 
 const range = (low: number, high: number): number[] =>
   Array.from({ length: high - low + 1 }, (_, i) => low + i);

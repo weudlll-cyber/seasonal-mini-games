@@ -14,7 +14,7 @@
  *                 the setting's own check (O74), the rest under the table.
  *                 Below the table the document's history with diffs and rollback (./History).
  * Depends on:     react, @smg/contracts, @smg/game-sdk (types), ../ConfirmDialog, ../http,
- *                 ../TextInput, ./History, ./SettingRow, ./settingText
+ *                 ../AdminTable, ../Tabs, ../TextInput, ./History, ./SettingRow, ./settingText
  * Used by:        ../App
  * Spec:           docs/spec/08-admin-settings.md §1–§6; Bingo 11 §1
  */
@@ -29,6 +29,7 @@ import { History } from './History.js';
 import { SettingRow } from './SettingRow.js';
 import { documentName } from './settingText.js';
 import { AdminTable } from '../AdminTable.js';
+import { Tabs } from '../Tabs.js';
 
 type Draft = Record<string, SettingOverride>;
 const COLUMNS = [
@@ -78,33 +79,22 @@ function Table({
   // The keys this account may change (the server named them from its permissions).
   const editable = new Set(doc.editable);
   return (
-    <AdminTable data-testid="settings-table">
-      <thead>
-        <tr>
-          {COLUMNS.map((h) => (
-            <th key={h} scope="col">
-              {h}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {doc.defs.map((def) => (
-          <SettingRow
-            key={def.key}
-            def={def}
-            value={doc.values[def.key]}
-            override={draft[def.key] ?? {}}
-            editable={editable.has(def.key)}
-            unavailable={doc.unavailable?.[def.key]}
-            inEffect={doc.inEffect?.[def.key]}
-            problem={problem?.key === def.key ? problem.text : undefined}
-            change={(o) => {
-              setDraft((d) => ({ ...d, [def.key]: o }));
-            }}
-          />
-        ))}
-      </tbody>
+    <AdminTable data-testid="settings-table" head={COLUMNS}>
+      {doc.defs.map((def) => (
+        <SettingRow
+          key={def.key}
+          def={def}
+          value={doc.values[def.key]}
+          override={draft[def.key] ?? {}}
+          editable={editable.has(def.key)}
+          unavailable={doc.unavailable?.[def.key]}
+          inEffect={doc.inEffect?.[def.key]}
+          problem={problem?.key === def.key ? problem.text : undefined}
+          change={(o) => {
+            setDraft((d) => ({ ...d, [def.key]: o }));
+          }}
+        />
+      ))}
     </AdminTable>
   );
 }
@@ -224,21 +214,12 @@ export function SettingsPage(): ReactElement {
   return (
     <div className="smg-stack">
       <h1>Settings</h1>
-      <nav className="admin-tabs" aria-label="Documents">
-        {ids.map((d) => (
-          <button
-            key={d}
-            type="button"
-            className="sk-btn"
-            aria-pressed={d === id}
-            onClick={() => {
-              setId(d);
-            }}
-          >
-            {documentName(d)}
-          </button>
-        ))}
-      </nav>
+      <Tabs
+        label="Documents"
+        tabs={ids.map((d) => ({ id: d, label: documentName(d) }))}
+        open={id}
+        onOpen={setId}
+      />
       {id === null ? null : <Document key={id} id={id} />}
     </div>
   );

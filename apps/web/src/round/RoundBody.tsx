@@ -10,7 +10,7 @@
  *                 bottom the special line, the game's compact panel, the round's guesses and
  *                 the dock; in individual mode the Others panel
  *                 under the game's panel (the other players' guesses and who solved,
- *                 ./RoundSide, T260; its "+N more", like the phone's others line, opens the
+ *                 ./OthersPanel, T260; its "+N more", like the phone's others line, opens the
  *                 Players panel, O110). A phone: the info line under the bar (its
  *                 sheet holds the game's panel), the game's board, the round's guesses
  *                 filling the height that is left (in individual mode under the "Others"
@@ -26,7 +26,7 @@
  * Depends on:     react, @smg/contracts, @smg-game/registry/web,
  *                 @seasonal/kit/react (ScrollBox, useFitScale, useScrollTabStop),
  *                 ../live/useRound, ./FocusPanel,
- *                 ./InfoParts, ./InputRow, ./playerMarks, ./RoundLog, ./RoundSide,
+ *                 ./InfoParts, ./InputRow, ./playerMarks, ./RoundLog, ./OthersPanel,
  *                 ./SceneHead, ./SpecialBanner, ./panels, ./useComposition
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §7, §11, §12, §12.1; docs/spec/03-seasonal-specials.md §6
@@ -49,7 +49,7 @@ import { PhoneLine, RoundGamePanel, SpecialLine } from './InfoParts.js';
 import { InputRow } from './InputRow.js';
 import { roundMarks } from './playerMarks.js';
 import { RoundLog } from './RoundLog.js';
-import { OthersPanel } from './RoundSide.js';
+import { OthersPanel } from './OthersPanel.js';
 import { SceneHead } from './SceneHead.js';
 import { bannerOf, eventBanner } from './SpecialBanner.js';
 import { actionWords } from './roundText.js';

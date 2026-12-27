@@ -21,7 +21,7 @@
  *                 (`data-layout`). A scene game's container on a phone says "More below" where it
  *                 scrolls inside itself (round 22; ./roundScene.css).
  * Depends on:     react, @smg/contracts, ../chat/chatArrivals, ./FocusBar, ./FocusPanel,
- *                 ./RoundSide, ./panels, @seasonal/kit/react (useFullscreen, usePanels, useScrollHint,
+ *                 ./PlayersPanel, ./panels, @seasonal/kit/react (useFullscreen, usePanels, useScrollHint,
  *                 DockView), ./focus.css
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/07-integration.md §2
@@ -34,7 +34,7 @@ import { useRef, type CSSProperties, type ReactElement, type ReactNode } from 'r
 import { ChatArrivals, HostChatSight, useChatArrivals } from '../chat/chatArrivals.js';
 import { FocusBar } from './FocusBar.js';
 import { FocusPanel } from './FocusPanel.js';
-import { PlayersPanelBody } from './RoundSide.js';
+import { PlayersPanelBody } from './PlayersPanel.js';
 import type { PanelId, Panels } from './panels.js';
 import '@seasonal/kit/scroll-box.css';
 import './focus.css';

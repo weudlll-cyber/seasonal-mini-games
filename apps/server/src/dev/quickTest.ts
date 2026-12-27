@@ -21,7 +21,7 @@
  *                 match without teams, and its bots play by the seed's plans, some by pre-picks
  *                 (./phasedBots, 09 §4.2). Development builds only (the route exists only with
  *                 SMG_DEV=1).
- * Depends on:     node:crypto, @smg/game-sdk (crypto), ../match/*, ../round/liveRound (types), ../http/routes/quickTest (QuickTestBody, a type), ./bots, ./demoMatch, ./phasedBots
+ * Depends on:     node:crypto, @smg/game-sdk (crypto), ../match/*, ../round/liveRound (types), ../http/routes/quickTestBody (QuickTestBody, a type), ./bots, ./demoMatch, ./phasedBots
  * Used by:        ../http/routes/quickTest
  * Spec:           docs/spec/11-roadmap.md (phase 1 Quick Test); docs/spec/09-testing-strategy.md §1, §5
  */
@@ -37,7 +37,7 @@ import { roundRng } from '@smg/game-sdk/crypto';
 
 import { currentRoundId, matchById, openMatch, type MatchRow } from '../match/matches.js';
 import type { Play } from '../match/play.js';
-import type { QuickTestBody } from '../http/routes/quickTest.js';
+import type { QuickTestBody } from '../http/routes/quickTestBody.js';
 import type { LiveRound } from '../round/liveRound.js';
 import { runBots, seededDraws } from './bots.js';
 import { DEMO_NAMES } from './demoMatch.js';

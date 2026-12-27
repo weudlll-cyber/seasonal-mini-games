@@ -16,12 +16,14 @@
  */
 import { RoundSettingsError, type SettingsService } from '@smg/application';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { refuse, tooMany } from './refusals.js';
 
 import { findMatch, type MatchRow } from '../../match/matches.js';
+import { rememberNext } from '../../match/nextSettings.js';
 import type { Play } from '../../match/play.js';
-import { rememberNext, type SeriesRunner } from '../../match/series.js';
+import type { SeriesRunner } from '../../match/series.js';
 import type { GuessLimits } from '../../round/guessLimits.js';
-import { createRoundBody, hostOf, tooFast } from './rounds.js';
+import { createRoundBody, hostOf } from './rounds.js';
 import { settingsRefusal } from './settingsBody.js';
 
 interface SeriesRouteDeps {
@@ -48,7 +50,7 @@ async function hostMatch(
   }
   // The next round's settings and its start are host round commands (05 §5).
   if (match.hostId !== null && !deps.limits.allowHost(match.hostId)) {
-    await tooFast(reply);
+    await tooMany(reply);
     return null;
   }
   return match;
@@ -70,9 +72,7 @@ export function registerSeriesRoutes(app: FastifyInstance, deps: SeriesRouteDeps
       deps.play.rounds.checkSettings(match.gameId, doc.overrides, body.data.settings);
     } catch (error) {
       if (!(error instanceof RoundSettingsError)) throw error;
-      return reply
-        .status(422)
-        .send({ code: error.code, detail: error.message, field: error.field });
+      return refuse(reply, error.code, { detail: error.message, field: error.field });
     }
     const season = body.data.season ?? null;
     await rememberNext(deps.pool, match.id, { choices: body.data.settings, season });

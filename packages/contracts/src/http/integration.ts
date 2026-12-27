@@ -13,14 +13,14 @@
  *                 (07 §1: open matches, the current round of a match, the current season board
  *                 with the team board, a round's result), which carry display names only, and
  *                 the embed config the client checks postMessage origins against.
- * Depends on:     zod, ./boards, ./play (shapes reused)
+ * Depends on:     zod, ./boards (shapes reused), ./teams (season name)
  * Used by:        ../index, apps/server, apps/admin, apps/embed-loader (message names)
  * Spec:           docs/spec/07-integration.md §1, §3.2, §4; Bingo 07 §2.2, §3, §5, §7
  */
 import { z } from 'zod';
 
 import type { LeaderboardRowView, TeamLeagueRowView } from './boards.js';
-import type { SeasonName } from './play.js';
+import type { SeasonName } from './teams.js';
 
 export const HandoffBody = z.object({ token: z.string().min(20).max(4_096) }).strict();
 

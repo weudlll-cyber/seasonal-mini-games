@@ -16,6 +16,15 @@
 SMG_ROOT=${SMG_ROOT:-/opt/smg}
 SMG_ETC=${SMG_ETC:-/etc/smg}
 SMG_BACKUPS=${SMG_BACKUPS:-/var/backups/smg}
+# The one place the repository is named: the clone URL (install.sh) and the release image
+# (release.sh) are made from it.
+SMG_GITHUB_REPO=${SMG_GITHUB_REPO:-weudlll-cyber/seasonal-mini-games}
+# The app's port inside its container, its readiness address there, and the path it is served
+# under behind a website's proxy (no trailing slash). The compose and Caddy files carry the port
+# too, as text of their own.
+SMG_CONTAINER_PORT=3100
+SMG_READY_URL=http://127.0.0.1:$SMG_CONTAINER_PORT/readyz
+SMG_BASE=/games/mini-games
 SMG_CHANGES=0
 SMG_DRY_RUN=${SMG_DRY_RUN:-0}
 SMG_TMP_PATHS=()
@@ -115,7 +124,7 @@ compose() {
 wait_ready() {
   local env=$1 i
   for i in $(seq 1 90); do
-    if compose "$env" exec -T app wget -qO- http://127.0.0.1:3100/readyz >/dev/null 2>&1; then
+    if compose "$env" exec -T app wget -qO- "$SMG_READY_URL" >/dev/null 2>&1; then
       info "  the app is ready (after ${i}x2 s)"
       return 0
     fi

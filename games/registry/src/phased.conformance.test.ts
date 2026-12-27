@@ -11,19 +11,16 @@
  *                 kept) and, with anyone's late actions changed, the spectator view stay
  *                 identical at `releasedBefore = t − D`. A variant of the fixture that shows
  *                 one live count must fail P7, so the check is known to bite.
- * Depends on:     vitest, fast-check, @smg/game-sdk, ./index, ./phasedFixture
+ * Depends on:     vitest, fast-check, @smg/game-sdk, ./index, ./drive, ./phasedFixture
  * Spec:           docs/spec/09-testing-strategy.md §3 (P7); docs/spec/04-software-architecture.md §4.8
  */
 import type { GameEntry } from '@smg/game-sdk';
-import { roundRng } from '@smg/game-sdk/crypto';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
+import { drive, PLAYERS } from './drive.js';
 import { GAMES, type InstalledGame } from './index.js';
 import { sidesEntry, sidesGame } from './phasedFixture.js';
-
-const PLAYERS = ['p1', 'p2', 'p3'];
-const RNG = roundRng(new Uint8Array(32).fill(7));
 
 interface Timed {
   readonly playerId: string;
@@ -54,30 +51,12 @@ function playOut<S, A, E, Cfg, Sec>(entry: GameEntry<S, A, E, Cfg, Sec>, timed: 
   const { secrets } = kit.sentinels(input);
   let state = module.createRound(input);
   const events: E[] = [];
-  let seq = 0;
-  for (const t of timed) {
-    const action = kit.action(t.n);
-    const before = structuredClone(state);
-    if (module.validate(state, t.playerId, action) !== null) {
-      expect(state).toEqual(before);
-      continue;
-    }
-    seq += 1;
-    const act = { playerId: t.playerId, receiveSeq: seq, receivedAt: t.receivedAt, action };
-    const decision = module.decide(state, act, {
-      now: t.receivedAt,
-      cooldownMs: 0,
-      secrets,
-      rng: RNG,
-    });
-    if (!decision.ok) {
-      expect(state).toEqual(before);
-      continue;
-    }
-    for (const e of decision.events) {
-      events.push(e.event);
-      state = module.evolve(state, e.event);
-    }
+  for (const [k, t] of timed.entries()) {
+    const turn = { playerId: t.playerId, action: kit.action(t.n), seq: k + 1, at: t.receivedAt };
+    const driven = drive(module, state, secrets, { ...turn, cooldownMs: 0 });
+    if (!driven.decision.ok) continue;
+    for (const e of driven.decision.events) events.push(e.event);
+    state = driven.state;
   }
   return { state, events, input };
 }

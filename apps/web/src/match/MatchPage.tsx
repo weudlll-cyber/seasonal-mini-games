@@ -112,13 +112,15 @@ const nextBox = (match: MatchDetailsView, live: RoundLive, reload: () => void) =
 // What a docked result holds at its right: Mind Games' next-round box (O97), or for a result room
 // the waiting area that stood beside the result ("Next round", the players and their teams,
 // joining or leaving; O214 N5), without the chat, which is docked.
-function afterNext(lobby: LobbyProps, live: RoundLive): ReactElement {
+function afterNext(lobby: LobbyProps, live: RoundLive): (area: boolean) => ReactElement {
   const { match, refresh } = lobby;
-  return GAME_SCREENS[match.gameId]?.ownResult === true ? (
-    nextBox(match, live, refresh)
-  ) : (
-    <Side {...lobby} after />
-  );
+  // `area`: the result holds it as a docked column, ending with its list (the kit's list area).
+  return (area) =>
+    GAME_SCREENS[match.gameId]?.ownResult === true ? (
+      nextBox(match, live, refresh)
+    ) : (
+      <Side {...lobby} after area={area} />
+    );
 }
 
 // Where the chat sits in this phase. A game that docks its chat under the round (O97, O109) has

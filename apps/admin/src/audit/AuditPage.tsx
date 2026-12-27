@@ -28,33 +28,23 @@ function AuditTable({ items }: { readonly items: readonly AuditEntryView[] }): R
     <AdminTable
       wrap={{ tabIndex: 0, role: 'region', 'aria-label': 'Audit entries' }}
       data-testid="audit-table"
+      head={['When', 'Who', 'Action', 'Target', 'Change']}
     >
-      <thead>
-        <tr>
-          {['When', 'Who', 'Action', 'Target', 'Change'].map((h) => (
-            <th key={h} scope="col">
-              {h}
-            </th>
-          ))}
+      {items.map((e) => (
+        <tr key={e.id}>
+          <td>{new Date(e.occurredAt).toLocaleString()}</td>
+          <td>
+            {e.actor ?? 'system'} <small className="smg-muted">{e.actorRoles.join(', ')}</small>
+          </td>
+          <td>{e.action}</td>
+          <td>
+            {e.targetType} {e.targetId ?? ''}
+          </td>
+          <td>
+            <code className="admin-diff">{JSON.stringify(e.diff)}</code>
+          </td>
         </tr>
-      </thead>
-      <tbody>
-        {items.map((e) => (
-          <tr key={e.id}>
-            <td>{new Date(e.occurredAt).toLocaleString()}</td>
-            <td>
-              {e.actor ?? 'system'} <small className="smg-muted">{e.actorRoles.join(', ')}</small>
-            </td>
-            <td>{e.action}</td>
-            <td>
-              {e.targetType} {e.targetId ?? ''}
-            </td>
-            <td>
-              <code className="admin-diff">{JSON.stringify(e.diff)}</code>
-            </td>
-          </tr>
-        ))}
-      </tbody>
+      ))}
     </AdminTable>
   );
 }

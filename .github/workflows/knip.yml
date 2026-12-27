@@ -12,7 +12,7 @@
 #                 change of its own, or the config learns why it is not one.
 # A game changes: the cron minute (its own), and nothing else; what knip should know about the
 #                 game goes into its knip.json. Here: minute 47 (the sweep has 3:30, the browsers
-#                 2:30) and setup-node at the repository's own pin (v7.2.0, Renovate #68).
+#                 2:30) and the repository's own setup action (.github/actions/setup, which holds the pins).
 # Source:         seasonal-kit docs/templates/knip.yml (v0.56.0)
 name: knip
 
@@ -33,12 +33,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - uses: ./.github/actions/setup
         with:
-          node-version-file: .nvmrc
-          package-manager-cache: false
-      - run: pnpm install --frozen-lockfile --ignore-scripts
+          cache: 'false'
+          ignore-scripts: 'true'
       # Reports only: the findings as a table in the run's summary and as lines in the log.
       - name: knip (report only)
         run: |

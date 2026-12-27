@@ -4,7 +4,7 @@ Everything in this repository is English: code, comments, commit messages and do
 
 ## Setup
 
-Node 22 or newer (see `.nvmrc`) and pnpm (`corepack enable`, or `npm install -g pnpm`).
+The Node version in `.nvmrc` and pnpm (`corepack enable`, or `npm install -g pnpm`).
 
 ```sh
 pnpm install   # also installs the git hooks (lefthook)

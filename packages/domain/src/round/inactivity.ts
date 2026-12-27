@@ -14,11 +14,11 @@
  *                 out player no longer blocks the end, and a round with nobody left ends.
  *                 Pure: times come from the state, so a replay or a late timer gives the same
  *                 deadlines and the same log.
- * Depends on:     ./specials (Frost's delay), ./types
+ * Depends on:     ./seasonOn (Frost's delay), ./types
  * Used by:        ./evolve, ./guess, ./lifecycle, ../index, apps/server (views)
  * Spec:           docs/spec/02-game-guess-the-number.md §5.3, §8; docs/spec/04-software-architecture.md §5.1
  */
-import { frostDelay } from './specials.js';
+import { frostDelay } from './seasonOn.js';
 import type { EndReason, RosterEntry, RoundState } from './types.js';
 
 export interface InactivityDeadline {

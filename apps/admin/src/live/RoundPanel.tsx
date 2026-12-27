@@ -141,21 +141,10 @@ function Players({
 }): ReactElement {
   const keys = [...new Set([...view.roster.map((r) => r.playerKey), ...view.players])];
   return (
-    <AdminTable data-testid="round-players">
-      <thead>
-        <tr>
-          {headings(view).map((h) => (
-            <th key={h} scope="col">
-              {h}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {keys.map((key) => (
-          <PlayerRow key={key} k={key} view={view} rights={rights} open={open} />
-        ))}
-      </tbody>
+    <AdminTable data-testid="round-players" head={headings(view)}>
+      {keys.map((key) => (
+        <PlayerRow key={key} k={key} view={view} rights={rights} open={open} />
+      ))}
     </AdminTable>
   );
 }

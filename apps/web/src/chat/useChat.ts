@@ -16,11 +16,12 @@
  *                 lobby's chat opened signed out, T370); while the session loads nothing is
  *                 asked, and once it changes the room is asked again.
  *                 The server decides every refusal; the client only words it.
- * Depends on:     react, @smg/contracts (views), ../shell/http, ../shell/session, ../live/socket,
+ * Depends on:     react, @seasonal/kit/react (useApiGet), @smg/contracts (views), ../shell/http, ../shell/session, ../live/socket,
  *                 ./chatText
  * Used by:        ./ChatPanel, ../match/MatchPage
  * Spec:           docs/spec/07-integration.md §2; Bingo 06 §7
  */
+import { useApiGet } from '@seasonal/kit/react';
 import type { ChatConfigView, ChatEventView, ChatMessageView, ChatRoomView } from '@smg/contracts';
 import {
   useCallback,
@@ -38,23 +39,13 @@ import { chatCodeText } from './chatText.js';
 
 const PROVIDERS = new Set(['none', 'builtin', 'hostEmbed']);
 
+const NO_CHAT: ChatConfigView = { provider: 'none', hostChatUrl: null };
+
 export function useChatConfig(): ChatConfigView | null {
-  const [config, setConfig] = useState<ChatConfigView | null>(null);
-  useEffect(() => {
-    let live = true;
-    api<ChatConfigView>('/chat/config')
-      .then((c) => {
-        if (live)
-          setConfig(PROVIDERS.has(c.provider) ? c : { provider: 'none', hostChatUrl: null });
-      })
-      .catch(() => {
-        if (live) setConfig({ provider: 'none', hostChatUrl: null });
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
-  return config;
+  const loaded = useApiGet<ChatConfigView>(api, '/chat/config');
+  if (loaded.kind === 'idle' || loaded.kind === 'loading') return null;
+  // A refused load, or a provider this client does not know, is no chat.
+  return loaded.kind === 'ready' && PROVIDERS.has(loaded.value.provider) ? loaded.value : NO_CHAT;
 }
 
 export type ChatTarget =

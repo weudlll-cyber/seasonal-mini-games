@@ -17,7 +17,7 @@
  *                 own secret; "timed out" beside a player out of time, O71; each name through
  *                 ./PlayerName with its Discord steps, 07 §7; ./OthersLine),
  *                 which a banner never replaces (a desktop has the info column's Others panel
- *                 instead, ./RoundSide, T260); `all`, the guesses with every event,
+ *                 instead, ./OthersPanel, T260); `all`, the guesses with every event,
  *                 where each special's line always stays (the Log panel). Rows are one line
  *                 (./GuessLine); on a phone the newest row's comment shows under it and a tap
  *                 on a row shows or hides its own. `logSize`: the whole list's count, for the
@@ -102,7 +102,7 @@ const leastRows = (role: RoundStateView['role']): number => (role === 'player' ?
 const LIST_IDS = { main: 'guess-list', all: 'all-list' } as const;
 
 // The others' line shows in individual mode on a phone only; a desktop's info column has
-// them as the Others panel (./RoundSide, T260).
+// them as the Others panel (./OthersPanel, T260).
 const showsOthers = (p: LogProps): boolean =>
   p.kind === 'main' && p.phone && p.state.secretMode === 'individual';
 

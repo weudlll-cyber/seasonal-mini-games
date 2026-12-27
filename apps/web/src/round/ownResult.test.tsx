@@ -70,7 +70,7 @@ describe('a game that draws its own result', () => {
         game={game}
         viewerKey="v"
         standings={standings}
-        next={<p>The next round's box</p>}
+        next={() => <p>The next round's box</p>}
         roundNo={2}
       />,
     );

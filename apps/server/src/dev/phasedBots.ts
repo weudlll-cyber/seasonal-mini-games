@@ -24,6 +24,8 @@ import type { BotPlan } from './bots.js';
 
 // Every round a series may have (08 §3.4, `mind.rounds` at most 20); later ones are never asked.
 const PREPICK_ROUNDS = 20;
+// A bot's first move comes at least this long before the entry window closes.
+const ENTRY_END_MARGIN_MS = 500;
 
 // The bots' draws and first moves in round `roundIndex` of the match.
 export function botPlan(seed: Uint8Array, roundIndex: number, plan: PhasePlan): BotPlan {
@@ -34,8 +36,8 @@ export function botPlan(seed: Uint8Array, roundIndex: number, plan: PhasePlan): 
       const draws = drbg(key, 'pick');
       return (n) => draws.nextInt(n);
     },
-    // At least half a second before the entry window closes.
-    firstAfterMs: (key) => drbg(key, 'entry').nextInt(Math.max(1, plan.entryEndMs - 500)),
+    firstAfterMs: (key) =>
+      drbg(key, 'entry').nextInt(Math.max(1, plan.entryEndMs - ENTRY_END_MARGIN_MS)),
   };
 }
 

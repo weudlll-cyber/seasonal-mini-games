@@ -57,16 +57,10 @@ async function match(gameId: string): Promise<{ code: string; sockets: Record<Wh
   });
   const code = r.json<{ code: string }>().code;
   opened.push(code);
-  const sockets = {} as Record<Who, Socket>;
   for (const who of WHO) {
     if (who !== 'host') await kit.clients[who].post(`/api/v1/matches/${code}/join`, {});
-    const s = kit.open(kit.clients[who].cookie);
-    expect(await kit.connected(s)).toBe('ok');
-    const watched = await kit.send(s, 'match.watch', { code });
-    expect(watched, `${who} watches ${code} (${String(r.statusCode)})`).toMatchObject({ ok: true });
-    sockets[who] = s;
   }
-  return { code, sockets };
+  return { code, sockets: await kit.watchAll(code, WHO) };
 }
 
 const rows = (d: Details) => d.standings.map((s) => [s.rank, s.name, s.points]);
@@ -161,8 +155,7 @@ describe('equal match totals in another game', () => {
         startNow: true,
       });
       const id = round.json<{ id: string }>().id;
-      const secrets = await kit.secretsOf(id);
-      const value = secrets.mode === 'shared' ? secrets.value : 0;
+      const value = await kit.sharedSecret(id);
       await until(
         () => kit.send(sockets[winner], 'guess', { roundId: id, value }),
         (a) => a.ok,

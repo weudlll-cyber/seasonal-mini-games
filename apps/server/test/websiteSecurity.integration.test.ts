@@ -37,7 +37,7 @@ import { until } from './chatKit.js';
 import { buildOn, startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
 import {
   BASE,
-  callWith,
+  websiteClient,
   cookieOf,
   headersOf,
   sessionOf,
@@ -206,7 +206,7 @@ describe('what website mode switches off (O66)', () => {
         password: 'x',
       }),
       await post(website(), 'auth/login', { email: 'a@b.cd', password: 'x' }),
-      await callWith(website(), await guestSession(), 'me/password', {
+      await websiteClient(website(), await guestSession()).post('me/password', {
         current: 'x',
         next: 'y',
       }),
@@ -229,11 +229,13 @@ describe('guests (O66)', () => {
     const guest = await guestSession();
     expect(guest.session.permissions).toEqual(['match.watch']);
     for (const path of ['matches', 'leaderboards', 'games', 'seasons/current']) {
-      expect([path, (await callWith(website(), guest, path)).statusCode]).toEqual([path, 200]);
+      const read = await websiteClient(website(), guest).get(path);
+      expect([path, read.statusCode]).toEqual([path, 200]);
     }
+    const asGuest = websiteClient(website(), guest);
     const refused = [
-      await callWith(website(), guest, 'matches', { gameId: 'guess-the-number' }),
-      await callWith(website(), guest, 'me/matches'),
+      await asGuest.post('matches', { gameId: 'guess-the-number' }),
+      await asGuest.get('me/matches'),
     ];
     expect(refused.map((r) => [r.statusCode, r.json<{ code: string }>().code])).toEqual([
       [401, 'SIGN_IN_REQUIRED'],
@@ -270,7 +272,8 @@ describe("the website's chat (07 §2)", () => {
 describe('the admin app in website mode (T222, T240)', () => {
   const documentOf = async (id: string) => {
     const admin = await signedIn(website(), { id: '9', name: 'Ada', roles: 'admin' });
-    return (await callWith(website(), admin, `admin/settings/${id}`)).json<SettingsDocumentView>();
+    const read = await websiteClient(website(), admin).get(`admin/settings/${id}`);
+    return read.json<SettingsDocumentView>();
   };
 
   it('leaves the linked-chat rule out of the security document', async () => {

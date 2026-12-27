@@ -107,6 +107,7 @@ function usePages(periodId: string, game: string | null) {
 function useNeighbourhood(periodId: string, game: string | null): readonly LeaderboardRowView[] {
   const signedIn = useSession().session?.account != null;
   const [rows, setRows] = useState<readonly LeaderboardRowView[]>([]);
+  // Not useApiGet: the kit shows nothing for a new path, here the previous rows stay until the answer.
   useEffect(() => {
     if (!signedIn) return;
     let current = true;

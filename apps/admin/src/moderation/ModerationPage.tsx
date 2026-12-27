@@ -7,12 +7,13 @@
  *                 and bans (./SanctionsPanel), a room's slow mode and lock and the word lists
  *                 (./RoomsPanel). A server whose chat is not the builtin one answers
  *                 CHAT_DISABLED, which the panels show in plain words.
- * Depends on:     react, ./ReportsPanel, ./SanctionsPanel, ./RoomsPanel
+ * Depends on:     react, ../Tabs, ./ReportsPanel, ./SanctionsPanel, ./RoomsPanel
  * Used by:        ../App
  * Spec:           docs/spec/07-integration.md §2; Bingo 11 §3.5; Bingo 05 §3
  */
 import { useState, type ReactElement } from 'react';
 
+import { Tabs } from '../Tabs.js';
 import { ReportsPanel } from './ReportsPanel.js';
 import { RoomsPanel } from './RoomsPanel.js';
 import { SanctionsPanel } from './SanctionsPanel.js';
@@ -29,21 +30,7 @@ export function ModerationPage(): ReactElement {
   return (
     <div className="smg-stack">
       <h1>Moderation</h1>
-      <nav className="admin-tabs" aria-label="Moderation">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className="sk-btn"
-            aria-pressed={t.id === tab}
-            onClick={() => {
-              setTab(t.id);
-            }}
-          >
-            {t.label}
-          </button>
-        ))}
-      </nav>
+      <Tabs label="Moderation" tabs={TABS} open={tab} onOpen={setTab} />
       {tab === 'reports' ? <ReportsPanel /> : null}
       {tab === 'sanctions' ? <SanctionsPanel /> : null}
       {tab === 'rooms' ? <RoomsPanel /> : null}

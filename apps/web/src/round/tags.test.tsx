@@ -11,7 +11,7 @@
  *                 their rows are marked 'on', the others 'off'; the Players panel shows the
  *                 same marker and tag; the result's placings take part in the highlight (T211).
  * Depends on:     vitest, @testing-library/react, @smg/contracts, @smg/game-sdk, @smg/ui,
- *                 ./fakes, ./RoundLog, ./RoundSide
+ *                 ./fakes, ./RoundLog, ./PlayersPanel
  * Spec:           docs/spec/02d-game-seasonal-target.md §11
  */
 import type { RoundStateView } from '@smg/contracts';
@@ -23,7 +23,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ended } from './fakes.js';
 import { Placings } from './ResultParts.js';
 import { RoundLog } from './RoundLog.js';
-import { PlayersPanelBody } from './RoundSide.js';
+import { PlayersPanelBody } from './PlayersPanel.js';
 
 afterEach(() => {
   act(() => {

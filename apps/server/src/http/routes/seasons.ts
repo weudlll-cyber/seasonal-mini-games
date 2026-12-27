@@ -17,7 +17,7 @@ import { z } from 'zod';
 
 import type { DbPool } from '../../db/pool.js';
 import type { Seasons } from '../../seasons/seasons.js';
-import { permitted } from './adminGuard.js';
+import { permitted, permittedWith } from './adminGuard.js';
 
 const dayBody = z.object({ day: z.iso.date(), token: z.string().trim().min(1).max(40) }).strict();
 
@@ -71,40 +71,41 @@ function registerHalvingDayRoutes(app: FastifyInstance, deps: SeasonRouteDeps): 
   });
 
   app.post('/api/v1/admin/halving-days', async (request, reply) => {
-    const actor = await permitted(request, reply, 'season.manage');
-    if (actor === null) return reply;
-    const body = dayBody.safeParse(request.body);
-    if (!body.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
+    const input = await permittedWith(request, reply, 'season.manage', dayBody);
+    if (input === null) return reply;
+    const { actor, data } = input;
     // An admin entry replaces a feed entry for the same day and token (07 §5).
     await pool.query(
       `INSERT INTO smg.halving_days (day, token, source, created_by) VALUES ($1, $2, 'admin', $3)
        ON CONFLICT (day, token) DO UPDATE SET source = 'admin', created_by = $3`,
-      [body.data.day, body.data.token, actor.accountId],
+      [data.day, data.token, actor.accountId],
     );
     await audit.append(actor, {
       action: 'halvingDay.add',
       targetType: 'halvingDay',
-      targetId: `${body.data.day}/${body.data.token}`,
-      diff: body.data,
+      targetId: `${data.day}/${data.token}`,
+      diff: data,
     });
     return reply.status(204).send();
   });
 
   app.delete('/api/v1/admin/halving-days/:day/:token', async (request, reply) => {
-    const actor = await permitted(request, reply, 'season.manage');
-    if (actor === null) return reply;
-    const params = dayBody.safeParse(request.params);
-    if (!params.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
+    const input = await permittedWith(request, reply, 'season.manage', {
+      part: 'params',
+      schema: dayBody,
+    });
+    if (input === null) return reply;
+    const { actor, data } = input;
     const r = await pool.query('DELETE FROM smg.halving_days WHERE day = $1 AND token = $2', [
-      params.data.day,
-      params.data.token,
+      data.day,
+      data.token,
     ]);
     if (r.rowCount === 0) return reply.status(404).send({ code: 'NOT_FOUND' });
     await audit.append(actor, {
       action: 'halvingDay.remove',
       targetType: 'halvingDay',
-      targetId: `${params.data.day}/${params.data.token}`,
-      diff: params.data,
+      targetId: `${data.day}/${data.token}`,
+      diff: data,
     });
     return reply.status(204).send();
   });

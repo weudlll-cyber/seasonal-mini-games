@@ -11,10 +11,9 @@
  *                 with "by staff (reason)" for its players and is audited with the reason; a
  *                 removed result leaves the match standings, the team standings and the
  *                 league board, once, only after the end, audited. Every match is aborted.
- * Depends on:     vitest, socket.io-client (types), ./harness, ./session, ./socketKit
+ * Depends on:     vitest, ./harness, ./session, ./socketKit
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.2; Bingo 11 §3.2
  */
-import type { Socket } from 'socket.io-client';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { SUITE_TIMEOUT_MS } from './harness.js';
@@ -36,19 +35,11 @@ afterAll(async () => {
   await kit.close();
 });
 
-const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
-
 // A match of the host with these players, everyone watching, and a started shared round.
 async function runningRound(players: readonly Who[]) {
   const code = await kit.openMatch(players);
   opened.push(code);
-  const sockets: Partial<Record<Who, Socket>> = {};
-  for (const who of ['host', ...players] as Who[]) {
-    const s = kit.open(kit.clients[who].cookie);
-    expect(await kit.connected(s)).toBe('ok');
-    expect((await kit.send(s, 'match.watch', { code })).ok).toBe(true);
-    sockets[who] = s;
-  }
+  const sockets = await kit.watchAll(code, ['host', ...players]);
   const r = await kit.clients.host.post(`/api/v1/matches/${code}/rounds`, {
     settings: { 'round.countdownS': 3, 'round.specialOn': false },
     season: 'spring',
@@ -56,27 +47,8 @@ async function runningRound(players: readonly Who[]) {
   });
   expect(r.statusCode).toBe(201);
   const id = r.json<{ id: string }>().id;
-  const opensAt = (await kit.clients.host.get(`/api/v1/rounds/${id}/state`)).json<{
-    opensAt: number;
-  }>().opensAt;
-  await wait(Math.max(0, opensAt - Date.now()) + 50);
+  await kit.waitOpen(id);
   return { code, id, sockets };
-}
-
-// Guesses the shared secret as `winner` until accepted, then waits for the announced end.
-async function won(id: string, socket: Socket | undefined): Promise<void> {
-  if (socket === undefined) throw new Error('the winner watches');
-  const secrets = await kit.secretsOf(id);
-  const value = secrets.mode === 'shared' ? secrets.value : 0;
-  for (let tries = 0; tries < 80; tries += 1) {
-    if ((await kit.send(socket, 'guess', { roundId: id, value })).ok) break;
-    await wait(100);
-  }
-  for (let tries = 0; tries < 50; tries += 1) {
-    const st = await kit.clients.host.get(`/api/v1/rounds/${id}/state`);
-    if (st.json<{ status: string }>().status === 'ended') return;
-    await wait(100);
-  }
 }
 
 interface StaffView {
@@ -181,9 +153,9 @@ describe('staff actions on a running round', () => {
       [view.match.id, p1],
     );
     expect(rows.rows[0]?.state).toBe('kicked');
-    expect(
-      (await kit.send(sockets['player-1'] as Socket, 'guess', { roundId: id, value: 1 })).code,
-    ).toBe('NOT_IN_ROUND');
+    expect((await kit.send(sockets['player-1'], 'guess', { roundId: id, value: 1 })).code).toBe(
+      'NOT_IN_ROUND',
+    );
     // Joining again is refused with its own reason, not as a full match.
     const again = await kit.clients['player-1'].post(`/api/v1/matches/${code}/join`, {});
     expect(again.statusCode).toBe(409);
@@ -238,7 +210,7 @@ describe('removing a round result', () => {
   it('leaves the standings, the team standings and the league board, once', async () => {
     const players: Who[] = ['player-1', 'player-2', 'player-3'];
     const { code, id, sockets } = await runningRound(players);
-    await won(id, sockets['player-1']);
+    await kit.winWith(sockets['player-1'], id);
     for (const s of Object.values(sockets)) s.disconnect();
     const p1 = await kit.accountId('player-1');
     // The public standings name the player by number; staff routes keep the account id (T104).

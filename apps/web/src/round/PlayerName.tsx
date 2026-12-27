@@ -13,9 +13,9 @@
  *                 element, so it stands beside the name and the steps go under both.
  * Depends on:     react, @seasonal/kit/react (StepBadges), @smg/contracts (PlayerStepView),
  *                 @smg/ui (Bust, KeptName), ./playerName.css
- * Used by:        ./ResultParts, ./MatchStandings, ./RoundStandings, ./RoundSide (the Players
+ * Used by:        ./ResultParts, ./MatchStandings, ./RoundStandings, ./PlayersPanel (the Players
  *                 panel), ./OthersLine (the others' line), ../match/WaitingArea,
- *                 ../chat/ChatRoom; figureOf by ./ResultParts, ./RoundSide
+ *                 ../chat/ChatRoom; figureOf by ./ResultParts, ./PlayersPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12; docs/spec/07-integration.md §7
  */
 import { StepBadges } from '@seasonal/kit/react';

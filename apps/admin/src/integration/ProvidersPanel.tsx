@@ -10,16 +10,17 @@
  *                 changed, its pinned key kept (DECISIONS T175); Remove through the confirm
  *                 dialog. A write that needs a fresh two-factor check gets it from ../StepUp.
  * Depends on:     react, @smg/contracts (provider view), ../ConfirmDialog (type), ../http,
- *                 ./form, ./ProviderForm, ./useListed
+ *                 ../AdminTable, ./form, ./ProviderForm, ./useListed
  * Used by:        ./IntegrationPage
  * Spec:           docs/spec/07-integration.md §1; Bingo 07 §2.1; Bingo 11 §1
  */
 import type { IdentityProviderView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
 
+import { AdminTable } from '../AdminTable.js';
 import type { ConfirmRequest } from '../ConfirmDialog.js';
 import { api } from '../http.js';
-import { NewOrForm, Table } from './form.js';
+import { NewOrForm } from './form.js';
 import { mappingText, ProviderForm } from './ProviderForm.js';
 import { useListed } from './useListed.js';
 
@@ -138,11 +139,11 @@ export function ProvidersPanel(): ReactElement {
       {providers === null ? <p className="smg-muted">Loading…</p> : null}
       {providers?.length === 0 ? <p>No identity provider yet.</p> : null}
       {providers === null || providers.length === 0 ? null : (
-        <Table head={HEAD}>
+        <AdminTable head={HEAD}>
           {providers.map((v) => (
             <Row key={v.id} provider={v} edit={setEditing} open={list.open} enable={enable} />
           ))}
-        </Table>
+        </AdminTable>
       )}
       <NewOrForm
         label="New identity provider"

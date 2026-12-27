@@ -150,11 +150,13 @@ const envSchema = z.object({
 
 export type Env = z.infer<typeof envSchema>;
 
-// The development player client's origin (its dev port is 5410); the tests' sockets come from it.
-export const DEV_CLIENT_ORIGIN = 'http://localhost:5410';
+// The development player client's port and origin; the tests' sockets come from the origin, the
+// placeholder page names the port.
+export const DEV_CLIENT_PORT = 5410;
+export const DEV_CLIENT_ORIGIN = `http://localhost:${String(DEV_CLIENT_PORT)}`;
 const DEV_ORIGINS = [
   DEV_CLIENT_ORIGIN,
-  'http://127.0.0.1:5410',
+  `http://127.0.0.1:${String(DEV_CLIENT_PORT)}`,
   'http://localhost:5411',
   'http://127.0.0.1:5411',
 ];

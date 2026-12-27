@@ -16,8 +16,8 @@
  *                 Development-only parts (quick sign-in, Quick Test, bots) follow Vite's DEV
  *                 flag, so production builds leave them out; the local preview's build sets
  *                 VITE_SMG_DEMO=1 to keep the Quick Test with its demo match (kit K171).
- * Depends on:     react-dom, @seasonal/kit (CSS), @smg/ui (CSS), ./shell/*, ./embed/EmbedShell,
- *                 ./shell/RootErrorBoundary, ./shell/pageErrorLog
+ * Depends on:     react-dom, @seasonal/kit (CSS), @smg/ui (CSS), ./shell/* (quickTestBuilt),
+ *                 ./embed/EmbedShell, ./shell/RootErrorBoundary, ./shell/pageErrorLog
  * Spec:           Bingo 01 §13; Bingo 15 WP-12; docs/spec/07-integration.md §1
  */
 // The kit's shared parts first; the game's own tokens and styles build on them.
@@ -45,6 +45,7 @@ import { AppShell } from './shell/AppShell.js';
 import { redeemHandoffLanding } from './shell/handoffLanding.js';
 import { parseRoute } from './shell/router.js';
 import { watchPageErrors } from './shell/pageErrorLog.js';
+import { QUICK_TEST_BUILT } from './shell/quickTestBuilt.js';
 import { RootErrorBoundary } from './shell/RootErrorBoundary.js';
 import { SessionProvider } from './shell/session.js';
 
@@ -66,7 +67,7 @@ void redeemHandoffLanding().finally(() => {
           {first.name === 'embed' ? (
             <EmbedShell first={first} />
           ) : (
-            <AppShell dev={import.meta.env.DEV || import.meta.env.VITE_SMG_DEMO === '1'} />
+            <AppShell dev={QUICK_TEST_BUILT} />
           )}
         </SessionProvider>
       </RootErrorBoundary>

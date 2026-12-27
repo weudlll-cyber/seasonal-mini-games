@@ -23,8 +23,8 @@
  *                 also when a round ends or is aborted, so pages load the new standings.
  *                 Chat events go to `chat:<roomId>` as `chat` frames (ChatEventView).
  *                 Adapted from Bingo's gateway.ts.
- * Depends on:     socket.io, @fastify/cookie (parse), node:http, ../auth/*, ../chat/chat (types), ../match/*, ../round/*,
- *                 ./intents, ./inOrder, ./perKeyAtMost, ./roomFrames
+ * Depends on:     socket.io, @fastify/cookie (parse), node:http, ../auth/*, ../match/*,
+ *                 ./gatewayTypes, ./intents, ./inOrder, ./perKeyAtMost, ./roomFrames
  * Used by:        ../main, test/*
  * Spec:           docs/spec/06-data-model-api-realtime.md §4; docs/spec/04-software-architecture.md §4.8, §5.2
  */
@@ -33,51 +33,14 @@ import type { Server as HttpServer } from 'node:http';
 import { fastifyCookie } from '@fastify/cookie';
 import { Server, type Socket } from 'socket.io';
 
-import type { SessionEnds } from '@seasonal/kit/server';
 import { findSession, type Session } from '../auth/sessions.js';
-import type { Chat } from '../chat/chat.js';
-import type { DbPool } from '../db/pool.js';
-import type { MetricsHandle } from '../http/routes/metrics.js';
 import type { Play } from '../match/play.js';
 import { toPublic } from '../match/publicIds.js';
-import type { GuessLimits } from '../round/guessLimits.js';
+import type { GatewayDeps, IntentContext, SocketData } from './gatewayTypes.js';
 import { inOrder } from './inOrder.js';
+import { envelopeOf, guessIntent, handleIntent, type IntentType } from './intents.js';
 import { perKeyAtMost } from './perKeyAtMost.js';
 import { roomFrames, type RoomFrame } from './roomFrames.js';
-import {
-  envelopeOf,
-  guessIntent,
-  handleIntent,
-  type IntentContext,
-  type IntentType,
-} from './intents.js';
-
-export interface GatewayDeps {
-  readonly pool: DbPool;
-  readonly play: Play;
-  readonly limits: GuessLimits;
-  readonly chat: Chat;
-  readonly cookieName: string;
-  readonly allowedOrigins: readonly string[];
-  // The embed allowlist (Bingo 07 §3.4): its sites may open the socket too.
-  readonly embeds: { allows(origin: string): boolean };
-  // "/ws" standalone, "/games/mini-games/ws" behind the website.
-  readonly path: string;
-  readonly sessionEnds: SessionEnds;
-  // The window over which a round's room frames are merged (./roomFrames, T49).
-  readonly roomFrameMs: number;
-  // Metrics (Bingo 08 §6): open sockets, intents by type and result, clock-sync round trips.
-  readonly sockets?: MetricsHandle['sockets'];
-}
-
-export interface SocketData {
-  session: Session;
-  lastSeq: number;
-  // Watched matches: match id → the player key this socket counts as there (or null).
-  rooms: Map<string, string | null>;
-  // Joined chat rooms (ids).
-  chats: Set<string>;
-}
 
 type Ack = (answer: unknown) => void;
 

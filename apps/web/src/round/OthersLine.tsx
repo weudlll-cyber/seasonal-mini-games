@@ -10,7 +10,7 @@
  *                 every player and their count (the kit's `useWholeItems`, O110); a line breaks between two
  *                 players, never inside one, and on a short phone screen beside a board the
  *                 line has one line's room (../round.css, O141). The whole line is its title.
- * Depends on:     react, @seasonal/kit/react, @smg/contracts, ./PlayerName, ./RoundSide (guessCount)
+ * Depends on:     react, @seasonal/kit/react, @smg/contracts, ./PlayerName, ./roundText (guessCount)
  * Used by:        ./RoundLog
  * Spec:           docs/spec/02-game-guess-the-number.md §12
  */
@@ -19,7 +19,7 @@ import type { RoundStateView } from '@smg/contracts';
 import { Fragment, type ReactElement } from 'react';
 
 import { PlayerName } from './PlayerName.js';
-import { guessCount } from './RoundSide.js';
+import { guessCount } from './roundText.js';
 
 // Individual mode: the other players and their guess counts, the first with its unit
 // ("8 guesses", then "5"), and "timed out" for a player out of the round (O71); empty when

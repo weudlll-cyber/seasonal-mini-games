@@ -16,7 +16,7 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { quickTestBody } from './quickTest.js';
+import { quickTestBody } from './quickTestBody.js';
 import { createRoundBody } from './rounds.js';
 import { settingsRefusal } from './settingsBody.js';
 

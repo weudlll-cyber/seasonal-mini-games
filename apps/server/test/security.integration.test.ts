@@ -229,24 +229,7 @@ describe('lifetimes, headers and metrics', () => {
 async function wonRound(): Promise<{ code: string; id: string }> {
   const code = await kit.openMatch(['player-1']);
   opened.push(code);
-  for (const who of ['host', 'player-1'] as const) {
-    const s = kit.open(kit.clients[who].cookie);
-    expect(await kit.connected(s)).toBe('ok');
-    expect((await kit.send(s, 'match.watch', { code })).ok).toBe(true);
-  }
-  const r = await kit.clients.host.post(`/api/v1/matches/${code}/rounds`, {
-    settings: { 'round.cooldownS': 3, 'round.countdownS': 3, 'round.specialOn': false },
-    season: 'spring',
-    startNow: true,
-  });
-  const id = r.json<{ id: string }>().id;
-  const state = await kit.clients['player-1'].get(`/api/v1/rounds/${id}/state`);
-  const opensAt = state.json<{ opensAt: number }>().opensAt;
-  await new Promise((done) => setTimeout(done, Math.max(0, opensAt - Date.now()) + 50));
-  const secrets = await kit.secretsOf(id);
-  const value = secrets.mode === 'shared' ? secrets.value : 0;
-  const won = await kit.clients['player-1'].post(`/api/v1/rounds/${id}/guesses`, { value });
-  expect(won.json<unknown>()).toMatchObject({ ok: true });
+  const id = await kit.wonRound(code, { winner: 'player-1', via: 'http' });
   return { code, id };
 }
 

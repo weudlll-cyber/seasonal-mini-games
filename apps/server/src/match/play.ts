@@ -23,7 +23,7 @@
  *                 a phased round's settings are kept for a series' next round (./series); a
  *                 player's pre-picks (./prefs) go when they leave or are removed.
  * Depends on:     @smg/application (settings), ../round/*, ../seasons/seasons, ./roundCreation,
- *                 ./matches, ./playError, ./presence, ./publicIds, ./rosterRules, ./teams,
+ *                 ./matches, ./nextSettings, ./playError, ./presence, ./publicIds, ./rosterRules, ./teams,
  *                 ../db/pool
  * Used by:        ../http/routes/*, ../realtime/intents, ../dev/quickTest
  * Spec:           docs/spec/02-game-guess-the-number.md §2–§4, §8.3; docs/spec/04-software-architecture.md §4.8;
@@ -37,6 +37,7 @@ import { inTransaction, type DbPool } from '../db/pool.js';
 import { withdrawMatch } from '../league/awards.js';
 import { leagueRules } from '../league/rules.js';
 import type { LiveRound } from '../round/liveRound.js';
+import { isRunning, RUNNING_SQL } from '../round/roundSql.js';
 import type { Rounds } from '../round/rounds.js';
 import {
   activePlayers,
@@ -55,8 +56,8 @@ import {
 } from './matches.js';
 import { PlayError } from './playError.js';
 import { deletePrefs, PlayerPrefs } from './prefs.js';
+import { rememberNext } from './nextSettings.js';
 import { newRound, type RoundRequest } from './roundCreation.js';
-import { rememberNext } from './series.js';
 import type { Admission } from './rosterRules.js';
 import type { Seasons } from '../seasons/seasons.js';
 import type { Presence } from './presence.js';
@@ -65,8 +66,6 @@ import { fixTeams, setTeam, teamLocked, teamRoster } from './teams.js';
 
 // The host's End match (O27).
 const HOST_CLOSE: MatchEnd = { status: 'closed', reason: null, by: 'host' };
-
-const RUNNING = new Set(['created', 'countdown', 'open']);
 
 type MatchLifecycle = (event: 'opened' | 'closed', match: MatchRow) => void;
 
@@ -99,7 +98,7 @@ export class Play {
   // The numbers of the matches whose rounds a starting server recovered (./publicIds).
   async loadRunningNumbers(): Promise<void> {
     const r = await this.pool.query<{ match_id: string }>(
-      `SELECT DISTINCT match_id::text FROM smg.rounds WHERE status IN ('created', 'countdown', 'open')`,
+      `SELECT DISTINCT match_id::text FROM smg.rounds WHERE status IN ${RUNNING_SQL}`,
     );
     for (const row of r.rows) await this.numbers.load(row.match_id);
   }
@@ -150,7 +149,7 @@ export class Play {
   async runningRound(match: MatchRow): Promise<LiveRound | null> {
     const id = await currentRoundId(this.pool, match.id);
     const round = id === null ? null : await this.rounds.get(id);
-    return round !== null && RUNNING.has(round.status()) ? round : null;
+    return round !== null && isRunning(round.status()) ? round : null;
   }
 
   // The round's season: the one the host picked, else In Season while it is usable (03 §3).
@@ -178,8 +177,28 @@ export class Play {
       .map((p) => ({ playerId: p.playerKey, team: p.team }));
   }
 
+  // Who plays and who the minimum counts. A given roster (the Quick Test) is taken as it is; a
+  // guess round takes the players present who pass the anti-multi rules (05 §6); a phased round
+  // is open to every active match player, the minimum counting those present.
+  private async rosterFor(
+    match: MatchRow,
+    round: LiveRound,
+    players: readonly PlayerRow[],
+    given: readonly RosterPlayer[] | undefined,
+  ): Promise<{ chosen: readonly RosterPlayer[]; counted: number }> {
+    if (given !== undefined) return { chosen: given, counted: given.length };
+    const present = this.present(match, players);
+    if (!round.phased) {
+      const chosen = await this.admit(round.id, present);
+      return { chosen, counted: chosen.length };
+    }
+    const everyone = players.map((p) => ({ playerId: p.playerKey, team: p.team }));
+    return { chosen: await this.admit(round.id, everyone), counted: present.length };
+  }
+
   // The roster: the players present; the host plays along (O16, 02 §4). Every roster player
-  // has their match team; one without is placed now and keeps it (O26).
+  // has their match team; one without is placed now and keeps it (O26). The minimum is checked
+  // here for every kind of round (the round's own check only refuses an empty roster).
   // `auto`: a series starts its next round itself, without the minimum (04 §4.8 rule 7).
   async startRound(
     match: MatchRow,
@@ -190,21 +209,13 @@ export class Play {
     const players = await activePlayers(this.pool, match.id);
     // Every roster player has a number before the round's first frame goes out.
     await this.numbers.load(match.id);
-    const present = this.present(match, players);
-    // A phased round is open to every active match player; the minimum counts those here.
-    const everyone = players.map((p) => ({ playerId: p.playerKey, team: p.team }));
-    // A given roster (the Quick Test) is taken as it is; others pass the anti-multi rules (05 §6).
-    const chosen = roster ?? (await this.admit(round.id, round.phased ? everyone : present));
+    const { chosen, counted } = await this.rosterFor(match, round, players, roster);
     const teams = teamRoster(match, chosen, players, round.id);
     const values = await this.settings.values('matchmaking');
-    const minPlayers = roster === undefined ? (values['match.minPlayersPerRound'] as number) : 1;
-    if (round.phased && !auto && present.length < minPlayers)
-      return { ok: false, code: 'NOT_ENOUGH_PLAYERS' };
-    const reply = await round.run({
-      type: 'startCountdown',
-      roster: teams.roster,
-      minPlayers: round.phased ? 1 : minPlayers,
-    });
+    const setting = values['match.minPlayersPerRound'] as number;
+    const minimum = auto ? 0 : roster === undefined ? setting : 1;
+    if (counted < minimum) return { ok: false, code: 'NOT_ENOUGH_PLAYERS' };
+    const reply = await round.run({ type: 'startCountdown', roster: teams.roster, minPlayers: 1 });
     if (reply.ok && teams.placed.length > 0) {
       await fixTeams(this.pool, match.id, teams.placed);
       this.changed(match.id);

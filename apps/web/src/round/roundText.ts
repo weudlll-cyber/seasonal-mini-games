@@ -10,7 +10,8 @@
  *                 words those (`found`, "hit the target": the headline, the solve's row, the
  *                 already-solved refusal, O136, O137), a guess's own words for going too fast
  *                 while other refusals say "try again in a moment" (O138), a round's action words
- *                 (guesses, or a phased round's choices, T332), the
+ *                 (guesses, or a phased round's choices, T332; `guessCount`, "8 guesses", for the
+ *                 player lists), the
  *                 winning margin, the round bar's time ("9:30 left"; a phased round's counts
  *                 to the plan's end, where its phase strip ends, and in the hold before the
  *                 result says "Result in 0:04", DECISIONS T386), and one event row of the round's list per platform event (a
@@ -24,7 +25,8 @@
  *                 @smg-game/registry/web (types), ../season/season (SPECIALS),
  *                 ../components/codeSentences (the shared code sentences)
  * Used by:        ./RoundScreen, ./ResultScreen, ./RoundLog, ./SpecialBanner, ./RoundIntro, ./InputRow,
- *                 ./InactivityLine, ./FocusBar, ../match/HostMenu
+ *                 ./InactivityLine, ./FocusBar, ./PlayersPanel, ./OthersPanel, ./OthersLine,
+ *                 ../match/HostMenu
  * Spec:           docs/spec/02-game-guess-the-number.md §8, §9, §12; docs/spec/03-seasonal-specials.md §2
  */
 import type { GameWeb } from '@smg-game/registry/web';
@@ -118,6 +120,9 @@ export const actionCount = (state: RoundStateView, n: number): string => {
   const w = actionWords(state);
   return `${String(n)} ${n === 1 ? w.one : w.many}`;
 };
+
+// "1 guess", "8 guesses": the Players panel, the Others panel and the round's lists.
+export const guessCount = (n: number): string => `${String(n)} ${n === 1 ? 'guess' : 'guesses'}`;
 
 // A phased round's end in plain words (02e §9): the round ran its time, or nobody chose.
 function phasedEnd(state: RoundStateView): string | null {

@@ -85,6 +85,9 @@ export default defineConfig(
       '**/dist/',
       '**/coverage/',
       'tmp/',
+      // The git-ignored folder of long logs and copies: hundreds of stray .js, .ts and .tsx files
+      // (kit copies, CI artefacts) that no tsconfig covers; typed linting them ran out of memory.
+      'logs/',
       'test-results/',
       'playwright-report/',
       'reports/',

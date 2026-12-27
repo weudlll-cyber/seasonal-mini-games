@@ -9,6 +9,12 @@ node_modules
 **/node_modules
 .git
 docs
+.github
+.claude
+e2e
+reports
+logs
+tmp
 assets/seasons/source
 **/dist
 coverage

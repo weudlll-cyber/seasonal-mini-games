@@ -24,7 +24,7 @@ import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './har
 import { connectedOf, listening, socketOpener } from './socketKit.js';
 import {
   BASE,
-  callWith,
+  websiteClient,
   cookieOf,
   sessionOf,
   signedIn,
@@ -81,7 +81,7 @@ describe('a website admin whose game session idled out (T282)', () => {
     ]);
     expect(read.headers[SESSION_ENDED_HEADER]).toBe(SIGN_IN);
     const made = { gameId: 'guess-the-number', title: 'idle', maxPlayers: 4 };
-    const write = await callWith(harness.built, admin, 'matches', made);
+    const write = await websiteClient(harness.built, admin).post('matches', made);
     expect([write.statusCode, write.json<{ code: string }>().code]).toEqual([403, 'CSRF_INVALID']);
     expect(write.headers[SESSION_ENDED_HEADER]).toBe(SIGN_IN);
 

@@ -11,7 +11,7 @@
  *                 that round applies, ../match/prefs `openingPrePicks`, O117); a
  *                 snapshot every 200 events, keeping the
  *                 last two. Events are opaque JSON here; the actor knows their types.
- * Depends on:     pg (via ../db/pool), @smg/domain (types), ../league/awards, ./pgResults, ./seal
+ * Depends on:     pg (via ../db/pool), @smg/domain (types), ../league/awards, ./pgResults, ./roundSql, ./seal
  * Used by:        ./actor, ./rounds
  * Spec:           docs/spec/06-data-model-api-realtime.md §2.3–§2.5; docs/spec/04-software-architecture.md §5.3
  */
@@ -21,6 +21,7 @@ import type pg from 'pg';
 import { inTransaction, type DbPool } from '../db/pool.js';
 import { awardMatch, type LeagueRules } from '../league/awards.js';
 import { ts, writeResults } from './pgResults.js';
+import { RUNNING_SQL } from './roundSql.js';
 import { openSeed, sealSeed } from './seal.js';
 
 export interface StoredEvent {
@@ -233,7 +234,7 @@ export class PgRoundStore {
   // Rounds that were running when the server stopped (recovery at start, 04 §5.3).
   async running(): Promise<string[]> {
     const r = await this.pool.query<{ id: string }>(
-      `SELECT id::text FROM smg.rounds WHERE status IN ('created', 'countdown', 'open') ORDER BY created_at`,
+      `SELECT id::text FROM smg.rounds WHERE status IN ${RUNNING_SQL} ORDER BY created_at`,
     );
     return r.rows.map((x) => x.id);
   }

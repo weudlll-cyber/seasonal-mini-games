@@ -10,14 +10,14 @@
  *                 recent list their last ten rounds of such matches, and staff adjustments are
  *                 shown with their reason (Bingo 03 §11). No e-mail and no account id leave the
  *                 server (Bingo 01 §10).
- * Depends on:     @smg/contracts (view), ../db/pool, ./boards, ../match/playerSteps
+ * Depends on:     @smg/contracts (view), ../db/pool, ./boards, ../match/playerCards
  * Used by:        ../http/routes/leaderboards
  * Spec:           Bingo 01 §10, Bingo 05 §2.2; docs/spec/06-data-model-api-realtime.md §3.1
  */
 import type { PlayerProfileView, PlayerStepView } from '@smg/contracts';
 
 import type { DbPool } from '../db/pool.js';
-import { withSteps } from '../match/playerSteps.js';
+import { withSteps } from '../match/playerCards.js';
 import { periodView } from './boards.js';
 
 const ALL_TIME = `(SELECT id FROM smg.leaderboard_periods WHERE kind = 'all_time')`;

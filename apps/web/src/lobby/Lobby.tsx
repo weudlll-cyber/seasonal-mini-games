@@ -21,14 +21,15 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
  */
-import { DockedScreen } from '@seasonal/kit/react';
+import { DockedScreen, useApiGet } from '@seasonal/kit/react';
 import type { MatchSummaryView } from '@smg/contracts';
-import { lazy, Suspense, useEffect, useState, type ReactElement } from 'react';
+import { Suspense, useState, type ReactElement } from 'react';
 
 import { SignInLink } from '../account/SignIn.js';
 import { useRoomChat } from '../chat/useRoomChat.js';
 import { useScrollingBox } from '../components/useScrollingBox.js';
 import { api } from '../shell/http.js';
+import { QuickTestLink } from '../shell/quickTestBuilt.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { useDockedPage } from '../shell/useDockedPage.js';
@@ -36,13 +37,6 @@ import { gameName, useGames } from './games.js';
 import { OpenMatch } from './OpenMatch.js';
 import '@seasonal/kit/dock.css';
 import './lobby.css';
-
-// Development only (and the local preview, VITE_SMG_DEMO): a production build drops this
-// import with everything behind it.
-const QuickTestLink =
-  import.meta.env.DEV || import.meta.env.VITE_SMG_DEMO === '1'
-    ? lazy(() => import('../shell/DevTools.js').then((m) => ({ default: m.QuickTestLink })))
-    : null;
 
 const LOBBY = { kind: 'lobby' } as const;
 
@@ -107,16 +101,10 @@ function Matches(): ReactElement {
   // The list of matches is a Tab stop while it scrolls inside its box (./lobby.css).
   const attach = useScrollingBox();
   const games = useGames();
-  const [matches, setMatches] = useState<readonly MatchSummaryView[] | null>(null);
-  useEffect(() => {
-    void api<{ matches: MatchSummaryView[] }>('/matches')
-      .then((r) => {
-        setMatches(r.matches);
-      })
-      .catch(() => {
-        setMatches([]);
-      });
-  }, []);
+  const loaded = useApiGet<{ matches: MatchSummaryView[] }>(api, '/matches');
+  // null while loading; a refused load shows the empty list.
+  const matches =
+    loaded.kind === 'ready' ? loaded.value.matches : loaded.kind === 'failed' ? [] : null;
   return (
     <section
       ref={attach}

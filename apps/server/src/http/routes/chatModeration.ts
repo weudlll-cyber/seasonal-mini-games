@@ -29,9 +29,8 @@ import {
   type Moderation,
 } from '../../chat/moderation.js';
 import { LIST_IDS, reports, wordLists, type ListId } from '../../chat/reports.js';
-import { permitted } from './adminGuard.js';
+import { idParams, permitted } from './adminGuard.js';
 
-const idParams = z.object({ id: z.uuid() });
 const statusQuery = z.object({
   status: z.enum(['open', 'actioned', 'dismissed']).default('open'),
 });

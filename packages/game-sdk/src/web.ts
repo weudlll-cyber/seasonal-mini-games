@@ -7,19 +7,13 @@
  *                 hooks, as plain types (no UI library is named here; the registry's web half
  *                 binds them to components). The platform client draws everything common —
  *                 banner, cooldown ring, roster, the round's one list, results, proof — and
- *                 hands the game only its own view, a way to act, and the clock. The game
- *                 turns its view into the list's guess rows (`GuessRow`, O20) and words its
- *                 event rows (`FeedLine`); the client draws both, in one list. On the result
- *                 page the game words the line about the best of the rest (`runnerUp`, O22) and the rows
- *                 of "Closest to winning" the server ordered (`best`, O110).
- *                 A game whose guesses are not numbers gives them and their answers in words
- *                 (`text`, `answer`) or as colour dots (`swatches`, T143), and words its own special
- *                 (`specialRule`, T119). A phased game's panels also get the round's timing and
- *                 the viewer's own part of the match (T327); every panel the open round's end
- *                 by its time limit (`endsAt`) and the server's time. The
- *                 panels learn the cooldown's seconds left and the players' names, colours and
- *                 figure codes (the kit's player figure, O212),
- *                 and `buttonText` words every send button during the cooldown (T125).
+ *                 hands the game its own view, the players' names, colours, figure codes and
+ *                 marks, the season, a way to act, the clock and, in a phased round, its timing
+ *                 and the viewer's own part of the match. The game turns its view into the
+ *                 list's guess rows (`GuessRow`, O20) and words its event rows (`FeedLine`),
+ *                 its answers (`text`, `answer`, `swatches`), its special (`specialRule`) and
+ *                 the result's lines (`runnerUp`, `best`); the client draws them, in one list.
+ *                 `buttonText` words every send button during the cooldown (T125).
  * Depends on:     ./module
  * Used by:        ./index, games/<game>/web, games/registry/web, apps/web
  * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02-game-guess-the-number.md §12
@@ -81,11 +75,37 @@ export interface StandingRow {
 // the full figure in a scene).
 export type Figures = Readonly<Record<string, string>>;
 
-export interface PlayerPanelProps {
+// What every panel of a game gets about the round's players: the game's own view from the server
+// (the panel only renders it), the players by key (display names and the one colour each has in
+// the list, for a game that draws players elsewhere too, Seasonal Target's dots, T125), their
+// figure codes, and for a game with player tags (O62) every player's tag and marker as the list
+// shows them.
+interface PanelPeople {
+  readonly view: unknown;
+  readonly names: Readonly<Record<string, string>>;
+  readonly colors: Readonly<Record<string, string>>;
+  readonly figures?: Figures | undefined;
+  readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
+}
+
+// What the player's and the spectator's panels share about the round they sit in.
+interface OpenRoundContext extends PanelPeople {
   // The match's standings before this round, for a game that shows them beside the round.
   readonly standings?: readonly StandingRow[] | undefined;
-  // The game's player view from the server; the panel only renders it.
-  readonly view: unknown;
+  // The viewer's own key; absent for a spectator without one.
+  readonly viewerKey?: string | null | undefined;
+  readonly season: Season;
+  // Whether the round's season special is on: a game shows a special's own parts (Guess The
+  // Number's fallen numbers in autumn) only then.
+  readonly specialOn: boolean;
+  // A phased round's timing (DECISIONS T327).
+  readonly timing?: PhasedTiming | undefined;
+  // When the open round ends by its time limit (server time), else null: for a game that
+  // draws the round's clock in its scene (Bomb Defusal's timer).
+  readonly endsAt?: number | null | undefined;
+}
+
+export interface PlayerPanelProps extends OpenRoundContext {
   readonly act: (action: unknown) => Promise<ActReply>;
   // False while the cooldown runs or the round is not open: the panel disables its input.
   readonly canAct: boolean;
@@ -93,61 +113,26 @@ export interface PlayerPanelProps {
   readonly frostDelayMs: number | null;
   // Server time, corrected by the measured clock offset (06 §4.1).
   readonly now: () => number;
-  readonly season: Season;
-  // Whether the round's season special is on: a game shows a special's own parts (Guess The
-  // Number's fallen numbers in autumn) only then.
-  readonly specialOn: boolean;
   // Whole seconds left of the viewer's cooldown while the round is open, else null: the
   // send button then reads "Wait 6 s" (`buttonText`), not as broken (T125).
   readonly waitS: number | null;
-  // The round's players by key: display names and the one colour each has in the list, for
-  // a game that draws players elsewhere too (Seasonal Target's dots, T125).
-  readonly names: Readonly<Record<string, string>>;
-  readonly colors: Readonly<Record<string, string>>;
-  readonly figures?: Figures | undefined;
-  // A game with player tags (O62): every player's tag and marker, as the list shows them, and
-  // the viewer's own key; absent for the other games.
-  readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
-  readonly viewerKey?: string | null | undefined;
-  // A phased round's timing and the viewer's own part of its match (DECISIONS T327).
-  readonly timing?: PhasedTiming | undefined;
+  // The viewer's own part of a phased round's match (DECISIONS T327).
   readonly own?: OwnMatchPart | undefined;
-  // When the open round ends by its time limit (server time), else null: for a game that
-  // draws the round's clock in its scene (Bomb Defusal's timer).
-  readonly endsAt?: number | null | undefined;
   // True while the platform's inactivity line shows over the input (O71): a game's help line
   // leaves the line its place (O244).
   readonly inactivityShown?: boolean | undefined;
 }
 
-export interface SpectatorPanelProps {
-  readonly standings?: readonly StandingRow[] | undefined;
-  readonly view: unknown;
-  // A phased round's timing (DECISIONS T327).
-  readonly timing?: PhasedTiming | undefined;
-  // When the open round ends by its time limit, else null, and the server's time (06 §4.1),
-  // as the player's panel has them.
-  readonly endsAt?: number | null | undefined;
+export interface SpectatorPanelProps extends OpenRoundContext {
+  // The server's time (06 §4.1), as the player's panel has it.
   readonly now?: () => number;
-  readonly names: Readonly<Record<string, string>>;
-  readonly colors: Readonly<Record<string, string>>;
-  readonly figures?: Figures | undefined;
-  readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
-  readonly viewerKey?: string | null | undefined;
-  readonly season: Season;
-  readonly specialOn: boolean;
 }
 
 // The result panel draws one of its two parts (T150): `reveal`, the secret (a board game's
 // grid with it), in the result's first screen; `history`, every player's guesses in full,
 // below it.
-export interface ResultPanelProps {
-  readonly view: unknown;
-  readonly names: Readonly<Record<string, string>>;
-  readonly colors: Readonly<Record<string, string>>;
-  readonly figures?: Figures | undefined;
+export interface ResultPanelProps extends PanelPeople {
   readonly viewerKey: string | null;
-  readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
   readonly part: 'reveal' | 'history';
 }
 

@@ -9,15 +9,14 @@
  *                 still running are not; a guest gets 401; the export is limited
  *                 like the deletion (5 an account and address in 15 minutes). The test's
  *                 database is its own and goes with it.
- * Depends on:     vitest, ./harness
+ * Depends on:     vitest, ./harness, ./session
  * Spec:           docs/spec/06-data-model-api-realtime.md §3; docs/PRIVACY-DATA.md
  */
 import type { AccountExportView } from '@smg/contracts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
-
-const PASSWORD = 'a long enough test passphrase';
+import { registerMember } from './session.js';
 
 let harness: Harness;
 
@@ -31,20 +30,10 @@ afterAll(async () => {
 // A registered account with its session cookie and the call of its own export.
 async function member(name: string) {
   const app = harness.built.fastify;
-  const made = await app.inject({
-    method: 'POST',
-    url: '/api/v1/auth/register',
-    payload: { email: `${name}@example.org`, displayName: name, password: PASSWORD },
-  });
-  expect(made.statusCode).toBe(201);
-  const value = made.cookies.find((c) => c.name === 'smg_session')?.value ?? '';
-  const cookie = `smg_session=${value}`;
-  const session = (
-    await app.inject({ method: 'GET', url: '/api/v1/session', headers: { cookie } })
-  ).json<{ csrfToken: string; account: { id: string } }>();
+  const me = await registerMember(app, name);
   const download = () =>
-    app.inject({ method: 'GET', url: '/api/v1/me/export', headers: { cookie } });
-  return { id: session.account.id, csrf: session.csrfToken, cookie, download };
+    app.inject({ method: 'GET', url: '/api/v1/me/export', headers: { cookie: me.cookie } });
+  return { ...me, download };
 }
 
 // One match the account joined, with a round that ended and one still open, a result and a

@@ -17,13 +17,15 @@
  *                 awards and staff adjustments. A result staff removed counts for nothing here
  *                 (no account, no solve; the standings leave it out already, ../round/pgResults).
  *                 Only this module writes league tables (Bingo 03 §11).
- * Depends on:     pg, @smg/domain (seasonPeriod)
+ * Depends on:     pg, @smg/domain (seasonPeriod), ../round/roundSql
  * Used by:        ../round/pgRoundStore, ../match/play, ./rules, ../admin/liveRounds,
  *                 ../http/routes/leaderboards
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/06-data-model-api-realtime.md §2.6
  */
 import { seasonPeriod } from '@smg/domain';
 import type pg from 'pg';
+
+import { RESULT_COUNTED } from '../round/roundSql.js';
 
 export interface LeagueRules {
   readonly minPlayers: number;
@@ -54,9 +56,7 @@ async function eligible(c: Db, matchId: string) {
             bool_and(m.counts_for_leaderboard) AS counts
      FROM smg.matches m
      LEFT JOIN smg.rounds r ON r.match_id = m.id AND r.status = 'ended'
-     LEFT JOIN smg.round_results rr ON rr.round_id = r.id AND NOT EXISTS (
-       SELECT 1 FROM smg.round_result_removals x
-       WHERE x.round_id = rr.round_id AND x.player_key = rr.player_key)
+     LEFT JOIN smg.round_results rr ON rr.round_id = r.id AND ${RESULT_COUNTED}
      LEFT JOIN smg.accounts a ON a.id::text = rr.player_key
      WHERE m.id = $1`,
     [matchId],
@@ -82,8 +82,7 @@ export async function awardMatch(c: Db, matchId: string, rules: LeagueRules): Pr
        SELECT $1, a.id, $2, s.points, s.wins,
               (SELECT count(*) FROM smg.round_results rr JOIN smg.rounds r ON r.id = rr.round_id
                WHERE r.match_id = $2 AND rr.player_key = s.player_key AND rr.solved
-                 AND NOT EXISTS (SELECT 1 FROM smg.round_result_removals x
-                                 WHERE x.round_id = rr.round_id AND x.player_key = rr.player_key)),
+                 AND ${RESULT_COUNTED}),
               s.rank
        FROM smg.match_standings s JOIN smg.accounts a ON a.id::text = s.player_key
        WHERE s.match_id = $2`,

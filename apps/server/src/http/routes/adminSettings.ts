@@ -41,14 +41,8 @@ import {
   LINKED_CHAT_UNAVAILABLE,
   linkedChatAvailable,
 } from '../../match/rosterRules.js';
-import { permitted } from './adminGuard.js';
-
-const STATUS = {
-  NOT_FOUND: 404,
-  FORBIDDEN: 403,
-  SETTING_INVALID: 422,
-  CONFIG_VERSION_CONFLICT: 409,
-};
+import { permitted, permittedWith } from './adminGuard.js';
+import { refuse } from './refusals.js';
 
 // The install the settings are read for: website mode (O66) and the chat's default.
 interface SettingsInstall {
@@ -58,11 +52,20 @@ interface SettingsInstall {
   readonly chat: ChatDefault | null;
 }
 
-// The keys this install cannot switch on, with the reason the admin form shows (05 §6, T103);
-// in website mode none: the linked-chat rule is hidden there (T222).
-async function unavailable(install: SettingsInstall, id: string): Promise<Record<string, string>> {
-  if (id !== 'security' || install.website || (await linkedChatAvailable(install.pool))) return {};
-  return { [LINKED_CHAT]: LINKED_CHAT_UNAVAILABLE };
+// What this install does to the linked-chat rule of the `security` document (05 §6): in website
+// mode the key is hidden (T222, its stored override stays and has no effect); without a handoff
+// provider it is named unavailable with the reason the form shows (T103). Every other document is
+// shown as stored.
+interface Adaptation {
+  readonly hidden: readonly string[];
+  readonly unavailable: Readonly<Record<string, string>>;
+}
+
+async function adaptation(install: SettingsInstall, id: string): Promise<Adaptation> {
+  if (id !== 'security') return { hidden: [], unavailable: {} };
+  if (install.website) return { hidden: [LINKED_CHAT], unavailable: {} };
+  const usable = await linkedChatAvailable(install.pool);
+  return { hidden: [], unavailable: usable ? {} : { [LINKED_CHAT]: LINKED_CHAT_UNAVAILABLE } };
 }
 
 // A new version that switches on a key this install cannot use is refused.
@@ -71,40 +74,33 @@ async function refusedKey(
   id: string,
   overrides: Readonly<Record<string, { value?: unknown }>>,
 ): Promise<string | null> {
-  const blocked = await unavailable(install, id);
-  return Object.keys(blocked).find((k) => overrides[k]?.value === true) ?? null;
+  const { unavailable } = await adaptation(install, id);
+  return Object.keys(unavailable).find((k) => overrides[k]?.value === true) ?? null;
 }
 
 function unavailableReply(reply: FastifyReply, key: string): FastifyReply {
   return reply.status(422).send({ code: 'SETTING_UNAVAILABLE', detail: key });
 }
 
-// The view without one key's row (its stored override stays, so a save keeps it).
-function withoutKey(view: SettingsDocumentView, key: string): SettingsDocumentView {
-  const values = Object.fromEntries(Object.entries(view.values).filter(([k]) => k !== key));
-  return {
-    ...view,
-    defs: view.defs.filter((d) => d.key !== key),
-    values,
-    editable: view.editable.filter((k) => k !== key),
-  };
-}
-
-// A document as this install shows it: the linked-chat rule hidden in website mode (T222),
-// else named when unavailable (T103); the chat in effect on the integrations page (T240).
+// A document as this install shows it: its adaptation applied, and the chat in effect named on
+// the integrations page (T240).
 async function viewFor(
   install: SettingsInstall,
   id: string,
   permissions: readonly string[],
 ): Promise<SettingsDocumentView> {
   const view = await install.settings.view(id, permissions);
-  if (id === 'security' && install.website) return withoutKey(view, LINKED_CHAT);
-  if (id === 'integrations') {
-    const inEffect = await chatInEffect(install.settings, install.chat);
-    return Object.keys(inEffect).length === 0 ? view : { ...view, inEffect };
-  }
-  const blocked = await unavailable(install, id);
-  return Object.keys(blocked).length === 0 ? view : { ...view, unavailable: blocked };
+  const { hidden, unavailable } = await adaptation(install, id);
+  const shown = {
+    ...view,
+    defs: view.defs.filter((d) => !hidden.includes(d.key)),
+    values: Object.fromEntries(Object.entries(view.values).filter(([k]) => !hidden.includes(k))),
+    editable: view.editable.filter((k) => !hidden.includes(k)),
+  };
+  if (Object.keys(unavailable).length > 0) return { ...shown, unavailable };
+  if (id !== 'integrations') return shown;
+  const inEffect = await chatInEffect(install.settings, install.chat);
+  return Object.keys(inEffect).length === 0 ? shown : { ...shown, inEffect };
 }
 
 export function registerAdminSettings(app: FastifyInstance, install: SettingsInstall): void {
@@ -120,14 +116,13 @@ export function registerAdminSettings(app: FastifyInstance, install: SettingsIns
     return viewFor(install, id, actor.permissions).catch((e: unknown) => failed(reply, e));
   });
   app.put('/api/v1/admin/settings/:id', async (request, reply) => {
-    const actor = await permitted(request, reply, 'admin.view');
-    if (actor === null) return reply;
-    const parsed = SettingsUpdateBody.safeParse(request.body);
-    if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
+    const input = await permittedWith(request, reply, 'admin.view', SettingsUpdateBody);
+    if (input === null) return reply;
+    const { actor, data } = input;
     const { id } = request.params as { id: string };
-    const key = await refusedKey(install, id, parsed.data.overrides);
+    const key = await refusedKey(install, id, data.overrides);
     if (key !== null) return unavailableReply(reply, key);
-    return settings.update(id, parsed.data, actor).catch((e: unknown) => failed(reply, e));
+    return settings.update(id, data, actor).catch((e: unknown) => failed(reply, e));
   });
   registerHistory(app, install);
 }
@@ -141,13 +136,12 @@ function registerHistory(app: FastifyInstance, install: SettingsInstall): void {
     return { items: await settingsVersions(pool, id) };
   });
   app.post('/api/v1/admin/settings/:id/rollback', async (request, reply) => {
-    const actor = await permitted(request, reply, 'admin.view');
-    if (actor === null) return reply;
-    const parsed = SettingsRollbackBody.safeParse(request.body);
-    if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
+    const input = await permittedWith(request, reply, 'admin.view', SettingsRollbackBody);
+    if (input === null) return reply;
+    const { actor, data } = input;
     const { id } = request.params as { id: string };
     if (!settings.ids().includes(id)) return reply.status(404).send({ code: 'NOT_FOUND' });
-    const { version, toVersion, comment } = parsed.data;
+    const { version, toVersion, comment } = data;
     const stored = await versionOverrides(pool, id, toVersion);
     if (stored === null) return reply.status(404).send({ code: 'VERSION_NOT_FOUND' });
     const overrides = settings.known(id, stored);
@@ -167,7 +161,5 @@ function registerHistory(app: FastifyInstance, install: SettingsInstall): void {
 function failed(reply: FastifyReply, error: unknown): FastifyReply {
   if (!(error instanceof SettingsError)) throw error;
   // A refused value names its setting (`field`) for the admin table (O74).
-  return reply
-    .status(STATUS[error.code])
-    .send({ code: error.code, detail: error.detail, field: error.field });
+  return refuse(reply, error.code, { detail: error.detail, field: error.field });
 }

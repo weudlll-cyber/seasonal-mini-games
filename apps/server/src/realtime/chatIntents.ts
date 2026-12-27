@@ -11,14 +11,14 @@
  *                 stored message or a plain refusal code (with `until` for a mute, slow mode
  *                 or the rate limit). Everything but chat.leave answers CHAT_DISABLED unless
  *                 the provider is `builtin`. Events reach the room as `chat` frames (./gateway).
- * Depends on:     zod, ../chat/*, ./intents (types)
+ * Depends on:     zod, ../chat/*, ./gatewayTypes
  * Used by:        ./intents
  * Spec:           docs/spec/07-integration.md §2; Bingo 06 §7
  */
 import { z } from 'zod';
 
 import type { Viewer } from '../chat/pipeline.js';
-import type { IntentContext } from './intents.js';
+import type { IntentContext } from './gatewayTypes.js';
 
 const roomData = z.object({ roomId: z.uuid() });
 const MAX_CHAT_ROOMS = 4;

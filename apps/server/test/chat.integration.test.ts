@@ -233,31 +233,22 @@ describe('deletion and lock', () => {
 
 describe('the round-end line', () => {
   it('writes one system line naming the winner and the number when a round ends', async () => {
-    const watchers = await Promise.all(
-      (['host', 'player-1', 'player-2'] as const).map(async (who) => {
-        const s = kit.open(kit.clients[who].cookie);
-        await kit.connected(s);
-        await kit.send(s, 'match.watch', { code });
-        return s;
-      }),
-    );
+    const watchers = await kit.watchAll(code, ['host', 'player-1', 'player-2']);
     const round = await kit.clients.host.post(`/api/v1/matches/${code}/rounds`, {
       settings: { 'round.countdownS': 3, 'round.specialOn': false },
       season: 'spring',
       startNow: true,
     });
     const id = round.json<{ id: string }>().id;
-    const value = await kit.secretsOf(id).then((x) => (x.mode === 'shared' ? x.value : 0));
-    const winner = watchers[1];
-    if (winner === undefined) throw new Error('no winner socket');
+    const value = await kit.sharedSecret(id);
     // The guess waits for the round's own open time and is sent once. It used to be retried
     // inside `until`'s 6 s window against a 3 s countdown: on a loaded runner the countdown and
     // the round's start together could use the whole window, and the test failed with "condition
     // not met in time" before any line was awaited (BACKLOG flaky tests).
-    const state = await kit.clients['player-1'].get(`/api/v1/rounds/${id}/state`);
-    const opensAt = state.json<{ opensAt: number }>().opensAt;
-    await new Promise((r) => setTimeout(r, Math.max(0, opensAt - Date.now()) + 50));
-    expect(await kit.send(winner, 'guess', { roundId: id, value })).toMatchObject({ ok: true });
+    await kit.waitOpen(id);
+    expect(await kit.send(watchers['player-1'], 'guess', { roundId: id, value })).toMatchObject({
+      ok: true,
+    });
     const text = `Round 1: dev-player-1 found it first — the number was ${String(value)}`;
     // Failed in CI three times, never locally (BACKLOG flaky tests): on a miss, name the system
     // lines that did arrive, so the next failure shows whether the line came late or differed.
@@ -271,6 +262,6 @@ describe('the round-end line', () => {
         );
       },
     );
-    for (const s of watchers) s.disconnect();
+    for (const s of Object.values(watchers)) s.disconnect();
   });
 });

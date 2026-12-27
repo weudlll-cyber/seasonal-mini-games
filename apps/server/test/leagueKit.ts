@@ -11,8 +11,7 @@
  * Used by:        ./league.integration.test, ./leagueSeasons.integration.test
  * Spec:           docs/spec/09-testing-strategy.md §2
  */
-import type { Socket } from 'socket.io-client';
-import { afterAll, beforeAll, expect } from 'vitest';
+import { afterAll, beforeAll } from 'vitest';
 
 import { SUITE_TIMEOUT_MS } from './harness.js';
 import { signIn, type Client } from './session.js';
@@ -67,35 +66,15 @@ export async function wonMatch(
   });
   const code = r.json<{ code: string }>().code;
   l.opened.push(code);
-  const sockets: Partial<Record<Who, Socket>> = {};
-  for (const who of ['host', ...players] as Who[]) {
-    if (who !== 'host') await kit.clients[who].post(`/api/v1/matches/${code}/join`, {});
-    const s = kit.open(kit.clients[who].cookie);
-    expect(await kit.connected(s)).toBe('ok');
-    expect((await kit.send(s, 'match.watch', { code })).ok).toBe(true);
-    sockets[who] = s;
-  }
+  for (const who of players) await kit.clients[who].post(`/api/v1/matches/${code}/join`, {});
+  const sockets = await kit.watchAll(code, ['host', ...players]);
   const round = await kit.clients.host.post(`/api/v1/matches/${code}/rounds`, {
     settings: { 'round.countdownS': 3 },
     season: 'spring',
     startNow: true,
   });
   const id = round.json<{ id: string }>().id;
-  const secrets = await kit.secretsOf(id);
-  const secret = secrets.mode === 'shared' ? secrets.value : 0;
-  const s = sockets[winner];
-  if (s === undefined) throw new Error('the winner watches');
-  for (let tries = 0; tries < 80; tries += 1) {
-    const answer = await kit.send(s, 'guess', { roundId: id, value: secret });
-    if (answer.ok) break;
-    await new Promise((done) => setTimeout(done, 100));
-  }
-  // The result is written with RoundEnded; wait until the round is announced as ended.
-  for (let tries = 0; tries < 50; tries += 1) {
-    const st = await kit.clients.host.get(`/api/v1/rounds/${id}/state`);
-    if (st.json<{ status: string }>().status === 'ended') break;
-    await new Promise((done) => setTimeout(done, 100));
-  }
+  await kit.winWith(sockets[winner], id);
   for (const sock of Object.values(sockets)) sock.disconnect();
   return code;
 }

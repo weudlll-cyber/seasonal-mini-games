@@ -11,17 +11,19 @@
  *                 dialog. The list has no disabled state: the route has none, an origin is on
  *                 the list or not.
  * Depends on:     react, @smg/contracts (origin view and body), ../ConfirmDialog (type), ../http,
- *                 ../TextInput, ./form, ./useListed
+ *                 ../AdminTable, ../TextInput, ./form, ./useListed
  * Used by:        ./IntegrationPage
  * Spec:           docs/spec/07-integration.md §1; Bingo 07 §3.4; Bingo 11 §1
  */
 import { EmbedOriginBody, type EmbedOriginView } from '@smg/contracts';
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
+import { AdminTable } from '../AdminTable.js';
 import type { ConfirmRequest } from '../ConfirmDialog.js';
 import { api, failureText } from '../http.js';
 import { TextInput } from '../TextInput.js';
-import { Checkbox, FormEnd, issueText, NewOrForm, Table } from './form.js';
+import { Checkbox } from '../Fields.js';
+import { FormEnd, issueText, NewOrForm } from './form.js';
 import { useListed } from './useListed.js';
 
 const LABELS = { origin: 'Origin', label: 'Label', allowAuthHandoff: 'Sign-in handoff' };
@@ -95,7 +97,7 @@ function OriginsTable(p: {
   readonly open: (r: ConfirmRequest) => void;
 }): ReactElement {
   return (
-    <Table head={['Origin', 'Label', 'Sign-in handoff', 'Added', 'Actions']}>
+    <AdminTable head={['Origin', 'Label', 'Sign-in handoff', 'Added', 'Actions']}>
       {p.origins.map((o) => (
         <tr key={o.origin} data-testid={`origin-${o.origin}`}>
           <td className="admin-diff">{o.origin}</td>
@@ -124,7 +126,7 @@ function OriginsTable(p: {
           </td>
         </tr>
       ))}
-    </Table>
+    </AdminTable>
   );
 }
 

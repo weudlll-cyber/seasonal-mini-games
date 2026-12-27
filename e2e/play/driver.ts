@@ -14,7 +14,7 @@
  */
 import type { Page } from '@playwright/test';
 
-import { call, gameUrl } from './stage.js';
+import { call, gameUrl, openHostConsole } from './stage.js';
 
 const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
 const turned = <T>(all: readonly T[], n: number): T[] => [...all.slice(n), ...all.slice(0, n)];
@@ -64,10 +64,7 @@ export async function startDemo(host: Page, game: string): Promise<string> {
 }
 
 export async function hostClicks(host: Page, control: string): Promise<void> {
-  if (!(await host.getByTestId('host-console').isVisible())) {
-    await host.getByTestId('host-menu').click();
-  }
-  await host.getByTestId('host-console').getByTestId(control).click();
+  await (await openHostConsole(host)).getByTestId(control).click();
 }
 
 // Guesses until `done` says the match is over; a refusal (no open round, a cooldown) is no fault.

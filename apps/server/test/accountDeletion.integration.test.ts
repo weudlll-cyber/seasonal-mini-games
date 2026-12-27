@@ -8,14 +8,13 @@
  *                 points and reason and loses that name only. While the account exists, nothing
  *                 changes or removes a row, taking a name off included. The test's database is
  *                 its own and goes with it.
- * Depends on:     vitest, ./harness
+ * Depends on:     vitest, ./harness, ./session
  * Spec:           docs/spec/06-data-model-api-realtime.md §2.6
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { startHarness, stopHarness, SUITE_TIMEOUT_MS, type Harness } from './harness.js';
-
-const PASSWORD = 'a long enough test passphrase';
+import { MEMBER_PASSWORD, registerMember } from './session.js';
 
 let harness: Harness;
 
@@ -29,25 +28,15 @@ afterAll(async () => {
 // A registered account with its session: its id and its own deletion.
 async function member(name: string) {
   const app = harness.built.fastify;
-  const made = await app.inject({
-    method: 'POST',
-    url: '/api/v1/auth/register',
-    payload: { email: `${name}@example.org`, displayName: name, password: PASSWORD },
-  });
-  expect(made.statusCode).toBe(201);
-  const value = made.cookies.find((c) => c.name === 'smg_session')?.value ?? '';
-  const cookie = `smg_session=${value}`;
-  const session = (
-    await app.inject({ method: 'GET', url: '/api/v1/session', headers: { cookie } })
-  ).json<{ csrfToken: string; account: { id: string } }>();
+  const { id, cookie, csrf } = await registerMember(app, name);
   const remove = () =>
     app.inject({
       method: 'DELETE',
       url: '/api/v1/me',
-      payload: { password: PASSWORD },
-      headers: { cookie, 'x-csrf-token': session.csrfToken },
+      payload: { password: MEMBER_PASSWORD },
+      headers: { cookie, 'x-csrf-token': csrf },
     });
-  return { id: session.account.id, remove };
+  return { id, remove };
 }
 
 async function adjust(accountId: string, actorId: string, reason: string): Promise<void> {

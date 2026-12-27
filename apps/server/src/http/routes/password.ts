@@ -13,6 +13,7 @@
  */
 import { type RateLimiter, type SessionEnds } from '@seasonal/kit/server';
 import type { FastifyInstance } from 'fastify';
+import { signInRequired, tooMany } from './refusals.js';
 import { z } from 'zod';
 
 import { passwordHashOf, setPassword } from '../../auth/accounts.js';
@@ -30,10 +31,9 @@ export function registerPasswordChange(
   const { limit } = deps;
   app.post('/api/v1/me/password', async (request, reply) => {
     const s = request.session;
-    if (s === null || s.accountId === null)
-      return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+    if (s === null || s.accountId === null) return signInRequired(reply);
     if (!limit.take(`${s.accountId}|${request.ip}`).allowed) {
-      return reply.status(429).send({ code: 'RATE_LIMITED' });
+      return tooMany(reply);
     }
     const parsed = body.safeParse(request.body);
     if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });

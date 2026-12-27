@@ -22,6 +22,7 @@ import type { SettingsService } from '@smg/application';
 import { MATCH_PLAYERS_MAX, MATCH_PLAYERS_MIN, MATCH_TITLE_MAX } from '@smg/contracts';
 import { SEASONS } from '@smg/game-sdk';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { refuse, signInRequired, tooMany } from './refusals.js';
 import { z } from 'zod';
 
 import { findMatch, listMatches, myMatches } from '../../match/matches.js';
@@ -30,7 +31,6 @@ import type { SeriesRunner } from '../../match/series.js';
 import { matchDetails, summaryOf } from './matchDetails.js';
 import { registerPrefsRoutes } from './prefs.js';
 import { registerSeriesRoutes } from './series.js';
-import { tooFast } from './rounds.js';
 import type { GuessLimits } from '../../round/guessLimits.js';
 import { PlayError } from '../../match/playError.js';
 import { setShowOnWebsite } from '../../match/website.js';
@@ -110,7 +110,7 @@ export function registerMatchRoutes(app: FastifyInstance, deps: MatchRouteDeps):
 
   app.get('/api/v1/me/matches', async (request, reply) => {
     const s = request.session;
-    if (s?.accountId == null) return reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+    if (s?.accountId == null) return signInRequired(reply);
     return { matches: (await myMatches(deps.pool, s.accountId)).map(summaryOf) };
   });
 
@@ -146,7 +146,7 @@ function registerPlayerRoutes(app: FastifyInstance, deps: MatchRouteDeps): void 
     if (actor === null) return reply;
     const body = teamBody.safeParse(request.body);
     if (!body.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
-    if (!deps.limits.allowTeam(actor.accountId)) return tooFast(reply);
+    if (!deps.limits.allowTeam(actor.accountId)) return tooMany(reply);
     const match = await matchOr404(deps, (request.params as { code: string }).code, reply);
     if (match === null) return reply;
     try {
@@ -154,7 +154,7 @@ function registerPlayerRoutes(app: FastifyInstance, deps: MatchRouteDeps): void 
       if (ok) return await reply.status(204).send();
       return await reply.status(409).send({ code: 'NOT_IN_MATCH' });
     } catch (error) {
-      if (error instanceof PlayError) return reply.status(409).send({ code: error.code });
+      if (error instanceof PlayError) return refuse(reply, error.code);
       throw error;
     }
   });
@@ -166,7 +166,7 @@ function registerHostRoutes(app: FastifyInstance, deps: MatchRouteDeps): void {
   const hostOnly = async (request: FastifyRequest, reply: FastifyReply) => {
     const accountId = request.session?.accountId ?? null;
     if (accountId === null) {
-      await reply.status(401).send({ code: 'SIGN_IN_REQUIRED' });
+      await signInRequired(reply);
       return null;
     }
     const actor = { accountId };

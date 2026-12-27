@@ -26,6 +26,11 @@ import { ADMIN_URL } from './testStack.js';
 // screen (kit v0.67.4, K239).
 const findViolations = axeFinder(AxeBuilder);
 
+// The widths below which the kit's header folds into its menu and the docked chat becomes a sheet
+// opened from the chat bar (the switch points are the kit's; a window narrower than these is a phone).
+const HEADER_MENU_BELOW_PX = 640;
+const CHAT_SHEET_BELOW_PX = 900;
+
 async function noSeriousViolations(page: Page, where: string): Promise<void> {
   expect(await findViolations(page), `axe on the ${where}`).toEqual([]);
 }
@@ -98,7 +103,7 @@ async function boardsAndAccount(browser: Browser, size: Size): Promise<void> {
       p.page.getByTestId('account-no-password').or(p.page.getByTestId('password-form')),
     ).toBeVisible();
     await noSeriousViolations(p.page, at(size, 'account settings'));
-    if (size.width < 640) {
+    if (size.width < HEADER_MENU_BELOW_PX) {
       await p.page.getByTestId('menu-button').click();
       await expect(p.page.getByTestId('signed-in-as')).toBeVisible();
       await noSeriousViolations(p.page, at(size, "header's menu"));
@@ -165,7 +170,7 @@ async function dockedChat(browser: Browser, size: Size): Promise<void> {
     await roundOpen(p.page);
     await expect(p.page.getByTestId('chat-dock')).toBeVisible();
     await noSeriousViolations(p.page, at(size, 'docked chat'));
-    if (size.width < 900) {
+    if (size.width < CHAT_SHEET_BELOW_PX) {
       await p.page.getByTestId('chat-bar').click();
       await expect(p.page.getByRole('dialog', { name: 'Chat' })).toBeVisible();
       await noSeriousViolations(p.page, at(size, "docked chat's sheet"));
