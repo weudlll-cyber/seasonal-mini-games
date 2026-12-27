@@ -10,16 +10,17 @@
  * Used by:        ./RoomPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
+/* The list stands on the panel's ground, which the kit's held own row and foot shadow take. Set on the shell, so a
+   caller's class on the panel (Mind Games' veil on the result's standings) gives its own ground to the body. */
 .room-panel {
   display: flex;
   flex-direction: column;
+  --sk-list-ground: var(--smg-scene-panel, var(--sk-color-surface));
 }
 
 .room-panel-body {
   flex: 1 1 auto;
   min-height: 0;
-  /* The list stands on the panel's ground, which the kit's held own row and foot shadow take. */
-  --sk-list-ground: var(--smg-scene-panel, var(--sk-color-surface));
 }
 
 /* A floor in rows (`floor`, ./RoomPanel): on a desktop the panel's height comes from its cell, never
