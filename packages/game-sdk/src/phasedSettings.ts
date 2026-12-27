@@ -3,8 +3,8 @@
  * @module game-sdk
  * @brief  The platform's round keys that only a `phased` game's settings document carries.
  *
- * Responsibility: the hold before the result (`round.resultHoldS`, T384; the definition's status
- *                 is `proposal`): a
+ * Responsibility: the hold before the result (`round.resultHoldS`, T384; the owner's decided
+ *                 value, O327): a
  *                 phased round's result comes this long after its plan's end, so everyone sees
  *                 the last moves of play on the game screen first. Its lower bound is the old
  *                 settle of 1 s (T380): the last moves reach every page before the result. The
@@ -15,7 +15,7 @@
  *                 apps/web (Quick Test)
  * Spec:           docs/spec/08-admin-settings.md §3.4; docs/spec/04-software-architecture.md §4.8
  */
-import { host } from './settingBundles.js';
+import { host, owner } from './settingBundles.js';
 import type { SettingDef, SettingValue } from './settings.js';
 
 const HOLD = 'round.resultHoldS';
@@ -31,8 +31,7 @@ export const PHASED_ROUND_SETTINGS: readonly SettingDef[] = [
     max: 20,
     unit: 's',
     ...host,
-    status: 'proposal',
-    spec: '08 §3.4',
+    ...owner('O327', '08 §3.4'),
   },
 ];
 
