@@ -152,6 +152,15 @@ async function firstGuess(browser: Browser, code: string, game: string): Promise
   await page.context().close();
 }
 
+// The host ends the round from its menu. A bot can find a Safecracker code while the round's pictures are taken: the
+// round is then over, "End round" is gone and the host's page shows the result, which is no fault.
+async function endRound(driver: Page): Promise<void> {
+  await hostClicks(driver, 'end-round').catch(async (error: unknown) => {
+    if ((await driver.locator(RESULT).count()) === 0) throw error;
+  });
+  await driver.keyboard.press('Escape');
+}
+
 // The round, its result and the closed match, in one match, by the host's own buttons. A bot can end a round of
 // a game that a first success ends (Bomb Defusal) before it is seen open: the round's screens then cannot be
 // made and stop the run; the result's go on without the player's own row (said on the console).
@@ -167,8 +176,7 @@ async function played(browser: Browser, driver: Page, game: string, screens: rea
       await firstGuess(browser, code, game);
       await settle(driver, 2_000);
       await shoot(views, 'round');
-      await hostClicks(driver, 'end-round');
-      await driver.keyboard.press('Escape');
+      await endRound(driver);
     } else if (views.some((v) => v.screen.moment === 'round')) {
       throw new Error(`${game}: a bot ended the round before it was seen`);
     } else {

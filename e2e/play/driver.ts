@@ -63,8 +63,12 @@ export async function startDemo(host: Page, game: string): Promise<string> {
   return /#\/match\/(\w+)/.exec(host.url())?.[1] ?? '';
 }
 
+// A control the host's console does not show (the round already over) fails the move in this
+// time instead of waiting for good.
+const CLICK_MS = 15_000;
+
 export async function hostClicks(host: Page, control: string): Promise<void> {
-  await (await openHostConsole(host)).getByTestId(control).click();
+  await (await openHostConsole(host)).getByTestId(control).click({ timeout: CLICK_MS });
 }
 
 // Guesses until `done` says the match is over; a refusal (no open round, a cooldown) is no fault.
