@@ -6,7 +6,7 @@
  * Responsibility: the one test for "this key is a bot", and the keys of a list that are accounts,
  *                 so every query that looks accounts up by key leaves the bots out the same way.
  * Depends on:     (nothing)
- * Used by:        ./matches, ./playerFigures, ./playerSteps, ./publicIds, ./rosterRules
+ * Used by:        ./playerCards, ./publicIds, ./rosterRules
  * Spec:           docs/spec/06-data-model-api-realtime.md §2
  */
 const BOT_PREFIX = 'bot-';

@@ -25,8 +25,7 @@ import { z } from 'zod';
 import { displayNames, findMatch, matchById, type MatchRow } from '../../match/matches.js';
 import type { Play } from '../../match/play.js';
 import { PlayError } from '../../match/playError.js';
-import { playerFigures } from '../../match/playerFigures.js';
-import { playerSteps } from '../../match/playerSteps.js';
+import { playerCards } from '../../match/playerCards.js';
 import { forViewer, toPublic } from '../../match/publicIds.js';
 import type { GuessLimits } from '../../round/guessLimits.js';
 import type { LiveRound } from '../../round/liveRound.js';
@@ -171,12 +170,10 @@ function registerReadRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
     const viewer = request.session.accountId;
     const view = viewOf(round, viewer);
     const keys = rosterKeys(view);
-    const names = await displayNames(deps.pool, keys);
-    // A website member's Discord steps beside the name (O66); none in a standalone install.
-    const steps = await playerSteps(deps.pool, keys);
+    // The name of every rostered player, a website member's Discord steps beside it (O66; none
+    // in a standalone install) and the figure (kit K153, O212 K2).
+    const { names, steps, figures } = await playerCards(deps.pool, keys);
     const withSteps = Object.keys(steps).length > 0 ? { steps } : {};
-    // Every rostered player's figure (kit K153, O212 K2).
-    const figures = await playerFigures(deps.pool, keys);
     // Players by their number in the match; `you` is the viewer's own (T104).
     const numbers = await deps.play.numbers.ready(round.matchId);
     return forViewer({ ...view, names, ...withSteps, figures }, numbers, viewer);

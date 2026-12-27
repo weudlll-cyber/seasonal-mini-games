@@ -10,9 +10,9 @@
  *                 name only; deleted accounts are left out. Pages are offsets of `PAGE` rows.
  *                 A match's standings come in rank order; a game whose equal totals share a
  *                 place lists that place by display name (./standingsTies, O100).
- * Depends on:     @smg/contracts (views), ../db/pool, ../match/matches (displayNames),
- *                 ../match/playerSteps (a website member's steps, O66), ../match/playerFigures
- *                 (every player's figure in the match standings, O212), ./standingsTies
+ * Depends on:     @smg/contracts (views), ../db/pool, ../match/matches (activePlayers),
+ *                 ../match/playerCards (the names, a website member's steps, O66, and every
+ *                 player's figure, O212, in the match standings), ./standingsTies
  * Used by:        ../http/routes/matchDetails, ../http/routes/leaderboards, ./profiles
  * Spec:           docs/spec/06-data-model-api-realtime.md §2.6, §3.1; Bingo 05 §2.4
  */
@@ -26,9 +26,15 @@ import type {
 } from '@smg/contracts';
 
 import type { DbPool } from '../db/pool.js';
-import { activePlayers, displayNames } from '../match/matches.js';
-import { playerFigures, withFigure, type FiguresByKey } from '../match/playerFigures.js';
-import { playerSteps, withSteps } from '../match/playerSteps.js';
+import { activePlayers } from '../match/matches.js';
+import {
+  playerCards,
+  withFigure,
+  withSteps,
+  type FiguresByKey,
+  type NamesByKey,
+  type StepsByKey,
+} from '../match/playerCards.js';
 import { byRankThenName, tiesOf } from './standingsTies.js';
 
 const PAGE = 50;
@@ -46,9 +52,7 @@ async function matchStandings(pool: DbPool, matchId: string): Promise<MatchStand
     [matchId],
   );
   const keys = r.rows.map((x) => x.player_key);
-  const names = await displayNames(pool, keys);
-  const steps = await playerSteps(pool, keys);
-  const figures = await playerFigures(pool, keys);
+  const { names, steps, figures } = await playerCards(pool, keys);
   const rows = r.rows.map((x) => ({
     rank: x.rank,
     key: x.player_key,
@@ -72,7 +76,7 @@ function standingView(
     readonly points: number;
     readonly wins: number;
   },
-  steps: Awaited<ReturnType<typeof playerSteps>>,
+  steps: StepsByKey,
   figures: FiguresByKey,
 ): MatchStandingView {
   return {
@@ -93,7 +97,7 @@ function standingView(
 export function openingStandings(
   gameId: string,
   players: readonly { readonly playerKey: string; readonly name: string }[],
-  steps: Awaited<ReturnType<typeof playerSteps>>,
+  steps: StepsByKey,
   figures: FiguresByKey = {},
 ): MatchStandingView[] {
   if (tiesOf(gameId) !== 'shared-by-name') return [];
@@ -110,8 +114,8 @@ export async function standingsOf(
   match: { readonly id: string; readonly gameId: string },
   roster: {
     readonly begun: boolean;
-    readonly names: Readonly<Record<string, string>>;
-    readonly steps: Awaited<ReturnType<typeof playerSteps>>;
+    readonly names: NamesByKey;
+    readonly steps: StepsByKey;
     readonly figures: FiguresByKey;
   },
 ): Promise<MatchStandingView[]> {

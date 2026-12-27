@@ -24,13 +24,11 @@ import { standingsOf } from '../../league/boards.js';
 import {
   activePlayers,
   currentRoundId,
-  displayNames,
   teamStandings,
   type MatchRow,
 } from '../../match/matches.js';
 import type { Play } from '../../match/play.js';
-import { playerFigures, withFigure } from '../../match/playerFigures.js';
-import { playerSteps, withSteps } from '../../match/playerSteps.js';
+import { playerCards, withFigure, withSteps } from '../../match/playerCards.js';
 import { forViewer } from '../../match/publicIds.js';
 import type { SeriesRunner } from '../../match/series.js';
 import { matchEnd } from '../../match/summary.js';
@@ -82,11 +80,9 @@ export async function matchDetails(
   const viewer = request.session?.accountId ?? null;
   const players = await activePlayers(deps.pool, match.id);
   const keys = players.map((p) => p.playerKey);
-  const names = await displayNames(deps.pool, [...keys, match.hostId ?? '']);
-  // A website member's Discord steps beside the name (O66), and every player's figure, drawn
-  // wherever the player is shown (kit K153, O212 K2).
-  const steps = await playerSteps(deps.pool, keys);
-  const figures = await playerFigures(deps.pool, keys);
+  // The name, a website member's Discord steps (O66) and the figure of every player, drawn
+  // wherever the player is shown (kit K153, O212 K2); the host has a name too.
+  const { names, steps, figures } = await playerCards(deps.pool, [...keys, match.hostId ?? '']);
   // The latest round, running or ended, so the page can show its result too.
   const roundId = await currentRoundId(deps.pool, match.id);
   const round = roundId === null ? null : await deps.play.rounds.get(roundId);

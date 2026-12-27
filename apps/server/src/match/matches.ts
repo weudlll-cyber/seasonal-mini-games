@@ -11,7 +11,7 @@
  *                 (bots keep their key); the match's team standings. Matches are never
  *                 deleted (06 §2.3). Each carries whether it is shown on the website and
  *                 whether it is a Quick Test (O124, ./website).
- * Depends on:     node:crypto, ../db/pool, ./playerKey
+ * Depends on:     node:crypto, ../db/pool, ./playerCards
  * Used by:        ./play, ../http/routes/matches, ../http/routes/adminRounds, ../realtime/*,
  *                 ../dev/quickTest
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §2.1, §2.2, §3.1
@@ -19,7 +19,7 @@
 import { randomInt } from 'node:crypto';
 
 import type { DbPool } from '../db/pool.js';
-import { accountKeys } from './playerKey.js';
+import { playerCards, type NamesByKey } from './playerCards.js';
 
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
@@ -286,15 +286,6 @@ export async function teamStandings(
 }
 
 // Display names for player keys; a bot's key is its name.
-export async function displayNames(
-  pool: DbPool,
-  keys: readonly string[],
-): Promise<Record<string, string>> {
-  const r = await pool.query<{ id: string; display_name: string }>(
-    'SELECT id::text, display_name FROM smg.accounts WHERE id::text = ANY($1)',
-    [accountKeys(keys)],
-  );
-  const names: Record<string, string> = Object.fromEntries(keys.map((k) => [k, k]));
-  for (const row of r.rows) names[row.id] = row.display_name;
-  return names;
+export async function displayNames(pool: DbPool, keys: readonly string[]): Promise<NamesByKey> {
+  return (await playerCards(pool, keys)).names;
 }
