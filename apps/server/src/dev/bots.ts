@@ -29,6 +29,8 @@ import type { LiveRound } from '../round/liveRound.js';
 
 const PAUSE_MS = 200;
 const PAUSE_SPREAD = 1_301;
+// A round that is not open yet: the bot looks again after this long.
+const RELOOK_MS = 250;
 
 // A phased game's Quick Test (09 §4.2): each bot's seeded draws, and when it first moves.
 export interface BotPlan {
@@ -92,7 +94,7 @@ export function runBots(
     const view = round.playerView(key);
     if (view === null) {
       // Not open yet: look again shortly.
-      later(key, 250);
+      later(key, RELOOK_MS);
       return;
     }
     // A phased round: the bot's first move comes at its own time inside the entry window.
