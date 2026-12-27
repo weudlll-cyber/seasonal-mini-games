@@ -21,7 +21,7 @@ import type {
   LeaderboardPeriodView,
   LeaderboardRowView,
 } from '@smg/contracts';
-import { useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement } from 'react';
 
 import { Problem } from '../components/fields.js';
 import { api } from '../shell/http.js';
@@ -106,11 +106,22 @@ function usePages(periodId: string, game: string | null) {
 // The rows around a signed-in viewer; nothing for a guest or a viewer without a row.
 function useNeighbourhood(periodId: string, game: string | null): readonly LeaderboardRowView[] {
   const signedIn = useSession().session?.account != null;
-  const around = useApiGet<{ rows: LeaderboardRowView[] }>(
-    api,
-    signedIn ? withGame(`/leaderboards/${periodId}/me`, game) : null,
-  );
-  return around.kind === 'ready' ? around.value.rows : [];
+  const [rows, setRows] = useState<readonly LeaderboardRowView[]>([]);
+  // Not useApiGet: the kit shows nothing for a new path, here the previous rows stay until the answer.
+  useEffect(() => {
+    if (!signedIn) return;
+    let current = true;
+    api<{ rows: LeaderboardRowView[] }>(withGame(`/leaderboards/${periodId}/me`, game)).then(
+      (r) => {
+        if (current) setRows(r.rows);
+      },
+      () => undefined,
+    );
+    return () => {
+      current = false;
+    };
+  }, [periodId, game, signedIn]);
+  return signedIn ? rows : [];
 }
 
 export function PlayerBoard({
