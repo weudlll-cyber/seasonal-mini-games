@@ -27,7 +27,7 @@ import { test, type Browser, type BrowserContext, type Page } from '@playwright/
 import { checkServerBuild, headCommit } from '@seasonal/kit/testing';
 
 import { GUESSES, hostClicks } from './play/driver.js';
-import { OWNER_WINDOWS } from './ownerWindows.js';
+import { OWNER_SIZES, OWNER_WINDOWS } from './ownerWindows.js';
 import { SITE, call, gameUrl, signIn } from './play/stage.js';
 import {
   GAMES,
@@ -228,7 +228,9 @@ async function idle(browser: Browser, driver: Page, game: string, screens: reado
 test('the review pictures', async ({ browser }) => {
   test.setTimeout(1_800_000);
   mkdirSync(OUT, { recursive: true });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 630 } });
+  const context = await browser.newContext({
+    viewport: { width: OWNER_SIZES[0].width, height: OWNER_SIZES[0].height },
+  });
   try {
     const driver = await context.newPage();
     // Whose server answers: before any sign-in or picture, the page on the run's port must be this game at this

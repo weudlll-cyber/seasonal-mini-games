@@ -32,6 +32,7 @@ import {
   type Person,
 } from './play.js';
 
+// The display delay that follows a total length of 40 s (a quarter of it, O96; the total is set in the fields below).
 const DELAY = 10_000;
 // One release tick and the page's own clock.
 const SLACK = 1_500;

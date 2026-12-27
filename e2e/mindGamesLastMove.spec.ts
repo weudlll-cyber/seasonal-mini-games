@@ -23,6 +23,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { mindQuickTest, startRound } from './mindGames.js';
 import { abortMatch, closeAll, person, roundOpen } from './play.js';
 
+// A full flight of a coin (1.6 s, games/mind-games/web/flightTimes.ts), and the time after the
+// round opens when the test waits before it switches to the end (choices close at 23 s).
+const FULL_FLIGHT_MS = 1_600;
+const WAIT_BEFORE_SWITCHING_MS = 21_000;
+
 interface Seen {
   readonly t: number;
   readonly counts: string;
@@ -151,7 +156,7 @@ function judge(w: Watch, last: string): void {
     3_000,
   );
   const coin = w.flights.filter((f) => f.to === last.toLowerCase()).at(-1);
-  expect(coin?.fly, 'the last switch flies in full').toBe(1_600);
+  expect(coin?.fly, 'the last switch flies in full').toBe(FULL_FLIGHT_MS);
   expect((coin?.t ?? 0) + (coin?.fly ?? 0), 'it lands before the result').toBeLessThan(result.t);
   console.log(
     `last switch ${last}: its line ${String(Math.round(result.t - lineAt))} ms before the result, the hold line ${String(Math.round(held))} ms`,
@@ -172,7 +177,7 @@ test('journey 46: the last switch the server accepts stands for the hold before 
     await roundOpen(p.page);
     const opened = Date.now();
     await p.page.locator('.mg-choice[data-choice="spring"]').click();
-    await p.page.waitForTimeout(21_000 - (Date.now() - opened));
+    await p.page.waitForTimeout(WAIT_BEFORE_SWITCHING_MS - (Date.now() - opened));
     const last = await switchToTheEnd(p.page);
     await expect(p.page.getByTestId('mind-result')).toBeVisible({ timeout: 20_000 });
     judge(await p.page.evaluate(() => (window as unknown as { __last: Watch }).__last), last);

@@ -12,13 +12,14 @@
  *                 findings, or declares as an intended overlap or motion, is named with the
  *                 owner's decision; the floors too (a scene's, ./sweepLooks; the result's
  *                 placings, K138).
- * Depends on:     @playwright/test, @seasonal/kit/testing, ./play, ./sweepLooks, ./sweepMatches
+ * Depends on:     @playwright/test, @seasonal/kit/testing, ./ownerWindows, ./play, ./sweepLooks, ./sweepMatches
  * Used by:        ./sweep.spec, ./sweepAdmin, ./compare.spec, ./fit.spec
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 47)
  */
 import { expect, type Page } from '@playwright/test';
 import type { IntendedMotion, SweepScreen, VisibleFloor } from '@seasonal/kit/testing';
 
+import { OWNER_SIZES } from './ownerWindows.js';
 import { devSignIn, hostMenu, roundOpen, type Person } from './play.js';
 import { floorsOf, objectFloors, ROWS, SHEET, stageOverlapsOf } from './sweepLooks.js';
 import { matchesOf, type Matches } from './sweepMatches.js';
@@ -138,9 +139,7 @@ const PLACINGS_FLOORS: readonly VisibleFloor[] = [
       { width: 1280, height: 720 },
       { width: 899, height: 700 },
       { width: 900, height: 901 },
-      { width: 1280, height: 630 },
-      { width: 1279, height: 663 },
-      { width: 390, height: 844 },
+      ...OWNER_SIZES.map(({ width, height }) => ({ width, height })),
       { width: 320, height: 568 },
     ],
   },
