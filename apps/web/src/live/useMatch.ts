@@ -8,7 +8,8 @@
  *                 again when the room says the match changed (joins, teams, a new round, a
  *                 round's end with the new standings). A load or a watch refused for the
  *                 moment (the session's API budget spent, the socket's 10 intents a second)
- *                 is tried again a second later (T185). The server takes the viewer's place in
+ *                 is tried again a second later (T185); the load waits up to `LIVE_LOAD_TIMEOUT_MS`
+ *                 (./retry), not the kit's 10 s. The server takes the viewer's place in
  *                 the match at the watch, so once the viewer joins (or leaves) the room is
  *                 watched afresh: a player who joined on this page counts as connected for the
  *                 roster (02 §4; before, they showed "away" until a reload, journey 36).
@@ -21,7 +22,7 @@ import type { MatchDetailsView } from '@smg/contracts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api, ApiError } from '../shell/http.js';
-import { retryable, useRetry } from './retry.js';
+import { LIVE_LOAD_TIMEOUT_MS, retryable, useRetry } from './retry.js';
 import { gameSocket, intent } from './socket.js';
 
 interface MatchState {
@@ -38,7 +39,8 @@ export function useMatch(code: string): MatchState {
   const { later: watchRetry, cancel } = useRetry();
   const reload = useCallback(async () => {
     try {
-      setMatch(await api<MatchDetailsView>(`/matches/${encodeURIComponent(code)}`));
+      const path = `/matches/${encodeURIComponent(code)}`;
+      setMatch(await api<MatchDetailsView>(path, { timeoutMs: LIVE_LOAD_TIMEOUT_MS }));
     } catch (error) {
       if (error instanceof ApiError && error.status === 404) setMissing(true);
       else if (retryable(error)) loadRetry(() => void reload());
