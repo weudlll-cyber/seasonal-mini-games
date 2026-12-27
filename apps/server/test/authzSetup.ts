@@ -9,7 +9,7 @@
  *                 stays open (the inactivity limit off, O71); call a route of the tables as any
  *                 kind of caller with an address of its own and the caller's session, kept
  *                 while only reads are made and new after any write (T375), a read route's
- *                 callers all at once (`callAll`); list the routes Fastify registered; abort
+ *                 callers all at once (`callAll`); list the routes the app registered (`App.routes`); abort
  *                 the matches and remove the accounts at the end. Adapted from Bingo's matrix.
  * Depends on:     fastify, socket.io-client (types), ../src/auth/*, ./authzRoles, ./authzTable, ./session,
  *                 ./socketKit
@@ -233,31 +233,6 @@ export async function callAll(
   return answers;
 }
 
-// "METHOD /path" for every route Fastify registered (HEAD is Fastify's own copy of GET).
-export function registeredRoutes(app: FastifyInstance): string[] {
-  const out: string[] = [];
-  const stack: { depth: number; path: string }[] = [];
-  for (const line of app.printRoutes({ commonPrefix: false }).split('\n')) {
-    const node = treeNode(line);
-    if (node === null) continue;
-    while ((stack.at(-1)?.depth ?? -1) >= node.depth) stack.pop();
-    const full = joinPath(stack.at(-1)?.path ?? '', node.segment);
-    stack.push({ depth: node.depth, path: full });
-    for (const method of node.methods) out.push(`${method} ${full}`);
-  }
-  return out.sort();
-}
-
-// One line of the tree: its indent, its path segment and its methods.
-function treeNode(line: string): { depth: number; segment: string; methods: string[] } | null {
-  const m = /^([\s│├└─]*)(\S+?)(?: \(([A-Z, ]+)\))?$/u.exec(line);
-  if (m === null) return null;
-  const methods = (m[3] ?? '').split(', ').filter((x) => x !== '' && x !== 'HEAD');
-  return { depth: (m[1] ?? '').length, segment: m[2] ?? '', methods };
-}
-
-// Children of the root carry no leading slash; deeper ones do.
-function joinPath(parent: string, segment: string): string {
-  if (parent === '') return segment;
-  return parent === '/' ? `/${segment}` : `${parent}${segment}`;
-}
+// "METHOD /path" for every route the app registered, sorted (collected by the app's onRoute hook).
+export const registeredRoutes = (app: { readonly routes: readonly string[] }): string[] =>
+  [...app.routes].sort();

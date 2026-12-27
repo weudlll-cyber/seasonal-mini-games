@@ -28,7 +28,7 @@
 import { RateLimiter, SessionEnds } from '@seasonal/kit/server';
 import { SettingsService } from '@smg/application';
 import { PLATFORM_SETTINGS } from '@smg/contracts';
-import Fastify, { LogController, type FastifyInstance, type FastifyServerOptions } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 
 import { PgAuditLog } from '../admin/pgAuditLog.js';
 import { PgSettingsStore } from '../admin/pgSettingsStore.js';
@@ -55,6 +55,7 @@ import {
 import type { InstalledGame } from '@smg-game/registry';
 import { registerIntegration } from './integrationWiring.js';
 import { registerProblemDetails } from './plugins/problem.js';
+import { createFastify } from './plugins/fastifyInstance.js';
 import { maintenanceFlag, registerMaintenance } from './plugins/maintenance.js';
 import { registerSecurityHeaders } from './plugins/securityHeaders.js';
 import { registerAccountExport } from './routes/accountExport.js';
@@ -106,42 +107,8 @@ export interface App {
   // Queued webhook deliveries; ../main sends them while SMG_FEATURE_WEBHOOKS is on.
   readonly webhooks: WebhookDelivery;
   readonly cookieName: string;
-}
-
-// Fastify with the logger, the trusted proxies (Caddy) and the base path: behind the website
-// the app lives under /games/mini-games/ and the routes see the path without it.
-function createFastify(env: Env): FastifyInstance {
-  // Fastify builds the pino logger from this options object; passing a pre-made pino
-  // instance would widen generics in a way exactOptionalPropertyTypes rejects.
-  const loggerOptions: FastifyServerOptions['logger'] =
-    env.NODE_ENV === 'test'
-      ? false
-      : {
-          level: env.SMG_LOG_LEVEL,
-          // Secrets and seeds never reach a log line (05 §3).
-          // A phased round's live state never reaches a log either (05 §3.2).
-          redact: [
-            'req.headers.cookie',
-            'req.headers["x-csrf-token"]',
-            '*.seed',
-            '*.secret',
-            '*.prefs',
-            '*.choice',
-            '*.counts',
-          ],
-          ...(env.SMG_DEV
-            ? { transport: { target: 'pino-pretty', options: { singleLine: true } } }
-            : {}),
-        };
-  const proxies = env.SMG_TRUSTED_PROXIES;
-  return Fastify({
-    logger: loggerOptions,
-    // The tests' own logs stay free of request lines (Fastify 5.12's `logController`, in place of
-    // the deprecated `disableRequestLogging` option).
-    logController: new LogController({ disableRequestLogging: env.NODE_ENV === 'test' }),
-    trustProxy: proxies.length > 0 ? proxies : false,
-    rewriteUrl: (request) => withoutBase(request.url ?? '/', env.SMG_BASE_PATH),
-  });
+  // "METHOD /path" of every route registered (./plugins/fastifyInstance); the authorization matrix reads it.
+  readonly routes: readonly string[];
 }
 
 // The metrics read at scrape time: the rounds in memory and the In Season feed's age.
@@ -235,7 +202,7 @@ function registerSignIn(
 }
 
 export async function buildApp(deps: AppDeps): Promise<App> {
-  const fastify = createFastify(deps.env);
+  const { fastify, routes } = createFastify(deps.env);
   const audit = new PgAuditLog(deps.pool);
   const documents = { ...PLATFORM_SETTINGS, ...gameDocuments(deps.games) };
   const rules = gameRules(deps.games);
@@ -289,12 +256,6 @@ export async function buildApp(deps: AppDeps): Promise<App> {
     embeds,
     webhooks,
     cookieName: cookie.name,
+    routes,
   };
-}
-
-// "/games/mini-games/api/v1/x" → "/api/v1/x" when the base path is "/games/mini-games/".
-function withoutBase(url: string, base: string): string {
-  if (base === '/') return url;
-  if (url === base.slice(0, -1)) return '/';
-  return url.startsWith(base) ? url.slice(base.length - 1) : url;
 }

@@ -65,7 +65,7 @@ const listed = (keep: (r: RouteCase) => boolean) =>
 
 describe('the authorization matrix: HTTP routes', () => {
   it('lists every registered route, and only those', () => {
-    expect(registeredRoutes(w.kit.harness.built.fastify)).toEqual(listed((r) => r.web !== true));
+    expect(registeredRoutes(w.kit.harness.built)).toEqual(listed((r) => r.web !== true));
   });
 
   it('lists the routes of a server that serves the built client, and lets everyone read them', async () => {
@@ -77,7 +77,7 @@ describe('the authorization matrix: HTTP routes', () => {
       SMG_ADMIN_DIR: web,
     });
     try {
-      expect(registeredRoutes(app.fastify)).toEqual(listed(() => true));
+      expect(registeredRoutes(app)).toEqual(listed(() => true));
       for (const route of ROUTES.filter((r) => r.web === true)) {
         const ok = route.path === '/admin' ? 302 : 200; // on to /admin/, the admin app
         for (const role of ROLES) expect((await callAs(w, role, route, { app })).status).toBe(ok);
@@ -97,9 +97,7 @@ describe('the authorization matrix: HTTP routes', () => {
       SMG_RECOVERY_KEY: 'cd'.repeat(32),
     });
     try {
-      expect(registeredRoutes(prod.fastify)).toEqual(
-        listed((r) => r.web !== true && r.dev !== true),
-      );
+      expect(registeredRoutes(prod)).toEqual(listed((r) => r.web !== true && r.dev !== true));
       for (const route of ROUTES.filter((r) => r.dev === true)) {
         expect((await callAs(w, 'host', route, { app: prod })).status).toBe(404);
       }
@@ -243,7 +241,7 @@ describe('the authorization matrix in website mode (O66)', () => {
     const app = await site();
     try {
       const names = websiteRoutes.map((r) => `${r.method} ${r.path}`).sort();
-      expect(registeredRoutes(app.fastify)).toEqual(names);
+      expect(registeredRoutes(app)).toEqual(names);
       // Without a session a write meets the CSRF check before the missing route.
       for (const route of ROUTES.filter((r) => r.mode === 'local')) {
         for (const role of ROLES) {
