@@ -43,7 +43,7 @@ All in [BACKLOG.md](BACKLOG.md):
 - Nightly findings: Browsers, Sweep, knip.
 - Dependencies: Renovate #47.
 - Tools not yet in the repository: Stryker, Semgrep, dependency-cruiser.
-- Audit of 2026-12-23: import cycles, Dependabot run, Semgrep judgements, local `pnpm lint` heap error, jscpd.
+- Audit of 2026-12-23: Dependabot run, Semgrep judgements, local `pnpm lint` heap error, jscpd.
 - Needed from the website repository: login return path, In Season feed.
 - Waits for Mini Games' own server: load gate, production rehearsal, installer step.
 - Later games: [GAME-IDEAS.md](GAME-IDEAS.md).
