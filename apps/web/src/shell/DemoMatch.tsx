@@ -9,7 +9,7 @@
  *                 button (e2e/play.spec.ts). Says so where the start is refused.
  * Depends on:     react, @smg/contracts (QuickTestStartedView), ./http, ./router,
  *                 ../components/fields
- * Used by:        ./QuickTest
+ * Used by:        ./QuickTest (also `startQuickTest`, the one call of POST /dev/quicktest)
  * Spec:           docs/spec/09-testing-strategy.md §4; kit HANDBOOK "The played match"
  */
 import type { QuickTestStartedView } from '@smg/contracts';
@@ -19,11 +19,15 @@ import { Problem } from '../components/fields.js';
 import { api } from './http.js';
 import { navigate } from './router.js';
 
+// POST /dev/quicktest, for the form and the demo button. Seating up to 29 bots takes longer than
+// the kit's 10 s default for a call.
+export const startQuickTest = (body: unknown): Promise<QuickTestStartedView> =>
+  api<QuickTestStartedView>('/dev/quicktest', { method: 'POST', body, timeoutMs: 60000 });
+
 export function DemoMatchButton(p: { readonly gameId: string }): ReactElement {
   const [problem, setProblem] = useState<string | null>(null);
   const start = (): void => {
-    const body = { gameId: p.gameId, demo: true };
-    api<QuickTestStartedView>('/dev/quicktest', { method: 'POST', body })
+    startQuickTest({ gameId: p.gameId, demo: true })
       .then((started) => {
         navigate({ name: 'match', code: started.matchCode });
       })

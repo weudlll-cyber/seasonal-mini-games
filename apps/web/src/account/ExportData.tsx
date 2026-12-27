@@ -28,7 +28,8 @@ export function ExportData(): ReactElement {
   const download = (): void => {
     setBusy(true);
     setError(null);
-    api<AccountExportView>('/me/export')
+    // The export is written from many tables at once: it may take longer than the kit's 10 s.
+    api<AccountExportView>('/me/export', { timeoutMs: 60000 })
       .then((data) => {
         saveJson(FILE_NAME, data);
       })

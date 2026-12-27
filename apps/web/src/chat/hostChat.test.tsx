@@ -4,8 +4,9 @@
  * @module web/chat
  * @brief  The website's chat in the panel (hostEmbed, O66): its frame, theme, "Log in" and badge.
  *
- * Responsibility: the panel frames `/embed/chat?room=mini-games` with `theme` following the
- *                 page's light/dark theme, also after a switch, under the title "Chat"; a
+ * Responsibility: the panel frames `/embed/chat?room=mini-games` with `theme` of the page's
+ *                 light/dark theme at the first load, a later switch reaching the frame as the
+ *                 kit's `theme` message without a reload, under the title "Chat"; a
  *                 visitor who is not signed in gets "Log in" to the website's sign-in for this
  *                 page in website mode, a member none, and local mode none. Behind the round
  *                 bar's Chat button the frame is told `visible` false or true as the panel
@@ -74,19 +75,27 @@ async function show(): Promise<void> {
 }
 
 describe("the website's chat in the panel", () => {
-  it('frames /embed/chat with the theme the page shows, also after a switch', async () => {
+  it('frames /embed/chat with the theme the page shows and tells it a switch by message', async () => {
     document.documentElement.setAttribute('data-theme', 'dark');
     serve(true);
     await show();
-    const frame = screen.getByTitle('Chat');
+    const frame = screen.getByTitle<HTMLIFrameElement>('Chat');
     expect(frame.getAttribute('src')).toBe('/embed/chat?room=mini-games&theme=dark');
+    const own = frame.contentWindow;
+    if (own === null) throw new Error('no frame window');
+    const told = vi.spyOn(own, 'postMessage');
     act(() => {
       document.documentElement.setAttribute('data-theme', 'light');
     });
     await act(async () => {
       await Promise.resolve();
     });
-    expect(frame.getAttribute('src')).toBe('/embed/chat?room=mini-games&theme=light');
+    // The address of the first load stays: the frame is not reloaded.
+    expect(frame.getAttribute('src')).toBe('/embed/chat?room=mini-games&theme=dark');
+    expect(told).toHaveBeenLastCalledWith(
+      { source: 'seasonal-chat-host', type: 'theme', theme: 'light' },
+      window.location.origin,
+    );
   });
 });
 

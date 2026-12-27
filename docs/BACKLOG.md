@@ -99,6 +99,7 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 ### Kit
 
+- With the v0.68.0 tag: move `SK_OPS_TAG` and `SK_OPS_SHA256` in `ops/lib/kitops.sh` (the ops bundle is published only per tag) and put back the comparison with the installed kit in `apps/server/src/kitOpsPin.test.ts` (remove `OPS_TAG_UNTIL_KIT_TAG`); pin the kit at the tag instead of the candidate commit.
 - S07-5 follow-on (O324): the games' own input message lines (gtn-message, bd-message, mg-refusal and the others) take the kit's message block with the B1 block round, kit v0.68.0 or later. The web's `Problem` in `components/fields.tsx` stays as it is.
 - S07-3: (a) the sandbox string is kit decision K17; (b) and (c) are not reachable (`packages/contracts/src/settings/platform.ts:201` allows only `^https://`).
 - S02-8 rest: moving the linked-account code into the kit. S24-6: the kit has no width hook for `useBox`. S07-18: the leaderboard neighbourhood keeps its own effect, because the kit's `useApiGet` clears its answer on each request (kit `dist/react/useApiGet.js:41-43`); `useMatch`, `games.ts` and `ExportData` are not loads of that kind.
@@ -141,7 +142,6 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 ## Open after the fixes of 2026-12-25
 
-- Kit: the kit's API client sends requests with no timeout (seasonal-kit v0.67.6 src/apiClient.ts:67-97); a request that never answers would leave Mind Games' pre-pick note on "Saving..." forever. Latent, never observed. Reported to the kit by the main Plan chat on 2026-12-25; nothing to build in Mini Games.
 - Settings: since fix/settings-defaults-validation, a settings document whose stored defaults already fail the game's own rule refuses every further save until that field is fixed (the refusal names the field). Nobody has checked whether any stored document is in that state.
 
 ## Later games (roadmap only, DECISIONS O2)

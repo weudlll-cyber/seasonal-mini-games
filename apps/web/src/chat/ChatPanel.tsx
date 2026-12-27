@@ -9,7 +9,8 @@
  *                 server's CSP admits it as frame-src; in website mode by default the
  *                 website's `/embed/chat?room=mini-games`, O66) with `theme=light|dark`
  *                 following the game's theme (the kit's `chatEmbedUrl` for the website's room;
- *                 a change reloads the frame). Behind the round bar's Chat button and inside the
+ *                 the first load has it in its address, a change goes as the kit's `theme`
+ *                 message and never reloads the frame). Behind the round bar's Chat button and inside the
  *                 kit's dock (O97) the frame is told whether it is in sight and its unread count
  *                 goes to the badge or the dock's bar (./useHostChatFrame, the kit's
  *                 `useDockSight`, DECISIONS T237, T416). The frame's request carries this site's origin as its
@@ -31,7 +32,7 @@
 import { chatEmbedUrl, type EmbedTheme } from '@seasonal/kit';
 import { useShownTheme } from '@seasonal/kit/react';
 import type { ChatConfigView } from '@smg/contracts';
-import { useRef, type ReactElement } from 'react';
+import { useRef, useState, type ReactElement } from 'react';
 
 import { SignInLink } from '../account/SignIn.js';
 import { useSession } from '../shell/session.js';
@@ -55,7 +56,7 @@ function Body({
   if (config.provider === 'builtin') return <ChatRoom target={target} />;
   if (config.provider !== 'hostEmbed') return null;
   if (config.hostChatUrl === null) return <p className="smg-muted">The chat is not set up yet.</p>;
-  return <HostChat url={config.hostChatUrl} />;
+  return <HostChat key={config.hostChatUrl} url={config.hostChatUrl} />;
 }
 
 // The host chat's address with the game's theme: the website's own room (a path on this site)
@@ -73,13 +74,16 @@ function withTheme(url: string, theme: EmbedTheme): string {
 function OwnFrame({ url }: { readonly url: string }): ReactElement {
   const theme = useShownTheme();
   const frame = useRef<HTMLIFrameElement>(null);
-  useHostChatFrame(frame, url);
+  useHostChatFrame(frame, url, theme);
+  // The first load carries the theme in its address; a later change goes as the kit's theme
+  // message (./useHostChatFrame), so the frame is never reloaded for it.
+  const [src] = useState(() => withTheme(url, theme));
   return (
     <iframe
       ref={frame}
       className="chat-frame"
       title="Chat"
-      src={withTheme(url, theme)}
+      src={src}
       sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
       referrerPolicy="strict-origin"
       data-testid="chat-frame"

@@ -28,7 +28,7 @@
  * Spec:           docs/spec/11-roadmap.md (phase 1 Quick Test); docs/spec/09-testing-strategy.md §1, §4
  */
 import { GAME_SCREENS } from '@smg-game/registry/web';
-import type { GameInfoView, QuickTestStartedView, SeasonName } from '@smg/contracts';
+import type { GameInfoView, SeasonName } from '@smg/contracts';
 import type { SettingValue } from '@smg/game-sdk';
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
@@ -43,8 +43,7 @@ import {
   type FormProblems,
 } from '../match/roundFields.js';
 import { SEASON_NAMES, SEASONS } from '../season/season.js';
-import { DemoMatchButton } from './DemoMatch.js';
-import { api } from './http.js';
+import { DemoMatchButton, startQuickTest } from './DemoMatch.js';
 import {
   AFTER_BOTS,
   AFTER_SEASON,
@@ -235,7 +234,7 @@ export function QuickTest(): ReactElement {
   });
   const start = (e: SyntheticEvent): void => {
     e.preventDefault();
-    api<QuickTestStartedView>('/dev/quicktest', { method: 'POST', body: bodyOf(values, extra) })
+    startQuickTest(bodyOf(values, extra))
       .then((started) => {
         navigate({ name: 'match', code: started.matchCode });
       })
