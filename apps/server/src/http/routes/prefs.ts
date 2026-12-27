@@ -13,24 +13,16 @@
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1; docs/spec/04-software-architecture.md §4.8 rule 8
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { signInRequired } from './refusals.js';
+import { refuse, signInRequired } from './refusals.js';
 import { z } from 'zod';
 
 import { findMatch, type MatchRow } from '../../match/matches.js';
 import type { Play } from '../../match/play.js';
-import type { PrefsCode } from '../../match/prefs.js';
 
 interface PrefsRouteDeps {
   readonly play: Play;
   readonly pool: Parameters<typeof findMatch>[0];
 }
-
-const PREFS_STATUS: Readonly<Record<PrefsCode, number>> = {
-  PREFS_OFF: 409,
-  PREFS_INVALID: 422,
-  RATE_LIMITED: 429,
-  FORBIDDEN: 403,
-};
 
 const prefsBody = z.object({ prefs: z.unknown() }).strict();
 
@@ -69,7 +61,7 @@ export function registerPrefsRoutes(app: FastifyInstance, deps: PrefsRouteDeps):
     const who = await caller(deps, request, reply);
     if (who === null) return reply;
     const refused = await deps.play.prefs.save(who.match, who.key, body.data.prefs);
-    if (refused !== null) return reply.status(PREFS_STATUS[refused]).send({ code: refused });
+    if (refused !== null) return refuse(reply, refused);
     return reply.status(204).send();
   });
 }

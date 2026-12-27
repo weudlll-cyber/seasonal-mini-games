@@ -16,7 +16,7 @@
  */
 import type { SettingsService } from '@smg/application';
 import type { FastifyInstance } from 'fastify';
-import { signInRequired } from './refusals.js';
+import { refuse, signInRequired } from './refusals.js';
 
 import { demoBody } from '../../dev/demoMatch.js';
 import { quickTests } from '../../dev/quickTest.js';
@@ -64,9 +64,7 @@ export function registerQuickTest(
     } catch (error) {
       // Settings that do not fit the game: refused in its words, like the host's form.
       if (error instanceof PlayError) {
-        return reply
-          .status(422)
-          .send({ code: error.code, detail: error.detail, field: error.field });
+        return refuse(reply, error.code, { detail: error.detail, field: error.field });
       }
       throw error;
     }

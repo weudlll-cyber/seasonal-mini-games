@@ -29,6 +29,7 @@ import { activePlayers, displayNames, matchById } from '../../match/matches.js';
 import type { Play } from '../../match/play.js';
 import { rosterKeys, viewOf } from '../../round/liveView.js';
 import { permitted, permittedWith } from './adminGuard.js';
+import { refuse } from './refusals.js';
 import { sendReply } from './rounds.js';
 
 interface Deps {
@@ -37,8 +38,6 @@ interface Deps {
   readonly audit: AuditLog;
   readonly settings: SettingsService;
 }
-
-const REMOVAL_STATUS = { RESULT_NOT_FOUND: 404, ALREADY_REMOVED: 409 } as const;
 
 // What players read when staff abort their round (the player client shows the reason).
 const staffReason = (reason: string) => `by staff (${reason})`;
@@ -136,7 +135,7 @@ function registerRemoval(app: FastifyInstance, deps: Deps): void {
       by: actor.accountId,
       rules: await leagueRules(deps.settings),
     });
-    if (result !== 'removed') return reply.status(REMOVAL_STATUS[result]).send({ code: result });
+    if (result !== 'removed') return refuse(reply, result);
     await deps.audit.append(actor, {
       action: 'round.result.remove',
       targetType: 'round',

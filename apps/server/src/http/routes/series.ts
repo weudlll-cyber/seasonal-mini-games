@@ -16,7 +16,7 @@
  */
 import { RoundSettingsError, type SettingsService } from '@smg/application';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { tooMany } from './refusals.js';
+import { refuse, tooMany } from './refusals.js';
 
 import { findMatch, type MatchRow } from '../../match/matches.js';
 import { rememberNext } from '../../match/nextSettings.js';
@@ -72,9 +72,7 @@ export function registerSeriesRoutes(app: FastifyInstance, deps: SeriesRouteDeps
       deps.play.rounds.checkSettings(match.gameId, doc.overrides, body.data.settings);
     } catch (error) {
       if (!(error instanceof RoundSettingsError)) throw error;
-      return reply
-        .status(422)
-        .send({ code: error.code, detail: error.message, field: error.field });
+      return refuse(reply, error.code, { detail: error.message, field: error.field });
     }
     const season = body.data.season ?? null;
     await rememberNext(deps.pool, match.id, { choices: body.data.settings, season });

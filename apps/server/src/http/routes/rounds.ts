@@ -19,7 +19,7 @@
 import type { Reply } from '@smg/domain';
 import { SEASONS } from '@smg/game-sdk';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { signInRequired, tooMany } from './refusals.js';
+import { refuse, signInRequired, statusOf, tooMany } from './refusals.js';
 import { z } from 'zod';
 
 import { displayNames, findMatch, matchById, type MatchRow } from '../../match/matches.js';
@@ -57,21 +57,9 @@ interface RoundRouteDeps {
   readonly pool: Parameters<typeof findMatch>[0];
 }
 
-const STATUS: Record<string, number> = {
-  ROUND_RUNNING: 409,
-  NOT_A_HALVING_DAY: 409,
-  IN_SEASON_UNAVAILABLE: 409,
-  MATCH_CLOSED: 409,
-  ROUND_SETTINGS_INVALID: 422,
-  RATE_LIMITED: 429,
-  ROUND_BUSY: 503,
-  SERVER_BUSY: 503,
-  INTERNAL: 500,
-};
-
 export function sendReply(reply: FastifyReply, answer: Reply) {
   if (answer.ok) return reply.send(answer);
-  return reply.status(STATUS[answer.code] ?? 409).send(answer);
+  return reply.status(statusOf(answer.code)).send(answer);
 }
 
 async function roundOr404(deps: RoundRouteDeps, request: FastifyRequest, reply: FastifyReply) {
@@ -128,9 +116,7 @@ function registerHostRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
       return await reply.status(201).send({ id: round.id, status: round.status() });
     } catch (error) {
       if (!(error instanceof PlayError)) throw error;
-      return reply
-        .status(STATUS[error.code] ?? 409)
-        .send({ code: error.code, detail: error.detail, field: error.field });
+      return refuse(reply, error.code, { detail: error.detail, field: error.field });
     }
   });
 

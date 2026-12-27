@@ -42,13 +42,7 @@ import {
   linkedChatAvailable,
 } from '../../match/rosterRules.js';
 import { permitted, permittedWith } from './adminGuard.js';
-
-const STATUS = {
-  NOT_FOUND: 404,
-  FORBIDDEN: 403,
-  SETTING_INVALID: 422,
-  CONFIG_VERSION_CONFLICT: 409,
-};
+import { refuse } from './refusals.js';
 
 // The install the settings are read for: website mode (O66) and the chat's default.
 interface SettingsInstall {
@@ -167,7 +161,5 @@ function registerHistory(app: FastifyInstance, install: SettingsInstall): void {
 function failed(reply: FastifyReply, error: unknown): FastifyReply {
   if (!(error instanceof SettingsError)) throw error;
   // A refused value names its setting (`field`) for the admin table (O74).
-  return reply
-    .status(STATUS[error.code])
-    .send({ code: error.code, detail: error.detail, field: error.field });
+  return refuse(reply, error.code, { detail: error.detail, field: error.field });
 }

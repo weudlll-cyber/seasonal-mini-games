@@ -22,7 +22,7 @@ import type { SettingsService } from '@smg/application';
 import { MATCH_PLAYERS_MAX, MATCH_PLAYERS_MIN, MATCH_TITLE_MAX } from '@smg/contracts';
 import { SEASONS } from '@smg/game-sdk';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
-import { signInRequired, tooMany } from './refusals.js';
+import { refuse, signInRequired, tooMany } from './refusals.js';
 import { z } from 'zod';
 
 import { findMatch, listMatches, myMatches } from '../../match/matches.js';
@@ -154,7 +154,7 @@ function registerPlayerRoutes(app: FastifyInstance, deps: MatchRouteDeps): void 
       if (ok) return await reply.status(204).send();
       return await reply.status(409).send({ code: 'NOT_IN_MATCH' });
     } catch (error) {
-      if (error instanceof PlayError) return reply.status(409).send({ code: error.code });
+      if (error instanceof PlayError) return refuse(reply, error.code);
       throw error;
     }
   });
