@@ -114,6 +114,17 @@ describe('comments', () => {
     );
     expect(found.pool).toBe('correct');
   });
+
+  it('end the trend at a found guess, so the guess after it uses its own tier pool', () => {
+    const rng = createDrbg(seed(9), 'test');
+    const after = picker.pickComment(
+      'justMissed',
+      'correct',
+      { used: {}, season: 'winter', trendPercent: 100 },
+      rng,
+    );
+    expect(after.pool).toBe('justMissed');
+  });
 });
 
 describe('the Leaf Fall candidates (O37)', () => {

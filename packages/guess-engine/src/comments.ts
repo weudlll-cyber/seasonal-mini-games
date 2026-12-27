@@ -75,10 +75,12 @@ export function commentPicker(catalogue: CommentLines): CommentPicker {
     round: CommentRound,
     rng: Drbg,
   ): Comment => {
-    const trend = tier === 'correct' || previous === null ? null : trendOf(previous, tier);
+    // A found guess ends the trend, before it (nothing to compare with) and after it (T71).
+    const ended = previous === null || previous === 'correct' || tier === 'correct';
+    const trend = ended ? null : trendOf(previous, tier);
     const trended = trend !== null && rng.nextInt(100) < round.trendPercent;
-    // `trendOf` never gives `closer` for way off nor `farther` for just missed, and `correct`
-    // has no trend, so this is always a pool of `TrendPool`.
+    // Without `correct`, `trendOf` never gives `closer` for way off nor `farther` for just
+    // missed, so this is always a pool of `TrendPool`.
     const pool = trended ? (`${trend}.${tier}` as TrendPool) : tier;
     const lines = linesOf(pool, round.season);
     const taken = round.used[pool] ?? [];
