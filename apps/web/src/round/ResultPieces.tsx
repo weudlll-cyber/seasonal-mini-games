@@ -29,8 +29,9 @@ export interface ResultProps {
   readonly game: GameWeb | null;
   readonly viewerKey: string | null;
   readonly standings: readonly MatchStandingView[];
-  // The page's box for the next round, at the result's right (the docked page, O97), if any.
-  readonly next?: ReactNode;
+  // The page's box for the next round, at the result's right (the docked page, O97), if any; it
+  // is drawn as the list's area (`area`) where the result holds it as a docked column.
+  readonly next?: ((area: boolean) => ReactNode) | undefined;
   // The round just ended, by its number in the match (a series'), for the standings' title.
   readonly roundNo?: number | null;
 }

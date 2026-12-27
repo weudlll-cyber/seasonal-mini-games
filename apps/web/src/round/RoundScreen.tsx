@@ -59,7 +59,7 @@ interface RoundScreenProps {
   // A phased game's pre-picks for the later rounds, a panel from the round bar (O117).
   readonly prefs?: ReactNode;
   // The docked page's next-round box, beside the standings under the result (O97).
-  readonly next?: ReactNode;
+  readonly next?: ((area: boolean) => ReactNode) | undefined;
   // The round just ended, by its number in the match, for the standings' title.
   readonly roundNo?: number | null;
 }

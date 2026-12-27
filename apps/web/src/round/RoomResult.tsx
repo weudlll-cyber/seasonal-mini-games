@@ -31,7 +31,7 @@
  */
 import { useDockView, useFitScale } from '@seasonal/kit/react';
 import type { GameWeb } from '@smg-game/registry/web';
-import { cloneElement, isValidElement, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 
 import { MatchStandings } from './MatchStandings.js';
 import { roundMarks } from './playerMarks.js';
@@ -129,9 +129,7 @@ function RoomLists(
             area={lists}
             data-sk-fit-fixed={lists ? '' : undefined}
           >
-            {lists && isValidElement<{ area?: boolean }>(p.next)
-              ? cloneElement(p.next, { area: true })
-              : p.next}
+            {p.next(lists)}
           </RoomPanel>
         )}
         {/* Docked it scrolls inside its box, "More below" and a keyboard stop while it does. The standings come
