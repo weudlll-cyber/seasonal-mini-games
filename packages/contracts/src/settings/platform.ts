@@ -16,8 +16,10 @@ import { chat } from './chat.js';
 import { BY_GAME_ADMIN, BY_SEASON_ADMIN, BY_SECURITY_ADMIN } from './permissions.js';
 import { rateLimits, security } from './security.js';
 
-// The players a match may have (`match.maxPlayers` and the host's choice when opening one) and the
-// longest title it may carry; the server's open-match body and the host's form read them too.
+// The bounds of the players a match may have (the admin's setting `match.maxPlayers`, which holds
+// the most a match may have, 500 by default, O15; the host's choice when opening one may not pass
+// that setting) and the longest title it may carry; the server's open-match body and the host's
+// form read them too.
 export const MATCH_PLAYERS_MIN = 2;
 export const MATCH_PLAYERS_MAX = 1_000;
 export const MATCH_TITLE_MAX = 80;
