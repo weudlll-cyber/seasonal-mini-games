@@ -33,10 +33,10 @@
 # Spec:           docs/spec/10-repository-structure.md §6; docs/spec/07-integration.md §2; Bingo ops/lib/website.sh
 
 WEBSITE_PROJECT=seasonal-site
-BASE=/games/mini-games
+BASE=$SMG_BASE
 SEASONAL_ETC=/etc/seasonal
 # The website's endpoint that tells the game's proxy who the visitor is (O66, as Bingo D37).
-AUTHORIZE_PATH=/api/games/mini-games/authorize
+AUTHORIZE_PATH=/api$SMG_BASE/authorize
 # The site container on the website's network, in both modes (its compose service and port).
 SITE_UPSTREAM=site:3800
 
@@ -194,7 +194,7 @@ detect_website() {
 # field, read GET <base>readyz's websiteFeed.lastSuccessAt; "unknown" without one.
 feed_last_success() {
   local body at
-  body=$(compose "$1" exec -T app wget -qO- http://127.0.0.1:3100/readyz 2>/dev/null || true)
+  body=$(compose "$1" exec -T app wget -qO- "$SMG_READY_URL" 2>/dev/null || true)
   at=$(sed -n 's/.*"websiteFeed": *{[^}]*"lastSuccessAt": *"\{0,1\}\([^", }]*\).*/\1/p' <<<"$body")
   [[ $at != null ]] || at='none yet'
   printf '%s' "${at:-unknown}"
@@ -246,7 +246,7 @@ route_settings() {
     SK_ROUTE_CHECK_CMD='nginx -t -q' SK_ROUTE_RELOAD_CMD='systemctl reload nginx'
   else
     caddy=$(website_caddy)
-    SK_ROUTE_APP=smg-mini-games-$1:3100
+    SK_ROUTE_APP=smg-mini-games-$1:$SMG_CONTAINER_PORT
     SK_ROUTE_CHECK_CMD="docker exec $caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile"
     SK_ROUTE_RELOAD_CMD="docker exec $caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile"
   fi
