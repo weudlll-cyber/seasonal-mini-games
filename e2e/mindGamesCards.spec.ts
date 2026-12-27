@@ -27,9 +27,20 @@ const radio = (page: Page, c: string) => page.locator(`.mg-choice[data-choice="$
 
 // A click at a card's top, middle or bottom, inside its frame.
 async function clickIn(page: Page, c: string, place: (typeof PLACES)[number]): Promise<void> {
-  // The pause first: the card is measured right before the click, so a layout change in
-  // between (the first counts arriving) cannot move it from under the pointer.
-  await page.waitForTimeout(300);
+  // The card is measured right before the click: wait until two looks (100 ms apart) agree, so
+  // a layout change in between (the first counts arriving) cannot move it from under the pointer.
+  let seen = JSON.stringify(await card(page, c).boundingBox());
+  await expect
+    .poll(
+      async () => {
+        const now = JSON.stringify(await card(page, c).boundingBox());
+        const same = now === seen;
+        seen = now;
+        return same;
+      },
+      { intervals: [100], message: `${c}'s card holds still` },
+    )
+    .toBe(true);
   const box = await card(page, c).boundingBox();
   expect(box, `${c}'s card`).not.toBeNull();
   const { x, y, width, height } = box ?? { x: 0, y: 0, width: 0, height: 0 };
