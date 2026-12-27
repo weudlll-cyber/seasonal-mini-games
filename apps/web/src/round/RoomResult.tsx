@@ -20,8 +20,9 @@
  *                 in rows, three for the placings and one for the others (@smg/ui RoomPanel `floor`), and is
  *                 a fixed part too: it scrolls in its box above that floor, so the kit counts the floor and
  *                 never the hidden rows; a floor that moves fits the screen again (@smg/ui useFloorFits).
- *                 A desktop's result fits the grid's own height. A phone's is not fitted: it is as tall as
- *                 its parts above the chat's dock and the page scrolls on to the rest (O271).
+ *                 A desktop's result fits the grid's own height. A phone's is not fitted (no fitted root): it is
+ *                 as tall as its parts above the chat's dock, its lists show every row and the page scrolls on to
+ *                 the rest (O271; the kit's phone page, scroll-box.css).
  * Depends on:     react, @seasonal/kit/react (useDockView, useFitScale), @smg-game/registry/web (types),
  *                 ./ResultPieces, ./ResultParts, ./ResultTeams, ./ResultStage, @smg/ui (RoomPanel, useFloorFits), ./MatchStandings,
  *                 ./playerMarks, ./resultRules, ./roomResult.css, ./roomResultTables.css, ./roomResultBoard.css, ./roomResultFit.css,
@@ -153,19 +154,20 @@ export function RoomResult(p: RoomProps): ReactElement {
   const hasNext = p.next !== undefined;
   const board = isBoardResult(game);
   // The grid fills the height above the chat on a desktop; its scale (O111) follows the screen.
-  // A phone's result is as tall as its parts and the page scrolls: it is not fitted.
+  // A phone's result is as tall as its parts and the page scrolls: it is not fitted (no fitted root, so its lists are
+  // part of the phone's page and show every row, the kit's scroll-box.css), as RoundBody leaves an unfitted stage.
   const phone = useDockView() === 'phone';
   const fit = useFitScale<HTMLElement>(
     // The scale is found again when the chat docks (the waiting area arrives): a different grid.
-    `${state.roundId}|room|${String(state.closest?.length)}|${String(hasNext)}`,
-    !phone,
+    `${state.roundId}|room|${String(state.closest?.length)}|${String(hasNext)}|${String(phone)}`,
+    true,
   );
   // A desktop keeps its lists in boxes that scroll: with the chat docked, and a board game's result (its
   // lower row holds "Closest to winning" and the standings, ./roomResultBoard.css).
   const lists = !phone && (hasNext || board);
   // The fitted root is a box round the room (./roomResultFit.css).
   return (
-    <section ref={fit} className="round-result-fit" data-testid="result">
+    <section ref={phone ? undefined : fit} className="round-result-fit" data-testid="result">
       <div
         className={`round-result round-result--room smg-room ${game.room ?? ''}`}
         data-layout={board ? 'board' : 'list'}

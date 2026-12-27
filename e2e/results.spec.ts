@@ -12,10 +12,11 @@
  *                 above the docked chat, "Closest to winning" follows it with "All guesses",
  *                 which opens every guess; on a desktop the result and the column beside it
  *                 are one scroll area, the column has none of its own and the page never
- *                 scrolls; at 1536 × 768, 1280 × 720 and 375 × 667 the first part and all of
+ *                 scrolls; at 1536 × 768 and 1280 × 720 the first part and all of
  *                 "Closest to winning" show without scrolling at the screen's scale, or the
- *                 scale stands at its floor, and no closest-miss line shows (O111). The
- *                 matches are aborted.
+ *                 scale stands at its floor (O111); at 375 × 667 the result is not fitted and
+ *                 "Closest to winning" shows every row in the page (O271, the kit's phone page);
+ *                 no closest-miss line shows. The matches are aborted.
  * Depends on:     @playwright/test, ./guessGames, ./play, @seasonal/kit/testing
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 28); docs/spec/02-game-guess-the-number.md §9
  */
@@ -79,18 +80,21 @@ async function closestDocked(page: Page, desktop: boolean): Promise<void> {
   await closest.getByTestId('all-guesses').click();
 }
 
-// The screen's scale (O111, O221): at each size the first part and the box of "Closest to winning"
-// (its head and a floor of rows, the rest scrolling in it on a desktop; every row on a phone) show
-// inside the result's scroll box without the page scrolling, or, where they cannot (a small phone),
-// the scale stands at its floor; no closest-miss line.
+// The screen's scale (O111, O221): on a desktop size the first part and the box of "Closest to winning"
+// (its head and a floor of rows, the rest scrolling in it) show inside the result's scroll box without the page
+// scrolling, or, where they cannot, the scale stands at its floor; a phone's result is not fitted (O271) and its
+// list shows every row in the page, which scrolls on to it; no closest-miss line.
 const FIT_SIZES = [
   { width: 1536, height: 768 },
   { width: 1280, height: 720 },
   { width: 375, height: 667 },
 ];
 
-// The result's scale and how far "Closest to winning" ends above the foot of the result's scroll box.
-async function closestRoom(page: Page): Promise<{ scale: number; left: number; page: number }> {
+// The result's scale, how far "Closest to winning" ends above the foot of the result's scroll box, and on a phone
+// how far its rows reach past its own box (none: the kit shows a phone page's list whole, scroll-box.css).
+async function closestRoom(
+  page: Page,
+): Promise<{ scale: number; left: number; page: number; phone: boolean; cut: number }> {
   return page.getByTestId('result').evaluate((res) => {
     // The result's scroll box: the nearest ancestor that scrolls or clips, at most the root.
     let box = res.parentElement ?? document.documentElement;
@@ -100,10 +104,13 @@ async function closestRoom(page: Page): Promise<{ scale: number; left: number; p
     )
       box = box.parentElement ?? document.documentElement;
     // The panel's box: on a desktop with the chat docked its rows scroll inside it past the floor of
-    // rows the fit keeps for it (O221), so the box is what must lie in view, on a phone the list is whole.
+    // rows the fit keeps for it (O221), so the box is what must lie in view; on a phone its list is whole.
     const closest = (res.querySelector('.room-result-guesses') ??
       res.querySelector('[data-testid="result-closest"]')) as HTMLElement;
+    const rows = closest.querySelector('.sk-scroll-box') ?? closest;
     return {
+      phone: document.documentElement.dataset['skView'] === 'phone',
+      cut: rows.scrollHeight - rows.clientHeight,
       scale: Number((res as HTMLElement).dataset['skFitScale']),
       left:
         box.getBoundingClientRect().top + box.clientHeight - closest.getBoundingClientRect().bottom,
@@ -117,22 +124,31 @@ async function closestInView(page: Page): Promise<void> {
     await page.setViewportSize(size);
     await page.reload();
     // What the check reads: the docked layout (it follows the game list, which loads after the
-    // page) and the result's fitted scale; before them the result can stand in no scroll box.
+    // page) and, on a desktop, the result's fitted scale; before them the result can stand in no scroll box.
     await expect(page.getByTestId('chat-dock')).toBeVisible({ timeout: 15_000 });
-    await expect(page.getByTestId('result')).toHaveAttribute('data-sk-fit-scale', /\d/);
     await expect(page.getByTestId('result-closest').locator('li').first()).toBeVisible();
     const at = `${String(size.width)} × ${String(size.height)}`;
-    // Of the settled screen: the standings, the waiting area and the chat's lines arrive after the
-    // first row, and the fit works again on each (a single early reading was 13 px short).
-    await expect
-      .poll(
-        async () => {
-          const m = await closestRoom(page);
-          return m.scale > 0.6 ? m.left : 0;
-        },
-        { message: `${at}: all of it in view` },
-      )
-      .toBeGreaterThanOrEqual(-1);
+    const result = page.getByTestId('result');
+    if ((await closestRoom(page)).phone) {
+      // A phone's result is not fitted (O271): no fitted root, its scroll box is the page (the docked main
+      // column), which scrolls on to "Closest to winning"; by the kit's phone page rule (scroll-box.css) its
+      // list is part of that page, every row whole, none scrolling inside a box of its own.
+      await expect(result, `${at}: not fitted`).not.toHaveAttribute('data-sk-fit-scale');
+      expect((await closestRoom(page)).cut, `${at}: every row in the page`).toBeLessThanOrEqual(1);
+    } else {
+      await expect(result).toHaveAttribute('data-sk-fit-scale', /\d/);
+      // Of the settled screen: the standings, the waiting area and the chat's lines arrive after the
+      // first row, and the fit works again on each (a single early reading was 13 px short).
+      await expect
+        .poll(
+          async () => {
+            const m = await closestRoom(page);
+            return m.scale > 0.6 ? m.left : 0;
+          },
+          { message: `${at}: all of it in view` },
+        )
+        .toBeGreaterThanOrEqual(-1);
+    }
     expect((await closestRoom(page)).page, `${at}: the page never scrolls`).toBeLessThanOrEqual(0);
     await expect(page.getByTestId('closest-miss')).toHaveCount(0);
   }
