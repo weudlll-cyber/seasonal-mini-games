@@ -25,7 +25,7 @@
 #                 not docs only. The whole workflow also runs on master every night (04:17 UTC)
 #                 and by hand, so the audit, the scans and the Chromium suite always check the
 #                 current state (O257).
-# Depends on:     .github/actions/setup, Dockerfile, osv-scanner.toml, e2e/, the kit's scan.yml
+# Depends on:     .github/actions/setup, Dockerfile, e2e/, the kit's scan.yml
 #                 and changes.yml
 # Spec:           Bingo 08 §3–§4, Bingo 03 §18
 name: CI
@@ -125,7 +125,7 @@ jobs:
         run: |
           set +e
           docker run --rm -v "$PWD:/src" -w /src "$OSV_SCANNER_IMAGE" scan source \
-            --config=osv-scanner.toml --lockfile=pnpm-lock.yaml --format json --output-file osv.json
+            --lockfile=pnpm-lock.yaml --format json --output-file osv.json
           code=$?
           set -e
           # Exit 1 means "findings"; anything else besides 0 is a scanner error.

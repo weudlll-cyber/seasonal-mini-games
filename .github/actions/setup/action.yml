@@ -4,10 +4,20 @@
 #
 # Responsibility: one place for the toolchain setup every Node job repeats; versions come
 #                 from package.json "packageManager" and .nvmrc, never from the workflow.
-# Used by:        .github/workflows/ci.yml (jobs verify, security, e2e), .github/workflows/load.yml
+#                 The nightly report jobs (knip, sweep) pass `cache: 'false'` and
+#                 `ignore-scripts: 'true'`.
+# Used by:        .github/workflows/ci.yml (jobs verify, security, e2e), .github/workflows/browsers.yml,
+#                 .github/workflows/load.yml, .github/workflows/knip.yml, .github/workflows/sweep.yml
 # Spec:           Bingo 08 §3, Bingo 03 §18
 name: Setup
 description: Install pnpm and Node, restore the pnpm store cache and install dependencies.
+inputs:
+  cache:
+    description: "'true' restores and saves the pnpm store cache, 'false' neither."
+    default: 'true'
+  ignore-scripts:
+    description: "'true' installs without running the dependencies' lifecycle scripts."
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -16,6 +26,14 @@ runs:
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: .nvmrc
-        cache: pnpm
-    - run: pnpm install --frozen-lockfile
+        cache: ${{ inputs.cache == 'true' && 'pnpm' || '' }}
+        package-manager-cache: ${{ inputs.cache == 'true' }}
+    - run: |
+        if [ "$IGNORE_SCRIPTS" = true ]; then
+          pnpm install --frozen-lockfile --ignore-scripts
+        else
+          pnpm install --frozen-lockfile
+        fi
       shell: bash
+      env:
+        IGNORE_SCRIPTS: ${{ inputs.ignore-scripts }}
