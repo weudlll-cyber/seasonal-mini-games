@@ -33,7 +33,7 @@ export {
 } from './round/inactivity.js';
 export { standings, type Scored, type StandingRow, type StandingsTies } from './round/results.js';
 export { seasonPeriod, type SeasonPeriod } from './league/periods.js';
-export { frostDelay } from './round/specials.js';
+export { frostDelay } from './round/seasonOn.js';
 export { stepRound } from './round/step.js';
 export type {
   EndReason,

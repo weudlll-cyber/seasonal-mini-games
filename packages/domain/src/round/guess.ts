@@ -13,7 +13,7 @@
  *                 ends once every player still in it solved. After a shared
  *                 win, a would-be correct guess inside the margin window sets the winning
  *                 margin (O13) and is still answered ROUND_OVER. A rejection emits nothing.
- * Depends on:     @smg/game-sdk (types), ./builder, ./inactivity, ./lifecycle, ./specials (Frost),
+ * Depends on:     @smg/game-sdk (types), ./builder, ./inactivity, ./lifecycle, ./seasonOn (Frost),
  *                 ./types
  * Used by:        ./step
  * Spec:           docs/spec/02-game-guess-the-number.md §5 (§5.3 inactivity), §7, §8, §9;
@@ -24,7 +24,7 @@ import type { Decision, PlayerAction } from '@smg/game-sdk';
 import { fail, type Step } from './builder.js';
 import { leftEnd } from './inactivity.js';
 import { catchUp, endRound } from './lifecycle.js';
-import { frostDelay } from './specials.js';
+import { frostDelay } from './seasonOn.js';
 import type { Reply, RoundState } from './types.js';
 
 interface GuessCmd<A> {

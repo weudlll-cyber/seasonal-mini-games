@@ -14,16 +14,15 @@
  *                 roster carries each player's "timed out" (O71); the inactivity deadlines are
  *                 the viewer's own only (`ownInactivity`, O73), no other player's. A refused
  *                 setting names its field with the sentence for under it (O74).
- * Depends on:     ./admin (settings document view), ./boards (match standings), ./session (steps)
+ * Depends on:     ./admin (settings document view), ./boards (match standings), ./session (steps),
+ *                 ./teams (season and team names)
  * Used by:        ../index, apps/server (routes), apps/web
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1, §4.4
  */
 import type { SettingsDocumentView } from './admin.js';
 import type { MatchStandingView } from './boards.js';
 import type { PlayerStepView } from './session.js';
-
-export type SeasonName = 'spring' | 'summer' | 'autumn' | 'winter';
-export type TeamName = SeasonName;
+import type { SeasonName, TeamName } from './teams.js';
 
 export interface GameInfoView {
   readonly id: string;

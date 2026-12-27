@@ -21,7 +21,8 @@ import { useDisclosure } from '@seasonal/kit/react';
 import { useState, type ReactElement } from 'react';
 
 import { Steer } from './Steer.js';
-import { TileGrid, type TileGridProps } from './TileGrid.js';
+import type { TileGridProps } from './gridProps.js';
+import { TileGrid } from './TileGrid.js';
 import './loupe.css';
 
 // Tiles per side of the loupe's window (the smallest grid has 8).

@@ -8,16 +8,16 @@
  *                 hovering or focusing a tile highlights its first guesser, and on the board
  *                 so does moving the selection while the grid has the focus (@smg/ui
  *                 `setHighlight`); leaving clears it.
- * Depends on:     react, @smg/ui (highlight), ./heat, ./TileGrid (props)
- * Used by:        ./TileGrid
+ * Depends on:     react, @smg/ui (highlight), ./heat, ./gridProps
+ * Used by:        ./TileGrid, ./readCursor
  * Spec:           docs/spec/02d-game-seasonal-target.md §11
  */
 import { lit, setHighlight } from '@smg/ui';
 import { useEffect, useState, type FocusEvent, type MouseEvent } from 'react';
 
+import type { TileGridProps } from './gridProps.js';
 import { OWN, tileKey, type Tile } from './heat.js';
 import { YOU_MARK } from './players.js';
-import type { TileGridProps } from './TileGrid.js';
 
 // The viewer's own tiles without a key of theirs still say "you".
 const ownMark = (key: string) => (key === OWN ? YOU_MARK : undefined);

@@ -13,27 +13,19 @@
  *                 a fall learns which answers are still held (O37).
  *                 Everything is a step in the round's one queue, so a guess before a firing
  *                 sees the old state and one after it the new state, for everyone alike.
- * Depends on:     @smg/game-sdk (hooks, floor), ./builder, ./types
- * Used by:        ./lifecycle, ./guess, ./inactivity, ../index
+ * Depends on:     @smg/game-sdk (hooks, floor), ./builder, ./seasonOn, ./types
+ * Used by:        ./lifecycle, ./guess, ../index
  * Spec:           docs/spec/03-seasonal-specials.md §1, §2, §4; docs/spec/04-software-architecture.md §4.4
  */
 import { HEATWAVE_FLOOR_MS, type Emitted, type SpecialHooks } from '@smg/game-sdk';
 
 import type { Step } from './builder.js';
+import { frostDelay, seasonOn as on } from './seasonOn.js';
 import { INTERVAL_SPECIALS, type IntervalSpecial, type RoundState } from './types.js';
 
 // What scheduling asks of a game module: only which hooks exist (not the five-parameter GameModule).
 export interface SpecialSchedule {
   readonly specials?: Partial<Record<keyof SpecialHooks<never, never, never>, unknown>> | undefined;
-}
-
-function on<S, Cfg>(state: RoundState<S, Cfg>, season: RoundState<S, Cfg>['season']): boolean {
-  return state.config.specialOn && state.season === season;
-}
-
-// Frost's delay when this round is a winter round with its special on, else null.
-export function frostDelay<S, Cfg>(state: RoundState<S, Cfg>): number | null {
-  return on(state, 'winter') ? state.config.specials.frostDelayMs : null;
 }
 
 function applies<S, Cfg>(

@@ -15,7 +15,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 
 import { chatIntent } from './chatIntents.js';
-import type { IntentContext } from './intents.js';
+import type { IntentContext } from './gatewayTypes.js';
 
 function socketContext() {
   const chats = new Set<string>();

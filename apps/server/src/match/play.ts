@@ -23,7 +23,7 @@
  *                 a phased round's settings are kept for a series' next round (./series); a
  *                 player's pre-picks (./prefs) go when they leave or are removed.
  * Depends on:     @smg/application (settings), ../round/*, ../seasons/seasons, ./roundCreation,
- *                 ./matches, ./playError, ./presence, ./publicIds, ./rosterRules, ./teams,
+ *                 ./matches, ./nextSettings, ./playError, ./presence, ./publicIds, ./rosterRules, ./teams,
  *                 ../db/pool
  * Used by:        ../http/routes/*, ../realtime/intents, ../dev/quickTest
  * Spec:           docs/spec/02-game-guess-the-number.md §2–§4, §8.3; docs/spec/04-software-architecture.md §4.8;
@@ -55,8 +55,8 @@ import {
 } from './matches.js';
 import { PlayError } from './playError.js';
 import { deletePrefs, PlayerPrefs } from './prefs.js';
+import { rememberNext } from './nextSettings.js';
 import { newRound, type RoundRequest } from './roundCreation.js';
-import { rememberNext } from './series.js';
 import type { Admission } from './rosterRules.js';
 import type { Seasons } from '../seasons/seasons.js';
 import type { Presence } from './presence.js';

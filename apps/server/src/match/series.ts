@@ -17,23 +17,17 @@
  *                 the refusal, and the pause's countdown stays at 0 meanwhile (O139). A start
  *                 schedules what a restart missed (`sweep`).
  * Depends on:     ../db/pool, ../round/* (types), ../round/scheduler (NotYet), ./matches,
- *                 ./play (types), ./playError
+ *                 ./nextSettings (type), ./play (types), ./playError
  * Used by:        ../round/runtime, ../http/routes/series
  * Spec:           docs/spec/04-software-architecture.md §4.8 rule 7; docs/spec/06-data-model-api-realtime.md §2.1, §2.5, §3.1
  */
-import type { Season } from '@smg/game-sdk';
-
 import type { DbPool } from '../db/pool.js';
 import type { LiveRound } from '../round/liveRound.js';
 import { NotYet } from '../round/scheduler.js';
 import { matchById, type MatchRow } from './matches.js';
+import type { NextSettings } from './nextSettings.js';
 import type { Play } from './play.js';
 import { PlayError } from './playError.js';
-
-interface NextSettings {
-  readonly choices: Readonly<Record<string, unknown>>;
-  readonly season: Season | null;
-}
 
 interface SeriesState {
   readonly rounds: number;
@@ -45,15 +39,6 @@ interface SeriesState {
 interface Due {
   readonly matchId: string;
   readonly close: boolean;
-}
-
-// The host's settings for the next round of a series (matches.next_settings).
-export async function rememberNext(
-  pool: DbPool,
-  matchId: string,
-  next: NextSettings,
-): Promise<void> {
-  await pool.query('UPDATE smg.matches SET next_settings = $2 WHERE id = $1', [matchId, next]);
 }
 
 export class SeriesRunner {

@@ -10,7 +10,8 @@
  */
 import { describe, expect, it } from 'vitest';
 
-import { quickTestBody, withDemo } from '../http/routes/quickTest.js';
+import { withDemo } from '../http/routes/quickTest.js';
+import { quickTestBody } from '../http/routes/quickTestBody.js';
 
 import { DEMO_NAMES } from './demoMatch.js';
 

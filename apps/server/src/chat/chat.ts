@@ -15,7 +15,7 @@
  * Depends on:     @smg/application (SettingsService), @smg/contracts (views), ../db/pool,
  *                 ../round/rounds (types), ./filter, ./pipeline, ./provider, ./reports,
  *                 ./roundLines, ./rooms, ./sanctions, ./spam
- * Used by:        ../http/app, ../http/routes/chat*, ../realtime/*, ./moderation, ./roundLines
+ * Used by:        ../http/app, ../http/routes/chat*, ../realtime/*, ./moderation
  * Spec:           docs/spec/07-integration.md §2; Bingo 06 §7, Bingo 03 §12
  */
 import type { SettingsService } from '@smg/application';

@@ -18,8 +18,9 @@ import { RoundSettingsError, type SettingsService } from '@smg/application';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 
 import { findMatch, type MatchRow } from '../../match/matches.js';
+import { rememberNext } from '../../match/nextSettings.js';
 import type { Play } from '../../match/play.js';
-import { rememberNext, type SeriesRunner } from '../../match/series.js';
+import type { SeriesRunner } from '../../match/series.js';
 import type { GuessLimits } from '../../round/guessLimits.js';
 import { createRoundBody, hostOf, tooFast } from './rounds.js';
 import { settingsRefusal } from './settingsBody.js';

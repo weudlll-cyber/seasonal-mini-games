@@ -12,15 +12,15 @@
  *                 and whose player the highlight follows (./tileHighlight). It starts on the
  *                 target, else the first guessed tile, else the top left. The running grid
  *                 (its own keys) and the loupe (aimed with ./Steer) pass through unchanged.
- * Depends on:     react, @smg-game/seasonal-target (types), ./tileHighlight, ./TileGrid (props)
+ * Depends on:     react, @smg-game/seasonal-target (types), ./tileHighlight, ./gridProps
  * Used by:        ./TileGrid, ./TargetInput
  * Spec:           docs/spec/02d-game-seasonal-target.md §11
  */
 import { clampCell, type Area, type Cell } from '@smg-game/seasonal-target';
 import { useState, type FocusEvent, type KeyboardEvent } from 'react';
 
+import type { TileGridProps } from './gridProps.js';
 import { useTileHighlight } from './tileHighlight.js';
-import type { TileGridProps } from './TileGrid.js';
 
 export type Step = readonly [number, number];
 

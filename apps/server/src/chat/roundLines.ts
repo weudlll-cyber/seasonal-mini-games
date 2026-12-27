@@ -18,15 +18,26 @@
  *                 (02e §9; DECISIONS T325). With the
  *                 provider `none` or `hostEmbed` nothing is posted (07 §2). A failure is logged
  *                 and never touches the round.
- * Depends on:     @smg/domain (PlayerResult), ../db/pool, ../match/matches, ../round/rounds, ./chat
- * Used by:        ../http/app
+ * Depends on:     @smg/domain (PlayerResult), @smg/contracts (ChatProvider), ../db/pool, ../match/matches,
+ *                 ../round/rounds, ./rooms (types)
+ * Used by:        ./chat
  * Spec:           docs/spec/07-integration.md §2
  */
+import type { ChatProvider } from '@smg/contracts';
 import type { PlayerResult } from '@smg/domain';
 
+import type { DbPool } from '../db/pool.js';
 import { displayNames } from '../match/matches.js';
 import type { Rounds } from '../round/rounds.js';
-import type { Chat } from './chat.js';
+import type { RoomRow } from './rooms.js';
+
+// What the lines ask of the chat (the Chat class has all of it), so this file does not import it.
+export interface LineChat {
+  readonly pool: DbPool;
+  provider(): Promise<ChatProvider>;
+  ofMatch(matchId: string): Promise<RoomRow>;
+  systemLine(roomId: string, text: string): Promise<void>;
+}
 
 // What won a phased round (02e §9): the game's words ("Winter was the least chosen (3
 // players)"), else the count of its winners; null when nobody won. Also the match summary's
@@ -61,7 +72,7 @@ export function endLine(
 // The line of one round: a phased round's from `won` (its results carry it, 04 §4.8 rule 6; a
 // guess game's never do), a guess round's from its first place.
 async function lineOf(
-  chat: Chat,
+  chat: LineChat,
   round: { id: string; index: number },
   results: readonly PlayerResult[],
   rounds: Rounds,
@@ -79,7 +90,7 @@ async function lineOf(
 }
 
 async function post(
-  chat: Chat,
+  chat: LineChat,
   round: { id: string; matchId: string },
   results: readonly PlayerResult[],
   rounds: Rounds,
@@ -95,7 +106,7 @@ async function post(
   await chat.systemLine(room.id, line);
 }
 
-export function postRoundLines(rounds: Rounds, chat: Chat): void {
+export function postRoundLines(rounds: Rounds, chat: LineChat): void {
   rounds.onCommitted((round, events, how) => {
     for (const stored of events) {
       // A held end (Frost) comes again when it is released, without `held`.

@@ -110,11 +110,10 @@ export type {
   RosterRowView,
   RoundFrameView,
   RoundStateView,
-  SeasonName,
   SeasonsCurrentView,
   SettingRefusalView,
-  TeamName,
 } from './http/play.js';
+export type { SeasonName, TeamName } from './http/teams.js';
 export type { AccountExportView } from './http/accountExport.js';
 export {
   DISPLAY_NAME,
