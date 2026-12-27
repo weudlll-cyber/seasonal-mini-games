@@ -23,6 +23,7 @@ import { MATCH_PLAYERS_MAX, MATCH_PLAYERS_MIN, MATCH_TITLE_MAX } from '@smg/cont
 import { SEASONS } from '@smg/game-sdk';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { refuse, signInRequired, tooMany } from './refusals.js';
+import { hostOf } from './rounds.js';
 import { z } from 'zod';
 
 import { findMatch, listMatches, myMatches } from '../../match/matches.js';
@@ -163,20 +164,10 @@ function registerPlayerRoutes(app: FastifyInstance, deps: MatchRouteDeps): void 
 function registerHostRoutes(app: FastifyInstance, deps: MatchRouteDeps): void {
   // The match's host closes and aborts it (06 §3.1). Only accounts with match.create open
   // matches, except a development Quick Test, which a player hosts.
+  // The one order of refusals for a host route (./rounds `hostOf`): 401, 404, 403.
   const hostOnly = async (request: FastifyRequest, reply: FastifyReply) => {
-    const accountId = request.session?.accountId ?? null;
-    if (accountId === null) {
-      await signInRequired(reply);
-      return null;
-    }
-    const actor = { accountId };
-    const match = await matchOr404(deps, (request.params as { code: string }).code, reply);
-    if (match === null) return null;
-    if (match.hostId !== actor.accountId) {
-      await reply.status(403).send({ code: 'NOT_THE_HOST' });
-      return null;
-    }
-    return match;
+    const match = await findMatch(deps.pool, (request.params as { code: string }).code);
+    return (await hostOf(request, reply, match)) === null ? null : match;
   };
 
   app.post('/api/v1/matches/:code/close', async (request, reply) => {

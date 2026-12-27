@@ -61,13 +61,6 @@ function History({ view, names, viewerKey }: ResultPanelProps): ReactElement {
   );
 }
 
-// The round's answer mode, as its answers show it (the result view names none); five steps
-// without a wrong answer.
-function modeOf(v: ResultView): 'closeness' | 'distance' {
-  const answers = Object.values(v.guesses).flat();
-  return answers.some((g) => g.feedback.kind === 'closeness') ? 'closeness' : 'distance';
-}
-
 // The reveal: the grid with the target and every guess, and the legend of the round's mode.
 function Reveal(props: ResultPanelProps): ReactElement {
   const { view, viewerKey } = props;
@@ -81,7 +74,7 @@ function Reveal(props: ResultPanelProps): ReactElement {
           Target: {cellWords(target)}
         </p>
       )}
-      <HeatLegend mode={modeOf(v)} />
+      <HeatLegend mode={v.feedbackMode} />
       <div className="st-board">
         <TileGrid
           map={v.map}

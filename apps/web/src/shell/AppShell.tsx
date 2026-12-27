@@ -174,7 +174,7 @@ function AccountScreen({
   readonly who: string;
   readonly route: AccountRoute;
 }): ReactElement {
-  const website = useSession().session?.authMode === 'website';
+  const website = useWebsiteMode();
   switch (route.name) {
     case 'signIn':
       return website ? <WebsiteSignIn /> : <SignIn />;

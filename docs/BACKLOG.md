@@ -51,7 +51,7 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 ### Owner's word
 
 - S01-1, S01-2, S01-3: decisions collected by the kit planner (`.claude/hooks/command-guard.mjs`, `.claude/settings.json`; S01-1 left as an owner decision).
-- S01-7, S01-9, S03-2, S07-21, S08-12, S10-5, S01-8: duplication or patch rows whose cure changes shared shapes or the look; the owner decides which copy is the one.
+- S01-7, S07-21: duplication rows whose cure changes shared shapes or the look; the owner decides which copy is the one.
 - S02-9: embed sandbox on a same-origin host is an unsupported setup, not a defect; a decision.
 - S02-10: ship the real common-password list or drop the ten entries.
 - S03-7: merging `BotPlan` and `BotDraws` changes every seeded Quick Test move.
@@ -89,10 +89,9 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 - S01-10: the table still copies each heading into `data-label` from the DOM; handing labels to the cells changes every page's cells.
 - S01-11: three integration forms repeat safeParse, issueText, the api call and failureText; the provider body is built twice; RoomsPanel's word-list textarea lacks `admin-textarea` (visible).
-- S01-12: the `.admin-diff` class name. S08-9: `sk-btn` may change the look. S08-18: e2e reads `data-cooldown-ms`.
+- S01-12: the `.admin-diff` class name. S08-18: e2e reads `data-cooldown-ms`.
 - S09-3, S18-5, S24-2: CSS copies. S08-13, S09-2, S09-12, S14-6, S17-10, S19-11, S20-13, S24-1: CSS numbers (S20-13 and S24-1 are the `--art-*` tokens named by value).
 - S09-10, S10-4, S19-7, S19-9, S20-7, S23-7, S24-4: CSS or motion patch-on-patch.
-- S10-14: `--sk-bg` and `--sk-text` are no token here; the crash screen's colours would change.
 - S17-9: moving `stage.css` to `index.ts` changes the cascade and one beam.
 - S18-4: the coin pixels mirrored in CSS and `LABEL_ROOM`. S19-8: JSX and CSS, waits for S19-4.
 - S09-11: the kit removes `data-sk-view` when nothing reads it.
@@ -101,6 +100,7 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 - With the v0.68.0 tag: move `SK_OPS_TAG` and `SK_OPS_SHA256` in `ops/lib/kitops.sh` (the ops bundle is published only per tag) and put back the comparison with the installed kit in `apps/server/src/kitOpsPin.test.ts` (remove `OPS_TAG_UNTIL_KIT_TAG`); pin the kit at the tag instead of the candidate commit.
 - S07-5 follow-on (O324): the games' own input message lines (gtn-message, bd-message, mg-refusal and the others) take the kit's message block with the B1 block round, kit v0.68.0 or later. The web's `Problem` in `components/fields.tsx` stays as it is.
+- With the B1 block round (kit v0.68.0 `useAction`, `Confirm`, `ActionMessage`, `LoadState`; no interim code): S01-9 (the Abuse page's Suspend asks for the Accounts page's confirmation, its effect sentence and required reason, `apps/admin/src/abuse/AbusePage.tsx`), S01-8 (a failed load or write on the admin pages shows a sentence: `AbusePage.tsx`, `integration/useListed.ts`, `seasons/SeasonsPage.tsx`), S08-12 (one action helper for the seven places that turn a refusal into words; a refused "Start now" and the website switch then say their cause: `match/SeriesStatus.tsx`, `EndMatch.tsx`, `JoinLeave.tsx`).
 - S07-3: (a) the sandbox string is kit decision K17; (b) and (c) are not reachable (`packages/contracts/src/settings/platform.ts:201` allows only `^https://`).
 - S02-8 rest: moving the linked-account code into the kit. S24-6: the kit has no width hook for `useBox`. S07-18: the leaderboard neighbourhood keeps its own effect, because the kit's `useApiGet` clears its answer on each request (kit `dist/react/useApiGet.js:41-43`); `useMatch`, `games.ts` and `ExportData` are not loads of that kind.
 - S04-17, S14-4, S20-12: webhook sealing, room and bomb-art colours the kit or a shared package already offers.
@@ -127,8 +127,8 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 ### Reason not yet written (read the finding before the next piece)
 
-- Two mechanisms: S08-10 (a chat mode `panel` no game sets), S09-4, S10-7, S10-13 (three ways to set the height of `#root`), S18-9, S20-2, S23-10.
-- Other: S04-9, S18-8.
+- Two mechanisms: S08-10 (a chat mode `panel` no game sets), S09-4, S10-13 (three ways to set the height of `#root`), S18-9, S23-10.
+- Other: S18-8.
 
 ## Needed from the website repository
 

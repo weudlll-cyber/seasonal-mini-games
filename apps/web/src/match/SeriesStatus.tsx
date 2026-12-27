@@ -77,7 +77,7 @@ export function SeriesStatus({ match }: { readonly match: MatchDetailsView }): R
       {match.youHost && left !== null && !s.last ? (
         <button
           type="button"
-          className="smg-button"
+          className="sk-btn"
           disabled={s.busy}
           title={START_TIP}
           onClick={s.startNow}
