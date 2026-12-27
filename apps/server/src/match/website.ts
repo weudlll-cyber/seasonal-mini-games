@@ -10,12 +10,12 @@
  *                 opening (a round in its countdown, else a series' next start), soonest first;
  *                 no player names. The host switches the option while the match is open; a
  *                 Quick Test or an ended match refuses.
- * Depends on:     ../db/pool, ./matches (types)
+ * Depends on:     ../db/pool, ./matches (types, the player count)
  * Used by:        ../http/routes/openRounds, ../http/routes/matches
  * Spec:           docs/spec/07-integration.md §8; docs/spec/06-data-model-api-realtime.md §2.1
  */
 import type { DbPool } from '../db/pool.js';
-import type { MatchRow } from './matches.js';
+import { ACTIVE_PLAYERS_SQL, type MatchRow } from './matches.js';
 
 export interface ListedMatch {
   readonly code: string;
@@ -37,8 +37,7 @@ const LISTED = `
                AND a.payload->>'matchId' = m.id::text)
          ) AS starts_at
     FROM smg.matches m
-    CROSS JOIN LATERAL (SELECT count(*)::int AS players FROM smg.match_players mp
-                         WHERE mp.match_id = m.id AND mp.state = 'active') p
+    CROSS JOIN LATERAL (SELECT ${ACTIVE_PLAYERS_SQL} AS players) p
    WHERE m.status IN ('lobby', 'open') AND m.show_on_website AND NOT m.quick_test
      AND p.players < m.max_players
    ORDER BY starts_at NULLS LAST, m.created_at

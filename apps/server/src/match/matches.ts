@@ -187,6 +187,11 @@ export async function activePlayers(pool: DbPool, matchId: string): Promise<Play
   }));
 }
 
+// The players in the match now, as a subselect for a query on `smg.matches m` (the lists that
+// show a match's player count: ./website, ../integration/publicQueries).
+export const ACTIVE_PLAYERS_SQL = `(SELECT count(*)::int FROM smg.match_players mp
+        WHERE mp.match_id = m.id AND mp.state = 'active')`;
+
 export type JoinResult = 'joined' | 'MATCH_FULL' | 'MATCH_CLOSED' | 'KICKED';
 
 export async function joinMatch(

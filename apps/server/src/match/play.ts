@@ -37,6 +37,7 @@ import { inTransaction, type DbPool } from '../db/pool.js';
 import { withdrawMatch } from '../league/awards.js';
 import { leagueRules } from '../league/rules.js';
 import type { LiveRound } from '../round/liveRound.js';
+import { isRunning, RUNNING_SQL } from '../round/roundSql.js';
 import type { Rounds } from '../round/rounds.js';
 import {
   activePlayers,
@@ -65,8 +66,6 @@ import { fixTeams, setTeam, teamLocked, teamRoster } from './teams.js';
 
 // The host's End match (O27).
 const HOST_CLOSE: MatchEnd = { status: 'closed', reason: null, by: 'host' };
-
-const RUNNING = new Set(['created', 'countdown', 'open']);
 
 type MatchLifecycle = (event: 'opened' | 'closed', match: MatchRow) => void;
 
@@ -99,7 +98,7 @@ export class Play {
   // The numbers of the matches whose rounds a starting server recovered (./publicIds).
   async loadRunningNumbers(): Promise<void> {
     const r = await this.pool.query<{ match_id: string }>(
-      `SELECT DISTINCT match_id::text FROM smg.rounds WHERE status IN ('created', 'countdown', 'open')`,
+      `SELECT DISTINCT match_id::text FROM smg.rounds WHERE status IN ${RUNNING_SQL}`,
     );
     for (const row of r.rows) await this.numbers.load(row.match_id);
   }
@@ -150,7 +149,7 @@ export class Play {
   async runningRound(match: MatchRow): Promise<LiveRound | null> {
     const id = await currentRoundId(this.pool, match.id);
     const round = id === null ? null : await this.rounds.get(id);
-    return round !== null && RUNNING.has(round.status()) ? round : null;
+    return round !== null && isRunning(round.status()) ? round : null;
   }
 
   // The round's season: the one the host picked, else In Season while it is usable (03 §3).

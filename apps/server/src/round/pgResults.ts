@@ -14,7 +14,7 @@
  *                 (smg.round_result_removals, 06 §3.2) is left out: its points, and the team
  *                 point of its team when it was the round's winner; the other players keep
  *                 their places. `refreshMatch` recomputes both after a removal.
- * Depends on:     pg, @smg/domain (results, standings), ../league/standingsTies
+ * Depends on:     pg, @smg/domain (results, standings), ../league/standingsTies, ./roundSql
  * Used by:        ./pgRoundStore, ../admin/liveRounds
  * Spec:           docs/spec/06-data-model-api-realtime.md §2.4, §2.5; docs/spec/02-game-guess-the-number.md §9
  */
@@ -22,6 +22,7 @@ import { standings, type PlayerResult, type TeamResult } from '@smg/domain';
 import type pg from 'pg';
 
 import { tiesOf } from '../league/standingsTies.js';
+import { RESULT_COUNTED } from './roundSql.js';
 
 // Milliseconds as an ISO time for timestamptz columns; null stays null.
 export const ts = (ms: number | null) => (ms === null ? null : new Date(ms).toISOString());
@@ -73,9 +74,7 @@ async function refreshStandings(c: pg.PoolClient, matchId: string) {
     won: boolean;
   }>(
     `SELECT rr.player_key, rr.points, rr.solve_at, rr.won FROM smg.round_results rr
-     JOIN smg.rounds r ON r.id = rr.round_id WHERE r.match_id = $1
-       AND NOT EXISTS (SELECT 1 FROM smg.round_result_removals x
-                       WHERE x.round_id = rr.round_id AND x.player_key = rr.player_key)`,
+     JOIN smg.rounds r ON r.id = rr.round_id WHERE r.match_id = $1 AND ${RESULT_COUNTED}`,
     [matchId],
   );
   // Only points and wins count for the standings; a timed-out row has neither (O71).

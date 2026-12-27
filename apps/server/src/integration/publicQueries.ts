@@ -9,14 +9,14 @@
  *                 its times and roster size; the placings of an ended round. Players are named by
  *                 display name (bots by their name); a deleted account is "a former player" and
  *                 no account id ever leaves (Bingo 07 §7).
- * Depends on:     @smg/contracts (views), ../db/pool, ../match/matches (displayNames)
+ * Depends on:     @smg/contracts (views), ../db/pool, ../match/matches (displayNames, the player count)
  * Used by:        ../http/routes/publicApi, ./webhookEvents
  * Spec:           docs/spec/07-integration.md §1, §3.2; Bingo 07 §7
  */
 import type { PublicCurrentRoundView, PublicMatchView, SeasonName } from '@smg/contracts';
 
 import type { DbPool } from '../db/pool.js';
-import { displayNames } from '../match/matches.js';
+import { ACTIVE_PLAYERS_SQL, displayNames } from '../match/matches.js';
 
 const FORMER = 'a former player';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -37,7 +37,7 @@ export async function openMatches(pool: DbPool): Promise<PublicMatchView[]> {
     season: SeasonName | null;
   }>(
     `SELECT m.code, m.title,
-       (SELECT count(*)::int FROM smg.match_players p WHERE p.match_id = m.id AND p.state = 'active') AS players,
+       ${ACTIVE_PLAYERS_SQL} AS players,
        r.status, r.season
      FROM smg.matches m
      LEFT JOIN LATERAL (SELECT status, season FROM smg.rounds WHERE match_id = m.id

@@ -13,7 +13,7 @@
  *                 one transaction. A match whose points were withdrawn when it was aborted
  *                 stays withdrawn.
  * Depends on:     @smg/contracts (LiveRoundView), ../db/pool, ../league/*, ../match/play,
- *                 ../round/pgResults
+ *                 ../round/pgResults, ../round/roundSql
  * Used by:        ../http/routes/adminRounds
  * Spec:           docs/spec/06-data-model-api-realtime.md §2.5, §2.6, §3.2; Bingo 11 §3.2
  */
@@ -24,6 +24,7 @@ import { awardMatch } from '../league/awards.js';
 import type { LeagueSettings } from '../league/rules.js';
 import type { Play } from '../match/play.js';
 import { refreshMatch } from '../round/pgResults.js';
+import { isRunning, RUNNING_SQL } from '../round/roundSql.js';
 
 interface LiveRow {
   round_id: string;
@@ -46,15 +47,13 @@ interface CountsView {
   readonly plan?: unknown;
 }
 
-const RUNNING = new Set(['created', 'countdown', 'open']);
-
 export async function liveRounds(pool: DbPool, play: Play): Promise<LiveRoundView[]> {
   const r = await pool.query<LiveRow>(
     `SELECT r.id::text AS round_id, m.id::text AS match_id, m.code, m.title,
             a.display_name AS host, r.season, r.secret_mode, r.halving, r.game_id
      FROM smg.rounds r JOIN smg.matches m ON m.id = r.match_id
      LEFT JOIN smg.accounts a ON a.id = m.created_by
-     WHERE r.status IN ('created', 'countdown', 'open') ORDER BY r.created_at`,
+     WHERE r.status IN ${RUNNING_SQL} ORDER BY r.created_at`,
   );
   // A game without secret modes has no mode to name (its rounds store 'shared', T354).
   const secretless = new Set(
@@ -68,7 +67,7 @@ export async function liveRounds(pool: DbPool, play: Play): Promise<LiveRoundVie
     const round = await play.rounds.get(row.round_id);
     // The spectator's platform part: counts and times only.
     const v = round?.view(null) as CountsView | undefined;
-    if (v === undefined || !RUNNING.has(v.status)) continue;
+    if (v === undefined || !isRunning(v.status)) continue;
     out.push({
       roundId: row.round_id,
       matchId: row.match_id,
