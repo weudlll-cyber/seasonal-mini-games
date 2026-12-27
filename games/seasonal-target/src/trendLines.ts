@@ -5,9 +5,9 @@
  *
  * Responsibility: data only: for a guess closer (or farther) than the player's last, the lines
  *                 that sit beside the tier badge it got, so each line is true to the tier shown
- *                 AND to the trend ("warmer, but still cold"); at least 4 lines per set. Only the
- *                 combinations a guess can reach exist: no `closer.wayOff`, and no
- *                 `farther.justMissed` (a found target ends the trend). The same tone rules as
+ *                 AND to the trend ("warmer, but still cold"); at least 4 lines per set. One set
+ *                 for every pool the engine's `TrendPool` names (no `closer.wayOff`, no
+ *                 `farther.justMissed`: a guess cannot reach them). The same tone rules as
  *                 ./commentLines apply (explorer's voice, outdoors, no digit, no direction word;
  *                 ./comments.test checks every line).
  * Depends on:     @smg/guess-engine (TrendPool)
@@ -16,7 +16,7 @@
  */
 import type { TrendPool } from '@smg/guess-engine';
 
-export const TREND_LINES: Partial<Record<TrendPool, readonly string[]>> = {
+export const TREND_LINES: Readonly<Record<TrendPool, readonly string[]>> = {
   'closer.cold': [
     'Warmer than before, but still cold.',
     'Closer, explorer, though the frost has not let go.',

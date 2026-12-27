@@ -38,24 +38,20 @@ const HEAT_WORDS: Record<Tier, RegExp> = {
 };
 
 describe('comment catalogue', () => {
-  it('has every tier, the empty general trend pools and a trend pool per reachable tier', () => {
+  it('has every tier and a trend pool per reachable tier, and no general trend pool', () => {
     expect([...ALL_POOLS].sort()).toEqual(
       [
         ...TIERS,
-        'closer',
-        'farther',
         ...TIERS.filter((t) => t !== 'correct' && t !== 'wayOff').map((t) => `closer.${t}`),
         ...TIERS.filter((t) => t !== 'correct' && t !== 'justMissed').map((t) => `farther.${t}`),
       ].sort(),
     );
-    expect(COMMENT_LINES.closer).toEqual([]);
-    expect(COMMENT_LINES.farther).toEqual([]);
   });
 
   it('has at least 4 distinct trend lines per tier, each true to its tier and its trend', () => {
     for (const pool of TREND_POOLS) {
       const [trend, tier] = pool.split('.') as ['closer' | 'farther', Tier];
-      const lines = (COMMENT_LINES[pool] ?? []) as readonly string[];
+      const lines = COMMENT_LINES[pool] as readonly string[];
       expect(lines.length, pool).toBeGreaterThanOrEqual(4);
       expect(new Set(lines).size, pool).toBe(lines.length);
       const own = TIERS.indexOf(tier);
@@ -82,7 +78,7 @@ describe('comment catalogue', () => {
 
   it('holds no digit and no word about where the target lies', () => {
     for (const pool of ALL_POOLS) {
-      for (const line of COMMENT_LINES[pool] ?? []) {
+      for (const line of COMMENT_LINES[pool]) {
         const text = typeof line === 'string' ? line : line.text;
         expect(text).not.toMatch(/\d/);
         expect(text).not.toMatch(DIRECTION_WORDS);

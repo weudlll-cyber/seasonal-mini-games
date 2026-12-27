@@ -3,17 +3,19 @@
  * @module games/bomb-defusal
  * @brief  The closeness comments in a bomb voice: every line a sequence can get, by tier and trend.
  *
- * Responsibility: data only, easy to extend: at least 15 lines per tier and per trend pool,
- *                 plus a few lines that only a round of their season uses. Way off is the
+ * Responsibility: data only, easy to extend: at least 15 lines per tier, plus a few lines that
+ *                 only a round of their season uses; the trend lines are per tier (./trendLines). Way off is the
  *                 explosion (a wrong first cut), whose answer already says "Boom!", so no
  *                 explosion line says it again (night 6). Friendly and playful, never insulting, no
  *                 digits, and nothing about which wire or place is right, so no line tells more
  *                 than the answer beside it (./commentLines.test checks).
- * Depends on:     @smg/guess-engine (CommentLines)
+ * Depends on:     @smg/guess-engine (CommentLines), ./trendLines
  * Used by:        ./module, ./commentLines.test
  * Spec:           docs/spec/02c-game-bomb-defusal.md §7; docs/spec/02-game-guess-the-number.md §6.3
  */
 import type { CommentLines } from '@smg/guess-engine';
+
+import { TREND_LINES } from './trendLines.js';
 
 export const COMMENT_LINES: CommentLines = {
   wayOff: [
@@ -166,40 +168,6 @@ export const COMMENT_LINES: CommentLines = {
     'The fuse fizzles out. You win!',
     { text: 'Defused — the snow keeps falling peacefully.', season: 'winter' },
   ],
-  closer: [
-    'Better! The bomb is losing ground.',
-    'That sequence beat your last one.',
-    'Getting warmer with every snip.',
-    'Progress! Keep cutting like that.',
-    'More right cuts than before.',
-    'The right direction. Keep going.',
-    'Your pliers are learning.',
-    'Closer than last time — nice.',
-    'Improvement! The fuse noticed.',
-    'That one went further. Good.',
-    'You are reading the wires better now.',
-    'Step by step, the bomb gives way.',
-    'Further than before. Stay calm.',
-    'An upgrade on your last attempt.',
-    'The ticking sounds more worried now.',
-    { text: 'Blooming nicely — closer than before.', season: 'spring' },
-  ],
-  farther: [
-    'Hmm, not as far as last time.',
-    'A step back. Shake it off.',
-    'Your last sequence went further.',
-    'The bomb regained a little ground.',
-    'Less right than before. Rethink it.',
-    'Wrong way — the fuse is grinning.',
-    'That one stopped earlier. Try again.',
-    'Not quite the progress you hoped for.',
-    'A small stumble. Steady hands.',
-    'Backwards a bit. No harm done.',
-    'The wires tricked you there.',
-    'Your earlier cut order did better.',
-    'A detour. The bomb is still ticking.',
-    'Colder than before. Breathe and retry.',
-    'That sequence lost some ground.',
-    { text: 'Slipped on the summer heat — try again.', season: 'summer' },
-  ],
+  // A line beside a tier badge must be true to that tier: the trend lines are per tier.
+  ...TREND_LINES,
 };

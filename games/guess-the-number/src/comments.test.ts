@@ -80,13 +80,13 @@ describe('the trend lines', () => {
         (t) => t !== 'correct' && t !== (trend === 'closer' ? 'wayOff' : 'justMissed'),
       );
       for (const tier of reachable) {
-        const lines = COMMENT_LINES[`${trend}.${tier}`] ?? [];
+        const lines = COMMENT_LINES[`${trend}.${tier}` as Pool];
         expect(lines.length, `${trend}.${tier}`).toBeGreaterThanOrEqual(4);
       }
     }
-    expect(Object.keys(COMMENT_LINES).filter((k) => k.includes('.'))).toHaveLength(12);
-    expect(COMMENT_LINES.closer).toEqual([]);
-    expect(COMMENT_LINES.farther).toEqual([]);
+    // Every pool is a tier or a trend of a reachable tier: no general trend pool.
+    expect(Object.keys(COMMENT_LINES)).toHaveLength(TIERS.length + 12);
+    expect(Object.keys(COMMENT_LINES)).not.toContain('closer');
   });
 
   it('never contradicts the tier beside it: names its own heat, never a hotter one when closer or a colder one when farther', () => {

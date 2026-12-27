@@ -21,7 +21,7 @@ import type { CommentLines } from '@smg/guess-engine';
 
 import { TREND_LINES } from './trendLines.js';
 
-// A tier's lines, or the trend lines for a guess closer or farther than the player's last.
+// Every pool of lines: a tier's own, or the trend lines of a tier (`closer.cold`).
 export type { Pool } from '@smg/guess-engine';
 
 export const COMMENT_LINES: CommentLines = {
@@ -244,8 +244,6 @@ export const COMMENT_LINES: CommentLines = {
     { text: 'Found it under the leaves!', season: 'autumn' },
     { text: 'Found it — snow problem!', season: 'winter' },
   ],
-  // No general trend lines: a line beside a tier badge must be true to that tier (./trendLines).
-  closer: [],
-  farther: [],
+  // A line beside a tier badge must be true to that tier: the trend lines are per tier.
   ...TREND_LINES,
 };

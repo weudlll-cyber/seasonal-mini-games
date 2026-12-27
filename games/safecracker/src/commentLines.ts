@@ -3,16 +3,18 @@
  * @module games/safecracker
  * @brief  The closeness comments in the voice of a safe: every line a code can get (O21).
  *
- * Responsibility: data only, easy to extend: at least 15 lines per tier and per trend pool,
- *                 plus a few that only a round of their season uses. Friendly and playful,
+ * Responsibility: data only, easy to extend: at least 15 lines per tier, plus a few that only a
+ *                 round of their season uses; the trend lines are per tier (./trendLines). Friendly and playful,
  *                 never insulting, never about a name, no digits, and nothing about which
  *                 digits or places are right (the answer's counts say all there is to say;
  *                 ./comments.test checks).
- * Depends on:     @smg/guess-engine (CommentLines)
+ * Depends on:     @smg/guess-engine (CommentLines), ./trendLines
  * Used by:        ./module, ./comments.test
  * Spec:           docs/spec/02b-game-safecracker.md §6; docs/spec/02-game-guess-the-number.md §6.3
  */
 import type { CommentLines } from '@smg/guess-engine';
+
+import { TREND_LINES } from './trendLines.js';
 
 export const COMMENT_LINES: CommentLines = {
   wayOff: [
@@ -167,42 +169,6 @@ export const COMMENT_LINES: CommentLines = {
     { text: 'Fresh as spring — the safe is open!', season: 'spring' },
     { text: 'Cracked it like the first ice of winter.', season: 'winter' },
   ],
-  closer: [
-    'Warmer! The lock likes this better.',
-    'The clicks are getting louder.',
-    'Now you’re listening properly.',
-    'Better — the tumblers noticed.',
-    'That’s the right direction.',
-    'Getting warmer by the turn.',
-    'The safe is starting to worry.',
-    'Your ear is improving.',
-    'More clicks than last time.',
-    'The handle feels looser.',
-    'Closing in on it.',
-    'The weather is turning in your favour.',
-    'The lock’s resistance is fading.',
-    'That move paid off.',
-    'Good adjustment.',
-    { text: 'Thawing nicely.', season: 'winter' },
-    { text: 'Growing like a spring shoot.', season: 'spring' },
-  ],
-  farther: [
-    'Colder — the lock went quiet again.',
-    'Fewer clicks than before.',
-    'The safe relaxed a little.',
-    'That was a step back.',
-    'The tumblers lost interest.',
-    'Hmm, the last try was warmer.',
-    'Wrong way on the dial.',
-    'The handle stiffened again.',
-    'The vault is calming down.',
-    'Back off a little and listen.',
-    'The lock liked your last try better.',
-    'Cooling off.',
-    'That undid some good work.',
-    'Retrace your steps.',
-    'The safe breathes easier now.',
-    { text: 'Leaves are drifting the wrong way.', season: 'autumn' },
-    { text: 'That cooled off like a summer evening.', season: 'summer' },
-  ],
+  // A line beside a tier badge must be true to that tier: the trend lines are per tier.
+  ...TREND_LINES,
 };

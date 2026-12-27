@@ -84,7 +84,7 @@ The tier comes from this fixed table, with the score `t = (2·exact + near) / (2
 | hot | `t` < 0.75 |
 | burning | otherwise |
 
-In the example of §5.1, 1312 scores 5/8 (hot), 1111 4/8 (warm), 2211 3/8 (cool); at length 4, 2 exact + 2 near scores 0.75 (burning), so every tier is reachable at the default length. The bounds are a fixed table, not settings. Who sees a comment, trend lines (`comments.trendPercent`), the choice of lines and the no-repeat rule are [02](02-game-guess-the-number.md) §6.3. The catalogue is the game's own, in the voice of a safe ("The tumblers didn't even twitch.", "Click… click… so close."): at least 15 lines per tier and per trend pool, a few per season, without digits.
+In the example of §5.1, 1312 scores 5/8 (hot), 1111 4/8 (warm), 2211 3/8 (cool); at length 4, 2 exact + 2 near scores 0.75 (burning), so every tier is reachable at the default length. The bounds are a fixed table, not settings. Who sees a comment, trend lines (`comments.trendPercent`), the choice of lines and the no-repeat rule are [02](02-game-guess-the-number.md) §6.3. The catalogue is the game's own, in the voice of a safe ("The tumblers didn't even twitch.", "Click… click… so close."): at least 15 lines per tier, a few per season, without digits, and at least 4 trend lines (closer or farther) for each tier a code can land in, each true to its tier and its trend and never against the badge (02 §6.3).
 
 ## 7. Seasonal specials
 

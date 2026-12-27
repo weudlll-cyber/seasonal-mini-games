@@ -79,7 +79,7 @@ Fixed rule, not settings: `correct` when `k = cuts`; `justMissed` when `k = cuts
 | 5 | wayOff | cold | warm | burning | justMissed | correct | |
 | 6 | wayOff | cold | cool | hot | burning | justMissed | correct |
 
-Every tier occurs at some number of cuts. Comments, trend lines (`comments.trendPercent`), the no-repeat choice and who sees them are 02 §6.3 (owner, decision 21). The catalogue in the game module: at least 15 lines per tier and per trend pool in a bomb voice ("Boom. That was the loud one.", "Steady hands — almost there.", "One wire away from glory."), a few per season ("Cool hands, cold wires." in winter), no digits, never insulting.
+Every tier occurs at some number of cuts. Comments, trend lines (`comments.trendPercent`), the no-repeat choice and who sees them are 02 §6.3 (owner, decision 21). The catalogue in the game module: at least 15 lines per tier, and at least 4 trend lines (closer or farther) for each tier a sequence can land in, each true to its tier and its trend and never against the badge (02 §6.3), in a bomb voice ("Boom. That was the loud one.", "Steady hands — almost there.", "One wire away from glory."), a few per season ("Cool hands, cold wires." in winter), no digits, never insulting.
 
 ## 8. Specials per season
 

@@ -180,9 +180,7 @@ export const COMMENT_LINES: CommentLines = {
     { text: 'Found it under the summer sun!', season: 'summer' },
     { text: 'Found it under the snow!', season: 'winter' },
   ],
-  // No general trend lines: a line beside a tier badge must be true to that tier (./trendLines).
-  closer: [],
-  farther: [],
+  // A line beside a tier badge must be true to that tier: the trend lines are per tier.
   ...TREND_LINES,
 };
 
