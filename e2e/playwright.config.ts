@@ -20,7 +20,7 @@
  */
 import { defineConfig, devices } from '@playwright/test';
 
-import { CHROMIUM_ONLY, LEFT_OUT, TIMING } from './specClasses.js';
+import { CHROMIUM_ONLY, LEFT_OUT, TIMING, timingOf } from './specClasses.js';
 import {
   ADMIN_PORT,
   ADMIN_URL,
@@ -71,7 +71,8 @@ export default defineConfig({
       // breaks the timing checks themselves: no trace there (found in night run P8).
       ...(b.name === 'webkit-mobile' ? { use: { ...b.use, trace: 'off' as const } } : {}),
       name: `${b.name}-timing`,
-      testMatch: TIMING,
+      // A CI runner sets its group (SMG_TIMING_GROUP); without it, every timing spec.
+      testMatch: timingOf(process.env['SMG_TIMING_GROUP']),
       workers: 1,
       dependencies:
         i === 0 ? BROWSERS.map((x) => x.name) : [`${BROWSERS[i - 1]?.name ?? ''}-timing`],

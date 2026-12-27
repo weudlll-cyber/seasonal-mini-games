@@ -212,9 +212,8 @@ jobs:
 
   e2e-timing:
     # Chromium's timing specs, one at a time, on five runners side by side, each with its own
-    # stack; the five lists together are the TIMING list of e2e/specClasses.ts (e2e/ciJourneys.check.ts). The
-    # two big groups are split in halves of about the same minutes (the sheet of 2026-12-02,
-    # part 3: timing 11.8 minutes of tests, Mind Games 11.9; here about 6 each).
+    # stack. Each runner names its group; the specs of a group are in e2e/specClasses.ts (a group
+    # the table does not know fails the run).
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
@@ -223,26 +222,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - group: timing-a
-            specs: >-
-              lobby.spec.ts rounds.spec.ts seasons.spec.ts boards.spec.ts range.spec.ts
-          - group: timing-b
-            specs: >-
-              inactivity.spec.ts players.spec.ts specials.spec.ts focus.spec.ts access.spec.ts
-              bombDefusal.spec.ts target.spec.ts safecracker.spec.ts leafFall.spec.ts
-          - group: settings
-            specs: >-
-              chat.spec.ts admin.spec.ts embed.spec.ts accountDeletion.spec.ts
-              integration.spec.ts
-          - group: mind-games-a
-            specs: >-
-              mindGamesPrePicks.spec.ts mindGamesSeries.spec.ts mindGamesPhone.spec.ts
-              mindGamesLastMove.spec.ts
-          - group: mind-games-b
-            specs: >-
-              mindGamesFlights.spec.ts mindGames.spec.ts mindGamesDelay.spec.ts
-              mindGamesCards.spec.ts
+        group: [timing-a, timing-b, settings, mind-games-a, mind-games-b]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -251,7 +231,9 @@ jobs:
       - name: Playwright browser (Chromium)
         run: pnpm exec playwright install --with-deps chromium
       # Without the project's dependencies: the other browsers and jobs are not waited for.
-      - run: pnpm e2e --project=chromium-timing --no-deps ${{ matrix.specs }}
+      - run: pnpm e2e --project=chromium-timing --no-deps
+        env:
+          SMG_TIMING_GROUP: ${{ matrix.group }}
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
