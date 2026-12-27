@@ -29,7 +29,7 @@
  *                 mode, the kit's StepBadges).
  * Depends on:     react, @seasonal/kit/react (SeasonIcon, StepBadges), @smg/contracts,
  *                 @smg/game-sdk (rows, formatNumber, marks), @smg/ui (KeptName, PlayerMark, highlight),
- *                 ./RoundSide (colours), ./roundMarks.css
+ *                 ./PlayerMarker (colours), ./roundMarks.css
  * Used by:        ./RoundLog, ./ClosestToWinning (`GuessValue`)
  * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §6.3, §12; docs/spec/03-seasonal-specials.md §2.4
  */
@@ -45,7 +45,7 @@ import {
 import { KeptName, PlayerMark, useHighlightRow } from '@smg/ui';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
-import { playerColor } from './RoundSide.js';
+import { playerColor } from './PlayerMarker.js';
 import './roundMarks.css';
 
 const ARROW = { higher: '↑', lower: '↓', correct: '✓' } as const;

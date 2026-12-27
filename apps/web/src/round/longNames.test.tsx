@@ -11,7 +11,7 @@
  *                 name gives way; the waiting area's team and connection, and the Players
  *                 panel's team and guesses, sit in columns of their own on every row (T202).
  * Depends on:     vitest, @testing-library/react, @smg/contracts, ./fakes, ./MatchStandings,
- *                 ./ResultScreen, ./RoundSide, ../match/WaitingArea, ../testing/css (./playerName.css
+ *                 ./ResultScreen, ./PlayersPanel, ../match/WaitingArea, ../testing/css (./playerName.css
  *                 and the lists' styles as text)
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12; DECISIONS T150, T202
  */
@@ -24,7 +24,7 @@ import { SessionProvider } from '../shell/session.js';
 import { readCss } from '../testing/css.js';
 import { ended } from './fakes.js';
 import { ResultScreen } from './ResultScreen.js';
-import { PlayersPanelBody } from './RoundSide.js';
+import { PlayersPanelBody } from './PlayersPanel.js';
 
 // 30 characters, no break point inside: the longest test of every name cell.
 const LONG = 'Maximilian_Wolfgang_Oberhuber1';

@@ -26,7 +26,7 @@ Written for: a fresh Claude Code session taking over Mini Games. Read it once, t
 ## 4. When the kit releases the rebuild
 
 1. Adopt it (bump script pattern: tag and peeled commit in the `package.json` files, `.github/workflows`, `ops/lib/kitops.sh`, CLAUDE.md line 3, then the lockfile; `bash ops/test/kitops.test.sh`; read the release's DELIVERY section).
-2. Remove `useScrollHint` (4 files), `useWholeItems` (OthersLine, RoundSide, FallenNumbers) and `useOwnPin` (Standings).
+2. Remove `useScrollHint` (4 files), `useWholeItems` (OthersLine, OthersPanel, FallenNumbers) and `useOwnPin` (Standings).
 3. Set `--sk-list-ground` from `--smg-scene-panel` and the just-in veil.
 4. Turn the shadow off only on boxes that are not lists: `.smg-scene-object`, `.round-live`, `.match-waiting-main`.
 5. Ask the owner what fills the "+N more" buttons.

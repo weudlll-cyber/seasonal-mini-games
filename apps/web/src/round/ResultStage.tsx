@@ -14,7 +14,7 @@
  *                 board game's desktop the stage has no box of its own (./roomResult.css). The
  *                 object follows the kit's fit only where the game writes its sizes with `--fit`
  *                 (O221).
- * Depends on:     react, @smg-game/registry/web (types), @smg/contracts, @smg/ui, ./RoundSide,
+ * Depends on:     react, @smg-game/registry/web (types), @smg/contracts, @smg/ui, ./PlayerMarker,
  *                 ./playerMarks, ./resultRules, ./resultStage.css
  * Used by:        ./RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §9
@@ -27,7 +27,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import { roundMarks } from './playerMarks.js';
 import { isBoardResult, TOP_PLACES } from './resultRules.js';
-import { colorsOf } from './RoundSide.js';
+import { colorsOf } from './PlayerMarker.js';
 import './resultStage.css';
 
 // The players who placed, by place, at most three (equal places keep the result's order).

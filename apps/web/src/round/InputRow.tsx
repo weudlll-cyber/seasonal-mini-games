@@ -19,7 +19,7 @@
  *                 ring, and acting ends at the plan's play end; the server decides every choice
  *                 (DECISIONS T326).
  * Depends on:     react, @smg/contracts, @smg/game-sdk (ActReply), @smg-game/registry/web
- *                 (types), ../components/fields (Problem), ../live/socket, ./CooldownRing, ./InactivityLine, ./RoundSide
+ *                 (types), ../components/fields (Problem), ../live/socket, ./CooldownRing, ./InactivityLine, ./PlayerMarker
  *                 (colours), ./roundText
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §7, §12
@@ -34,7 +34,7 @@ import { intent, serverNow } from '../live/socket.js';
 import { CooldownRing } from './CooldownRing.js';
 import { timingOf } from './InfoParts.js';
 import { InactivityLine, inactivityDue } from './InactivityLine.js';
-import { colorsOf } from './RoundSide.js';
+import { colorsOf } from './PlayerMarker.js';
 import { codeText, guessRefusal, solvedText } from './roundText.js';
 import { roundMarks } from './playerMarks.js';
 

@@ -10,7 +10,7 @@
  *                 for a game that names best guesses (O110), else every guess in full (T150).
  *                 Used by the kit's frame (./ResultScreen) and the result room (./RoomResult).
  * Depends on:     react, @smg-game/registry/web (types), @smg/contracts, ../shell/router,
- *                 ./ClosestToWinning, ./playerMarks, ./RoundSide, ./roundText
+ *                 ./ClosestToWinning, ./playerMarks, ./PlayerMarker, ./roundText
  * Used by:        ./ResultScreen, ./RoomResult
  * Spec:           docs/spec/02-game-guess-the-number.md §8, §9, §10; docs/spec/03-seasonal-specials.md §5
  */
@@ -21,7 +21,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { hrefOf } from '../shell/router.js';
 import { ClosestToWinning } from './ClosestToWinning.js';
 import { roundMarks } from './playerMarks.js';
-import { colorsOf } from './RoundSide.js';
+import { colorsOf } from './PlayerMarker.js';
 import { endHeadline, marginText } from './roundText.js';
 
 export interface ResultProps {

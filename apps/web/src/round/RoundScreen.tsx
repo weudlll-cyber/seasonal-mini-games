@@ -13,7 +13,7 @@
  *                 here for the list's own rows and a board game's own tiles. After the end the
  *                 result screen takes over, outside focus mode (T128).
  * Depends on:     react, @smg/contracts, @smg-game/registry/web, ../live/*, ../season/*,
- *                 ./FocusShell, ./ResultScreen, ./RoundBody, ./RoundIntro, ./RoundSide,
+ *                 ./FocusShell, ./ResultScreen, ./RoundBody, ./RoundIntro, ./PlayerMarker,
  *                 ./roundText (ruleOf), @seasonal/kit/react (useDockView), ./round.css, ./roundDock.css, ./roundSplit.css,
  *                 ./roundScene.css, ./composition.css
  * Used by:        ../match/MatchPage
@@ -34,7 +34,7 @@ import { FocusShell } from './FocusShell.js';
 import { ResultScreen } from './ResultScreen.js';
 import { RoundBody } from './RoundBody.js';
 import { RoundIntro } from './RoundIntro.js';
-import { playerColor } from './RoundSide.js';
+import { playerColor } from './PlayerMarker.js';
 import { roundMarks } from './playerMarks.js';
 import { ruleOf } from './roundText.js';
 import './round.css';
