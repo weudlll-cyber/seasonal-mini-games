@@ -116,10 +116,6 @@
   min-width: 0;
 }
 
-.chat-refusal {
-  color: var(--sk-color-danger);
-}
-
 .chat-frame {
   flex: 1;
   min-height: 0;

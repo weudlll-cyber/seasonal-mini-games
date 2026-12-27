@@ -19,7 +19,7 @@
  *                 ring, and acting ends at the plan's play end; the server decides every choice
  *                 (DECISIONS T326).
  * Depends on:     react, @smg/contracts, @smg/game-sdk (ActReply), @smg-game/registry/web
- *                 (types), ../live/socket, ./CooldownRing, ./InactivityLine, ./RoundSide
+ *                 (types), ../components/fields (Problem), ../live/socket, ./CooldownRing, ./InactivityLine, ./RoundSide
  *                 (colours), ./roundText
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §7, §12
@@ -29,6 +29,7 @@ import type { RosterRowView, RoundStateView } from '@smg/contracts';
 import type { ActReply, OwnMatchPart, StandingRow } from '@smg/game-sdk';
 import { useState, type ReactElement } from 'react';
 
+import { Problem } from '../components/fields.js';
 import { intent, serverNow } from '../live/socket.js';
 import { CooldownRing } from './CooldownRing.js';
 import { timingOf } from './InfoParts.js';
@@ -160,11 +161,7 @@ export function InputRow({
     <div className="round-input">
       <InactivityLine inactivity={state.ownInactivity} now={now} />
       <game.Input {...input} ring={ringOf(state, me, now)} />
-      {refusal === null ? null : (
-        <p role="status" className="round-refusal">
-          {refusal}
-        </p>
-      )}
+      <Problem text={refusal} />
     </div>
   );
 }

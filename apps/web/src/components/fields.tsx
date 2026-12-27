@@ -20,16 +20,19 @@
  *                 follows another value, or holds for the match) is disabled and shows a padlock
  *                 and "locked" beside its label, with the shared locked look of @smg/ui
  *                 base.css (O97). The account forms use TextField too (type, autoComplete),
- *                 and every form and page shows its refusal as the one `Problem` line (S07-5).
+ *                 and every form, page, the round's input row and the chat show their refusal as the one
+ *                 `Problem` line (S07-5, ./problem.css).
  *                 The typed text and its rules are ./useNumberDraft.
  * Depends on:     react, @smg/ui (sign toggle), ./LockMark, ./useNumberDraft
- * Used by:        the forms of ../lobby, ../match, ../account, ../boards and ../shell/QuickTest
+ * Used by:        the forms of ../lobby, ../match, ../account, ../boards and ../shell/QuickTest,
+ *                 ../round/InputRow, ../chat/ChatRoom
  * Spec:           Bingo 01 §13 (forms); docs/spec/02-game-guess-the-number.md §12 (keyboard play)
  */
 import { flipSign, SignToggle } from '@smg/ui';
 import { cloneElement, useId, type ReactElement, type ReactNode } from 'react';
 
 import { LockMark } from './LockMark.js';
+import './problem.css';
 import { useNumberDraft } from './useNumberDraft.js';
 
 interface Base {
@@ -258,7 +261,7 @@ export function Problem({
   readonly testId?: string;
 }): ReactElement | null {
   return text === null ? null : (
-    <p role="alert" className="round-refusal" data-testid={testId}>
+    <p role="alert" className="smg-problem" data-testid={testId}>
       {text}
     </p>
   );

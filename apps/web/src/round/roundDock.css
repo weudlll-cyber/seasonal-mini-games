@@ -134,8 +134,3 @@ html[data-sk-view='phone'] .round-main,
 html[data-sk-view='phone'] .round-panel {
   padding: var(--sk-space-1) var(--sk-space-2);
 }
-
-.round-refusal {
-  margin: 0;
-  color: var(--sk-color-danger);
-}

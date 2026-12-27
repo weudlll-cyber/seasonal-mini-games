@@ -19,7 +19,7 @@
  *                 `Writer` (the docked chat's phone bar, T363).
  * Depends on:     react, @seasonal/kit/react (useDockArrivals, useDockSight, useDockView,
  *                 useScrollTabStop),
- *                 @smg/contracts (views), ../round/PlayerName, ../shell/session, ./chatArrivals,
+ *                 @smg/contracts (views), ../components/fields (Problem), ../round/PlayerName, ../shell/session, ./chatArrivals,
  *                 ./ModActions, ./useChat
  * Used by:        ./ChatPanel, ../match/DockedMatch (Writer)
  * Spec:           docs/spec/07-integration.md §2; Bingo 06 §7, Bingo 03 §12
@@ -36,6 +36,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 
+import { Problem } from '../components/fields.js';
 import { PlayerName } from '../round/PlayerName.js';
 import { useSession } from '../shell/session.js';
 import { ChatArrivals, ChatComposerSlot } from './chatArrivals.js';
@@ -116,11 +117,7 @@ export function Writer(p: {
           Send
         </button>
       </form>
-      {refusal === null ? null : (
-        <p role="status" className="chat-refusal" data-testid="chat-refusal">
-          {refusal}
-        </p>
-      )}
+      <Problem text={refusal} testId="chat-refusal" />
     </div>
   );
 }

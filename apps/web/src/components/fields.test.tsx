@@ -140,7 +140,7 @@ describe('the one error line and the one text field (S07-5)', () => {
     );
     const line = screen.getByTestId('sign-in-error');
     expect(line.getAttribute('role')).toBe('alert');
-    expect(line.className).toBe('round-refusal');
+    expect(line.className).toBe('smg-problem');
     expect(line.textContent).toBe('Wrong e-mail or password.');
     rerender(<Problem text={null} testId="sign-in-error" />);
     expect(screen.queryByTestId('sign-in-error')).toBeNull();
