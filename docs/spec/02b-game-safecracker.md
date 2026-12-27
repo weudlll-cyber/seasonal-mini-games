@@ -84,7 +84,7 @@ The tier comes from this fixed table, with the score `t = (2·exact + near) / (2
 | hot | `t` < 0.75 |
 | burning | otherwise |
 
-In the example of §5.1, 1312 scores 5/8 (hot), 1111 4/8 (warm), 2211 3/8 (cool); at length 4, 2 exact + 2 near scores 0.75 (burning), so every tier is reachable at the default length. The bounds are a fixed table, not settings. Who sees a comment, trend lines (`comments.trendPercent`), the choice of lines and the no-repeat rule are [02](02-game-guess-the-number.md) §6.3. The catalogue is the game's own, in the voice of a safe ("The tumblers didn't even twitch.", "Click… click… so close."): at least 15 lines per tier and per trend pool, a few per season, without digits.
+In the example of §5.1, 1312 scores 5/8 (hot), 1111 4/8 (warm), 2211 3/8 (cool); at length 4, 2 exact + 2 near scores 0.75 (burning), so every tier is reachable at the default length. The bounds are a fixed table, not settings. Who sees a comment, trend lines (`comments.trendPercent`), the choice of lines and the no-repeat rule are [02](02-game-guess-the-number.md) §6.3. The catalogue is the game's own, in the voice of a safe ("The tumblers didn't even twitch.", "Click… click… so close."): at least 15 lines per tier, a few per season, without digits, and at least 4 trend lines (closer or farther) for each tier a code can land in, each true to its tier and its trend and never against the badge (02 §6.3).
 
 ## 7. Seasonal specials
 
@@ -155,7 +155,7 @@ The scene of [02](02-game-guess-the-number.md) §12.1, above the docked chat str
 - The answer carries `{ exact, near, solved }`; `solved` is exact = length, because the guess engine's `solved(answer)` does not see the code length.
 - Spring Herald draws the position under `springHerald/shared` or `springHerald/<playerId>`, uniformly; in individual mode the room gets one line "Spring Herald: everyone got a free hint." without any digit.
 - The answer's words leave out a zero part: "2 right · 1 wrong place", "2 right", "1 wrong place", and "no digit right" when both are zero; the code panel says once what they mean: "right = right digit, right place · wrong place = right digit in the wrong place" (DECISIONS T143).
-- A list row's tone is "close" (green) once at least half the digits are in the right place, the same rule for every row (DECISIONS T139), "far" below it, "correct" when solved; its words "N right · M wrong places" (singular for 1, a zero part left out) or "correct — the safe is open"; a hidden code reads "tried a code".
+- A list row's tone is "close" (green) once at least half the digits are in the right place, the same rule for every row (DECISIONS T139), read off the one closeness ordering that also ranks the round screen and orders "Closest to winning" (digits in place first, then right digits elsewhere), "far" below it, "correct" when solved; its words "N right · M wrong places" (singular for 1, a zero part left out) or "correct — the safe is open"; a hidden code reads "tried a code".
 - The digit strip shows in every season (with Leaf Fall it also marks the fallen digits).
 - A Leaf Fall takes `min(autumn.digitsPerFall, candidates)` digits under `leafFall/<k>`; with no candidate it adds nothing and the falls end.
 - The conformance kit plays codes of length 6: sentinel secrets of the digits 5–9, guesses of the digits 0–4, so every answer is "no digit right".

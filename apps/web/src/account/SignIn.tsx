@@ -10,16 +10,17 @@
  *                 header), and the sign-in and register addresses show that link alone
  *                 (`WebsiteSignIn`).
  * Depends on:     react, @seasonal/kit (websiteSignInHref), ../shell/session, ../shell/router,
- *                 ./formParts, ./account.css
+ *                 ../components/fields, ./formParts, ./account.css
  * Used by:        ../shell/AppShell, ../lobby/Lobby, ./AccountPage, ../chat/ChatPanel
  * Spec:           Bingo 05 §2.1; Bingo 03 §2.1; docs/spec/07-integration.md §7
  */
 import { websiteSignInHref } from '@seasonal/kit';
 import { useState, type ReactElement, type ReactNode } from 'react';
 
+import { Problem, TextField } from '../components/fields.js';
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
-import { AccountField, FormError, useAccountSubmit } from './formParts.js';
+import { useAccountSubmit } from './formParts.js';
 import './account.css';
 
 export function SignIn(): ReactElement {
@@ -30,7 +31,7 @@ export function SignIn(): ReactElement {
   return (
     <form className="sk-panel account-form" onSubmit={submit} data-testid="sign-in-form">
       <h1>Sign in</h1>
-      <AccountField
+      <TextField
         label="E-mail"
         type="email"
         autoComplete="email"
@@ -38,7 +39,7 @@ export function SignIn(): ReactElement {
         testId="sign-in-email"
         onChange={setEmail}
       />
-      <AccountField
+      <TextField
         label="Password"
         type="password"
         autoComplete="current-password"
@@ -46,7 +47,7 @@ export function SignIn(): ReactElement {
         testId="sign-in-password"
         onChange={setPassword}
       />
-      <FormError text={error} testId="sign-in-error" />
+      <Problem text={error} testId="sign-in-error" />
       <button
         type="submit"
         className="sk-btn sk-btn--primary"

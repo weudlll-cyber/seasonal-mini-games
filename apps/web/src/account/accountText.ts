@@ -10,12 +10,14 @@
  *                 e-mail or password (one answer, so it never tells whether an account
  *                 exists), name or e-mail in use (one answer), weak password, too many tries,
  *                 e-mail not confirmed, a deletion whose typed display name does not match.
- * Depends on:     @smg/contracts (display-name rule), ../shell/http (types)
- * Used by:        ./Register, ./formParts, ./AccountPage, ./DeleteAccount
+ * Depends on:     @smg/contracts (display-name rule), ../shell/http (types),
+ *                 ../components/codeSentences (the shared code sentences)
+ * Used by:        ./Register, ./formParts, ./AccountPage, ./ExportData, ./DeleteAccount
  * Spec:           Bingo 03 §2.1, §13; Bingo 05 §2.1
  */
 import { DISPLAY_NAME, DISPLAY_NAME_MAX, DISPLAY_NAME_MIN } from '@smg/contracts';
 
+import { sentenceFor } from '../components/codeSentences.js';
 import { ApiError } from '../shell/http.js';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -59,12 +61,11 @@ export function passwordText(reason: string | null): string | null {
 
 // The server's refusal as a sentence.
 export function accountError(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'Something went wrong — please try again.';
+  if (!(error instanceof ApiError)) return sentenceFor(undefined);
   const texts: Record<string, string> = {
     LOGIN_FAILED: 'Wrong e-mail or password.',
     REGISTRATION_FAILED:
       'This display name or e-mail cannot be used. Try another, or sign in if you already have an account.',
-    RATE_LIMITED: 'Too many tries. Please wait a minute and try again.',
     EMAIL_NOT_VERIFIED: 'Please confirm your e-mail address first (see the mail we sent you).',
     VALIDATION_FAILED: 'Please check the form.',
     PASSWORD_REQUIRED: 'The current password is not right.',
@@ -72,5 +73,5 @@ export function accountError(error: unknown): string {
   };
   if (error.code === 'PASSWORD_WEAK')
     return passwordText(error.reason) ?? 'Please choose a stronger password.';
-  return texts[error.code] ?? 'Something went wrong — please try again.';
+  return sentenceFor(error.code, texts);
 }

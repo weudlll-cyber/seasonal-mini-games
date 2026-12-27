@@ -33,12 +33,12 @@ describe('register checks', () => {
 describe('server refusals in plain words', () => {
   it.each([
     [new ApiError(401, 'LOGIN_FAILED'), 'Wrong e-mail or password.'],
-    [new ApiError(429, 'RATE_LIMITED'), 'Too many tries. Please wait a minute and try again.'],
+    [new ApiError(429, 'RATE_LIMITED'), 'Slow down a little — try again in a moment.'],
     [
       new ApiError(400, 'PASSWORD_WEAK', 'tooCommon'),
       'This password is too common. Please choose another.',
     ],
-    [new ApiError(500, 'SOMETHING_NEW'), 'Something went wrong — please try again.'],
+    [new ApiError(500, 'SOMETHING_NEW'), 'That did not work. Please try again.'],
   ])('%s', (error, text) => {
     expect(accountError(error)).toBe(text);
   });

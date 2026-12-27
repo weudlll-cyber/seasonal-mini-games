@@ -3,19 +3,21 @@
  * @module games/seasonal-target
  * @brief  The closeness comments of Seasonal Target: a treasure hunt across the seasons' land.
  *
- * Responsibility: data only, easy to extend: fifteen lines for every round per tier and per
- *                 trend pool, plus three lines per pool that only a round of their season uses
- *                 (02d §7). Seasonal and outdoors (meadows, forests, weather): no sailing,
- *                 pirates, islands or captains. Friendly, never insulting, never about a name,
+ * Responsibility: data only, easy to extend: fifteen lines for every round per tier, plus three
+ *                 lines per tier that only a round of their season uses (02d §7); the trend
+ *                 lines are per tier and never contradict the badge (./trendLines). Seasonal and
+ *                 outdoors (meadows, forests, weather): no sailing, pirates, islands or captains. Friendly, never insulting, never about a name,
  *                 no digits, and no direction word (north, south, east, west, above, below)
  *                 or anything else that says where the target lies: in `distance` and
  *                 `closeness` mode no direction may leak (O43; ./comments.test checks the words).
  *                 `stComments` binds the engine's reproducible, repeat-free picking to them.
- * Depends on:     @smg/guess-engine (CommentLines, commentPicker)
+ * Depends on:     @smg/guess-engine (CommentLines, commentPicker), ./trendLines
  * Used by:        ./module, ./comments.test
  * Spec:           docs/spec/02d-game-seasonal-target.md §7; docs/spec/02-game-guess-the-number.md §6.3
  */
 import { commentPicker, type CommentLines } from '@smg/guess-engine';
+
+import { TREND_LINES } from './trendLines.js';
 
 export const COMMENT_LINES: CommentLines = {
   wayOff: [
@@ -178,46 +180,8 @@ export const COMMENT_LINES: CommentLines = {
     { text: 'Found it under the summer sun!', season: 'summer' },
     { text: 'Found it under the snow!', season: 'winter' },
   ],
-  closer: [
-    'Closer than before!',
-    'The trail is getting warmer.',
-    'Good move, explorer.',
-    'That step went the right way.',
-    'Getting warmer.',
-    'You are reading the clues well.',
-    'Better! Keep going this way.',
-    'Closer. The map approves.',
-    'Now you are on the trail.',
-    'The treasure noticed that move.',
-    'Nice correction.',
-    'Each step brings you nearer.',
-    'A better spot than the last.',
-    'The wind is at your back now.',
-    'Closing in.',
-    { text: 'Warmer, like spring arriving.', season: 'spring' },
-    { text: 'Closer, as the leaves keep falling.', season: 'autumn' },
-    { text: 'Warmer, the snow is thawing.', season: 'winter' },
-  ],
-  farther: [
-    'Wrong way, explorer.',
-    'Colder than before.',
-    'The trail fades this way.',
-    'That step went the other way.',
-    'Farther than the last one.',
-    'The map frowns a little.',
-    'Not this direction, it seems.',
-    'Backtrack a bit, maybe.',
-    'The weather turns against you.',
-    'Cooling off.',
-    'The footprints point elsewhere.',
-    'A step away from the prize.',
-    'Hmm, farther this time.',
-    'Turn around and try again.',
-    'The treasure drifted out of reach.',
-    { text: 'Colder, like a late spring frost.', season: 'spring' },
-    { text: 'Farther, the summer heat fades.', season: 'summer' },
-    { text: 'Colder, the snow is piling up.', season: 'winter' },
-  ],
+  // A line beside a tier badge must be true to that tier: the trend lines are per tier.
+  ...TREND_LINES,
 };
 
 export const stComments = commentPicker(COMMENT_LINES);

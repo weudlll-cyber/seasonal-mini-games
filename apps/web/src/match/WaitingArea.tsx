@@ -28,7 +28,7 @@
  *                 here, which the waiting page puts side by side (./waiting.css, O190); who is
  *                 here is a RoomPanel (@smg/ui RoomPanel), the kit's "More below" as the box's own border where its rows scroll (O209, round 18).
  * Depends on:     react, @seasonal/kit/react, @smg-game/registry/web, @smg/contracts, @smg/ui,
- *                 ../live/socket, ../round/PlayerName, ../round/roundText, ../season/*,
+ *                 ../live/socket, ../components/fields, ../round/PlayerName, ../round/roundText, ../season/*,
  *                 ./SeriesStatus, ./GamePrefs
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4; docs/spec/03-seasonal-specials.md §5
@@ -39,6 +39,7 @@ import type { MatchDetailsView, TeamName } from '@smg/contracts';
 import { FigureGroups, RoomPanel, type FigureGroup, type GroupMember } from '@smg/ui';
 import { useState, type CSSProperties, type ReactElement } from 'react';
 
+import { Problem } from '../components/fields.js';
 import { useScrollingBox } from '../components/useScrollingBox.js';
 import { intent } from '../live/socket.js';
 import { PlayerName } from '../round/PlayerName.js';
@@ -89,11 +90,7 @@ function TeamPicker({ match, viewerKey, reload }: Props): ReactElement {
           </button>
         ))}
       </div>
-      {problem === null ? null : (
-        <p role="alert" className="round-refusal">
-          {problem}
-        </p>
-      )}
+      <Problem text={problem} />
     </>
   );
 }

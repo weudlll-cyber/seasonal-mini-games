@@ -8,8 +8,10 @@
  *                 `comment/<receiveSeq>`), so seeded rounds and the Quick Test replay the same
  *                 lines; a line of a pool comes back in a round only after every line of that
  *                 pool was used (DECISIONS T72). With a previous guess of the player in another
- *                 tier, a trend line comes instead in `trendPercent` % of the picks (T71). Each
- *                 game binds its own catalogue with `commentPicker`.
+ *                 tier, a trend line comes instead in `trendPercent` % of the picks (T71), from
+ *                 the trend pool of the tier the guess got (`closer.cold`, `farther.hot`, ...;
+ *                 every game has one per reachable tier, no general pool). Each game binds its
+ *                 own catalogue with `commentPicker`.
  * Depends on:     @smg/game-sdk (Drbg, Season), ./tiers
  * Used by:        ./rules, ./state, ./index, games/*
  * Spec:           docs/spec/02-game-guess-the-number.md §6.3; docs/spec/04-software-architecture.md §4.7
@@ -18,10 +20,18 @@ import type { Drbg, Season } from '@smg/game-sdk';
 
 import { trendOf, type Tier } from './tiers.js';
 
-// A tier's lines, or the trend lines for a guess closer or farther than the player's last.
-export type Pool = Tier | 'closer' | 'farther';
+// The trend lines for a guess closer or farther than the player's last, by the tier it landed in
+// (`closer.cold`: warmer than before, now cold), so a line is true to the tier shown too. Only
+// the combinations a guess can reach: nothing is closer than way off, nothing farther than just
+// missed, and a found guess ends the trend (T71).
+export type TrendPool =
+  | `closer.${Exclude<Tier, 'wayOff' | 'correct'>}`
+  | `farther.${Exclude<Tier, 'justMissed' | 'correct'>}`;
+// Every pool of lines: a tier's own, or the trend lines of a tier.
+export type Pool = Tier | TrendPool;
 // A line for every round, or one only a round of its season uses.
 type Line = string | { readonly text: string; readonly season: Season };
+// A game names lines for every pool: there is no general trend pool to fall back on.
 export type CommentLines = Readonly<Record<Pool, readonly Line[]>>;
 
 // The comment a guess got: its tier, the line, and where the line came from.
@@ -65,8 +75,13 @@ export function commentPicker(catalogue: CommentLines): CommentPicker {
     round: CommentRound,
     rng: Drbg,
   ): Comment => {
-    const trend = tier === 'correct' || previous === null ? null : trendOf(previous, tier);
-    const pool: Pool = trend !== null && rng.nextInt(100) < round.trendPercent ? trend : tier;
+    // A found guess ends the trend, before it (nothing to compare with) and after it (T71).
+    const ended = previous === null || previous === 'correct' || tier === 'correct';
+    const trend = ended ? null : trendOf(previous, tier);
+    const trended = trend !== null && rng.nextInt(100) < round.trendPercent;
+    // Without `correct`, `trendOf` never gives `closer` for way off nor `farther` for just
+    // missed, so this is always a pool of `TrendPool`.
+    const pool = trended ? (`${trend}.${tier}` as TrendPool) : tier;
     const lines = linesOf(pool, round.season);
     const taken = round.used[pool] ?? [];
     // Every line used: the pool starts over (`noteUsed` clears it the same way).

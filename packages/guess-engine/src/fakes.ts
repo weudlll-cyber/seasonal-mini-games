@@ -53,8 +53,18 @@ export const TOY_LINES: CommentLines = {
   burning: lines('burning'),
   justMissed: lines('just missed'),
   correct: lines('correct'),
-  closer: lines('closer'),
-  farther: lines('farther'),
+  'closer.cold': lines('closer cold'),
+  'closer.cool': lines('closer cool'),
+  'closer.warm': lines('closer warm'),
+  'closer.hot': lines('closer hot'),
+  'closer.burning': lines('closer burning'),
+  'closer.justMissed': lines('closer just missed'),
+  'farther.wayOff': lines('farther way off'),
+  'farther.cold': lines('farther cold'),
+  'farther.cool': lines('farther cool'),
+  'farther.warm': lines('farther warm'),
+  'farther.hot': lines('farther hot'),
+  'farther.burning': lines('farther burning'),
 };
 
 const schemas = guessSchemas(z.number().int(), z.enum(['up', 'down', 'hit']));

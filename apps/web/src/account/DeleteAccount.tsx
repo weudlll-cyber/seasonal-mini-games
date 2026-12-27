@@ -14,19 +14,18 @@
  *                 admin app's ConfirmDialog (effect first, Cancel beside a danger button that
  *                 stays off until the input is right, the refusal in words).
  * Depends on:     react, ../components/fields, ../shell/http, ../shell/router, ../shell/session,
- *                 ./accountText, ./formParts
+ *                 ./accountText
  * Used by:        ./AccountPage, ../shell/AppShell
  * Spec:           docs/spec/05-security-threat-model.md §1 (privacy); docs/spec/07-integration.md §4;
  *                 DECISIONS T105, T170
  */
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
-import { ActionButton } from '../components/fields.js';
+import { ActionButton, Problem, TextField } from '../components/fields.js';
 import { ApiError } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { accountError } from './accountText.js';
-import { AccountField, FormError } from './formParts.js';
 
 // From the server: accounts.ts deleteAccount and the foreign keys of the migrations (CASCADE
 // for sessions, roles, league awards and entries, the website link; SET NULL for match
@@ -129,7 +128,7 @@ function DeleteForm(p: { readonly displayName: string; readonly cancel: () => vo
   return (
     <form className="smg-stack" onSubmit={submit} data-testid="delete-account-form">
       <Effects />
-      <AccountField
+      <TextField
         label={`Type your display name, ${p.displayName}, to confirm`}
         type="text"
         autoComplete="off"
@@ -138,7 +137,7 @@ function DeleteForm(p: { readonly displayName: string; readonly cancel: () => vo
         onChange={setTyped}
       />
       {password === null ? null : (
-        <AccountField
+        <TextField
           label="Your password"
           type="password"
           autoComplete="current-password"
@@ -147,7 +146,7 @@ function DeleteForm(p: { readonly displayName: string; readonly cancel: () => vo
           onChange={setPassword}
         />
       )}
-      <FormError text={error} testId="delete-account-error" />
+      <Problem text={error} testId="delete-account-error" />
       <div className="smg-row">
         <button
           type="submit"

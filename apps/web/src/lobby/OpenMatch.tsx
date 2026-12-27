@@ -34,7 +34,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 
-import { ChoiceField, NumberField, SwitchField, TextField } from '../components/fields.js';
+import { ChoiceField, NumberField, Problem, SwitchField, TextField } from '../components/fields.js';
 import { useScrollingBox } from '../components/useScrollingBox.js';
 import { FORM_HELP } from '../match/formHelp.js';
 import { codeText } from '../round/roundText.js';
@@ -159,7 +159,8 @@ function useOpenForm(games: ReturnType<typeof useGames>) {
   // The host's choice, or the first game until they choose (O41).
   const [chosen, setChosen] = useState('');
   const [title, setTitle] = useState('');
-  // The form starts at 50 players; the setting `match.maxPlayers` defaults to 500 (the host may lower it).
+  // The form's start value is 50 players, which the host may raise up to the most a match may have: the
+  // setting `match.maxPlayers`, set by an admin (500 unless changed, O15). The server refuses more.
   const [maxPlayers, setMaxPlayers] = useState(50);
   const [teamMatch, setTeamMatch] = useState(true);
   const [showOnWebsite, setShowOnWebsite] = useState(true);
@@ -214,11 +215,7 @@ export function OpenMatch(): ReactElement {
         onChange={switches.setTeamMatch}
       />
       <MoreSettings {...{ choice, switches, fold, panel }} />
-      {problem === null ? null : (
-        <p role="alert" className="round-refusal">
-          {problem.text}
-        </p>
-      )}
+      <Problem text={problem?.text ?? null} />
       <button
         type="submit"
         className="sk-btn sk-btn--primary"

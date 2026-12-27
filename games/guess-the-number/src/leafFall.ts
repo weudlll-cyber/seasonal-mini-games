@@ -10,15 +10,17 @@
  *                 no answer is public: the candidates are the whole range without the numbers
  *                 guessed or fallen (DECISIONS T111). A fall removes `count` candidates chosen
  *                 uniformly, never a secret, and stops when the candidates would drop below
- *                 `minRemaining` (03 §2.3). Every choice comes from the DRBG it is given, so the
- *                 same seed and the same guesses remove the same numbers.
+ *                 `minRemaining` (03 §2.3). One draw method for every range size (S17-5): a
+ *                 sparse partial shuffle (the engine's `pickRanks`) over the ranks of the free numbers. Every choice comes
+ *                 from the DRBG it is given, so the same seed and the same guesses remove the
+ *                 same numbers; rounds drawn before S17-5 do not recompute (DECISIONS O320).
  * Depends on:     @smg/game-sdk (ranges, Drbg), @smg/guess-engine (public answers, guessed
- *                 values, the distinct draw, the secrets), ./secrets, ./state
+ *                 values, the ranks draw, the secrets), ./secrets, ./state
  * Used by:        ./specials
  * Spec:           docs/spec/03-seasonal-specials.md §2.3; docs/spec/05-security-threat-model.md §3
  */
 import { inRange, rangeSize, type Drbg, type Range } from '@smg/game-sdk';
-import { allSecrets, guessedValues, pickDistinct, publicGuesses } from '@smg/guess-engine';
+import { allSecrets, guessedValues, pickRanks, publicGuesses } from '@smg/guess-engine';
 
 import type { Secrets } from './secrets.js';
 import type { GtnState } from './state.js';
@@ -51,19 +53,16 @@ export function candidatesOf(state: GtnState, releasedBefore: number): Candidate
   return { bounds, out, size: Math.max(0, rangeSize(bounds) - out.size) };
 }
 
-// `n` distinct values of `range` that `allowed` accepts, uniformly, by rejection (large ranges).
-function rejectFrom(range: Range, n: number, allowed: (v: number) => boolean, rng: Drbg): number[] {
-  const chosen = new Set<number>();
-  while (chosen.size < n) {
-    const v = rng.intBetween(range.low, range.high);
-    if (allowed(v)) chosen.add(v);
+// The number of rank `rank` among the free numbers from `low` up: the numbers of `excluded`
+// (ascending) are stepped over.
+function freeNumber(low: number, rank: number, excluded: readonly number[]): number {
+  let v = low + rank;
+  for (const e of excluded) {
+    if (e > v) break;
+    v += 1;
   }
-  return [...chosen];
+  return v;
 }
-
-// Below this many numbers in the bounds the candidates are listed; above it they are drawn by
-// rejection, which stays fast because a fall never takes the candidates below `minRemaining`.
-const LIST_LIMIT = 20_000;
 
 // The numbers one fall removes, ascending; none once the candidates are down to the minimum.
 export function fallingNumbers(
@@ -74,14 +73,11 @@ export function fallingNumbers(
 ): number[] {
   const { bounds, out, size } = candidatesOf(state, fall.releasedBefore);
   const secret = new Set(allSecrets(secrets).filter((v) => inRange(bounds, v) && !out.has(v)));
-  const allowed = (v: number) => !out.has(v) && !secret.has(v);
   const removable = size - secret.size;
   const n = Math.min(fall.count, size - state.specials.minRemaining, removable);
   if (n <= 0) return [];
-  if (rangeSize(bounds) <= LIST_LIMIT || removable < 4 * n) {
-    const pool: number[] = [];
-    for (let v = bounds.low; v <= bounds.high; v += 1) if (allowed(v)) pool.push(v);
-    return pickDistinct(pool, n, rng).sort((a, b) => a - b);
-  }
-  return rejectFrom(bounds, n, allowed, rng).sort((a, b) => a - b);
+  const excluded = [...out, ...secret].sort((a, b) => a - b);
+  return pickRanks(removable, n, rng)
+    .map((rank) => freeNumber(bounds.low, rank, excluded))
+    .sort((a, b) => a - b);
 }

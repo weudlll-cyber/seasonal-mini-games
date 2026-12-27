@@ -184,14 +184,14 @@ describe('the banners (O35)', () => {
       'Leaf Fall: 1 number fell.',
     );
     const halved = { type: 'RangeHalved', index: 1, size: 51 };
-    expect(banner({ ...halved, playerId: null, range: { low: 25, high: 75 } })).toBe(
-      'Range halved: the number is between 25 and 75.',
-    );
-    expect(banner({ ...halved, playerId: 'p1', range: { low: 25, high: 75 } })).toBe(
-      'Range halved: your number is between 25 and 75.',
-    );
+    // Halving is short already: the banner is the row's sentence (S17-8).
+    for (const playerId of [null, 'p1']) {
+      const event = { ...halved, playerId, range: { low: 25, high: 75 } };
+      expect(banner(event)).toBe('Halving: the range is now 25–75.');
+      expect(banner(event)).toBe(gtnText.event(event, {})?.text);
+    }
     expect(banner({ ...halved, playerId: null, range: null })).toBe(
-      'Range halved: every range is now 51 numbers.',
+      'Halving: every range is now 51 numbers.',
     );
     expect(
       banner({ type: 'HintGiven', playerId: null, hint: { kind: 'lastDigit', digit: 7 } }),

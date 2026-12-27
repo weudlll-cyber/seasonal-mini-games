@@ -133,4 +133,25 @@ describe('the draw', () => {
     };
     expect(play(table({}, 3))).toEqual(play(table({}, 3)));
   });
+
+  it('draws distinct numbers, no guess and no secret, the same way in a huge range', () => {
+    const play = () => {
+      const t = new Table(
+        shared(5_000_000),
+        input('shared', ['a', 'b'], {
+          rangeHigh: 10_000_000,
+          feedbackVisibility: 'own',
+        }),
+        3,
+      );
+      t.play('a', 4_999_999);
+      t.play('b', 5_000_001);
+      return fall(t, 1, 50);
+    };
+    const fell = play();
+    expect(fell).toEqual(play());
+    expect(new Set(fell).size).toBe(50);
+    for (const v of [4_999_999, 5_000_000, 5_000_001]) expect(fell).not.toContain(v);
+    expect(fell.every((v) => v >= 1 && v <= 10_000_000)).toBe(true);
+  });
 });

@@ -104,7 +104,8 @@ describe('comments', () => {
       { used: {}, season: 'winter', trendPercent: 100 },
       rng,
     );
-    expect(c).toMatchObject({ tier: 'hot', pool: 'closer' });
+    expect(c).toMatchObject({ tier: 'hot', pool: 'closer.hot' });
+    expect(picker.linesOf('closer.hot', 'winter')).toContain(c.text);
     const found = picker.pickComment(
       'correct',
       'cold',
@@ -112,6 +113,17 @@ describe('comments', () => {
       rng,
     );
     expect(found.pool).toBe('correct');
+  });
+
+  it('end the trend at a found guess, so the guess after it uses its own tier pool', () => {
+    const rng = createDrbg(seed(9), 'test');
+    const after = picker.pickComment(
+      'justMissed',
+      'correct',
+      { used: {}, season: 'winter', trendPercent: 100 },
+      rng,
+    );
+    expect(after.pool).toBe('justMissed');
   });
 });
 

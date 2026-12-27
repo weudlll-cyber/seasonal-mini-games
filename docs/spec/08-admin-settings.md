@@ -37,7 +37,7 @@
 | `comments.coolAbove` | 10 % | 3 | 40 | proposal: "cool" above this share | game admin | frozen |
 | `comments.warmAbove` | 3 % | 1 | 20 | proposal: "warm" above this share | game admin | frozen |
 | `comments.hotAbove` | 1 % | 0.5 | 10 | proposal: "hot" above this share; at or under it "burning" (more than 2 away). The five thresholds must fall from way off to hot | game admin | frozen |
-| `comments.trendPercent` | 33 % | 0 | 100 | proposal: how often a guess in another tier than the player's last one gets a trend line ("getting warmer") instead of a tier line (DECISIONS T71) | game admin | frozen |
+| `comments.trendPercent` | 33 % | 0 | 100 | owner (O327): how often a guess in another tier than the player's last one gets a trend line ("getting warmer") instead of a tier line (DECISIONS T71) | game admin | frozen |
 | `round.marginWindowS` | 2 | 0.5 | 10 | owner (O33): how long after the winning guess a correct guess still counts for the winning margin (02 §9) | game admin | frozen |
 | `round.seasonSource` | `inSeason` | — | — (`inSeason`, `manual`) | owner (default: O15) | host | frozen |
 | `round.specialOn` | true | — | — | owner (O15) | host | frozen |
@@ -107,7 +107,7 @@ Not used by this game, because the `phased` class has no cooldown, specials, ina
 
 | Key | Default | Min | Max | Status | Who | Running rounds |
 |---|---|---|---|---|---|---|
-| `round.resultHoldS` | 5 | 1 | 20 | owner (O106): the game screen stays this long after the plan's end before the result, so everyone sees the last switches; default and bounds *proposal* (DECISIONS T384), whole seconds; the lower bound is T380's settle; a platform key of every `phased` game, "Hold before the result" in the host form and the Quick Test | host | frozen |
+| `round.resultHoldS` | 5 | 1 | 20 | owner (O106, O327): the game screen stays this long after the plan's end before the result, so everyone sees the last switches; default and bounds the owner's decided values (DECISIONS T384, O327), whole seconds; the lower bound is T380's settle; a platform key of every `phased` game, "Hold before the result" in the host form and the Quick Test | host | frozen |
 | `mind.totalS` | 120 | 30 | 600 | default: owner (O78); bounds: *proposal* | host | frozen |
 | `mind.delayAuto` | true | — | — | owner (O96): the delay is a quarter of the total, rounded down, and follows it; off: `mind.delayS` applies | host | frozen |
 | `mind.delayS` | 30 | 5 | 120 | default: owner (O78); bounds and the rule 2 × delay + 10 ≤ total: *proposal* (02e §3); used only with `mind.delayAuto` off | host | frozen |

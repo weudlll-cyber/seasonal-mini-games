@@ -12,19 +12,19 @@
  *                 (./ExportData) and "Delete my account" (./DeleteAccount). Signed out, the
  *                 page points to Sign in (`SignInLink` of ./SignIn: the website's sign-in in
  *                 website mode).
- * Depends on:     react, ../shell/http, ../shell/session, ./formParts, ./SignIn,
+ * Depends on:     react, ../components/fields, ../shell/http, ../shell/session, ./SignIn,
  *                 ./accountText, ./DeleteAccount, ./ExportData, ./account.css
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/05-security-threat-model.md §1; Bingo 03 §2.1; DECISIONS T105, T201
  */
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
+import { Problem, TextField } from '../components/fields.js';
 import { api } from '../shell/http.js';
 import { useSession } from '../shell/session.js';
 import { PASSWORD_HINT, accountError, passwordLength, passwordText } from './accountText.js';
 import { DeleteAccount } from './DeleteAccount.js';
 import { ExportData } from './ExportData.js';
-import { AccountField, FormError } from './formParts.js';
 import { SignInLink } from './SignIn.js';
 import './account.css';
 
@@ -100,7 +100,7 @@ function ChangePassword({ heading }: { readonly heading: ReactElement }): ReactE
       {heading}
       <h2>Change password</h2>
       <PasswordFields values={values} onChange={setValues} />
-      <FormError text={error} testId="password-error" />
+      <Problem text={error} testId="password-error" />
       {done ? (
         <p role="status" data-testid="password-done">
           Password changed. Every other device was signed out.
@@ -122,7 +122,7 @@ function PasswordFields(p: {
   };
   return (
     <>
-      <AccountField
+      <TextField
         label="Current password"
         type="password"
         autoComplete="current-password"
@@ -130,16 +130,16 @@ function PasswordFields(p: {
         testId="password-current"
         onChange={set('current')}
       />
-      <AccountField
+      <TextField
         label="New password"
         type="password"
         autoComplete="new-password"
         value={p.values.next}
         testId="password-next"
-        hint={`${PASSWORD_HINT}.`}
+        help={`${PASSWORD_HINT}.`}
         onChange={set('next')}
       />
-      <AccountField
+      <TextField
         label="New password again"
         type="password"
         autoComplete="new-password"

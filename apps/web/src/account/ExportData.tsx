@@ -8,18 +8,17 @@
  *                 `seasonal-mini-games-my-data.json`; a short text says what is in it and that it
  *                 holds no password; a refusal (too many tries, signed out) reads as a sentence.
  *                 It sits above the account's deletion, in both modes.
- * Depends on:     react, ../components/fields, ../shell/http, ../shell/saveJson, ./accountText, ./formParts
+ * Depends on:     react, ../components/fields, ../shell/http, ../shell/saveJson, ./accountText
  * Used by:        ./AccountPage
  * Spec:           docs/PRIVACY-DATA.md; docs/spec/06-data-model-api-realtime.md §3
  */
 import type { AccountExportView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
 
-import { ActionButton } from '../components/fields.js';
+import { ActionButton, Problem } from '../components/fields.js';
 import { api } from '../shell/http.js';
 import { saveJson } from '../shell/saveJson.js';
 import { accountError } from './accountText.js';
-import { FormError } from './formParts.js';
 
 const FILE_NAME = 'seasonal-mini-games-my-data.json';
 
@@ -48,7 +47,7 @@ export function ExportData(): ReactElement {
         your points, your chat messages and your sign-in history. It holds no password. Anyone who
         has the file can read it, so keep it safe.
       </p>
-      <FormError text={error} testId="export-data-error" />
+      <Problem text={error} testId="export-data-error" />
       <div className="smg-row">
         <ActionButton
           label="Download my data"

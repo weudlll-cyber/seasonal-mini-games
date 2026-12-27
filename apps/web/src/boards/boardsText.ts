@@ -8,10 +8,11 @@
  *                 signed adjustment ("+50 points"), the place of a round ("took part" or "not
  *                 solved" without one), and every server code these pages can get, in a plain
  *                 sentence; `withGame` adds a board's game filter to its path (O44, T126).
- * Depends on:     ../shell/http (ApiError)
+ * Depends on:     ../shell/http (ApiError), ../components/codeSentences (the shared code sentences)
  * Used by:        ./PlayerBoard, ./ProfilePage, ./VerifyPage, ./LeaderboardPage
  * Spec:           docs/spec/02-game-guess-the-number.md §8, §9, §12
  */
+import { sentenceFor } from '../components/codeSentences.js';
 import type { ApiError } from '../shell/http.js';
 
 const DATE = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -39,13 +40,11 @@ export function placeText(place: number | null, mode: 'shared' | 'individual'): 
 }
 
 const CODES: Readonly<Record<string, string>> = {
-  NOT_FOUND: 'Nothing was found here.',
   ROUND_NOT_FOUND: 'No round with that id.',
   NO_PROOF: 'This round was played without a fairness proof, so there is nothing to check.',
   ROUND_NOT_ENDED: 'This round has not ended yet. Its proof is published when it ends.',
-  NO_ANSWER: 'No answer from the server. Check your connection and try again.',
 };
 
 export function refusalText(error: ApiError): string {
-  return CODES[error.code] ?? 'That did not load. Please try again.';
+  return sentenceFor(error.code, CODES);
 }

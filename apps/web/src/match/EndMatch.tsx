@@ -37,7 +37,7 @@ export function EndMatch({
         done();
       })
       .catch((error: unknown) => {
-        setProblem(error instanceof ApiError ? codeText(error.code) : 'That did not work.');
+        setProblem(codeText(error instanceof ApiError ? error.code : undefined));
       });
   };
   if (!asking) {

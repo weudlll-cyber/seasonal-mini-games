@@ -112,7 +112,7 @@ What that gives, as distances √n (pinned by `geometry.test`):
 | 20 × 20 | 26.87 | 2–2.83 | 3–3.61 | 4–5.10 | 5.39–8.54 | 8.60–12.81 | 13–26.87 |
 | 30 × 30 | 41.01 | 2–2.83 | 3–4.47 | 5–8.06 | 8.25–13.04 | 13.15–19.65 | 19.70–41.01 |
 
-Comments, trend and line picking are [02](02-game-guess-the-number.md) §6.3 through the engine: in the voice of a map and a treasure hunt ("Wrong continent.", "You can almost smell the campfire.", "Next door — knock again!", "Bullseye!"), at least 15 lines per tier and per trend pool (closer/farther), a few season lines per pool ("Snowed in right beside it!"), friendly, no digits, never about a name.
+Comments, trend and line picking are [02](02-game-guess-the-number.md) §6.3 through the engine: in the voice of a map and a treasure hunt ("Wrong continent.", "You can almost smell the campfire.", "Next door — knock again!", "Bullseye!"), at least 15 lines per tier, at least 4 trend lines (closer/farther) per tier, each true to its tier and its trend and never against the badge (02 §6.3), a few season lines per tier ("Snowed in right beside it!"), friendly, no digits, never about a name.
 
 ## 8. Season specials ([03](03-seasonal-specials.md))
 
