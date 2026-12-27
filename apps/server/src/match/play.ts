@@ -177,8 +177,28 @@ export class Play {
       .map((p) => ({ playerId: p.playerKey, team: p.team }));
   }
 
+  // Who plays and who the minimum counts. A given roster (the Quick Test) is taken as it is; a
+  // guess round takes the players present who pass the anti-multi rules (05 §6); a phased round
+  // is open to every active match player, the minimum counting those present.
+  private async rosterFor(
+    match: MatchRow,
+    round: LiveRound,
+    players: readonly PlayerRow[],
+    given: readonly RosterPlayer[] | undefined,
+  ): Promise<{ chosen: readonly RosterPlayer[]; counted: number }> {
+    if (given !== undefined) return { chosen: given, counted: given.length };
+    const present = this.present(match, players);
+    if (!round.phased) {
+      const chosen = await this.admit(round.id, present);
+      return { chosen, counted: chosen.length };
+    }
+    const everyone = players.map((p) => ({ playerId: p.playerKey, team: p.team }));
+    return { chosen: await this.admit(round.id, everyone), counted: present.length };
+  }
+
   // The roster: the players present; the host plays along (O16, 02 §4). Every roster player
-  // has their match team; one without is placed now and keeps it (O26).
+  // has their match team; one without is placed now and keeps it (O26). The minimum is checked
+  // here for every kind of round (the round's own check only refuses an empty roster).
   // `auto`: a series starts its next round itself, without the minimum (04 §4.8 rule 7).
   async startRound(
     match: MatchRow,
@@ -189,21 +209,13 @@ export class Play {
     const players = await activePlayers(this.pool, match.id);
     // Every roster player has a number before the round's first frame goes out.
     await this.numbers.load(match.id);
-    const present = this.present(match, players);
-    // A phased round is open to every active match player; the minimum counts those here.
-    const everyone = players.map((p) => ({ playerId: p.playerKey, team: p.team }));
-    // A given roster (the Quick Test) is taken as it is; others pass the anti-multi rules (05 §6).
-    const chosen = roster ?? (await this.admit(round.id, round.phased ? everyone : present));
+    const { chosen, counted } = await this.rosterFor(match, round, players, roster);
     const teams = teamRoster(match, chosen, players, round.id);
     const values = await this.settings.values('matchmaking');
-    const minPlayers = roster === undefined ? (values['match.minPlayersPerRound'] as number) : 1;
-    if (round.phased && !auto && present.length < minPlayers)
-      return { ok: false, code: 'NOT_ENOUGH_PLAYERS' };
-    const reply = await round.run({
-      type: 'startCountdown',
-      roster: teams.roster,
-      minPlayers: round.phased ? 1 : minPlayers,
-    });
+    const setting = values['match.minPlayersPerRound'] as number;
+    const minimum = auto ? 0 : roster === undefined ? setting : 1;
+    if (counted < minimum) return { ok: false, code: 'NOT_ENOUGH_PLAYERS' };
+    const reply = await round.run({ type: 'startCountdown', roster: teams.roster, minPlayers: 1 });
     if (reply.ok && teams.placed.length > 0) {
       await fixTeams(this.pool, match.id, teams.placed);
       this.changed(match.id);
