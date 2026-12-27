@@ -4,7 +4,7 @@ Written for: a fresh Claude Code session taking over Mini Games. Read it once, t
 
 ## 1. Current state
 
-- Master: `b911d878` (2026-12-25). Kit pin: v0.68.0 (03d0805, release candidate; commit `03d080522af286a214acb8fa73c2f54f283ae7e0`). The ops bundle (`ops/lib/kitops.sh`) stays at v0.67.6 until the v0.68.0 tag exists.
+- Master: `b911d878` (2026-12-25). Kit pin: v0.68.0 (03d0805, release candidate; commit `03d080522af286a214acb8fa73c2f54f283ae7e0`). The ops bundle (`ops/lib/kitops.sh`) stays at v0.67.6 until the v0.68.0 tag exists (section 4).
 - Last CI on master's merge commit: run 51787873331, success (the merge of PR #103, the hidden-range conformance test; CodeQL run 51787873039 green too). PR #102 (game defaults refused at the settings save) merged before it, CI run 51786789802 green.
 - Open PR: #47 (`renovate/typescript-7.x`, TypeScript 7), blocked until typescript-eslint supports it.
 - Branches on origin (`git ls-remote`, 2026-12-25): `master`, `proto/simple-fit` (not from this job's chain; no PR) and `renovate/typescript-7.x` (PR #47).
@@ -23,22 +23,35 @@ Written for: a fresh Claude Code session taking over Mini Games. Read it once, t
 - **O319 (hold rule):** until the kit's list and fit rebuild is adopted, Mini Games does no layout work on signs, fades, "More below", pinned copies or fit-related scroll faults and takes no picture runs on the old state. Only red CI, security and dependency updates and real game faults are fixed. No new work on Mini Games' own account code (the kit's accounts module replaces it after the owner's test).
 - **O318:** the nightly run covers both modes, game mode and website mode; other tests and checks need not run in both. Mini Games' nightly gets website mode the next time the nightly workflow is touched, at the latest with the kit's test-tool step.
 
-## 4. When the kit releases the rebuild
+## 4. The kit adoption, today's state (branch chore/kit-0.68.0)
 
-1. Adopt it (bump script pattern: tag and peeled commit in the `package.json` files, `.github/workflows`, `ops/lib/kitops.sh`, CLAUDE.md line 3, then the lockfile; `bash ops/test/kitops.test.sh`; read the release's DELIVERY section).
-2. Done: `useScrollHint`, `useWholeItems`, `useOwnPin`, every own-row copy, `data-sk-more-line`, `data-sk-gives-way` and `--sk-scroll-fade-height` are removed; `--sk-list-ground` is set from the scene panel, the just-in veil, the Mind Games veil and the room panel.
-3. Done: the foot shadow is off (`--sk-list-shadow-height: 0px`) on the boxes that are not lists: `.smg-scene-object`, `.match-waiting-main`, `.lobby-open`; `.round-live` is no scroll box any more (its class is gone, it scrolls by its own rule, ./roundScene.css).
-4. Ask the owner what fills the "+N more" buttons that stay (Mind Games' seats and winners).
-5. Check the 1 px item again (O317: the Guess The Number result room scrolls 1 px at 1279 x 663 at 1.5; the earlier fix was reverted).
-6. Then one complete picture run, every differing picture viewed.
+Adopted from the kit's v0.68.0 release candidate (pin 03d0805): the scroll-box, fit, docked and own-row contracts, the security parts (keyed recovery lookup, `isLocalPath`, `storedAddress`, `rateLimitKey`), the call timeout (`timeoutMs: 60000` for the export and the Quick Test), the chat theme message and the ops pin state. The game has no own-row copy, no `useScrollHint`, `useWholeItems` or `useOwnPin`; `--sk-list-ground` is set on every list whose ground is another flat colour; the foot shadow is off on `.smg-scene-object`, `.match-waiting-main` and `.lobby-open`; the Mind Games winners table is not built on a desktop (O325).
+
+Waits for the v0.68.0 tag:
+
+- `SK_OPS_TAG` and `SK_OPS_SHA256` in `ops/lib/kitops.sh` (the ops bundle is published only per tag; they stay at v0.67.6).
+- Re-pin the kit from the commit to the tag in the `package.json` files, `.github/workflows`, CLAUDE.md line 3 and the lockfile (the release branch has moved on since 03d0805 with docs and tooling only).
+- `OPS_TAG_UNTIL_KIT_TAG` in `apps/server/src/kitOpsPin.test.ts` goes and the comparison of the ops pin with the installed kit comes back.
+
+Waits for the B1 block round (kit `useAction`, `ActionButton`, `Confirm`, `FieldMessage`, `ActionMessage`, `Banner`, `LoadState`, `HelpPanel`; no interim code): S01-9, S01-8, S08-12 and the games' message lines (BACKLOG "Kit").
+
+Open after the build: one complete picture run on this branch at the owner's windows, every differing picture viewed. Look at: the held own row under a held table head (`--sk-own-top` is a computed value), the phone scene round (the ranking is a kit page list and `.round-live` scrolls without the kit class), the Mind Games desktop result at 1279 x 663, the Guess The Number 1 px item (O317), the crash screen in light and dark, the host's "Start next round now" button.
+
+For the kit planner:
+
+- `sk-docked-page` is documented as set by the game (dock.css:209-213) but the kit never sets it; every consumer repeats the toggle (`useDockedPage`).
+- `ROOT_FONT_EVENT` and `REFIT_EVENT` (dist/refit.js:30,35) are not exported from `@seasonal/kit`, `/react` or `/testing`; `useComposition` uses the literal.
+- scroll-box.css:114-120 makes any `.sk-scroll-box` in `.sk-docked-main` outside a fitted root a page part with a specificity above an ordinary game rule; a game list that keeps its own scroll on a phone (Mind Games' split round log) wins only by a longer selector.
+- `--sk-own-top` has no way to read the held head's height (scroll-box.css:173-177).
+- `connectChat` sends the theme only on `post`, not on connect; the game puts the first-load theme in the address.
 
 ## 5. Open BACKLOG items
 
 All in [BACKLOG.md](BACKLOG.md):
 
-- Kit v0.67.0 adopted: what is left (Mind Games' round log column outside the fitted root; own measuring the kit does not cover).
+- Kit v0.67 adopted: what is left (Mind Games' round log column outside the fitted root; own measuring the kit does not cover).
 - With the kit rebuild: the 1 px item.
-- Seen at the owner's windows, not closed: Guess The Number (Just in box, phone ranking rows), Mind Games (icon in flight, ring names, feed note).
+- Seen at the owner's windows, not closed: Mind Games (icon in flight, ring names, feed note).
 - Nightly findings: Browsers, Sweep, knip.
 - Dependencies: Renovate #47.
 - Tools not yet in the repository: Stryker, Semgrep, dependency-cruiser.
