@@ -5,8 +5,8 @@
  *
  * Responsibility: `codeDistance` puts every answer on one line (02b §8, O110): fewer digits in
  *                 their place first, then fewer right digits in a wrong place; 0 opens the safe.
- *                 The round screen's ranking score (`closenessScore`), the result's "Closest to
- *                 winning" order (the module's `distance`) and the answer's green or red tone
+ *                 The round screen's ranking (the line negated, the board ranks higher first),
+ *                 the result's "Closest to winning" order (the module's `distance`) and the answer's green or red tone
  *                 (`isClose`: at least half the digits in their place, T139) all read this line.
  * Depends on:     (none)
  * Used by:        ./views, ./module, ./index, ../web/text
@@ -20,9 +20,6 @@ type Counts = { readonly exact: number; readonly near: number };
 // right digits still missing among the rest.
 export const codeDistance = (f: Counts, length: number): number =>
   (length - f.exact) * (length + 1) + (length - f.exact - f.near);
-
-// The round screen's score (higher is better): the same line, turned round.
-export const closenessScore = (f: Counts, length: number): number => -codeDistance(f, length);
 
 // Green ("close"): no farther than the answer with half the digits in place and nothing else.
 export const isClose = (f: Counts, length: number): boolean =>

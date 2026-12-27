@@ -9,7 +9,7 @@
  *                 any individual hint, 02b §9). The guesses, at the round's visibility and with
  *                 Frost's cut, are the guess engine's (04 §4.7; T73, T74). Only `result` takes
  *                 the secrets. `reveal` words the code for the chat's round-end line. The round
- *                 screen's ranking (O208) is the engine's board, ranked by `closenessScore`
+ *                 screen's ranking (O208) is the engine's board, ranked by `-codeDistance`
  *                 (digits in place, then right digits elsewhere).
  * Depends on:     zod, @smg/game-sdk (GameViews), @smg/guess-engine (views, board), ./closeness,
  *                 ./feedback, ./rules, ./state
@@ -29,7 +29,7 @@ import {
 } from '@smg/guess-engine';
 import { z } from 'zod';
 
-import { closenessScore } from './closeness.js';
+import { codeDistance } from './closeness.js';
 import type { Feedback } from './feedback.js';
 import { CODE_PATTERN } from './rules.js';
 import type { ScState } from './state.js';
@@ -46,7 +46,7 @@ const board = { length: count, digits: count, fallen: z.array(count), hint, rank
 // The round screen's list (O208, 02b §12), by the one closeness line (./closeness): digits in
 // their place first, then right digits in a wrong place.
 const RANK = (length: number): BoardRank<string, Feedback> => ({
-  score: (g) => closenessScore(g.feedback, length),
+  score: (g) => -codeDistance(g.feedback, length),
   solved: (g) => g.feedback.solved,
 });
 

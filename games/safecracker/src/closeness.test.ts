@@ -3,15 +3,15 @@
  * @module games/safecracker
  * @brief  The one closeness line: score, "Closest to winning" order and tone agree (S19-15).
  *
- * Responsibility: for every code length (3 to 6) and every possible answer, the ranking score
- *                 and the distance order the answers alike (exact first, then near), and the
+ * Responsibility: for every code length (3 to 6) and every possible answer, the distance
+ *                 orders the answers (exact first, then near; 0 opens the safe), and the
  *                 green boundary is today's: at least half the digits in their place.
  * Depends on:     vitest, ./closeness
  * Spec:           docs/spec/02b-game-safecracker.md §5.2, §8
  */
 import { describe, expect, it } from 'vitest';
 
-import { closenessScore, codeDistance, isClose } from './closeness.js';
+import { codeDistance, isClose } from './closeness.js';
 
 type Answer = { exact: number; near: number };
 
@@ -32,7 +32,6 @@ describe.each([3, 4, 5, 6])('closeness of a %i-digit code', (length) => {
         expect(Math.sign(codeDistance(a, length) - codeDistance(b, length))).toBe(
           Math.sign(byPlace),
         );
-        expect(closenessScore(a, length) > closenessScore(b, length)).toBe(byPlace < 0);
       }
     expect(codeDistance({ exact: length, near: 0 }, length)).toBe(0);
   });
