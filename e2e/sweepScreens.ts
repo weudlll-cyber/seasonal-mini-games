@@ -19,7 +19,7 @@
 import { expect, type Page } from '@playwright/test';
 import type { IntendedMotion, SweepScreen, VisibleFloor } from '@seasonal/kit/testing';
 
-import { FROM_THE_PAGE, hostMenu, roundOpen, type Person } from './play.js';
+import { devSignIn, hostMenu, roundOpen, type Person } from './play.js';
 import { floorsOf, objectFloors, ROWS, SHEET, stageOverlapsOf } from './sweepLooks.js';
 import { matchesOf, type Matches } from './sweepMatches.js';
 
@@ -70,11 +70,7 @@ const LOBBY_FLOOR: VisibleFloor = {
 // allows a session 120 requests a minute (03 §13), which a fast runner would pass otherwise.
 export async function freshSession(p: Person): Promise<void> {
   await p.ctx.clearCookies();
-  const r = await p.ctx.request.post('api/v1/dev/sign-in', {
-    data: { as: p.who },
-    headers: FROM_THE_PAGE,
-  });
-  expect(r.ok(), `${p.who} signed in again`).toBe(true);
+  await devSignIn(p.ctx, p.who);
 }
 
 export const SIGNED_OUT: readonly SweepScreen[] = [
