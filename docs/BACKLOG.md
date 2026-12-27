@@ -15,6 +15,7 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 
 ## With the kit rebuild (DECISIONS O317, O319)
 
+- Owner to confirm (amends O208 and T394 for Guess The Number and Safecracker): kit v0.68.0 shows every row of a phone page's list that no fitted screen holds (`scroll-box.css:114-120`), so a scene round's ranking can no longer give way to a floor of rows for the object; the 12 rem object row then cut Guess The Number's studio at 390 x 844 (sweep "too few in sight", O209). Every scene game's phone round now has Seasonal Target's and Bomb Defusal's layout (O227, O239): the object and the input in the first screen, the ranking under them, reached by scrolling the round; `GameWeb.phoneRanking` is gone. Write the decision once confirmed; check in the pictures at 390 x 844 with 30 players.
 - Guess The Number result room scrolls by 1 px at 1279 x 663 at 1.5 (`scrollHeight` 429, `clientHeight` 428): the kit lets the parts reach a pixel short of its box while the room stands 2 px short. The fix of 2026-12-24 was reverted (it cut the closest room by 32 px at 1280 x 720). Check in the pictures of the kit 0.68.0 branch.
 
 ## Nightly findings

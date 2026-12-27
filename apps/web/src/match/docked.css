@@ -18,8 +18,8 @@
  *                 or the result at their own height, nothing scrolling inside them), and the chat
  *                 bar under it, in the layout; no fixed or sticky part. The one exception is a scene
  *                 game's running round (O235, amending O225): it is exactly the height above the
- *                 dock and scrolls inside itself where its floors do not fit (a large font),
- *                 nothing cut. In the bar's form 'field' the sheet holds
+ *                 dock and scrolls inside itself on to the ranking under the object and the
+ *                 input (O227, O239), nothing cut. In the bar's form 'field' the sheet holds
  *                 the messages only (the bar has the field); in the form 'line' the bar is the
  *                 line alone (O109), the kit's own 54 px. The strip has one height on every
  *                 desktop (`--sk-dock-strip-height`, ../shell/shell.css, O218 3). The next
@@ -149,10 +149,9 @@ html[data-sk-view='phone'] .match-docked .round-main {
   overflow: visible;
 }
 
-/* A scene round is one screen on a phone too (O208, T394): at the height above the dock, never its
-   content's, so the ranking gives way to its floor and then the object, and no row lies under the
-   docked strip (round 22, DELIVERY "v0.62.0"; with names three lines long the page scrolled and the
-   strip cut a row). Where even the floors do not fit, the round scrolls inside itself. */
+/* A scene round on a phone takes the height above the dock, never its content's, so no row lies under the docked strip
+   (round 22, DELIVERY "v0.62.0"; with names three lines long the page scrolled and the strip cut a row): the object and the
+   input fill that screen and the round scrolls inside itself on to the ranking under them (O227, O239; ../round/roundScene.css). */
 html[data-sk-view='phone'] .match-docked .match-live:has(.round-live[data-layout='scene']) {
   flex: 1 1 0;
   min-height: 0;
