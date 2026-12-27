@@ -21,15 +21,15 @@
  *                 phone (./useSceneView) the object is a fitted root of its own (the kit's `useFitScale`, `self`). What the
  *                 floors leave over scrolls in the object's box, a Tab stop while it does
  *                 (`useScrollTabStop`). Layout and motion: ./sceneFrame.css.
- * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollHint, useScrollTabStop),
+ * Depends on:     react, @seasonal/kit/react (useFitScale, useScrollTabStop),
  *                 @seasonal/kit/plain.css
  *                 (.sk-plain-list, .sk-caption), @seasonal/kit/scroll-box.css, ../Bust, ../KeptName,
  *                 ./SceneRanking, ./PictureBox, ./useSceneView, ./sceneFrame.css
  * Used by:        ../index (games/<game>/web)
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
-import { useFitScale, useScrollHint, useScrollTabStop } from '@seasonal/kit/react';
-import { useCallback, useRef, type ReactElement, type ReactNode } from 'react';
+import { useFitScale, useScrollTabStop } from '@seasonal/kit/react';
+import { useCallback, type ReactElement, type ReactNode } from 'react';
 
 import { Bust } from '../Bust.js';
 import { KeptName } from '../KeptName.js';
@@ -60,7 +60,7 @@ export interface SceneFrameProps<R extends SceneRankRow> {
   readonly ranking: SceneRankingProps<R>;
   // The object's content in short: a new key fits it from its full size again.
   readonly fitKey?: string;
-  // The object is a list of rows: its box carries the kit's "More below" where it scrolls, also inside a
+  // The object is a list of rows: its box is the kit's scroll box where it scrolls, also inside a
   // desktop's picture. Not for an object that is one drawing.
   readonly objectIsList?: boolean;
 }
@@ -111,15 +111,11 @@ export function SceneFrame<R extends SceneRankRow>(p: SceneFrameProps<R>): React
   const { picture } = useSceneView();
   const fit = useFitScale<HTMLDivElement>(`${p.fitKey ?? 'scene'}|${String(picture)}`, true);
   const scrolls = useScrollTabStop(undefined, 'This round');
-  const box = useRef<HTMLDivElement | null>(null);
-  const unwatched = useRef<HTMLDivElement | null>(null);
-  // On a phone the kit's fit marks the object it fits; inside a desktop's picture nothing would, and
-  // the object would scroll with no sign (the warning line under the scene takes that height away).
+  // On a phone the kit's fit makes the object it fits a scroll box; inside a desktop's picture nothing would,
+  // so a list object takes the class itself.
   const marked = p.objectIsList === true && picture;
-  useScrollHint(marked ? box : unwatched);
   const object = useCallback(
     (el: HTMLDivElement | null): void => {
-      box.current = el;
       fit.current = picture ? null : el;
       scrolls(el);
     },

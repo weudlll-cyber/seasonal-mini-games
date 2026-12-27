@@ -5,7 +5,7 @@
  *
  * Responsibility: 02 §12.1 (O208, O243). "Just in" (./JustIn): the newest four guesses on the
  *                 studio's dark veil, one line each, the viewer's own outlined, whole rows only and
- *                 at least one (O247), the kit's "More below" under a cut list; a ranking row's
+ *                 at least one (O247), scrolling in the kit's box past them; a ranking row's
  *                 parts after the frame's place: the name, the best guess with its answer, the tries, a solve and the
  *                 comment on a second line. Answers in their colours with their arrows and words
  *                 (green "higher", orange "lower"), the veil's and the panel's own shades from the
@@ -19,10 +19,7 @@
   display: flex;
   flex-direction: column;
   gap: calc(0.2 * var(--u, 1rem));
-  min-height: calc(
-    2lh + var(--fit, 1) * calc(0.8 * var(--u, 1rem)) + 0.2 * var(--u, 1rem) +
-      var(--sk-scroll-fade-height)
-  );
+  min-height: calc(2lh + var(--fit, 1) * calc(0.8 * var(--u, 1rem)) + 0.2 * var(--u, 1rem));
   font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
   line-height: 1.35;
   padding: calc(var(--fit, 1) * calc(0.4 * var(--u, 1rem))) calc(0.75 * var(--u, 1rem));
@@ -51,12 +48,11 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  /* The rows that do not fit scroll: the kit keeps one whole row (./JustIn) and its sign says "More
-     below" over the rest (the sign's rule is the kit's, no box with the mark may lack its words);
-     the thin bar shows only while it moves. */
+  /* The rows that do not fit scroll in the kit's box, which keeps one whole row (./JustIn); the
+     thin bar shows only while it moves. The veil is this list's ground. */
+  --sk-list-ground: var(--gtn-veil);
   min-height: 0;
   grid-auto-rows: max-content;
-  overflow-y: auto;
 }
 
 /* One line (O243, the desktop guess row's rule, T150, O159): the comment gives way first, then the

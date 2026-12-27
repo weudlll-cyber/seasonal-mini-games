@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 /**
- * @file   apps/web/src/round/pinnedOwn.test.tsx
+ * @file   apps/web/src/round/ownRow.test.tsx
  * @module web/round
- * @brief  The viewer's own row in a standings table has the kit's pinned copy (O290).
+ * @brief  The viewer's own row in a standings table is the one row the kit holds (O290).
  *
- * Responsibility: `MatchStandings`: the viewer's row stands in its place in the list (`data-sk-own`); a copy of it is the first row
- *                 of the body, `data-sk-own-pin="top"` and hidden from a screen reader (the kit shows it only while the row is
- *                 out of sight, v0.66.2). A spectator has no own row and no copy.
+ * Responsibility: `MatchStandings`: the viewer's row stands in its place in the list and carries
+ *                 `data-sk-own` (the kit holds it at the scroll box's edge); there is no copy of it
+ *                 and nothing is hidden from a screen reader. A spectator has no own row.
  * Used by:        vitest
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
@@ -26,28 +26,22 @@ const standings: MatchStandingView[] = ['a', 'b', 'v'].map((k, i) => ({
 
 const table = (): HTMLElement => screen.getByTestId('match-standings');
 const own = (): Element[] => [...table().querySelectorAll('tbody tr[data-sk-own]')];
-const copy = (): Element[] => [...table().querySelectorAll('tbody tr[data-sk-own-pin]')];
 
 afterEach(cleanup);
 
 describe('the own row', () => {
-  it('stands in its place and has one pinned copy first', () => {
+  it('stands once in its place, marked for the kit, with no copy', () => {
     render(<MatchStandings standings={standings} viewerKey="v" />);
-    expect(table().querySelectorAll('tr')).toHaveLength(5);
+    expect(table().querySelectorAll('tbody tr')).toHaveLength(3);
     expect(own()).toHaveLength(1);
-    expect(copy()).toHaveLength(1);
-    expect(copy()[0]?.getAttribute('data-sk-own-pin')).toBe('top');
-    expect(copy()[0]?.getAttribute('aria-hidden')).toBe('true');
-    expect(copy()[0]?.hasAttribute('data-sk-own')).toBe(false);
-    expect(table().querySelector('tbody tr')).toBe(copy()[0]);
+    expect(own()[0]).toBe(table().querySelectorAll('tbody tr')[2]);
     expect(own()[0]?.getAttribute('aria-hidden')).toBeNull();
-    expect(own()[0]?.hasAttribute('data-sk-own')).toBe(true);
+    expect(table().querySelector('tr[aria-hidden]')).toBeNull();
     expect(table().querySelector('thead')?.getAttribute('data-pin')).toBe('top');
   });
 
   it('is not marked for a spectator', () => {
     render(<MatchStandings standings={standings} viewerKey={null} />);
     expect(own()).toHaveLength(0);
-    expect(copy()).toHaveLength(0);
   });
 });

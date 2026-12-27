@@ -128,14 +128,15 @@ describe('the drawn bomb (D4)', () => {
 });
 
 describe('the ranking', () => {
-  it('keeps the server’s order and pins the own row', () => {
+  it('keeps the server’s order and marks the own row once, for the kit', () => {
     render(<PlayerPanel {...player} />);
     const rows = within(screen.getByTestId('ranking-rows'))
       .getAllByRole('listitem')
       .filter((li) => li.classList.contains('smg-scene-row'))
       .map((li) => li.querySelector('.bd-rank-name')?.textContent);
     expect(rows).toEqual(['Ben', 'Anna (you)']);
-    expect(screen.getByTestId('ranking-own').textContent).toContain('Anna (you)');
+    expect(screen.queryByTestId('ranking-own')).toBeNull();
+    expect(document.querySelector('[data-sk-own]')?.textContent).toContain('Anna (you)');
   });
 });
 

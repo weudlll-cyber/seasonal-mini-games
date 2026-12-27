@@ -10,20 +10,19 @@
  *                 the viewer may not see it), the answer with its arrow and word, and the comment.
  *                 The whole list with the events stays in the platform's Log panel. The viewer's
  *                 own rows are marked (`data-own`) for their tint. Never hidden (O243): where the
- *                 studio lacks the height, at least one whole row (O247, the kit's
- *                 useScrollHint and useLeastRows), and the kit's "More below" over the rest, since a
- *                 box with the kit's mark always carries its sign (the sweep's rule; the rest is a
- *                 scroll away, its thin bar showing only while it moves). Each row is one line, the
+ *                 studio lacks the height, at least one whole row (O247, the kit's ScrollBox
+ *                 `leastRows`), the rest a scroll away in the box (its thin bar showing only while it
+ *                 moves). Each row is one line, the
  *                 desktop guess row's rule (T150, O159): the comment gives way first, then the name
  *                 with an ellipsis (its title has it whole; the kit's name rule K177), never the
  *                 guess or the answer (./studioLists.css).
- * Depends on:     react, @seasonal/kit/react, @smg/game-sdk (GuessRow, formatNumber), ./studioParts
+ * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), @smg/game-sdk (GuessRow, formatNumber), ./studioParts
  * Used by:        ./Studio
  * Spec:           docs/spec/02-game-guess-the-number.md §6.2, §12.1
  */
-import { useLeastRows, useScrollHint, useScrollTabStop } from '@seasonal/kit/react';
+import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 import { formatNumber, type GuessRow } from '@smg/game-sdk';
-import { useCallback, useRef, type ReactElement } from 'react';
+import type { ReactElement } from 'react';
 
 import { Answer, arrivingIn, Comment } from './studioParts.js';
 
@@ -43,30 +42,16 @@ interface Props {
   readonly now: () => number;
 }
 
-// The rows in a box of their own, at least one row high where the studio lacks the height
-// (./studioLists.css): the kit's mark, its least row and its sign.
+// The rows in the kit's scroll box, at least one row high where the studio lacks the height
+// (./studioLists.css): its least row (`leastRows`) and its Tab stop while it scrolls (WCAG 2.1.1).
 function JustInRows(p: Props): ReactElement {
-  const box = useRef<HTMLOListElement | null>(null);
-  const stop = useScrollTabStop();
-  const floor = useLeastRows<HTMLOListElement>(1);
-  useScrollHint(box);
-  // One callback ref: the hook above reads the element, the kit's Tab stop (WCAG 2.1.1) and floor are set on it.
-  const setBox = useCallback(
-    (el: HTMLOListElement | null) => {
-      box.current = el;
-      const undoStop = stop(el);
-      const undoFloor = floor(el);
-      return () => {
-        undoStop?.();
-        undoFloor?.();
-      };
-    },
-    [stop, floor],
-  );
+  const scrolls = useScrollTabStop();
   return (
-    <ol
-      ref={setBox}
-      className="gtn-justin-rows sk-scroll-box"
+    <ScrollBox
+      as="ol"
+      boxRef={scrolls}
+      leastRows={1}
+      className="gtn-justin-rows"
       data-testid="just-in"
       aria-live="polite"
     >
@@ -87,7 +72,7 @@ function JustInRows(p: Props): ReactElement {
           {r.comment === null ? null : <Comment className="gtn-comment" words={r.comment} />}
         </li>
       ))}
-    </ol>
+    </ScrollBox>
   );
 }
 

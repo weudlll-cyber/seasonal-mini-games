@@ -64,7 +64,7 @@
   cursor: pointer;
 }
 
-/* Every winner: a list over the page, opaque as menus are, scrolling inside itself. */
+/* Every winner: a list over the page, opaque as menus are, scrolling in the kit's scroll box. */
 .mg-winners-all {
   position: absolute;
   z-index: 30;
@@ -74,11 +74,11 @@
   max-height: 18rem;
   margin: 0;
   padding: var(--sk-space-2) var(--sk-space-2) var(--sk-space-2) 2.2rem;
-  overflow-y: auto;
   border: 1px solid var(--sk-color-border);
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface);
   box-shadow: var(--sk-shadow-raised);
+  --sk-list-ground: var(--sk-color-surface);
   overflow-wrap: anywhere;
 }
 
@@ -86,22 +86,7 @@
   display: none;
 }
 
-/* A desktop (the reference composition, N1): the headline and the figures share one line, so the
-   standings under the cards keep their rows whole (O202, O207). The figures' size:
-   ./resultScene.css. */
-html[data-sk-view='desktop'] .mg-winners {
-  flex-flow: row wrap;
-  align-items: center;
-  column-gap: 12px;
-  padding-block: 6px;
-}
-
-html[data-sk-view='desktop'] .mg-winners .smg-cheer {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-/* A phone (the platform's rule). */
+/* A phone (the platform's rule); a desktop has no table (O325, ./WinnersPanel). */
 html[data-sk-view='phone'] .mg-winners {
   gap: 6px;
   padding: 10px 12px;

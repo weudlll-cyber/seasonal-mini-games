@@ -9,8 +9,6 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 
 ## Seen at the owner's windows, not closed
 
-- Guess The Number, Just in box at 390 x 844: 80 px, 78 px flipped (`signJumps`).
-- Guess The Number, phone round: 2 of the first 3 ranking rows in sight (the player's pinned copy covers one).
 - Mind Games, 390 x 844: a season icon in flight lies over a count for a moment (`coveredParts`).
 - Mind Games, 1280 x 630: the rotated seat names at the foot of the ring cross with 31 seats (the ring's design).
 - Mind Games, feed note "All N players are in" and whether a switch's coin should leave its card.
@@ -105,10 +103,10 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 - S07-5 follow-on (O324): the games' own input message lines (gtn-message, bd-message, mg-refusal and the others) take the kit's message block with the B1 block round, kit v0.68.0 or later. The web's `Problem` in `components/fields.tsx` stays as it is.
 - S05-13 and S11-9 (owner decision 2026-12-25): the kit drops the legacy recovery-code hash and gets the address-prefix helper; Mini Games adopts both with that kit version, no game change before.
 - S07-3: (a) the sandbox string is kit decision K17; (b) and (c) are not reachable (`packages/contracts/src/settings/platform.ts:201` allows only `^https://`).
-- S02-8 rest: moving the linked-account code into the kit. S17-6: the CSS height cap beside the kit's `useWholeItems`. S24-6: the kit has no width hook for `useBox`. S07-18: the leaderboard neighbourhood keeps its own effect, because the kit's `useApiGet` clears its answer on each request (kit `dist/react/useApiGet.js:41-43`); `useMatch`, `games.ts` and `ExportData` are not loads of that kind.
+- S02-8 rest: moving the linked-account code into the kit. S24-6: the kit has no width hook for `useBox`. S07-18: the leaderboard neighbourhood keeps its own effect, because the kit's `useApiGet` clears its answer on each request (kit `dist/react/useApiGet.js:41-43`); `useMatch`, `games.ts` and `ExportData` are not loads of that kind.
 - S04-17, S14-4, S20-12: webhook sealing, room and bomb-art colours the kit or a shared package already offers.
 - Layouts, with the kit rebuild (O319, no layout work before): S08-1, S09-1, S10-1, S11-12, S13-5, S18-6, S19-1; and S08-8, S17-11, S23-9 (patch-on-patch that waits for the kit).
-- Ranking components, seven copies, and the `data-sk-own-pin` copies in e2e (the list change waits for the rebuild): S08-4, S09-7, S12-7, S13-4, S19-19, S23-2.
+- Ranking components, seven copies (the list change waits for the rebuild): S08-4, S09-7, S12-7, S13-4, S19-19, S23-2.
 - Jobs the kit should do, never a workaround here (40): S01-17, S03-20, S04-4, S05-4, S06-4, S07-1, S07-2, S07-9, S07-10, S07-13, S07-15, S07-22, S08-6, S08-7 (`dockedResult.test.ts` stays until its selectors are simplified), S08-14, S08-16, S09-8, S09-9, S09-15, S10-2, S10-12, S12-8, S14-1, S14-2, S14-5, S14-10, S17-7, S18-7, S19-10, S19-16, S20-5, S20-6, S21-4, S21-5, S23-3, S23-4, S23-11, S23-12, S24-5, S24-7.
 
 ### Only CI, a load run or a played match proves it

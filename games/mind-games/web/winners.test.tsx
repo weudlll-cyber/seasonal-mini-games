@@ -6,7 +6,7 @@
  *
  * Responsibility: the winners panel shows its winners as cheering figures with their names under
  *                 them (no chips, O204), the viewer's "You" first, and one "+N more" button opens
- *                 all 36 winners; no card holds a player name. jsdom lays nothing out, so the
+ *                 all 36 winners on a phone, none on a desktop (O325); no card holds a player name. jsdom lays nothing out, so the
  *                 cheering row measures its default slot width in a 500 px box.
  * Depends on:     vitest, @testing-library/react, ./fixtures, ./ResultPanel
  * Spec:           docs/spec/02e-game-mind-games.md §9; docs/spec/09-testing-strategy.md §2
@@ -25,7 +25,11 @@ const moves = keys.map((k, i) => [k, i < 36 ? 'winter' : SEASONS[i % 3]] as cons
 const names = Object.fromEntries(keys.map((k, i) => [k, `${LONG} ${String(i + 1)}`]));
 const view = resultView(moves as unknown as Parameters<typeof resultView>[0]);
 
+const window0 = { width: window.innerWidth, height: window.innerHeight };
+
 beforeEach(() => {
+  // The table is a phone's (O325); the kit reads the view from the window's size.
+  Object.assign(window, { innerWidth: 390, innerHeight: 844 });
   // jsdom lays nothing out: a winner is 60 px wide (a slot of 64 with the gap) in the default 500 px
   // box, so seven places, six winners and the "+N more" button.
   Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
@@ -36,6 +40,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  Object.assign(window, { innerWidth: window0.width, innerHeight: window0.height });
   delete (HTMLElement.prototype as { offsetWidth?: number }).offsetWidth;
 });
 
@@ -62,6 +67,12 @@ describe('the winners of a round with 160 players (MG-N8, O204)', () => {
     fireEvent.click(more);
     expect(all.hidden).toBe(false);
     expect(all.querySelectorAll('li')).toHaveLength(36);
+  });
+
+  it('shows no winners’ table on a desktop (O325): the cards and standings name them', () => {
+    Object.assign(window, { innerWidth: 1280, innerHeight: 720 });
+    show();
+    expect(screen.queryByTestId('winners')).toBeNull();
   });
 
   it('puts no player name in any card', () => {

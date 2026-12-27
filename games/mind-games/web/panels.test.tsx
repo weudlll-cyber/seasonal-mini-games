@@ -14,7 +14,7 @@
  * Spec:           docs/spec/02e-game-mind-games.md §2, §6, §9, §10; docs/spec/09-testing-strategy.md §4.2
  */
 import { cleanup, render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { MindLine, MindPlayer, MindSpectator } from './FeedPanels.js';
 import { inputProps, names, playerView, resultView, spectatorView } from './fixtures.js';
@@ -102,6 +102,14 @@ describe('Mind Games text (02e §2, §5.2, §6.1)', () => {
 describe('Mind Games result (02e §9)', () => {
   const r = resultView([...moves, ['bo', 'all'], ['cy', 'winter']], { allOption: true });
   const props = { names, colors: {}, viewerKey: 'me' };
+  // The winners' table is a phone's (O325); the kit reads the view from the window's size.
+  const size = { width: window.innerWidth, height: window.innerHeight };
+  beforeEach(() => {
+    Object.assign(window, { innerWidth: 390, innerHeight: 844 });
+  });
+  afterEach(() => {
+    Object.assign(window, { innerWidth: size.width, innerHeight: size.height });
+  });
 
   it('heads the result, lists the winners, then the options in one row without names', () => {
     render(<ResultPanel {...props} view={r} part="reveal" />);

@@ -237,9 +237,16 @@ html[data-sk-view='phone'] .round-player {
   gap: 0.25rem;
 }
 
+/* The viewer's row: an image, which lies over the kit's opaque ground under the held own row (a colour is overpainted). */
 .round-you {
-  background: var(--sk-color-active-bg);
+  background-image: linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg));
   font-weight: var(--sk-font-weight-strong);
+}
+
+/* A table whose head is held at the top edge: the held own row stands below it (the head's height: its two paddings, a
+   line and its border). */
+.round-table tr[data-sk-own] {
+  --sk-own-top: calc(2 * var(--sk-space-1) + 1lh + 1px);
 }
 
 .round-hex {

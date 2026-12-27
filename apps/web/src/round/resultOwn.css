@@ -99,8 +99,8 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   background: color-mix(in srgb, var(--sk-color-surface) 72%, transparent);
 }
 
-/* The panel (./RoundStandings, @smg/ui RoomPanel): the shell keeps the padding and the head, its body scrolls with the rows,
-   and the kit's "More below" is the box's own bottom border (kit v0.60.4). A desktop (the reference
+/* The panel (./RoundStandings, @smg/ui RoomPanel): the shell keeps the padding and the head, its body scrolls with the rows
+   (the kit's scroll box). A desktop (the reference
    composition, N1): 10 px above and below (O207), at the screen's scale like the rest of this grid
    (`--fit`, O221). */
 .round-standings {
@@ -152,8 +152,7 @@ html[data-sk-view='desktop'] .round-standings-rows {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
 }
 
-.round-standing,
-.round-standings-own {
+.round-standing {
   min-width: 0;
   display: flex;
   align-items: center;
@@ -165,18 +164,9 @@ html[data-sk-view='desktop'] .round-standings-rows {
   border-top: 1px solid var(--sk-color-border);
 }
 
-/* The desktop's rows, 5 px above and below (T367) at the screen's scale; the pinned own line, shown only
-   while the viewer's row is out of sight, 7 px. */
+/* The desktop's rows, 5 px above and below (T367) at the screen's scale. */
 html[data-sk-view='desktop'] .round-standing {
   padding: calc(var(--fit, 1) * 5px) 8px;
-  font-size: var(--sk-font-size-body);
-}
-
-html[data-sk-view='desktop'] .round-standings-own {
-  /* The pinned copy on this panel's ground: an image replaces the kit's wash (v0.65.2). */
-  background-image: linear-gradient(var(--sk-color-surface), var(--sk-color-surface));
-  padding: 7px 8px;
-  border-top: 1px solid var(--sk-color-border);
   font-size: var(--sk-font-size-body);
 }
 
@@ -215,14 +205,12 @@ html[data-sk-view='desktop'] .round-standing-total {
 }
 
 /* The viewer: bold amber, the place and the round too. */
-.round-standing[data-own='true'],
-.round-standings-own {
+.round-standing[data-own='true'] {
   color: var(--own-amber);
   font-weight: var(--sk-font-weight-strong);
 }
 
-.round-standing[data-own='true'] > span,
-.round-standings-own > span {
+.round-standing[data-own='true'] > span {
   color: inherit;
 }
 

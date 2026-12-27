@@ -71,21 +71,18 @@ html[data-sk-view='phone'] .round-log-title {
 
 /* Individual mode on a phone: the others' counts, a row of its own that no banner replaces
    (T150); a long roster wraps to a second line, each player whole on one, and what does not
-   fit two lines is "+N more" (./OthersLine, O110; its parts in ./players.css). */
+   fit two lines scrolls in the kit's box (./OthersLine; its parts in ./players.css). */
 .round-log-others {
   flex: none;
   margin: 0;
+  max-height: calc(2 * 1.5 * var(--sk-font-size-small));
   font-size: var(--sk-font-size-small);
+  line-height: 1.5;
   color: var(--sk-color-text-muted);
   font-weight: var(--sk-font-weight-strong);
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
 }
 
-/* The list's room, and in it the kit's scroll box (its thin scrollbar and "More below" strip). */
+/* The list's room, and in it the kit's scroll box (its thin scrollbar and foot shadow). */
 .round-log-fit {
   flex: 1;
   display: flex;

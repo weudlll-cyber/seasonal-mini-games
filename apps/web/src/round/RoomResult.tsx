@@ -8,7 +8,7 @@
  *                 words with the margin or closest miss and the fairness proof; across the top
  *                 the stage (./ResultStage: the podium of the placed players and the game's object
  *                 large beside it); under it the placings, top three with "All placings" and the
- *                 team line (the panels are @smg/ui RoomPanel: whole, or "More below" where one scrolls;
+ *                 team line (the panels are @smg/ui RoomPanel: whole, or the kit's scroll box where one scrolls;
  *                 "All placings" shares the panel's heading line). Beside the placings "Closest to winning" or every guess
  *                 (./ResultPieces). At the right the page's waiting area (`next`, docked: "Next
  *                 round", the players and their teams) with the team result and the match
@@ -89,7 +89,6 @@ function FirstPart(p: RoomProps & { readonly lists: boolean }): ReactElement {
         data-sk-fit-fixed=""
       >
         <Placings
-          pinned
           state={state}
           viewerKey={viewerKey}
           marks={roundMarks(state, game, viewerKey)}
@@ -132,8 +131,8 @@ function RoomLists(
             {p.next(lists)}
           </RoomPanel>
         )}
-        {/* Docked it scrolls inside its box, "More below" and a keyboard stop while it does. The standings come
-            first, so the viewer's pinned row sits whole at the box's foot at rest, and the team result under them
+        {/* Docked it scrolls inside its box, a keyboard stop while it does. The standings come
+            first, so the viewer's own row sits whole at the box's foot at rest, and the team result under them
             (O226, the owner's answer of 2026-12-11 to round 16, question 2). */}
         <RoomPanel
           className="room-result-more"

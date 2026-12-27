@@ -4,8 +4,7 @@
  * @brief  The phone layout of a game that draws its own first part (`ownResult`, O97, T352).
  *
  * Responsibility: one column in the page's order, the standings part of the page without a scroll
- *                 of their own, the viewer's line first and nothing sticky (the shared list panel's
- *                 own scroll and pin are switched off here). What both views share is in
+ *                 of their own (the kit shows a phone page's lists whole). What both views share is in
  *                 ./resultOwn.css; this is the phone's alone (O213, round 9).
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
@@ -27,10 +26,6 @@ html[data-sk-view='phone'] .round-result--own .round-standings {
   padding: 10px 12px;
 }
 
-html[data-sk-view='phone'] .round-standings > .room-panel-body {
-  overflow: visible;
-}
-
 html[data-sk-view='phone'] .round-standings-rows {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -46,10 +41,4 @@ html[data-sk-view='phone'] .round-standing-round {
 
 html[data-sk-view='phone'] .round-standing-total {
   width: 26px;
-}
-
-html[data-sk-view='phone'] .round-standings-own {
-  padding: 8px 4px;
-  font-size: var(--sk-font-size-small);
-  border-bottom: 2px solid color-mix(in srgb, var(--own-amber) 40%, transparent);
 }

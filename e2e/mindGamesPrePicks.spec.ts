@@ -102,7 +102,7 @@ test('journey 40: pre-picks play for an away player, seen by nobody else', async
     // Rounds 1 and 3: three options once each, all least chosen: a point each time.
     const row = host.page
       .getByTestId('match-standings')
-      .locator('tbody tr:not([data-sk-own-pin])', { hasText: 'dev-player-2' });
+      .locator('tbody tr', { hasText: 'dev-player-2' });
     await expect(row).toContainText(/2\s*2/);
   } finally {
     await abortMatch(host, m.code);

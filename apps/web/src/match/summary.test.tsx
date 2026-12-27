@@ -104,9 +104,7 @@ describe('the match summary', () => {
     render(<MatchSummary match={ended} viewerKey="a" />);
     expect(screen.getByTestId('match-end').textContent).toBe('The host ended the match.');
     expect(screen.getByText('2 rounds played.')).toBeTruthy();
-    const rows = [
-      ...screen.getByTestId('match-standings').querySelectorAll('tbody tr:not([data-sk-own-pin])'),
-    ];
+    const rows = [...screen.getByTestId('match-standings').querySelectorAll('tbody tr')];
     expect(rows.map((r) => [...r.children].map((c) => c.textContent))).toEqual([
       ['1', 'Anna (you)', '1,250', '2'],
       ['2', 'bot-01', '0', '0'],

@@ -21,7 +21,7 @@ Taking over from another session: read [docs/HANDOVER.md](docs/HANDOVER.md) firs
 
 ## Game versus kit
 
-- The kit owns layout, fit, scroll boxes, strips and their data attributes. Our code does not write, remove or override kit state (`data-sk-*`, `--sk-*`, `.sk-*`; a game may only set what the kit documents for it, such as `data-sk-gives-way`), and builds nothing around a kit fault: it is reported with the screen (HOW-TO-CHECK "Review pictures for the kit"), the window, our branch and commit.
+- The kit owns layout, fit, scroll boxes, strips and their data attributes. Our code does not write, remove or override kit state (`data-sk-*`, `--sk-*`, `.sk-*`; a game may only set what the kit documents for it, such as `--sk-list-ground`), and builds nothing around a kit fault: it is reported with the screen (HOW-TO-CHECK "Review pictures for the kit"), the window, our branch and commit.
 - The reference project `seasonal-bingo-royale` and every other repository are read-only from here.
 
 ## Git and tests

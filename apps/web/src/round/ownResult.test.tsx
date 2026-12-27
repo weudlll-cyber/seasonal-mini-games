@@ -93,8 +93,8 @@ describe('a game that draws its own result', () => {
   });
 });
 
-// 160 players, the viewer far down: a desktop's panel opens at its top (scrollTop 0), the viewer's
-// row pinned by the kit's copy; a phone's starts with their own line and does not scroll.
+// 160 players, the viewer far down: the panel opens at its top (scrollTop 0), the viewer's row the one
+// row, held by the kit at the box's edge.
 describe('the standings of 160 players (MG-N8)', () => {
   const many: MatchStandingView[] = Array.from({ length: 160 }, (_, i) => ({
     playerKey: `p${String(i + 1)}`,
@@ -129,20 +129,20 @@ describe('the standings of 160 players (MG-N8)', () => {
     const panel = screen.getByTestId('round-standings');
     expect(panel.querySelectorAll('.round-standing')).toHaveLength(160);
     expect(panel.querySelector('.round-standing[data-own="true"]')?.textContent).toContain('You');
-    // The body does not scroll to the viewer's row; the pinned copy stands for it.
+    // The body does not scroll to the viewer's row; the kit holds it at the edge.
     const body = panel.querySelector('.room-panel-body');
     expect(body?.classList.contains('sk-scroll-box')).toBe(true);
     expect(body?.scrollTop).toBe(0);
   });
 
-  it("starts a phone's panel with the viewer's own line and leaves a panel that fits alone", () => {
+  it("has the viewer's row once, with no copy of it, and the head above the body", () => {
     at(300, 300);
     show();
     const panel = screen.getByTestId('round-standings');
-    // The head above the body; in the body the own line first (the kit's copy is a child of the box), then every row.
     const body = panel.querySelector('.room-panel-body');
     expect(body?.previousElementSibling?.className).toBe('round-standings-head');
-    expect(body?.children[0]?.textContent).toBe('37You · place 37—0');
+    expect(panel.querySelectorAll('[data-sk-own]')).toHaveLength(1);
+    expect(panel.querySelector('[data-testid="own-standing"]')).toBeNull();
     expect(body?.scrollTop).toBe(0);
   });
 });
