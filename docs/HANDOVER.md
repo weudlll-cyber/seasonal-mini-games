@@ -27,7 +27,7 @@ Written for: a fresh Claude Code session taking over Mini Games. Read it once, t
 
 1. Adopt it (bump script pattern: tag and peeled commit in the `package.json` files, `.github/workflows`, `ops/lib/kitops.sh`, CLAUDE.md line 3, then the lockfile; `bash ops/test/kitops.test.sh`; read the release's DELIVERY section).
 2. Done: `useScrollHint`, `useWholeItems`, `useOwnPin`, every own-row copy, `data-sk-more-line`, `data-sk-gives-way` and `--sk-scroll-fade-height` are removed; `--sk-list-ground` is set from the scene panel, the just-in veil, the Mind Games veil and the room panel.
-3. Turn the shadow off only on boxes that are not lists: `.smg-scene-object`, `.round-live`, `.match-waiting-main`.
+3. Done: the foot shadow is off (`--sk-list-shadow-height: 0px`) on the boxes that are not lists: `.smg-scene-object`, `.match-waiting-main`, `.lobby-open`; `.round-live` is no scroll box any more (its class is gone, it scrolls by its own rule, ./roundScene.css).
 4. Ask the owner what fills the "+N more" buttons that stay (Mind Games' seats and winners).
 5. Check the 1 px item again (O317: the Guess The Number result room scrolls 1 px at 1279 x 663 at 1.5; the earlier fix was reverted).
 6. Then one complete picture run, every differing picture viewed.

@@ -6,7 +6,7 @@
  * Responsibility: on a desktop the result and the waiting area beside it are one scroll box
  *                 (`.match-after`) in the height above the chat, holding what it places inside
  *                 (`position: relative`), and the column beside the result has no cap and no
- *                 scroll of its own, its players list scrolling in its own box (O209); a game with its own result (Seasonal Mind Games) keeps its
+ *                 scroll of its own, its players list scrolling in the kit's scroll box (O209); a game with its own result (Seasonal Mind Games) keeps its
  *                 box that fills the height without scrolling. Above the chat the page draws no
  *                 bar of its own, the kit's dock.css alone does (T424).
  * Depends on:     vitest, node:fs
@@ -35,14 +35,15 @@ describe('the docked page’s platform result', () => {
     expect(area).toMatch(/position: relative/);
   });
 
-  it('has no scroll and no cap of its own in the column beside the result; its players scroll in their box (O209)', () => {
+  it('has no scroll and no cap of its own in the column beside the result; its players scroll in the kit’s box (O209)', () => {
     const side = rule('.match-docked .match-after:not(.match-after--docked) > .match-side');
     expect(side).toMatch(/max-height: none/);
     expect(side).not.toMatch(/overflow/);
+    // The players' box is the room panel's body, the kit's scroll box: no scroll rule of ours beside it.
     const players = rule(
       '.match-docked .match-after:not(.match-after--docked) .match-waiting-players',
     );
-    expect(players).toMatch(/overflow-y: auto/);
+    expect(players).not.toMatch(/overflow/);
   });
 
   it('leaves a game’s own result filling the height without a scroll', () => {

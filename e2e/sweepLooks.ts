@@ -106,15 +106,16 @@ type Rows = Pick<VisibleFloor, 'selector' | 'least' | 'decision'> & { readonly p
 // The list's own rows only, not the lists inside a row (Bomb Defusal's chips).
 const RANKING = { selector: '[data-testid="ranking-rows"] > li', least: 4, phone: 3 };
 export const ROWS: Readonly<Record<string, Rows>> = {
-  // A phone: two rows under the viewer's pinned own row (O280).
+  // A phone: two rows besides the viewer's own row, which the kit holds at the box's edge (O280).
   'guess-the-number': { ...RANKING, phone: 2, decision: 'O208, O280' },
-  // A phone: one row under the viewer's pinned own row (O283, O285).
+  // A phone: one row besides the viewer's own row (O283, O285).
   safecracker: { ...RANKING, phone: 1, decision: 'O208, O283, O285' },
   // Below the object the phone's floor is 0: the object and the input come first and the ranking
   // scrolls, so a tall phone may show none of its rows (O216 P3b, T394; Bomb Defusal's since O239).
-  // Desktop: while the viewer's own row is out of sight its pinned copy stands above the list (O242), and at 1280 x 720
-  // the box holds that row and two whole ones under it, "More below" after them: the owner accepted it on 2026-12-15
-  // (O255 a), so the floor there is two.
+  // Desktop: the viewer's own row is held at the box's edge (the one row, no copy), and at 1280 x 720
+  // the box holds that row and two whole ones: the owner accepted it on 2026-12-15 (O255 a), so the
+  // floor there is two. The kit's rule since v0.68.0 (three rows besides the own one) is a floor of
+  // the list's box, not of these decisions: a floor here is a least, and moves only by an owner decision.
   'bomb-defusal': { ...RANKING, least: 2, phone: 0, decision: 'O239, O255' },
   'seasonal-target': { ...RANKING, phone: 0, decision: 'O216' },
 };

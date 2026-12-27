@@ -183,9 +183,7 @@ body {
   list-style: none;
 }
 
-/* A multi-line input (a PEM key, a role mapping): room for its lines, monospace like code */
+/* A multi-line input (a PEM key, a role mapping): room for its lines; its look is the kit's `.sk-input`. */
 .admin-textarea {
   min-height: 6rem;
-  padding: var(--sk-space-1) 0.85rem;
-  font-family: ui-monospace, monospace;
 }

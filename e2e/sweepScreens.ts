@@ -122,7 +122,9 @@ const stageOverlaps = (game: string) => stageOverlapsOf(game, game in ROWS);
 // result's own scroll exactly there. Amended by the owner's
 // rule of 2026-12-14 (O254, O255, O257): at the kit's floor (1024 x 600, where the fit is at 0.6) the
 // lists give way to their first row, by the kit's `data-sk-fit-floor`
-// so there the floor is one row; at every other size it stays three.
+// so there the floor is one row; at every other size it stays three. A least of the sweep (the
+// count of rows wholly in sight, the viewer's own row among them where it stands); the kit's rule of
+// v0.68.0 reserves three rows besides the own one, which keeps these floors true and moves none.
 const PLACINGS_FLOOR: VisibleFloor = {
   selector: '[data-testid="placings"] tbody tr',
   least: 3,

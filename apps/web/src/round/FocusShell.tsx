@@ -18,8 +18,9 @@
  *                 inside it (the kit's useFullscreen). The content gets the panels too,
  *                 for the whole list and the phone's game panel. The container carries the
  *                 layout, desktop or phone (`data-view`, T141), and the game's layout
- *                 (`data-layout`). A scene game's container on a phone is a kit scroll box where it
- *                 scrolls inside itself (round 22; ./roundScene.css).
+ *                 (`data-layout`). A scene game's container on a phone scrolls inside itself by its own
+ *                 rule (round 22; ./roundScene.css); it is no list, so it has not the kit's class
+ *                 `sk-scroll-box`, which on a docked phone page would make it part of the page.
  * Depends on:     react, @smg/contracts, ../chat/chatArrivals, ./FocusBar, ./FocusPanel,
  *                 ./PlayersPanel, ./panels, @seasonal/kit/react (useFullscreen, usePanels,
  *                 DockView), ./focus.css
@@ -36,7 +37,6 @@ import { FocusBar } from './FocusBar.js';
 import { FocusPanel } from './FocusPanel.js';
 import { PlayersPanelBody } from './PlayersPanel.js';
 import type { PanelId, Panels } from './panels.js';
-import '@seasonal/kit/scroll-box.css';
 import './focus.css';
 
 interface FocusShellProps {
@@ -122,14 +122,12 @@ export function FocusShell(p: FocusShellProps): ReactElement {
   // The chat's unread count: counted while its panel is closed, cleared on opening it; a host's
   // embedded chat counts itself and is told whether its panel is open (`sight`).
   const { unread, arrived, sight } = useChatArrivals(panels.open === 'chat');
-  // A scene round on a phone scrolls inside itself where its floors do not fit (round 22).
-  const scrolls = p.view === 'phone' && p.layout === 'scene';
   return (
     <ChatArrivals.Provider value={arrived}>
       <HostChatSight.Provider value={sight}>
         <div
           ref={box}
-          className={scrolls ? 'round-live sk-scroll-box' : 'round-live'}
+          className="round-live"
           style={p.style}
           data-testid="round-view"
           data-layout={p.layout}

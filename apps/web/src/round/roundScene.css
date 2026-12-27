@@ -170,8 +170,8 @@
   contain: size;
 }
 
-/* The ranking's row lies under the sheet while one is open, so nothing of it shows and nothing lies over its scroll box and
-   the kit's "More below" in it (the kit probe's `signOverlaps`, v0.60.4: the sheet's text lay over the box's strip). */
+/* The ranking's row lies under the sheet while one is open, so nothing of it shows and nothing lies over its scroll box
+   and its own row held at the edge (the sheet's text would lie over them). */
 .round-live[data-view='phone'][data-layout='scene'][data-panel]
   > .round-stage
   > *

@@ -31,10 +31,8 @@ html[data-sk-view='desktop'] .round-result--own {
   grid-template-rows: auto auto auto minmax(min-content, 1fr);
   /* The screen's scale (`--fit`, the kit's `useFitScale`, O111): 1 where the grid has the room. */
   gap: calc(var(--fit, 1) * 14px) calc(var(--fit, 1) * 20px);
-  /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
-     cutting its standings or reaching over the chat (sweep 47745000137); at 16 px it fits. */
-  /* Its scrollbar thin and shown on hover (K141, @smg/ui frameless.css). */
-  overflow-y: auto;
+  /* Where even the smallest scale does not fit (a 32 px root font), the kit marks this fitted root
+     `data-sk-fit="scroll"` and it scrolls as a whole, with its thin scrollbar (fit.css). */
 }
 
 :root[data-theme='dark'] .round-result--own {

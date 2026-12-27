@@ -26,8 +26,13 @@
   display: contents;
 }
 
-/* The players' panel (./WaitingArea, @smg/ui RoomPanel): a shell that fills its cell; its body, `.match-waiting-players`, scrolls
-   and the kit's "More below" is the box's own border, never over a figure (round 18). */
+/* The player's part is a column of text and controls, no list: the kit's foot shadow (scroll-box.css) is for lists. */
+.match-waiting-main {
+  --sk-list-shadow-height: 0px;
+}
+
+/* The players' panel (./WaitingArea, @smg/ui RoomPanel): a shell that fills its cell; its body, `.match-waiting-players`,
+   is the kit's scroll box (round 18). */
 .match-waiting-panel {
   min-width: 0;
   min-height: 0;
@@ -83,7 +88,7 @@ html[data-sk-view='desktop'] .match-lobby .match-side-main {
 }
 
 /* The area ends with its player list (O265, O269): it is as high as its content and gives way
-   inside the window, so under "More below" no empty room of its own is left. */
+   inside the window, so under the list no empty room of its own is left. */
 html[data-sk-view='desktop'] .match-lobby .match-waiting {
   flex: 0 1 auto;
   min-height: 0;
@@ -107,7 +112,7 @@ html[data-sk-view='desktop'] .match-lobby .match-waiting > .match-waiting-head {
 
 /* The waiting page's players' box is small: a member is the figure
    over ONE line (the name, the team's icon and the connection side by side, not stacked in three), so that a
-   whole row of figures and more fits above "More below" and no large empty area stays under it (round 20,
+   whole row of figures and more fits in the box and no large empty area stays under it (round 20,
    kit v0.60.5 finding 1; round 22, DELIVERY "v0.62.0"). The figure follows the screen's scale and stops at
    1.5 rem; the names keep the text's own floor. */
 html[data-sk-view='desktop'] .match-lobby .match-waiting-panel .smg-member {
@@ -145,7 +150,7 @@ html[data-sk-view='desktop'] .match-lobby .match-waiting-players {
 }
 
 /* The player's part is a column, so a game's pre-picks give way inside it: their list scrolls,
-   over whole rows and with its own "More below", before anything of the part is cut. */
+   over whole rows, before anything of the part is cut. */
 html[data-sk-view='desktop'] .match-lobby .match-waiting-main {
   display: flex;
   flex-direction: column;
