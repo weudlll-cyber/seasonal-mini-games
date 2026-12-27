@@ -27,11 +27,10 @@ import {
   listProviders,
   updateProvider,
 } from '../../integration/providers.js';
-import { permitted } from './adminGuard.js';
+import { idParams, INTEGRATION_PERMISSION, permitted, permittedWith } from './adminGuard.js';
+import { validationFailed } from './refusals.js';
 
-const PERMISSION = 'integration.manage';
 const originQuery = z.object({ origin: z.string().min(1).max(300) });
-const idParams = z.object({ id: z.uuid() });
 
 function isOrigin(text: string): boolean {
   try {
@@ -55,40 +54,40 @@ export function registerAdminIntegration(app: FastifyInstance, deps: Integration
 function registerEmbedOrigins(app: FastifyInstance, deps: IntegrationRouteDeps): void {
   const { embeds, audit } = deps;
   app.get('/api/v1/admin/embed-origins', async (request, reply) => {
-    if ((await permitted(request, reply, PERMISSION)) === null) return reply;
+    if ((await permitted(request, reply, INTEGRATION_PERMISSION)) === null) return reply;
     return { origins: await embeds.list() };
   });
 
   app.post('/api/v1/admin/embed-origins', async (request, reply) => {
-    const actor = await permitted(request, reply, PERMISSION);
-    if (actor === null) return reply;
-    const body = EmbedOriginBody.safeParse(request.body);
+    const input = await permittedWith(request, reply, INTEGRATION_PERMISSION, EmbedOriginBody);
+    if (input === null) return reply;
+    const { actor, data } = input;
     // An origin exactly as a browser sends it: scheme, host and port, nothing else.
-    if (!body.success || !isOrigin(body.data.origin)) {
-      return reply.status(400).send({ code: 'VALIDATION_FAILED' });
-    }
-    await embeds.save(body.data, actor.accountId);
+    if (!isOrigin(data.origin)) return validationFailed(reply);
+    await embeds.save(data, actor.accountId);
     await audit.append(actor, {
       action: 'embedOrigin.save',
       targetType: 'embedOrigin',
-      targetId: body.data.origin,
-      diff: body.data,
+      targetId: data.origin,
+      diff: data,
     });
     return reply.status(204).send();
   });
 
   app.delete('/api/v1/admin/embed-origins', async (request, reply) => {
-    const actor = await permitted(request, reply, PERMISSION);
-    if (actor === null) return reply;
-    const query = originQuery.safeParse(request.query);
-    if (!query.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
-    if (!(await embeds.remove(query.data.origin))) {
+    const input = await permittedWith(request, reply, INTEGRATION_PERMISSION, {
+      part: 'query',
+      schema: originQuery,
+    });
+    if (input === null) return reply;
+    const { actor, data } = input;
+    if (!(await embeds.remove(data.origin))) {
       return reply.status(404).send({ code: 'NOT_FOUND' });
     }
     await audit.append(actor, {
       action: 'embedOrigin.remove',
       targetType: 'embedOrigin',
-      targetId: query.data.origin,
+      targetId: data.origin,
       diff: null,
     });
     return reply.status(204).send();
@@ -125,12 +124,12 @@ function auditedProvider(b: Change) {
 function registerProviders(app: FastifyInstance, deps: IntegrationRouteDeps): void {
   const { pool, audit } = deps;
   app.get('/api/v1/admin/identity-providers', async (request, reply) => {
-    if ((await permitted(request, reply, PERMISSION)) === null) return reply;
+    if ((await permitted(request, reply, INTEGRATION_PERMISSION)) === null) return reply;
     return { providers: await listProviders(pool) };
   });
 
   app.post('/api/v1/admin/identity-providers', async (request, reply) => {
-    const actor = await permitted(request, reply, PERMISSION);
+    const actor = await permitted(request, reply, INTEGRATION_PERMISSION);
     if (actor === null) return reply;
     const body = await providerBody(request, reply, IdentityProviderBody);
     if (body === null) return reply;
@@ -146,7 +145,7 @@ function registerProviders(app: FastifyInstance, deps: IntegrationRouteDeps): vo
   });
 
   app.put('/api/v1/admin/identity-providers/:id', async (request, reply) => {
-    const actor = await permitted(request, reply, PERMISSION);
+    const actor = await permitted(request, reply, INTEGRATION_PERMISSION);
     if (actor === null) return reply;
     const params = idParams.safeParse(request.params);
     const body = await providerBody(request, reply, IdentityProviderChange);
@@ -164,7 +163,7 @@ function registerProviders(app: FastifyInstance, deps: IntegrationRouteDeps): vo
   });
 
   app.delete('/api/v1/admin/identity-providers/:id', async (request, reply) => {
-    const actor = await permitted(request, reply, PERMISSION);
+    const actor = await permitted(request, reply, INTEGRATION_PERMISSION);
     if (actor === null) return reply;
     const params = idParams.safeParse(request.params);
     if (!params.success || !(await deleteProvider(pool, params.data.id))) {

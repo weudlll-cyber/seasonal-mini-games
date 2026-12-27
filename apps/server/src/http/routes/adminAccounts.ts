@@ -29,7 +29,7 @@ import {
 import type { SessionEnds } from '@seasonal/kit/server';
 import { accountSessionIds } from '../../auth/sessions.js';
 import type { DbPool } from '../../db/pool.js';
-import { permitted } from './adminGuard.js';
+import { permitted, permittedWith } from './adminGuard.js';
 
 interface Deps {
   readonly pool: DbPool;
@@ -39,10 +39,12 @@ interface Deps {
 
 export function registerAdminAccounts(app: FastifyInstance, deps: Deps): void {
   app.get('/api/v1/admin/accounts', async (request, reply) => {
-    if ((await permitted(request, reply, 'account.view')) === null) return reply;
-    const parsed = AccountQuery.safeParse(request.query);
-    if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
-    return { items: await searchAccounts(deps.pool, parsed.data.query) };
+    const input = await permittedWith(request, reply, 'account.view', {
+      part: 'query',
+      schema: AccountQuery,
+    });
+    if (input === null) return reply;
+    return { items: await searchAccounts(deps.pool, input.data.query) };
   });
   app.get('/api/v1/admin/abuse', async (request, reply) => {
     if ((await permitted(request, reply, 'abuse.view')) === null) return reply;
@@ -68,10 +70,9 @@ async function changeStatus(
   deps: Deps,
   status: 'active' | 'suspended',
 ) {
-  const actor = await permitted(request, reply, 'account.suspend');
-  if (actor === null) return reply;
-  const parsed = ReasonBody.safeParse(request.body);
-  if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
+  const input = await permittedWith(request, reply, 'account.suspend', ReasonBody);
+  if (input === null) return reply;
+  const { actor, data } = input;
   const { id } = request.params as { id: string };
   const target = await rolesOf(deps.pool, id).catch(() => null);
   if (target === null) return reply.status(404).send({ code: 'NOT_FOUND' });
@@ -85,7 +86,7 @@ async function changeStatus(
   if (status === 'suspended') void deps.sessionEnds.end(await accountSessionIds(deps.pool, id));
   await audited(deps, actor, `account.${status === 'suspended' ? 'suspend' : 'unsuspend'}`, {
     id,
-    diff: { reason: parsed.data.reason },
+    diff: { reason: data.reason },
   });
   return { status };
 }
@@ -96,31 +97,30 @@ async function changeRole(
   deps: Deps,
   how: 'grant' | 'remove',
 ) {
-  const actor = await permitted(request, reply, 'role.assign');
-  if (actor === null) return reply;
-  const parsed = RoleBody.safeParse(request.body);
-  if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
+  const input = await permittedWith(request, reply, 'role.assign', RoleBody);
+  if (input === null) return reply;
+  const { actor, data } = input;
   const { id } = request.params as { id: string };
   if ((await rolesOf(deps.pool, id).catch(() => null)) === null) {
     return reply.status(404).send({ code: 'NOT_FOUND' });
   }
   // Nobody makes themselves super admin through the app (Bingo 03 §5.3; the CLI exists).
-  if (how === 'grant' && parsed.data.role === 'super_admin' && id === actor.accountId) {
+  if (how === 'grant' && data.role === 'super_admin' && id === actor.accountId) {
     return reply.status(403).send({ code: 'FORBIDDEN' });
   }
   const changed =
     how === 'grant'
       ? await addRole(deps.pool, {
           accountId: id,
-          role: parsed.data.role,
+          role: data.role,
           grantedBy: actor.accountId,
         })
-      : await removeRole(deps.pool, id, parsed.data.role);
+      : await removeRole(deps.pool, id, data.role);
   if (!changed) return reply.status(409).send({ code: 'NO_CHANGE' });
   // Permissions are read per request, so the change applies from the next request on.
   await audited(deps, actor, `role.${how}`, {
     id,
-    diff: { role: parsed.data.role, reason: parsed.data.reason },
+    diff: { role: data.role, reason: data.reason },
   });
   return { roles: (await rolesOf(deps.pool, id)) ?? [] };
 }

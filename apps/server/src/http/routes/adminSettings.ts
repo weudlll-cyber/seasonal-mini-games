@@ -41,7 +41,7 @@ import {
   LINKED_CHAT_UNAVAILABLE,
   linkedChatAvailable,
 } from '../../match/rosterRules.js';
-import { permitted } from './adminGuard.js';
+import { permitted, permittedWith } from './adminGuard.js';
 
 const STATUS = {
   NOT_FOUND: 404,
@@ -120,14 +120,13 @@ export function registerAdminSettings(app: FastifyInstance, install: SettingsIns
     return viewFor(install, id, actor.permissions).catch((e: unknown) => failed(reply, e));
   });
   app.put('/api/v1/admin/settings/:id', async (request, reply) => {
-    const actor = await permitted(request, reply, 'admin.view');
-    if (actor === null) return reply;
-    const parsed = SettingsUpdateBody.safeParse(request.body);
-    if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
+    const input = await permittedWith(request, reply, 'admin.view', SettingsUpdateBody);
+    if (input === null) return reply;
+    const { actor, data } = input;
     const { id } = request.params as { id: string };
-    const key = await refusedKey(install, id, parsed.data.overrides);
+    const key = await refusedKey(install, id, data.overrides);
     if (key !== null) return unavailableReply(reply, key);
-    return settings.update(id, parsed.data, actor).catch((e: unknown) => failed(reply, e));
+    return settings.update(id, data, actor).catch((e: unknown) => failed(reply, e));
   });
   registerHistory(app, install);
 }
@@ -141,13 +140,12 @@ function registerHistory(app: FastifyInstance, install: SettingsInstall): void {
     return { items: await settingsVersions(pool, id) };
   });
   app.post('/api/v1/admin/settings/:id/rollback', async (request, reply) => {
-    const actor = await permitted(request, reply, 'admin.view');
-    if (actor === null) return reply;
-    const parsed = SettingsRollbackBody.safeParse(request.body);
-    if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
+    const input = await permittedWith(request, reply, 'admin.view', SettingsRollbackBody);
+    if (input === null) return reply;
+    const { actor, data } = input;
     const { id } = request.params as { id: string };
     if (!settings.ids().includes(id)) return reply.status(404).send({ code: 'NOT_FOUND' });
-    const { version, toVersion, comment } = parsed.data;
+    const { version, toVersion, comment } = data;
     const stored = await versionOverrides(pool, id, toVersion);
     if (stored === null) return reply.status(404).send({ code: 'VERSION_NOT_FOUND' });
     const overrides = settings.known(id, stored);

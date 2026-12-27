@@ -28,7 +28,7 @@ import { inTransaction, type DbPool } from '../../db/pool.js';
 import { refreshEntries } from '../../league/awards.js';
 import { boardAround, boardPage, period, periods, teamBoard } from '../../league/boards.js';
 import { profile } from '../../league/profiles.js';
-import { permitted } from './adminGuard.js';
+import { permittedWith } from './adminGuard.js';
 
 const periodParams = z.object({ periodId: z.uuid() });
 // `game`: one game's board instead of the total over every game (O44); an id of no installed
@@ -110,11 +110,9 @@ export function registerLeaderboardRoutes(app: FastifyInstance, deps: Leaderboar
 
 function registerAdjustmentRoute(app: FastifyInstance, deps: LeaderboardRouteDeps): void {
   app.post('/api/v1/admin/leaderboard-adjustments', async (request, reply) => {
-    const actor = await permitted(request, reply, 'leaderboard.adjust');
-    if (actor === null) return reply;
-    const parsed = AdjustmentBody.safeParse(request.body);
-    if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
-    const body = parsed.data;
+    const input = await permittedWith(request, reply, 'leaderboard.adjust', AdjustmentBody);
+    if (input === null) return reply;
+    const { actor, data: body } = input;
     const target = await deps.pool.query<{ id: string }>(
       `SELECT id::text FROM smg.accounts WHERE display_name_key = $1 AND status <> 'deleted'`,
       [body.displayName],

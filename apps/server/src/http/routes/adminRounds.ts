@@ -28,7 +28,7 @@ import { leagueRules } from '../../league/rules.js';
 import { activePlayers, displayNames, matchById } from '../../match/matches.js';
 import type { Play } from '../../match/play.js';
 import { rosterKeys, viewOf } from '../../round/liveView.js';
-import { permitted } from './adminGuard.js';
+import { permitted, permittedWith } from './adminGuard.js';
 import { sendReply } from './rounds.js';
 
 interface Deps {
@@ -72,13 +72,12 @@ export function registerAdminRounds(app: FastifyInstance, deps: Deps): void {
     };
   });
   app.post('/api/v1/admin/rounds/:id/abort', async (request, reply) => {
-    const actor = await permitted(request, reply, 'match.abort');
-    if (actor === null) return reply;
-    const parsed = ReasonBody.safeParse(request.body);
-    if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
+    const input = await permittedWith(request, reply, 'match.abort', ReasonBody);
+    if (input === null) return reply;
+    const { actor, data } = input;
     const round = await roundOf(deps, request, reply);
     if (round === null) return reply;
-    const { reason } = parsed.data;
+    const { reason } = data;
     const answer = await round.run({ type: 'abort', reason: staffReason(reason), by: 'staff' });
     if (answer.ok) {
       await deps.audit.append(actor, {
@@ -96,10 +95,9 @@ export function registerAdminRounds(app: FastifyInstance, deps: Deps): void {
 
 function registerKick(app: FastifyInstance, deps: Deps): void {
   app.post('/api/v1/admin/matches/:id/kick', async (request, reply) => {
-    const actor = await permitted(request, reply, 'match.manage');
-    if (actor === null) return reply;
-    const parsed = KickBody.safeParse(request.body);
-    if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
+    const input = await permittedWith(request, reply, 'match.manage', KickBody);
+    if (input === null) return reply;
+    const { actor, data } = input;
     const { id } = request.params as { id: string };
     const match = await matchById(deps.pool, id).catch(() => null);
     if (match === null) return reply.status(404).send({ code: 'MATCH_NOT_FOUND' });
@@ -107,7 +105,7 @@ function registerKick(app: FastifyInstance, deps: Deps): void {
     if (!actor.permissions.includes('admin.view') && match.hostId !== actor.accountId) {
       return reply.status(403).send({ code: 'NOT_THE_HOST' });
     }
-    const { playerKey, reason } = parsed.data;
+    const { playerKey, reason } = data;
     if (!(await deps.play.kick(match, playerKey))) {
       return reply.status(404).send({ code: 'PLAYER_NOT_FOUND' });
     }
@@ -123,15 +121,14 @@ function registerKick(app: FastifyInstance, deps: Deps): void {
 
 function registerRemoval(app: FastifyInstance, deps: Deps): void {
   app.post('/api/v1/admin/rounds/:id/results/:playerKey/remove', async (request, reply) => {
-    const actor = await permitted(request, reply, 'leaderboard.adjust');
-    if (actor === null) return reply;
-    const parsed = ReasonBody.safeParse(request.body);
-    if (!parsed.success) return reply.status(400).send({ code: 'VALIDATION_FAILED' });
+    const input = await permittedWith(request, reply, 'leaderboard.adjust', ReasonBody);
+    if (input === null) return reply;
+    const { actor, data } = input;
     const round = await roundOf(deps, request, reply);
     if (round === null) return reply;
     if (round.status() !== 'ended') return reply.status(409).send({ code: 'ROUND_NOT_ENDED' });
     const { playerKey } = request.params as { playerKey: string };
-    const { reason } = parsed.data;
+    const { reason } = data;
     const result = await removeResult(deps.pool, {
       roundId: round.id,
       playerKey,
