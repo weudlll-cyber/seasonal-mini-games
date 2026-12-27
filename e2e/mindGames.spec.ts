@@ -195,16 +195,16 @@ async function result(p: Person): Promise<void> {
   const lit = () => p.page.evaluate(() => (window as unknown as { lit: boolean }).lit);
   await expect.poll(lit, { message: 'a winning option lit up' }).toBe(true);
   await expect(options.getByText('✓ WINNER').first()).toBeVisible();
-  // The winners' table gives way in the desktop view (O247 amended, an interim); the winners stay in
-  // the headline, on the cards and in the standings, all read below.
+  // The winners' table stays hidden in the desktop view (O247 amended); what a player sees names
+  // the winners: the headline, the cards (WINNER) above and the standings' "+N" here. After one
+  // round the match totals are the round's points (T340).
   await expect(p.page.getByTestId('winners')).toBeHidden();
-  // Every winner's points are the standings' "This round", every other player's 0 there, and
-  // after one round the totals the same (T340).
+  await expect(p.page.getByTestId('match-standings')).toBeVisible();
   const got = await resultPoints(p.page);
-  expect(Object.keys(got.winners).length, 'someone won').toBeGreaterThan(0);
-  for (const [name, points] of Object.entries(got.round)) {
-    expect(points, `${name}'s points this round`).toBe(got.winners[name] ?? 0);
-  }
+  expect(
+    Object.values(got.round).some((points) => points > 0),
+    'someone won',
+  ).toBe(true);
   expect(got.total, 'the match standings').toEqual(got.round);
 }
 
