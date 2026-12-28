@@ -1567,7 +1567,7 @@ packages:
     resolution: {integrity: sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==}
 
   '@seasonal/kit@https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/92c74ede768fc92e83a8ad38f87926b2e788f8a3':
-    resolution: {gitHosted: true, integrity: sha512-h+rG/5AjRxEVcnZl159FAa3favOE+tyt40/cOEw4JbW19Zsx/FYfRlxHwAFsYcWHCu64sc2+yuQj8Rs/doLTKQ==, tarball: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/92c74ede768fc92e83a8ad38f87926b2e788f8a3}
+    resolution: {gitHosted: true, integrity: sha512-2sZjkk/jTtrFrSW2+blx7X3j5itC/xsaA2A5d+OwH4SG9u2yVv6jtrgZNZqk8r2pXis8Hqv1V0PcrwjUOw9URQ==, tarball: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/92c74ede768fc92e83a8ad38f87926b2e788f8a3}
     version: 0.68.0
     engines: {node: '>=22'}
     hasBin: true
