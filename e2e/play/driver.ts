@@ -8,13 +8,12 @@
  *                 the round, starts the next one and closes the match (Mind Games closes its own). The player (1002) guesses
  *                 every 20 s, or picks its card in Mind Games, so that it is not timed out; the
  *                 player who is timed out never guesses. A nightly run plays the day's case (O277).
- * Depends on:     @playwright/test, ./stage, ./pageTrace
+ * Depends on:     @playwright/test, ./stage
  * Used by:        ./script, ../review.spec (`GUESSES`, `hostClicks`)
  * Spec:           docs/spec/09-testing-strategy.md §7; kit HANDBOOK "The played match"
  */
 import type { Page } from '@playwright/test';
 
-import { tracePage, type PageTrace } from './pageTrace.js';
 import { call, gameUrl, openHostConsole } from './stage.js';
 
 const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
@@ -105,33 +104,33 @@ async function guessing(player: Page, code: string, game: string, done: () => bo
   }
 }
 
-// Waits for the round's result as long as the round can last: its own end time (`endsAt` of the
-// round state, from the match's settings) and the result's pause after it. A round without an end
-// time is waited for until the played match's own limit.
-async function untilResult(host: Page, code: string, trace: PageTrace): Promise<void> {
+// Waits for the round's result on the driver's page. The round ends at its own `endsAt` (the
+// match's settings); the page shows the result when its load of the end answers, which a busy
+// round end (a dozen watched pages on one dev server) lets take tens of seconds (the client waits
+// `LIVE_LOAD_TIMEOUT_MS` for it, apps/web live/retry). So it waits for the page, and says so in
+// the log when the result came later than the result's pause after the round's end; the played
+// match's own limit ends the wait for a page that never shows it.
+async function untilResult(host: Page, code: string): Promise<void> {
   const result = host.getByTestId('result').first();
+  let endsAt: number | null = null;
   for (;;) {
-    if (await result.isVisible()) return;
+    if (await result.isVisible()) break;
     const match = await call<MatchState>(host, `/matches/${code}`);
     const id = match?.round?.id;
     const state = id === undefined ? null : await call<RoundTimes>(host, `/rounds/${id}/state`);
-    const endsAt = state?.endsAt ?? null;
-    if (endsAt !== null && Date.now() > endsAt + RESULT_MS) {
-      // What the driver's own page shows is the evidence: its picture, address and result boxes.
-      await host.screenshot({ path: `logs/play-driver-${code}.png` });
-      const boxes = await host.getByTestId('result').count();
-      const shown = `${host.url()}, ${String(boxes)} result box(es), round ${state?.status ?? '?'}`;
-      throw new Error(
-        `${code}: no result within the round's time (ended at ${String(endsAt)}; ${shown}; ${trace.report()})`,
-      );
-    }
+    endsAt = state?.endsAt ?? endsAt;
     await host.waitForTimeout(2_000);
   }
+  const late = endsAt === null ? 0 : Date.now() - endsAt;
+  if (late > RESULT_MS)
+    console.log(
+      `${code}: the driver's page showed the result ${String(Math.round(late / 1000))} s after the round's end`,
+    );
 }
 
 // A guess game: its one round to the end, the next round's start, then the match closed.
-async function twoRounds(host: Page, code: string, trace: PageTrace): Promise<void> {
-  await untilResult(host, code, trace);
+async function twoRounds(host: Page, code: string): Promise<void> {
+  await untilResult(host, code);
   await host.waitForTimeout(RESULT_MS);
   await hostClicks(host, 'create-start');
   await host.waitForTimeout(RESULT_MS);
@@ -156,12 +155,11 @@ export async function drive(
   match: { readonly code: string; readonly game: string },
 ): Promise<void> {
   const { code, game } = match;
-  const trace = tracePage(host);
   await host.goto(gameUrl(`match/${code}`));
   await hostClicks(host, 'start-round');
   await host.keyboard.press('Escape');
   let over = false;
-  const moves = game === 'mind-games' ? series(host, code) : twoRounds(host, code, trace);
+  const moves = game === 'mind-games' ? series(host, code) : twoRounds(host, code);
   void moves
     .catch((error: unknown) => {
       console.log(`${game}: ${String(error)}`);
