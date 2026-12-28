@@ -110,8 +110,10 @@ function useParts(p: BodyProps) {
   const [stage, setStage] = useState<HTMLElement | null>(null);
   const { playing, inStage, watching, panel } = partsOf(state, p.game, p.standings);
   // A desktop scene game's stage is a fitted root of the kit: its picture (`data-composition`, the
-  // fixed part) is scaled to it (O221). Another stage is not a root and takes no `--fit`.
-  const fitted = !p.phone && p.game?.layout === 'scene';
+  // fixed part) is scaled to it (O221). So is a split game's on a phone: its table (the fixed part) is
+  // scaled to the stage, which is the page grid's own item, a row of the grid the kit's fit reads
+  // (K168; no wrapper between the grid and the root). Another stage is not a root and takes no `--fit`.
+  const fitted = p.game?.layout === 'scene' ? !p.phone : p.phone && p.game?.layout === 'split';
   const fit = useFitScale<HTMLDivElement>(`${p.state.roundId}|${String(fitted)}`, true);
   const stageRef = useCallback(
     (el: HTMLDivElement | null): void => {
