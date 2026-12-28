@@ -25,8 +25,11 @@
 
 /* The rows' air follows the screen's scale as the text does (O111), so a smaller screen shows the
    same rows in less height. */
+.round-result--room .round-table {
+  --round-pad-block: calc(var(--fit, 1) * var(--sk-space-1));
+}
+
 .round-result--room .round-table :is(th, td) {
-  padding-block: calc(var(--fit, 1) * var(--sk-space-1));
   /* Close columns: a name's least width (its first ten characters, K177) and the number columns are what the table
      needs, so a table wider than its box, which the kit answers with a smaller scale, comes only where the box is
      narrower than that (O291). */

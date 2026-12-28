@@ -47,9 +47,13 @@
   font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
 }
 
+.sk-result:has([data-closest]) .round-table {
+  --round-pad-block: calc(var(--fit, 1) * var(--sk-space-1));
+}
+
 .sk-result:has([data-closest]) .round-table th,
 .sk-result:has([data-closest]) .round-table td {
-  padding: calc(var(--fit, 1) * var(--sk-space-1));
+  padding-inline: calc(var(--fit, 1) * var(--sk-space-1));
 }
 
 /* "All placings (N)": the size of the round list's "Log (N)" (../round/roundLog.css): a full

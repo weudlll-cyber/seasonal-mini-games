@@ -71,9 +71,8 @@ html[data-sk-view='desktop'] .match-summary {
   overflow-y: auto;
 }
 
-.match-summary .round-table th,
-.match-summary .round-table td {
-  padding-block: 0.3rem;
+.match-summary .round-table {
+  --round-pad-block: 0.3rem;
 }
 
 .match-summary .round-table thead th {
