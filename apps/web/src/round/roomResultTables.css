@@ -95,12 +95,13 @@ html[data-sk-view='desktop'] .round-result--room .round-table {
   font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
 }
 
-/* A placings box narrower than its four headings and a name of 10 characters (O238) says "#", "Gs" and
-   "Pts", as a phone does (./result.css); the long word stays for a screen reader. The box's own width
+/* A placings box, or the standings' (1024 x 600: its box is 248 px, 216 for Seasonal Target, where "Rank", "Points" and
+   "Wins" with a name of 10 characters are 253 wide), narrower than its headings and a name of 10 characters (O238) says
+   "#", "Gs" and "Pts", as a phone does (./result.css); the long word stays for a screen reader. The box's own width
    decides, not the window's. A member's steps are part of the name's room (O246), so a table with
    them needs the wider box; else they stand on a line of their own and the first three places are
    no longer whole. */
-html[data-sk-view='desktop'] .round-result--room .room-result-placings {
+html[data-sk-view='desktop'] .round-result--room :is(.room-result-placings, .room-result-more) {
   container-type: inline-size;
 }
 

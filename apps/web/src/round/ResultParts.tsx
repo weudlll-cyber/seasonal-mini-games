@@ -34,7 +34,7 @@ type Result = NonNullable<RoundStateView['results']>[number];
 
 // A heading a phone shows short ("#" for "Place", "Gs" for "Guesses", "Pts" for "Points", `round-short`,
 // ./result.css), the long one for a screen reader there; elsewhere the long one only.
-function Shortened(p: { readonly long: string; readonly short: string }): ReactElement {
+export function Shortened(p: { readonly long: string; readonly short: string }): ReactElement {
   return (
     <>
       <span className="round-long">{p.long}</span>

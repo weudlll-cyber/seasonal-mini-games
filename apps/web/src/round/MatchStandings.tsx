@@ -23,7 +23,7 @@ import type { ReactElement, ReactNode } from 'react';
 
 import '@seasonal/kit/scroll-box.css';
 import { PlayerName } from './PlayerName.js';
-import { rowAttrs } from './ResultParts.js';
+import { rowAttrs, Shortened } from './ResultParts.js';
 
 function StandingRow(p: {
   readonly s: MatchStandingView;
@@ -88,11 +88,11 @@ export function MatchStandings({
           <thead data-pin="top">
             <tr>
               <th scope="col" className="round-col-place">
-                Rank
+                <Shortened long="Rank" short="#" />
               </th>
               <th scope="col">Player</th>
               <th scope="col" className="round-col-num">
-                Points
+                <Shortened long="Points" short="Pts" />
               </th>
               <th scope="col" className="round-col-num">
                 Wins
