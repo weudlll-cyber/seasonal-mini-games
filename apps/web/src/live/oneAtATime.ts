@@ -9,7 +9,7 @@
  *                 one more after it, which starts after the last call and therefore sees what that
  *                 call was about.
  * Depends on:     nothing
- * Used by:        ./useRound
+ * Used by:        ./useRound, ./useMatch
  * Spec:           docs/spec/06-data-model-api-realtime.md §4.5
  */
 export function oneAtATime<T>(load: () => Promise<T>): () => Promise<T> {
