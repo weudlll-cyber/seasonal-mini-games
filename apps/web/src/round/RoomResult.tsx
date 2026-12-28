@@ -111,7 +111,7 @@ function RoomLists(
       {/* In a box on a desktop it is never lower than its first three rows; the kit fits those. */}
       <RoomPanel
         className="room-result-guesses"
-        label="Closest to winning"
+        label={closestOf(state, game) === null ? 'Every guess' : 'Closest to winning'}
         floor={lists ? ONE : undefined}
         data-sk-fit-fixed={phone || lists ? '' : undefined}
       >

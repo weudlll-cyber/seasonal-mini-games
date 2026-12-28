@@ -117,7 +117,12 @@ export function Guesses(p: {
     return <ClosestToWinning state={p.state} game={p.closest} history={p.history} />;
   }
   return (
-    <section className="round-result-all" aria-label="Every guess" data-testid="result-history">
+    <section
+      className="round-result-all"
+      aria-labelledby="every-guess-title"
+      data-testid="result-history"
+    >
+      <h2 id="every-guess-title">Every guess</h2>
       {p.history}
     </section>
   );

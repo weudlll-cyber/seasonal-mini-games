@@ -106,6 +106,8 @@ describe('closest to winning', () => {
     show('guess-the-number', { ...ended, game: gtnView });
     // No rows from the server: the full history stays, without "All guesses".
     expect(screen.getByTestId('result-history').textContent).toContain('92 correct');
+    // The list has its heading, as the panels beside it have theirs.
+    expect(screen.getByRole('heading', { name: 'Every guess' })).toBeTruthy();
     expect(screen.queryByTestId('all-guesses')).toBeNull();
     expect(screen.getByTestId('result').querySelector('[data-closest]')).toBeNull();
   });

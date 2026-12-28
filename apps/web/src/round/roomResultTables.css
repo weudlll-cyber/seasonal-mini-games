@@ -46,6 +46,12 @@ html[data-sk-view='desktop'] .room-result-placings .round-table td:has(.smg-kept
   width: 100%;
 }
 
+/* A game without best guesses lists every guess under its own heading, in the size of "Closest to winning"'s. */
+.round-result--room .round-result-all > h2 {
+  margin: 0 0 var(--sk-space-1);
+  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+}
+
 /* Plain lists: no bullets, thin dividers between the rows; the team result's rows stand close, so four
    teams under their heading are no taller than a board game's lower row. */
 .round-result--room .round-teams-result {
