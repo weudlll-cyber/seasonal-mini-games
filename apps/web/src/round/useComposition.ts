@@ -13,12 +13,13 @@
  *                 the picture and the picture's height, for a part the platform draws over the scene's
  *                 edge (the split layout's info column, ./roundSplit.css), which scales with it.
  *                 Followed on the frame's and the picture's resize (the kit's new scale changes the
- *                 picture's size), a new root font (the kit's `sk-root-font`) and a picture that comes
+ *                 picture's size), a new root font (the kit's `ROOT_FONT_EVENT`) and a picture that comes
  *                 or goes (a game's scene drawn later through a portal, or switched).
- * Depends on:     react
+ * Depends on:     react, @seasonal/kit (ROOT_FONT_EVENT)
  * Used by:        ./RoundBody
  * Spec:           docs/spec/04-software-architecture.md §4.6; docs/spec/02e-game-mind-games.md §11
  */
+import { ROOT_FONT_EVENT } from '@seasonal/kit';
 import { useLayoutEffect, useState } from 'react';
 
 export interface Composition {
@@ -98,12 +99,12 @@ export function useComposition(stage: HTMLElement | null, on: boolean): Composit
     parts?.observe(stage, { childList: true, subtree: true });
     watchFrame();
     now();
-    document.addEventListener('sk-root-font', again);
+    document.addEventListener(ROOT_FONT_EVENT, again);
     return () => {
       cancelAnimationFrame(frame);
       sizes?.disconnect();
       parts?.disconnect();
-      document.removeEventListener('sk-root-font', again);
+      document.removeEventListener(ROOT_FONT_EVENT, again);
     };
   }, [stage, on]);
   return state;
