@@ -100,7 +100,7 @@ describe('the result’s words for finding (O137)', () => {
 describe('the phone layout’s rows (O134)', () => {
   it('makes a row’s button at least 24 px high', () => {
     const rule = /button\.round-row-line \{([^}]*)\}/.exec(logCss)?.[1] ?? '';
-    expect(rule).toContain('min-height: 24px');
+    expect(rule).toContain('min-height: var(--sk-min-target)');
   });
 });
 
