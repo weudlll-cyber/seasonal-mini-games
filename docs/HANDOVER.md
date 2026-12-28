@@ -4,7 +4,7 @@ Written for: a fresh Claude Code session taking over Mini Games. Read it once, t
 
 ## 1. Current state
 
-- Master: `b911d878` (2026-12-25). Kit pin: v0.68.0 (92c74ed, release candidate; commit `92c74ede768fc92e83a8ad38f87926b2e788f8a3`). The ops bundle (`ops/lib/kitops.sh`) stays at v0.67.6 until the v0.68.0 tag exists (section 4).
+- Master: `b911d878` (2026-12-25). Kit pin: v0.68.0 (2040365, release candidate; commit `2040365fa619c3e336e672351a379a62baa36474`). The ops bundle (`ops/lib/kitops.sh`) stays at v0.67.6 until the v0.68.0 tag exists (section 4).
 - Last CI on master's merge commit: run 51787873331, success (the merge of PR #103, the hidden-range conformance test; CodeQL run 51787873039 green too). PR #102 (game defaults refused at the settings save) merged before it, CI run 51786789802 green.
 - Open PR: #47 (`renovate/typescript-7.x`, TypeScript 7), blocked until typescript-eslint supports it.
 - Branches on origin (`git ls-remote`, 2026-12-25): `master`, `proto/simple-fit` (not from this job's chain; no PR) and `renovate/typescript-7.x` (PR #47).
@@ -25,12 +25,12 @@ Written for: a fresh Claude Code session taking over Mini Games. Read it once, t
 
 ## 4. The kit adoption, today's state (branch chore/kit-0.68.0)
 
-Adopted from the kit's v0.68.0 release candidate (pin 92c74ed): the scroll-box, fit, docked and own-row contracts, the security parts (keyed recovery lookup, `isLocalPath`, `storedAddress`, `rateLimitKey`), the call timeout (`timeoutMs: 60000` for the export and the Quick Test), the chat theme message and the ops pin state. The game has no own-row copy, no `useScrollHint`, `useWholeItems` or `useOwnPin`; `--sk-list-ground` is set on every list whose ground is another flat colour; the foot shadow is off on `.smg-scene-object`, `.match-waiting-main` and `.lobby-open`; the Mind Games winners table is not built on a desktop (O325).
+Adopted from the kit's v0.68.0 release candidate (pin 2040365): the scroll-box, fit, docked and own-row contracts, the security parts (keyed recovery lookup, `isLocalPath`, `storedAddress`, `rateLimitKey`), the call timeout (`timeoutMs: 60000` for the export and the Quick Test), the chat theme message and the ops pin state. The game has no own-row copy, no `useScrollHint`, `useWholeItems` or `useOwnPin`; `--sk-list-ground` is set on every list whose ground is another flat colour; the foot shadow is off on `.smg-scene-object`, `.match-waiting-main` and `.lobby-open`; the Mind Games winners table is not built on a desktop (O325).
 
 Waits for the v0.68.0 tag:
 
 - `SK_OPS_TAG` and `SK_OPS_SHA256` in `ops/lib/kitops.sh` (the ops bundle is published only per tag; they stay at v0.67.6).
-- Re-pin the kit from the commit to the tag in the `package.json` files, `.github/workflows`, CLAUDE.md line 3 and the lockfile (pinned to the release branch head 92c74ed, taken after the kit's own fixes).
+- Re-pin the kit from the commit to the tag in the `package.json` files, `.github/workflows`, CLAUDE.md line 3 and the lockfile (pinned to the kit's round-2 final commit 2040365 (the commit that changed the first line of its ADOPT-v0.68.0.md to round 2)).
 - `OPS_TAG_UNTIL_KIT_TAG` in `apps/server/src/kitOpsPin.test.ts` goes and the comparison of the ops pin with the installed kit comes back.
 
 Waits for the B1 block round (kit `useAction`, `ActionButton`, `Confirm`, `FieldMessage`, `ActionMessage`, `Banner`, `LoadState`, `HelpPanel`; no interim code): S01-9, S01-8, S08-12 and the games' message lines (BACKLOG "Kit").

@@ -17,7 +17,7 @@
     "react": "19.3.1"
   },
   "devDependencies": {
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#92c74ede768fc92e83a8ad38f87926b2e788f8a3",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#2040365fa619c3e336e672351a379a62baa36474",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/react": "19.3.4",
