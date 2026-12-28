@@ -148,7 +148,9 @@
   translate: calc(1.6cqw + 2px) -50%;
   color: var(--smg-scene-ink);
   font-size: var(--bd-tag-font);
-  line-height: 1.2;
+  /* 0.1 of its font lower than the 1.2 a tag gets in the drawing's floor (`--bd-tags-h`), so tags stacked at that
+     floor stand apart: at 1.2 they touched (0.1 px apart at 1280 x 630, one device pixel row shared at 1.5). */
+  line-height: 1.1;
   white-space: nowrap;
   background: var(--smg-scene-panel);
   border-radius: var(--sk-radius);
