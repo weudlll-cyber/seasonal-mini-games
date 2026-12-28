@@ -14,14 +14,13 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 - Mind Games, feed note "All N players are in" and whether a switch's coin should leave its card.
 - Played match, Safecracker, standalone (`SMG_PLAY_MODE=standalone`): the driver's own host page stays on the open round ("0:00 left", "Out of time this round") after the server ended the round, so `untilResult` (`e2e/play/driver.ts`) finds no result box and the drive stops; the match then waits for its 900 s ceiling ("did not end within 900 s", "next"/"final" never came). Seen twice (picture `logs/play-driver-<code>.png`); the watched host page of the same account shows the result at 2:29. Not reproduced by an own probe (own stack, 2-minute round, no 429, result one poll after the end). Cause not found; the driver's failure path should record what the page received (statuses, socket, console) at the next played run.
 - Seasonal Target, steps and "(you)" move to a second line in the own row of Match standings (O214 N4, O246): the own row is 53.9 px against 31.6 px at 390 x 844. By design; the demo gives every member 3 steps.
-- Foot-shadow hairlines at the cell edges of a held own row at DPR 1.5 (kit `scroll-box.css:198-204` sticky `tr` with `background-color !important`, shadow under it from `:257`): kit finding, nothing worked around.
+- Faint vertical hairlines at the column edges of the held own table row in the match-over standings at 1279 x 663, DPR 1.5, still there on the kit's round-3 commit 23b3ec6 (not at 1280 x 630; kit `scroll-box.css:203-209` sticky `tr` with `background-color !important`): kit finding, nothing worked around.
 
 ## Expected, not owner questions
 
 - The phone result scrolls with the held own row at the page edge (K261, kit rule).
 - Seasonal Target's phone hint fills the first screen at the 32 px root font (large text on a phone; the page scrolls).
 - Mind Games' result at 1024 x 600 scrolls 5.6 px over at the 0.6 floor with the held own row (K261): the kit's designed fallback, the screen scrolls as a whole there. 1024 x 600 is not an owner window and the result is not the game screen. Nothing changed.
-- KF-21 (kit round 3, not worked around): `--sk-list-shadow-height: 0px` set on the box that carries `sk-scroll-box` does not reach that box's own `::after` (`scroll-box.css:34-38`, `109-123`; our use `sceneFrame.css:93`), so the foot shadow stays.
 
 ## Nightly findings
 
