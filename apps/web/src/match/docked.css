@@ -52,7 +52,7 @@
   align-items: stretch;
 }
 
-.match-after--docked > :is(.round-result, .round-result-fit) {
+.match-after--docked > .round-result {
   flex: 1;
 }
 

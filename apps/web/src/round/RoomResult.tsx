@@ -25,7 +25,7 @@
  *                 the rest (O271; the kit's phone page, scroll-box.css).
  * Depends on:     react, @seasonal/kit/react (useDockView, useFitScale), @smg-game/registry/web (types),
  *                 ./ResultPieces, ./ResultParts, ./ResultTeams, ./ResultStage, @smg/ui (RoomPanel, useFloorFits), ./MatchStandings,
- *                 ./playerMarks, ./resultRules, ./roomResult.css, ./roomResultTables.css, ./roomResultBoard.css, ./roomResultFit.css,
+ *                 ./playerMarks, ./resultRules, ./roomResult.css, ./roomResultTables.css, ./roomResultBoard.css,
  *                 ./roomResultPhone.css, ./roomResultSide.css
  * Used by:        ./ResultScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §9
@@ -52,7 +52,6 @@ import { RoomPanel } from '@smg/ui';
 import './roomResult.css';
 import './roomResultTables.css';
 import './roomResultBoard.css';
-import './roomResultFit.css';
 import './roomResultPhone.css';
 import './roomResultSide.css';
 
@@ -157,7 +156,7 @@ export function RoomResult(p: RoomProps): ReactElement {
   // A phone's result is as tall as its parts and the page scrolls: it is not fitted (no fitted root, so its lists are
   // part of the phone's page and show every row, the kit's scroll-box.css), as RoundBody leaves an unfitted stage.
   const phone = useDockView() === 'phone';
-  const fit = useFitScale<HTMLElement>(
+  const fit = useFitScale<HTMLDivElement>(
     // The scale is found again when the chat docks (the waiting area arrives): a different grid.
     `${state.roundId}|room|${String(state.closest?.length)}|${String(hasNext)}|${String(phone)}`,
     true,
@@ -165,17 +164,17 @@ export function RoomResult(p: RoomProps): ReactElement {
   // A desktop keeps its lists in boxes that scroll: with the chat docked, and a board game's result (its
   // lower row holds "Closest to winning" and the standings, ./roomResultBoard.css).
   const lists = !phone && (hasNext || board);
-  // The fitted root is a box round the room (./roomResultFit.css).
+  // The room is the fitted root: its own bottom padding is the air the kit counts (./roomResult.css).
   return (
-    <section ref={phone ? undefined : fit} className="round-result-fit" data-testid="result">
-      <div
-        className={`round-result round-result--room smg-room ${game.room ?? ''}`}
-        data-layout={board ? 'board' : 'list'}
-        data-next={hasNext ? 'true' : undefined}
-      >
-        <FirstPart {...p} lists={lists} />
-        <RoomLists {...p} phone={phone} lists={lists} />
-      </div>
-    </section>
+    <div
+      ref={phone ? undefined : fit}
+      className={`round-result round-result--room smg-room ${game.room ?? ''}`}
+      data-testid="result"
+      data-layout={board ? 'board' : 'list'}
+      data-next={hasNext ? 'true' : undefined}
+    >
+      <FirstPart {...p} lists={lists} />
+      <RoomLists {...p} phone={phone} lists={lists} />
+    </div>
   );
 }

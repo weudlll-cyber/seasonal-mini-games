@@ -5,7 +5,7 @@
  *
  * Responsibility: one `measureOf(page)` per shot, so a picture and its numbers come from the same moment of the same
  *                 page (HOW-TO-CHECK §10). The scale is the kit's `data-sk-fit-scale` on the result's fitted root
- *                 (`section[data-testid="result"]`, Mind Games' `mind-result`), or on the first fitted root of a
+ *                 (`[data-testid="result"]`, Mind Games' `mind-result`), or on the first fitted root of a
  *                 screen with no result (the round); `fits` lists every fitted root; the strip is the height in CSS px
  *                 (`getBoundingClientRect().height`) of the page's chat dock (`[data-testid="chat-dock"]`) and of each
  *                 frame the page embeds, with its title, so the strip's own element is named in the numbers, next to
