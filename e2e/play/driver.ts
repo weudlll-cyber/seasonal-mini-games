@@ -20,10 +20,14 @@ const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'pu
 const turned = <T>(all: readonly T[], n: number): T[] => [...all.slice(n), ...all.slice(0, n)];
 
 // The player's n-th guess: unlikely to win, and never one already made. A Bomb Defusal guess cuts as many wires as the
-// round asks for (`cuts` of the player's view, the round state's `game`; without it the demo match's 6).
+// round asks for (`cuts` of the player's view, the round state's `game`; without it the demo match's 6); a Safecracker
+// guess is as long as the code (`length` of that view, else 6).
 export const GUESSES: Readonly<Record<string, (n: number, view?: unknown) => unknown>> = {
   'guess-the-number': (n) => 3 + n,
-  safecracker: (n) => turned(['0', '1', '2', '3', '4', '5'], n % 6).join(''),
+  safecracker: (n, view) =>
+    turned(['0', '1', '2', '3', '4', '5'], n % 6)
+      .slice(0, (view as { length?: number } | undefined)?.length ?? 6)
+      .join(''),
   'bomb-defusal': (n, view) =>
     turned(WIRES, n % 8).slice(0, (view as { cuts?: number } | undefined)?.cuts ?? 6),
   'seasonal-target': (n) => ({ x: 1 + n, y: 1 }),

@@ -70,11 +70,16 @@ html[data-sk-view='desktop'] .round-result--own .round-standings {
   grid-column: 1;
 }
 
-/* The next-round box fills its cells and never sets their height (size containment): the rows are the
-   game's reveal's and the standings' floor, and its pre-picks scroll inside it (O221). */
 html[data-sk-view='desktop'] .round-result--own > .next-round {
   grid-row: 2 / 5;
   grid-column: 2;
+}
+
+/* While the screen is fitted, the next-round box fills its cells and never sets their height (size containment):
+   the rows are the game's reveal's and the standings' floor, and its pre-picks scroll inside it (O221). Where the
+   kit marks the root `data-sk-fit="scroll"` the root scrolls as a whole and every pre-pick row shows: the box is
+   as high as its rows. */
+html[data-sk-view='desktop'] .round-result--own:not([data-sk-fit='scroll']) > .next-round {
   contain: size;
 }
 
