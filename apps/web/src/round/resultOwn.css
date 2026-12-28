@@ -125,8 +125,11 @@ html[data-sk-view='desktop'] .round-standings-head {
   font-size: var(--sk-font-size-body);
 }
 
+/* The count is one phrase: the heading beside it wraps first ("22 player / s" at a 32 px root font on a phone). */
 .round-standings-head span {
+  flex: none;
   font-size: var(--sk-font-size-small);
+  white-space: nowrap;
 }
 
 .round-standings-rows {
@@ -176,16 +179,19 @@ html[data-sk-view='desktop'] .round-standing {
   overflow-wrap: break-word;
 }
 
+/* A number never breaks inside ("+1" stays one word). */
 .round-standing-round {
   flex: none;
   color: var(--sk-color-text-muted);
   text-align: right;
+  white-space: nowrap;
 }
 
 .round-standing-total {
   flex: none;
   font-weight: var(--sk-font-weight-strong);
   text-align: right;
+  white-space: nowrap;
 }
 
 html[data-sk-view='desktop'] .round-standing-round {
