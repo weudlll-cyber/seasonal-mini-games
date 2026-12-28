@@ -41,6 +41,10 @@ interface MatchState {
   readonly series?: { readonly rounds: number; readonly played: number } | null;
 }
 
+interface RoundTimes {
+  readonly endsAt: number | null;
+}
+
 // The day's case of a nightly run (O277): the hardest data stays, only the seed is the day's.
 // `SMG_PLAY_SEED` replays one. Null elsewhere: the demo match's own fixed seed.
 function caseSeed(): string | null {
@@ -99,9 +103,27 @@ async function guessing(player: Page, code: string, game: string, done: () => bo
   }
 }
 
+// Waits for the round's result as long as the round can last: its own end time (`endsAt` of the
+// round state, from the match's settings) and the result's pause after it. A round without an end
+// time is waited for until the played match's own limit.
+async function untilResult(host: Page, code: string): Promise<void> {
+  const result = host.getByTestId('result').first();
+  for (;;) {
+    if (await result.isVisible()) return;
+    const match = await call<MatchState>(host, `/matches/${code}`);
+    const id = match?.round?.id;
+    const state = id === undefined ? null : await call<RoundTimes>(host, `/rounds/${id}/state`);
+    const endsAt = state?.endsAt ?? null;
+    if (endsAt !== null && Date.now() > endsAt + RESULT_MS) {
+      throw new Error(`${code}: no result within the round's time (it ended at ${endsAt})`);
+    }
+    await host.waitForTimeout(2_000);
+  }
+}
+
 // A guess game: its one round to the end, the next round's start, then the match closed.
 async function twoRounds(host: Page, code: string): Promise<void> {
-  await host.getByTestId('result').first().waitFor({ timeout: 300_000 });
+  await untilResult(host, code);
   await host.waitForTimeout(RESULT_MS);
   await hostClicks(host, 'create-start');
   await host.waitForTimeout(RESULT_MS);
