@@ -56,11 +56,14 @@ const DRAFT = 'half a sentence';
 const list = (page: Page) => page.locator('.round-main');
 const choice = (page: Page, name: string) => page.getByRole('radio', { name: new RegExp(name) });
 
-// The flight band's box overlaps no button, no line of the list and no chat.
+// The flight band's box overlaps no button, no line of the list and no chat. Boxes that meet edge to
+// edge count as clear: Firefox's rects are float32 sums of the grid tracks, so a button's bottom can
+// stand 0.00002 px under the band's top (measured: 291.78334 and 291.78333 at 390 x 844).
 async function bandClear(page: Page): Promise<void> {
   const covered = await page.evaluate(() => {
     const band = document.querySelector('[data-testid="flight-band"]')?.getBoundingClientRect();
     if (band === undefined) return ['no band'];
+    const touch = 0.01;
     const parts = document.querySelectorAll(
       '.mg-choice, .round-main li, [data-testid="chat-dock"]',
     );
@@ -68,10 +71,10 @@ async function bandClear(page: Page): Promise<void> {
       .filter((e) => {
         const o = e.getBoundingClientRect();
         return !(
-          o.right <= band.left ||
-          o.left >= band.right ||
-          o.bottom <= band.top ||
-          o.top >= band.bottom
+          o.right <= band.left + touch ||
+          o.left >= band.right - touch ||
+          o.bottom <= band.top + touch ||
+          o.top >= band.bottom - touch
         );
       })
       .map((e) => e.className);
