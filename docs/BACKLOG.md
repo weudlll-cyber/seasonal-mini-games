@@ -12,6 +12,9 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 - Mind Games, 390 x 844: a season icon in flight lies over a count for a moment (`coveredParts`).
 - Mind Games, 1280 x 630: the rotated seat names at the foot of the ring cross with 31 seats (the ring's design).
 - Mind Games, feed note "All N players are in" and whether a switch's coin should leave its card.
+- Played match, Safecracker, standalone (`SMG_PLAY_MODE=standalone`): the driver's own host page stays on the open round ("0:00 left", "Out of time this round") after the server ended the round, so `untilResult` (`e2e/play/driver.ts`) finds no result box and the drive stops; the match then waits for its 900 s ceiling ("did not end within 900 s", "next"/"final" never came). Seen twice (picture `logs/play-driver-<code>.png`); the watched host page of the same account shows the result at 2:29. Not reproduced by an own probe (own stack, 2-minute round, no 429, result one poll after the end). Cause not found; the driver's failure path should record what the page received (statuses, socket, console) at the next played run.
+- Seasonal Target, steps and "(you)" move to a second line in the own row of Match standings (O214 N4, O246): the own row is 53.9 px against 31.6 px at 390 x 844. By design; the demo gives every member 3 steps.
+- Foot-shadow hairlines at the cell edges of a held own row at DPR 1.5 (kit `scroll-box.css:198-204` sticky `tr` with `background-color !important`, shadow under it from `:257`): kit finding, nothing worked around.
 
 ## Expected, not owner questions
 
