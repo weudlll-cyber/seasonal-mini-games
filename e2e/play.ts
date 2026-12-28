@@ -133,11 +133,8 @@ export async function openMatch(
   return m.code;
 }
 
-// The kit's fit is done (it marks a pending one, kit v0.68.0): measure only then.
-export const fitDone = (page: Page) => expect(page.locator('[data-sk-fit-pending]')).toHaveCount(0);
 // The round view is one screen: no page scrollbar (02 §12).
 export async function fitsScreen(page: Page): Promise<void> {
-  await fitDone(page);
   const [height, inner] = await page.evaluate(() => [
     document.scrollingElement?.scrollHeight ?? 0,
     window.innerHeight,

@@ -45,7 +45,6 @@ import {
   abortMatch,
   call,
   closeAll,
-  fitDone,
   fitsScreen,
   person,
   roundOpen,
@@ -59,7 +58,6 @@ const choice = (page: Page, name: string) => page.getByRole('radio', { name: new
 
 // The flight band's box overlaps no button, no line of the list and no chat.
 async function bandClear(page: Page): Promise<void> {
-  await fitDone(page);
   const covered = await page.evaluate(() => {
     const band = document.querySelector('[data-testid="flight-band"]')?.getBoundingClientRect();
     if (band === undefined) return ['no band'];
