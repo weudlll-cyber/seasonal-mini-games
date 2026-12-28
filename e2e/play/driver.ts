@@ -120,7 +120,9 @@ async function untilResult(host: Page, code: string): Promise<void> {
       await host.screenshot({ path: `logs/play-driver-${code}.png` });
       const boxes = await host.getByTestId('result').count();
       const shown = `${host.url()}, ${String(boxes)} result box(es), round ${state?.status ?? '?'}`;
-      throw new Error(`${code}: no result within the round's time (ended at ${endsAt}; ${shown})`);
+      throw new Error(
+        `${code}: no result within the round's time (ended at ${String(endsAt)}; ${shown})`,
+      );
     }
     await host.waitForTimeout(2_000);
   }
