@@ -106,10 +106,9 @@ html[data-sk-view='desktop'] .round-result--room {
   gap: calc(var(--fit, 1) * 8px) calc(var(--fit, 1) * 20px);
   /* The air round and between the panels follows the screen's scale (O111), so a screen at its
      smallest scale gives the height to what is read (K127). */
-  padding: calc(var(--fit, 1) * 8px) 18px 0;
-  /* The air under the lowest panels is their margin, not this padding: the fit does not see what a
-     scrolling box hides; the kit's fit counts a panel's bottom margin since v0.66.3. */
-  --room-air: calc(var(--fit, 1) * 8px);
+  /* The air under the lowest panels is the fitted root's padding, which the kit counts and the room covers
+     (`--room-air`, ./roomResultFit.css). */
+  padding: calc(var(--fit, 1) * 8px) 18px var(--room-air);
   /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
      reaching over the chat; its scrollbar thin and on hover (K141). */
   overflow-y: auto;
@@ -121,12 +120,6 @@ html[data-sk-view='desktop'] .room-result-guesses,
 html[data-sk-view='desktop'] .room-result-more:not(:has(> .room-panel-body:empty)),
 html[data-sk-view='desktop'] .room-result-next {
   padding: calc(var(--fit, 1) * 6px) 16px;
-}
-
-/* The lowest panels keep the frame's air under them (`--room-air`). */
-html[data-sk-view='desktop'] .round-result--room :is(.room-result-guesses, .room-result-more),
-html[data-sk-view='desktop'] .round-result--room[data-layout='list'] .room-result-placings {
-  margin-bottom: var(--room-air);
 }
 
 /* The first part's parts are the grid's own: the head and the stage across the two columns, the

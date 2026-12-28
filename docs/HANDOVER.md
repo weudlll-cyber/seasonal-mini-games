@@ -50,7 +50,6 @@ For the kit planner:
 All in [BACKLOG.md](BACKLOG.md):
 
 - Kit v0.67 adopted: what is left (Mind Games' round log column outside the fitted root; own measuring the kit does not cover).
-- With the kit rebuild: the 1 px item.
 - Seen at the owner's windows, not closed: Mind Games (icon in flight, ring names, feed note).
 - Nightly findings: Browsers, Sweep, knip.
 - Dependencies: Renovate #47.
