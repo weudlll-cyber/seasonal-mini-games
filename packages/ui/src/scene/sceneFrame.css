@@ -40,7 +40,10 @@
   display: grid;
   gap: var(--sk-space-2);
   padding: var(--sk-space-2);
-  overflow: hidden;
+  /* Clipped, never a scroller: a hidden box still scrolls to what reaches past it (a game's spotlight, a
+     focused or found row), which slid the parts under the phone's input row, and it stood between the
+     viewer's own row and the page, so a phone's page could not hold that row at its edge (kit scroll-box.css). */
+  overflow: clip;
   color: var(--smg-scene-ink);
   background: var(--smg-scene-bg);
   border-radius: var(--sk-radius-card);
