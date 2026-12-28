@@ -13,9 +13,12 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 - Mind Games, 1280 x 630: the rotated seat names at the foot of the ring cross with 31 seats (the ring's design).
 - Mind Games, feed note "All N players are in" and whether a switch's coin should leave its card.
 
-## With the kit rebuild (DECISIONS O317, O319)
+## Expected, not owner questions
 
-- Owner to confirm (amends O208 and T394 for Guess The Number and Safecracker): kit v0.68.0 shows every row of a phone page's list that no fitted screen holds (`scroll-box.css:114-120`), so a scene round's ranking can no longer give way to a floor of rows for the object; the 12 rem object row then cut Guess The Number's studio at 390 x 844 (sweep "too few in sight", O209). Every scene game's phone round now has Seasonal Target's and Bomb Defusal's layout (O227, O239): the object and the input in the first screen, the ranking under them, reached by scrolling the round; `GameWeb.phoneRanking` is gone. Write the decision once confirmed; check in the pictures at 390 x 844 with 30 players.
+- The phone result scrolls with the held own row at the page edge (K261, kit rule).
+- Seasonal Target's phone hint fills the first screen at the 32 px root font (large text on a phone; the page scrolls).
+- Mind Games' result at 1024 x 600 scrolls 5.6 px over at the 0.6 floor with the held own row (K261): the kit's designed fallback, the screen scrolls as a whole there. 1024 x 600 is not an owner window and the result is not the game screen. Nothing changed.
+- KF-21 (kit round 3, not worked around): `--sk-list-shadow-height: 0px` set on the box that carries `sk-scroll-box` does not reach that box's own `::after` (`scroll-box.css:34-38`, `109-123`; our use `sceneFrame.css:93`), so the foot shadow stays.
 
 ## Nightly findings
 
