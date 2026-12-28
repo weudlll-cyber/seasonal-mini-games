@@ -42,6 +42,7 @@ interface MatchState {
 }
 
 interface RoundTimes {
+  readonly status: string;
   readonly endsAt: number | null;
 }
 
@@ -115,7 +116,11 @@ async function untilResult(host: Page, code: string): Promise<void> {
     const state = id === undefined ? null : await call<RoundTimes>(host, `/rounds/${id}/state`);
     const endsAt = state?.endsAt ?? null;
     if (endsAt !== null && Date.now() > endsAt + RESULT_MS) {
-      throw new Error(`${code}: no result within the round's time (it ended at ${endsAt})`);
+      // What the driver's own page shows is the evidence: its picture, address and result boxes.
+      await host.screenshot({ path: `logs/play-driver-${code}.png` });
+      const boxes = await host.getByTestId('result').count();
+      const shown = `${host.url()}, ${String(boxes)} result box(es), round ${state?.status ?? '?'}`;
+      throw new Error(`${code}: no result within the round's time (ended at ${endsAt}; ${shown})`);
     }
     await host.waitForTimeout(2_000);
   }
