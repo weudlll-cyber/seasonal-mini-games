@@ -8,12 +8,13 @@
  *                 the round, starts the next one and closes the match (Mind Games closes its own). The player (1002) guesses
  *                 every 20 s, or picks its card in Mind Games, so that it is not timed out; the
  *                 player who is timed out never guesses. A nightly run plays the day's case (O277).
- * Depends on:     @playwright/test, ./stage
+ * Depends on:     @playwright/test, ./stage, ./pageTrace
  * Used by:        ./script, ../review.spec (`GUESSES`, `hostClicks`)
  * Spec:           docs/spec/09-testing-strategy.md §7; kit HANDBOOK "The played match"
  */
 import type { Page } from '@playwright/test';
 
+import { tracePage, type PageTrace } from './pageTrace.js';
 import { call, gameUrl, openHostConsole } from './stage.js';
 
 const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
@@ -107,7 +108,7 @@ async function guessing(player: Page, code: string, game: string, done: () => bo
 // Waits for the round's result as long as the round can last: its own end time (`endsAt` of the
 // round state, from the match's settings) and the result's pause after it. A round without an end
 // time is waited for until the played match's own limit.
-async function untilResult(host: Page, code: string): Promise<void> {
+async function untilResult(host: Page, code: string, trace: PageTrace): Promise<void> {
   const result = host.getByTestId('result').first();
   for (;;) {
     if (await result.isVisible()) return;
@@ -121,7 +122,7 @@ async function untilResult(host: Page, code: string): Promise<void> {
       const boxes = await host.getByTestId('result').count();
       const shown = `${host.url()}, ${String(boxes)} result box(es), round ${state?.status ?? '?'}`;
       throw new Error(
-        `${code}: no result within the round's time (ended at ${String(endsAt)}; ${shown})`,
+        `${code}: no result within the round's time (ended at ${String(endsAt)}; ${shown}; ${trace.report()})`,
       );
     }
     await host.waitForTimeout(2_000);
@@ -129,8 +130,8 @@ async function untilResult(host: Page, code: string): Promise<void> {
 }
 
 // A guess game: its one round to the end, the next round's start, then the match closed.
-async function twoRounds(host: Page, code: string): Promise<void> {
-  await untilResult(host, code);
+async function twoRounds(host: Page, code: string, trace: PageTrace): Promise<void> {
+  await untilResult(host, code, trace);
   await host.waitForTimeout(RESULT_MS);
   await hostClicks(host, 'create-start');
   await host.waitForTimeout(RESULT_MS);
@@ -155,11 +156,12 @@ export async function drive(
   match: { readonly code: string; readonly game: string },
 ): Promise<void> {
   const { code, game } = match;
+  const trace = tracePage(host);
   await host.goto(gameUrl(`match/${code}`));
   await hostClicks(host, 'start-round');
   await host.keyboard.press('Escape');
   let over = false;
-  const moves = game === 'mind-games' ? series(host, code) : twoRounds(host, code);
+  const moves = game === 'mind-games' ? series(host, code) : twoRounds(host, code, trace);
   void moves
     .catch((error: unknown) => {
       console.log(`${game}: ${String(error)}`);
