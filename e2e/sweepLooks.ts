@@ -80,6 +80,14 @@ const ON_SPLIT_STAGE: IntendedOverlap = {
   decision: 'O97',
 };
 
+// T379 (a): a Mind Games card's frame, drawn behind its button, takes the click on the card's band and
+// counts (they let it through), so the frame is what the pointer meets over a count's text.
+const ON_CARD_COUNTS: IntendedOverlap = {
+  control: '.mg-frame',
+  over: '.mg-count',
+  decision: 'T379',
+};
+
 // O208: on a phone a scene game's stage is a subgrid round the input row, which lies in the
 // stage's middle row; the scene puts nothing there (apps/web/src/round/roundScene.css).
 const ON_SCENE_STAGE: IntendedOverlap = {
@@ -90,7 +98,7 @@ const ON_SCENE_STAGE: IntendedOverlap = {
 
 // A game's intended overlaps on its round's stage: Mind Games' split stage, a scene game's.
 export const stageOverlapsOf = (game: string, scene: boolean): readonly IntendedOverlap[] =>
-  game === 'mind-games' ? [ON_SPLIT_STAGE] : scene ? [ON_SCENE_STAGE] : [];
+  game === 'mind-games' ? [ON_SPLIT_STAGE, ON_CARD_COUNTS] : scene ? [ON_SCENE_STAGE] : [];
 
 // O48: on a phone a panel is a sheet from under the bar to above the input, over the round.
 const DRAWER = '[data-testid="players-drawer"]';
