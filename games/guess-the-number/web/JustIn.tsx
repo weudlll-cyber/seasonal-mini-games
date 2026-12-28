@@ -9,7 +9,7 @@
  *                 newest; each the name ("You" for the viewer), the number (or "a guess" where
  *                 the viewer may not see it), the answer with its arrow and word, and the comment.
  *                 The whole list with the events stays in the platform's Log panel. The viewer's
- *                 own rows are marked (`data-own`) for their tint. Never hidden (O243): where the
+ *                 own rows are marked (`data-own`) by a 1 px outline (./studioLists.css). Never hidden (O243): where the
  *                 studio lacks the height, at least one whole row (O247, the kit's ScrollBox
  *                 `leastRows`), the rest a scroll away in the box (its thin bar showing only while it
  *                 moves). Each row is one line, the
