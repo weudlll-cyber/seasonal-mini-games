@@ -9,7 +9,8 @@
 #                 page as an artifact for one day. It reports and never fails for a finding; no
 #                 pull request runs it and no check requires it. The pictures hold made-up names
 #                 only. A run by hand may choose `mode` standalone (`SMG_PLAY_MODE`, e2e/play.config.ts),
-#                 which the kit's `env` input carries to every step.
+#                 which the kit's `env` input carries to every step, and one `game` (a re-run of
+#                 one case, `SMG_PLAY_GAMES`, through the kit's `command` input).
 # Depends on:     e2e/play.spec.ts, package.json (script `play`)
 # Spec:           docs/spec/09-testing-strategy.md §7
 name: Played match
@@ -24,6 +25,11 @@ on:
         type: choice
         options: [website, standalone]
         default: website
+      game:
+        description: Play only this game (a re-run of one case).
+        type: choice
+        options: [all, guess-the-number, safecracker, bomb-defusal, seasonal-target, mind-games]
+        default: all
 
 permissions:
   contents: read
@@ -32,4 +38,5 @@ jobs:
   play:
     uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@d1d590c906426a3629789b1727196c65c7ee815e # v0.68.0 (d1d590c, release candidate)
     with:
+      command: ${{ (inputs.game != '' && inputs.game != 'all') && format('SMG_PLAY_GAMES={0} pnpm play', inputs.game) || 'pnpm play' }}
       env: ${{ inputs.mode == 'standalone' && 'SMG_PLAY_MODE=standalone' || '' }}

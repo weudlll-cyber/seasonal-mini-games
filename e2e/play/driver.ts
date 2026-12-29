@@ -153,11 +153,12 @@ async function series(host: Page, code: string): Promise<void> {
 // match (the match's answer and the round state's, not the driver's calls) and, for every result
 // it shows, the seconds after the round's end (the `endsAt` of the page's own state answers).
 function measuring(pages: Readonly<Record<string, Page>>, code: string) {
-  const loads = new Map<string, { match: number; state: number }>();
+  const loads = new Map<string, { match: number; state: number; marks: string[] }>();
+  const start = Date.now();
   let endsAt = 0;
   const stops: (() => void)[] = [];
   for (const [name, page] of Object.entries(pages)) {
-    const count = { match: 0, state: 0 };
+    const count = { match: 0, state: 0, marks: [] as string[] };
     loads.set(name, count);
     page.on('response', (r) => {
       const q = r.request();
@@ -166,6 +167,9 @@ function measuring(pages: Readonly<Record<string, Page>>, code: string) {
       if (path.endsWith(`/api/v1/matches/${code}`)) count.match += 1;
       else if (/\/api\/v1\/rounds\/[^/]+\/state$/.test(path)) {
         count.state += 1;
+        count.marks.push(
+          `${String(Math.round((Date.now() - start) / 1000))}s:${String(r.status())}`,
+        );
         void r.json().then(
           (s: RoundTimes) => {
             endsAt = Math.max(endsAt, s.endsAt ?? 0);
@@ -203,7 +207,7 @@ function measuring(pages: Readonly<Record<string, Page>>, code: string) {
     });
     for (const [name, c] of loads)
       console.log(
-        `${code} ${name}: full loads ${String(c.match)} of the match, ${String(c.state)} of the round state`,
+        `${code} ${name}: full loads ${String(c.match)} of the match, ${String(c.state)} of the round state (${c.marks.join(' ')})`,
       );
   };
 }
