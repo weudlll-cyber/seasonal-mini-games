@@ -145,10 +145,10 @@ async function startedRound(): Promise<{ s: Sockets; id: string; opensAt: number
   expect(created.statusCode).toBe(201);
   const id = created.json<{ id: string }>().id;
   const first = await stateOf('player-2', id);
-  // Nobody has entered yet, and the answer already names both match players: the pushes that
+  // Nobody has entered yet, and the answer already names the match's players: the pushes that
   // bring the roster as it grows carry no name, so a page never loads again for one.
   expect(first.roster).toEqual([]);
-  expect(Object.keys(first.names)).toHaveLength(2);
+  expect(Object.keys(first.names)).toEqual(expect.arrayContaining(['p1', 'p2']));
   const { opensAt } = first;
   await sleep(opensAt - Date.now() + 100);
   return { s, id, opensAt };
