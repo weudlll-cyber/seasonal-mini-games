@@ -75,14 +75,15 @@ html[data-sk-view='desktop'] .match-summary {
   --round-pad-block: 0.3rem;
 }
 
-/* The head is held as one box with one paint (a sticky `th` each paints its own cell, and a column's edge at a fraction of
-   a device pixel showed the rows under it as a hairline there). */
+/* The head is held as one box with one paint. A `background` on a `thead` (or on its `th`s) is drawn cell by cell, to
+   each cell's own edge, and a column's edge at a fraction of a device pixel showed what lies under the head as a hairline
+   there; the box-shadow is one box for the whole head (the kit's way for a held own row, scroll-box.css K301). The
+   page's ground, no white strip (O214 N8): the rows scroll under it. */
 .match-summary .round-table thead {
   position: sticky;
   top: 0;
   z-index: 1;
-  /* The page's ground, no white strip (O214 N8): the rows scroll under it. */
-  background: var(--sk-color-background);
+  box-shadow: inset 0 0 0 100vmax var(--sk-color-background);
 }
 
 .match-summary-side {
