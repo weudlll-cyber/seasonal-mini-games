@@ -35,15 +35,43 @@ export interface PartsDeps {
   readonly pool: DbPool;
 }
 
+// The latest round, running or ended, so the page can show its result too.
+async function latestRound(deps: PartsDeps, matchId: string) {
+  const roundId = await currentRoundId(deps.pool, matchId);
+  return roundId === null ? null : await deps.play.rounds.get(roundId);
+}
+
+// The players' cards and the latest round together, then the standings that need both.
+async function cardsAndStandings(deps: PartsDeps, match: MatchRow, keys: readonly string[]) {
+  // The name, a website member's Discord steps (O66) and the figure of every player, drawn
+  // wherever the player is shown (kit K153, O212 K2); the host has a name too.
+  const [cards, round] = await Promise.all([
+    playerCards(deps.pool, [...keys, match.hostId ?? '']),
+    latestRound(deps, match.id),
+  ]);
+  const { names, steps, figures } = cards;
+  const standings = await standingsOf(deps.pool, match, {
+    begun: round !== null,
+    names,
+    steps,
+    figures,
+  });
+  return { cards, round, standings };
+}
+
+// The queries that do not wait for each other run together: after the players, at most five at
+// once (cards, latest round, team standings, series, the match's end), then the standings; a pool
+// of 10 is never taken whole by one load. Same parts, same order, as when they ran one by one.
 export async function publicParts(deps: PartsDeps, match: MatchRow): Promise<MatchPublicParts> {
   const players = await activePlayers(deps.pool, match.id);
   const keys = players.map((p) => p.playerKey);
-  // The name, a website member's Discord steps (O66) and the figure of every player, drawn
-  // wherever the player is shown (kit K153, O212 K2); the host has a name too.
-  const { names, steps, figures } = await playerCards(deps.pool, [...keys, match.hostId ?? '']);
-  // The latest round, running or ended, so the page can show its result too.
-  const roundId = await currentRoundId(deps.pool, match.id);
-  const round = roundId === null ? null : await deps.play.rounds.get(roundId);
+  const [{ cards, round, standings }, teams, series, ended] = await Promise.all([
+    cardsAndStandings(deps, match, keys),
+    teamStandings(deps.pool, match.id),
+    deps.series.state(match),
+    matchEnd(deps.pool, match),
+  ]);
+  const { names, steps, figures } = cards;
   return {
     status: match.status,
     showOnWebsite: match.showOnWebsite,
@@ -57,15 +85,10 @@ export async function publicParts(deps: PartsDeps, match: MatchRow): Promise<Mat
     })),
     connected: [...deps.play.presence.connected(match.id)],
     round: round === null ? null : { id: round.id, status: round.status() },
-    teamStandings: await teamStandings(deps.pool, match.id),
-    standings: await standingsOf(deps.pool, match, {
-      begun: round !== null,
-      names,
-      steps,
-      figures,
-    }),
-    series: await deps.series.state(match),
-    ended: await matchEnd(deps.pool, match),
+    teamStandings: teams,
+    standings,
+    series,
+    ended,
   };
 }
 
@@ -80,9 +103,10 @@ export async function ownParts(
 ): Promise<Omit<MatchOwnParts, 'you'>> {
   const youPlayer = viewer !== null && active.includes(viewer);
   if (!youPlayer) return { youPlayer: false, teamLocked: false, myPrefs: null };
-  return {
-    youPlayer,
-    teamLocked: await teamLocked(deps.pool, match.id, viewer),
-    myPrefs: (await deps.play.prefs.own(match, viewer)) ?? null,
-  };
+  // A game without pre-picks has none to read (`save` refuses them, so no row can exist): no query.
+  const prefs = deps.play.rounds.hasPrefs(match.gameId)
+    ? deps.play.prefs.own(match, viewer)
+    : Promise.resolve(null);
+  const [locked, mine] = await Promise.all([teamLocked(deps.pool, match.id, viewer), prefs]);
+  return { youPlayer, teamLocked: locked, myPrefs: mine ?? null };
 }

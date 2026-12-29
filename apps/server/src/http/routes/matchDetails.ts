@@ -64,21 +64,27 @@ export async function matchDetails(
   // one, and what a push before them changed is in what is read next.
   const counters = deps.play.pushes.of(match.id).counters(viewer);
   const parts = await publicParts(deps, match);
-  const own = await ownParts(
-    deps,
-    match,
-    viewer,
-    parts.players.map((p) => p.playerKey),
-  );
+  // What needs the players (the viewer's own parts), the host's defaults and the match's numbers
+  // do not wait for each other: at most four queries at once after the public parts' five.
   const youHost = viewer !== null && viewer === match.hostId;
+  const [own, nextRoundDefaults, numbers] = await Promise.all([
+    ownParts(
+      deps,
+      match,
+      viewer,
+      parts.players.map((p) => p.playerKey),
+    ),
+    youHost ? deps.settings.view(`game.${match.gameId}`, []) : Promise.resolve(null),
+    deps.play.numbers.ready(match.id),
+  ]);
   const details = {
     ...summaryOf(match),
     ...parts,
     ...own,
     youHost,
-    nextRoundDefaults: youHost ? await deps.settings.view(`game.${match.gameId}`, []) : null,
+    nextRoundDefaults,
     frames: { ...counters, own: own.youPlayer ? counters.own : null },
   };
   // Players by their number in the match; `you` is the viewer's own (T104).
-  return forViewer(details, await deps.play.numbers.ready(match.id), viewer);
+  return forViewer(details, numbers, viewer);
 }
