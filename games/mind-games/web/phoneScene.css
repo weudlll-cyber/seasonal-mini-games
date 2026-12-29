@@ -7,7 +7,8 @@
  *                 on a felt surface the width of the screen, the flights between the cards, the
  *                 choice's line, "Hide my switches", and the feed's head and lines above the chat
  *                 strip. No figures, no names, no standings (the Players panel and the result carry
- *                 them), no oval and no overlay, no bordered box. ./table.css holds what both
+ *                 them), no oval and no overlay, no bordered box; the phase strip stands in by the
+ *                 table's own inset. ./table.css holds what both
  *                 scenes share and, under `data-scene="oval"` or the picture, the desktop's.
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
@@ -19,6 +20,13 @@
      phone the stage's height is the content's own and nothing is cut. */
   overflow: clip;
   padding: var(--sk-space-1) 0;
+}
+
+/* The strip (the tabs and the status line under them) stands in from the stage's edge by the inset of the table's felt
+   (4 px margin, 4 px padding), so it does not sit on the edge the cards inside the stage keep clear of. In pixels
+   for the same reason as the gaps below. */
+.mg-stage[data-scene='phone'] > :first-child {
+  padding-inline: 8px;
 }
 
 /* The scene takes the height the stage is given, and the kit's fit scales its table into it: where the main area needs the

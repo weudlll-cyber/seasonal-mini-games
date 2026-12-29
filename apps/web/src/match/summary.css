@@ -120,6 +120,12 @@ html[data-sk-view='desktop'] .match-summary-standings:empty + .match-summary-sid
   text-overflow: ellipsis;
 }
 
+/* A phased match's rounds in the game's words: the numbers stand in by 1.5 em, like the round history's list
+   (the browser's 40 px left a quarter of a phone's width empty). */
+.match-summary-rounds {
+  padding-inline-start: 1.5em;
+}
+
 /* A phone: tighter. */
 html[data-sk-view='phone'] .match-summary {
   padding: var(--sk-space-2);
