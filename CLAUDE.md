@@ -1,6 +1,6 @@
 # CLAUDE.md — Working rules for this repository
 
-The rules that hold for every Seasonal project (language, branches and merges, CI, faults, reports, security, hygiene) are the kit's [HANDBOOK](https://github.com/weudlll-cyber/seasonal-kit/blob/d1d590c906426a3629789b1727196c65c7ee815e/docs/HANDBOOK.md) (`docs/HANDBOOK.md`, read it from the pinned kit commit, v0.68.0 (d1d590c, release candidate); DECISIONS O301). This file keeps only what is Mini Games' own.
+The rules that hold for every Seasonal project (language, branches and merges, CI, faults, reports, security, hygiene) are the kit's [HANDBOOK](https://github.com/weudlll-cyber/seasonal-kit/blob/994688dbe78404588ea7b9f5e21eb4cf84bfa80e/docs/HANDBOOK.md) (`docs/HANDBOOK.md`, read it from the pinned kit commit, v0.68.0 (994688d, the tag); DECISIONS O301). This file keeps only what is Mini Games' own.
 
 Taking over from another session: read [docs/HANDOVER.md](docs/HANDOVER.md) first (state, plan, hold rule).
 
@@ -31,6 +31,7 @@ Taking over from another session: read [docs/HANDOVER.md](docs/HANDOVER.md) firs
 - The command guard (`.claude/hooks/command-guard.mjs`, tested by `e2e/commandGuard.check.ts`) refuses a command that changes state and has `&&`, `||`, `;`, a pipe or more than one command line, and refuses `git worktree`, forced pushes and history rewrites. Read-only commands may be chained (O305).
 - After a change: the unit tests of the touched files, typecheck, lint, and the changed part on one screen in one window (HOW-TO-CHECK has the commands). Never a full local `pnpm verify` or full local e2e; the proof of a task is the draft PR's CI run on the last push.
 - Once at the end, for a change that can alter a screen: the touched screens at the owner's windows (1280x630 and 1279x663 at DPR 1.5, 390x844), pictures looked at full size, with the hardest data (longest names, most players, largest numbers). A played match only where the change can have altered what it shows (O304).
+- A kit round or tag (2026-12-29): the work is the re-pin (manifests, workflows, CLAUDE.md, HANDOVER, lockfile with the tarball's checksum, the ops pin at a tag), CI and CodeQL, and the checks of what that round touched. No Sweep, played match or Browsers for it.
 - Read the last nightly runs before an order's other work (`gh run list --workflow <file> --branch master`); anything red goes on the fault list.
 - Long logs go to the git-ignored `logs/` folder; read only the failing part. Test runs print failures only (`--reporter=dot`).
 
