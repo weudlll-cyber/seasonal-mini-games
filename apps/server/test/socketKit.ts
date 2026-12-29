@@ -137,6 +137,7 @@ export async function listening(harness: Harness) {
   const io = attachGateway(built.fastify.server, {
     pool: harness.pool,
     play: built.runtime.play,
+    series: built.runtime.series,
     limits: built.runtime.limits,
     chat: built.chat,
     cookieName: built.cookieName,

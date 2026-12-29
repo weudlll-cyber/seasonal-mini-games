@@ -5,11 +5,11 @@
  *
  * Responsibility: the first call for a key runs at once; calls for that key in the following
  *                 window are folded into one call at the window's end, so the last change is
- *                 never lost. The gateway sends "match changed" this way: a thousand players
- *                 entering a match would otherwise make every page reload it a thousand times
- *                 (found by the 1 000-player load check). Timers never keep the process alive.
+ *                 never lost. The match's pushes are built this way: a thousand players
+ *                 entering a match would otherwise make a thousand builds (found by the
+ *                 1 000-player load check). Timers never keep the process alive.
  * Depends on:     nothing
- * Used by:        ./gateway
+ * Used by:        ./matchPublisher
  * Spec:           docs/spec/06-data-model-api-realtime.md §4; docs/spec/09-testing-strategy.md §5
  */
 

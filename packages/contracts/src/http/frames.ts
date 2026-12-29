@@ -15,7 +15,9 @@
  *                 puts a push on a held view, so the held view equals a state answer. A state
  *                 answer carries the counters the page continues from (`FrameCounters`). The
  *                 event `s` is not the counter: Frost's `late` frames repeat earlier seqs and a
- *                 phased round's own frames share the release seq.
+ *                 phased round's own frames share the release seq. The match has the same kind of
+ *                 counters (`MatchCounters`, section 13), judged by the same `frameStep`; `stepMatch`
+ *                 applies a `match` push to the held match.
  * Depends on:     nothing
  * Used by:        ./play, ../index, apps/server (realtime), apps/web
  * Spec:           docs/notes/live-loads.md section 11; docs/spec/06-data-model-api-realtime.md §4.4
@@ -42,6 +44,15 @@ export interface ViewPush {
   readonly full?: true;
 }
 
+// The match's counters (live-loads note, section 13): the epoch of the server's record of the
+// match, the room's count (the match revision: every pushed change is one) and the viewer's own
+// count. `own` is null for a viewer who is not a player of the match.
+export interface MatchCounters {
+  readonly e: string;
+  readonly room: number;
+  readonly own: number | null;
+}
+
 export type FrameStep = 'apply' | 'stale' | 'gap';
 
 // A frame against what the page holds on its channel: `held` is null before the first load.
@@ -52,6 +63,30 @@ export function frameStep(
   if (held === null || held.e !== frame.e) return 'gap';
   if (frame.n <= held.n) return 'stale';
   return frame.n === held.n + 1 ? 'apply' : 'gap';
+}
+
+// A `match` push against the match a page holds: the next one is applied (the parts it carries
+// replace the held ones, each whole, and the held count moves), one already held is stale, a
+// missed one, another epoch or an own push with no own count held is a gap (one full load).
+export type MatchStepResult<M> =
+  | { readonly kind: 'apply'; readonly match: M }
+  | { readonly kind: 'stale' }
+  | { readonly kind: 'gap' };
+
+export function stepMatch<M extends { readonly frames: MatchCounters }>(
+  held: M,
+  push: {
+    readonly ch: 'room' | 'own';
+    readonly e: string;
+    readonly n: number;
+    readonly set: object;
+  },
+): MatchStepResult<M> {
+  const count = held.frames[push.ch];
+  const step = frameStep(count === null ? null : { e: held.frames.e, n: count }, push);
+  if (step !== 'apply') return { kind: step };
+  const frames = { ...held.frames, [push.ch]: push.n };
+  return { kind: 'apply', match: { ...held, ...push.set, frames } };
 }
 
 type View = Readonly<Record<string, unknown>>;

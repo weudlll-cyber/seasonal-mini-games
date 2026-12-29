@@ -41,6 +41,7 @@ export async function startServer(
   const io = attachGateway(app.fastify.server, {
     pool,
     play: app.runtime.play,
+    series: app.runtime.series,
     limits: app.runtime.limits,
     chat: app.chat,
     cookieName: app.cookieName,

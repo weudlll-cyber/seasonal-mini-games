@@ -21,7 +21,7 @@
  */
 import type { SettingsDocumentView } from './admin.js';
 import type { MatchStandingView } from './boards.js';
-import type { FrameChannel, FrameCounters, ViewPush } from './frames.js';
+import type { FrameChannel, FrameCounters, MatchCounters, ViewPush } from './frames.js';
 import type { PlayerStepView } from './session.js';
 import type { SeasonName, TeamName } from './teams.js';
 
@@ -111,6 +111,36 @@ export interface MatchDetailsView extends MatchSummaryView {
     readonly played: number;
     readonly nextAt: number | null;
   } | null;
+  // The counters this answer continues from: the next `match` push on a channel is its `n` + 1
+  // (./frames; live-loads note, section 13).
+  readonly frames: MatchCounters;
+}
+
+// The parts of the details every watcher shares, and the viewer's own (`you` is their number in
+// the match), pushed when they change; `youHost` and `nextRoundDefaults` stay in the full load.
+export type MatchPublicKey =
+  | 'status'
+  | 'showOnWebsite'
+  | 'host'
+  | 'players'
+  | 'connected'
+  | 'round'
+  | 'teamStandings'
+  | 'standings'
+  | 'series'
+  | 'ended';
+export type MatchOwnKey = 'you' | 'youPlayer' | 'teamLocked' | 'myPrefs';
+export type MatchPublicParts = Pick<MatchDetailsView, MatchPublicKey>;
+export type MatchOwnParts = Pick<MatchDetailsView, MatchOwnKey>;
+
+// The `match` message: the match's code, the channel (`room` for every watcher, `own` for one
+// player), the epoch, the channel's count, and the parts that changed, each whole.
+export interface MatchPushView {
+  readonly code: string;
+  readonly ch: 'room' | 'own';
+  readonly e: string;
+  readonly n: number;
+  readonly set: Readonly<Partial<MatchPublicParts & MatchOwnParts>>;
 }
 
 // A player's inactivity deadlines (O71), absolute server times like `cooldownEndsAt`: the

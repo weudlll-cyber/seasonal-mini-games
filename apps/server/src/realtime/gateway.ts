@@ -20,12 +20,13 @@
  *                 one delay old and numbered by its release sequence (04 §4.8 rule 5); its
  *                 committed batches send only each player's own events; a refused pre-pick is
  *                 told to its player alone (`prefs.refused`).
- *                 "Match changed" goes out at most once a second per match (./perKeyAtMost),
- *                 also when a round ends or is aborted, so pages load the new standings.
+ *                 A match's change goes out as a `match` push with the changed parts and a
+ *                 counter, at most one build a second per match (./matchOut, ./matchPublisher),
+ *                 also when a round ends or is aborted (the new standings).
  *                 Chat events go to `chat:<roomId>` as `chat` frames (ChatEventView).
  *                 Adapted from Bingo's gateway.ts.
  * Depends on:     socket.io, @fastify/cookie (parse), node:http, ../auth/*, ../match/*,
- *                 ./gatewayTypes, ./intents, ./inOrder, ./perKeyAtMost, ./roomFrames, ./roundOut
+ *                 ./gatewayTypes, ./intents, ./inOrder, ./matchOut, ./roomFrames, ./roundOut
  * Used by:        ../main, test/*
  * Spec:           docs/spec/06-data-model-api-realtime.md §4; docs/spec/04-software-architecture.md §4.8, §5.2
  */
@@ -39,7 +40,7 @@ import type { LiveRound } from '../round/liveRound.js';
 import type { GatewayDeps, IntentContext, SocketData } from './gatewayTypes.js';
 import { inOrder } from './inOrder.js';
 import { envelopeOf, guessIntent, handleIntent, type IntentType } from './intents.js';
-import { perKeyAtMost } from './perKeyAtMost.js';
+import { matchOut } from './matchOut.js';
 import { roomFrames } from './roomFrames.js';
 import { roomOut, sendCommitted, sendReleased } from './roundOut.js';
 
@@ -88,11 +89,10 @@ export function attachGateway(server: HttpServer, deps: GatewayDeps): Server {
   deps.play.prefs.onRefused((matchId, key, refused) => {
     play.to(`match:${matchId}:player:${key}`).emit('prefs.refused', refused);
   });
-  // At most one "match changed" a second per match: every page reloads the match on it, and
-  // a thousand players entering would otherwise mean a thousand reloads per page.
-  deps.play.onMatchChanged(
-    perKeyAtMost(1_000, (matchId) => play.to(`match:${matchId}`).emit('match', { matchId })),
-  );
+  // A match's change goes out as one `match` push with the changed parts, built once, at most
+  // once a second per match (a thousand players entering fold into one), ./matchPublisher.
+  const matches = matchOut(play, { play: deps.play, series: deps.series, pool: deps.pool });
+  deps.play.onMatchChanged(matches.changed);
   return io;
 }
 
@@ -135,7 +135,7 @@ function connect(socket: Socket, deps: GatewayDeps): void {
     for (const [matchId, key] of ctx.data.rooms)
       if (key !== null) {
         deps.play.presence.leave(matchId, key);
-        deps.play.changed(matchId);
+        deps.play.changed(matchId, { why: 'presence', who: key });
       }
     ctx.data.rooms.clear();
   });

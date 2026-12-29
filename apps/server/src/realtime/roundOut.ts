@@ -110,7 +110,7 @@ export function sendCommitted(
   hostOut(play, round, frames.host, numbers);
   // A round's end changes the match: its standings and team standings (02 §9).
   if (events.some((e) => e.type === 'RoundEnded' || e.type === 'RoundAborted')) {
-    match.changed(round.matchId);
+    match.changed(round.matchId, { why: 'ended' });
   }
 }
 

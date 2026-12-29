@@ -194,7 +194,7 @@ function registerHostRoutes(app: FastifyInstance, deps: MatchRouteDeps): void {
     if (match === null) return reply;
     const result = await setShowOnWebsite(deps.pool, match, body.data.show);
     if (result !== 'done') return reply.status(409).send({ code: result });
-    deps.play.changed(match.id);
+    deps.play.changed(match.id, { why: 'website' });
     return reply.status(204).send();
   });
 }

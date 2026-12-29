@@ -98,7 +98,7 @@ export class SeriesRunner {
          AND NOT EXISTS (SELECT 1 FROM smg.scheduled_actions a WHERE a.round_id = r.id AND a.kind = 'match_autostart')`,
       [round.id, { matchId: match.id, close } satisfies Due, series.pauseMs],
     );
-    this.play.changed(match.id);
+    this.play.changed(match.id, { why: 'series' });
   }
 
   // The scheduler's due action: runs only if nothing ran it before (the host's click).
