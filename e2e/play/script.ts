@@ -82,7 +82,7 @@ export function demoScript(game: string, driver: Page): PlayScript {
     start: async (pages) => {
       const player = pages['player'];
       if (player === undefined) throw new Error('the script has no player');
-      await drive(driver, player, { code: await code(), game });
+      await drive(driver, player, { code: await code(), game }, pages);
     },
     phase: async (pages) => {
       const host = pages['host'];

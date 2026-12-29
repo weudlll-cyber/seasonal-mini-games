@@ -8,13 +8,15 @@
  *                 the round, starts the next one and closes the match (Mind Games closes its own). The player (1002) guesses
  *                 every 20 s, or picks its card in Mind Games, so that it is not timed out; the
  *                 player who is timed out never guesses. A nightly run plays the day's case (O277).
+ *                 It also says in the log, per watched page, the full loads of the match and the
+ *                 delay from a round's end to its result (the live loads' report, no check).
  * Depends on:     @playwright/test, ./stage
  * Used by:        ./script, ../review.spec (`GUESSES`, `hostClicks`)
  * Spec:           docs/spec/09-testing-strategy.md §7; kit HANDBOOK "The played match"
  */
 import type { Page } from '@playwright/test';
 
-import { call, gameUrl, openHostConsole } from './stage.js';
+import { DRIVER_HEADER, call, gameUrl, openHostConsole } from './stage.js';
 
 const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
 const turned = <T>(all: readonly T[], n: number): T[] => [...all.slice(n), ...all.slice(0, n)];
@@ -147,14 +149,75 @@ async function series(host: Page, code: string): Promise<void> {
   }
 }
 
+// For the report of the live loads only (no check): each watched page's own full loads during the
+// match (the match's answer and the round state's, not the driver's calls) and, for every result
+// it shows, the seconds after the round's end (the `endsAt` of the page's own state answers).
+function measuring(pages: Readonly<Record<string, Page>>, code: string) {
+  const loads = new Map<string, { match: number; state: number }>();
+  let endsAt = 0;
+  const stops: (() => void)[] = [];
+  for (const [name, page] of Object.entries(pages)) {
+    const count = { match: 0, state: 0 };
+    loads.set(name, count);
+    page.on('response', (r) => {
+      const q = r.request();
+      if (q.method() !== 'GET' || q.headers()[DRIVER_HEADER] !== undefined) return;
+      const path = new URL(r.url()).pathname;
+      if (path.endsWith(`/api/v1/matches/${code}`)) count.match += 1;
+      else if (/\/api\/v1\/rounds\/[^/]+\/state$/.test(path)) {
+        count.state += 1;
+        void r.json().then(
+          (s: RoundTimes) => {
+            endsAt = Math.max(endsAt, s.endsAt ?? 0);
+          },
+          () => undefined,
+        );
+      }
+    });
+    let shown = false;
+    const timer = setInterval(() => {
+      void page
+        .locator('[data-testid="result"], [data-testid="mind-result"]')
+        .first()
+        .isVisible()
+        .then(
+          (now) => {
+            if (now && !shown && endsAt > 0) {
+              const late = Math.round((Date.now() - endsAt) / 100) / 10;
+              console.log(
+                `${code} ${name}: the result was shown ${String(late)} s after the round's end`,
+              );
+            }
+            shown = now;
+          },
+          () => undefined,
+        );
+    }, 250);
+    stops.push(() => {
+      clearInterval(timer);
+    });
+  }
+  return () => {
+    stops.forEach((stop) => {
+      stop();
+    });
+    for (const [name, c] of loads)
+      console.log(
+        `${code} ${name}: full loads ${String(c.match)} of the match, ${String(c.state)} of the round state`,
+      );
+  };
+}
+
 // Starts the match and plays it beside the watching loop; a move that fails is said in the log,
 // and the loop then reports the phase that never came.
 export async function drive(
   host: Page,
   player: Page,
   match: { readonly code: string; readonly game: string },
+  pages: Readonly<Record<string, Page>> = {},
 ): Promise<void> {
   const { code, game } = match;
+  const report = measuring(pages, code);
   await host.goto(gameUrl(`match/${code}`));
   await hostClicks(host, 'start-round');
   await host.keyboard.press('Escape');
@@ -166,6 +229,7 @@ export async function drive(
     })
     .finally(() => {
       over = true;
+      setTimeout(report, 5_000);
     });
   void guessing(player, code, game, () => over).catch(() => undefined);
 }
