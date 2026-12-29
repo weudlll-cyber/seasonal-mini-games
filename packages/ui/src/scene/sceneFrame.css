@@ -98,7 +98,6 @@
 .smg-scene-row {
   min-height: var(--smg-scene-row);
   padding: 0.1rem 0.35rem;
-  border-radius: var(--sk-radius);
   font-size: var(--sk-font-size-small);
   line-height: 1.3;
 }
@@ -145,6 +144,8 @@
   color: var(--smg-scene-gold-ink);
   /* An image, so the kit's opaque ground under the held row stays (a colour is overpainted). */
   background-image: linear-gradient(var(--smg-scene-gold), var(--smg-scene-gold));
+  /* Rounded here only: on every row it would curve the kit's divider hairline at both ends. */
+  border-radius: var(--sk-radius);
   font-weight: var(--sk-font-weight-strong);
 }
 
