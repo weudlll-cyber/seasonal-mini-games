@@ -1,0 +1,327 @@
+# Live loads: what every push carries and what every page reloads
+
+## Purpose
+
+This note records, as facts with file and line, how the live layer of Seasonal Mini Games works today across all five games (Guess the Number, Safecracker, Bomb Defusal, Seasonal Target, Mind Games): every socket push and what it carries, every page load a push triggers and what it costs the server, every place a page reloads what the push already carries, every mitigation that exists only because of that, and what a page needs on first load and after a reconnect. It also answers why the series runner created Mind Games round 2 late.
+
+It is the input for the rebuild spec of the live layer (written separately by the planner). It contains no design and no code change. Where a claim comes from reading code it says so ("code"); where only a trace of a played match could show it, it says so ("trace needed"). Costs are counted from the code, not measured.
+
+Read at branch `chore/kit-0.68.0` (HEAD 8976e568). Paths are relative to the repository root; line numbers will move.
+
+The live layer is one layer for all five games: the four guess games share `@smg/guess-engine` (their `views.ts` import `boardOf`, `othersGuesses`, `ownGuesses`, `resultGuesses`), Mind Games is the one phased game (`delayedRoom`, series). The web side of every game is pure rendering of `state.game`: the only file under `games/*/web` that mentions a socket, `api(` or a timer is `games/bomb-defusal/web/bombClock.ts` (a clock), so no game screen loads or listens by itself. Everything below on the web side therefore holds for every game.
+
+---
+
+## 1. Every socket push and what it carries
+
+One Socket.IO namespace `/play` (`apps/server/src/realtime/gateway.ts:47-98`), WebSocket only. Rooms a socket is in: `session:<id>` (joined at connect, gateway.ts:174), `match:<matchId>` (public), `match:<matchId>:player:<key>` (own), `match:<matchId>:host`, `chat:<roomId>`.
+
+| Event             | Where sent                                                                                                 | Room (audience)                          | Payload                                                                                                                                               | Rate / merging                                                                                                                                                                                                                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `events` (public) | gateway.ts:78-80 (`toRoom`), from `sendCommitted` gateway.ts:117-123 and `sendReleased` gateway.ts:152-155 | `match:<id>`, every watcher incl. guests | `{ roundId, s, events[] }`, `late: true` for Frost's released events. Each event `{ s, at, event }`, players named by match number (`toPublic`, T104) | Merged per round over `SMG_ROOM_FRAME_MS` (default 100 ms, `config/env.ts:28`, `:110`): first frame at once, the rest of the window as one frame (`realtime/roomFrames.ts:35-58`, window = `perKeyAtMost`). A `late` frame is never merged (roomFrames.ts:45). |
+| `events` (own)    | gateway.ts:124-128                                                                                         | `match:<id>:player:<key>`, one player    | `{ roundId, events[] }` (no `s` on the frame; each event has `s`). The player's private game events (feedback, individual hints)                      | One per committed batch that has events for that player. Not merged.                                                                                                                                                                                           |
+| `events` (host)   | gateway.ts:129-133 and 156-160                                                                             | `match:<id>:host`                        | `{ roundId, events[] }`, the game's host-audience events                                                                                              | One per committed batch (guess games) / per release (phased).                                                                                                                                                                                                  |
+| `match`           | gateway.ts:94-96                                                                                           | `match:<id>`                             | `{ matchId }` only (no change description)                                                                                                            | At most one per second per match, the first at once, calls inside the window folded into one at its end (`realtime/perKeyAtMost.ts:16-33`, window `1_000` at gateway.ts:95).                                                                                   |
+| `prefs.refused`   | gateway.ts:89-91                                                                                           | `match:<id>:player:<key>`                | `{ roundIndex, code }`                                                                                                                                | Once per refused pre-pick at a phased round's opening (`match/prefs.ts:154-162`).                                                                                                                                                                              |
+| `chat`            | gateway.ts:81                                                                                              | `chat:<roomId>`                          | a full `ChatEventView` (message, deleted, room)                                                                                                       | Per chat event. Applied by the page without a reload (see 3.5).                                                                                                                                                                                                |
+
+Who triggers `match` ("match changed"): everything that calls `Play.changed(matchId)` (`match/play.ts:111-113`). That is:
+
+- `Play.join` after a player joined (play.ts:134); `createRound` (play.ts:168); `startRound` when teams were placed (play.ts:221); `chooseTeam` (play.ts:233); `leave`/`kick` via `departed` (play.ts:254); `close` (play.ts:290).
+- The gateway itself: a committed batch that contains `RoundEnded` or `RoundAborted` (gateway.ts:135-137); a socket joining a match room as a player (`intents.ts:219`, presence enter) or leaving it (`intents.ts:232`, presence leave); a socket disconnecting from a room as a player (gateway.ts:197-203).
+- `SeriesRunner.roundEnded` after it wrote the next step (`match/series.ts:101`), i.e. a second `match` for every ended Mind Games round, about a second after the one of gateway.ts:136 (the one-per-second window folds them into a trailing one).
+- `http/routes/adminRounds.ts:146`, `http/routes/matches.ts:197` (website switch).
+- A listener in `dev/quickTest.ts:146-156` runs on every `changed` of a Quick Test match and does one `currentRoundId` query (it is not behind the one-per-second cap, since `Play.changed` calls every listener, play.ts:111-113; only the gateway's listener is wrapped).
+
+What the committed events are (all games). Platform events (`packages/domain/src/round/types.ts:118-197`): `RoundCreated`, `CountdownStarted`, `RoundOpened`, `GuessAccepted`, `Game`, `SpecialFired`, `CooldownChanged`, `PlayerSolved`, `RoundEnded` (with results), `RoundAborted`, `MarginNoted`, `PlayerTimedOut`, `HeldDelivered`, `PlayerEntered`, `MemberChanged`. Their public form (`round/views.ts:167-183` `roomForm`): `GuessAccepted` is reduced to `{ playerKey, receiveSeq, cooldownEndsAt }`, a `Game` event goes to the room only if its audience is `room`, `RoundEnded` is `{ ...event, result }` where `result` is the game's whole result view (secrets after the end), every other event goes out whole. Private `Game` events go to `player:<key>` or `host` (round/views.ts:212-236 `framesOf`). Under Frost the room gets only the `s` of a held event and the event itself at its release (views.ts:221-224).
+
+Per game, what the game puts into those frames (game events with their audience):
+
+- Guess the Number: the engine's `FeedbackGiven` (own, with value, feedback, comment) and `GuessFed` (room, with player, guess count, value, feedback, comment) per accepted guess (golden file `games/guess-the-number/src/golden.recorded.jsonl:5`; the other three guess games use the same engine, not re-verified one by one); `HintGiven` (room, or own in individual mode), `NumbersRemoved` (room), `RangeHalved` (room, or own) (`games/guess-the-number/src/specials.ts:48-100`).
+- Safecracker: engine events as above; `HintGiven` (room / own), `DigitsFallen` (room) (`games/safecracker/src/specials.ts:35-53`).
+- Bomb Defusal: engine events as above; `HintGiven` (room / own), `WiresHarmless`, `HarmlessOver` (room) (`games/bomb-defusal/src/specials.ts:40-58`).
+- Seasonal Target: engine events as above; `HintGiven` (room / own), `AreaHalved` (room / own), `CellsFell` (room) (`games/seasonal-target/src/specials.ts:103-158`).
+- Mind Games (phased): `ChoiceMade` (own: playerKey, choice, from, hidden, hide) and `ChoiceFed` (room) per choice (`games/mind-games/src/rules.ts:67-88`). The room never gets `GuessAccepted`, `MemberChanged`, `HeldDelivered` (round/views.ts:189-198 `phasedPublic`).
+
+Phased delivery (Mind Games), the part that differs:
+
+- `sendCommitted` skips the room for a phased round (gateway.ts:123 `if (!round.phased)`) and sends only each player's own events, renumbered with the delayed room's release sequence (`round/liveRound.ts:81-87` `ownFrames`; `frame.s` is undefined on those frames).
+- The room's and host's frames come from `DelayedRoom` (`round/delayedRoom.ts`): lifecycle events (countdown, open, end) are released at once when committed (delayedRoom.ts:108-110, `phasedPublic` default branch `delayed: false`); `ChoiceFed` and `PlayerEntered` are held for `viewDelayMs` and released by a once-a-second tick (delayedRoom.ts:28, :64-66), plus exact timers in the last two seconds before `endsAt` (delayedRoom.ts:133-146). The round's end flushes everything held and then sends the end's own form (delayedRoom.ts:100-105). The release goes through the same `toRoom` merge (gateway.ts:85-87 -> 152-155).
+- Order inside `gameRunner`: the delayed room sees a batch first, then the commit listeners (gameRunner.ts:152-156). So the room's `RoundEnded` frame is sent before `match.changed` (gateway.ts:136).
+
+---
+
+## 2. Every page load a push triggers, endpoint and server cost
+
+Two hooks, mounted once per match page (`apps/web/src/match/MatchPage.tsx:75-76`): `useMatch` and `useRound`, plus `useSteadyRound` on top. Every page of every viewer (player, host, spectator, guest, the embed host page) does this; there is no server-side per-viewer subscription state beyond the rooms.
+
+| Trigger                                                                      | Page action                                                                                | Endpoint                       | Code                                                                                                          |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| any `events` frame for the shown round (public, own or host)                 | reload the round state 250 ms later, at most four per second (`debounce.keep`, first wins) | `GET /api/v1/rounds/:id/state` | `web/src/live/useRound.ts:148-153`, `FRAME_DEBOUNCE_MS` :52                                                   |
+| `connect` / reconnect of the socket                                          | reload the round state at once                                                             | same                           | useRound.ts:154-158                                                                                           |
+| mount, or the round id changes                                               | reload the round state                                                                     | same                           | useRound.ts:143-147                                                                                           |
+| a state that has Frost's delay and is open                                   | one more state load after `frostDelayMs + 250`                                             | same                           | useRound.ts:137-142, :54                                                                                      |
+| a state that is `countdown`                                                  | one more state load `opensAt + 750 ms`                                                     | same                           | useRound.ts:173-189, :56                                                                                      |
+| a refused / failed state load (429, 5xx, no answer)                          | retry 1 s later                                                                            | same                           | useRound.ts:113-115, `retry.ts:22,34-37`                                                                      |
+| own guess answered (`useAct`)                                                | reload the round state (the caller's own, in addition to the debounced one)                | same                           | `web/src/round/InputRow.tsx:98-109` (:105)                                                                    |
+| `match` event                                                                | reload the match                                                                           | `GET /api/v1/matches/:code`    | `web/src/live/useMatch.ts:67-73`                                                                              |
+| `connect` / reconnect                                                        | `match.watch` intent, then reload the match                                                | intent + same                  | useMatch.ts:60-71                                                                                             |
+| state says the round is over and the match does not yet                      | one match reload per ended round                                                           | same                           | `web/src/live/useSteadyRound.ts:34-38`                                                                        |
+| join / leave / host menu / waiting area / website switch / saving a pre-pick | `refresh()` = reload match and round state; pre-pick save reloads the match                | both                           | MatchPage.tsx:150-153, `match/GamePrefs.tsx:65`, `JoinLeave.tsx:44`, `HostMenu.tsx:150`, `WaitingArea.tsx:70` |
+| a refused load / watch                                                       | retry 1 s later                                                                            | same                           | useMatch.ts:52, :63                                                                                           |
+
+Every load of either endpoint goes through `oneAtATime` per hook instance (`web/src/live/oneAtATime.ts:15-35`): at most one in flight, at most one more queued behind it. So per page at most two round-state requests and two match requests are in flight at a time, and a page asks for as many as the frames and `match` events let it (4/s for the state, 1/s for the match, by the two caps).
+
+### 2.1 Cost of `GET /api/v1/rounds/:id/state` (`http/routes/rounds.ts:147-166`)
+
+- Request hook (every `/api/` request, `auth/sessionPlugin.ts:98-117`): `findSession`, one `UPDATE smg.sessions ... RETURNING` with three subselects (`auth/sessions.ts:115-132`): one write and one pool query per request. It runs before the rate check (sessionPlugin.ts:101 then :107-111), so a request refused with 429 has already cost this query. The per-session limit is 120 calls a minute (`auth/rateRules.ts:24`), i.e. two a second.
+- `rounds.get` (in memory for a live round; `round/rounds.ts:227-241` loads from the database only for a round not in memory).
+- `viewOf(round, viewer)` -> `roundView` (`round/views.ts:114-151`): in memory, per viewer. Platform part with the whole roster (`rosterPart` :41-66, every player) plus the game's own view for that viewer (`views.player` / `views.spectator`).
+  - Guess games (`packages/guess-engine/src/views.ts:40-70`, `board.ts:109-139`): `othersGuesses` flattens every player's guesses, sorts them all and keeps the newest 60; `boardOf` rates every player over all their guesses and sorts. Work grows with total guesses of the round, per viewer, per load, on the one Node event loop.
+  - Mind Games (`games/mind-games/src/views.ts:111-143`): `linesBefore`, `finalsBefore` and `seatsBefore` scan all moves of the round per viewer per load.
+  - Secrets: the views take the viewer and the release cut (Frost's or the phased room's), and `role: 'result'` with the results/secrets only once the round is `ended` and announced (`round/views.ts:125-139`). Filtering is therefore per viewer inside the view code, not cached across viewers.
+- `playerCards(pool, rosterKeys)` (`match/playerCards.ts:49-73`): one query (`accounts WHERE id = ANY(...)`) for every rostered player's name, figure and steps. It is read again on every load although names and figures do not change during a round.
+- `numbers.ready` (in memory after the first load; `match/publicIds.ts:88-90`), then `forViewer` -> `toPublic`, a recursive walk of the whole answer replacing every account key by the player's number (publicIds.ts:28-41), per viewer.
+- So: 2 pool queries (session, cards; 1 for a guest without account keys) plus CPU that grows with players and guesses.
+
+### 2.2 Cost of `GET /api/v1/matches/:code` (`http/routes/matches.ts:106-110` -> `http/routes/matchDetails.ts:75-119`)
+
+All sequential awaits on the one pool. For a signed-in player in a guess game, counted from the code:
+
+1. session `UPDATE` (hook)
+2. `findMatch` (matches.ts:70)
+3. `activePlayers` (matchDetails.ts:81)
+4. `playerCards` for all players + host (:85)
+5. `currentRoundId` (:87)
+6. `teamLocked` (:95, only a signed-in player; a JSONB containment query over `round_events`, `match/teams.ts:40-48`)
+7. `teamStandings` (:106)
+8. `standingsOf` -> `matchStandings` (`league/boards.ts:42-64`): 1 query + a second `playerCards`; if none ended yet and a round has begun, a second `activePlayers` (boards.ts:122-128)
+9. `phasedParts` (:63-73): `series.state` runs `seriesOf` (one query on `rounds`, series.ts:51-59) for every game, a phased series adds `stateOf` (series.ts:67-83); `prefs.own` (one query, prefs.ts:100-111) runs for every signed-in player of every game, because the condition is `youPlayer && viewer !== null` (matchDetails.ts:71) and does not ask whether the game has pre-picks.
+10. Host only: `settings.view` (a store load with a 1 s cache, `admin/pgSettingsStore.ts:10-11, 27-56`); closed/aborted match only: `matchEnd` (2 queries, `match/summary.ts:43-77`).
+
+That is 11 to 12 queries for a player (13 in a phased series), about 8 for a guest, each waiting its turn on a pool of 10 (`db/pool.ts:27` `max: 10`; no setting changes it). In memory: `rounds.get`, presence, `numbers.ready`. The `round.status` in the answer is the in-memory status (:105), which runs ahead of the database (see 4.3).
+
+The planner's "about 12 sequential queries" matches.
+
+### 2.3 What a round end loads
+
+At a round end every page gets (a) the room's `RoundEnded` frame -> a state load 250 ms later, which for an ended round builds the result view (`round/views.ts:125-139`; for Mind Games `resultOf`, `games/mind-games/src/views.ts:151-170`), (b) the `match` event from gateway.ts:136 -> a match load, (c) `useSteadyRound`'s own match load (useSteadyRound.ts:34-38, coalesced by `oneAtATime`), and for Mind Games (d) the second `match` from `series.roundEnded` about a second later. So per page at a round end: at least 1 state load plus 1 to 3 match loads, about 13 to 37 queries per page, issued within a second or two, while the server is also writing the round's results (section 5).
+
+### 2.4 Rate of loads while a round runs (code, per page)
+
+State loads: bounded by 4 a second per page, in practice one per 250 ms for as long as frames come. For the guess games a frame comes at least every `roomFrameMs` (100 ms) while anyone guesses, so a page in a busy round sits at its cap. For Mind Games the room frames come once a second at most (tick) plus lifecycle frames, and each player's own frame triggers the same load on that player's own page. Match loads: bounded by 1 a second (gateway cap) and by `oneAtATime`; they come with presence changes, joins and round ends, not with play. With P pages watching one match the server sees up to `4P` state requests a second (`8P` pool queries a second plus the views' CPU), which the per-session limit of 2 requests a second turns into 429s for a page that exceeds it (each still costing its session query).
+
+---
+
+## 3. Where a page reloads instead of applying what the push already carries
+
+### 3.1 The rule in the client
+
+`useRound.onFrame` (useRound.ts:148-153) does two things with a frame: it puts the frame's events into `feed` (shown only after the state holds their `s`, `heldBy` useRound.ts:85, T124) and it starts the 250 ms reload. The state itself (`roster`, `cooldownEndsAt`, `guesses`, the game's `game` view, `seq`, `status`, `results`) is never changed from a frame; it comes only from the reload. The feed is not an input of the views: it feeds `RoundLog` and the banners (`round/RoundBody.tsx:125-129`). So the frame is currently a "something changed, reload" signal plus a log line. `useMatch` does the same with `match`: the push has no content (`{ matchId }`), the page reloads everything.
+
+Frames carry information the page could use: the `GuessAccepted` room form has `playerKey`, `receiveSeq`, `cooldownEndsAt` (round/views.ts:169-175); the `RoundEnded` frame carries the end event and the whole result view (views.ts:178-179). The page uses none of it for state.
+
+### 3.2 The four guess games (Guess the Number, Safecracker, Bomb Defusal, Seasonal Target)
+
+- Every accepted guess of anyone: a room frame (merged per 100 ms) to all pages -> each page loads the whole round state again (2 queries plus a per-viewer view over all players and all guesses plus `toPublic` over the answer).
+- The guesser's own page loads in addition at once after the answer (InputRow.tsx:105), then once more through its own debounce (the frame of its own guess), so one guess can make the guesser's page load twice within about 300 ms (both through `oneAtATime`, so they do not overlap).
+- A player's private events (feedback) also trigger a load on that player's page (own frame, same `onFrame`).
+- Specials (hints, falls, halvings) are frames like any other; each one is another full load on every page. `HeldDelivered` and Frost's release are `late` frames plus the Frost follow-up load (useRound.ts:137-142), a second load per answer under Frost.
+- The room's own result at the end: the frame carries the whole result; the page reloads it anyway (2.3).
+- Differences between the four are only in the game views (each is the engine's `boardOf`/`othersGuesses` plus game fields: GTN range, fallen numbers, hint; Safecracker digits; Bomb Defusal wires; Target area and cells) and in which special events exist (section 1). The load pattern is identical.
+
+### 3.3 Mind Games (phased)
+
+- Room frames arrive only from the delayed room: lifecycle at once, `ChoiceFed` and `PlayerEntered` as released by the once-a-second tick (delayedRoom.ts:64-66, :133-146). Each release is a frame -> each page loads the state 250 ms later. The state view itself is built "at the cut" of the same delayed room (`liveRound.ts:102-108`, `delayed.cut()`/`seq()`), so it holds what the frame holds, plus the counts and lines the view computes from the moves (`games/mind-games/src/views.ts:133-143`). The data of a released `ChoiceFed` frame is therefore the same data the reload then fetches again.
+- A player's own `ChoiceMade` goes to that player's room as an own frame -> a load on that page. `useOwnPart` saves a pre-pick and then reloads the match (`GamePrefs.tsx:65`).
+- Opening: `play.prefs.apply` runs one `round.prePick` per active player, each awaited before the next (`match/prefs.ts:154-162`); each pre-pick is one actor submit that answers only after its batch commit, so an opening with many stored pre-picks is that many sequential batch commits (each a pool connection and a transaction; `round/actor.ts:152-176`, :243-269). Each commit also sends an own frame to that player.
+- Round end: the room's `RoundEnded` frame and the first `match` as for the guess games, then a second `match` from `series.roundEnded` (series.ts:101), then the next round's creation and start: `changed` from `createRound` (play.ts:168), `CountdownStarted` frame (every page loads state of the new round), `RoundOpened` frame, and `match` -> match load (new `round.id`, so `useRound` switches round and loads its state, useRound.ts:143-147).
+- The series runner's own state (`series.played`, `nextAt`) reaches the page only inside the match load (`matchDetails.ts:70`, `series.state`). There is no push for "the pause ends at T". The pause countdown on the page is computed from `nextAt` of the last match load.
+
+### 3.4 Series runner and the match page
+
+`SeriesStatus` and `NextRound` only post the host's "start next round" (`web/src/match/SeriesStatus.tsx:43`); they read `match.series`. A page gets news of the next round only by `match` -> reload.
+
+### 3.5 What is applied without a reload (the counter-examples)
+
+- Chat: `chat` frames are applied to the list in place (`web/src/chat/useChat.ts:80-119`, `apply` :63-70); `chat.join` fetches the history once and again after each reconnect.
+- The embed host page only reads `events` frames for `RoundEnded` and posts a message to the host site (`web/src/embed/embedHost.ts:125-144`); no load.
+- `prefs.refused` is applied to state in place (`GamePrefs.tsx:44-58`).
+- The clock offset comes from three `time.sync` intents per connect (`web/src/live/socket.ts`, `syncClock`).
+
+---
+
+## 4. Server side: who sends, per viewer work, and the series runner
+
+### 4.1 Sending is cheap, the loads are not
+
+The push side is one `emit` per room plus one per player with own events (gateway.ts:104-138); `toPublic` runs once per frame (not per viewer) for the room, once per own frame. The cost per viewer sits on the load side (2.1, 2.2). The server does no per-viewer work when it sends, and Socket.IO fans the room frame out. This is also why the `roomFrames` cap exists: with 500 players a batch commits every 20 ms and the socket writes were two thirds of the server's time (roomFrames.ts header).
+
+### 4.2 Other work a committed batch or round end does on the same pool
+
+On every committed batch of a phased round: `delayed.add` (in memory). On a committed `RoundEnded`, listeners that all use the one pool (`db/pool.ts`):
+
+- `round/pgRoundStore.ts:149-180` `append`: the transaction itself (4.4).
+- `round/runtime.ts:104-118`: `recordWords` (1 `UPDATE`, `match/summary.ts`) and `series.roundEnded` (4 queries: `matchById`, `seriesOf`, `stateOf`, the `INSERT ... scheduled_actions`; series.ts:86-102).
+- `chat/roundLines.ts:109-120` -> `post` :92-107: `chat.provider()`, a round-index query, `displayNames` of the winner (guess games), `chat.ofMatch`, `chat.systemLine` (insert plus a `chat` frame).
+- `integration/webhookEvents.ts:80-94`: `roundFacts` and `placings` queries, then an enqueue.
+- Quick Test matches: one `currentRoundId` per `changed` (quickTest.ts:146-156).
+
+Each of these is fired without waiting for the others, and all queue on the same pool as the page loads.
+
+### 4.3 The server's view runs ahead of the database
+
+The actor applies a command to the in-memory session when it is submitted (`round/actor.ts:159`), and writes the batch after `batchMs` (default 20 ms, `config/env.ts:106`) or `batchMax`, in order, one transaction per batch; frames and replies go out only after the commit (actor.ts:243-257). So `GET state` and the `round.status` inside `GET matches/:code` already say "ended" while the end's transaction is still waiting for a connection or running. The match's standings, `series.played` (a `count` of rounds with `status = 'ended'`, series.ts:71-83) and the scheduled next step only exist after that commit. The client has a guard for this (`useSteadyRound`, 5.1), and the round route says so in a comment ("The view runs ahead of the log by the batches still being written", rounds.ts:201).
+
+### 4.4 The round-end transaction (code)
+
+`PgRoundStore.append` (pgRoundStore.ts:149-180):
+
+- `leagueRules()` first (a settings read, outside the transaction) when the batch ends the round (:150).
+- `inTransaction` begins with `await pool.connect()` (`db/pool.ts:48`): the batch waits for a free connection like every query.
+- Inside, one connection, sequential statements: `insertEvents`, the `rounds` update, `scheduled_actions` updates; `writeResults` (`round/pgResults.ts:30-61`): one `INSERT` per player result (:36-53), one per team (:54-59), then `refreshMatch`: read of all results, a game-id read, `DELETE FROM match_standings`, then one `INSERT` per player (:88-99), then team standings; then `awardMatch` (`league/awards.ts:72-104`): two `DELETE`s, `eligible`, `periodsFor`, two `INSERT`s per period, a distinct-accounts read and `refreshEntries` (awards.ts:131-156), which deletes and rebuilds `league_entries` for the touched accounts and `team_league_entries` for the whole period (:149).
+- With P players that is about 2P + 25 statements on one connection held for the whole transaction, after the wait for the connection. `refreshEntries` deletes and re-inserts rows other round ends of the same period also delete: two round ends of different matches in the same league period can wait on each other's row locks while each holds a pool connection (SQL fact; whether it happened in a run is trace needed).
+- `onCommitted` listeners (frames, `match.changed`, `series.roundEnded`, chat line, webhooks) run only after `append` returned, so every one of them is late by the transaction's full wait.
+
+### 4.5 The series runner and why round 2 can come late
+
+The path (all code):
+
+1. Round 1 ends. Actor commit -> `onCommitted` -> `seriesOf` listener (`round/runtime.ts:104-118`) -> `series.roundEnded(round)` (`match/series.ts:86-102`). It runs only after the end's transaction committed (4.4), then does 4 pool queries in sequence, the last inserting `scheduled_actions(kind = 'match_autostart', due_at = ended_at + pauseMs)`. `ended_at` is the round's own end time (`INSERT ... r.ended_at + make_interval`, series.ts:94-100), not the insert time, so a late insert does not move `due_at`; it only makes the row overdue the moment it exists.
+2. The scheduler (`round/scheduler.ts`) is one loop on the same `pool` (runtime.ts:142 passes the same `pool` the whole runtime uses; there is one pool per server, pool.ts:27). Every `SMG_SCHEDULER_POLL_MS` (default 100 ms, env.ts:108) it runs one `UPDATE ... WHERE id IN (SELECT ... FOR UPDATE SKIP LOCKED)` claim query (scheduler.ts:79-92), a pool query like any other, then runs the claimed rows strictly one after another in write order (`for (const row of rows) await this.runOne(row)`, scheduler.ts:91), and the next tick is scheduled only after the whole tick finished (scheduler.ts:61-69, `finally` -> `setTimeout`).
+3. `runOne` for `round_open` / `round_time_up` awaits `round.run(...)` (scheduler.ts:98-101), which resolves after that round's batch commit (actor.ts:257). So one slow commit of any round of any game holds the whole scheduler, including every `match_autostart`, until it finishes.
+4. For the series row: `series.due` claims the row (1 query, series.ts:105-116) and awaits `fire` (series.ts:163-181): `matchById`, `runningRound` (`currentRoundId`), `next_settings` read, then `Play.createRound` (`runningRound` again, `newRound`: `seasons.inSeason`, `settings.view`, `settings.values`, `Rounds.create` -> `PgRoundStore.create`, a transaction with `pool.connect()`, `setMatchStatus` on a `lobby` match, `rememberNext`, `changed`; `match/roundCreation.ts:60-101`, play.ts:156-170), then `Play.startRound` (`activePlayers`, `numbers.load`, `rosterFor`/`admit`, `settings.values`, `round.run(startCountdown)` which awaits the batch commit, and `fixTeams`; play.ts:203-224). About 15 to 20 sequential pool operations, 2 to 3 of them `pool.connect()` for transactions, then the scheduler writes `done_at` (scheduler.ts:104).
+5. Pool queueing: the pool has 10 connections (pool.ts:27). When more requests are waiting than connections, `pg-pool` serves the waiting requests in arrival order (library behaviour, not in this repository). Every sequential await in 4 therefore re-enters the back of the queue that the page loads of 2.1 to 2.3 are filling. A task of N sequential awaits takes about N times the queue wait, not one wait. Together with the long round-end transactions of 4.4 holding connections, this is how seconds of queue wait become minutes for a task with 15-20 steps.
+6. If the pool is not the cause: `SERVER_BUSY` (rounds running >= `match.maxConcurrentRounds`, default 20, `packages/contracts/src/settings/platform.ts:75-79`, `Rounds.create` rounds.ts:205-209) makes `series.due` throw `NotYet` and the row comes again every 2 s (scheduler.ts:38, :108-114, series.ts:115, :135-146). With five games running at once it is unlikely to reach 20, but it is the one other code path that delays round 2 without the pool.
+
+What the code proves: the series step shares the pool with the page loads (one pool, one scheduler loop, strictly sequential, no priority); the next round needs 15-20 sequential pool operations after a scheduler claim that itself queues; `series.played` and the series' next-step row exist only after the round-end transaction commits, and that transaction first waits for a connection and then runs about 2P + 25 statements; `series.roundEnded` runs only after that commit with 4 more queries. Nothing in the live layer (no request abort handling, see 5.3) reduces the load when the pool is behind.
+
+What only a trace could show: how long the round-end transaction waited for its connection and ran (`pool.connect()` wait versus statements); which pool queries were queued at that time and for which endpoint (there is no pool metric today: `waitingCount`/`totalCount` are not read anywhere in `apps/`); whether `runDue` was blocked by an earlier row (a `round_time_up` of another round) and for how long; whether `league_entries` row locks serialised two round ends; whether `NotYet` fired. The two numbers in the run (round 2 about 215 s after due, `series.played` changing 100 s after round 1 ended) are both consistent with a queue wait of the commit followed by a second queue wait for the 15-20-step creation, but the code cannot split them. Note on measurement: `series.played` is read through `GET /matches/:code` (the driver's `series()` loop, `e2e/play/driver.ts:141-148`, polls it every 2 s), so the time it was seen includes that request's own wait (2.2) as well as the commit.
+
+---
+
+## 5. Mitigations that exist only because of this
+
+| Mitigation                                                                            | Where                                                                             | What it compensates                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One `match` a second per match, the first at once, the rest folded                    | `gateway.ts:92-96`, `realtime/perKeyAtMost.ts:16-33`                              | Every `match` makes every page reload the whole match; "a thousand players entering would otherwise mean a thousand reloads per page" (found by the 1 000-player load check). The cap bounds match loads per page to 1 a second; it does not shrink what one load costs (12 queries). |
+| Room frames merged per 100 ms window                                                  | `realtime/roomFrames.ts:35-58`, `SMG_ROOM_FRAME_MS` env.ts:28,110                 | The socket writes were two thirds of server time at 500 players (every committed batch = one write per watcher). Compensates frames being sent per batch; unrelated to loads except that it bounds frames per second per page to about 10.                                            |
+| State load debounce, 250 ms, first call wins                                          | `web/src/live/useRound.ts:52,152`, `useTimerSlot.ts:39-44` (`keep`)               | Every frame makes the page reload the state; without it a busy round means one load per frame. Bounds to 4 loads a second per page.                                                                                                                                                   |
+| `oneAtATime` for the state load and for the match load                                | `web/src/live/oneAtATime.ts:15-35`, used at useRound.ts:107 and useMatch.ts:46    | A page told of changes faster than the server answers stacked requests, took all browser connections, and the round state waited behind the match loads ("measured: 6-8 at once on each of 12 pages", useMatch.ts comment).                                                           |
+| `LIVE_LOAD_TIMEOUT_MS = 30_000` for both loads (kit default 10 s)                     | `web/src/live/retry.ts:24-29`, passed at useRound.ts:111 and useMatch.ts:49       | A load cut at 10 s and retried 1 s later left the server still working on the first request, "so the queue never empties and no page gets the result (measured: 15 pages, 29 bots, none within 120 s)". Compensates the loads being slower than the cut.                              |
+| Retry of a failed load 1 s later (`RETRY_MS`), also on 429, 5xx and "no answer"       | `retry.ts:22,34-37,43-52`; useRound.ts:113-115; useMatch.ts:51-52                 | The per-session API budget (120 a minute) spent by the burst of loads (T185: "Opens in 0 s" stayed), and loads that got no answer (the kit's status 0). Each retry is another request.                                                                                                |
+| Retry of a refused `match.watch`                                                      | `useMatch.ts:60-66`                                                               | The socket's limit of 10 intents a second (`realtime/intents.ts:108`) hit when a page changes match; the watch is what makes the page receive anything.                                                                                                                               |
+| `useSteadyRound`: keep the last state until the match was loaded after the end        | `web/src/live/useSteadyRound.ts:22-43`                                            | State and match are two loads at two times; the state says "ended" (in memory, 4.3) before the match shows the standings. Compensates the two-load design; adds one more match load per round end.                                                                                    |
+| Feed events shown only once the loaded state holds their `s`                          | `useRound.ts:82-86` (`heldBy`)                                                    | "A frame arrives before the reload that brings its effects" (T124): list and panels disagreed for 250-310 ms. Compensates that the frame's content is not applied to the state.                                                                                                       |
+| Frost follow-up load, countdown follow-up load, load on connect                       | `useRound.ts:137-142`, :173-189, :154-158                                         | A frame can be missed (reconnect, countdown frame lost); the page never trusts frames, so it loads again by timers. Each is a full load.                                                                                                                                              |
+| Server: `Rounds` keeps live rounds in memory, `numbers` in memory, settings cache 1 s | `round/rounds.ts:227-241`, `match/publicIds.ts`, `admin/pgSettingsStore.ts:10-11` | Hot-path queries of the loads. Reduce but do not remove per-load queries.                                                                                                                                                                                                             |
+| Server: Delayed room tick of 1 s and room merge                                       | `round/delayedRoom.ts:28,64`, as above                                            | Limits Mind Games' frames to about one a second (also the reason Mind Games' load rate per page is lower).                                                                                                                                                                            |
+| Scheduler leases, `NotYet` every 2 s                                                  | `round/scheduler.ts:28-30,35-38,107-114`                                          | Not caused by the loads; it is the path of 4.5 point 6 (server busy).                                                                                                                                                                                                                 |
+
+---
+
+## 6. What a page needs on first load and after a reconnect
+
+These stay full loads (the state of a thing the page never saw). Facts of what is fetched today:
+
+First load of a match page:
+
+- Shell: `GET /session` (`web/src/shell/session.tsx:94`), `GET /games` (`web/src/lobby/games.ts:32`, loaded once per page), chat config (`useChat.ts:45`, `GET /chat/config`), embed config on an embed page (`embedHost.ts:45`).
+- Socket connect, then three `time.sync` intents for the clock offset (`web/src/live/socket.ts` `syncClock`).
+- `match.watch` intent (`intents.ts:203-224`: one `findMatch`, for a player an `activePlayers`, join of `match`, `player:<key>`, `host` rooms, presence enter + `changed` for a player), then `GET /matches/:code` (full details: roster with names, figures, steps, standings, team standings, series, own pre-picks, host defaults).
+- `GET /rounds/:id/state` for the round in `match.round` (full view of the viewer: platform part, roster, the game's view, results after the end).
+- `chat.join` (history of the room, `intents.ts` -> `chatIntents.ts`).
+- For the match form, `GET /seasons/current` when the host form opens (`match/roundFields.tsx:228`).
+
+After a reconnect (`connect` event again; the socket client does not look at `socket.recovered`; `connectionStateRecovery` with a 2 minute window is configured on the server, gateway.ts:54):
+
+- `useMatch`: `watch()` again, then match reload (useMatch.ts:60-71). `useRound`: state reload (useRound.ts:154-158) and the Frost follow-up. `useChat`: `chat.join` again (useChat.ts:110-111). `useClockOffset`: three `time.sync` again (socket.ts). `useOwnPart`: nothing.
+- Events missed while away are not replayed to the page. The page recovers state by the reload; the feed (log lines, banners) misses what happened in the gap. Frames carry `s`, but the client does not compare it to detect a gap.
+- Not verified here: whether `connectionStateRecovery` restores `socket.data.rooms` of the gateway after a recovered reconnect (the rooms themselves are restored by Socket.IO; `rooms` in `SocketData` is the gateway's own bookkeeping for presence and `unwatch`, gatewayTypes.ts).
+
+What a page can only get from a full load (not from any push today): the roster's names, figures and steps; the match's players and teams; standings and team standings; the series state; the host's next-round defaults; the viewer's own pre-picks; the viewer's own view (own guesses, own deadlines `ownInactivity`, the plan, `commitment`) of a round it had not seen; the secret after the end (the result). What pushes already carry that a load re-fetches: the events since the last load (public forms, own events), the end with its result, the fact and kind of a change (`match` only says "changed").
+
+---
+
+## 7. Summary of the counts (from code, not measured)
+
+- Per page, while a round runs: up to 4 state loads a second (2 queries plus a per-viewer view over all players/guesses/moves plus `toPublic`).
+- Per page, at a round end: 1 state load + 1 to 3 match loads (11 to 13 queries each), within about two seconds, while the end's transaction (about 2P + 25 statements, one connection) and 8 to 10 more queries of the end listeners are running on the same 10 connections.
+- Per player or host action in the room: none beyond the above (no per-action push to each page except the room frame, which every page answers with the load).
+- Series runner: 4 queries after the end commit, then 15 to 20 sequential pool operations to create and start the next round, behind the same queue.
+
+---
+
+## 8. Open questions
+
+1. Time split of the late round 2 and the late `series.played`: how much was the wait for a pool connection in the round-end transaction, how much the statements, how much the `runDue` loop being held by an earlier row, how much the 15-20 sequential waits of `fire`. Needs per-request server duration plus the pool's `waitingCount` over time (no such metric exists, see 4.5), or timestamps around `inTransaction` in the trace.
+2. Whether concurrent round ends serialised on `league_entries` / `team_league_entries` row locks (awards.ts:131-156) in the played match (five games ended close together), and whether any `SERVER_BUSY` / `NotYet` happened (scheduler log is silent on it).
+3. Whether a page's 30 s cut load stacked on the server: the code allows it (the browser's `AbortSignal` ends the fetch, kit `apiClient.js:52,101-106`; nothing under `apps/server/src/http` observes an aborted request, no `signal` or `close` handling, and the pg queries of the handler cannot be cancelled by it; the retry starts 1 s later, retry.ts:22, useRound.ts:114). The count and times on a runner need the trace. The addenda on this are the planner's; recorded here only as code fact.
+4. How many pages and which sessions a played match has: the per-session limit of 120 calls a minute (2 a second) is below the state load cap of 4 a second, so a page in a busy round gets 429s (each costing the session `UPDATE`) and retries. Whether the played-match pages are limited this way needs the trace.
+5. Whether the state's `seq` and `s` of frames are enough to apply a frame to the state without a reload for each game (the guess games' `GuessAccepted` public form carries only `playerKey`, `receiveSeq`, `cooldownEndsAt`; `GuessFed` carries player, count, value, feedback, comment; the board's ranking, others' log and the fallen special views are computed server-side from all guesses). This is a design question for the spec, not answered here.
+6. `prefs.own` for every signed-in player of every game (matchDetails.ts:71) and `seriesOf` for every game (series.ts:51-59): both are queries that return nothing for games without a series or pre-picks. Recorded as fact; whether to keep them is the spec's.
+7. The e2e driver's own polling (`e2e/play/driver.ts:113-129` `untilResult`: match + round state every 2 s per game, `series()` :141-148: match every 2 s) is load on the same server and the same per-session limit; its share is not part of this survey.
+
+---
+
+## 9. The model: Bingo's live protocol, and what fits our games
+
+Source: `weudlll-cyber/seasonal-bingo-royale`, branch `chore/kit-0.68.0` (c8f4877c), read through a temporary shallow fetch outside every project folder (nothing written to that repository, folder removed afterwards). Paths below are in that repository.
+
+### 9.1 What Bingo does (facts)
+
+- One log per match, one `seq` per event. The server holds per match a shared replay in memory and extends it with the published events, with no log read per step (`apps/server/src/realtime/liveSteps.ts` header, `step()` :103).
+- Events published within `STEP_WINDOW_MS = 40` become one step (liveSteps.ts:31). A step is built once and sent twice: the room frame `events` to `match:<id>` (liveSteps.ts:109) and one `own` frame per socket (liveSteps.ts:130). Room frame = `{ s, since, events[], match?, view{...} }` (`apps/server/src/view/stepFrames.ts` `roomFrame`); parts that did not change are left out (`leaveOutUnchanged`); the player list, cuts and stage points ride in only when the step changes them. Own frame = the viewer's own part (own cards, effect timeline, followed player's watched cards).
+- The page holds the state and applies each step to it: `onEvents` keeps the room frame, `onOwn` pairs it by `s` and calls `applyStep` (`apps/web/src/game/matchRoom.ts:45-65`, `packages/contracts/src/view/liveHeld.ts:118-153`). No request per step.
+- Gap rule: `applyStep` returns null if `step.since !== held.seq` or `own.s !== step.s` (liveHeld.ts:123) or the viewer's timeline does not fit (:107); the page then calls `load(false)` (matchRoom.ts:55-59), which fetches only `GET /matches/:code/state?since=<held seq>` (`useLiveMatch.ts:53-57`; server `apps/server/src/http/routes/matches.ts:66-88`, `matchViews.ts` `events = replay.renamed.slice(since)`), merged by `mergeAnswer` (liveHeld.ts:64-77, a delta keeps the player list and cut facts it leaves out). A frame at or below the held seq is dropped (matchRoom.ts:46).
+- Fetches never overlap; one delta waiting is enough, because it fetches everything since the held seq (`useLiveMatch.ts:44-52`).
+- Full load only at first load and at every (re)connect: `watch()` resets the held step, sends `match.watch` and calls `load(true)` (matchRoom.ts:40-44, :71-72); `useLiveMatch.reload` is the other full load (explicit).
+- `match` carries the summary and replaces it in the held state (host flag kept, matchRoom.ts:66-76). A clock-driven change has a timer fallback "so the screen never depends on a push it may have missed" (`useLiveMatch.ts` `useRefreshAtStartTime`, one delta load a second after the announced start).
+- Invariant, stated in the header and tested on the server (`apps/server/test/liveSteps.integration.test.ts`): after every step the held view equals a full state answer at that seq. The held data is display data only (client computes nothing the server decides).
+
+So per step the server does one in-memory build plus one cheap per-socket own frame, and a page does no request; requests occur only for a gap or a (re)connect.
+
+### 9.2 What fits our games
+
+1. Round state, as a sequence. We already have the pieces: a per-round `seq` in the log (`round/actor.ts:228-231`), frames with `s` and events with `s` (gateway.ts:117-122, views.ts:225), a state answer with `seq` (`round/views.ts:124`, `liveRound.ts:107`), and a client that already drops an answer older than the shown one (`useRound.ts:62-80` `take`). What is missing is the pairing and the rule: frames carry no `since`, the page never compares `s` to what it holds (it only reloads), and there is no "events after seq" request. The rule "apply a step in order, otherwise fetch only after the held seq, full only on (re)connect" has the same shape here.
+2. Per-socket own frame. Bingo's `own` frame has its counterpart in our own-audience frames (gateway.ts:124-128, `match:<id>:player:<key>`): the server already builds a per-player part. Today it is a separate unpaired emit (no `s` on the frame, no pairing with the room frame), so the page cannot know a step is complete; Bingo pairs room and own by `s` (matchRoom.ts:55).
+3. Phased rounds (Mind Games). The delayed room already is a step source with its own sequence: released events are numbered by a release sequence `rs` (`round/delayedRoom.ts:76-79`, :162-173), views use the same sequence and cut (`liveRound.ts:81-87,102-108`), "a state answer never shows more than the frames did" (delayedRoom.ts header). That is exactly the invariant Bingo states (held view equals a full answer at that seq). The view's parts are folds of released events (counts, lines, seats from the moves before the cut, `games/mind-games/src/views.ts:111-143`), so a page could hold them and apply releases.
+4. `match` with content. Bingo's `match` replaces the held summary; ours is `{ matchId }` only (gateway.ts:95). The match details are mostly small facts that change by identified events (join, leave, team, status, round created) and a round end (standings, series). Carrying them in the push is the same move as Bingo's `match` and room-frame `players` (stepFrames.ts, `changesPlayers`).
+5. Reconnect. Same as ours today in kind: full load on `connect` (useMatch.ts:70-71, useRound.ts:154-158). What Bingo adds is that a gap during a session is a delta, not a reload, and the reset of the held step at connect.
+6. Timer fallbacks stay. Our `useOpening` (useRound.ts:173-189) and the Frost follow-up (:137-142) are the same idea as `useRefreshAtStartTime`: a clock-driven change must not depend on a push.
+7. Batching. Bingo's 40 ms step window against our 100 ms room merge (`roomFrames.ts`, env.ts:28) and the 1 s `match` cap: the batching exists on both sides; Bingo's keeps the content, ours (in the `match` case) folds calls into a content-less signal.
+
+### 9.3 What differs, and why it matters for the rebuild
+
+1. The state is a view, not a fold the client can replay. Bingo's held state is the event list plus small facts (`QuickTestResult`: events, players, cuts, `ownerStatus`), and the screens derive display from it ("Display data only"). Ours is built server-side per viewer: secrets, Frost cut, the phased cut, the board ranking over all players' guesses, `ownGuesses` / `othersGuesses` (the newest 60 of all players, `packages/guess-engine/src/views.ts:40-70`, `board.ts:109-139`). The repository rule is that the client never computes feedback, placings or standings (CLAUDE.md, Architecture). So in our case "apply the step to the held state" means the step must carry the changed parts of the view (a patch per viewer), not just the events; a pure event append is enough only for the log and banners (which the feed already does).
+2. Seq is not monotonic for the room under Frost. A held event sends the room only its `s` with `event: null`, and its content later in a `late` frame that repeats earlier seqs (gateway.ts:115-116, views.ts:221-224, roomFrames.ts:45). Bingo's `since === held.seq` rule assumes a strictly advancing room seq. A Frost round needs its own rule (the `late` frame is a patch at an earlier seq, not a gap).
+3. Own frames carry the same `s` for different events in a phased round: `ownFrames` stamps every own event with the delayed room's current release sequence (`liveRound.ts:81-87`), not a seq of its own, and a player's own choice (`ownOf`, `games/mind-games/src/views.ts:146-149`) is live while the room is delayed. They cannot be used for gap detection; the own part needs its own counter or must be keyed differently from the room's.
+4. The match has no event log or seq. Bingo's match is one log; ours is rows (players, teams, standings in `match_standings`, team standings, series count from `rounds`, prefs) read by 11-13 queries (section 2.2). The nearest thing to a seq is `smg.matches.version` (bumped in `setMatchStatus`, `match/matches.ts:262-267`), which counts status changes only. A "delta since seq" for the match needs a defined version or changed-parts list; the current `changed()` call sites (section 1) are the list of reasons.
+5. Per-viewer content in the match answer: `youHost`, `youPlayer`, `teamLocked`, `myPrefs`, `nextRoundDefaults` (matchDetails.ts:89-95,113,71). Bingo keeps `youHost` out of the room frame and keeps the held value (matchRoom.ts:72, applyStep `youHost: held.match.youHost`). Ours has more of these, and `you` numbering (`forViewer`, T104) must also apply to anything pushed to the room.
+6. Round end writes the standings in a database transaction, and the round state is ahead of it (section 4.3). Bingo publishes events after the engine stored them; ours publishes after commit as well (actor.ts:243-257) but the match's standings are DB rows built in that commit (`pgResults.ts:60-99`). A pushed end must carry or follow the standings, or the page must be told which part is still to come; `useSteadyRound` exists today for exactly this ordering.
+7. The series is DB state (`series.ts:67-83`), with a scheduled next step and `nextAt`; Bingo has nothing like it in the frame. `nextAt` is known at the moment `roundEnded` writes the action (series.ts:94-100) and could ride the end; `played` equals the count of ended rounds after the end's commit. Not a fold of round events, so it needs its own piece in the push.
+8. Where the cost sits. Bingo moves the work to a single in-memory build per step (+ a cheap own frame per socket) and removes the request. In ours the per-viewer work is today on the load side (section 2.1); a patch push would move per-viewer view building to the sender (O(sockets) per step, like Bingo's own frames), so the number of per-viewer builds per step, not the number of requests, becomes the thing to bound. Bingo accepts per-socket own frames at its step rate; our step rate is the guess rate (100 ms merge) for guess games and about 1 s for Mind Games.
+9. Games differ in how much a step changes. Guess games: each accepted guess changes the guesser's own list and cooldown and every viewer's others-log and board (`log`, `ranking`), so the room patch is wide for the board and narrow for the rest. Mind Games: a release changes counts, lines, seats, `inRound`; own part only `own`. Round end: everything (results, secrets, standings) for every game, which is a full load by Bingo's own standard (a part that does not fit fetches).
+10. Frames are not the only input: `state` and `match` today answer requests that also happen after the viewer's own actions (guess answer: InputRow.tsx:105, joins, prefs saves, host menu). Bingo's model has the same kind (explicit `reload`, full); those stay explicit loads.
+
+### 9.4 Open questions from the comparison
+
+1. Is a viewer-specific patch per step acceptable for the guess games' board and log, or does the board/log stay a (cheaper, per-round cached) load? (Section 9.3 points 1, 8, 9.)
+2. What is the match's sequence: the match `version`, a per-match counter bumped by every `changed` reason, or a list of changed parts in the push? (9.3 point 4.)
+3. Frost: patch at an earlier seq or a new seq for the delivery? (9.3 point 2.)
+4. Phased own frames: separate counter from the release sequence? (9.3 point 3.)
+5. Round end: one push that carries the end, the standings and the series step in order, or the end first and the standings when written? (9.3 points 6, 7.)
+
+---
+
+## 10. Decisions (2026-12-29)
+
+Aim: pushes carry the change; a page does a full load only on first load, on (re)connect and when it detects a missed push. The cushions that exist only because every push made every page reload (`gateway.ts:92-96` one "match changed" a second, `apps/web/src/live/oneAtATime.ts`, `LIVE_LOAD_TIMEOUT_MS` 30 s in `retry.ts:24-29`) go once nothing needs them. The model is Bingo's `matchRoom.ts` (section 9). Answers to the open questions of sections 8 and 9.4:
+
+1. Per-viewer views stay built by the server, never folded on the client. After each committed batch the server builds the round's public view once and each recipient's own part (own events, hidden fields, Frost and phased cuts) and pushes them in the frames it already sends (room frame, player frame, host frame). No page loads for a push.
+2. Gap detection uses a per-recipient frame counter (round frames per round, match frames per match), not the event seq: Frost repeats and phased own frames share seqs. A page that sees a counter jump does one full load of that thing.
+3. The match gets a revision counter that goes up on every match change. The "match" push carries the new revision and the changed public parts (players, connected, round, team standings, standings, series, ended). Viewer-specific parts that change in play (`teamLocked`, `myPrefs`, `youPlayer` after a join or leave) go in that viewer's own frame. `youHost` and `nextRoundDefaults` stay in the full load.
+4. Round end is pushed too: after the end transaction commits, the push carries the round's result and the new standings and series state. No page loads at a round end. The series runner's next round is a push as well.
+5. Order at round end: the result push follows the commit; a page that gets the next round's frame before the result treats it as a gap (full load once).
+
+Pieces (one commit each): this note; server round pushes and frame counters; web `useRound` applies pushed state; match revision and match pushes with `useMatch`; round end and series (including the late creation of Mind Games' round 2); removal of the cushions nothing needs; `matchDetails` queries together if they are on the first-load path.
