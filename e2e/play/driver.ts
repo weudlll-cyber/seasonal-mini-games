@@ -106,8 +106,8 @@ async function guessing(player: Page, code: string, game: string, done: () => bo
 
 // Waits for the round's result on the driver's page. The round ends at its own `endsAt` (the
 // match's settings); the page shows the result when its load of the end answers, which a busy
-// round end (a dozen watched pages on one dev server) lets take tens of seconds (the client waits
-// `LIVE_LOAD_TIMEOUT_MS` for it, apps/web live/retry). So it waits for the page, and says so in
+// round end (a dozen watched pages on one dev server) can take long (the page gets the result by
+// push, apps/web live/useRound). So it waits for the page, and says so in
 // the log when the result came later than the result's pause after the round's end; the played
 // match's own limit ends the wait for a page that never shows it.
 async function untilResult(host: Page, code: string): Promise<void> {

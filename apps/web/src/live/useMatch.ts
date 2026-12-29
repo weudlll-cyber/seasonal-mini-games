@@ -8,17 +8,15 @@
  *                 `match` pushes carry the changed parts and are applied to the held match with no
  *                 request (./heldMatch); the match is loaded again only at the first load, at
  *                 every (re)connect, when a push shows a missed one (a gap), and when the page
- *                 asks (`reload`, after the viewer's own join, leave, pre-pick or host action),
- *                 one load at a time (./oneAtATime). A load or a watch refused for the moment
- *                 (the session's API budget spent, the socket's 10 intents a second) is tried
- *                 again a second later (T185); the load waits up to `LIVE_LOAD_TIMEOUT_MS`
- *                 (./retry), not the kit's 10 s. The server takes the viewer's place in the match
+ *                 asks (`reload`, after the viewer's own join, leave, pre-pick or host action).
+ *                 A load or a watch refused for the moment (the session's API budget spent, the
+ *                 socket's 10 intents a second) or with no answer within the kit's time limit is
+ *                 tried again a second later (T185). The server takes the viewer's place in the match
  *                 at the watch, so once the viewer joins (or leaves) the room is watched afresh:
  *                 a player who joined on this page counts as connected for the roster (02 §4;
  *                 before, they showed "away" until a reload, journey 36), and the player's own
  *                 pushes (their own room) start. Leaves the room when the page goes.
- * Depends on:     react, @smg/contracts (shapes), ../shell/http, ./heldMatch, ./oneAtATime, ./retry,
- *                 ./socket
+ * Depends on:     react, @smg/contracts (shapes), ../shell/http, ./heldMatch, ./retry, ./socket
  * Used by:        ../match/MatchPage
  * Spec:           docs/notes/live-loads.md section 13; docs/spec/06-data-model-api-realtime.md
  *                 §3.1, §4.2, §4.3
@@ -28,8 +26,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { api, ApiError } from '../shell/http.js';
 import { holdMatch } from './heldMatch.js';
-import { oneAtATime } from './oneAtATime.js';
-import { LIVE_LOAD_TIMEOUT_MS, retryable, useRetry } from './retry.js';
+import { retryable, useRetry } from './retry.js';
 import { gameSocket, intent } from './socket.js';
 
 interface MatchState {
@@ -55,19 +52,19 @@ export function useMatch(code: string): MatchState {
       }),
     [code],
   );
-  // One load at a time (./oneAtATime): a gap and an explicit load of the page can meet, and a
-  // slow server must not get them stacked (measured: 6-8 at once on each of 12 pages).
+  // A gap and an explicit load can meet: the holder drops an answer that is behind what it holds
+  // (`take`), so two loads cross harmlessly; the loads are few (first, reconnect, gap, own action).
   const reload = useMemo(() => {
-    const once = oneAtATime(async (): Promise<void> => {
+    const load = async (): Promise<void> => {
       try {
         const path = `/matches/${encodeURIComponent(code)}`;
-        held.take(await api<MatchDetailsView>(path, { timeoutMs: LIVE_LOAD_TIMEOUT_MS }));
+        held.take(await api<MatchDetailsView>(path));
       } catch (error) {
         if (error instanceof ApiError && error.status === 404) setMissing(true);
-        else if (retryable(error)) loadRetry(() => void once());
+        else if (retryable(error)) loadRetry(() => void load());
       }
-    });
-    return once;
+    };
+    return load;
   }, [code, held, loadRetry]);
   wantLoad.current = () => void reload();
   useEffect(() => {

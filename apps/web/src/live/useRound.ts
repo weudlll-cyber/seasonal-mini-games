@@ -5,19 +5,16 @@
  *
  * Responsibility: load `GET /rounds/:id/state` (the viewer's own view, 02 §11) once at the first
  *                 load, at every (re)connect and when a frame shows a missed one, and otherwise
- *                 apply what the frames carry (./heldRound): no request per frame. Loads never run
- *                 two at once (./oneAtATime). Keep the round's events as they arrive for the feed
+ *                 apply what the frames carry (./heldRound): no request per frame. Keep the round's events as they arrive for the feed
  *                 (the room's public forms and the player's own events), newest first, at most 60,
  *                 each shown only once the state holds it, so the list and the panels never
  *                 disagree (T124). A round counting down loads once more just after it should have
  *                 opened (T127): the watch of the match room can join after the state answer, and
  *                 a frame in between is never seen. A load the server refused for the moment (the
  *                 session's API budget spent: 429) is tried again a second later until it passes
- *                 (T185); a load waits up to `LIVE_LOAD_TIMEOUT_MS` (./retry), not the kit's 10 s.
- *                 An answer for a round the page no longer shows is dropped (T81). The client
+ *                 (T185), as is one with no answer within the kit's time limit. An answer for a round the page no longer shows is dropped (T81). The client
  *                 renders; the server decides.
- * Depends on:     react, @smg/contracts (shapes), ../shell/http, ./socket, ./retry, ./oneAtATime,
- *                 ./heldRound
+ * Depends on:     react, @smg/contracts (shapes), ../shell/http, ./socket, ./retry, ./heldRound
  * Used by:        ../match/MatchPage, ../round/RoundScreen
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1, §4.4, §4.5; docs/notes/live-loads.md §12
  */
@@ -26,8 +23,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { api } from '../shell/http.js';
 import { holdRound } from './heldRound.js';
-import { oneAtATime } from './oneAtATime.js';
-import { LIVE_LOAD_TIMEOUT_MS, retryable, useRetry } from './retry.js';
+import { retryable, useRetry } from './retry.js';
 import { gameSocket } from './socket.js';
 
 export interface FeedItem {
@@ -70,19 +66,20 @@ const itemsOf = (frame: RoundFrameView): FeedItem[] =>
 // passes or the round changes (T185).
 function useStateLoad(roundId: string | null, take: (next: RoundStateView) => boolean) {
   const { later, cancel } = useRetry();
-  // One load at a time (./oneAtATime): a gap and an explicit load of the page can meet.
+  // A gap and an explicit load can meet: `take` drops an answer older than the held state, and
+  // one that is not (same seq) only sets the counters back, which the next frame shows as a gap
+  // and one more load puts right; the loads are few (first, reconnect, gap, own action).
   const load = useMemo(() => {
-    const once = oneAtATime(async (): Promise<RoundStateView | null> => {
+    const once = async (): Promise<RoundStateView | null> => {
       if (roundId === null) return null;
       try {
-        const path = `/rounds/${roundId}/state`;
-        const next = await api<RoundStateView>(path, { timeoutMs: LIVE_LOAD_TIMEOUT_MS });
+        const next = await api<RoundStateView>(`/rounds/${roundId}/state`);
         return take(next) ? next : null;
       } catch (error) {
         if (retryable(error)) later(() => void once());
         return null;
       }
-    });
+    };
     return once;
   }, [roundId, take, later]);
   // A retry for the round shown before never runs for the next one.

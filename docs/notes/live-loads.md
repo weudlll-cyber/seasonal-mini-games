@@ -409,7 +409,7 @@ Left for the later pieces:
 
 - The end (piece 5): the room's full push replaces the view, so the page needs no state load at the end. `useSteadyRound` (`useSteadyRound.ts:37-39`) still loads the match (and, through `refresh`, the round state) once per ended round because the match standings and series are not pushed yet; it goes with piece 5.
 - A room frame whose events do not change a roster player's own view leaves that player's `seq` where it was, so the feed waits for the next own frame (`heldBy`): nothing wrong is shown, an event can show a frame later. `heldBy` stays until the feed is built from applied frames in one step.
-- `oneAtATime` and `LIVE_LOAD_TIMEOUT_MS` are still used by the state load (piece 6).
+- `oneAtATime` and `LIVE_LOAD_TIMEOUT_MS` were still used by the state load; both are gone (piece 6, section 15).
 - The match side (`useMatch`) applies pushes too (section 13).
 
 ---
@@ -454,7 +454,7 @@ The cap of one build a second per match stays (`matchOut.ts` `MATCH_WINDOW_MS`, 
 ### 13.6 Left for pieces 5 and 6
 
 - Piece 5: `useSteadyRound.ts:37-39` and the round end: the end's room push and the match's `ended` push are two pushes (the match's follows the commit, the round's end frame is before it, gateway order 1: `roundOut.ts` `sendCommitted`); `series` carries `nextAt` only with the `series` change that `SeriesRunner.roundEnded` makes after its inserts, a second push per ended Mind Games round.
-- Piece 6: `oneAtATime` and `LIVE_LOAD_TIMEOUT_MS` are still used by `useMatch` (explicit loads and gaps).
+- Piece 6 (done, section 15): `oneAtATime` and `LIVE_LOAD_TIMEOUT_MS` in `useMatch` removed.
 
 ---
 
@@ -491,7 +491,31 @@ Not changed: `SeriesRunner.fire` (`series.ts`, 15 to 20 sequential operations th
 
 ### 14.5 Left for the next session
 
-- Piece 6: `oneAtATime` and `LIVE_LOAD_TIMEOUT_MS` (still used by `useMatch` and `useRound` for first loads, gaps and explicit loads), the `matchDetails` query merge.
+- Piece 6 and 7: done, section 15.
 - A trace of a played match after this piece: round 2 creation delay, `pool.connect()` waits, lock waits on `league_entries`.
 - `fire()` in fewer round trips, only if that trace shows it matters.
 - The played-match proof that closes the BACKLOG row "Live loads".
+
+---
+
+## 15. Cushions (piece 6) and the first load (piece 7)
+
+Each cushion of section 5, judged on the code as it is after pieces 2 to 5. A page now loads only at first load, reconnect, a gap and its own actions, so a cushion that bounded loads per push has nothing to bound.
+
+Removed:
+
+- `oneAtATime` (`apps/web/src/live/oneAtATime.ts`, used by `useRound.ts` and `useMatch.ts`): removed. It stopped a page stacking loads that every push asked for. Now at most a handful of loads exist (first, reconnect, gap, the viewer's own action), and a gap forgets the counters so later frames wait: one gap is one load. Crossing loads cannot corrupt held state: `holdMatch.take` keeps the held public parts when an answer is behind its room count (`heldMatch.ts` `behind`, `withViewerOf`); `holdRound.take` drops an answer with a lower `seq` than the held state (`heldRound.ts:136`); an answer with the same `seq` and older counters only sets the counters back, which the next frame shows as a gap and one more load puts right (no wrong state is shown). The test that proved sharing is now one that proves each asked-for load is made (`useMatch.test.tsx`).
+- `LIVE_LOAD_TIMEOUT_MS` 30 s (`retry.ts`, passed at `useRound.ts` and `useMatch.ts`): removed; the loads take the kit's own limit (`DEFAULT_TIMEOUT_MS = 10_000`, kit `dist/apiClient.js:50-52`, by not passing `timeoutMs`). The reason for 30 s was a retry 1 s after a cut load that left the server's request running (nothing under `apps/server/src/http` observes an aborted request, 8.3), stacked by loads at every push. A load that gets no answer in 10 s is still a failed load and still retried 1 s later (`retryable`, status 0): that is the T185 retry and it stays, for the first load and the reconnect load. A hung request is therefore retried by us at most once a second, with no storm behind it.
+
+Kept:
+
+- Retry of a failed load 1 s later, and of a refused `match.watch` (`retry.ts:22`, `useMatch.ts` `watchRetry`): they serve a failed first load or reconnect load (T185).
+- `useTimerSlot` (`live/useTimerSlot.ts`): now only the retry's slot; nothing else needs it.
+- `useOpening` (`useRound.ts`): clock-driven opening that a missed frame must not hold up (T127), not a reload cushion.
+- `heldBy` (`useRound.ts`): T124, events shown once the state holds their `s` (note 12, 14.2); not a reload cushion.
+- Room frame merge, 100 ms (`realtime/roomFrames.ts`, `SMG_ROOM_FRAME_MS`): bounds socket writes per watcher (two thirds of the server's time at 500 players), unrelated to loads; it is batching.
+- The match window, 1 s (`realtime/matchOut.ts` `MATCH_WINDOW_MS`, `perKeyAtMost`, `matchPublisher`): kept, renamed in its comment as batching. It folds the changes of one match into one build (`publicParts` is about 10 queries): without it forty bots' presence at a round start would be forty builds and forty pushes. It no longer protects pages from reloads. `perKeyAtMost` stays (also used by `roomFrames.ts`); the `ended` change bypasses it.
+- Rate limits (`auth/rateRules.ts` `api` 120 a minute, the socket's 10 intents a second, `round/guessLimits.ts`): protections with their own reasons, and settings defaults do not change here; pages no longer reach them by loading (state loads were 4 a second per page against 2 a second allowed).
+- Server memory (`Rounds`, `numbers`, settings cache 1 s) and the delayed room's 1 s tick: not reload cushions.
+
+Piece 7, `matchDetails` on the first-load path (full load at first open and every reconnect): the independent queries run together, same parts. `publicParts` (`match/matchParts.ts`): after `activePlayers`, `playerCards` and the latest round, `teamStandings`, `series.state` and `matchEnd` start together (at most five queries), then `standingsOf`, which needs the cards and the round. `ownParts`: `teamLocked` and the pre-picks together, and a game without pre-picks (`Rounds.hasPrefs` false) asks for none (`Prefs.save` refuses them for such a game, so no row can exist; the answer was `null` before too). `matchDetails.ts`: the viewer's own parts, the host's defaults and the match's numbers together (at most four). Bound: five at once, then four, on a pool of 10: one full load never takes the pool whole, and the waiting requests behind it are served in arrival order. The push build uses `publicParts` too, so its ten queries are also shorter in time. Not changed: `seriesOf` still runs for every game (skipping it needs the game's series capability, which is not a pure no-op to prove here). Test: `match/matchParts.test.ts` (fakes show the queries start together).

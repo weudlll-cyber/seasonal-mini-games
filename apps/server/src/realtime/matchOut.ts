@@ -18,7 +18,9 @@ import { ownParts, publicParts, type PartsDeps } from '../match/matchParts.js';
 import { matchPublisher, type MatchPublisher } from './matchPublisher.js';
 import type { PlayNamespace } from './roundOut.js';
 
-// The window between two builds of one match: a thousand players entering fold into one a second.
+// Batching, not a cushion for page reloads (pages no longer reload on a push): the window folds the
+// changes of one match into one build (about 10 queries), so a thousand players entering, or forty
+// bots' presence at a round start, make one build a second, not one each.
 const MATCH_WINDOW_MS = 1_000;
 
 export function matchOut(play: PlayNamespace, deps: PartsDeps): MatchPublisher {
