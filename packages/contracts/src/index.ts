@@ -11,8 +11,8 @@
  *                 (GET /me/export, ./http/accountExport). The website's
  *                 open-rounds answer is the kit's (@seasonal/kit/server openRoundsPage).
  * Depends on:     ./withoutEval (first: no eval in a browser), ./settings/platform,
- *                 ./http/accountExport, ./http/admin, ./http/boards, ./http/chat, ./http/integration, ./http/play,
- *                 ./http/session
+ *                 ./http/accountExport, ./http/admin, ./http/boards, ./http/chat, ./http/frames,
+ *                 ./http/integration, ./http/play, ./http/session
  * Used by:        apps/server, apps/web, apps/admin, packages/application
  * Spec:           docs/spec/04-software-architecture.md §3; docs/spec/06-data-model-api-realtime.md
  */
@@ -113,6 +113,15 @@ export type {
   SeasonsCurrentView,
   SettingRefusalView,
 } from './http/play.js';
+export {
+  applyView,
+  frameStep,
+  splitView,
+  type FrameChannel,
+  type FrameCounters,
+  type FrameStep,
+  type ViewPush,
+} from './http/frames.js';
 export type { SeasonName, TeamName } from './http/teams.js';
 export type { AccountExportView } from './http/accountExport.js';
 export {

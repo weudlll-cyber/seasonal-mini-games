@@ -325,3 +325,62 @@ Aim: pushes carry the change; a page does a full load only on first load, on (re
 5. Order at round end: the result push follows the commit; a page that gets the next round's frame before the result treats it as a gap (full load once).
 
 Pieces (one commit each): this note; server round pushes and frame counters; web `useRound` applies pushed state; match revision and match pushes with `useMatch`; round end and series (including the late creation of Mind Games' round 2); removal of the cushions nothing needs; `matchDetails` queries together if they are on the first-load path.
+
+---
+
+## 11. Frame protocol (piece 2)
+
+This is what the server sends since piece 2 and what pieces 3 to 5 follow. The old fields (`roundId`, `s`, `events`, `late`) are unchanged; a page that ignores the new ones works as before (it still reloads on every frame until piece 3). Code: `packages/contracts/src/http/frames.ts` (the shapes and the rules a page runs), `apps/server/src/round/roundPush.ts` (counters and pushes), `apps/server/src/realtime/roundOut.ts` (what goes out when), `apps/server/src/realtime/roomFrames.ts` (the merge, which now hands the round on).
+
+### 11.1 The frame
+
+Every round frame on the `events` message has four more fields:
+
+- `ch`: the channel, `room` (everyone in `match:<id>`), `own` (one roster player, `match:<id>:player:<key>`) or `host` (`match:<id>:host`).
+- `e`: the epoch, a short id of the server's round object. A recovery creates a new object, so a new epoch; every count then starts again.
+- `n`: the counter of this channel for this round, one frame after the other (1, 2, 3, ...).
+- `view` (room and own frames only): the push of the viewer's round view, `{ seq, set, gone?, full? }`. `set` holds the parts that changed, each whole, by name: the platform keys (`status`, `roster`, `endsAt`, `ownInactivity`, `role`, ...) and the game's own view split by its keys (`game.log`, `game.ranking`, `game.counts`, ...); a game view that is no plain object is the one part `game`. `gone` names parts that no longer exist. `seq` is the view's own `seq` after the push (the state answer's). `full: true` says `set` is the whole view and replaces the held one (it keeps only what the state answer adds: `names`, `steps`, `figures`, `you`, `frames`). Players are named by their number in the match, as in every frame (T104). Parts are absolute, never relative, so applying one twice does no harm.
+
+`applyView(held, push)` in the contracts does the application; `splitView(view)` is the cut into parts.
+
+### 11.2 The counter (what gap detection uses)
+
+The counter is not the event `s`: Frost's `late` frames repeat earlier seqs and a phased round's own frames share the release seq. It counts frames, per round and per recipient audience:
+
+- `room`: one count for the round, shared by everyone in the match room. It counts the frames that actually go out, after the 100 ms merge (a merged frame is one, a `late` frame is one). Everyone in the room receives every one of them, so the count is the same for all.
+- `own`: one count per roster player. It counts the own frames sent to that player. A player with no socket in their room is skipped and not counted (nobody could have received it).
+- `host`: one count for the round's host frames.
+
+A page holds, per channel, `{ e, n }` of the last frame it applied (or the counter its state answer was built at). `frameStep(held, frame)` decides: `apply` when the epoch is the same and `frame.n === held.n + 1`; `stale` when the epoch is the same and `frame.n <= held.n` (drop it); `gap` for anything else (another epoch, a jump, or nothing held yet). A `gap` is one full load of the round state.
+
+### 11.3 Reconnect and first load
+
+`GET /rounds/:id/state` now carries `frames: { e, room, own, host }`: the counters at the moment the view was built (read in the same step, with no await between, so a frame is either counted in the answer or comes after it). `own` is the viewer's own count when the viewer is on the roster, else `null`. The page sets its held counters from the answer; the next frame on a channel is `n + 1`. Frames that arrive before the answer (the page already joined the room) are dropped by `stale`; those that arrive while the answer is still on the way must wait for it and then go through the same rule (piece 3 buffers them). Socket.IO's reconnect is a full load as today: the page resets its held counters at `connect` and loads the state again; nothing is replayed to it. A page whose role changes (a spectator who joins the roster) sees an own frame it holds no counter for, which is a gap, and loads once.
+
+### 11.4 Who gets which view
+
+Two layers, never mixed:
+
+- A spectator, guest or host who is not on the roster takes the view only from `room` frames.
+- A roster player takes the view only from their own `own` frames. Their view differs from the room's: their own guesses, the log without their own lines, their row and best guess on the board, their deadlines, in Mind Games their `own` choice and the `own` flag of the lines. They still get the room frames, for the events (feed, banners) and the room counter, but not for the view.
+- At the end (`role: 'result'`) the room's push is the whole result view, once (`full: true`), and it is everyone's: an own frame at the end carries events and no view. A page that holds the player layer takes the result from the room frame and drops the own layer.
+
+### 11.5 What a frame carries, per game
+
+The parts are what the game's views produce; nothing is game-specific in the protocol (a game plugs in as before).
+
+- Guess games (Guess the Number, Safecracker, Bomb Defusal, Seasonal Target). Room frame, after each merged window: the platform parts that changed (`roster` with the guess counts and cooldowns, `status` and times at lifecycle changes) and the spectator's `game.log` (everyone's newest 60), `game.ranking` (the board), the game's specials (`game.removed`, `game.newest`, `game.hint`, fallen cells and the like). Own frame to each listening player at the same moment: what changed in their own view (`game.log`, `game.ranking` with their row, ...). The own frame of a batch with the player's own events (the feedback of their guess) goes out at once with `game.guesses` and `ownInactivity`, not after the window. A part that did not change is left out.
+- Mind Games (phased). Room frames come only from the delayed room's releases (lifecycle at once, choices once a second): the view is built at the delayed room's cut, so `game.counts`, `game.entrants`, `game.inRound`, `game.lines`, `game.seats` and `roster` show what the release showed and no more. A player's own frame goes out at their commit (their `game.own`, at once, with the view at the cut) and at every release (the feed parts with the `own` flags). The own events keep the release sequence as their `s`, as before; the counter is the own count.
+- Frost. A held answer sends the room only its `s`; its content comes in a `late` frame, which is a frame like any other (its own `n`) with the view built at that moment, so the delivery shows in `game.log` and the board. The page needs no follow-up load for it.
+- The end. The room's end frame carries the whole result view (`full`), as the event `RoundEnded` already carried the result. What happens to the match at the end (standings, series) is piece 5.
+
+### 11.6 What is built once and what per socket
+
+Once per merged room frame: the spectator view of the round (`LiveRound.view(null)`), its split into parts, the compare with the last parts sent (by their JSON), the translation to numbers of the changed parts. Per listening roster player, at each room frame and at each commit that holds their own events: the player's own view (`LiveRound.view(key)`), the same split and compare against what was sent to that player, and the translation of what changed. A player whose room has no socket is not built (`forgetOwn` forgets what was sent, so their next frame carries every part). The expensive pieces of a view are the guess engine's board and log, computed per viewer from all guesses: this per-socket cost moves from the page load (up to 4 a second per page, plus the queries) to the sender (at most 10 a second per listening player, bounded by the room window). A shared computation of the board and log per state (one sort, then each viewer's own row) is the follow-up if the load check shows the sender is the bottleneck.
+
+### 11.7 Known limits and what is left
+
+- The state answer is built from memory that runs ahead of the commit by up to one batch (4.3), so a held view can be a batch ahead of its counter. Parts are absolute and each frame is built after its commit, so the next frame brings the held view level, with one exception: a part that changed in the uncommitted batch and changed back in the next one is not in the frame (it equals the last part sent) and the page keeps the value it loaded. It needs two batches inside one merge window that undo each other; the round's end (full) corrects it.
+- The match is not counted yet: the `match` message is still `{ matchId }`. The match revision and its frame counter come with piece 4.
+- The end's push of standings and the series step, and the late creation of round 2, are piece 5.
+- Piece 3 must: hold `{ e, n }` per channel from the state answer; buffer frames that arrive while the first answer is on the way; apply `view` by the layers of 11.4; keep the timer fallbacks for clock-driven changes (the countdown's opening, Frost's delivery by its `late` frame) until a push makes them unnecessary.

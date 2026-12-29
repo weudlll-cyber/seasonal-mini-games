@@ -14,13 +14,14 @@
  *                 roster carries each player's "timed out" (O71); the inactivity deadlines are
  *                 the viewer's own only (`ownInactivity`, O73), no other player's. A refused
  *                 setting names its field with the sentence for under it (O74).
- * Depends on:     ./admin (settings document view), ./boards (match standings), ./session (steps),
+ * Depends on:     ./admin (settings document view), ./boards (match standings), ./frames, ./session (steps),
  *                 ./teams (season and team names)
  * Used by:        ../index, apps/server (routes), apps/web
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1, §4.4
  */
 import type { SettingsDocumentView } from './admin.js';
 import type { MatchStandingView } from './boards.js';
+import type { FrameChannel, FrameCounters, ViewPush } from './frames.js';
 import type { PlayerStepView } from './session.js';
 import type { SeasonName, TeamName } from './teams.js';
 
@@ -208,6 +209,9 @@ export interface RoundStateView {
   // another player's (O73). Null for spectators and results, and while the limit cannot
   // run out for the viewer: off, the round not open, solved or timed out.
   readonly ownInactivity: InactivityView | null;
+  // The frame counters this answer was built at: the next frame on a channel is its `n` + 1
+  // (./frames). Set by the server on every answer.
+  readonly frames?: FrameCounters;
   // A phased round's plan in milliseconds after `opensAt` (04 §4.8): the client shows its
   // phases, the server enforces them. Absent for the guess games. In a phased round `seq` is
   // its release sequence and the roster lists only players whose entry is one delay old.
@@ -226,11 +230,17 @@ export interface FrameEventView {
   readonly event: unknown;
 }
 
+// `ch`, `e`, `n` and `view` are set by the server on every frame (./frames); optional here only
+// until the page reads them (live-loads note, section 11).
 export interface RoundFrameView {
   readonly roundId: string;
   readonly s?: number;
   readonly late?: boolean;
   readonly events: readonly FrameEventView[];
+  readonly ch?: FrameChannel;
+  readonly e?: string;
+  readonly n?: number;
+  readonly view?: ViewPush;
 }
 
 // A refused setting (O74): 422 ROUND_SETTINGS_INVALID from the round setup and the Quick
