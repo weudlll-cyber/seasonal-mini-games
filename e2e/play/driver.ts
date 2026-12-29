@@ -149,6 +149,45 @@ async function series(host: Page, code: string): Promise<void> {
   }
 }
 
+// The spectator's pushed frames (round, channel, count) in the list of its loads, to see what a
+// load follows.
+function watchFrames(page: Page, marks: string[], start: number): void {
+  page.on('websocket', (ws) => {
+    ws.on('framereceived', ({ payload }) => {
+      const text = typeof payload === 'string' ? payload : '';
+      const at = String(Math.round((Date.now() - start) / 1000));
+      const f = /"roundId":"(\w{4})[^"]*".*?"ch":"(\w+)","e":"\w+","n":(\d+)/.exec(text);
+      if (f !== null) marks.push(`${at}s:f-${f[1] ?? ''}-${f[2] ?? ''}${f[3] ?? ''}`);
+    });
+  });
+}
+
+// Says in the log each time the page's result comes up, as seconds after the round's end; the
+// returned function stops it.
+function watchResult(page: Page, who: string, endsAt: () => number): () => void {
+  let shown = false;
+  const timer = setInterval(() => {
+    void page
+      .locator('[data-testid="result"], [data-testid="mind-result"]')
+      .first()
+      .isVisible()
+      .then(
+        (now) => {
+          const ends = endsAt();
+          if (now && !shown && ends > 0) {
+            const late = Math.round((Date.now() - ends) / 100) / 10;
+            console.log(`${who}: the result was shown ${String(late)} s after the round's end`);
+          }
+          shown = now;
+        },
+        () => undefined,
+      );
+  }, 250);
+  return () => {
+    clearInterval(timer);
+  };
+}
+
 // For the report of the live loads only (no check): each watched page's own full loads during the
 // match (the match's answer and the round state's, not the driver's calls) and, for every result
 // it shows, the seconds after the round's end (the `endsAt` of the page's own state answers).
@@ -178,28 +217,8 @@ function measuring(pages: Readonly<Record<string, Page>>, code: string) {
         );
       }
     });
-    let shown = false;
-    const timer = setInterval(() => {
-      void page
-        .locator('[data-testid="result"], [data-testid="mind-result"]')
-        .first()
-        .isVisible()
-        .then(
-          (now) => {
-            if (now && !shown && endsAt > 0) {
-              const late = Math.round((Date.now() - endsAt) / 100) / 10;
-              console.log(
-                `${code} ${name}: the result was shown ${String(late)} s after the round's end`,
-              );
-            }
-            shown = now;
-          },
-          () => undefined,
-        );
-    }, 250);
-    stops.push(() => {
-      clearInterval(timer);
-    });
+    if (name === 'spectator') watchFrames(page, count.marks, start);
+    stops.push(watchResult(page, `${code} ${name}`, () => endsAt));
   }
   return () => {
     stops.forEach((stop) => {
