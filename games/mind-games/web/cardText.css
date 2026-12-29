@@ -123,6 +123,15 @@ html[data-sk-view='phone'] .mg-input {
     gap: 2px;
     padding-top: var(--sk-space-1);
     font-size: var(--sk-font-size-small);
+    /* The card is a quarter of the felt, its side padding in pixels as the gaps are (phoneScene.css): at the
+       32 px root font a rem of it left 32 px of 64 for the name. The name is no wider than the card, however
+       large the root font (a word cannot wrap: "Summer" and "Autumn" ran into their neighbours). */
+    padding-inline: 4px;
+    container-type: inline-size;
+  }
+
+  .mg-name {
+    font-size: min(1em, 24cqi);
   }
 
   .mg-yours,
