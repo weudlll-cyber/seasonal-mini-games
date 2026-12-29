@@ -5,7 +5,7 @@
  *
  * Responsibility: live-loads note section 13, on a fake world with no database and no socket.
  *                 Every reason of a change (joined, left, kicked, presence, team, created,
- *                 started, ended, series, website, admin, closed) makes one room push with the
+ *                 started, ended (with the series' state), website, admin, closed) makes one room push with the
  *                 next count (the revision) and exactly the parts it changed; a change that
  *                 changes nothing makes none; after every push the match a page holds (an
  *                 answer, then the pushes in order by the contract's `stepMatch`) equals a fresh
@@ -72,19 +72,14 @@ const REASONS: { change: MatchChange; make: (w: World) => void; room: string[] }
   },
   {
     change: { why: 'ended' },
+    // One push carries the round's end, the standings and the series' played and nextAt.
     make: (w) => {
       w.round = { id: 'r1', status: 'ended' };
       w.standings = [{ playerKey: 'acc-a', points: 10 }];
       w.teamStandings = [{ team: 'blue', points: 10 }];
-    },
-    room: ['round', 'standings', 'teamStandings'],
-  },
-  {
-    change: { why: 'series' },
-    make: (w) => {
       w.series = { rounds: 3, played: 1, nextAt: 1_000 };
     },
-    room: ['series'],
+    room: ['round', 'series', 'standings', 'teamStandings'],
   },
   {
     change: { why: 'website' },

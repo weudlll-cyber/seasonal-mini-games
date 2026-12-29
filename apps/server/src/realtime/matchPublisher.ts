@@ -13,7 +13,9 @@
  *                 window of ./perKeyAtMost, the later ones folded into one build), builds of a
  *                 match run one at a time and in order, so counts follow the order they were
  *                 sent in; a build that fails sends nothing and counts nothing (the next change
- *                 carries what it missed). A closed match's record is forgotten after its last
+ *                 carries what it missed). A round's end (`ended`) is built at once, outside the
+ *                 window, and `built` tells when it is sent: the round's result waits for it
+ *                 (../round/roundEnd). A closed match's record is forgotten after its last
  *                 push. It knows no database and no socket: `source` reads, `sink` sends.
  * Depends on:     @smg/contracts (shapes), ../match/matchPush, ../match/publicIds, ./perKeyAtMost
  * Used by:        ./matchOut
@@ -67,11 +69,21 @@ interface Pending {
   running: boolean;
   again: boolean;
   own: Targets | null;
+  // The running builds, up to their last one (a change during a build makes one more after it).
+  done: Promise<void>;
 }
+
+const fresh = (): Pending => ({ running: false, again: false, own: null, done: Promise.resolve() });
+
+// A round's end is built at once, not at the window's end: its result waits for it (../round/roundEnd).
+const AT_ONCE = new Set<MatchChange['why']>(['ended']);
 
 export interface MatchPublisher {
   // A match changed (every `Play.changed`): the build comes within the window.
   readonly changed: (matchId: string, change: MatchChange) => void;
+  // Resolves when the builds that carry the changes made so far are done and sent (a failed one is
+  // logged, and the caller goes on).
+  readonly built: (matchId: string) => Promise<void>;
   // Builds that are running or wait; resolves when they are done.
   readonly idle: () => Promise<void>;
 }
@@ -113,40 +125,48 @@ export function matchPublisher<R>(io: Io<R>, windowMs: number): MatchPublisher {
   const pending = new Map<string, Pending>();
   const runs = new Set<Promise<void>>();
 
-  // One build at a time per match; a change during a build makes one more after it.
-  async function run(matchId: string): Promise<void> {
+  // One build at a time per match; a change during a build makes one more after it. The promise
+  // resolves when the last of them is done.
+  function run(matchId: string): Promise<void> {
     // A build at the window's end with no change noted is harmless: it compares and says nothing.
-    const state = pending.get(matchId) ?? { running: false, again: false, own: null };
+    const state = pending.get(matchId) ?? fresh();
     pending.set(matchId, state);
     if (state.running) {
       state.again = true;
-      return;
+      return state.done;
     }
     state.running = true;
-    try {
-      do await publish(io, matchId, claim(state));
-      while (state.again);
-    } catch (error) {
-      console.error('[smg] match push failed:', error);
-    } finally {
-      state.running = false;
-      // Own targets noted meanwhile wait for the build at the window's end.
-      if (state.own === null) pending.delete(matchId);
-    }
+    state.done = (async () => {
+      try {
+        do await publish(io, matchId, claim(state));
+        while (state.again);
+      } catch (error) {
+        console.error('[smg] match push failed:', error);
+      } finally {
+        state.running = false;
+        // Own targets noted meanwhile wait for the build at the window's end.
+        if (state.own === null) pending.delete(matchId);
+      }
+    })();
+    return state.done;
   }
 
-  const capped = perKeyAtMost(windowMs, (matchId) => {
+  function start(matchId: string): void {
     const done = run(matchId).finally(() => runs.delete(done));
     runs.add(done);
-  });
+  }
+
+  const capped = perKeyAtMost(windowMs, start);
 
   return {
     changed(matchId, change) {
-      const state = pending.get(matchId) ?? { running: false, again: false, own: null };
+      const state = pending.get(matchId) ?? fresh();
       pending.set(matchId, state);
       state.own = merge(state.own, targetsOf(change));
-      capped(matchId);
+      if (AT_ONCE.has(change.why)) start(matchId);
+      else capped(matchId);
     },
+    built: (matchId) => pending.get(matchId)?.done ?? Promise.resolve(),
     async idle() {
       while (runs.size > 0) await Promise.all([...runs]);
     },

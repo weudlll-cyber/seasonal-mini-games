@@ -36,7 +36,6 @@ export interface MatchChange {
     | 'created'
     | 'started'
     | 'ended'
-    | 'series'
     | 'website'
     | 'admin'
     | 'closed';

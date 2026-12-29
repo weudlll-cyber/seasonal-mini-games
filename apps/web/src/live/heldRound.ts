@@ -14,7 +14,9 @@
  *                 comes from two layers, never mixed: a spectator takes it from the room's
  *                 frames, a roster player from their own, and the room's one whole result view
  *                 (`full`, role `result`) replaces everybody's at the end. The client renders; the
- *                 server decides.
+ *                 server decides. At a round's end the page needs no load: the match's push comes
+ *                 first and the result after it (note section 14); a frame of another round while
+ *                 the held one is not over means that end was missed, which is a gap too.
  * Depends on:     @smg/contracts (frameStep, applyView, shapes)
  * Used by:        ./useRound
  * Spec:           docs/notes/live-loads.md sections 11, 12
@@ -80,6 +82,8 @@ export interface HeldOut {
 }
 
 const WAITING_LIMIT = 200;
+// A round in these states has had its end; another round's frame then is the next round's.
+const OVER = new Set(['ended', 'aborted']);
 
 export interface HeldRound {
   readonly take: (answer: RoundStateView) => boolean;
@@ -94,8 +98,20 @@ export function holdRound(roundId: string | null, out: HeldOut): HeldRound {
   let held: Held | null = null;
   let waiting: RoundFrameView[] = [];
 
+  // Counters forgotten, one load asked for; later frames wait for its answer.
+  const missed = (): void => {
+    if (held === null) return;
+    held = { state: held.state, counters: null };
+    out.load();
+  };
+
   const receive = (frame: RoundFrameView): void => {
-    if (frame.roundId !== roundId || out.current() !== roundId) return;
+    if (out.current() !== roundId) return;
+    if (frame.roundId !== roundId) {
+      // Another round's frame before this round's end: the end was missed (note section 14).
+      if (held?.counters != null && !OVER.has(held.state.status)) missed();
+      return;
+    }
     if (held === null || held.counters === null) {
       waiting = [...waiting, frame].slice(-WAITING_LIMIT);
       return;
@@ -103,9 +119,7 @@ export function holdRound(roundId: string | null, out: HeldOut): HeldRound {
     const step = stepRound(held.state, held.counters, frame);
     if (step.kind === 'stale') return;
     if (step.kind === 'gap') {
-      // The frame's content comes with the load; later frames wait for its answer.
-      held = { state: held.state, counters: null };
-      out.load();
+      missed();
       return;
     }
     const before = held.state;

@@ -455,3 +455,43 @@ The cap of one build a second per match stays (`matchOut.ts` `MATCH_WINDOW_MS`, 
 
 - Piece 5: `useSteadyRound.ts:37-39` and the round end: the end's room push and the match's `ended` push are two pushes (the match's follows the commit, the round's end frame is before it, gateway order 1: `roundOut.ts` `sendCommitted`); `series` carries `nextAt` only with the `series` change that `SeriesRunner.roundEnded` makes after its inserts, a second push per ended Mind Games round.
 - Piece 6: `oneAtATime` and `LIVE_LOAD_TIMEOUT_MS` are still used by `useMatch` (explicit loads and gaps).
+
+---
+
+## 14. Round end and series (piece 5)
+
+### 14.1 The end order
+
+Code: `apps/server/src/round/roundEnd.ts` (the order), `rounds.ts` (`onEnding`, `afterEnd`), `gameRunner.ts` (starts it at the commit of an ending batch, before the delayed room sees it), `apps/server/src/realtime/roundOut.ts` (what waits), `gateway.ts` (the match step), `matchPublisher.ts` (`ended` is built at once, `built()` says when).
+
+After the transaction that ends (or aborts) a round has committed, steps run one after the other: (1) `SeriesRunner.roundEnded` writes the next step (`match_autostart`), (2) the match change `ended` is built and pushed at once, outside the 1 s window, with `round`, `standings`, `teamStandings`, `series` (`played`, `nextAt`) and `ended` in the one push. Everything the round sends for that batch (the room's end frame with the whole result, the own and host frames, a phased round's delayed-room release) waits behind the steps, in its order (`afterEnd`). So the match push comes first and the result after it: the page holds the match with the round's end before it holds the result, which equals what a fresh load gives. Guarantee: per round, the frames of the end batch never go out before the match push of the end was sent; a failed step is logged and the next goes on; the wait is bounded (`END_WAIT_MS` 5 s), after which the frames go out and the match push follows as the next one (a page applies it, no gap). The `series` change reason is gone: `roundEnded` tells nothing itself, the end's push carries the series state, so a Mind Games end is one match push, not two.
+
+### 14.2 Web
+
+- No page load at a round end. `useSteadyRound` lost the "ahead" guard and its match and round reload (the match is never behind the result); it keeps one job: the last round's state stays while the next round's state loads (no loading line between two rounds).
+- A frame of another round while the held round is not over (the next round's frame before the result) is a gap: the held counters are forgotten and the held round loads once (`heldRound.ts`). After the result it is ignored.
+- Next round: the match push of `created` names the new round (`round` part); the page switches and loads that round's state once (first load of a round it never saw; this load stays). The round's own frames follow with counters.
+- What stays and why: `heldBy` (`useRound.ts`) serves T124 (events shown once the state holds their `s`), not the end order, so it stays. `useOpening` stays (clock-driven opening).
+
+### 14.3 Loads that remain at and around a round end
+
+Per page: the first state load of the next round (`useRound.ts` first load on a round change); explicit loads after the viewer's own actions; a gap; a reconnect. No load for the end, the standings or the series. Not covered: a page that loads (first load or explicit `refresh`) inside the few milliseconds between the round's in-memory end and the commit can read standings that are one round behind (4.3); the end's match push (standings changed) corrects it.
+
+### 14.4 Late creation of Mind Games round 2
+
+First, the contention source: the page loads at a round end (1 state load and 1 to 3 match loads, 13 to 37 queries per page, section 2.3) are gone since pieces 3 and 4 and now this one; what the server still does at an end per match is the end transaction, `roundEnded` (4 queries), one match build (about 10 queries, once per match, not per page), the chat line and webhook queries.
+
+What code proves for the lateness that is independent of page loads:
+
+- `scheduler.ts:91` (before): the claimed rows ran strictly one after the other and each `round.run` awaited its batch commit, so five rounds timing out together queued their end transactions behind each other, and the series' `match_autostart` row waited behind them. Fixed: the rows of one round still run in order, different rounds side by side (`scheduler.ts` `runDue`). Test: `scheduler.test.ts`.
+- `pgResults.ts:36-59, 93-99, 122-128` (before): one INSERT per player result, per team and per standings row, so the end transaction held its pool connection and row locks for 2P+25 round trips. Now one multi-row statement (`unnest`) per table: about 25 statements whatever P. Behaviour identical (same rows, same order). Covered by the Postgres integration tests that end rounds (for example `test/resultWon.integration.test.ts`, series and league suites); CI is the first run of this SQL, it was not run locally.
+- Proven by code only as a count, not as time: these statements are milliseconds on a local database, so they cannot by themselves explain 215 s. The one mechanism in code that can is waiting for a pool connection (`db/pool.ts:27`, 10 connections) behind many page loads, which pieces 2 to 4 removed. Whether row locks on `league_entries` / `team_league_entries` (`league/awards.ts:131-156`) serialised concurrent round ends of matches sharing accounts in the played match, and how long `pool.connect()` waited, only a trace can show (no pool metric exists).
+
+Not changed: `SeriesRunner.fire` (`series.ts`, 15 to 20 sequential operations through `Play.createRound` and `startRound`, each with in-memory effects): merging it into one transaction is a larger change, to be decided with a trace taken after pieces 2 to 5. The scheduler's `SERVER_BUSY` path (4.5 point 6) is unchanged.
+
+### 14.5 Left for the next session
+
+- Piece 6: `oneAtATime` and `LIVE_LOAD_TIMEOUT_MS` (still used by `useMatch` and `useRound` for first loads, gaps and explicit loads), the `matchDetails` query merge.
+- A trace of a played match after this piece: round 2 creation delay, `pool.connect()` waits, lock waits on `league_entries`.
+- `fire()` in fewer round trips, only if that trace shows it matters.
+- The played-match proof that closes the BACKLOG row "Live loads".

@@ -7,7 +7,9 @@
  * Responsibility: frames in order change the state with no request; a counter that jumps makes
  *                 one load; a frame already held is ignored; frames before the first answer wait
  *                 for it; a reconnect forgets the counters and loads; Frost's late frame and the
- *                 round's end (the room's whole view) apply as any frame; an explicit load works.
+ *                 round's end (the room's whole view) apply as any frame with no load; a frame of
+ *                 the next round before the held round's end is one load, after it none; an
+ *                 explicit load works.
  * Depends on:     vitest, @testing-library/react, ./useRound (with ../shell/http and ./socket
  *                 replaced)
  * Spec:           docs/notes/live-loads.md sections 11, 12; docs/spec/09-testing-strategy.md §2
@@ -175,6 +177,35 @@ describe('the layers of the view', () => {
     await mounted();
     send(frame('own', 1, push(2, {})));
     expect(requests).toBe(2);
+  });
+});
+
+describe('the round’s end and the next round', () => {
+  it('needs no load: the result frame ends the state', async () => {
+    const { result } = await mounted();
+    send(frame('room', 1, { seq: 9, full: true, set: { status: 'ended', role: 'result' } }));
+    expect(result.current.state).toMatchObject({ status: 'ended', role: 'result' });
+    expect(requests).toBe(1);
+  });
+
+  it('a frame of the next round before the result of this one is a gap: one load', async () => {
+    const { result } = await mounted();
+    const next = { ...frame('room', 1, push(2, { status: 'countdown' })), roundId: 'r2' };
+    send(next);
+    send({ ...next, n: 2 });
+    expect(requests).toBe(2);
+    expect(result.current.state?.status).toBe('open');
+    await answerNext(
+      answerOf(8, { status: 'ended', role: 'result', frames: counters({ room: 3 }) }),
+    );
+    expect(result.current.state).toMatchObject({ status: 'ended', seq: 8 });
+    expect(requests).toBe(2);
+  });
+
+  it('a frame of the next round after the result of this one asks for nothing', async () => {
+    await mounted(answerOf(1, { status: 'ended', role: 'result' }));
+    send({ ...frame('room', 1, push(2, { status: 'countdown' })), roundId: 'r2' });
+    expect(requests).toBe(1);
   });
 });
 

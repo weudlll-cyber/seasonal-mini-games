@@ -41,7 +41,8 @@ interface Held {
   readonly host: unknown;
 }
 
-const ENDS = new Set(['RoundEnded', 'RoundAborted']);
+// The events that finish a round (the end order of ./roundEnd starts at their commit).
+export const ENDS: ReadonlySet<string> = new Set(['RoundEnded', 'RoundAborted']);
 
 export class DelayedRoom {
   private held: Held[] = [];

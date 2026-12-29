@@ -14,9 +14,10 @@
  *                 (their next frame then carries every part). The host's frame carries the host
  *                 events and a counter. A phased round's room and host frames come from its
  *                 delayed room, its committed batches send only the own frames. Every frame
- *                 names players by their number in the match (T104). A round's end still
- *                 reaches `match.changed` here (02 §9); what the end pushes is left to the page's
- *                 own load.
+ *                 names players by their number in the match (T104). What a batch that ends the
+ *                 round sends waits for the end's steps (the series' next step, the match's push
+ *                 with the standings and series state, ../round/roundEnd): the result is the
+ *                 match's last news of the round, never ahead of it.
  * Depends on:     socket.io (types), ../match/play, ../match/publicIds, ../round/liveRound,
  *                 ./roomFrames
  * Used by:        ./gateway
@@ -84,9 +85,20 @@ function hostOut(play: PlayNamespace, round: LiveRound, host: readonly unknown[]
     .emit('events', { roundId: round.id, events: toPublic(host, n), ...round.push.nextHost() });
 }
 
-// One committed batch out: the room's public frame (merged), each player's own events, the
-// host's events, and "match changed" when the round ended (02 §9: new standings).
+// One committed batch out: the room's public frame (merged), each player's own events and the
+// host's events; after the match's push when the batch ends the round (../round/roundEnd).
 export function sendCommitted(
+  play: PlayNamespace,
+  toRoom: (matchId: string, frame: RoomFrame, round: LiveRound) => void,
+  match: Play,
+  c: { round: Committed[0]; events: Committed[1]; how: Committed[2] },
+): void {
+  match.rounds.afterEnd(c.round.id, () => {
+    deliver(play, toRoom, match, c);
+  });
+}
+
+function deliver(
   play: PlayNamespace,
   toRoom: (matchId: string, frame: RoomFrame, round: LiveRound) => void,
   match: Play,
@@ -108,10 +120,6 @@ export function sendCommitted(
     else round.push.forgetOwn(key);
   }
   hostOut(play, round, frames.host, numbers);
-  // A round's end changes the match: its standings and team standings (02 §9).
-  if (events.some((e) => e.type === 'RoundEnded' || e.type === 'RoundAborted')) {
-    match.changed(round.matchId, { why: 'ended' });
-  }
 }
 
 // A phased round's room and host frames, once they are one delay old, numbered by the round's
@@ -123,10 +131,12 @@ export function sendReleased(
   r: { round: ReleasedOf[0]; released: ReleasedOf[1] },
 ): void {
   const { round, released } = r;
-  const numbers = match.numbers.of(round.matchId);
-  if (released.room.length > 0) {
-    const events = toPublic(released.room, numbers);
-    toRoom(round.matchId, { roundId: round.id, s: released.rs, events }, round);
-  }
-  hostOut(play, round, released.host, numbers);
+  match.rounds.afterEnd(round.id, () => {
+    const numbers = match.numbers.of(round.matchId);
+    if (released.room.length > 0) {
+      const events = toPublic(released.room, numbers);
+      toRoom(round.matchId, { roundId: round.id, s: released.rs, events }, round);
+    }
+    hostOut(play, round, released.host, numbers);
+  });
 }

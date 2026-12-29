@@ -160,6 +160,33 @@ describe('the match publisher under load', () => {
   });
 });
 
+describe('a round’s end', () => {
+  it('is built at once inside the window, with the standings and the series, and `built` tells when', async () => {
+    const w = world();
+    const { sent, publisher } = setup(w);
+    publisher.changed(ID, { why: 'presence' });
+    w.round = { id: 'r1', status: 'ended' };
+    w.standings = [{ playerKey: 'acc-a', points: 10 }];
+    w.series = { rounds: 3, played: 1, nextAt: 5_000 };
+    publisher.changed(ID, { why: 'ended' });
+    // No timer is advanced: the window of the first change does not hold the end back.
+    await publisher.built(ID);
+    const last = sent.room.at(-1);
+    expect(Object.keys(last?.set ?? {})).toEqual(
+      expect.arrayContaining(['round', 'series', 'standings']),
+    );
+    expect(last?.set.series).toEqual({ rounds: 3, played: 1, nextAt: 5_000 });
+    // The presence build was under way: the end is the build after it, one more push.
+    expect(sent.room.map((p) => p.n)).toEqual([1, 2]);
+  });
+
+  it('says nothing was built when nothing changed, and does not wait for a quiet match', async () => {
+    const { sent, publisher } = setup(world());
+    await publisher.built(ID);
+    expect(sent.room).toHaveLength(0);
+  });
+});
+
 describe('a build that fails', () => {
   it('counts nothing for a build that fails, and the next change carries what it missed', async () => {
     const w = world();

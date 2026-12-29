@@ -21,8 +21,8 @@
  *                 committed batches send only each player's own events; a refused pre-pick is
  *                 told to its player alone (`prefs.refused`).
  *                 A match's change goes out as a `match` push with the changed parts and a
- *                 counter, at most one build a second per match (./matchOut, ./matchPublisher),
- *                 also when a round ends or is aborted (the new standings).
+ *                 counter, at most one build a second per match (./matchOut, ./matchPublisher);
+ *                 a round's end or abort is built at once, before the round's last frames.
  *                 Chat events go to `chat:<roomId>` as `chat` frames (ChatEventView).
  *                 Adapted from Bingo's gateway.ts.
  * Depends on:     socket.io, @fastify/cookie (parse), node:http, ../auth/*, ../match/*,
@@ -93,6 +93,12 @@ export function attachGateway(server: HttpServer, deps: GatewayDeps): Server {
   // once a second per match (a thousand players entering fold into one), ./matchPublisher.
   const matches = matchOut(play, { play: deps.play, series: deps.series, pool: deps.pool });
   deps.play.onMatchChanged(matches.changed);
+  // A round's end: the match's push (standings, series, the round's end) is built and sent at
+  // once, and only then does the round's last frame go out (../round/roundEnd, note section 14).
+  deps.play.rounds.onEnding(async (round) => {
+    deps.play.changed(round.matchId, { why: 'ended' });
+    await matches.built(round.matchId);
+  });
   return io;
 }
 

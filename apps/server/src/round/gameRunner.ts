@@ -24,7 +24,7 @@ import type { RoundEvent, RoundState } from '@smg/domain';
 import type { GameEntry, PlatformRoundConfig, Season, SettingOverride } from '@smg/game-sdk';
 
 import { RoundActor, type ActorOptions, type Delivery } from './actor.js';
-import { DelayedRoom, type Released } from './delayedRoom.js';
+import { DelayedRoom, ENDS, type Released } from './delayedRoom.js';
 import { liveRound, type LiveRound } from './liveRound.js';
 import type { LoadedRound, PgRoundStore, StoredEvent } from './pgRoundStore.js';
 
@@ -63,6 +63,8 @@ interface RunnerDeps {
   readonly committed: (round: LiveRound, events: readonly StoredEvent[], how: Delivery) => void;
   // A phased round's delayed room released frames (04 §4.8 rule 5).
   readonly released: (round: LiveRound, released: Released) => void;
+  // The batch that ends a round committed: told before anything of it is sent (./roundEnd).
+  readonly ending: (round: LiveRound) => void;
 }
 
 export class GameRunner<S, A, E, Cfg, Sec> {
@@ -150,7 +152,9 @@ export class GameRunner<S, A, E, Cfg, Sec> {
       store,
       options,
       committed: (events, how) => {
-        // The delayed room first: its numbers are those the players' own frames carry.
+        // The end order first (it holds back what the batch sends), then the delayed room: its
+        // numbers are those the players' own frames carry.
+        if (round !== null && events.some((e) => ENDS.has(e.type))) this.deps.ending(round);
         delayed?.add(events);
         if (round !== null) this.deps.committed(round, events, how);
       },
