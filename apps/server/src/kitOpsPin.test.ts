@@ -10,7 +10,6 @@
  *                 kit's `ops/lib/image.sh`, built by the kit's own scripts/ops-bundle.sh from the
  *                 installed package (shipped since v0.49.1; its modes are its own, so the bytes
  *                 are the same on every checkout, ADOPTION "Checking the ops bundle's pin").
- *                 While the kit is a release candidate the tag stays the last release's (below).
  *                 The installer's own lines are tested by ops/test/kitops.test.sh.
  * Depends on:     node:child_process, node:fs, node:os, node:path, vitest, @seasonal/kit (the
  *                 installed package, with its scripts/ops-bundle.sh)
@@ -30,20 +29,17 @@ const pin = (name: string): string =>
     readFileSync(path('../../../ops/lib/kitops.sh'), 'utf8'),
   )?.[1] ?? '';
 
-// The kit is pinned at a release-candidate commit of v0.68.0, but the ops bundle is published only
-// per tag, so the installer still pins the last tagged release. With the v0.68.0 tag this constant
-// goes: SK_OPS_TAG and SK_OPS_SHA256 move, and both tests compare with the installed kit again
-// (BACKLOG, Kit: "with the v0.68.0 tag").
-const OPS_TAG_UNTIL_KIT_TAG = 'v0.67.6';
-
 describe('the pin of the kit’s ops bundle', () => {
   const kit = path('../node_modules/@seasonal/kit');
 
-  it('names the last tagged release while the kit is pinned at a candidate', () => {
-    expect(pin('SK_OPS_TAG')).toBe(OPS_TAG_UNTIL_KIT_TAG);
+  it('names the installed kit’s version', () => {
+    const { version } = JSON.parse(readFileSync(`${kit}/package.json`, 'utf8')) as {
+      version: string;
+    };
+    expect(pin('SK_OPS_TAG')).toBe(`v${version}`);
   });
 
-  it('is a checksum, and the installed kit can build its bundle', () => {
+  it('is the checksum of the installed kit’s bundle', () => {
     const dir = mkdtempSync(join(tmpdir(), 'kitops-'));
     try {
       const tag = pin('SK_OPS_TAG');
@@ -53,8 +49,8 @@ describe('the pin of the kit’s ops bundle', () => {
         { encoding: 'utf8' },
       );
       expect(built.status, built.stderr).toBe(0);
-      // Not equal to the installed kit's bundle until the tag (its image script has changed).
-      expect(pin('SK_OPS_SHA256')).toMatch(/^[0-9a-f]{64}$/);
+      const sum = readFileSync(join(dir, `seasonal-kit-ops-${tag}.tar.gz.sha256`), 'utf8');
+      expect(sum.split(' ')[0]).toBe(pin('SK_OPS_SHA256'));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
