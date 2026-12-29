@@ -90,6 +90,7 @@ interface StateView {
   readonly roster: readonly { readonly playerKey: string; readonly guesses: number }[];
   readonly game: { readonly counts?: Record<string, number> } | null;
   readonly role: string;
+  readonly names: Readonly<Record<string, string>>;
 }
 
 async function watching(who: readonly Who[]): Promise<Record<string, Socket>> {
@@ -143,7 +144,12 @@ async function startedRound(): Promise<{ s: Sockets; id: string; opensAt: number
   });
   expect(created.statusCode).toBe(201);
   const id = created.json<{ id: string }>().id;
-  const opensAt = (await stateOf('player-2', id)).opensAt;
+  const first = await stateOf('player-2', id);
+  // Nobody has entered yet, and the answer already names both match players: the pushes that
+  // bring the roster as it grows carry no name, so a page never loads again for one.
+  expect(first.roster).toEqual([]);
+  expect(Object.keys(first.names)).toHaveLength(2);
+  const { opensAt } = first;
   await sleep(opensAt - Date.now() + 100);
   return { s, id, opensAt };
 }
