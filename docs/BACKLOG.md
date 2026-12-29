@@ -12,7 +12,7 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 - Mind Games, 390 x 844: a season icon in flight lies over a count for a moment (`coveredParts`).
 - Mind Games, 1280 x 630: the rotated seat names at the foot of the ring cross with 31 seats (the ring's design).
 - Mind Games, feed note "All N players are in" and whether a switch's coin should leave its card.
-- Played match, standalone (`SMG_PLAY_MODE=standalone`): the driver now waits for its own page to show the result and logs how late it came (`e2e/play/driver.ts`; a busy round end makes pages show the result tens of seconds late, `apps/web/src/live/retry.ts`). The match phase `final` (`[data-testid="match-summary"]` on the host page) still never comes in a standalone run, so the report says "did not end within 900 s" and "final never came" for Safecracker, Guess the Number and Mind Games; cause in the played script not found. Five games do not fit the 50 min test timeout of `e2e/play.spec.ts` in one standalone run (about 16 min each).
+- Played match, standalone (`SMG_PLAY_MODE=standalone`): the driver now waits for its own page to show the result and logs how late it came (`e2e/play/driver.ts`; a busy round end makes pages show the result tens of seconds late, `apps/web/src/live/retry.ts`). The match phase `final` (`[data-testid="match-summary"]` on the host page) still never comes in a standalone run, so the report says "did not end within 900 s" and "final never came" for Safecracker, Guess the Number and Mind Games; cause in the played script not found. The test's limit of `e2e/play.spec.ts` follows the games in the run (one game's limit times the games).
 - Seasonal Target, steps and "(you)" move to a second line in the own row of Match standings (O214 N4, O246): the own row is 53.9 px against 31.6 px at 390 x 844. By design; the demo gives every member 3 steps.
 - Faint vertical hairlines at the column edges of the held own table row in the match-over standings at 1279 x 663, DPR 1.5, still there on the kit's round-3 commit 23b3ec6 (not at 1280 x 630; kit `scroll-box.css:203-209` sticky `tr` with `background-color !important`): kit finding, nothing worked around.
 - Bomb Defusal result at 1279 x 663, DPR 1.5: with the held own table row at the foot and the box scrolled to the top, next-row pixels break the row's 2-device-pixel bottom border (about 1 css px, x 0..77 and 53..413). Kit `scroll-box.css:240-246`: a `tr` gets no plate (the `li` case at :215-217 is covered): kit finding, nothing worked around (picture `reports/kit-f23/f23c-bomb-defusal-result-1279x663@1.5-foot.png`).
@@ -23,6 +23,8 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 - The grey band above a held own row (kit `scroll-box.css:261-275`) shows while a row is partly hidden under it; with the row at its own place at the list end it is 0. Kit design.
 - Seasonal Target's phone hint fills the first screen at the 32 px root font (large text on a phone; the page scrolls).
 - Mind Games' result at 1024 x 600 scrolls 5.6 px over at the 0.6 floor with the held own row (K261): the kit's designed fallback, the screen scrolls as a whole there. 1024 x 600 is not an owner window and the result is not the game screen. Nothing changed.
+- Decided by the planner: `scrollbar-gutter: stable` (`shell.css:18-22`) stays, so a page does not jump when its scrollbar comes and goes.
+- Decided by the planner: the Mind Games Log button stays where O97 declares it.
 
 ## Nightly findings
 
