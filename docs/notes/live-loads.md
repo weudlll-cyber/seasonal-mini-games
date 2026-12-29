@@ -384,3 +384,30 @@ Once per merged room frame: the spectator view of the round (`LiveRound.view(nul
 - The match is not counted yet: the `match` message is still `{ matchId }`. The match revision and its frame counter come with piece 4.
 - The end's push of standings and the series step, and the late creation of round 2, are piece 5.
 - Piece 3 must: hold `{ e, n }` per channel from the state answer; buffer frames that arrive while the first answer is on the way; apply `view` by the layers of 11.4; keep the timer fallbacks for clock-driven changes (the countdown's opening, Frost's delivery by its `late` frame) until a push makes them unnecessary.
+
+---
+
+## 12. Web (piece 3)
+
+`useRound` (`apps/web/src/live/useRound.ts`) no longer reloads on a frame. The holder `holdRound` (`apps/web/src/live/heldRound.ts`) is the whole rule; `stepRound` is its pure part (`frameStep` and `applyView` of the contracts).
+
+What the page holds: the last state answer and the counters it was built at (`frames`, per channel `{ e, n }`). A frame on `room`, `own` or `host` is `apply` (the next one: its `view` goes onto the held state, its events into the feed, the held `n` moves), `stale` (dropped) or `gap`. The view comes from two layers: a viewer with no own counter (spectator, guest, host off the roster) takes it from room frames; a roster player (own counter not null) takes it from own frames only. At `role: 'result'` the room's one whole push (`full`, `set.role === 'result'`) replaces everybody's view and own frames no longer change it. The held `seq` never goes back (11.7). Frost's `late` frame is a frame like any other.
+
+When it loads (all full loads of `GET /rounds/:id/state`, one at a time through `oneAtATime`):
+
+- first load and a change of round (`useRound.ts:122`); frames that arrive while no counters are held (before the first answer, after a reconnect, after a gap) wait (at most 200) and go through the rule once the answer is taken (`heldRound.ts` `take`);
+- every (re)connect of the socket (`useRound.ts:125-128`): the counters are forgotten, the waiting frames dropped, the state loads;
+- a gap (counter jump, other epoch, an own frame the page holds no counter for): the frame is dropped, the counters are forgotten, one load is asked for (`heldRound.ts` `receive`); frames that follow wait for the answer, so one gap is one load;
+- explicit loads stay: `reload()` after the viewer's own guess (`round/InputRow.tsx:105`), joins, pre-picks, the host menu and the waiting area (`refresh()` in `match/MatchPage.tsx`); the answer replaces the held state and counters (an older one is dropped);
+- the retry of a refused load, a second later (`retry.ts`, unchanged).
+
+What was removed from `useRound.ts`: the reload after every frame and its 250 ms debounce (`FRAME_DEBOUNCE_MS`, the `debounce` timer slot), and the Frost follow-up load (`FROST_SLACK_MS`, `reloadAndFollow`): the server pushes Frost's delivery as a `late` frame with its view (11.5), and a reconnect is a full load that already holds what was released. `useTimerSlot` stays for the retry only. `RoundStateView.frames` and the frame's `ch`, `e`, `n` are required in the contracts now.
+
+What keeps a timer: `useOpening` (`useRound.ts:144`), one load at `opensAt + 750 ms` while the state is a countdown. The opening itself is pushed (`RoundOpened` frame with `status`), but the page's room watch (`useMatch`) can join after the state answer, and a frame between the two is never seen: no later counter shows a gap until the next frame, which in a quiet countdown can be a long time (T127). It is Bingo's `useRefreshAtStartTime`: a clock-driven change must not depend on a push the page may have missed. If a load still finds the countdown (clocks apart) the new state arms it again.
+
+Left for the later pieces:
+
+- The end (piece 5): the room's full push replaces the view, so the page needs no state load at the end. `useSteadyRound` (`useSteadyRound.ts:37-39`) still loads the match (and, through `refresh`, the round state) once per ended round because the match standings and series are not pushed yet; it goes with piece 5.
+- A room frame whose events do not change a roster player's own view leaves that player's `seq` where it was, so the feed waits for the next own frame (`heldBy`): nothing wrong is shown, an event can show a frame later. `heldBy` stays until the feed is built from applied frames in one step.
+- `oneAtATime` and `LIVE_LOAD_TIMEOUT_MS` are still used by the state load (piece 6).
+- The match side (`useMatch`) is unchanged (piece 4).

@@ -1,37 +1,34 @@
 /**
  * @file   apps/web/src/live/useRound.ts
  * @module web/live
- * @brief  One round as the page shows it: the viewer's state, kept fresh, and the live feed.
+ * @brief  One round as the page shows it: the viewer's state, kept by the pushed frames, and the live feed.
  *
- * Responsibility: load `GET /rounds/:id/state` (the viewer's own view, 02 §11) and load it
- *                 again shortly after each frame of the round, at most four times a second and
- *                 never two loads at once (./oneAtATime);
- *                 keep the round's events as they arrive for the feed (the room's public
- *                 forms and the player's own events), newest first, at most 60, each shown
- *                 only once the loaded state holds it, so the list and the panels never
- *                 disagree (T124: measured, they did for 250–310 ms after each event). A frame with
- *                 `late` brings Frost's held events; in a Frost round one more load follows
- *                 each frame or reconnect after the delay, so an answer released while the
- *                 page was away still shows; a round counting down loads again just after it
- *                 opens, frame or not (T127). A load the server refused for the moment (the
- *                 session's API budget spent: 429) is tried again a second later until it
- *                 passes (T185: the intro stayed at "Opens in 0 s" when the load after the
- *                 opening's frame was refused); a load waits up to `LIVE_LOAD_TIMEOUT_MS`
- *                 (./retry), not the kit's 10 s. An answer for a round the page no longer shows
- *                 is dropped (T81). The client renders; the server decides.
+ * Responsibility: load `GET /rounds/:id/state` (the viewer's own view, 02 §11) once at the first
+ *                 load, at every (re)connect and when a frame shows a missed one, and otherwise
+ *                 apply what the frames carry (./heldRound): no request per frame. Loads never run
+ *                 two at once (./oneAtATime). Keep the round's events as they arrive for the feed
+ *                 (the room's public forms and the player's own events), newest first, at most 60,
+ *                 each shown only once the state holds it, so the list and the panels never
+ *                 disagree (T124). A round counting down loads once more just after it should have
+ *                 opened (T127): the watch of the match room can join after the state answer, and
+ *                 a frame in between is never seen. A load the server refused for the moment (the
+ *                 session's API budget spent: 429) is tried again a second later until it passes
+ *                 (T185); a load waits up to `LIVE_LOAD_TIMEOUT_MS` (./retry), not the kit's 10 s.
+ *                 An answer for a round the page no longer shows is dropped (T81). The client
+ *                 renders; the server decides.
  * Depends on:     react, @smg/contracts (shapes), ../shell/http, ./socket, ./retry, ./oneAtATime,
- *                 ./useTimerSlot
+ *                 ./heldRound
  * Used by:        ../match/MatchPage, ../round/RoundScreen
- * Spec:           docs/spec/06-data-model-api-realtime.md §3.1, §4.4, §4.5
+ * Spec:           docs/spec/06-data-model-api-realtime.md §3.1, §4.4, §4.5; docs/notes/live-loads.md §12
  */
 import type { RoundFrameView, RoundStateView } from '@smg/contracts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { api } from '../shell/http.js';
+import { holdRound } from './heldRound.js';
 import { oneAtATime } from './oneAtATime.js';
 import { LIVE_LOAD_TIMEOUT_MS, retryable, useRetry } from './retry.js';
 import { gameSocket } from './socket.js';
-import { useTimerSlot } from './useTimerSlot.js';
 
 export interface FeedItem {
   readonly key: string;
@@ -48,40 +45,11 @@ export interface RoundLive {
 }
 
 const FEED_LIMIT = 60;
-// A busy round's frames load the state at most four times a second.
-const FRAME_DEBOUNCE_MS = 250;
-// Frost's follow-up load comes this long after the delay that releases an answer.
-const FROST_SLACK_MS = 250;
 // A countdown's load comes this long after the round should have opened (clocks apart).
 const OPENING_SLACK_MS = 750;
 
-// The state of the round shown now: an answer for another one (a reload of the last round
-// still on its way when the next round loaded) is dropped, so it never shows over the new
-// round (T81); so is an answer older than the one shown (two reloads crossing on the way,
-// T124). `take` says whether it took the answer.
-function useShownState(roundId: string | null) {
-  const [state, setState] = useState<RoundStateView | null>(null);
-  const shown = useRef(roundId);
-  const shownSeq = useRef<number | null>(null);
-  if (shown.current !== roundId) shownSeq.current = null;
-  shown.current = roundId;
-  const take = useCallback((next: RoundStateView): boolean => {
-    if (next.roundId !== shown.current) return false;
-    if (shownSeq.current !== null && next.seq < shownSeq.current) return false;
-    shownSeq.current = next.seq;
-    setState(next);
-    return true;
-  }, []);
-  const clear = useCallback(() => {
-    shownSeq.current = null;
-    setState(null);
-  }, []);
-  return { state, take, clear };
-}
-
-// The events the shown state already holds (T124): a frame arrives before the reload that
-// brings its effects (the fallen numbers, the new cooldown), so an event waits for that state
-// and the list, the panels and the header always show the same moment.
+// The events the shown state already holds (T124): a frame's events wait for the state that
+// holds their effects, so the list, the panels and the header always show the same moment.
 const heldBy = (feed: readonly FeedItem[], state: RoundStateView | null): readonly FeedItem[] =>
   state === null ? [] : feed.filter((item) => item.s <= state.seq);
 
@@ -102,7 +70,7 @@ const itemsOf = (frame: RoundFrameView): FeedItem[] =>
 // passes or the round changes (T185).
 function useStateLoad(roundId: string | null, take: (next: RoundStateView) => boolean) {
   const { later, cancel } = useRetry();
-  // One load at a time (./oneAtATime): a busy round's frames come faster than the server answers.
+  // One load at a time (./oneAtATime): a gap and an explicit load of the page can meet.
   const load = useMemo(() => {
     const once = oneAtATime(async (): Promise<RoundStateView | null> => {
       if (roundId === null) return null;
@@ -123,53 +91,56 @@ function useStateLoad(roundId: string | null, take: (next: RoundStateView) => bo
 }
 
 export function useRound(roundId: string | null): RoundLive {
-  const { state, take, clear } = useShownState(roundId);
+  const [state, setState] = useState<RoundStateView | null>(null);
   const [feed, setFeed] = useState<readonly FeedItem[]>([]);
-  const debounce = useTimerSlot();
-  const frost = useTimerSlot();
-  const load = useStateLoad(roundId, take);
+  const wantLoad = useRef<() => void>(() => undefined);
+  const shown = useRef(roundId);
+  shown.current = roundId;
+  const held = useMemo(
+    () =>
+      holdRound(roundId, {
+        current: () => shown.current,
+        show: setState,
+        applied: (frame) => {
+          const items = itemsOf(frame).reverse();
+          if (items.length > 0) setFeed((f) => [...items, ...f].slice(0, FEED_LIMIT));
+        },
+        load: () => {
+          wantLoad.current();
+        },
+      }),
+    [roundId],
+  );
+  const load = useStateLoad(roundId, held.take);
+  wantLoad.current = () => void load();
   const reload = useCallback(async () => {
     await load();
   }, [load]);
-  // Under Frost an answer can be released while the page reconnects and miss its frame;
-  // one more load after the delay shows it anyway (03 §2.4). Only after a frame or a
-  // connect, never after itself, so it never loops.
-  const reloadAndFollow = useCallback(async () => {
-    const next = await load();
-    if (next === null) return;
-    if (next.frostDelayMs === null || next.status !== 'open') return;
-    frost.restart(next.frostDelayMs + FROST_SLACK_MS, () => void reload());
-  }, [load, reload, frost]);
   useEffect(() => {
-    clear();
+    held.clear();
     setFeed([]);
-    void reloadAndFollow();
+    void load();
     const socket = gameSocket();
-    const onFrame = (frame: RoundFrameView): void => {
-      if (frame.roundId !== roundId) return;
-      const items = itemsOf(frame);
-      setFeed((f) => [...items.reverse(), ...f].slice(0, FEED_LIMIT));
-      debounce.keep(FRAME_DEBOUNCE_MS, () => void reloadAndFollow());
-    };
+    // Nothing is replayed after a reconnect: the counters are forgotten and the state loads.
     const onConnect = (): void => {
-      void reloadAndFollow();
+      held.reset();
+      void load();
     };
-    socket.on('events', onFrame);
+    socket.on('events', held.receive);
     socket.on('connect', onConnect);
     return () => {
-      socket.off('events', onFrame);
+      socket.off('events', held.receive);
       socket.off('connect', onConnect);
-      debounce.cancel();
-      frost.cancel();
     };
-  }, [roundId, reloadAndFollow, clear, debounce, frost]);
+  }, [held, load]);
   useOpening(state, reload);
   return { state, feed: heldBy(feed, state), reload };
 }
 
 // A round counting down loads its state again just after it opens, so the intro never stays
-// at "Opens in 0 s" if the frame of the opening is missed (T127): the way out of a countdown
-// whose frame never comes (a reconnect at the opening, a watch the server refused).
+// at "Opens in 0 s" if the frame of the opening was missed (T127): the watch of the match room
+// can join after the state answer, and a clock-driven change no later frame shows is a gap
+// nothing detects.
 function useOpening(state: RoundStateView | null, reload: () => Promise<void>): void {
   const opensAt = state?.status === 'countdown' ? (state.opensAt ?? null) : null;
   useEffect(() => {

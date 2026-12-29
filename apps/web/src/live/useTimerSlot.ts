@@ -4,12 +4,12 @@
  * @brief  One pending timer a component owns: start it, replace it, cancel it.
  *
  * Responsibility: a slot holds at most one timeout. `keep` starts it unless one is pending
- *                 (the first wins: a debounce, a retry), `restart` replaces a pending one (the
+ *                 (the first wins: a retry), `restart` replaces a pending one (the
  *                 last wins), `cancel` drops it; the slot's timeout is cancelled when the
- *                 component goes. The timers of the live loads (./useRound, ./retry) are
- *                 each one slot, so no timer is kept in a ref by hand.
+ *                 component goes. The retry of a live load (./retry) is one slot, so no timer
+ *                 is kept in a ref by hand.
  * Depends on:     react
- * Used by:        ./retry, ./useRound
+ * Used by:        ./retry
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1
  */
 import { useCallback, useEffect, useMemo, useRef } from 'react';

@@ -89,6 +89,7 @@ export const ended: RoundStateView = {
   seed: 'cd'.repeat(32),
   names: { w: 'Walter', a: 'Anna' },
   ownInactivity: null,
+  frames: { e: 'e1', room: 0, own: null, host: 0 },
 };
 
 // A roster row of a player with no team, no place and no solve, `guesses` guesses in.

@@ -33,7 +33,8 @@ vi.mock('./socket.js', () => ({
   }),
 }));
 
-const state = (seq: number) => ({ roundId: 'r1', status: 'open', frostDelayMs: null, seq });
+const frames = { e: 'e1', room: 0, own: 0, host: 0 };
+const state = (seq: number) => ({ roundId: 'r1', status: 'open', frostDelayMs: null, seq, frames });
 const answerNext = (seq: number) => waiting.shift()?.(state(seq));
 
 afterEach(() => {
@@ -43,8 +44,7 @@ afterEach(() => {
 });
 
 describe('the round hook keeps the list and the panels together', () => {
-  it('shows an event only once the state holding it has loaded', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+  it('shows an event only once the state holding it is shown', async () => {
     const { result } = renderHook(() => useRound('r1'));
     await act(async () => {
       answerNext(4);
@@ -55,22 +55,31 @@ describe('the round hook keeps the list and the panels together', () => {
       handlers.get('events')?.({
         roundId: 'r1',
         s: 5,
+        ch: 'room',
+        e: 'e1',
+        n: 1,
         events: [{ s: 5, at: 1_000, event: { type: 'Game', event: { type: 'NumbersRemoved' } } }],
+        view: { seq: 5, set: {} },
       });
     });
-    // The frame is in, its state not yet: the list does not run ahead of the panels.
+    // The room's frame is in, the player's own view (the one this page shows) not yet: the
+    // list does not run ahead of the panels.
     expect(result.current.feed).toEqual([]);
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(300);
-    });
-    await act(async () => {
-      answerNext(5);
-      await Promise.resolve();
+    act(() => {
+      handlers.get('events')?.({
+        roundId: 'r1',
+        ch: 'own',
+        e: 'e1',
+        n: 1,
+        events: [],
+        view: { seq: 5, set: { 'game.removed': [3] } },
+      });
     });
     await waitFor(() => {
       expect(result.current.feed.map((i) => i.s)).toEqual([5]);
     });
     expect(result.current.state?.seq).toBe(5);
+    expect(waiting).toHaveLength(0);
   });
 });
 

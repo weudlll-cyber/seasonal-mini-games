@@ -211,7 +211,7 @@ export interface RoundStateView {
   readonly ownInactivity: InactivityView | null;
   // The frame counters this answer was built at: the next frame on a channel is its `n` + 1
   // (./frames). Set by the server on every answer.
-  readonly frames?: FrameCounters;
+  readonly frames: FrameCounters;
   // A phased round's plan in milliseconds after `opensAt` (04 §4.8): the client shows its
   // phases, the server enforces them. Absent for the guess games. In a phased round `seq` is
   // its release sequence and the roster lists only players whose entry is one delay old.
@@ -230,16 +230,16 @@ export interface FrameEventView {
   readonly event: unknown;
 }
 
-// `ch`, `e`, `n` and `view` are set by the server on every frame (./frames); optional here only
-// until the page reads them (live-loads note, section 11).
+// `ch`, `e` and `n` are set by the server on every frame, `view` on room and own frames
+// (./frames; live-loads note, section 11).
 export interface RoundFrameView {
   readonly roundId: string;
   readonly s?: number;
   readonly late?: boolean;
   readonly events: readonly FrameEventView[];
-  readonly ch?: FrameChannel;
-  readonly e?: string;
-  readonly n?: number;
+  readonly ch: FrameChannel;
+  readonly e: string;
+  readonly n: number;
   readonly view?: ViewPush;
 }
 

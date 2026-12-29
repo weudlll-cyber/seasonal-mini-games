@@ -30,7 +30,12 @@ vi.mock('./socket.js', () => ({
 function answer(roundId: string, status: string): void {
   const path = `/rounds/${roundId}/state`;
   const next = waiting.get(path)?.shift();
-  next?.({ roundId, status, frostDelayMs: null });
+  next?.({
+    roundId,
+    status,
+    frostDelayMs: null,
+    frames: { e: 'e1', room: 0, own: null, host: 0 },
+  });
 }
 
 describe('the round hook', () => {
