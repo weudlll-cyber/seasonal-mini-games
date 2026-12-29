@@ -17,7 +17,6 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 - Screen bench (decided 2026-12-29): the kit provides a harness that renders a game's screen from a recorded state at the owner's windows and the phone with large font, photographed and probed in seconds without server, database or bots. Mini Games supplies its states, recorded once from a real played match, with a check that fails when the server's view types change. The played match stays the one final proof. Order: after the v0.68.0 tag in the kit; in Mini Games after the live-loads rebuild. No Mini Games-only showcase.
 - Seasonal Target, steps and "(you)" move to a second line in the own row of Match standings (O214 N4, O246): the own row is 53.9 px against 31.6 px at 390 x 844. By design; the demo gives every member 3 steps.
 - Scene ranking, phone 412 x 915 at DPR 2.625, root font 16 px: at the held own row's bottom-left corner the ink of the row that scrolls under it shows outside the row's 14 px radius, because the kit's plate is the row's own shadow of 4 px (`scroll-box.css:234-238`) and the corner's cutout is 5.8 px deep; clean at 32 px. Kit finding, nothing worked around (picture `reports/kit-corners/font16-bottomleft-x8.png`).
-- Match-over standings at 412 x 915, DPR 2.625: a faint 1-device-pixel vertical line at the column edge in the header row (`apps/web/src/match/summary.css:78-83`, each sticky `th` paints its own background). Ours; not fixed yet.
 
 ## Expected, not owner questions
 

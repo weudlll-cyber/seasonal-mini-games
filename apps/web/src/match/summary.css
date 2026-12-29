@@ -75,9 +75,12 @@ html[data-sk-view='desktop'] .match-summary {
   --round-pad-block: 0.3rem;
 }
 
-.match-summary .round-table thead th {
+/* The head is held as one box with one paint (a sticky `th` each paints its own cell, and a column's edge at a fraction of
+   a device pixel showed the rows under it as a hairline there). */
+.match-summary .round-table thead {
   position: sticky;
   top: 0;
+  z-index: 1;
   /* The page's ground, no white strip (O214 N8): the rows scroll under it. */
   background: var(--sk-color-background);
 }
