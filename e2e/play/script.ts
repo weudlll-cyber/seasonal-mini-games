@@ -7,7 +7,7 @@
  *                 match's lobby in every window; the phase is read from the host's watched page.
  *                 The probe's declarations are the sweep's.
  * Depends on:     @playwright/test, @seasonal/kit/testing (types), ../review/screens, ../sweepLooks,
- *                 ./driver, ./stage
+ *                 ./driver, ./stage, ./trace
  * Used by:        ../play.spec
  * Spec:           docs/spec/09-testing-strategy.md §7; kit HANDBOOK "The played match"
  */
@@ -19,6 +19,7 @@ import { DECLARED, ROWS, SHEET, stageOverlapsOf } from '../sweepLooks.js';
 
 import { drive, startDemo } from './driver.js';
 import { gameUrl, signIn } from './stage.js';
+import { trace } from './trace.js';
 
 // The preview's members (../review/screens) and the player who never guesses.
 const HOST = MEMBERS.host;
@@ -82,7 +83,10 @@ export function demoScript(game: string, driver: Page): PlayScript {
     start: async (pages) => {
       const player = pages['player'];
       if (player === undefined) throw new Error('the script has no player');
-      await drive(driver, player, { code: await code(), game });
+      const match = await code();
+      const host = pages['host'];
+      if (host !== undefined) trace(host, driver, match, game);
+      await drive(driver, player, { code: match, game });
     },
     phase: async (pages) => {
       const host = pages['host'];
