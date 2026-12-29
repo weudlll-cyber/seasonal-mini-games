@@ -164,7 +164,11 @@ describe('the layers of the view', () => {
   it('the end: the room replaces the view and the own layer is dropped', async () => {
     const own = answerOf(1, { role: 'player', frames: counters({ own: 0 }) });
     const { result } = await mounted(own);
-    const whole = { seq: 9, full: true, set: { status: 'ended', role: 'result', results: [] } };
+    const whole = {
+      seq: 9,
+      full: true,
+      set: { status: 'ended', role: 'result', roster: [], results: [] },
+    };
     send(frame('room', 1, whole));
     expect(result.current.state).toMatchObject({ role: 'result', status: 'ended', seq: 9 });
     expect(result.current.state?.game).toBeUndefined();
@@ -183,7 +187,8 @@ describe('the layers of the view', () => {
 describe('the round’s end and the next round', () => {
   it('needs no load: the result frame ends the state', async () => {
     const { result } = await mounted();
-    send(frame('room', 1, { seq: 9, full: true, set: { status: 'ended', role: 'result' } }));
+    const set = { status: 'ended', role: 'result', roster: [] };
+    send(frame('room', 1, { seq: 9, full: true, set }));
     expect(result.current.state).toMatchObject({ status: 'ended', role: 'result' });
     expect(requests).toBe(1);
   });
@@ -229,6 +234,22 @@ describe('the loads that stay', () => {
     await answerNext(answerOf(7, { frames: counters({ room: 6 }) }));
     send(frame('room', 7, push(8, { status: 'ended' })));
     expect(result.current.state).toMatchObject({ seq: 8, status: 'ended' });
+    expect(requests).toBe(2);
+  });
+
+  it('a roster that arrives after the answer (created, then frozen) loads once for the names', async () => {
+    const created = answerOf(1, { status: 'created', names: {} });
+    const { result } = await mounted(created);
+    const roster = [{ playerKey: 'p2' }, { playerKey: 'p3' }];
+    send(frame('room', 1, push(2, { status: 'open', roster })));
+    expect(requests).toBe(2);
+    // A frame meanwhile waits for the answer, which holds the names; the log line shows one.
+    send(frame('room', 2, push(3, { 'game.log': [{ playerKey: 'p3' }] })));
+    const names = { p2: 'dev-player-2', p3: 'dev-player-3' };
+    await answerNext(answerOf(2, { roster, names, frames: counters({ room: 1 }) }));
+    expect(result.current.state).toMatchObject({ seq: 3, names });
+    // Later frames with a roster nobody new joined ask for nothing.
+    send(frame('room', 3, push(4, { roster })));
     expect(requests).toBe(2);
   });
 });

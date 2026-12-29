@@ -34,7 +34,15 @@ vi.mock('./socket.js', () => ({
 }));
 
 const frames = { e: 'e1', room: 0, own: 0, host: 0 };
-const state = (seq: number) => ({ roundId: 'r1', status: 'open', frostDelayMs: null, seq, frames });
+const state = (seq: number) => ({
+  roundId: 'r1',
+  status: 'open',
+  frostDelayMs: null,
+  roster: [],
+  names: {},
+  seq,
+  frames,
+});
 const answerNext = (seq: number) => waiting.shift()?.(state(seq));
 
 afterEach(() => {

@@ -81,6 +81,29 @@ export interface HeldOut {
   readonly load: () => void;
 }
 
+// A roster player the held answer has no name for: the names, steps and figures come only with
+// a state answer (they are no part of a push), and the roster is frozen after the round was
+// created, so a page that took its answer before that has none of them (note section 15).
+function unnamed(before: RoundStateView, after: RoundStateView): boolean {
+  const known = new Set(before.roster.map((r) => r.playerKey));
+  return after.roster.some(
+    (r) => !known.has(r.playerKey) && after.names[r.playerKey] === undefined,
+  );
+}
+
+// An applied frame is shown and its events go to the feed; true when the page needs one load for
+// the names of a roster this frame brought.
+function shown(
+  out: HeldOut,
+  frame: RoundFrameView,
+  before: RoundStateView,
+  after: RoundStateView,
+): boolean {
+  if (after !== before) out.show(after);
+  out.applied(frame);
+  return after !== before && unnamed(before, after);
+}
+
 const WAITING_LIMIT = 200;
 // A round in these states has had its end; another round's frame then is the next round's.
 const OVER = new Set(['ended', 'aborted']);
@@ -124,8 +147,8 @@ export function holdRound(roundId: string | null, out: HeldOut): HeldRound {
     }
     const before = held.state;
     held = { state: step.state, counters: step.counters };
-    if (step.state !== before) out.show(step.state);
-    out.applied(frame);
+    // The names of a new roster come with one load; the frames after it wait for the answer.
+    if (shown(out, frame, before, step.state)) missed();
   };
 
   return {
