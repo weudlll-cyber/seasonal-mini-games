@@ -9,7 +9,7 @@
  *                 who joins on the page sends `match.unwatch` and `match.watch` again (and so
  *                 counts as connected, journey 36); the first load and a reload that changes
  *                 nothing send no second watch. Reloads asked for while a load is on its way
- *                 never stack up: one more load follows it.
+ *                 never stack up: one more load follows it. The pushes are in ./useMatchPush.test.
  * Depends on:     vitest, @testing-library/react, ./useMatch (with ../shell/http and ./socket
  *                 replaced)
  * Spec:           docs/spec/02-game-guess-the-number.md §4; docs/spec/06-data-model-api-realtime.md §4.2, §4.5
@@ -21,7 +21,8 @@ import { useMatch } from './useMatch.js';
 
 let youPlayer = false;
 const sent: string[] = [];
-const api = vi.fn((_path: string) => Promise.resolve({ code: 'ABC123', youPlayer }));
+const frames = { e: 'e1', room: 0, own: null };
+const api = vi.fn((_path: string) => Promise.resolve({ code: 'ABC123', youPlayer, frames }));
 vi.mock('../shell/http.js', () => ({
   api: (path: string) => api(path),
   ApiError: class extends Error {},
@@ -66,7 +67,7 @@ describe('the match hook', () => {
       () =>
         new Promise((resolve) => {
           answer = () => {
-            resolve({ code: 'ABC123', youPlayer });
+            resolve({ code: 'ABC123', youPlayer, frames });
           };
         }),
     );

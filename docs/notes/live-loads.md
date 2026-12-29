@@ -381,7 +381,7 @@ Once per merged room frame: the spectator view of the round (`LiveRound.view(nul
 ### 11.7 Known limits and what is left
 
 - The state answer is built from memory that runs ahead of the commit by up to one batch (4.3), so a held view can be a batch ahead of its counter. Parts are absolute and each frame is built after its commit, so the next frame brings the held view level, with one exception: a part that changed in the uncommitted batch and changed back in the next one is not in the frame (it equals the last part sent) and the page keeps the value it loaded. It needs two batches inside one merge window that undo each other; the round's end (full) corrects it.
-- The match is not counted yet: the `match` message is still `{ matchId }`. The match revision and its frame counter come with piece 4.
+- The match has its own revision and counters (section 13).
 - The end's push of standings and the series step, and the late creation of round 2, are piece 5.
 - Piece 3 must: hold `{ e, n }` per channel from the state answer; buffer frames that arrive while the first answer is on the way; apply `view` by the layers of 11.4; keep the timer fallbacks for clock-driven changes (the countdown's opening, Frost's delivery by its `late` frame) until a push makes them unnecessary.
 
@@ -410,4 +410,48 @@ Left for the later pieces:
 - The end (piece 5): the room's full push replaces the view, so the page needs no state load at the end. `useSteadyRound` (`useSteadyRound.ts:37-39`) still loads the match (and, through `refresh`, the round state) once per ended round because the match standings and series are not pushed yet; it goes with piece 5.
 - A room frame whose events do not change a roster player's own view leaves that player's `seq` where it was, so the feed waits for the next own frame (`heldBy`): nothing wrong is shown, an event can show a frame later. `heldBy` stays until the feed is built from applied frames in one step.
 - `oneAtATime` and `LIVE_LOAD_TIMEOUT_MS` are still used by the state load (piece 6).
-- The match side (`useMatch`) is unchanged (piece 4).
+- The match side (`useMatch`) applies pushes too (section 13).
+
+---
+
+## 13. Match (piece 4)
+
+The `match` message is no longer a signal. Code: `packages/contracts/src/http/frames.ts` (`MatchCounters`, `stepMatch`), `play.ts` (`MatchPushView`, the part names), `apps/server/src/match/matchParts.ts` (the parts, built for the answer and for the push), `matchPush.ts` (counters and the compare with what was sent), `apps/server/src/realtime/matchPublisher.ts` (one build per change, in order) and `matchOut.ts` (reads and sockets), web `apps/web/src/live/heldMatch.ts` and `useMatch.ts`.
+
+### 13.1 Revision, counters, epoch
+
+- `Play.changed(matchId, { why, who? })` names its reason: `joined`, `left`, `kicked`, `presence`, `team`, `created`, `started`, `ended`, `series`, `website`, `admin`, `closed` (the call sites of section 1). `matches.version` is not used: it counts status changes only.
+- The revision is the room's count of `match` pushes, kept in memory per match (`MatchPush.roomN`). One push is one revision; a push carries every change since the one before, so the count has no gaps and every watcher sees every revision. A change goes up by one only if it changed a public part: a change that changes nothing sends nothing and counts nothing. Changes of one window fold into one build and so into one revision (the reasons are all served, the count is of pushes).
+- Each player has an own count (their own parts, section 13.3). A page holds `{ e, room, own }` (`MatchDetailsView.frames`); `own` is null for a viewer who is not a player. `frameStep` of the contracts judges both channels (`stepMatch`): the next one is applied, a held one is dropped, a jump, another epoch or an own push the page holds no count for is a gap (one full load).
+- The epoch is a short id of the server's record of the match. It is new after a restart (the record is in memory only, no migration) and after the record was forgotten, which happens after the last push of a closed or aborted match; a page that holds the old epoch sees a gap on its next push or at its next load.
+- `GET /matches/:code` (`matchDetails.ts`) reads the counters first, with no await before, then builds the parts. A push after that read comes to the page as the next one; what a push before it changed is in what is read next. The parts are built by the same functions as the push, so `held = answer` after each push (tested on a fake world, `matchPublisher.test.ts`). Limit, as in 11.7: a public part that changed and changed back between the answer's read and the next build is not sent (it equals what was last sent) and the page keeps the value it loaded until that part changes again.
+
+### 13.2 What the room's push carries
+
+`{ code, ch: 'room', e, n, set }`, `set` holding the public parts that differ from what was last sent, each whole: `status`, `showOnWebsite`, `host`, `players`, `connected`, `round` (id and status), `teamStandings`, `standings`, `series`, `ended`. Built once per change (`publicParts`, about 10 queries once for the match, not once per page), compared by JSON with the last parts sent and translated to numbers once (T104, `toPublic`). The first push of a match carries every part. `forViewer` of the answer and `toPublic` of the push use the same numbers.
+
+### 13.3 What a player's own push carries
+
+`{ code, ch: 'own', e, n, set }` to `match:<id>:player:<key>`, only with `you` (number), `youPlayer`, `teamLocked`, `myPrefs`, and only for the players a reason can change: `started` (everyone who listens: the team is fixed, O26), `left` and `kicked` (that player). A player nobody listens for is skipped and not counted (`forgetOwn`: their next own push carries every part). This is one count per player, not the room's: a page that is no player has no own count and an own push for it is a gap. `youHost` and `nextRoundDefaults` are not pushed (full load). A pre-pick saved by the viewer is an explicit load (`GamePrefs.tsx:65`); account pre-picks are not pushed.
+
+### 13.4 Web
+
+`useMatch` holds the answer and its counters (`holdMatch`), applies pushes (`stepMatch`) and shows the result, with no request. Pushes before the first answer, after a reconnect or after a gap wait (at most 200) and go through the rule once an answer is taken. An answer whose room count is behind what pushes already brought (two loads crossing) keeps the held public parts and takes only `youHost`, `youPlayer`, `you`, `teamLocked`, `myPrefs`, `nextRoundDefaults` from it (they are the viewer's own, newer by their action).
+
+Loads that remain (all `GET /matches/:code`, one at a time through `oneAtATime`):
+
+- first load, and every (re)connect of the socket (`useMatch.ts:79-82`, `watch`, which forgets the counters first);
+- a gap (`useMatch.ts:53`, `heldMatch.ts` `receive`);
+- explicit `reload` after the viewer's own actions: join, leave, host menu, waiting area, website switch, pre-pick (`JoinLeave.tsx:44`, `HostMenu.tsx:150`, `WaitingArea.tsx:70`, `WebsiteSwitch.tsx:35`, `GamePrefs.tsx:65`, `MatchPage.tsx:151`): the viewer's own join or leave changes `youPlayer`, `you` and their own room, which the page enters by its rewatch (`useMatch.ts` `useRewatch`), so a push cannot bring it;
+- `useSteadyRound.ts:37-39`: one match load per ended round, while the round state says ended and the match does not yet. Piece 5.
+
+Where a push cannot cover a case: `youHost` and `nextRoundDefaults` (a host's own action reloads); the viewer's own join (the page is not in its own room yet); a player who left on this page can get one own push that is a gap if it is sent before the rewatch (one extra load).
+
+### 13.5 Server cost and the window
+
+The cap of one build a second per match stays (`matchOut.ts` `MATCH_WINDOW_MS`, `perKeyAtMost`): it no longer protects pages from reloads, it bounds the server's builds (`publicParts` is about 10 queries) when many players enter at once, and builds of one match run one at a time (`matchPublisher.ts`). Piece 6 should keep it. Own parts cost two queries per listening player once per round start (`teamLocked`, `myPrefs`): bounded, but a round with a thousand players asks 2 000 at its start; a batched query is the follow-up if the load check shows it. A failed build sends and counts nothing and logs; the own targets it had claimed are lost (the next change of the public parts is unaffected).
+
+### 13.6 Left for pieces 5 and 6
+
+- Piece 5: `useSteadyRound.ts:37-39` and the round end: the end's room push and the match's `ended` push are two pushes (the match's follows the commit, the round's end frame is before it, gateway order 1: `roundOut.ts` `sendCommitted`); `series` carries `nextAt` only with the `series` change that `SeriesRunner.roundEnded` makes after its inserts, a second push per ended Mind Games round.
+- Piece 6: `oneAtATime` and `LIVE_LOAD_TIMEOUT_MS` are still used by `useMatch` (explicit loads and gaps).
