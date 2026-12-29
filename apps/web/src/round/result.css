@@ -241,9 +241,12 @@ html[data-sk-view='phone'] .round-player {
   gap: 0.25rem;
 }
 
-/* The viewer's row: an image, which lies over the kit's opaque ground under the held own row (a colour is overpainted). */
+/* The viewer's row: an inset colour over the row's whole box, not a background (a `tr`'s background is drawn cell by cell
+   and leaves a hairline at a column edge, KF-23). The kit lays it on top of its own fill as `--sk-own-shadow`; a row the
+   kit does not hold (the leaderboards) shows it as its own `box-shadow`, which the kit's rule replaces where it holds one. */
 .round-you {
-  background-image: linear-gradient(var(--sk-color-active-bg), var(--sk-color-active-bg));
+  --sk-own-shadow: inset 0 0 0 100vmax var(--sk-color-active-bg);
+  box-shadow: var(--sk-own-shadow);
   font-weight: var(--sk-font-weight-strong);
 }
 
