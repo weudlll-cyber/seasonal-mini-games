@@ -44,6 +44,14 @@ const WINDOWS: readonly Window[] = [
   { name: '412x915@2.625', width: 412, height: 915, scale: 2.625 },
 ];
 const GAMES = ['safecracker', 'seasonal-target'] as const;
+// The recordings checked in (apps/web/src/bench/recordings): one per game.
+const RECORDED = [
+  'bomb-defusal',
+  'guess-the-number',
+  'mind-games',
+  'safecracker',
+  'seasonal-target',
+];
 const FRAME = '[data-testid="match"]';
 
 // A round that stays as it is while the pictures are taken: no bot plays, nobody times out.
@@ -178,4 +186,18 @@ for (const game of GAMES) {
       }
     });
   }
+}
+
+for (const game of RECORDED) {
+  test(`the bench draws the checked-in recording of ${game}`, async ({ browser }) => {
+    const ctx = await context(browser, WINDOWS[0] as Window, Date.now());
+    try {
+      const page = await ctx.newPage();
+      const frame = await benchFrame(page, game);
+      await expect(frame).toBeVisible();
+      await expect(page.locator('[data-sk-bench-error]')).toHaveCount(0);
+    } finally {
+      await ctx.close();
+    }
+  });
 }

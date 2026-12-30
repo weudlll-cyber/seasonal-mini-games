@@ -1,0 +1,852 @@
+{
+  "version": 1,
+  "screen": "round",
+  "props": {
+    "gameId": "seasonal-target",
+    "viewerKey": "p1",
+    "state": {
+      "roundId": "round",
+      "status": "countdown",
+      "season": "winter",
+      "teamsOn": true,
+      "specialOn": true,
+      "halving": false,
+      "frostDelayMs": 3000,
+      "commitment": "commitment",
+      "opensAt": 1798673323628,
+      "endsAt": 1798673443628,
+      "endedAt": null,
+      "cooldownMs": 3000,
+      "inactivityLimitMs": 60000,
+      "inactivityWarnMs": 30000,
+      "endReason": null,
+      "abortReason": null,
+      "winner": null,
+      "margin": null,
+      "roster": [
+        {
+          "playerKey": "p1",
+          "team": "summer",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 2",
+          "team": "winter",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 3",
+          "team": "autumn",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 4",
+          "team": "autumn",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 5",
+          "team": "spring",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 6",
+          "team": "summer",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 7",
+          "team": "autumn",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 8",
+          "team": "autumn",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 9",
+          "team": "autumn",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 10",
+          "team": "spring",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 11",
+          "team": "winter",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 12",
+          "team": "spring",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 13",
+          "team": "spring",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 14",
+          "team": "spring",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 15",
+          "team": "spring",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 16",
+          "team": "autumn",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 17",
+          "team": "autumn",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 18",
+          "team": "winter",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 19",
+          "team": "autumn",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 20",
+          "team": "autumn",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 21",
+          "team": "autumn",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 22",
+          "team": "summer",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 23",
+          "team": "winter",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 24",
+          "team": "autumn",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 25",
+          "team": "spring",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 26",
+          "team": "spring",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "p2",
+          "team": "summer",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 28",
+          "team": "summer",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 29",
+          "team": "spring",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 30",
+          "team": "summer",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "Player 31",
+          "team": "winter",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        },
+        {
+          "playerKey": "p3",
+          "team": "winter",
+          "guesses": 0,
+          "cooldownEndsAt": 0,
+          "place": null,
+          "solved": false,
+          "timedOut": false
+        }
+      ],
+      "seq": 2,
+      "ownInactivity": null,
+      "role": "player",
+      "game": {
+        "map": {
+          "width": 30,
+          "height": 30
+        },
+        "feedbackMode": "closeness",
+        "repeatRejected": true,
+        "area": {
+          "left": 1,
+          "right": 30,
+          "top": 1,
+          "bottom": 30
+        },
+        "hint": null,
+        "fallen": [],
+        "guesses": [],
+        "log": [],
+        "ranking": {
+          "rows": [
+            {
+              "playerId": "p1",
+              "place": 1,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 2",
+              "place": 2,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 3",
+              "place": 3,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 4",
+              "place": 4,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 5",
+              "place": 5,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 6",
+              "place": 6,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 7",
+              "place": 7,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 8",
+              "place": 8,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 9",
+              "place": 9,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 10",
+              "place": 10,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 11",
+              "place": 11,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 12",
+              "place": 12,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 13",
+              "place": 13,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 14",
+              "place": 14,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 15",
+              "place": 15,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 16",
+              "place": 16,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 17",
+              "place": 17,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 18",
+              "place": 18,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 19",
+              "place": 19,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 20",
+              "place": 20,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 21",
+              "place": 21,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 22",
+              "place": 22,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 23",
+              "place": 23,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 24",
+              "place": 24,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 25",
+              "place": 25,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 26",
+              "place": 26,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "p2",
+              "place": 27,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 28",
+              "place": 28,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 29",
+              "place": 29,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 30",
+              "place": 30,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "Player 31",
+              "place": 31,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            },
+            {
+              "playerId": "p3",
+              "place": 32,
+              "tries": 0,
+              "solvedPlace": null,
+              "best": null
+            }
+          ],
+          "own": {
+            "playerId": "p1",
+            "place": 1,
+            "tries": 0,
+            "solvedPlace": null,
+            "best": null
+          }
+        }
+      },
+      "names": {
+        "p1": "Player 1",
+        "bot-Bartholomew-Winterby": "Player 2",
+        "bot-Clementine-Summerton": "Player 3",
+        "bot-Ferdinand-Harvestley": "Player 4",
+        "bot-Maximiliane-Springer": "Player 5",
+        "bot-Seraphina-Frostwhite": "Player 6",
+        "bot-Theodosius-Leafwood": "Player 7",
+        "bot-Wilhelmina-Brightday": "Player 8",
+        "bot-Anastasia-Snowfield": "Player 9",
+        "bot-Balthazar-Meadows": "Player 10",
+        "bot-Cassiopeia-Thorne": "Player 11",
+        "bot-Evangeline-Marsh": "Player 12",
+        "bot-Florentine-Ashby": "Player 13",
+        "bot-Gwendolyn-Pinecroft": "Player 14",
+        "bot-Hieronymus-Vale": "Player 15",
+        "bot-Isadora-Rainford": "Player 16",
+        "bot-Jeremiah-Stonefield": "Player 17",
+        "bot-Lavender-Hollowell": "Player 18",
+        "bot-Montgomery-Reed": "Player 19",
+        "bot-Ottoline-Fairweather": "Player 20",
+        "bot-Peregrine-Larkspur": "Player 21",
+        "bot-Quintessa-Dewhurst": "Player 22",
+        "bot-Rosalind-Amberly": "Player 23",
+        "bot-Sylvester-Oakhurst": "Player 24",
+        "bot-Tallulah-Crestwood": "Player 25",
+        "bot-Ulysses-Moorland": "Player 26",
+        "p2": "Player 27",
+        "bot-Valentina-Cloudsley": "Player 28",
+        "bot-Willoughby-Fern": "Player 29",
+        "bot-Yolanda-Skylark": "Player 30",
+        "bot-Zacharias-Elmwood": "Player 31",
+        "p3": "Player 32"
+      },
+      "steps": {
+        "p1": [
+          {
+            "icon": "/media/step-icons/00000000000000000000000000000001.webp",
+            "name": "Diamond holder",
+            "ladder": "holder"
+          },
+          {
+            "icon": "/media/step-icons/00000000000000000000000000000002.webp",
+            "name": "Golden farmer",
+            "ladder": "farmer"
+          },
+          {
+            "icon": "/media/step-icons/00000000000000000000000000000003.webp",
+            "name": "Early investor",
+            "ladder": "investor"
+          }
+        ],
+        "p2": [
+          {
+            "icon": "/media/step-icons/00000000000000000000000000000001.webp",
+            "name": "Diamond holder",
+            "ladder": "holder"
+          },
+          {
+            "icon": "/media/step-icons/00000000000000000000000000000002.webp",
+            "name": "Golden farmer",
+            "ladder": "farmer"
+          },
+          {
+            "icon": "/media/step-icons/00000000000000000000000000000003.webp",
+            "name": "Early investor",
+            "ladder": "investor"
+          }
+        ],
+        "p3": [
+          {
+            "icon": "/media/step-icons/00000000000000000000000000000001.webp",
+            "name": "Diamond holder",
+            "ladder": "holder"
+          },
+          {
+            "icon": "/media/step-icons/00000000000000000000000000000002.webp",
+            "name": "Golden farmer",
+            "ladder": "farmer"
+          },
+          {
+            "icon": "/media/step-icons/00000000000000000000000000000003.webp",
+            "name": "Early investor",
+            "ladder": "investor"
+          }
+        ]
+      },
+      "figures": {
+        "p1": "1127235120584002000",
+        "bot-Bartholomew-Winterby": "100427a001270304000",
+        "bot-Clementine-Summerton": "10160b8015330009000",
+        "bot-Ferdinand-Harvestley": "113c4cf12467000c000",
+        "bot-Maximiliane-Springer": "102738202507300e004",
+        "bot-Seraphina-Frostwhite": "1049227124380009000",
+        "bot-Theodosius-Leafwood": "110b1910250a0005000",
+        "bot-Wilhelmina-Brightday": "1047319021960000000",
+        "bot-Anastasia-Snowfield": "10243f710449000a000",
+        "bot-Balthazar-Meadows": "101c24f01039000e000",
+        "bot-Cassiopeia-Thorne": "11182ec120100001000",
+        "bot-Evangeline-Marsh": "103d45700237000800k",
+        "bot-Florentine-Ashby": "104c1cf1111a000e000",
+        "bot-Gwendolyn-Pinecroft": "100608b03123030d000",
+        "bot-Hieronymus-Vale": "10244a803623000700c",
+        "bot-Isadora-Rainford": "11150a212406004b000",
+        "bot-Jeremiah-Stonefield": "111628901100005b000",
+        "bot-Lavender-Hollowell": "102c21511634125e005",
+        "bot-Montgomery-Reed": "110828102038000c00i",
+        "bot-Ottoline-Fairweather": "11010d0034020000000",
+        "bot-Peregrine-Larkspur": "11101ea13248000a000",
+        "bot-Quintessa-Dewhurst": "10003ca125140005000",
+        "bot-Rosalind-Amberly": "113c43e10074010200f",
+        "bot-Sylvester-Oakhurst": "11480c4137360009004",
+        "bot-Tallulah-Crestwood": "101901313762330f000",
+        "bot-Ulysses-Moorland": "1027438010490306005",
+        "p2": "102323f117481002000",
+        "bot-Valentina-Cloudsley": "1117032102160101003",
+        "bot-Willoughby-Fern": "102d4be01592000d000",
+        "bot-Yolanda-Skylark": "101023111614010c00k",
+        "bot-Zacharias-Elmwood": "104a3781025a000000i",
+        "p3": "11182b6116040009000"
+      },
+      "frames": {
+        "e": "c934d053",
+        "room": 1,
+        "own": 1,
+        "host": 0
+      },
+      "you": "p1",
+      "mode": "shared"
+    },
+    "feed": [
+      {
+        "key": "2r",
+        "s": 2,
+        "at": 1798673315628,
+        "event": {
+          "type": "CountdownStarted",
+          "roster": [
+            {
+              "playerId": "p1",
+              "team": "summer"
+            },
+            {
+              "playerId": "Player 2",
+              "team": "winter"
+            },
+            {
+              "playerId": "Player 3",
+              "team": "autumn"
+            },
+            {
+              "playerId": "Player 4",
+              "team": "autumn"
+            },
+            {
+              "playerId": "Player 5",
+              "team": "spring"
+            },
+            {
+              "playerId": "Player 6",
+              "team": "summer"
+            },
+            {
+              "playerId": "Player 7",
+              "team": "autumn"
+            },
+            {
+              "playerId": "Player 8",
+              "team": "autumn"
+            },
+            {
+              "playerId": "Player 9",
+              "team": "autumn"
+            },
+            {
+              "playerId": "Player 10",
+              "team": "spring"
+            },
+            {
+              "playerId": "Player 11",
+              "team": "winter"
+            },
+            {
+              "playerId": "Player 12",
+              "team": "spring"
+            },
+            {
+              "playerId": "Player 13",
+              "team": "spring"
+            },
+            {
+              "playerId": "Player 14",
+              "team": "spring"
+            },
+            {
+              "playerId": "Player 15",
+              "team": "spring"
+            },
+            {
+              "playerId": "Player 16",
+              "team": "autumn"
+            },
+            {
+              "playerId": "Player 17",
+              "team": "autumn"
+            },
+            {
+              "playerId": "Player 18",
+              "team": "winter"
+            },
+            {
+              "playerId": "Player 19",
+              "team": "autumn"
+            },
+            {
+              "playerId": "Player 20",
+              "team": "autumn"
+            },
+            {
+              "playerId": "Player 21",
+              "team": "autumn"
+            },
+            {
+              "playerId": "Player 22",
+              "team": "summer"
+            },
+            {
+              "playerId": "Player 23",
+              "team": "winter"
+            },
+            {
+              "playerId": "Player 24",
+              "team": "autumn"
+            },
+            {
+              "playerId": "Player 25",
+              "team": "spring"
+            },
+            {
+              "playerId": "Player 26",
+              "team": "spring"
+            },
+            {
+              "playerId": "p2",
+              "team": "summer"
+            },
+            {
+              "playerId": "Player 28",
+              "team": "summer"
+            },
+            {
+              "playerId": "Player 29",
+              "team": "spring"
+            },
+            {
+              "playerId": "Player 30",
+              "team": "summer"
+            },
+            {
+              "playerId": "Player 31",
+              "team": "winter"
+            },
+            {
+              "playerId": "p3",
+              "team": "winter"
+            }
+          ],
+          "opensAt": 1798673323628,
+          "endsAt": 1798673443628
+        }
+      }
+    ],
+    "teamPoints": [],
+    "standings": [],
+    "own": null,
+    "roundNo": null
+  },
+  "state": {
+    "now": 1798673316851.5
+  }
+}
