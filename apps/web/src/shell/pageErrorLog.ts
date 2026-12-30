@@ -12,7 +12,7 @@
  *                 extension (a script from a `*-extension://` address) are tagged `extension`, so
  *                 they are told apart from the page's own. The record never throws.
  * Depends on:     ./http (api)
- * Used by:        ./RootErrorBoundary, ../main
+ * Used by:        ../main (the kit CrashBoundary's onError)
  * Spec:           docs/DECISIONS.md O219
  */
 import { api } from './http.js';
