@@ -3,7 +3,7 @@
  * @module server
  * @brief  End-to-end integration test: Fastify app wired to a Testcontainers Postgres.
  *
- * Responsibility: start a real PostgreSQL 17 in Docker, run every migration, boot the
+ * Responsibility: start a real PostgreSQL 19 in Docker, run every migration, boot the
  *                 Fastify app, and check that /healthz, /readyz, /metrics, the placeholder
  *                 page and a 404 all behave as the specification says — including the
  *                 security headers (03 §13, 12 §6) and the problem+json content type;

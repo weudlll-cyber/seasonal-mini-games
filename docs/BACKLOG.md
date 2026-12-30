@@ -39,6 +39,10 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 ## Dependencies
 
 - Renovate #47 (TypeScript 7) waits until typescript-eslint supports it.
+- PostgreSQL 19 (2026-12-30): the development stack (`ops/compose.dev.yml`) and the server's integration tests run on it. The
+  production stack (`ops/compose.yml`), the backup image (`ops/lib/backup.sh`) and the CI scan's database (`ci.yml`) stay on 17:
+  moving the server's data needs `pg_upgrade` and the server rehearsal first (owner's word, nothing on the VPS from here).
+  A development volume that held 17 is not read by 19: `docker compose ... down -v` makes a new one.
 
 ## Tools not yet in the repository (nightly only)
 
