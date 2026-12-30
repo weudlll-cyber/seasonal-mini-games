@@ -41,6 +41,9 @@ const METRICS = [
   'smg_ws_rtt_seconds',
   'smg_rounds',
   'smg_season_feed_age_seconds',
+  'smg_db_pool_clients',
+  'smg_db_pool_idle',
+  'smg_db_pool_waiting',
   'smg_ws_connections',
   'smg_ws_intents_total',
 ];

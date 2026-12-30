@@ -8,7 +8,8 @@
  *                 queue depth, batch commit time, special and Frost delivery lag, socket round
  *                 trips (06 §4.6); HTTP requests and their duration, socket connections and
  *                 intents by type and result (Bingo 08 §6). Rounds by status, the queue depth
- *                 and the In Season feed's age are read when Prometheus scrapes. Served to
+ *                 the In Season feed's age and the database pool (open, idle, waiting) are read
+ *                 when Prometheus scrapes. Served to
  *                 scrapers inside the server only: a request that came through a proxy
  *                 (X-Forwarded-For) gets 404, in every install type (audit S8).
  * Depends on:     @prometheus-io/client, fastify, ../../round/actor (observer type)
@@ -27,6 +28,7 @@ interface MetricSources {
     readonly queued: number;
   };
   readonly feedAgeSeconds: () => Promise<number | null>;
+  readonly pool: () => { readonly total: number; readonly idle: number; readonly waiting: number };
 }
 
 export interface MetricsHandle {
@@ -122,6 +124,21 @@ function scrapeGauges(registry: Registry, source: () => MetricSources | null): v
       this.set((await source()?.feedAgeSeconds()) ?? -1);
     },
   });
+  // The database pool at the scrape: requests waiting for a connection are the cost of a pool of 10.
+  for (const [name, help, key] of [
+    ['smg_db_pool_clients', 'Connections of the database pool, open.', 'total'],
+    ['smg_db_pool_idle', 'Connections of the database pool, idle.', 'idle'],
+    ['smg_db_pool_waiting', 'Requests waiting for a database connection.', 'waiting'],
+  ] as const) {
+    new Gauge({
+      name,
+      help,
+      ...opts,
+      collect() {
+        this.set(source()?.pool()[key] ?? 0);
+      },
+    });
+  }
 }
 
 export function createMetrics(): MetricsHandle {

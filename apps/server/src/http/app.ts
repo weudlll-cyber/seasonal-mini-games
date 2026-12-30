@@ -111,10 +111,11 @@ export interface App {
   readonly routes: readonly string[];
 }
 
-// The metrics read at scrape time: the rounds in memory and the In Season feed's age.
-function attachSources(metrics: MetricsHandle, runtime: RoundRuntime): void {
+// The metrics read at scrape time: the rounds in memory, the In Season feed's age and the database pool.
+function attachSources(metrics: MetricsHandle, runtime: RoundRuntime, pool: DbPool): void {
   metrics.attach({
     rounds: () => runtime.rounds.stats(),
+    pool: () => ({ total: pool.totalCount, idle: pool.idleCount, waiting: pool.waitingCount }),
     feedAgeSeconds: async () => {
       const at = (await runtime.seasons.feedState()).fetchedAt;
       return at === null ? null : (Date.now() - at) / 1_000;
@@ -228,7 +229,7 @@ export async function buildApp(deps: AppDeps): Promise<App> {
   registerAdminAccounts(fastify, { pool: deps.pool, audit, sessionEnds });
   // The installed games and the limits' clock come with `deps` (a test's, or none).
   const runtime = createRoundRuntime(deps.env, deps.pool, settings, { ...deps, observe });
-  attachSources(metrics, runtime);
+  attachSources(metrics, runtime, deps.pool);
   const { play, limits, store } = runtime;
   registerMatchRoutes(fastify, { play, settings, series: runtime.series, pool: deps.pool, limits });
   registerRoundRoutes(fastify, { play, limits, store, pool: deps.pool });
