@@ -115,6 +115,8 @@ async function main() {
     const ended = await untilEnded(host, created.id, opensAt);
     await wait(3_000);
     const pool = stopPool();
+    const proof = await call(host, 'GET', `/rounds/${created.id}/verify`);
+    const endReason = proof?.events?.find((e) => e.type === 'RoundEnded')?.reason ?? null;
     const server = await metrics.stop();
     const results = await Promise.all(
       workers.map((w) => (w.worker.postMessage({ t: 'stop' }), w.next('record'))),
@@ -128,6 +130,7 @@ async function main() {
       players: PLAYERS,
       spectators: SPECTATORS,
       roundS: Math.round(((ended.endedAt ?? Date.now()) - opensAt) / 1000),
+      endReason,
       ackMs: latencies(records.flatMap((r) => r.ack)),
       endSeenMs: latencies(records.flatMap((r) => r.endSeen)),
       endSeenBy: records.reduce((n, r) => n + r.endSeen.length, 0),
