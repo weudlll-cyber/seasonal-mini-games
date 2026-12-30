@@ -39,11 +39,11 @@ export function signInLoad(from, count) {
   return inGroups(names, SIGN_IN_GROUP, signIn, SIGN_IN_PAUSE_MS);
 }
 
-// A Guess The Number match of the host's, joined by the players, each knowing its number in
-// the match (DECISIONS T104).
-export async function joinedMatch(host, players, title) {
+// A match of the host's (Guess The Number unless `gameId` names another game), joined by the
+// players, each knowing its number in the match (DECISIONS T104).
+export async function joinedMatch(host, players, title, gameId = 'guess-the-number') {
   const match = await call(host, 'POST', '/matches', {
-    gameId: 'guess-the-number',
+    gameId,
     title,
     // The host is a player of their own match too (O16).
     maxPlayers: Math.min(MAX_PLAYERS, players.length + 1),

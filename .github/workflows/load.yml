@@ -15,7 +15,9 @@
 #                 runner's CPUs, memory and the PostgreSQL version are printed; the drivers'
 #                 JSON, their output with the server's log, the last /metrics of each run and
 #                 the profile are kept as the artifact `load-results`. The input `players` sets
-#                 the count of the plain and Mind Games runs (500 without it). A runner is not the reference VPS:
+#                 the count of the plain, Mind Games, Safecracker, Bomb Defusal and Seasonal Target
+#                 runs (500 without it; the last three are `safecracker`, `bomb` and `target`,
+#                 one round each, load/gameStorm.mjs). A runner is not the reference VPS:
 #                 the driver and the server share its CPUs.
 # Depends on:     .github/actions/setup, ops/compose.dev.yml, load/
 # Spec:           docs/spec/09-testing-strategy.md §5
@@ -25,10 +27,10 @@ on:
   workflow_dispatch:
     inputs:
       runs:
-        description: 'Runs, space-separated: plain summer winter mind profile l4 l2 l3'
+        description: 'Runs, space-separated: plain summer winter mind profile l4 l2 l3 safecracker bomb target'
         default: 'plain summer winter mind'
       players:
-        description: 'Players of the plain and mind runs (the others keep their own counts)'
+        description: 'Players of the plain, mind, safecracker, bomb and target runs (the others keep their own counts)'
         default: '500'
   push:
     branches: ['load/**']
@@ -98,6 +100,19 @@ jobs:
         if: contains(env.RUNS, ' mind ')
         continue-on-error: true
         run: bash "$RUNNER_TEMP/run.sh" mind node load/mindStorm.mjs "$PLAYERS" out/mind.json
+      # One round of each of the other games with `players` players (load/gameStorm.mjs).
+      - name: Safecracker, players as dispatched
+        if: contains(env.RUNS, ' safecracker ')
+        continue-on-error: true
+        run: bash "$RUNNER_TEMP/run.sh" safecracker node load/gameStorm.mjs safecracker "$PLAYERS" out/safecracker.json
+      - name: Bomb Defusal, players as dispatched
+        if: contains(env.RUNS, ' bomb ')
+        continue-on-error: true
+        run: bash "$RUNNER_TEMP/run.sh" bomb node load/gameStorm.mjs bomb-defusal "$PLAYERS" out/bomb.json
+      - name: Seasonal Target, players as dispatched
+        if: contains(env.RUNS, ' target ')
+        continue-on-error: true
+        run: bash "$RUNNER_TEMP/run.sh" target node load/gameStorm.mjs seasonal-target "$PLAYERS" out/target.json
       # The winter round with the server under V8's CPU profiler (out/prof/*.cpuprofile).
       - name: L1 winter, 500 players, server profiled
         if: contains(env.RUNS, ' profile ')
