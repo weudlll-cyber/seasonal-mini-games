@@ -110,6 +110,11 @@ const COMMENT_WHOLE = [
   'cut by [ranking-rows] span.gtn-rank-comment',
 ];
 const ROUND = [COMMENT, ...COMMENT_WHOLE];
+// O332 (2026-12-30): the season name on a Mind Games card is as large as fits the card, which at a large root font is
+// no token size; this one element is left out of the text-size check, every other text keeps the rule.
+const CARD_NAME = 'text size outside the tokens: [mind-table] span.mg-name';
+const roundAllow = (game: string): readonly string[] =>
+  game === 'mind-games' ? [...ROUND, CARD_NAME] : ROUND;
 // O99 (the owner's reference): in a series' pause the bar under "Round 3 in 0:11" runs down to
 // the next round, a step a second, so it is meant to keep moving.
 const COUNTDOWN: IntendedMotion = { selector: '.next-round-fill', decision: 'O99' };
@@ -158,7 +163,7 @@ function listRound(game: string, matches: Matches): SweepScreen {
   const floor = ROWS[game];
   return {
     name: 'round',
-    allow: ROUND,
+    allow: roundAllow(game),
     intendedOverlaps: stageOverlaps(game),
     // The newest rows, the list's first, or the ranking's best (K116).
     ...(floor === undefined ? {} : { floors: floorsOf(game, floor) }),
@@ -198,7 +203,7 @@ function unfolded(
 ): SweepScreen {
   return {
     name: `round, ${name}`,
-    allow: ROUND,
+    allow: roundAllow(game),
     intendedOverlaps: [...stageOverlaps(game), ...(sheet ? SHEET : [])],
     ...(sheet && game in ROWS ? { floors: objectFloors(game) } : {}),
     open: async (page) => {
