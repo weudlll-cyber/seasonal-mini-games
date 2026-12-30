@@ -81,6 +81,8 @@ export async function withLoadStack(work) {
       SMG_ALLOWED_ORIGINS: LOAD_ORIGIN,
       SMG_LOG_LEVEL: 'warn',
       SMG_DEV: '1',
+      // A production start must name its sign-in (O307); the check plays standalone.
+      SMG_AUTH_MODE: 'local',
     },
     stdio: ['ignore', 'inherit', 'inherit'],
   });
