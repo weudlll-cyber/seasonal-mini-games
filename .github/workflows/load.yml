@@ -14,7 +14,8 @@
 #                 (`smg_round_batch_seconds`) survive the server's stop. Before the runs the
 #                 runner's CPUs, memory and the PostgreSQL version are printed; the drivers'
 #                 JSON, their output with the server's log, the last /metrics of each run and
-#                 the profile are kept as the artifact `load-results`. A runner is not the reference VPS:
+#                 the profile are kept as the artifact `load-results`. The input `players` sets
+#                 the count of the plain and Mind Games runs (500 without it). A runner is not the reference VPS:
 #                 the driver and the server share its CPUs.
 # Depends on:     .github/actions/setup, ops/compose.dev.yml, load/
 # Spec:           docs/spec/09-testing-strategy.md §5
@@ -26,6 +27,9 @@ on:
       runs:
         description: 'Runs, space-separated: plain summer winter mind profile l4 l2 l3'
         default: 'plain summer winter mind'
+      players:
+        description: 'Players of the plain and mind runs (the others keep their own counts)'
+        default: '500'
   push:
     branches: ['load/**']
 
@@ -41,6 +45,7 @@ env:
   # The runs this start makes, padded so a step can look for " name "; a push makes L1's
   # plain, summer and winter rounds and L5.
   RUNS: " ${{ inputs.runs || 'plain summer winter mind' }} "
+  PLAYERS: ${{ inputs.players || '500' }}
 
 jobs:
   load:
@@ -77,10 +82,10 @@ jobs:
           kill "$poll"
           exit "$code"
           EOF
-      - name: L1 plain, 500 players
+      - name: L1 plain, players as dispatched (500 by default)
         if: contains(env.RUNS, ' plain ')
         continue-on-error: true
-        run: bash "$RUNNER_TEMP/run.sh" plain node load/guessStorm.mjs 500 out/plain.json plain
+        run: bash "$RUNNER_TEMP/run.sh" plain node load/guessStorm.mjs "$PLAYERS" out/plain.json plain
       - name: L1 summer, 500 players
         if: contains(env.RUNS, ' summer ')
         continue-on-error: true
@@ -89,10 +94,10 @@ jobs:
         if: contains(env.RUNS, ' winter ')
         continue-on-error: true
         run: bash "$RUNNER_TEMP/run.sh" winter node load/guessStorm.mjs 500 out/winter.json winter
-      - name: L5 Mind Games, 500 players
+      - name: L5 Mind Games, players as dispatched (500 by default)
         if: contains(env.RUNS, ' mind ')
         continue-on-error: true
-        run: bash "$RUNNER_TEMP/run.sh" mind node load/mindStorm.mjs 500 out/mind.json
+        run: bash "$RUNNER_TEMP/run.sh" mind node load/mindStorm.mjs "$PLAYERS" out/mind.json
       # The winter round with the server under V8's CPU profiler (out/prof/*.cpuprofile).
       - name: L1 winter, 500 players, server profiled
         if: contains(env.RUNS, ' profile ')
