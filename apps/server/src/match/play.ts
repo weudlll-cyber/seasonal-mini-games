@@ -23,7 +23,7 @@
  *                 a phased round's settings are kept for a series' next round (./series); a
  *                 player's pre-picks (./prefs) go when they leave or are removed.
  * Depends on:     @smg/application (settings), ../round/*, ../seasons/seasons, ./roundCreation,
- *                 ./matches, ./nextSettings, ./playError, ./presence, ./publicIds, ./rosterRules, ./teams,
+ *                 ./matches, ./matchPush, ./nextSettings, ./playError, ./presence, ./publicIds, ./rosterRules, ./teams,
  *                 ../db/pool
  * Used by:        ../http/routes/*, ../realtime/intents, ../dev/quickTest
  * Spec:           docs/spec/02-game-guess-the-number.md §2–§4, §8.3; docs/spec/04-software-architecture.md §4.8;
@@ -54,6 +54,7 @@ import {
   type PlayerRow,
   type Team,
 } from './matches.js';
+import { MatchPushes, type MatchChange } from './matchPush.js';
 import { PlayError } from './playError.js';
 import { deletePrefs, PlayerPrefs } from './prefs.js';
 import { rememberNext } from './nextSettings.js';
@@ -70,7 +71,9 @@ const HOST_CLOSE: MatchEnd = { status: 'closed', reason: null, by: 'host' };
 type MatchLifecycle = (event: 'opened' | 'closed', match: MatchRow) => void;
 
 export class Play {
-  private readonly matchListeners: ((matchId: string) => void)[] = [];
+  private readonly matchListeners: ((matchId: string, change: MatchChange) => void)[] = [];
+  // The counters and last pushes of every match this server told (./matchPush).
+  readonly pushes = new MatchPushes();
   private readonly lifecycleListeners: MatchLifecycle[] = [];
 
   readonly presence: Presence;
@@ -103,13 +106,14 @@ export class Play {
     for (const row of r.rows) await this.numbers.load(row.match_id);
   }
 
-  // Players, their presence, teams or status of a match changed: the gateway tells its room.
-  onMatchChanged(listener: (matchId: string) => void): void {
+  // Players, their presence, teams or status of a match changed: the gateway tells its room,
+  // with the reason, which says whose own parts can have changed (../realtime/matchPublisher).
+  onMatchChanged(listener: (matchId: string, change: MatchChange) => void): void {
     this.matchListeners.push(listener);
   }
 
-  changed(matchId: string): void {
-    for (const l of this.matchListeners) l(matchId);
+  changed(matchId: string, change: MatchChange): void {
+    for (const l of this.matchListeners) l(matchId, change);
   }
 
   // A match was opened, or closed or aborted (the row carries its new status).
@@ -131,7 +135,7 @@ export class Play {
     if (result === 'joined') {
       await this.numbers.load(match.id);
       await this.tellMember(match, player.key, true);
-      this.changed(match.id);
+      this.changed(match.id, { why: 'joined', who: player.key });
     }
     return result;
   }
@@ -164,8 +168,8 @@ export class Play {
     if (round.phased) {
       await rememberNext(pool, match.id, { choices: req.choices, season: req.season ?? null });
     }
-    // Watchers learn of the new round and load it.
-    this.changed(match.id);
+    // Watchers are told of the new round.
+    this.changed(match.id, { why: 'created' });
     return round;
   }
 
@@ -218,7 +222,7 @@ export class Play {
     const reply = await round.run({ type: 'startCountdown', roster: teams.roster, minPlayers: 1 });
     if (reply.ok && teams.placed.length > 0) {
       await fixTeams(this.pool, match.id, teams.placed);
-      this.changed(match.id);
+      this.changed(match.id, { why: 'started' });
     }
     return reply;
   }
@@ -230,7 +234,7 @@ export class Play {
     const running = await this.runningRound(match);
     if (running !== null && running.status() !== 'created') throw new PlayError('TEAMS_LOCKED');
     const ok = await setTeam(this.pool, match.id, playerKey, team);
-    if (ok) this.changed(match.id);
+    if (ok) this.changed(match.id, { why: 'team', who: playerKey });
     return ok;
   }
 
@@ -251,7 +255,7 @@ export class Play {
   }
 
   private async departed(match: MatchRow, playerKey: string, kicked: boolean): Promise<void> {
-    this.changed(match.id);
+    this.changed(match.id, { why: kicked ? 'kicked' : 'left', who: playerKey });
     const round = await this.runningRound(match);
     if (round === null) return;
     if (kicked) round.exclude(playerKey);
@@ -287,6 +291,6 @@ export class Play {
     if (end.status === 'aborted' && !(await leagueRules(this.settings)).abortedMatchesCount) {
       await inTransaction(this.pool, (c) => withdrawMatch(c, match.id));
     }
-    this.changed(match.id);
+    this.changed(match.id, { why: 'closed' });
   }
 }

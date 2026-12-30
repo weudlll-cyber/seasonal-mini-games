@@ -14,19 +14,23 @@
  *                 numbered by its release sequence, its frames carry only each player's own
  *                 events (the room's come from the delayed room), and match players who join
  *                 or leave while it runs are told to it (`member`); at its opening a player's
- *                 pre-pick becomes their first choice, received at the opening (`prePick`).
- * Depends on:     @smg/application (verify), @smg/domain (types), @smg/game-sdk (GameEntry),
- *                 ./actor, ./delayedRoom, ./pgRoundStore (types), ./views
+ *                 pre-pick becomes their first choice, received at the opening (`prePick`). It
+ *                 also holds the round's frame counters and pushes (./roundPush).
+ * Depends on:     @smg/application (verify), @smg/contracts (types), @smg/domain (types),
+ *                 @smg/game-sdk (GameEntry), ./actor, ./delayedRoom, ./pgRoundStore (types),
+ *                 ./roundPush, ./views
  * Used by:        ./gameRunner, ./rounds, ../realtime/*, ../http/routes/*, ../dev/*
  * Spec:           docs/spec/04-software-architecture.md §4.8, §5.2; docs/spec/06-data-model-api-realtime.md §3.1, §4.3
  */
 import { verifyRound, type Verified } from '@smg/application';
+import type { FrameCounters } from '@smg/contracts';
 import { frostDelay, type Reply, type RoundEvent, type RoundStatus } from '@smg/domain';
 import type { GameEntry, GameModule, PhasePlan, RosterPlayer } from '@smg/game-sdk';
 
 import type { RoundActor } from './actor.js';
 import type { DelayedRoom } from './delayedRoom.js';
 import type { StoredEvent } from './pgRoundStore.js';
+import { RoundPush } from './roundPush.js';
 import { framesOf, roundView, type Frames } from './views.js';
 
 type LifecycleCommand =
@@ -60,6 +64,10 @@ export interface LiveRound {
   prePick(playerKey: string, prefs: unknown, roundIndex: number): Promise<Reply | null>;
   run(cmd: LifecycleCommand): Promise<Reply>;
   view(viewerKey: string | null): unknown;
+  // The frame counters and view pushes of this round (./roundPush); `counters` is what a state
+  // answer for this viewer continues from, read in the same step as its `view`.
+  readonly push: RoundPush;
+  counters(viewerKey: string | null): FrameCounters;
   // The game's own player view of a roster player while the round runs (development bots).
   playerView(playerKey: string): unknown;
   cooldownEndsAt(playerKey: string): number | null;
@@ -74,6 +82,18 @@ export interface LiveRound {
   queued(): number;
   // Drains and stops the round's timers (shutdown).
   close(): Promise<void>;
+}
+
+// The round's frame counters and pushes (./roundPush); a viewer's own counter is for a roster player.
+function pushing(state: () => { readonly roster: Readonly<Record<string, unknown>> }) {
+  const push = new RoundPush();
+  return {
+    push,
+    counters: (viewerKey: string | null) =>
+      push.counters(
+        viewerKey !== null && state().roster[viewerKey] !== undefined ? viewerKey : null,
+      ),
+  };
 }
 
 // A phased round's own frames: numbered by the room's release sequence, never the log's seq,
@@ -147,6 +167,7 @@ export function liveRound<S, A, E, Cfg, Sec>(
   const state = () => actor.current.state;
   const excluded = new Set<string>();
   return {
+    ...pushing(state),
     id: actor.roundId,
     matchId: actor.matchId,
     gameId: module.meta.id,

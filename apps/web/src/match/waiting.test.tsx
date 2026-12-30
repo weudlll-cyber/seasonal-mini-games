@@ -57,6 +57,7 @@ const match: MatchDetailsView = {
   standings: [],
   nextRoundDefaults: null,
   ended: null,
+  frames: { e: 'e1', room: 0, own: null },
 };
 
 // Beside a result the heading's row holds ./JoinLeave, which reads the session (nobody signed in: no button).

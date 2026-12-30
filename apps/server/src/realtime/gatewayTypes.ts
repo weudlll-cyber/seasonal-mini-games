@@ -8,7 +8,7 @@
  *                 each other (06 §4).
  * Depends on:     socket.io (types), @seasonal/kit/server (types), ../auth/sessions (types),
  *                 ../chat/chat (types), ../db/pool (types), ../http/routes/metrics (types),
- *                 ../match/play (types), ../round/guessLimits (types)
+ *                 ../match/play, ../match/series (types), ../round/guessLimits (types)
  * Used by:        ./gateway, ./intents, ./chatIntents
  * Spec:           docs/spec/06-data-model-api-realtime.md §4
  */
@@ -20,11 +20,14 @@ import type { Chat } from '../chat/chat.js';
 import type { DbPool } from '../db/pool.js';
 import type { MetricsHandle } from '../http/routes/metrics.js';
 import type { Play } from '../match/play.js';
+import type { SeriesRunner } from '../match/series.js';
 import type { GuessLimits } from '../round/guessLimits.js';
 
 export interface GatewayDeps {
   readonly pool: DbPool;
   readonly play: Play;
+  // A phased game's series, one part of a match's `match` push (../match/matchParts).
+  readonly series: SeriesRunner;
   readonly limits: GuessLimits;
   readonly chat: Chat;
   readonly cookieName: string;

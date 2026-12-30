@@ -90,6 +90,7 @@ const ended: MatchDetailsView = {
   ],
   nextRoundDefaults: null,
   ended: { roundsPlayed: 2, by: 'host', reason: null, idleMinutes: null },
+  frames: { e: 'e1', room: 0, own: null },
 };
 
 describe('the match summary', () => {

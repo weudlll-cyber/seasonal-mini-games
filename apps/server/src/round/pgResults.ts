@@ -13,7 +13,9 @@
  *                 ../league/standingsTies, O100). A result staff removed
  *                 (smg.round_result_removals, 06 §3.2) is left out: its points, and the team
  *                 point of its team when it was the round's winner; the other players keep
- *                 their places. `refreshMatch` recomputes both after a removal.
+ *                 their places. `refreshMatch` recomputes both after a removal. Each table is
+ *                 written with one multi-row statement, not one per row (the end's transaction
+ *                 holds its connection and locks for few round trips, note section 14).
  * Depends on:     pg, @smg/domain (results, standings), ../league/standingsTies, ./roundSql
  * Used by:        ./pgRoundStore, ../admin/liveRounds
  * Spec:           docs/spec/06-data-model-api-realtime.md §2.4, §2.5; docs/spec/02-game-guess-the-number.md §9
@@ -33,31 +35,75 @@ export async function writeResults(
   matchId: string,
   ended: { readonly results: readonly PlayerResult[]; readonly teams: readonly TeamResult[] },
 ) {
-  for (const r of ended.results) {
+  // One statement for all players (one round trip, not one per player), in the order given.
+  if (ended.results.length > 0) {
+    const r = ended.results;
     await c.query(
       `INSERT INTO smg.round_results (round_id, player_key, place, solved, solve_receive_seq, solve_at,
-         guesses, team, points, won) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+         guesses, team, points, won)
+       SELECT $1::uuid, k, pl, so, sq, sa, g, t, pt, w
+       FROM unnest($2::text[], $3::int[], $4::bool[], $5::bigint[], $6::timestamptz[], $7::int[],
+                   $8::text[], $9::int[], $10::bool[]) AS x(k, pl, so, sq, sa, g, t, pt, w)`,
       [
         roundId,
-        r.playerId,
-        r.place,
-        r.solved,
-        r.solveSeq,
-        ts(r.solveAt),
-        r.guesses,
-        r.team,
-        r.points,
-        r.won ?? r.place === 1,
+        r.map((x) => x.playerId),
+        r.map((x) => x.place),
+        r.map((x) => x.solved),
+        r.map((x) => x.solveSeq),
+        r.map((x) => ts(x.solveAt)),
+        r.map((x) => x.guesses),
+        r.map((x) => x.team),
+        r.map((x) => x.points),
+        r.map((x) => x.won ?? x.place === 1),
       ],
     );
   }
-  for (const t of ended.teams) {
+  if (ended.teams.length > 0) {
+    const t = ended.teams;
     await c.query(
-      'INSERT INTO smg.round_team_results (round_id, team, members, points, won) VALUES ($1, $2, $3, $4, $5)',
-      [roundId, t.team, t.members, t.points, t.won],
+      `INSERT INTO smg.round_team_results (round_id, team, members, points, won)
+       SELECT $1::uuid, x.team, x.members, x.points, x.won
+       FROM unnest($2::text[], $3::int[], $4::int[], $5::bool[]) AS x(team, members, points, won)`,
+      [
+        roundId,
+        t.map((x) => x.team),
+        t.map((x) => x.members),
+        t.map((x) => x.points),
+        t.map((x) => x.won),
+      ],
     );
   }
   await refreshMatch(c, matchId);
+}
+
+// Rows of a standings table in one statement; `table` and the column names are fixed here.
+async function insertStandings(
+  c: pg.PoolClient,
+  table: 'match_standings' | 'match_team_standings',
+  matchId: string,
+  rows: readonly {
+    key: string;
+    points: number;
+    wins: number;
+    firstWinAt: number | null;
+    rank: number;
+  }[],
+): Promise<void> {
+  if (rows.length === 0) return;
+  const key = table === 'match_standings' ? 'player_key' : 'team';
+  await c.query(
+    `INSERT INTO smg.${table} (match_id, ${key}, points, wins, first_win_at, rank)
+     SELECT $1::uuid, k, p, w, f, r
+     FROM unnest($2::text[], $3::int[], $4::int[], $5::timestamptz[], $6::int[]) AS x(k, p, w, f, r)`,
+    [
+      matchId,
+      rows.map((s) => s.key),
+      rows.map((s) => s.points),
+      rows.map((s) => s.wins),
+      rows.map((s) => ts(s.firstWinAt)),
+      rows.map((s) => s.rank),
+    ],
+  );
 }
 
 export async function refreshMatch(c: pg.PoolClient, matchId: string): Promise<void> {
@@ -90,13 +136,7 @@ async function refreshStandings(c: pg.PoolClient, matchId: string) {
   ]);
   const ties = tiesOf(game.rows[0]?.game_id ?? '');
   await c.query('DELETE FROM smg.match_standings WHERE match_id = $1', [matchId]);
-  for (const s of standings(scores, ties)) {
-    await c.query(
-      `INSERT INTO smg.match_standings (match_id, player_key, points, wins, first_win_at, rank)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [matchId, s.key, s.points, s.wins, ts(s.firstWinAt), s.rank],
-    );
-  }
+  await insertStandings(c, 'match_standings', matchId, standings(scores, ties));
 }
 
 // Team standings: 1 point per round win (O12), ties by wins, then by the earliest win (03 §5).
@@ -119,11 +159,5 @@ async function refreshTeamStandings(c: pg.PoolClient, matchId: string) {
     at: r.ended_at?.getTime() ?? null,
   }));
   await c.query('DELETE FROM smg.match_team_standings WHERE match_id = $1', [matchId]);
-  for (const s of standings(scores)) {
-    await c.query(
-      `INSERT INTO smg.match_team_standings (match_id, team, points, wins, first_win_at, rank)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [matchId, s.key, s.points, s.wins, ts(s.firstWinAt), s.rank],
-    );
-  }
+  await insertStandings(c, 'match_team_standings', matchId, standings(scores));
 }

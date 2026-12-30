@@ -60,7 +60,8 @@ describe('the verification page', () => {
       '/rounds/r1/result': [200, { names: { w: 'Walter', a: 'Anna' } }],
     });
     await show(<VerifyPage roundId="r1" />);
-    expect(screen.getByTestId('seed-check').textContent).toBe(
+    // The hash runs in the browser's own thread: wait for its answer, not a count of ticks.
+    expect((await screen.findByTestId('seed-check')).textContent).toBe(
       'The seed matches the commitment published before the round.',
     );
     expect(screen.getByTestId('commitment').textContent).toBe(sha);
@@ -73,7 +74,7 @@ describe('the verification page', () => {
   it('reports a seed that does not match the commitment', async () => {
     serve({ '/rounds/r1/verify': [200, proofAnswer('00'.repeat(32))] });
     await show(<VerifyPage roundId="r1" />);
-    const check = screen.getByTestId('seed-check');
+    const check = await screen.findByTestId('seed-check');
     expect(check.textContent).toMatch(/does not match/);
     expect(check.dataset['ok']).toBe('false');
   });

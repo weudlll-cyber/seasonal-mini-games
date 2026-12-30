@@ -9,7 +9,8 @@
  *                 loaded from the database (running rounds at start, ended ones on demand
  *                 for views, with the players staff kicked from its match, and a phased one
  *                 with its whole log for its delayed room); committed events and a phased
- *                 round's released frames go to every subscriber (the gateway); a phased game's
+ *                 round's released frames go to every subscriber (the gateway), a round's end
+ *                 first running its steps (./roundEnd); a phased game's
  *                 series and a settings check for a series' next round; no new round
  *                 beyond a given number running at once (RoundsFull, 08 §4). The list of
  *                 games is the registry's, or one given by a test (a phased fixture, 09 §4.2).
@@ -30,6 +31,7 @@ import type { Released } from './delayedRoom.js';
 import { GameRunner, type NewRound } from './gameRunner.js';
 import type { LiveRound } from './liveRound.js';
 import type { LoadedRound, PgRoundStore, StoredEvent } from './pgRoundStore.js';
+import { RoundEnd, type EndStep } from './roundEnd.js';
 
 // A game's entry of the game list: the contract's own shape (O93 added `seasons`).
 type GameInfo = GameInfoView;
@@ -84,6 +86,8 @@ export class Rounds {
   private readonly live = new Map<string, LiveRound>();
   private readonly listeners: Listener[] = [];
   private readonly releaseListeners: ReleaseListener[] = [];
+  // The order at a round's end (./roundEnd): the steps, and what the frames wait for.
+  private readonly end = new RoundEnd();
   // Rounds being created now, counted against the limit before they are live.
   private creating = 0;
 
@@ -108,6 +112,9 @@ export class Rounds {
       },
       released: (round, released) => {
         for (const l of this.releaseListeners) l(round, released);
+      },
+      ending: (round) => {
+        this.end.begin(round);
       },
     });
     const { meta } = entry.module;
@@ -270,6 +277,16 @@ export class Rounds {
   // A phased round's delayed room released frames (04 §4.8 rule 5).
   onReleased(listener: ReleaseListener): void {
     this.releaseListeners.push(listener);
+  }
+
+  // A step of every round's end, after the end's commit and before its frames go out (./roundEnd).
+  onEnding(step: EndStep): void {
+    this.end.onEnding(step);
+  }
+
+  // Sends a round's frames: at once, or after the end of that round if one is under way.
+  afterEnd(roundId: string, send: () => void): void {
+    this.end.after(roundId, send);
   }
 
   // Shutdown: every open batch is written, then no timer of a round fires any more.

@@ -10,9 +10,13 @@
  *                 next round defaults (the host-chosen keys of the game's document), the match's
  *                 summary once it ended (O27), and a phased game's series and the viewer's own
  *                 pre-picks (04 §4.8 rules 7 and 8); players by their number in the match, never
- *                 by account id, with `you` the viewer's own (T104).
+ *                 by account id, with `you` the viewer's own (T104). The parts every watcher
+ *                 shares and the viewer's own come from ../../match/matchParts, the same that
+ *                 the `match` push is built from; the answer also says which counters the page
+ *                 continues from (`frames`, read before anything else is, live-loads note,
+ *                 section 13).
  * Depends on:     @smg/application (types), @smg/contracts (views), fastify (types),
- *                 ../../match/*, ../../league/boards (match standings)
+ *                 ../../match/*
  * Used by:        ./matches
  * Spec:           docs/spec/06-data-model-api-realtime.md §3.1
  */
@@ -20,19 +24,11 @@ import type { SettingsService } from '@smg/application';
 import type { MatchDetailsView, MatchSummaryView } from '@smg/contracts';
 import type { FastifyRequest } from 'fastify';
 
-import { standingsOf } from '../../league/boards.js';
-import {
-  activePlayers,
-  currentRoundId,
-  teamStandings,
-  type MatchRow,
-} from '../../match/matches.js';
+import type { MatchRow } from '../../match/matches.js';
+import { ownParts, publicParts } from '../../match/matchParts.js';
 import type { Play } from '../../match/play.js';
-import { playerCards, withFigure, withSteps } from '../../match/playerCards.js';
 import { forViewer } from '../../match/publicIds.js';
 import type { SeriesRunner } from '../../match/series.js';
-import { matchEnd } from '../../match/summary.js';
-import { teamLocked } from '../../match/teams.js';
 import type { DbPool } from '../../db/pool.js';
 
 export interface MatchDetailsDeps {
@@ -58,62 +54,37 @@ export function summaryOf(m: MatchRow): MatchSummaryView {
   };
 }
 
-// A phased game's parts of the details: a series' rounds, those played and the end of a pause
-// (04 §4.8 rule 7), and the viewer's own pre-picks when they play in it, nobody else's (rule 8).
-async function phasedParts(
-  deps: MatchDetailsDeps,
-  match: MatchRow,
-  who: { readonly viewer: string | null; readonly youPlayer: boolean },
-) {
-  const { viewer, youPlayer } = who;
-  return {
-    series: await deps.series.state(match),
-    myPrefs: youPlayer && viewer !== null ? await deps.play.prefs.own(match, viewer) : null,
-  };
-}
-
 export async function matchDetails(
   deps: MatchDetailsDeps,
   match: MatchRow,
   request: FastifyRequest,
 ): Promise<MatchDetailsView> {
   const viewer = request.session?.accountId ?? null;
-  const players = await activePlayers(deps.pool, match.id);
-  const keys = players.map((p) => p.playerKey);
-  // The name, a website member's Discord steps (O66) and the figure of every player, drawn
-  // wherever the player is shown (kit K153, O212 K2); the host has a name too.
-  const { names, steps, figures } = await playerCards(deps.pool, [...keys, match.hostId ?? '']);
-  // The latest round, running or ended, so the page can show its result too.
-  const roundId = await currentRoundId(deps.pool, match.id);
-  const round = roundId === null ? null : await deps.play.rounds.get(roundId);
+  // The counters first, with no await before: a push after them reaches the page as the next
+  // one, and what a push before them changed is in what is read next.
+  const counters = deps.play.pushes.of(match.id).counters(viewer);
+  const parts = await publicParts(deps, match);
+  // What needs the players (the viewer's own parts), the host's defaults and the match's numbers
+  // do not wait for each other: at most four queries at once after the public parts' five.
   const youHost = viewer !== null && viewer === match.hostId;
-  const youPlayer = players.some((p) => p.playerKey === viewer);
+  const [own, nextRoundDefaults, numbers] = await Promise.all([
+    ownParts(
+      deps,
+      match,
+      viewer,
+      parts.players.map((p) => p.playerKey),
+    ),
+    youHost ? deps.settings.view(`game.${match.gameId}`, []) : Promise.resolve(null),
+    deps.play.numbers.ready(match.id),
+  ]);
   const details = {
     ...summaryOf(match),
+    ...parts,
+    ...own,
     youHost,
-    youPlayer,
-    teamLocked: viewer !== null && youPlayer && (await teamLocked(deps.pool, match.id, viewer)),
-    host: match.hostId === null ? null : (names[match.hostId] ?? null),
-    players: players.map((p) => ({
-      playerKey: p.playerKey,
-      name: names[p.playerKey] ?? p.playerKey,
-      team: p.team,
-      ...withSteps(steps[p.playerKey]),
-      ...withFigure(figures[p.playerKey]),
-    })),
-    connected: [...deps.play.presence.connected(match.id)],
-    round: round === null ? null : { id: round.id, status: round.status() },
-    teamStandings: await teamStandings(deps.pool, match.id),
-    standings: await standingsOf(deps.pool, match, {
-      begun: round !== null,
-      names,
-      steps,
-      figures,
-    }),
-    nextRoundDefaults: youHost ? await deps.settings.view(`game.${match.gameId}`, []) : null,
-    ended: await matchEnd(deps.pool, match),
-    ...(await phasedParts(deps, match, { viewer, youPlayer })),
+    nextRoundDefaults,
+    frames: { ...counters, own: own.youPlayer ? counters.own : null },
   };
   // Players by their number in the match; `you` is the viewer's own (T104).
-  return forViewer(details, await deps.play.numbers.ready(match.id), viewer);
+  return forViewer(details, numbers, viewer);
 }

@@ -26,7 +26,7 @@
  *                 without them, the last round's season and halving (T209) and its inactivity
  *                 limit and warning (O75, `keptOf`).
  *                 A closed or aborted match shows its summary (./MatchSummary, O27). The round is
- *                 shown in step with the match (../live/useSteadyRound).
+ *                 kept between two rounds (../live/useSteadyRound).
  * Depends on:     react, @seasonal/kit/react, @smg/contracts, ../chat/*, ../live/*, ../shell/*, ./HostMenu,
  *                 ./MatchSummary, ./ResultBar, ./WaitingArea, ../round/RoundChat, ../round/RoundScreen,
  *                 ../round/roundText, ../lobby/games, ./match.css, ./matchWaiting.css
@@ -73,7 +73,7 @@ function phaseOf(match: MatchDetailsView, status: string | null): Phase {
 
 export function MatchPage({ code }: { readonly code: string }): ReactElement {
   const { match, missing, reload } = useMatch(code);
-  const live = useSteadyRound(match, useRound(match?.round?.id ?? null), reload);
+  const live = useSteadyRound(match, useRound(match?.round?.id ?? null));
   // Whether the game docks its chat decides the page's layout: shown only once that is known, so
   // the round view is not built a second time under a finger.
   const { settled } = useGameList();

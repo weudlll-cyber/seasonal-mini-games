@@ -155,14 +155,18 @@ function registerReadRoutes(app: FastifyInstance, deps: RoundRouteDeps): void {
     if (round === null) return reply;
     const viewer = request.session.accountId;
     const view = viewOf(round, viewer);
-    const keys = rosterKeys(view);
+    // The counters in the same step as the view: the next frame follows the answer (11).
+    const frames = round.counters(viewer);
+    // Every player of the round's roster, those a phased round lists only after their first
+    // action too: the pushes bring the roster as it grows and never a name (live-loads note 15).
+    const keys = [...new Set([...round.rosterKeys(), ...rosterKeys(view)])];
     // The name of every rostered player, a website member's Discord steps beside it (O66; none
     // in a standalone install) and the figure (kit K153, O212 K2).
     const { names, steps, figures } = await playerCards(deps.pool, keys);
     const withSteps = Object.keys(steps).length > 0 ? { steps } : {};
     // Players by their number in the match; `you` is the viewer's own (T104).
     const numbers = await deps.play.numbers.ready(round.matchId);
-    return forViewer({ ...view, names, ...withSteps, figures }, numbers, viewer);
+    return forViewer({ ...view, names, ...withSteps, figures, frames }, numbers, viewer);
   });
 
   app.post('/api/v1/rounds/:id/guesses', async (request, reply) => {

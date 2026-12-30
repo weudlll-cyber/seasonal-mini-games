@@ -8,13 +8,15 @@
  *                 the round, starts the next one and closes the match (Mind Games closes its own). The player (1002) guesses
  *                 every 20 s, or picks its card in Mind Games, so that it is not timed out; the
  *                 player who is timed out never guesses. A nightly run plays the day's case (O277).
+ *                 It also says in the log, per watched page, the full loads of the match and the
+ *                 delay from a round's end to its result (the live loads' report, no check).
  * Depends on:     @playwright/test, ./stage
  * Used by:        ./script, ../review.spec (`GUESSES`, `hostClicks`)
  * Spec:           docs/spec/09-testing-strategy.md §7; kit HANDBOOK "The played match"
  */
 import type { Page } from '@playwright/test';
 
-import { call, gameUrl, openHostConsole } from './stage.js';
+import { DRIVER_HEADER, call, gameUrl, openHostConsole } from './stage.js';
 
 const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
 const turned = <T>(all: readonly T[], n: number): T[] => [...all.slice(n), ...all.slice(0, n)];
@@ -106,8 +108,8 @@ async function guessing(player: Page, code: string, game: string, done: () => bo
 
 // Waits for the round's result on the driver's page. The round ends at its own `endsAt` (the
 // match's settings); the page shows the result when its load of the end answers, which a busy
-// round end (a dozen watched pages on one dev server) lets take tens of seconds (the client waits
-// `LIVE_LOAD_TIMEOUT_MS` for it, apps/web live/retry). So it waits for the page, and says so in
+// round end (a dozen watched pages on one dev server) can take long (the page gets the result by
+// push, apps/web live/useRound). So it waits for the page, and says so in
 // the log when the result came later than the result's pause after the round's end; the played
 // match's own limit ends the wait for a page that never shows it.
 async function untilResult(host: Page, code: string): Promise<void> {
@@ -147,14 +149,98 @@ async function series(host: Page, code: string): Promise<void> {
   }
 }
 
+// The spectator's pushed frames (round, channel, count) in the list of its loads, to see what a
+// load follows.
+function watchFrames(page: Page, marks: string[], start: number): void {
+  page.on('websocket', (ws) => {
+    ws.on('framereceived', ({ payload }) => {
+      const text = typeof payload === 'string' ? payload : '';
+      const at = String(Math.round((Date.now() - start) / 1000));
+      const f = /"roundId":"(\w{4})[^"]*".*?"ch":"(\w+)","e":"\w+","n":(\d+)/.exec(text);
+      if (f !== null) marks.push(`${at}s:f-${f[1] ?? ''}-${f[2] ?? ''}${f[3] ?? ''}`);
+    });
+  });
+}
+
+// Says in the log each time the page's result comes up, as seconds after the round's end; the
+// returned function stops it.
+function watchResult(page: Page, who: string, endsAt: () => number): () => void {
+  let shown = false;
+  const timer = setInterval(() => {
+    void page
+      .locator('[data-testid="result"], [data-testid="mind-result"]')
+      .first()
+      .isVisible()
+      .then(
+        (now) => {
+          const ends = endsAt();
+          if (now && !shown && ends > 0) {
+            const late = Math.round((Date.now() - ends) / 100) / 10;
+            console.log(`${who}: the result was shown ${String(late)} s after the round's end`);
+          }
+          shown = now;
+        },
+        () => undefined,
+      );
+  }, 250);
+  return () => {
+    clearInterval(timer);
+  };
+}
+
+// For the report of the live loads only (no check): each watched page's own full loads during the
+// match (the match's answer and the round state's, not the driver's calls) and, for every result
+// it shows, the seconds after the round's end (the `endsAt` of the page's own state answers).
+function measuring(pages: Readonly<Record<string, Page>>, code: string) {
+  const loads = new Map<string, { match: number; state: number; marks: string[] }>();
+  const start = Date.now();
+  let endsAt = 0;
+  const stops: (() => void)[] = [];
+  for (const [name, page] of Object.entries(pages)) {
+    const count = { match: 0, state: 0, marks: [] as string[] };
+    loads.set(name, count);
+    page.on('response', (r) => {
+      const q = r.request();
+      if (q.method() !== 'GET' || q.headers()[DRIVER_HEADER] !== undefined) return;
+      const path = new URL(r.url()).pathname;
+      if (path.endsWith(`/api/v1/matches/${code}`)) count.match += 1;
+      else if (/\/api\/v1\/rounds\/[^/]+\/state$/.test(path)) {
+        count.state += 1;
+        count.marks.push(
+          `${String(Math.round((Date.now() - start) / 1000))}s:${String(r.status())}`,
+        );
+        void r.json().then(
+          (s: RoundTimes) => {
+            endsAt = Math.max(endsAt, s.endsAt ?? 0);
+          },
+          () => undefined,
+        );
+      }
+    });
+    if (name === 'spectator') watchFrames(page, count.marks, start);
+    stops.push(watchResult(page, `${code} ${name}`, () => endsAt));
+  }
+  return () => {
+    stops.forEach((stop) => {
+      stop();
+    });
+    for (const [name, c] of loads)
+      console.log(
+        `${code} ${name}: full loads ${String(c.match)} of the match, ${String(c.state)} of the round state (${c.marks.join(' ')})`,
+      );
+  };
+}
+
 // Starts the match and plays it beside the watching loop; a move that fails is said in the log,
 // and the loop then reports the phase that never came.
 export async function drive(
   host: Page,
   player: Page,
   match: { readonly code: string; readonly game: string },
+  pages: Readonly<Record<string, Page>> = {},
 ): Promise<void> {
   const { code, game } = match;
+  const report = measuring(pages, code);
   await host.goto(gameUrl(`match/${code}`));
   await hostClicks(host, 'start-round');
   await host.keyboard.press('Escape');
@@ -166,6 +252,7 @@ export async function drive(
     })
     .finally(() => {
       over = true;
+      setTimeout(report, 5_000);
     });
   void guessing(player, code, game, () => over).catch(() => undefined);
 }

@@ -6,8 +6,9 @@
  * Responsibility: the loop polls every `pollMs`, claims due rows with FOR UPDATE SKIP
  *                 LOCKED and a 30-second lease (safe with several instances), runs each
  *                 through its round in the order the rows were written (for one round its due
- *                 order: the countdown's batch writes `round_open` before `round_time_up`), and
- *                 marks it done; a failing action is
+ *                 order: the countdown's batch writes `round_open` before `round_time_up`; the
+ *                 rounds themselves side by side, so a slow round end holds no other round's
+ *                 action), and marks it done; a failing action is
  *                 retried up to five times with a growing delay; one that cannot run yet
  *                 (`NotYet`, a series' next round while the server is full) comes again every
  *                 2 s without counting, until it runs (O139). Rows are written by the
@@ -86,9 +87,18 @@ export class RoundScheduler {
        RETURNING id::text, round_id::text, kind, attempts`,
       [this.owner, LEASE_S, CLAIM_LIMIT],
     );
-    // The due order only decides which rows are claimed; they run in the order they were written.
+    // The due order only decides which rows are claimed; the rows of one round run in the order
+    // they were written, and the rounds side by side: one round's slow commit (a round end writes
+    // its results and standings) holds back its own rows and no other round's, nor a series' next
+    // round.
     const rows = [...claimed.rows].sort((a, b) => Number(a.id) - Number(b.id));
-    for (const row of rows) await this.runOne(row);
+    const byRound = new Map<string, ActionRow[]>();
+    for (const row of rows) byRound.set(row.round_id, [...(byRound.get(row.round_id) ?? []), row]);
+    await Promise.all(
+      [...byRound.values()].map(async (group) => {
+        for (const row of group) await this.runOne(row);
+      }),
+    );
   }
 
   private async runOne(row: ActionRow): Promise<void> {

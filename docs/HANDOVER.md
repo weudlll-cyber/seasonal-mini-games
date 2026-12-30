@@ -40,6 +40,16 @@ For the kit planner:
 - `--sk-own-top` has no way to read the held head's height (scroll-box.css:173-177).
 - `connectChat` sends the theme only on `post`, not on connect; the game puts the first-load theme in the address.
 
+## 4a. The live layer, today's state (branch fix/live-loads)
+
+A push carries the change; a page loads only at its first load, a reconnect, a gap and its own join, leave or host action (shapes and rules: spec 06 §4.4; code: `packages/contracts/src/http/frames.ts`, `apps/server/src/round/roundPush.ts`, `apps/server/src/match/matchPush.ts`, `apps/web/src/live/heldRound.ts`, `heldMatch.ts`).
+
+- Round frames carry `ch`, `e`, `n` and `view` (the changed parts of the viewer's view, built per viewer on the server); the counter is per recipient; `GET /rounds/:id/state` carries the counters taken with the view. A gap is one full load; so is a roster that brings a player the held `names` do not name.
+- The match has a revision (the room's push count) and an own count per player; `GET /matches/:code` carries them.
+- A round's end is pushed after its transaction has committed, in the order series step, the match's `ended` push, the round's end frames (`apps/server/src/round/roundEnd.ts`, at most 5 s wait).
+- Kept batching, not reload cushions: the 100 ms room merge and the 1 s match window. The retry 1 s after a failed first or reconnect load stays.
+- Proof: the standalone played match (runs 52624120556, 52633613035); the design and its numbers are in [notes/live-loads.md](notes/live-loads.md).
+
 ## 5. Open BACKLOG items
 
 All in [BACKLOG.md](BACKLOG.md):

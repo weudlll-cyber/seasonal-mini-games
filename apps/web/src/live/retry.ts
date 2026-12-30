@@ -8,8 +8,8 @@
  *                 or final (404, 403, …); and keep one pending retry (a ./useTimerSlot), `RETRY_MS`
  *                 later, cancelled when the caller says so or the component goes. The per-session
  *                 budget refills two requests a second and the socket's intents ten, so one
- *                 try a second gets through once the burst that spent it is over. The loads'
- *                 own time limit, `LIVE_LOAD_TIMEOUT_MS` (longer than the kit's 10 s).
+ *                 try a second gets through once the burst that spent it is over. The loads take
+ *                 the kit's own time limit (10 s); a call cut at it is tried again like a refusal.
  * Depends on:     react, ../shell/http (ApiError), ./useTimerSlot
  * Used by:        ./useMatch, ./useRound
  * Spec:           docs/spec/05-security-threat-model.md §5; docs/spec/06-data-model-api-realtime.md §3.1
@@ -20,13 +20,6 @@ import { ApiError } from '../shell/http.js';
 import { useTimerSlot } from './useTimerSlot.js';
 
 const RETRY_MS = 1_000;
-
-// The time limit of the match's and the round's load (C4: a call's own limit, with its reason).
-// Every page loads both at once when a round ends; with many pages and bots a busy server answers
-// them one after another, past the kit's 10 s. A load cut off at 10 s and tried again a second
-// later leaves the server still working on the first one, so the queue never empties and no page
-// gets the result (measured: 15 pages, 29 bots, none within 120 s). A load is let finish instead.
-export const LIVE_LOAD_TIMEOUT_MS = 30_000;
 
 // A refusal that passes (rate limit, server trouble, the network) rather than a final answer.
 // No answer at all is the kit's status 0 (`NO_ANSWER`): a lost connection or a call past the

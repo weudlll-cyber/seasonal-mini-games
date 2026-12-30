@@ -97,8 +97,9 @@ function roundsOf(env: Env, store: PgRoundStore, limits: GuessLimits, extra: Run
   return new Rounds(store, options, games);
 }
 
-// A series' next round or close after each of its phased rounds (04 §4.8 rule 7), and the
-// players' pre-picks at each opening (rule 8), as the opening's transaction read them (O117).
+// A series' next round or close after each of its phased rounds (04 §4.8 rule 7: a step of the
+// round's end, ./roundEnd), and the players' pre-picks at each opening (rule 8), as the opening's
+// transaction read them (O117).
 function seriesOf(pool: DbPool, play: Play, rounds: Rounds): SeriesRunner {
   const series = new SeriesRunner(pool, play);
   rounds.onCommitted((round, events, how) => {
@@ -113,9 +114,10 @@ function seriesOf(pool: DbPool, play: Play, rounds: Rounds): SeriesRunner {
       void recordWords(pool, round.id, words).catch((error: unknown) => {
         console.error('[smg] round words failed:', error);
       });
-      void series.roundEnded(round);
     }
   });
+  // The next step is written before the match's push of the end and the round's result go out.
+  rounds.onEnding((round) => series.roundEnded(round));
   return series;
 }
 

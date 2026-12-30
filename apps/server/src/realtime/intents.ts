@@ -216,7 +216,7 @@ async function watch(ctx: IntentContext, code: string): Promise<Answer> {
   if (key !== null && isPlayer) {
     await ctx.socket.join(`match:${match.id}:player:${key}`);
     ctx.deps.play.presence.enter(match.id, key);
-    ctx.deps.play.changed(match.id);
+    ctx.deps.play.changed(match.id, { why: 'presence', who: key });
   }
   if (key !== null && key === match.hostId) await ctx.socket.join(`match:${match.id}:host`);
   ctx.data.rooms.set(match.id, isPlayer ? key : null);
@@ -229,7 +229,7 @@ async function unwatch(ctx: IntentContext, code: string): Promise<Answer> {
   const key = ctx.data.rooms.get(match.id) ?? null;
   if (key !== null) {
     ctx.deps.play.presence.leave(match.id, key);
-    ctx.deps.play.changed(match.id);
+    ctx.deps.play.changed(match.id, { why: 'presence', who: key });
   }
   ctx.data.rooms.delete(match.id);
   for (const room of [

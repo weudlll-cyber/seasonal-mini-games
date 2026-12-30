@@ -26,30 +26,31 @@ export interface RoomFrame {
   readonly late?: true;
 }
 
-export function roomFrames(
+// `R` is what the caller needs again when the frame goes out (the round, for its view push).
+export function roomFrames<R>(
   windowMs: number,
-  emit: (matchId: string, frame: RoomFrame) => void,
-): (matchId: string, frame: RoomFrame) => void {
-  // A round's frames waiting for the end of its window, merged: its match, the last `s` and
-  // the events in order.
-  const waiting = new Map<string, { matchId: string; s: number; events: unknown[] }>();
+  emit: (matchId: string, frame: RoomFrame, round: R) => void,
+): (matchId: string, frame: RoomFrame, round: R) => void {
+  // A round's frames waiting for the end of its window, merged: its match, the last `s`, the
+  // events in order and the round.
+  const waiting = new Map<string, { matchId: string; s: number; events: unknown[]; round: R }>();
   function flush(roundId: string): void {
     const merged = waiting.get(roundId);
     if (merged === undefined) return;
     waiting.delete(roundId);
-    emit(merged.matchId, { roundId, s: merged.s, events: merged.events });
+    emit(merged.matchId, { roundId, s: merged.s, events: merged.events }, merged.round);
   }
   // The window: the first call flushes at once, the frames of the window go out at its end.
   const windowed = perKeyAtMost(windowMs, flush);
-  return (matchId, frame) => {
+  return (matchId, frame, round) => {
     if (frame.late === true) {
       flush(frame.roundId);
-      emit(matchId, frame);
+      emit(matchId, frame, round);
       return;
     }
     const merged = waiting.get(frame.roundId);
     if (merged === undefined) {
-      waiting.set(frame.roundId, { matchId, s: frame.s, events: [...frame.events] });
+      waiting.set(frame.roundId, { matchId, s: frame.s, events: [...frame.events], round });
     } else {
       merged.s = frame.s;
       merged.events.push(...frame.events);

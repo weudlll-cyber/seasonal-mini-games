@@ -82,7 +82,9 @@ export class SeriesRunner {
     };
   }
 
-  // A round of a phased game ended: the next round or the close is due after the pause.
+  // A round of a phased game ended: the next round or the close is due after the pause. It is a
+  // step of the round's end (../round/roundEnd): the match's push that follows it carries the
+  // series' `played` and `nextAt`, so it tells nothing itself.
   async roundEnded(round: LiveRound): Promise<void> {
     if (!round.phased || round.status() !== 'ended') return;
     const match = await matchById(this.pool, round.matchId);
@@ -98,7 +100,6 @@ export class SeriesRunner {
          AND NOT EXISTS (SELECT 1 FROM smg.scheduled_actions a WHERE a.round_id = r.id AND a.kind = 'match_autostart')`,
       [round.id, { matchId: match.id, close } satisfies Due, series.pauseMs],
     );
-    this.play.changed(match.id);
   }
 
   // The scheduler's due action: runs only if nothing ran it before (the host's click).

@@ -2,11 +2,10 @@
 /**
  * @file   apps/web/src/live/useSteadyRound.test.tsx
  * @module web/live
- * @brief  The match page's round is never ahead of its match, and never gone between two rounds.
+ * @brief  The match page's round is never gone between two rounds.
  *
- * Responsibility: an ended or aborted state whose match does not say so yet keeps the state shown
- *                 before and loads the match once; with the match loaded it shows; the next round's
- *                 loading keeps the last view; a match without a round shows none.
+ * Responsibility: an ended state shows with no wait and no load (the match's push came first);
+ *                 the next round's loading keeps the last view; a match without a round shows none.
  * Depends on:     vitest, @testing-library/react, ./useSteadyRound
  * Spec:           docs/spec/02-game-guess-the-number.md §4, §9
  */
@@ -28,8 +27,10 @@ interface Props {
 function shown(first: Props) {
   const reload = vi.fn(() => Promise.resolve());
   const view = renderHook(
-    (p: Props) => useSteadyRound(p.match, { state: p.state, feed: [], reload }, reload),
-    { initialProps: first },
+    (p: Props) => useSteadyRound(p.match, { state: p.state, feed: [], reload }),
+    {
+      initialProps: first,
+    },
   );
   const after = (p: Props) => {
     view.rerender(p);
@@ -39,12 +40,10 @@ function shown(first: Props) {
 }
 
 describe('the match page’s round', () => {
-  it('shows an ended round once the match says so too', () => {
+  it('shows an ended round at once and loads nothing', () => {
     const { after, reload } = shown({ match: matchOf('r1'), state: stateOf('r1', 'open') });
-    expect(after({ match: matchOf('r1'), state: stateOf('r1', 'ended') })).toBe('open');
-    expect(after({ match: matchOf('r1'), state: stateOf('r1', 'ended') })).toBe('open');
-    expect(reload).toHaveBeenCalledTimes(1);
     expect(after({ match: matchOf('r1', 'ended'), state: stateOf('r1', 'ended') })).toBe('ended');
+    expect(reload).not.toHaveBeenCalled();
   });
 
   it('keeps the last view while the next round loads, and none without a round', () => {

@@ -142,8 +142,8 @@ function registerRemoval(app: FastifyInstance, deps: Deps): void {
       targetId: round.id,
       diff: { playerKey, reason },
     });
-    // The match room reloads its standings.
-    deps.play.changed(round.matchId);
+    // The match room is told its new standings.
+    deps.play.changed(round.matchId, { why: 'admin' });
     return { removed: await removedKeys(deps.pool, round.id) };
   });
 }
