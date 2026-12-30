@@ -134,17 +134,18 @@ export default defineConfig(
     },
   },
   {
-    // The server's build script and its stub, and the Claude Code hooks: plain JavaScript run by Node, outside the TS projects.
+    // The server's build script and its stub, the Claude Code hooks and dependency-cruiser's rules: plain JavaScript run by Node, outside the TS projects.
     files: [
       'apps/server/build.mjs',
       'apps/server/devStub.mjs',
       '.claude/hooks/*.mjs',
       'scripts/review-pictures.mjs',
+      '.dependency-cruiser.cjs',
     ],
     ...tseslint.configs.disableTypeChecked,
     languageOptions: {
       parserOptions: { projectService: false, project: false, program: null },
-      globals: { console: 'readonly', process: 'readonly' },
+      globals: { console: 'readonly', process: 'readonly', module: 'readonly' },
     },
   },
   {
