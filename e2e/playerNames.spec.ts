@@ -26,7 +26,10 @@ test('journey 35: a 24-character name whole in "Next round" → Players', async 
     code = (await direct(p, { gameId: 'guess-the-number', season: 'summer', cooldownS: 30 }))
       .matchCode;
     await hostMenu(p);
-    await p.page.getByTestId('host-console').getByTestId('end-round').click();
+    await p.page
+      .getByTestId('host-console')
+      .getByRole('button', { name: 'End round', exact: true })
+      .click();
     await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 15_000 });
     await p.page.keyboard.press('Escape');
     const list = p.page.getByTestId('match-players');

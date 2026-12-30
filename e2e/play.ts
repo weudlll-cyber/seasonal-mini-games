@@ -152,7 +152,9 @@ export async function hostMenu(host: Person): Promise<void> {
 // counts only while `ended`, the result, is not yet in sight.
 export async function endRound(host: Person, ended: Locator): Promise<void> {
   await hostMenu(host);
-  const end = host.page.getByTestId('host-console').getByTestId('end-round');
+  const end = host.page
+    .getByTestId('host-console')
+    .getByRole('button', { name: 'End round', exact: true });
   await end.click({ timeout: 10_000 }).catch(async (error: unknown) => {
     if (!(await ended.isVisible())) throw error;
   });

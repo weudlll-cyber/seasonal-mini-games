@@ -1,7 +1,7 @@
 /**
  * @file   apps/web/src/components/fields.tsx
  * @module web/components
- * @brief  Labelled form fields (text, number, choice, switch), an action button, the error line.
+ * @brief  Labelled form fields (text, number, choice, switch) and the error line.
  *
  * Responsibility: one look and one accessible structure for the forms of the lobby, the
  *                 host console and the Quick Test (label wraps its control, the optional help
@@ -229,27 +229,6 @@ export function SwitchField(
 // The same choice list for strings that are their own label.
 export const plain = <T extends string>(values: readonly T[]) =>
   values.map((value) => ({ value, label: value }));
-
-// A button that runs an action; `kind` picks the primary or danger look.
-export function ActionButton(p: {
-  readonly label: string;
-  readonly onClick: () => void;
-  readonly kind?: 'primary' | 'danger';
-  readonly disabled?: boolean;
-  readonly testId?: string;
-}): ReactElement {
-  return (
-    <button
-      type="button"
-      className={p.kind === undefined ? 'sk-btn' : `sk-btn sk-btn--${p.kind}`}
-      disabled={p.disabled}
-      data-testid={p.testId}
-      onClick={p.onClick}
-    >
-      {p.label}
-    </button>
-  );
-}
 
 // The one error line of a form or a page: a refusal or problem in plain words, announced to
 // screen readers.

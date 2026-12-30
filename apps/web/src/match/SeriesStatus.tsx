@@ -17,14 +17,14 @@
  *                 last round "The match ends in 0:11", without a button. The server starts the
  *                 round; the page only asks (POST …/next-round/start) and reloads with the match.
  * Depends on:     react, @smg/contracts, ../live/socket (the clock offset), @seasonal/kit
- *                 (clockText), @seasonal/kit/react (useCountdown), ../shell/http
+ *                 (clockText), @seasonal/kit/react (useCountdown, useAction, ActionMessage), ../shell/http
  * Used by:        ./WaitingArea, ./NextRound
  * Spec:           docs/spec/04-software-architecture.md §4.8 rule 7; docs/spec/02e-game-mind-games.md §2, §9
  */
 import type { MatchDetailsView } from '@smg/contracts';
 import { clockText } from '@seasonal/kit';
-import { useCountdown } from '@seasonal/kit/react';
-import { useState, type ReactElement } from 'react';
+import { ActionMessage, useAction, useCountdown } from '@seasonal/kit/react';
+import type { ReactElement } from 'react';
 
 import { useClockOffset } from '../live/socket.js';
 import { api } from '../shell/http.js';
@@ -37,14 +37,10 @@ const START_TIP =
 function useSeriesPause(match: MatchDetailsView) {
   const series = match.series ?? null;
   const left = useCountdown(series?.nextAt ?? null, useClockOffset());
-  const [busy, setBusy] = useState(false);
+  // Busy while the call runs (a second click does nothing), a refusal as one sentence.
+  const { busy, error, run } = useAction();
   const startNow = (): void => {
-    setBusy(true);
-    api(`/matches/${match.code}/next-round/start`, { method: 'POST', body: {} })
-      .catch(() => undefined)
-      .finally(() => {
-        setBusy(false);
-      });
+    void run(() => api(`/matches/${match.code}/next-round/start`, { method: 'POST', body: {} }));
   };
   if (series === null) return null;
   return {
@@ -56,6 +52,7 @@ function useSeriesPause(match: MatchDetailsView) {
     nextAt: series.nextAt,
     last: series.played >= series.rounds,
     busy,
+    error,
     startNow,
   };
 }
@@ -65,27 +62,30 @@ export function SeriesStatus({ match }: { readonly match: MatchDetailsView }): R
   if (s === null) return null;
   const { left } = s;
   return (
-    <p className="match-series" data-testid="series-status">
-      <span>
-        Round {String(s.shown)} of {String(s.rounds)}
-        {left === null
-          ? null
-          : s.last
-            ? ` · The match ends in ${String(left)} s`
-            : ` · Next round in ${String(left)} s`}
-      </span>
-      {match.youHost && left !== null && !s.last ? (
-        <button
-          type="button"
-          className="sk-btn"
-          disabled={s.busy}
-          title={START_TIP}
-          onClick={s.startNow}
-        >
-          Start next round now
-        </button>
-      ) : null}
-    </p>
+    <>
+      <p className="match-series" data-testid="series-status">
+        <span>
+          Round {String(s.shown)} of {String(s.rounds)}
+          {left === null
+            ? null
+            : s.last
+              ? ` · The match ends in ${String(left)} s`
+              : ` · Next round in ${String(left)} s`}
+        </span>
+        {match.youHost && left !== null && !s.last ? (
+          <button
+            type="button"
+            className="sk-btn"
+            disabled={s.busy}
+            title={START_TIP}
+            onClick={s.startNow}
+          >
+            Start next round now
+          </button>
+        ) : null}
+      </p>
+      {s.error === null ? null : <ActionMessage tone="error">{s.error}</ActionMessage>}
+    </>
   );
 }
 
@@ -119,6 +119,7 @@ export function SeriesCountdown(p: {
           </button>
         ) : null}
       </div>
+      {s.error === null ? null : <ActionMessage tone="error">{s.error}</ActionMessage>}
       <span className="next-round-bar" aria-hidden="true">
         <span className="next-round-fill" style={{ width: `${String(share * 100)}%` }} />
       </span>

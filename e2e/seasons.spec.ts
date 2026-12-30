@@ -202,12 +202,18 @@ test('journey 17: a match without teams shows no team anywhere', async ({ browse
     await expect(p.page.getByRole('group', { name: 'Season team' })).toHaveCount(0);
     await expect(playerRow(p, 'dev-player-1')).toHaveText(/^dev-player-1\s+(online|away)$/);
     await hostMenu(p);
-    await p.page.getByTestId('host-console').getByTestId('start-round').click();
+    await p.page
+      .getByTestId('host-console')
+      .getByRole('button', { name: 'Start round', exact: true })
+      .click();
     await roundOpen(p.page);
     await expect(p.page.getByTestId('team-tiles')).toHaveCount(0);
     // The host ends the round; its result has no team result.
     await hostMenu(p);
-    await p.page.getByTestId('host-console').getByTestId('end-round').click();
+    await p.page
+      .getByTestId('host-console')
+      .getByRole('button', { name: 'End round', exact: true })
+      .click();
     await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 15_000 });
     await expect(p.page.getByTestId('team-result')).toHaveCount(0);
   } finally {

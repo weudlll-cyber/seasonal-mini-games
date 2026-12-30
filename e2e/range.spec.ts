@@ -77,7 +77,7 @@ test('journey 10: a hidden range reaches no screen and a guess outside it is ans
       'wayOff',
     );
     await hostMenu(p);
-    await p.page.getByTestId('end-round').click();
+    await p.page.getByRole('button', { name: 'End round', exact: true }).click();
     await expect(p.page.getByTestId('result-range')).toHaveText('The range was -4,321 to 8,765.', {
       timeout: 10_000,
     });

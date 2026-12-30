@@ -100,7 +100,10 @@ test('journey 33: the Bomb Defusal picker, and its result without sideways scrol
 
     await p.page.setViewportSize(WIDE);
     await hostMenu(p);
-    await p.page.getByTestId('host-console').getByTestId('end-round').click();
+    await p.page
+      .getByTestId('host-console')
+      .getByRole('button', { name: 'End round', exact: true })
+      .click();
     for (const size of [WIDE, FULL_HD, PHONE]) {
       await p.page.setViewportSize(size);
       await p.page.reload();

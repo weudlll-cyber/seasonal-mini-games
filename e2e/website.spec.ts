@@ -283,7 +283,7 @@ test('journey 36: inside the website a guest watches, chats, signs in, plays and
     await watchWithChat(guest, code);
     await wayBack(guest, 'the match watched as a guest');
     await signInFromChat(guest, site, code);
-    await guest.page.getByTestId('join').click();
+    await guest.page.getByRole('button', { name: 'Join match', exact: true }).click();
     const row = playerRow(host, PLAYER.name);
     await expect(row).toContainText('online');
     await expect(row.getByTestId('steps').locator('img')).toHaveAttribute('alt', 'Gold');

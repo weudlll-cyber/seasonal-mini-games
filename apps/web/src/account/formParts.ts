@@ -3,14 +3,16 @@
  * @module web/account
  * @brief  What the sign-in and register forms share: the submit flow.
  *
- * Responsibility: `useAccountSubmit` — runs the server call once (busy while it runs), keeps the
- *                 refusal as a sentence (./accountText) for the form's `Problem` line and goes to
- *                 the lobby when it succeeds. The fields and the error line are
- *                 ../components/fields (S07-5).
- * Depends on:     react, ../shell/router, ./accountText
+ * Responsibility: `useAccountSubmit` — runs the server call once through the kit's `useAction`
+ *                 (busy while it runs, a second submit does nothing), keeps the refusal as a
+ *                 sentence (./accountText) for the form's error line and goes to the lobby when
+ *                 it succeeds. The fields and the error line are ../components/fields and the
+ *                 kit's ActionMessage (S07-5).
+ * Depends on:     react, @seasonal/kit/react, ../shell/router, ./accountText
  * Used by:        ./SignIn, ./Register
  * Spec:           Bingo 05 §2.1
  */
+import { useAction } from '@seasonal/kit/react';
 import { useState, type SyntheticEvent } from 'react';
 
 import { navigate } from '../shell/router.js';
@@ -25,22 +27,25 @@ export function useAccountSubmit(
   readonly busy: boolean;
   readonly submit: (event: SyntheticEvent) => void;
 } {
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const { busy, error, run } = useAction();
+  const [problem, setProblem] = useState<string | null>(null);
+  // The refusal is the account page's own sentence, handed over as the kit's `{ ok: false, error }`.
+  const send = async (): Promise<unknown> => {
+    try {
+      await action();
+      return { ok: true };
+    } catch (e: unknown) {
+      return { ok: false, error: accountError(e) };
+    }
+  };
   const submit = (event: SyntheticEvent): void => {
     event.preventDefault();
-    const problem = check();
-    setError(problem);
-    if (problem !== null) return;
-    setBusy(true);
-    action()
-      .then(() => {
-        navigate({ name: 'lobby' });
-      })
-      .catch((e: unknown) => {
-        setError(accountError(e));
-        setBusy(false);
-      });
+    const found = check();
+    setProblem(found);
+    if (found !== null) return;
+    void run(send).then((worked) => {
+      if (worked) navigate({ name: 'lobby' });
+    });
   };
-  return { error, busy, submit };
+  return { error: problem ?? error, busy, submit };
 }

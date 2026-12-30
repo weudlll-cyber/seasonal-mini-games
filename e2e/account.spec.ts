@@ -65,7 +65,7 @@ async function downloadOwnData(
 ): Promise<void> {
   const [download] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByTestId('export-data').click(),
+    page.getByRole('button', { name: 'Download my data', exact: true }).click(),
   ]);
   expect(download.suggestedFilename()).toBe('seasonal-mini-games-my-data.json');
   const text = await readFile(await download.path(), 'utf8');

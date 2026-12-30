@@ -178,7 +178,10 @@ for (const gameId of ['guess-the-number', 'safecracker', 'bomb-defusal', 'season
         await p.page.keyboard.press('Escape');
       }
       await hostMenu(p);
-      await p.page.getByTestId('host-console').getByTestId('end-round').click();
+      await p.page
+        .getByTestId('host-console')
+        .getByRole('button', { name: 'End round', exact: true })
+        .click();
       await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 15_000 });
       // Standalone there is no website: no shared call is framed (kit K77).
       await expect(p.page.getByTestId('shared-call-slot')).toHaveCount(0);

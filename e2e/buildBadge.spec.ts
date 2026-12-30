@@ -82,7 +82,10 @@ test('journey 42: the build badge covers nothing', async ({ browser }) => {
     // The result page: the host ends the round.
     await host.page.setViewportSize(WIDE);
     await hostMenu(host);
-    await host.page.getByTestId('host-console').getByTestId('end-round').click();
+    await host.page
+      .getByTestId('host-console')
+      .getByRole('button', { name: 'End round', exact: true })
+      .click();
     await expect(host.page.getByTestId('result')).toBeVisible({ timeout: 15_000 });
     for (const size of [WIDE, PHONE]) {
       await host.page.setViewportSize(size);

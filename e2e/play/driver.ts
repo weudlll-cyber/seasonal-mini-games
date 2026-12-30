@@ -80,8 +80,17 @@ export async function startDemo(host: Page, game: string): Promise<string> {
 // time instead of waiting for good.
 const CLICK_MS = 15_000;
 
-export async function hostClicks(host: Page, control: string): Promise<void> {
-  await (await openHostConsole(host)).getByTestId(control).click({ timeout: CLICK_MS });
+// A control of the console by its test id, or a kit button by its name (the kit's ActionButton
+// carries no test id).
+type HostControl = { readonly testId: string } | { readonly button: string };
+
+export async function hostClicks(host: Page, control: HostControl): Promise<void> {
+  const box = await openHostConsole(host);
+  const target =
+    'testId' in control
+      ? box.getByTestId(control.testId)
+      : box.getByRole('button', { name: control.button, exact: true });
+  await target.click({ timeout: CLICK_MS });
 }
 
 // Guesses until `done` says the match is over; a refusal (no open round, a cooldown) is no fault.
@@ -134,7 +143,7 @@ async function untilResult(host: Page, code: string): Promise<void> {
 async function twoRounds(host: Page, code: string): Promise<void> {
   await untilResult(host, code);
   await host.waitForTimeout(RESULT_MS);
-  await hostClicks(host, 'create-start');
+  await hostClicks(host, { testId: 'create-start' });
   await host.waitForTimeout(RESULT_MS);
   await call(host, `/matches/${code}/close`, {});
 }
@@ -242,7 +251,7 @@ export async function drive(
   const { code, game } = match;
   const report = measuring(pages, code);
   await host.goto(gameUrl(`match/${code}`));
-  await hostClicks(host, 'start-round');
+  await hostClicks(host, { button: 'Start round' });
   await host.keyboard.press('Escape');
   let over = false;
   const moves = game === 'mind-games' ? series(host, code) : twoRounds(host, code);

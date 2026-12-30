@@ -53,7 +53,7 @@ function role(name: string, member: number, joins: boolean, code: () => Promise<
       await signIn(page, member);
       await page.goto(gameUrl(`match/${match}`));
       await page.getByTestId('waiting-area').waitFor();
-      const join = page.getByTestId('join');
+      const join = page.getByRole('button', { name: 'Join match', exact: true });
       if (joins && (await join.isVisible())) {
         await join.click();
         await join.waitFor({ state: 'detached' });

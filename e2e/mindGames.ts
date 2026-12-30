@@ -63,7 +63,10 @@ export async function prePick(page: Page, picks: Readonly<Record<number, string>
 // The host starts the next round from the Host menu.
 export async function startRound(host: Person): Promise<void> {
   await hostMenu(host);
-  await host.page.getByTestId('host-console').getByTestId('start-round').click();
+  await host.page
+    .getByTestId('host-console')
+    .getByRole('button', { name: 'Start round', exact: true })
+    .click();
   await expect(host.page.getByTestId('start-card')).toBeVisible();
 }
 
