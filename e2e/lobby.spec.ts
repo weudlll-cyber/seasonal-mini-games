@@ -88,11 +88,12 @@ async function startFromLobby(p: Person): Promise<string> {
 // End match from the host menu, and the summary of the two rounds (O27).
 async function endMatch(p: Person): Promise<void> {
   await hostMenu(p);
-  await p.page.getByTestId('end-match').click();
-  await expect(p.page.getByTestId('end-match-confirm')).toHaveText(
-    'End this match for everyone? A running round is aborted.',
-  );
-  await p.page.getByTestId('end-match-yes').click();
+  await p.page.getByRole('button', { name: 'End match', exact: true }).click();
+  const ask = p.page.getByRole('group', {
+    name: 'End this match for everyone? A running round is aborted.',
+  });
+  await expect(ask).toBeVisible();
+  await ask.getByRole('button', { name: 'End match', exact: true }).click();
   const summary = p.page.getByTestId('match-summary');
   await expect(summary).toBeVisible();
   await expect(summary.getByTestId('match-end')).toHaveText('The host ended the match.');
@@ -184,8 +185,11 @@ test('journey 19: the summary of a 12-player match fits one screen', async ({ br
     await p.page.getByTestId('host-console').getByTestId('end-round').click();
     await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 15_000 });
     await hostMenu(p);
-    await p.page.getByTestId('end-match').click();
-    await p.page.getByTestId('end-match-yes').click();
+    await p.page.getByRole('button', { name: 'End match', exact: true }).click();
+    await p.page
+      .getByRole('group', { name: /End this match/ })
+      .getByRole('button', { name: 'End match', exact: true })
+      .click();
     const rows = p.page.getByTestId('match-standings').locator('tbody tr');
     await expect(rows).toHaveCount(12);
     await summaryFits(p.page);

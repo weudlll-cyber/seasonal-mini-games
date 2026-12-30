@@ -3,18 +3,18 @@
  * @module web/match
  * @brief  The host menu's "End match", asked once more with its confirm sentence (O27).
  *
- * Responsibility: a button that first shows the confirm sentence "End this match for
- *                 everyone? A running round is aborted." with End match and Cancel (the confirm
- *                 pattern of the chat's moderator actions: the sentence, then the action);
- *                 confirmed, it closes the match (`POST /matches/:code/close`) and every
- *                 viewer then sees the match summary. Refusals in plain words.
- * Depends on:     react, ../components/fields, ../shell/http, ../round/roundText
+ * Responsibility: the kit's ConfirmButton: "End match" first shows the confirm sentence "End this
+ *                 match for everyone? A running round is aborted." with End match and Keep (the
+ *                 same place, no window); confirmed, it closes the match
+ *                 (`POST /matches/:code/close`) and every viewer then sees the match summary. A
+ *                 refusal reads as a sentence under the question, which stays open.
+ * Depends on:     react, @seasonal/kit/react, ../round/roundText, ../shell/http
  * Used by:        ./HostMenu
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
  */
-import { useState, type ReactElement } from 'react';
+import { ConfirmButton } from '@seasonal/kit/react';
+import type { ReactElement } from 'react';
 
-import { ActionButton, Problem } from '../components/fields.js';
 import { codeText } from '../round/roundText.js';
 import { api, ApiError } from '../shell/http.js';
 
@@ -28,46 +28,26 @@ export function EndMatch({
   // After the match was closed.
   readonly done: () => void;
 }): ReactElement {
-  const [asking, setAsking] = useState(false);
-  const [problem, setProblem] = useState<string | null>(null);
-  const end = (): void => {
-    api(`/matches/${code}/close`, { method: 'POST', body: {} })
-      .then(() => {
-        setProblem(null);
-        done();
-      })
-      .catch((error: unknown) => {
-        setProblem(codeText(error instanceof ApiError ? error.code : undefined));
-      });
+  // A refusal is the kit's `{ ok: false, error }` with the game's own sentence for the code.
+  const end = async (): Promise<unknown> => {
+    try {
+      await api(`/matches/${code}/close`, { method: 'POST', body: {} });
+      return { ok: true };
+    } catch (error: unknown) {
+      return { ok: false, error: codeText(error instanceof ApiError ? error.code : undefined) };
+    }
   };
-  if (!asking) {
-    return (
-      <div className="smg-row host-end">
-        {/* Destructive from the first click: it ends the match for everyone (night 6). */}
-        <ActionButton
-          label="End match"
-          kind="danger"
-          testId="end-match"
-          onClick={() => {
-            setAsking(true);
-          }}
-        />
-      </div>
-    );
-  }
   return (
-    <div className="smg-stack host-end" role="group" aria-label="End match">
-      <p data-testid="end-match-confirm">{END_MATCH_CONFIRM}</p>
-      <div className="smg-row">
-        <ActionButton label="End match" kind="danger" testId="end-match-yes" onClick={end} />
-        <ActionButton
-          label="Cancel"
-          onClick={() => {
-            setAsking(false);
-          }}
-        />
-      </div>
-      <Problem text={problem} />
+    <div className="smg-row host-end">
+      {/* Destructive from the first click: it ends the match for everyone (night 6). */}
+      <ConfirmButton
+        label="End match"
+        question={END_MATCH_CONFIRM}
+        confirmLabel="End match"
+        danger
+        action={end}
+        onDone={done}
+      />
     </div>
   );
 }
