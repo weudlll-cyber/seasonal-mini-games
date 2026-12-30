@@ -32,7 +32,9 @@ import type { GameInfoView, SeasonName } from '@smg/contracts';
 import type { SettingValue } from '@smg/game-sdk';
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
-import { ChoiceField, NumberField, Problem, TextField } from '../components/fields.js';
+import { ActionMessage } from '@seasonal/kit/react';
+
+import { ChoiceField, NumberField, TextField } from '../components/fields.js';
 import { useGames } from '../lobby/games.js';
 import { FORM_HELP } from '../match/formHelp.js';
 import {
@@ -258,7 +260,7 @@ export function QuickTest(): ReactElement {
         problems={problems.fields}
         game={games.find((g) => g.id === extra.gameId)}
       />
-      <Problem text={problems.form} />
+      {problems.form === null ? null : <ActionMessage tone="error">{problems.form}</ActionMessage>}
       <button type="submit" className="sk-btn sk-btn--primary" data-testid="start-quick-test">
         Start Quick Test
       </button>

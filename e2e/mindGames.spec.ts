@@ -156,7 +156,7 @@ async function lateJoiner(late: Person, host: Person, code: string, opened: numb
   await expect.poll(() => Date.now() - opened, { timeout: 40_000 }).toBeGreaterThan(31_000);
   await call(late, 'POST', `/matches/${code}/join`, {});
   await visit(late, code);
-  await expect(late.page.locator('.mg-refusal')).toHaveText(
+  await expect(late.page.locator('.sk-message--error')).toHaveText(
     'Joining this round has closed. You can play the next round.',
   );
   const radios = late.page.getByRole('radio');

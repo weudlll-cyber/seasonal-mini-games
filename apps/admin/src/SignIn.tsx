@@ -12,6 +12,8 @@
  */
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
+import { ActionMessage } from '@seasonal/kit/react';
+
 import { api } from './http.js';
 import { TextInput } from './TextInput.js';
 
@@ -55,7 +57,7 @@ export function SignIn({ dev, done }: SignInProps): ReactElement {
           value={password}
           onChange={setPassword}
         />
-        {problem === null ? null : <p role="alert">{problem}</p>}
+        {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
         <button type="submit" className="sk-btn sk-btn--primary">
           Sign in
         </button>

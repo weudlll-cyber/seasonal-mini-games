@@ -14,7 +14,9 @@
  */
 import { useState, type ReactElement } from 'react';
 
-import { Problem, TextField } from '../components/fields.js';
+import { ActionMessage } from '@seasonal/kit/react';
+
+import { TextField } from '../components/fields.js';
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { PASSWORD_HINT, registerProblem, type RegisterValues } from './accountText.js';
@@ -61,7 +63,7 @@ export function Register(): ReactElement {
         help={PASSWORD_HINT}
         onChange={set('password')}
       />
-      <Problem text={error} testId="register-error" />
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <button
         type="submit"
         className="sk-btn sk-btn--primary"

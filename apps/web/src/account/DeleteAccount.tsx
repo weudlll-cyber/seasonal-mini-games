@@ -21,7 +21,9 @@
  */
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
-import { Problem, TextField } from '../components/fields.js';
+import { ActionMessage } from '@seasonal/kit/react';
+
+import { TextField } from '../components/fields.js';
 import { ApiError } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
@@ -148,7 +150,7 @@ function DeleteForm(p: { readonly displayName: string; readonly cancel: () => vo
           onChange={setPassword}
         />
       )}
-      <Problem text={error} testId="delete-account-error" />
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <div className="smg-row">
         <button
           type="submit"

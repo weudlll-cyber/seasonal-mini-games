@@ -17,7 +17,9 @@
 import { websiteSignInHref } from '@seasonal/kit';
 import { useState, type ReactElement, type ReactNode } from 'react';
 
-import { Problem, TextField } from '../components/fields.js';
+import { ActionMessage } from '@seasonal/kit/react';
+
+import { TextField } from '../components/fields.js';
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { useAccountSubmit } from './formParts.js';
@@ -47,7 +49,7 @@ export function SignIn(): ReactElement {
         testId="sign-in-password"
         onChange={setPassword}
       />
-      <Problem text={error} testId="sign-in-error" />
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <button
         type="submit"
         className="sk-btn sk-btn--primary"

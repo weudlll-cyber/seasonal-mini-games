@@ -228,11 +228,6 @@ html[data-sk-view='phone'] .bd-help {
   font-size: var(--sk-font-size-lead);
 }
 
-.bd-message {
-  margin: 0;
-  color: var(--sk-color-danger);
-}
-
 /* A phone: two even rows of up to four wires (3 + 3 with six, 4 + 4 with eight, 3 + 2 with
    five, 4 + 3 with seven, one row with four). */
 html[data-sk-view='phone'] .bd-wires {

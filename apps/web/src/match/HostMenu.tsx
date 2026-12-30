@@ -30,9 +30,8 @@
 import type { MatchDetailsView } from '@smg/contracts';
 import type { SettingValue } from '@smg/game-sdk';
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
-import { useDisclosure } from '@seasonal/kit/react';
+import { ActionMessage, useDisclosure } from '@seasonal/kit/react';
 
-import { Problem } from '../components/fields.js';
 import { gameLook, useGames } from '../lobby/games.js';
 import { api } from '../shell/http.js';
 import { EndMatch } from './EndMatch.js';
@@ -134,7 +133,7 @@ function RoundForm({ match, doc, last, done }: RoundFormProps): ReactElement {
           }}
         />
       </div>
-      <Problem text={problems.form} />
+      {problems.form === null ? null : <ActionMessage tone="error">{problems.form}</ActionMessage>}
       <CreateButtons create={create} />
     </form>
   );

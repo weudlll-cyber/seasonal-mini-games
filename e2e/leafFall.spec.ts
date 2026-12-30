@@ -162,7 +162,7 @@ test('journey 18: Leaf Fall drops only still-possible numbers, in the Fallen pan
     // A fallen number is refused at once, in the server's words.
     await p.page.getByTestId('guess-input').fill(String(removed[0]));
     await p.page.getByTestId('guess-button').click();
-    await expect(p.page.locator('.gtn-message')).toHaveText('Already fallen.');
+    await expect(p.page.locator('.sk-message--error')).toHaveText('Already fallen.');
     await fitsScreen(p.page);
     await phoneFallen(p);
   } finally {

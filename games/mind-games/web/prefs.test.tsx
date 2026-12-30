@@ -83,7 +83,7 @@ describe('Mind Games pre-picks panel (02e §7)', () => {
       vi.advanceTimersByTime(SAVE_AFTER_MS);
       await Promise.resolve();
     });
-    expect(screen.getByRole('status').textContent).toBe('That pre-pick is not allowed.');
+    expect(screen.getByRole('alert').textContent).toBe('That pre-pick is not allowed.');
   });
 });
 

@@ -127,7 +127,7 @@ describe('Mind Games input with the round timing (02e §5.2, §11)', () => {
     render(<MindInput {...inputProps(playerView([], 0))} timing={at(61_000)} />);
     const radios = screen.getAllByRole<HTMLButtonElement>('radio');
     expect(radios.every((r) => r.disabled)).toBe(true);
-    expect(document.querySelector('.mg-refusal')?.textContent).toBe(
+    expect(document.querySelector('.sk-message--error')?.textContent).toBe(
       'Joining this round has closed. You can play the next round.',
     );
     cleanup();
@@ -162,22 +162,22 @@ describe('Mind Games own part of the match (02e §6.3, §7)', () => {
   it('takes a new match’s value with the account’s box only, no picks (O116)', () => {
     render(<MindInput {...inputProps(playerView([], 0))} own={own({ prefs: { hide: true } })} />);
     expect(screen.getByLabelText<HTMLInputElement>('Hide my switches').checked).toBe(true);
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('tells a refused pre-pick to its player, after a reconnect and as it arrives', () => {
     render(<MindInput {...inputProps(playerView([], 0))} own={own()} />);
-    expect(screen.getByRole('status').textContent).toBe(
+    expect(screen.getByRole('alert').textContent).toBe(
       'Your pre-pick All was not offered in round 2.',
     );
     cleanup();
     const live = own({ prefs: { picks: { '2': 'spring' } }, refusedPrePick: 'JOIN_CLOSED' });
     render(<MindInput {...inputProps(playerView([], 0))} own={live} />);
-    expect(screen.getByRole('status').textContent).toBe(
+    expect(screen.getByRole('alert').textContent).toBe(
       'Your pre-pick for round 2 was not taken: Joining this round has closed. You can play the next round.',
     );
     cleanup();
     render(<MindInput {...inputProps(playerView([['me', 'winter']], 0))} own={own()} />);
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

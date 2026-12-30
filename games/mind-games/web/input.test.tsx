@@ -68,7 +68,7 @@ describe('Mind Games input replies and keys (02e §5.2, §11)', () => {
     const act = vi.fn(() => Promise.resolve({ ok: false, code: 'JOIN_CLOSED' }));
     render(<MindInput {...inputProps(playerView([], 0), act)} />);
     fireEvent.click(screen.getByRole('radio', { name: /Spring/ }));
-    expect((await screen.findByRole('status')).textContent).toBe(
+    expect((await screen.findByRole('alert')).textContent).toBe(
       'Joining this round has closed. You can play the next round.',
     );
   });
@@ -77,7 +77,7 @@ describe('Mind Games input replies and keys (02e §5.2, §11)', () => {
     const act = vi.fn(() => Promise.resolve({ ok: false, code: 'RATE_LIMITED' }));
     render(<MindInput {...inputProps(playerView([], 0), act)} />);
     fireEvent.click(screen.getByRole('radio', { name: /Spring/ }));
-    expect((await screen.findByRole('status')).textContent).toBe(
+    expect((await screen.findByRole('alert')).textContent).toBe(
       'Slow down a little — too many choices at once.',
     );
   });

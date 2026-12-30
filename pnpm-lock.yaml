@@ -559,6 +559,9 @@ importers:
 
   games/safecracker:
     dependencies:
+      '@seasonal/kit':
+        specifier: github:weudlll-cyber/seasonal-kit#5771d83226dceed668d27ddce7c96fdd4404d642
+        version: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/5771d83226dceed668d27ddce7c96fdd4404d642(@playwright/test@1.66.1)(react@19.3.1)(vite@8.4.6(@types/node@22.20.8)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       '@smg/game-sdk':
         specifier: workspace:*
         version: link:../../packages/game-sdk

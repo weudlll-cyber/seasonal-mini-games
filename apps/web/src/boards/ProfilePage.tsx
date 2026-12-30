@@ -17,11 +17,10 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/06-data-model-api-realtime.md §3.1
  */
-import { StepBadges, useApiGet } from '@seasonal/kit/react';
+import { ActionMessage, StepBadges, useApiGet } from '@seasonal/kit/react';
 import type { PlayerProfileView } from '@smg/contracts';
 import type { ReactElement } from 'react';
 
-import { Problem } from '../components/fields.js';
 import { gameName, useGames } from '../lobby/games.js';
 import { api } from '../shell/http.js';
 import { hrefOf } from '../shell/router.js';
@@ -142,7 +141,8 @@ export function ProfilePage({ displayName }: { readonly displayName: string }): 
       </section>
     );
   }
-  if (profile.kind === 'failed') return <Problem text={refusalText(profile.error)} />;
+  if (profile.kind === 'failed')
+    return <ActionMessage tone="error">{refusalText(profile.error)}</ActionMessage>;
   if (profile.kind !== 'ready') return <p className="smg-muted">Loading the profile…</p>;
   const data = profile.value;
   return (

@@ -145,11 +145,6 @@ html[data-sk-view='phone'] .gtn-fallen-list {
   gap: var(--sk-space-1);
 }
 
-.gtn-message {
-  margin: 0;
-  color: var(--sk-color-danger);
-}
-
 .gtn-you {
   font-weight: var(--sk-font-weight-strong);
 }

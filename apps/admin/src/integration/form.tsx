@@ -11,6 +11,8 @@
  * Used by:        ./ProviderForm, ./ProvidersPanel, ./OriginsPanel, ./WebhookForm, ./WebhooksPanel
  * Spec:           Bingo 01 §13 (forms); Bingo 11 §1
  */
+import { ActionMessage } from '@seasonal/kit/react';
+
 import type { ReactElement } from 'react';
 
 interface Issue {
@@ -37,7 +39,7 @@ export function FormEnd(p: {
 }): ReactElement {
   return (
     <>
-      {p.problem === null ? null : <p role="alert">{p.problem}</p>}
+      {p.problem === null ? null : <ActionMessage tone="error">{p.problem}</ActionMessage>}
       <div className="smg-row">
         <button type="submit" className="sk-btn sk-btn--primary">
           {p.saveLabel}

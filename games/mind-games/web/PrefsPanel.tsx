@@ -17,11 +17,12 @@
  *                 number of rounds is the setting's default. A change is saved 2.1 s after the
  *                 last one (./useSavedPrefs); a refusal is said in words. The value is the player's own:
  *                 the platform shows this panel to them alone.
- * Depends on:     react, @smg/ui (RoomPanel: the list's box, the kit's scroll box with its foot shadow), @smg/game-sdk (PrefsPanelProps), @smg-game/mind-games (names,
+ * Depends on:     @seasonal/kit/react (ActionMessage), react, @smg/ui (RoomPanel: the list's box, the kit's scroll box with its foot shadow), @smg/game-sdk (PrefsPanelProps), @smg-game/mind-games (names,
  *                 options, settings), ./HideBox, ./useSavedPrefs
  * Used by:        ./index
  * Spec:           docs/spec/02e-game-mind-games.md §7, §11
  */
+import { ActionMessage } from '@seasonal/kit/react';
 import { CHOICE_NAMES, DEFAULT_CONFIG, optionsOf, type Choice } from '@smg-game/mind-games';
 import type { PrefsPanelProps } from '@smg/game-sdk';
 import { RoomPanel } from '@smg/ui';
@@ -113,11 +114,7 @@ export function PrefsPanel(p: PrefsPanelProps): ReactElement | null {
           />
         ))}
       </RoomPanel>
-      {note === null ? null : (
-        <p role="status" className="mg-prefs-note">
-          {note}
-        </p>
-      )}
+      {note === null ? null : <ActionMessage tone={note.tone}>{note.text}</ActionMessage>}
     </section>
   );
 }

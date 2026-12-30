@@ -17,6 +17,8 @@
 import { REASON_LIMITS } from '@smg/contracts';
 import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 
+import { ActionMessage } from '@seasonal/kit/react';
+
 import { failureText } from './http.js';
 import { TextInput } from './TextInput.js';
 
@@ -115,7 +117,7 @@ export function ConfirmDialog(p: ConfirmProps): ReactElement {
             maxLength={REASON_LIMITS.max}
           />
         )}
-        {problem === null ? null : <p role="alert">{problem}</p>}
+        {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
         <Buttons p={p} ready={ready} confirm={confirm} />
       </div>
     </div>

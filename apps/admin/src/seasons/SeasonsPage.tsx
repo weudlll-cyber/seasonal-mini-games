@@ -13,6 +13,8 @@
  */
 import { useCallback, useEffect, useState, type ReactElement, type SyntheticEvent } from 'react';
 
+import { ActionMessage } from '@seasonal/kit/react';
+
 import { api } from '../http.js';
 import { TextInput } from '../TextInput.js';
 
@@ -53,7 +55,9 @@ function Feed(): ReactElement {
     <section className="sk-panel smg-stack" data-testid="feed">
       <h2>In Season feed</h2>
       {feed === null ? <p className="smg-muted">Loading…</p> : <p>{feedText(feed)}</p>}
-      {feed?.lastError == null ? null : <p role="alert">Last error: {feed.lastError}</p>}
+      {feed?.lastError == null ? null : (
+        <ActionMessage tone="error">Last error: {feed.lastError}</ActionMessage>
+      )}
       <button type="button" className="sk-btn" onClick={refresh}>
         Refresh now
       </button>

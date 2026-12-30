@@ -88,13 +88,13 @@ describe('the digit boxes', () => {
   it('refuses a digit out of use or fallen in its box, with the sentence', () => {
     const { boxes, typeIn } = setup();
     typeIn(0, '9');
-    expect(screen.getByRole('status').textContent).toBe('Enter 4 digits, each from 0 to 7.');
+    expect(screen.getByRole('alert').textContent).toBe('Enter 4 digits, each from 0 to 7.');
     typeIn(0, '7');
-    expect(screen.getByRole('status').textContent).toBe('That digit has fallen.');
+    expect(screen.getByRole('alert').textContent).toBe('That digit has fallen.');
     typeIn(0, 'x');
     expect((boxes[0] as HTMLInputElement).value).toBe('');
     typeIn(0, '3');
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('fills every box from a full paste and refuses a short or fallen one', () => {
@@ -103,9 +103,9 @@ describe('the digit boxes', () => {
       fireEvent.paste(boxes[0] as HTMLElement, { clipboardData: { getData: () => text } });
     };
     paste('12');
-    expect(screen.getByRole('status').textContent).toBe('Enter 4 digits, each from 0 to 7.');
+    expect(screen.getByRole('alert').textContent).toBe('Enter 4 digits, each from 0 to 7.');
     paste('1 7 2 3');
-    expect(screen.getByRole('status').textContent).toBe('That digit has fallen.');
+    expect(screen.getByRole('alert').textContent).toBe('That digit has fallen.');
     paste('0 4 2 6');
     expect(boxes.map((b) => (b as HTMLInputElement).value).join('')).toBe('0426');
     expect(document.activeElement).toBe(boxes[3]);
@@ -145,13 +145,13 @@ describe('sending', () => {
       answer({ ok: false, code: 'ALREADY_GUESSED' });
       await Promise.resolve();
     });
-    expect(screen.getByRole('status').textContent).toBe('You already tried that code.');
+    expect(screen.getByRole('alert').textContent).toBe('You already tried that code.');
     fireEvent.submit(button.closest('form') as HTMLFormElement);
     await act(async () => {
       answer({ ok: false, code: 'CODE_INVALID' });
       await Promise.resolve();
     });
-    expect(screen.getByRole('status').textContent).toBe('Enter 4 digits, each from 0 to 7.');
+    expect(screen.getByRole('alert').textContent).toBe('Enter 4 digits, each from 0 to 7.');
   });
 
   it('reads Try code, and "Wait 6 s" while the cooldown runs', () => {

@@ -20,8 +20,8 @@
  *                 follows another value, or holds for the match) is disabled and shows a padlock
  *                 and "locked" beside its label, with the shared locked look of @smg/ui
  *                 base.css (O97). The account forms use TextField too (type, autoComplete),
- *                 and every form, page, the round's input row and the chat show their refusal as the one
- *                 `Problem` line (S07-5, ./problem.css).
+ *                 and every form, page, the round's input row and the chat show their refusal as the
+ *                 kit's ActionMessage (S07-5, K263).
  *                 The typed text and its rules are ./useNumberDraft.
  * Depends on:     react, @smg/ui (sign toggle), ./LockMark, ./useNumberDraft
  * Used by:        the forms of ../lobby, ../match, ../account, ../boards and ../shell/QuickTest,
@@ -32,7 +32,6 @@ import { flipSign, SignToggle } from '@smg/ui';
 import { cloneElement, useId, type ReactElement, type ReactNode } from 'react';
 
 import { LockMark } from './LockMark.js';
-import './problem.css';
 import { useNumberDraft } from './useNumberDraft.js';
 
 interface Base {
@@ -229,19 +228,3 @@ export function SwitchField(
 // The same choice list for strings that are their own label.
 export const plain = <T extends string>(values: readonly T[]) =>
   values.map((value) => ({ value, label: value }));
-
-// The one error line of a form or a page: a refusal or problem in plain words, announced to
-// screen readers.
-export function Problem({
-  text,
-  testId,
-}: {
-  readonly text: string | null;
-  readonly testId?: string;
-}): ReactElement | null {
-  return text === null ? null : (
-    <p role="alert" className="smg-problem" data-testid={testId}>
-      {text}
-    </p>
-  );
-}

@@ -79,12 +79,6 @@
   min-height: var(--sk-hit-target);
 }
 
-.mg-prefs-note {
-  margin: 0;
-  color: var(--sk-color-text-muted);
-  font-size: var(--sk-font-size-small);
-}
-
 /* A phone: two rounds to a row, the label above its select. */
 html[data-sk-view='phone'] .mg-prefs-rounds {
   display: grid;

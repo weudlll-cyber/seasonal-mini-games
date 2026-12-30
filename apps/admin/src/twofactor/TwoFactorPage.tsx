@@ -16,6 +16,8 @@
 import type { TwoFactorSetupView, TwoFactorStatusView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { ActionMessage } from '@seasonal/kit/react';
+
 import { useConfirm } from '../ConfirmDialog.js';
 import { api, failureText } from '../http.js';
 import { TextInput } from '../TextInput.js';
@@ -64,7 +66,7 @@ function Enrol({ done }: { readonly done: (codes: string[]) => void }): ReactEle
         <button type="button" className="sk-btn sk-btn--primary" onClick={start}>
           Set up two-factor sign-in
         </button>
-        {problem === null ? null : <p role="alert">{problem}</p>}
+        {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
       </div>
     );
   }
@@ -88,7 +90,7 @@ function Enrol({ done }: { readonly done: (codes: string[]) => void }): ReactEle
           Confirm
         </button>
       </div>
-      {problem === null ? null : <p role="alert">{problem}</p>}
+      {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
     </div>
   );
 }

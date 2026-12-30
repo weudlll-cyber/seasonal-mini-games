@@ -17,6 +17,8 @@
 import { DISPLAY_NAME_MAX, type ChatSanctionView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { ActionMessage } from '@seasonal/kit/react';
+
 import { REASON_ASK, useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { DisplayName } from '../DisplayName.js';
 import { api, failureText } from '../http.js';
@@ -211,7 +213,7 @@ export function SanctionsPanel(): ReactElement {
   return (
     <section className="sk-panel smg-stack" aria-label="Sanctions">
       <NewSanction open={open} />
-      {problem === null ? null : <p role="alert">{problem}</p>}
+      {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
       {items === null || items.length === 0 ? (
         <p className="smg-muted">No sanctions.</p>
       ) : (

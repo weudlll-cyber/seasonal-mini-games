@@ -83,7 +83,7 @@ test('journey 20: Seasonal Safecracker, shared through the lobby and individual'
     await expect(fell).toBeVisible({ timeout: 30_000 });
     const digit = /^(\d)/.exec((await fell.getAttribute('aria-label')) ?? '')?.[1] ?? '';
     await typeCode(p.page, `${digit}${digit}${digit}${digit}`);
-    await expect(p.page.locator('.sc-message')).toHaveText('That digit has fallen.');
+    await expect(p.page.locator('.sk-message--error')).toHaveText('That digit has fallen.');
     await fitsBoth(p.page);
   } finally {
     for (const code of codes) await abortMatch(p, code);

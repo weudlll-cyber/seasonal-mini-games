@@ -19,6 +19,8 @@
 import type { WebhookEndpointCreated, WebhookEndpointView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
 
+import { ActionMessage } from '@seasonal/kit/react';
+
 import type { ConfirmRequest } from '../ConfirmDialog.js';
 import { api } from '../http.js';
 import { NewOrForm } from './form.js';
@@ -156,7 +158,7 @@ export function WebhooksPanel(): ReactElement {
           ? 'Webhooks are off on this server (SMG_FEATURE_WEBHOOKS): nothing is queued or sent.'
           : 'Each event is posted, signed, to every enabled endpoint that wants it.'}
       </p>
-      {list.problem === null ? null : <p role="alert">{list.problem}</p>}
+      {list.problem === null ? null : <ActionMessage tone="error">{list.problem}</ActionMessage>}
       {made === null ? null : (
         <Secret
           made={made}

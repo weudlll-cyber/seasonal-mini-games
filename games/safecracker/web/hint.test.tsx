@@ -86,7 +86,7 @@ describe('the locked hint box (O59)', () => {
   it('refuses a paste that changes it and sends the code with it', async () => {
     const { send, boxes, typeIn } = setup();
     fireEvent.paste(boxes[0] as HTMLElement, { clipboardData: { getData: () => '1234' } });
-    expect(screen.getByRole('status').textContent).toBe('Place 2 keeps the hint, 3.');
+    expect(screen.getByRole('alert').textContent).toBe('Place 2 keeps the hint, 3.');
     typeIn(0, '5');
     typeIn(2, '6');
     typeIn(3, '7');

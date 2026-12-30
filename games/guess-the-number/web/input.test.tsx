@@ -40,7 +40,7 @@ describe('the input row', () => {
     );
     fireEvent.change(screen.getByTestId('guess-input'), { target: { value: '2.5' } });
     fireEvent.click(screen.getByTestId('guess-button'));
-    expect(screen.getByRole('status').textContent).toMatch(/^Please type a whole number/);
+    expect(screen.getByRole('alert').textContent).toMatch(/^Please type a whole number/);
     expect(act).not.toHaveBeenCalled();
     fireEvent.change(screen.getByTestId('guess-input'), { target: { value: '5' } });
     fireEvent.click(screen.getByRole('button', { name: 'Change the sign' }));
@@ -48,7 +48,7 @@ describe('the input row', () => {
       fireEvent.click(screen.getByTestId('guess-button'));
     });
     expect(act).toHaveBeenCalledWith({ value: -5 });
-    expect(screen.getByRole('status').textContent).toBe('Already fallen.');
+    expect(screen.getByRole('alert').textContent).toBe('Already fallen.');
   });
 
   it('refuses a fallen number at once without sending it (O37)', () => {
@@ -67,7 +67,7 @@ describe('the input row', () => {
     );
     fireEvent.change(screen.getByTestId('guess-input'), { target: { value: '6' } });
     fireEvent.click(screen.getByTestId('guess-button'));
-    expect(screen.getByRole('status').textContent).toBe('Already fallen.');
+    expect(screen.getByRole('alert').textContent).toBe('Already fallen.');
     expect(act).not.toHaveBeenCalled();
     expect(screen.getByTestId<HTMLInputElement>('guess-input').value).toBe('6');
   });

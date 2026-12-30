@@ -16,6 +16,8 @@
 import type { ChatRoomView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { ActionMessage } from '@seasonal/kit/react';
+
 import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { Checkbox } from '../Fields.js';
 import { api, failureText } from '../http.js';
@@ -105,7 +107,7 @@ function Room({ open }: { readonly open: (r: ConfirmRequest) => void }): ReactEl
           Find room
         </button>
       </div>
-      {problem === null ? null : <p role="alert">{problem}</p>}
+      {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
       {room === null ? null : <RoomSettings key={room.id} room={room} open={open} />}
     </div>
   );
@@ -147,7 +149,7 @@ function List({
       <button type="button" className="sk-btn" onClick={save}>
         Save {list.id} list
       </button>
-      {problem === null ? null : <span role="alert">{problem}</span>}
+      {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
     </label>
   );
 }

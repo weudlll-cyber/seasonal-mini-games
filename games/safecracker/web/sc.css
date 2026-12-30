@@ -140,11 +140,6 @@
   font-size: var(--sk-font-size-lead);
 }
 
-.sc-message {
-  margin: 0;
-  color: var(--sk-color-danger);
-}
-
 .sc-result {
   display: grid;
   gap: var(--sk-space-2);

@@ -19,7 +19,9 @@
  */
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
-import { Problem, TextField } from '../components/fields.js';
+import { ActionMessage } from '@seasonal/kit/react';
+
+import { TextField } from '../components/fields.js';
 import { api } from '../shell/http.js';
 import { useSession } from '../shell/session.js';
 import { PASSWORD_HINT, accountError, passwordLength, passwordText } from './accountText.js';
@@ -100,7 +102,7 @@ function ChangePassword({ heading }: { readonly heading: ReactElement }): ReactE
       {heading}
       <h2>Change password</h2>
       <PasswordFields values={values} onChange={setValues} />
-      <Problem text={error} testId="password-error" />
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       {done ? (
         <p role="status" data-testid="password-done">
           Password changed. Every other device was signed out.

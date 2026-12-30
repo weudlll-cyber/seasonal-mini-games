@@ -15,7 +15,8 @@
 import type { QuickTestStartedView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
 
-import { Problem } from '../components/fields.js';
+import { ActionMessage } from '@seasonal/kit/react';
+
 import { api } from './http.js';
 import { navigate } from './router.js';
 
@@ -44,7 +45,7 @@ export function DemoMatchButton(p: { readonly gameId: string }): ReactElement {
         The game chosen above with 29 bots and the hard cases: long names, the hardest size, rounds
         that end by themselves. Start the round from the host menu.
       </p>
-      <Problem text={problem} />
+      {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
     </>
   );
 }

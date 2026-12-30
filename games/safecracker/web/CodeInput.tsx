@@ -18,12 +18,13 @@
  *                 reader "hint: 3 in place 2" (O59); the server still checks the whole code.
  *                 In the vault scene (O208) the platform places this row as the bar under the
  *                 scene; each digit typed (or a paste's last) turns the vault's dial (./typedDigit).
- * Depends on:     react, @smg/game-sdk (props, buttonText), @smg-game/safecracker (types), ./text,
+ * Depends on:     react, @seasonal/kit/react (ActionMessage), @smg/game-sdk (props, buttonText), @smg-game/safecracker (types), ./text,
  *                 ./typedDigit
  * Used by:        ./index
  * Spec:           docs/spec/02b-game-safecracker.md §4, §10, §10.1
  */
 import type { Hint, PlayerView } from '@smg-game/safecracker';
+import { ActionMessage } from '@seasonal/kit/react';
 import { buttonText, type PlayerPanelProps } from '@smg/game-sdk';
 import {
   useEffect,
@@ -215,11 +216,7 @@ export function CodeInput(props: CodeInputProps): ReactElement {
           {buttonText('Try code', props.waitS)}
         </button>
       </form>
-      {boxes.message === null ? null : (
-        <p className="sc-message" role="status">
-          {boxes.message}
-        </p>
-      )}
+      {boxes.message === null ? null : <ActionMessage tone="error">{boxes.message}</ActionMessage>}
     </div>
   );
 }
