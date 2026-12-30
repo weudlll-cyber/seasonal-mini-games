@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   play:
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@994688dbe78404588ea7b9f5e21eb4cf84bfa80e # v0.68.0 (994688d, the tag)
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/play.yml@5771d83226dceed668d27ddce7c96fdd4404d642 # v0.69.0 (5771d83, round 2, the release branch head)
     with:
       command: ${{ (inputs.game != '' && inputs.game != 'all') && format('SMG_PLAY_GAMES={0} pnpm play', inputs.game) || 'pnpm play' }}
       env: ${{ inputs.mode == 'standalone' && 'SMG_PLAY_MODE=standalone' || '' }}

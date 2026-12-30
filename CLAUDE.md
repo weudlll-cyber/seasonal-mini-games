@@ -1,6 +1,6 @@
 # CLAUDE.md — Working rules for this repository
 
-The rules that hold for every Seasonal project (language, branches and merges, CI, faults, reports, security, hygiene) are the kit's [HANDBOOK](https://github.com/weudlll-cyber/seasonal-kit/blob/994688dbe78404588ea7b9f5e21eb4cf84bfa80e/docs/HANDBOOK.md) (`docs/HANDBOOK.md`, read it from the pinned kit commit, v0.68.0 (994688d, the tag); DECISIONS O301). This file keeps only what is Mini Games' own.
+The rules that hold for every Seasonal project (language, branches and merges, CI, faults, reports, security, hygiene) are the kit's [HANDBOOK](https://github.com/weudlll-cyber/seasonal-kit/blob/5771d83226dceed668d27ddce7c96fdd4404d642/docs/HANDBOOK.md) (`docs/HANDBOOK.md`, read it from the pinned kit commit, v0.69.0 (5771d83, round 2 of the release branch; the tag follows); DECISIONS O301). This file keeps only what is Mini Games' own.
 
 Taking over from another session: read [docs/HANDOVER.md](docs/HANDOVER.md) first (state, plan, hold rule).
 
