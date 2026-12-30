@@ -20,6 +20,7 @@ import { DockedMatch } from '../match/DockedMatch.js';
 import { RoundScreen } from '../round/RoundScreen.js';
 import { BuildBadge } from '../shell/BuildBadge.js';
 import type { BenchRoundProps } from './benchProbe.js';
+import { restored } from './redaction.js';
 
 interface Recording {
   readonly version: number;
@@ -46,7 +47,8 @@ const RECORDINGS = import.meta.glob<unknown>('./recordings/*.json', {
 const MOUNTS: Readonly<Record<string, (recording: Recording) => ReactElement>> = {
   round: (recording) => {
     const p = recording.props as BenchRoundProps;
-    if (p.state.status === 'ended' || p.state.status === 'aborted') {
+    const state = restored(p.state);
+    if (state.status === 'ended' || state.status === 'aborted') {
       return problem(
         'The result is drawn inside the match page; only a running round is drawn here.',
       );
@@ -57,7 +59,7 @@ const MOUNTS: Readonly<Record<string, (recording: Recording) => ReactElement>> =
           <DockedMatch phase="live" chat={null} bar="field">
             <div className="match-live">
               <RoundScreen
-                live={{ state: p.state, feed: p.feed, reload: () => Promise.resolve() }}
+                live={{ state, feed: p.feed, reload: () => Promise.resolve() }}
                 gameId={p.gameId}
                 viewerKey={p.viewerKey}
                 host={null}

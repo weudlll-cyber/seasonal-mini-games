@@ -20,12 +20,13 @@ import { useEffect } from 'react';
 
 import { serverNow } from '../live/socket.js';
 import type { FeedItem } from '../live/useRound.js';
+import { redacted, type BenchState } from './redaction.js';
 
 // What the round screen is given that its picture depends on (the rest are handlers and nodes).
 export interface BenchRoundProps {
   readonly gameId: string;
   readonly viewerKey: string | null;
-  readonly state: RoundStateView;
+  readonly state: BenchState;
   readonly feed: readonly FeedItem[];
   readonly teamPoints: readonly { readonly team: TeamName; readonly points: number }[];
   readonly standings: readonly MatchStandingView[];
@@ -85,12 +86,17 @@ export function useBenchRound(given: {
   // The time of this render, as the screen takes it: a picture drawn from the recording at this time is the same.
   const now = serverNow();
   useEffect(() => {
-    if (!BENCH_BUILT || live.state === null) return undefined;
+    // A running round only: the result carries the revealed secret, which the recorder refuses by its name, and the
+    // bench draws no result (./BenchPage).
+    const { state } = live;
+    if (!BENCH_BUILT || state === null || state.status === 'ended' || state.status === 'aborted') {
+      return undefined;
+    }
     round = {
       props: {
         gameId: given.gameId,
         viewerKey: given.viewerKey,
-        state: live.state,
+        state: redacted(state),
         feed: live.feed,
         teamPoints: given.teamPoints,
         standings: given.standings,

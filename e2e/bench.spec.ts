@@ -94,8 +94,8 @@ async function benchFrame(page: Page, name: string): Promise<Locator> {
   return frame;
 }
 
-// A round, two pages and a bench page on a shared runner: more than the default 90 s.
-test.describe.configure({ timeout: 150_000 });
+// A round, two pages and a bench page on a shared runner: more than the default 90 s (one case took 80 s, one 150 s on a loaded machine).
+test.describe.configure({ timeout: 240_000 });
 
 interface Live {
   readonly recording: { readonly state: { readonly now: number } };
