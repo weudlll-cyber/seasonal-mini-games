@@ -42,6 +42,8 @@ const ROUND = {
     'round.teamsOn': false,
     'round.specialOn': false,
     'round.inactivityLimitS': 0,
+    // 900 cells: with random guesses the round does not end in its first seconds.
+    ...(GAME === 'seasonal-target' ? { 'target.size': 30 } : {}),
   },
 };
 

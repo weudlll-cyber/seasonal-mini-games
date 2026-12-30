@@ -27,11 +27,11 @@ const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black'];
 const pick = (n) => Math.floor(Math.random() * n);
 
 // A guess of each game's shape (06 §4.3); the defaults of the rounds: a code of 4 digits, 4 cuts
-// of 6 wires, a field of 20 x 20.
+// of 6 wires; Seasonal Target's field is made 30 x 30 (./gameStorm), so a random cell rarely hits.
 const GUESSES = {
   safecracker: () => Array.from({ length: 4 }, () => String(pick(10))).join(''),
   'bomb-defusal': () => [...WIRES].sort(() => Math.random() - 0.5).slice(0, 4),
-  'seasonal-target': () => ({ x: 1 + pick(20), y: 1 + pick(20) }),
+  'seasonal-target': () => ({ x: 1 + pick(30), y: 1 + pick(30) }),
 };
 
 const fresh = () => ({ ack: [], endSeen: [], refused: {}, over: false });
