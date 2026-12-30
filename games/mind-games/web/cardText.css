@@ -130,11 +130,14 @@ html[data-sk-view='phone'] .mg-input {
     container-type: inline-size;
   }
 
-  /* 25 cqi is the widest name's width in em (Summer, 3.94 em) turned round: in a card of 56 px (320 px wide)
-     the name is the kit's small size, 14 px (24 cqi left it at 13.4 px, between two sizes), and at a larger
-     root font it stays inside the card. */
+  /* The name is as large as fits its card: the card's own size (the kit's small size, 14 px at the 16 px root font)
+     where the widest name fits, else the size at which it just fills the card's width. The widest of the four names
+     is "Summer", 3.94 em wide in the page's face, held at 4 em (so a card has 1.5 % of air); the size follows the
+     card's width, whatever the window and the root font, with no width of a window in it. At a large root font
+     that is no token size, the one exception from the fixed text sizes (DECISIONS O332). */
   .mg-name {
-    font-size: min(1em, 25cqi);
+    --mg-name-em: 4;
+    font-size: min(1em, calc(100cqi / var(--mg-name-em)));
   }
 
   .mg-yours,
