@@ -71,7 +71,7 @@ describe('a ranking row', () => {
 });
 
 describe("the room's ranking", () => {
-  it("keeps the server's order and pins the viewer's row", () => {
+  it("keeps the server's order and marks the viewer's row once, for the kit", () => {
     const own = { ...row, playerId: 'a', place: 2, best: null, tries: 1 };
     const view = playerView({ ranking: { rows: [row, own], own } });
     render(<PlayerPanel {...props(view)} viewerKey="a" />);
@@ -79,7 +79,8 @@ describe("the room's ranking", () => {
       .getAllByRole('listitem')
       .map((li) => li.textContent);
     expect(items).toEqual(['1bAnnaWarm3 tries', '2youWalter1 try']);
-    expect(screen.getByTestId('ranking-own').textContent).toBe('2youWalter1 try');
+    expect(screen.queryByTestId('ranking-own')).toBeNull();
+    expect(document.querySelector('[data-sk-own]')?.textContent).toBe('2youWalter1 try');
   });
 });
 

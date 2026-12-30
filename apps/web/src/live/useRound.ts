@@ -16,7 +16,8 @@
  *                 opens, frame or not (T127). A load the server refused for the moment (the
  *                 session's API budget spent: 429) is tried again a second later until it
  *                 passes (T185: the intro stayed at "Opens in 0 s" when the load after the
- *                 opening's frame was refused). An answer for a round the page no longer shows
+ *                 opening's frame was refused); a load waits up to `LIVE_LOAD_TIMEOUT_MS`
+ *                 (./retry), not the kit's 10 s. An answer for a round the page no longer shows
  *                 is dropped (T81). The client renders; the server decides.
  * Depends on:     react, @smg/contracts (shapes), ../shell/http, ./socket, ./retry, ./oneAtATime,
  *                 ./useTimerSlot
@@ -28,7 +29,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { api } from '../shell/http.js';
 import { oneAtATime } from './oneAtATime.js';
-import { retryable, useRetry } from './retry.js';
+import { LIVE_LOAD_TIMEOUT_MS, retryable, useRetry } from './retry.js';
 import { gameSocket } from './socket.js';
 import { useTimerSlot } from './useTimerSlot.js';
 
@@ -106,7 +107,8 @@ function useStateLoad(roundId: string | null, take: (next: RoundStateView) => bo
     const once = oneAtATime(async (): Promise<RoundStateView | null> => {
       if (roundId === null) return null;
       try {
-        const next = await api<RoundStateView>(`/rounds/${roundId}/state`);
+        const path = `/rounds/${roundId}/state`;
+        const next = await api<RoundStateView>(path, { timeoutMs: LIVE_LOAD_TIMEOUT_MS });
         return take(next) ? next : null;
       } catch (error) {
         if (retryable(error)) later(() => void once());

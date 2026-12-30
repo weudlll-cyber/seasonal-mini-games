@@ -4,8 +4,7 @@
  * @brief  The phone layout of a game that draws its own first part (`ownResult`, O97, T352).
  *
  * Responsibility: one column in the page's order, the standings part of the page without a scroll
- *                 of their own, the viewer's line first and nothing sticky (the shared list panel's
- *                 own scroll and pin are switched off here). What both views share is in
+ *                 of their own (the kit shows a phone page's lists whole). What both views share is in
  *                 ./resultOwn.css; this is the phone's alone (O213, round 9).
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
@@ -27,29 +26,40 @@ html[data-sk-view='phone'] .round-result--own .round-standings {
   padding: 10px 12px;
 }
 
-html[data-sk-view='phone'] .round-standings > .room-panel-body {
-  overflow: visible;
-}
-
+/* The list in the rows' text size, so its width is measured in that text (the query below). */
 html[data-sk-view='phone'] .round-standings-rows {
   grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+  font-size: var(--sk-font-size-small);
 }
 
 html[data-sk-view='phone'] .round-standing {
+  flex-wrap: wrap;
   padding: 5px 4px;
   font-size: var(--sk-font-size-small);
 }
 
+/* The name keeps its bust and first ten characters (@smg/ui KeptName) and never lies under the numbers. */
+html[data-sk-view='phone'] .round-standing-name {
+  min-width: min-content;
+}
+
+/* The round's points and the total in widths of the row's own text (30 and 26 px at 14 px), so a larger text
+   keeps "+1" on one line (it broke between "+" and "1" at a 32 px root font), at the row's end. */
 html[data-sk-view='phone'] .round-standing-round {
-  width: 30px;
+  width: 2.15em;
+  margin-inline-start: auto;
 }
 
 html[data-sk-view='phone'] .round-standing-total {
-  width: 26px;
+  width: 1.86em;
 }
 
-html[data-sk-view='phone'] .round-standings-own {
-  padding: 8px 4px;
-  font-size: var(--sk-font-size-small);
-  border-bottom: 2px solid color-mix(in srgb, var(--own-amber) 40%, transparent);
+/* Where a row lacks the room for its place, a kept name (about 7.5 of its text's em with the bust) and both numbers
+   with their gaps (a 32 px root font on a phone), every row has two lines alike: the place and the name, then both
+   numbers at the row's end. */
+@container (width < calc(52px + 12em)) {
+  html[data-sk-view='phone'] .round-standing-name {
+    flex-basis: calc(100% - 32px);
+  }
 }

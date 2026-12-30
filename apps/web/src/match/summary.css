@@ -71,16 +71,19 @@ html[data-sk-view='desktop'] .match-summary {
   overflow-y: auto;
 }
 
-.match-summary .round-table th,
-.match-summary .round-table td {
-  padding-block: 0.3rem;
+.match-summary .round-table {
+  --round-pad-block: 0.3rem;
 }
 
-.match-summary .round-table thead th {
+/* The head is held as one box with one paint. A `background` on a `thead` (or on its `th`s) is drawn cell by cell, to
+   each cell's own edge, and a column's edge at a fraction of a device pixel showed what lies under the head as a hairline
+   there; the box-shadow is one box for the whole head (the kit's way for a held own row, scroll-box.css K301). The
+   page's ground, no white strip (O214 N8): the rows scroll under it. */
+.match-summary .round-table thead {
   position: sticky;
   top: 0;
-  /* The page's ground, no white strip (O214 N8): the rows scroll under it. */
-  background: var(--sk-color-background);
+  z-index: 1;
+  box-shadow: inset 0 0 0 100vmax var(--sk-color-background);
 }
 
 .match-summary-side {
@@ -119,6 +122,12 @@ html[data-sk-view='desktop'] .match-summary-standings:empty + .match-summary-sid
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* A phased match's rounds in the game's words: the numbers stand in by 1.5 em, like the round history's list
+   (the browser's 40 px left a quarter of a phone's width empty). */
+.match-summary-rounds {
+  padding-inline-start: 1.5em;
 }
 
 /* A phone: tighter. */

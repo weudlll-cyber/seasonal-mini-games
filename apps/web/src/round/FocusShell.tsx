@@ -18,15 +18,16 @@
  *                 inside it (the kit's useFullscreen). The content gets the panels too,
  *                 for the whole list and the phone's game panel. The container carries the
  *                 layout, desktop or phone (`data-view`, T141), and the game's layout
- *                 (`data-layout`). A scene game's container on a phone says "More below" where it
- *                 scrolls inside itself (round 22; ./roundScene.css).
+ *                 (`data-layout`). A scene game's container on a phone scrolls inside itself by its own
+ *                 rule (round 22; ./roundScene.css); it is no list, so it has not the kit's class
+ *                 `sk-scroll-box`, which on a docked phone page would make it part of the page.
  * Depends on:     react, @smg/contracts, ../chat/chatArrivals, ./FocusBar, ./FocusPanel,
- *                 ./PlayersPanel, ./panels, @seasonal/kit/react (useFullscreen, usePanels, useScrollHint,
+ *                 ./PlayersPanel, ./panels, @seasonal/kit/react (useFullscreen, usePanels,
  *                 DockView), ./focus.css
  * Used by:        ./RoundScreen
  * Spec:           docs/spec/02-game-guess-the-number.md §12; docs/spec/07-integration.md §2
  */
-import { useFullscreen, usePanels, useScrollHint, type DockView } from '@seasonal/kit/react';
+import { useFullscreen, usePanels, type DockView } from '@seasonal/kit/react';
 import type { PlayerMark } from '@smg/game-sdk';
 import type { RoundStateView, TeamName } from '@smg/contracts';
 import { useRef, type CSSProperties, type ReactElement, type ReactNode } from 'react';
@@ -36,7 +37,6 @@ import { FocusBar } from './FocusBar.js';
 import { FocusPanel } from './FocusPanel.js';
 import { PlayersPanelBody } from './PlayersPanel.js';
 import type { PanelId, Panels } from './panels.js';
-import '@seasonal/kit/scroll-box.css';
 import './focus.css';
 
 interface FocusShellProps {
@@ -50,8 +50,6 @@ interface FocusShellProps {
   readonly view: DockView;
   readonly style: CSSProperties;
   readonly layout: string;
-  // A scene game whose ranking follows under the first screen on a phone (./roundScene.css).
-  readonly phoneRanking?: 'below' | undefined;
   readonly viewerKey: string | null;
   // A game with player tags: every player's marker and tag (O62).
   readonly marks?: Readonly<Record<string, PlayerMark>> | undefined;
@@ -122,21 +120,15 @@ export function FocusShell(p: FocusShellProps): ReactElement {
   // The chat's unread count: counted while its panel is closed, cleared on opening it; a host's
   // embedded chat counts itself and is told whether its panel is open (`sight`).
   const { unread, arrived, sight } = useChatArrivals(panels.open === 'chat');
-  // A scene round on a phone scrolls inside itself where its floors do not fit: the kit's "More
-  // below" (round 22). Elsewhere the container never scrolls and is not watched: a mark there would claim a sign it has not.
-  const unwatched = useRef<HTMLDivElement>(null);
-  const scrolls = p.view === 'phone' && p.layout === 'scene';
-  useScrollHint(scrolls ? box : unwatched);
   return (
     <ChatArrivals.Provider value={arrived}>
       <HostChatSight.Provider value={sight}>
         <div
           ref={box}
-          className={scrolls ? 'round-live sk-scroll-box' : 'round-live'}
+          className="round-live"
           style={p.style}
           data-testid="round-view"
           data-layout={p.layout}
-          data-ranking={p.phoneRanking}
           // Desktop or phone (the kit's useDockView, T141): ./round.css lays the round out by it.
           data-view={p.view}
           data-status={p.state.status}

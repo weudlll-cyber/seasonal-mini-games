@@ -67,10 +67,11 @@ describe('the studio of a player', () => {
     expect(own).toEqual(['true', 'false', 'true']);
   });
 
-  it('ranks as the server did and pins the own row', () => {
+  it('ranks as the server did and marks the own row once, for the kit', () => {
     render(<PlayerPanel {...player} />);
     expect(items('ranking-rows')).toEqual(['1Ben1 try', '2Anna (you)300 ↑ higherMild.2 tries']);
-    expect(screen.getByTestId('ranking-own').textContent).toBe(
+    expect(screen.queryByTestId('ranking-own')).toBeNull();
+    expect(document.querySelector('[data-sk-own]')?.textContent).toBe(
       '2Anna (you)300 ↑ higherMild.2 tries',
     );
   });

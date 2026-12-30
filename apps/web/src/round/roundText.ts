@@ -118,11 +118,12 @@ export const actionWords = (state: RoundStateView) =>
 
 export const actionCount = (state: RoundStateView, n: number): string => {
   const w = actionWords(state);
-  return `${String(n)} ${n === 1 ? w.one : w.many}`;
+  return `${formatNumber(n)} ${n === 1 ? w.one : w.many}`;
 };
 
 // "1 guess", "8 guesses": the Players panel, the Others panel and the round's lists.
-export const guessCount = (n: number): string => `${String(n)} ${n === 1 ? 'guess' : 'guesses'}`;
+export const guessCount = (n: number): string =>
+  `${formatNumber(n)} ${n === 1 ? 'guess' : 'guesses'}`;
 
 // A phased round's end in plain words (02e §9): the round ran its time, or nobody chose.
 function phasedEnd(state: RoundStateView): string | null {
@@ -135,7 +136,7 @@ function phasedEnd(state: RoundStateView): string | null {
 function firstSolve(state: RoundStateView, found: string): string {
   const winner = state.winner === null ? 'Someone' : nameOf(state.names, state.winner);
   const guesses = state.roster.find((r) => r.playerKey === state.winner)?.guesses ?? 0;
-  return `${winner} ${found} first — after ${formatNumber(guesses)} ${guesses === 1 ? 'guess' : 'guesses'}.`;
+  return `${winner} ${found} first — after ${guessCount(guesses)}.`;
 }
 
 // `found`: the game's words for finding the secret (GameText.found, O137), else "found it"

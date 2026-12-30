@@ -101,7 +101,7 @@ test('journey 43: a phone has one scrolling area above the chat bar', async ({ b
     await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
     await oneScreen(p.page, 'the result');
     for (const id of ['winners', 'series-countdown']) await clearOfBar(p.page, id);
-    await expect(p.page.getByTestId('own-standing')).toContainText(/^\d+You · place \d+/);
+    await expect(p.page.locator('.round-standing[data-sk-own]')).toHaveCount(1);
     await p.page.locator('.sk-docked-main').evaluate((m) => {
       m.scrollTop = m.scrollHeight;
     });

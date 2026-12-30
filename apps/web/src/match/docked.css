@@ -12,14 +12,14 @@
  *                 grid shares it out, ../round/resultOwn.css); the platform's longer result with
  *                 the waiting area beside it (a list game's, O109) scrolls with it as one area
  *                 inside that height instead (O110), the waiting area's headings smaller and
- *                 its players as compact rows in a box of their own that scrolls with the kit's
- *                 "More below" (O209). A phone (the round view's rule):
+ *                 its players as compact rows in a box of their own, the kit's scroll box (O209). A phone
+ *                 (the round view's rule):
  *                 the screen is two parts, the content, the only part that scrolls (the round view
  *                 or the result at their own height, nothing scrolling inside them), and the chat
  *                 bar under it, in the layout; no fixed or sticky part. The one exception is a scene
  *                 game's running round (O235, amending O225): it is exactly the height above the
- *                 dock and scrolls inside itself where its floors do not fit (a large font),
- *                 nothing cut. In the bar's form 'field' the sheet holds
+ *                 dock and scrolls inside itself on to the ranking under the object and the
+ *                 input (O227, O239), nothing cut. In the bar's form 'field' the sheet holds
  *                 the messages only (the bar has the field); in the form 'line' the bar is the
  *                 line alone (O109), the kit's own 54 px. The strip has one height on every
  *                 desktop (`--sk-dock-strip-height`, ../shell/shell.css, O218 3). The next
@@ -52,7 +52,7 @@
   align-items: stretch;
 }
 
-.match-after--docked > :is(.round-result, .round-result-fit) {
+.match-after--docked > .round-result {
   flex: 1;
 }
 
@@ -71,7 +71,7 @@ html[data-sk-view='desktop'] .match-docked .match-after:not(.match-after--docked
 }
 
 /* The column beside it fills the row and never sets its height (size containment): the
-   players' list scrolls in its own box, the kit's "More below" a line of its own (O209, round 17, amending O110's
+   players' list scrolls in its own box, the kit's scroll box (O209, round 17, amending O110's
    column that scrolled with the result), so no row is cut at the area's edge unmarked. */
 html[data-sk-view='desktop'] .match-docked .match-after:not(.match-after--docked) > .match-side {
   max-height: none;
@@ -94,7 +94,6 @@ html[data-sk-view='desktop']
   align-content: start;
   grid-auto-rows: max-content;
   gap: var(--sk-space-1);
-  overflow-y: auto;
 }
 
 /* The waiting area beside a list game's result (O110, the owner's reference): its headings
@@ -129,7 +128,7 @@ html[data-sk-view='phone'] #root .shell-main.shell-main:has(.match-docked) {
   padding: 0;
 }
 
-/* It scrolls, with its "More below", by the kit's own rule (dock.css, since v0.64.0). */
+/* It scrolls by the kit's own rule (dock.css), the lists in it are part of its page (scroll-box.css). */
 html[data-sk-view='phone'] .match-docked .sk-docked-main {
   padding: 12px 14px 16px;
 }
@@ -139,22 +138,20 @@ html[data-sk-view='phone'] .match-after.match-after--docked {
   flex: none;
 }
 
-/* The round view at its own height: no box inside it scrolls (the content does). */
+/* The round view at its own height: no box inside it scrolls (the content does; the lists are the kit's, which
+   shows every row of them on this page). */
 html[data-sk-view='phone'] .match-docked .match-live {
   flex: none;
   container-type: normal;
 }
 
-html[data-sk-view='phone'] .match-docked .round-live,
-html[data-sk-view='phone'] .match-docked .round-main,
-html[data-sk-view='phone'] .match-docked .round-log-box {
+html[data-sk-view='phone'] .match-docked .round-main {
   overflow: visible;
 }
 
-/* A scene round is one screen on a phone too (O208, T394): at the height above the dock, never its
-   content's, so the ranking gives way to its floor and then the object, and no row lies under the
-   docked strip (round 22, DELIVERY "v0.62.0"; with names three lines long the page scrolled and the
-   strip cut a row). Where even the floors do not fit, the round scrolls inside itself. */
+/* A scene round on a phone takes the height above the dock, never its content's, so no row lies under the docked strip
+   (round 22, DELIVERY "v0.62.0"; with names three lines long the page scrolled and the strip cut a row): the object and the
+   input fill that screen and the round scrolls inside itself on to the ranking under them (O227, O239; ../round/roundScene.css). */
 html[data-sk-view='phone'] .match-docked .match-live:has(.round-live[data-layout='scene']) {
   flex: 1 1 0;
   min-height: 0;
@@ -166,12 +163,6 @@ html[data-sk-view='phone'] .match-docked .match-live:has(.round-live[data-layout
 html[data-sk-view='phone'] .match-docked .match-live:has(.round-live > .sk-start-card) {
   flex: 1 1 0;
   min-height: 0;
-}
-
-html[data-sk-view='phone'] .match-docked .round-live[data-layout='scene'] {
-  flex: 1 1 0;
-  min-height: 0;
-  overflow-y: auto;
 }
 
 /* A split game's round on a phone, player or spectator, is one screen too: at the height above the dock, the stage in what

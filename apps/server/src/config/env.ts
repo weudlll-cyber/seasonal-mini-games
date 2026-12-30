@@ -15,11 +15,12 @@
  *                 trusted proxies, the proxy secret, the website's local address and its sync
  *                 token, or the server refuses to start (Bingo's checkWebsiteMode, D37).
  *                 SMG_CHAT_PROVIDER: the chat while the admin has chosen none (07 §2).
- * Depends on:     zod
+ * Depends on:     zod, @seasonal/kit (isLocalPath)
  * Used by:        ../main.ts, ../http/app.ts, ../cli, ./features, ../index, ../chat/provider
  * Spec:           docs/spec/10-repository-structure.md §4, §5; docs/spec/07-integration.md §7;
  *                 Bingo 08 §1.1, §5; Bingo 07 §2.3
  */
+import { isLocalPath } from '@seasonal/kit';
 import { z } from 'zod';
 
 // An HTTP header name (the identity headers of website mode), lower-cased as Node gives them.
@@ -136,7 +137,7 @@ const envSchema = z.object({
   // the website's own origin, never another site.
   SMG_WEBSITE_LOGIN_PATH: z
     .string()
-    .regex(/^\/(?![/\\])[\x21-\x7e]*$/, 'a path on the website, e.g. /login?next=')
+    .refine(isLocalPath, 'a path on the website, e.g. /login?next=')
     .default('/login?next='),
   // The website's local address for its account-changes feed (the installer writes
   // http://site:3800, the website's container on its Docker network, DECISIONS T233), and

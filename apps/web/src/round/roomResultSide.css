@@ -168,7 +168,6 @@ html[data-sk-view='desktop']
 html[data-sk-view='desktop']
   .round-result--room[data-next]
   .room-result-more
-  .round-table[data-testid='match-standings']
-  :is(th, td) {
-  padding: 2px 4px;
+  .round-table[data-testid='match-standings'] {
+  --round-pad-block: 2px;
 }

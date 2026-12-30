@@ -15,9 +15,10 @@
  *                 at 1280 × 720 and scaled as a whole by the kit's fit (O221), the feed's column
  *                 with it (../../../apps/web/src/round/useComposition); the body is its frame, a
  *                 fitted root of the kit (useFitScale, `self`), and "Hide my switches", a
- *                 control, stays outside the picture at its own size. On a phone the body is the
- *                 fitted root of the table: where the window is short its sizes follow `--fit`
- *                 down to the kit's floor. A phone draws no feed head here: the platform's info line says it
+ *                 control, stays outside the picture at its own size. On a phone the fitted root
+ *                 of the table is the platform's stage, the page grid's own item (apps/web
+ *                 RoundBody): where the window is short its sizes follow `--fit` down to the kit's
+ *                 floor. A phone draws no feed head here: the platform's info line says it
  *                 (`game.Line`, ./FeedPanels).
  *                 Which scene (the oval or the phone's felt surface) is ./useScene's.
  * Depends on:     react, @seasonal/kit/react (useFitScale), @smg-game/mind-games, @smg/game-sdk,
@@ -97,14 +98,15 @@ export function Scene(p: SceneProps): ReactElement {
   const scene = useScene();
   const options = optionsOf(p.view.rules.allOption).length;
   const oval = scene === 'oval';
-  // The body is the scene's fitted root (the kit's fit, O221): on a desktop the picture's box is its
-  // fixed part (@smg/ui PictureBox), on a phone the table is (`data-sk-fit-fixed`).
+  // On a desktop the body is the scene's fitted root (the kit's fit, O221) and the picture's box its
+  // fixed part (@smg/ui PictureBox). On a phone the root is the platform's stage, the page grid's own
+  // item (apps/web RoundBody), and the table is its fixed part (`data-sk-fit-fixed`).
   const fit = useFitScale<HTMLDivElement>(`${scene}|${String(options)}`, true);
   const table = tableOf(p, scene);
   return (
     <div className="mg-stage" data-testid="mind-stage" data-scene={scene}>
       <PhaseStrip view={p.view} timing={p.timing} />
-      <div ref={fit} className="mg-main mg-scene">
+      <div ref={oval ? fit : undefined} className="mg-main mg-scene">
         {oval ? (
           <div className="mg-composition" data-composition="">
             <PictureBox />

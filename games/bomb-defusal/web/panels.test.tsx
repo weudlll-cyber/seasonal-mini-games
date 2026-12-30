@@ -220,15 +220,13 @@ describe('the game text: results, intro and entry', () => {
       'Spectator',
       'darkRoom',
       'layout',
-      'phoneRanking',
       'room',
       'settings',
       'text',
     ]);
     expect(bombDefusalWeb.settings.map((d) => d.key)).toContain('bomb.explosionPenaltyS');
-    // The bunker is the round's scene (O208); on a phone its ranking follows below (O239).
+    // The bunker is the round's scene (O208).
     expect(bombDefusalWeb.layout).toBe('scene');
-    expect(bombDefusalWeb.phoneRanking).toBe('below');
   });
 });
 

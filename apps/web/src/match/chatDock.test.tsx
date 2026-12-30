@@ -147,7 +147,7 @@ describe('a chat whose settings arrive late', () => {
 // going to the phone bar (the kit's useDockSight, T416).
 function HostFrame(): ReactElement {
   const frame = useRef<HTMLIFrameElement>(null);
-  useHostChatFrame(frame, '/embed/chat?room=mini-games');
+  useHostChatFrame(frame, '/embed/chat?room=mini-games', 'light');
   return <iframe ref={frame} title="Chat" data-testid="chat-frame" />;
 }
 

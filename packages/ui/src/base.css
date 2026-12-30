@@ -77,7 +77,9 @@ a {
   color: inherit;
 }
 
-:focus-visible {
+/* The ring of every control the game draws itself; a box the kit made a Tab stop because it scrolls
+   (`data-sk-scroll-stop`, `data-sk-ancestor-stop`) has the kit's own ring (shell.css), so this one stays off it. */
+:focus-visible:where(:not([data-sk-scroll-stop], [data-sk-ancestor-stop])) {
   outline: 3px solid var(--sk-color-accent);
   outline-offset: 2px;
 }

@@ -37,9 +37,9 @@
 }
 
 /* Only on the phone layout the line is the button that shows or hides the row's comment: at
-   least 24 px high, the rows' gap kept (WCAG 2.5.8, owner decision O134). */
+   least the kit's 24 px (`--sk-min-target`) high, the rows' gap kept (WCAG 2.5.8, owner decisions O134, O328). */
 button.round-row-line {
-  min-height: 24px;
+  min-height: var(--sk-min-target);
   align-content: center;
   width: 100%;
   padding: 0;

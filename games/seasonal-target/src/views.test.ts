@@ -256,4 +256,10 @@ describe('closest miss', () => {
       closestMiss: null,
     });
   });
+
+  it('names the round answer mode, so a round without a guess still shows its legend (S20-2)', () => {
+    const t = sharedTable();
+    expect(views.result(t.state, t.secrets)).toMatchObject({ feedbackMode: t.state.feedbackMode });
+    expect(viewSchemas.result.safeParse(views.result(t.state, t.secrets)).success).toBe(true);
+  });
 });

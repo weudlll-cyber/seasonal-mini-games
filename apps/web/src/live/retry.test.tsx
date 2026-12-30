@@ -6,7 +6,8 @@
  *
  * Responsibility: the round's state refused with 429 (the session's API budget spent) right
  *                 after the opening is loaded again a second later, so the intro leaves
- *                 "Opens in 0 s"; a final answer (404) is not tried again; the match's load
+ *                 "Opens in 0 s"; so is a load that got no answer at all (the kit's status 0,
+ *                 its time limit or a lost connection); a final answer (404) is not tried again; the match's load
  *                 and a `match.watch` refused with RATE_LIMITED are sent again.
  * Depends on:     vitest, @testing-library/react, ./useRound, ./useMatch (with ../shell/http's
  *                 `api` and ./socket replaced)
@@ -81,6 +82,20 @@ describe('a refused round load', () => {
     await after(1);
     expect(calls).toHaveLength(3);
     expect(result.current.state?.status).toBe('open');
+  });
+
+  // The kit's call past its time limit, or a lost connection, fails as status 0 (`NO_ANSWER`):
+  // the round's end then still reaches the page (the review pictures' stuck round, 2026-12-27).
+  it('is tried again when no answer came at all', async () => {
+    answers.set(STATE, [open, new ApiError(0, 'NO_ANSWER'), { ...open, seq: 3, status: 'ended' }]);
+    const { result } = renderHook(() => useRound('r1'));
+    await after(0);
+    void result.current.reload();
+    await after(0);
+    expect(result.current.state?.status).toBe('open');
+    await after(1_000);
+    expect(calls).toHaveLength(3);
+    expect(result.current.state?.status).toBe('ended');
   });
 
   it('is not tried again when the answer is final', async () => {

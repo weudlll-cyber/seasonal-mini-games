@@ -2,18 +2,18 @@
  * @file   packages/ui/src/scene/SceneRanking.tsx
  * @module ui/scene
  * @brief  The scene's ranking: one row per player as the server ordered them, the viewer's own
- *         pinned on the gold tint while it is out of sight.
+ *         on the gold tint, held at the list's edge by the kit while it is out of sight.
  *
  * Responsibility: 02 §12.1 (O208, O229). Under a caption ("Ranking", the kit's `.sk-caption`, and the
  *                 game's `legend`, its key to the rows' marks, where it has one) the list holds every
- *                 row in the order given, the viewer's own on the gold tint at its place. Its copy
- *                 stands at the top edge of the list's box only while that row is out of sight
- *                 (the kit's pinned own row, v0.65.0, one rule for every list).
+ *                 row in the order given, the viewer's own on the gold tint at its place, the one row:
+ *                 the kit holds it at the edge of the list's box while it is out of sight
+ *                 (`data-sk-own`, one rule for every list).
  *                 The frame draws each row's place and the player's bust (../Bust, the kit's
  *                 player figure from the view's `figures`, O212 K2) and hands the rest of the row
  *                 to the game (`renderRow`); it sorts nothing and ranks nothing. The list is the kit's dense
  *                 plain list (`.sk-plain-list--dense`) in the kit's scroll box (`ScrollBox`, its
- *                 "More below" fade in the panel's colour), a Tab stop while it scrolls
+ *                 foot shadow on the panel's ground), a Tab stop while it scrolls
  *                 (`useScrollTabStop`), keeping a floor of rows in sight (./sceneFrame.css). A
  *                 row whose content changed (the game's `signature`) flashes once (./useFlash). A game
  *                 may set a phone's least rows (`phoneRows`, the kit's `leastRows`).
@@ -44,7 +44,7 @@ export interface SceneRankingProps<R extends SceneRankRow> {
   // The row's content in short: when it changes, the row flashes once.
   readonly signature: (row: R) => string;
   // A phone's least rows in sight where the game's differ from the frame's floor (./sceneFrame.css):
-  // the kit counts them, the viewer's pinned copy above them with them.
+  // the kit counts them, the viewer's own row with them.
   readonly phoneRows?: number;
   // The game's key to its rows' marks (Safecracker's pegs), right under the caption.
   readonly legend?: ReactNode;
@@ -80,18 +80,6 @@ export function SceneRanking<R extends SceneRankRow>(p: SceneRankingProps<R>): R
       <h2 className="sk-caption smg-scene-caption">Ranking</h2>
       {p.legend}
       <ScrollBox className="smg-scene-rank-box" boxRef={scrolls} {...least}>
-        {/* The viewer's row once more, shown by the kit only while theirs is out of sight (O229). */}
-        {p.own === null ? null : (
-          <div
-            className="smg-scene-row smg-scene-own"
-            data-own="true"
-            data-sk-own-pin="top"
-            data-flash={flash(p.own)}
-            data-testid="ranking-own"
-          >
-            <RowBody row={p.own} render={p.renderRow} figures={p.figures} />
-          </div>
-        )}
         <ol
           className="sk-plain-list sk-plain-list--dense smg-scene-rank-rows"
           data-testid="ranking-rows"

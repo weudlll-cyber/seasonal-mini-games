@@ -5,9 +5,10 @@
  *
  * Responsibility: for each game that has a screen asked for (SMG_REVIEW_SCREENS, names from ./review/screens),
  *                 one Quick Test match with 29 bots (SMG_REVIEW_NAMES: the demo button's long names, or `bot-01`...)
- *                 on seed "look" (the sweep's quiet bots,
+ *                 on seed "look" (Bomb Defusal its own, `SEEDS`; the sweep's quiet bots,
  *                 ./sweepMatches `quickBody`): its waiting area, then, in one match, the round started by the
- *                 host, its result ended by the host and the match closed, each moment looked at by one
+ *                 host, the player's first guess sent from an open page, the round's pictures only while it is
+ *                 still open, its result ended by the host and the match closed, each moment looked at by one
  *                 page per role and window (SMG_REVIEW_WINDOWS) in website mode with the docked chat strip.
  *                 The `round-idle` screens (Seasonal Target, Safecracker) wait in a match of their own until the
  *                 player's "N s left for your next guess" shows.
@@ -81,16 +82,24 @@ async function openPage(browser: Browser, role: Role, win: Win, code: string): P
   return page;
 }
 
-async function makeMatch(
-  driver: Page,
-  game: string,
-  body: Record<string, unknown>,
-): Promise<string> {
-  const made = await call<{ matchCode: string }>(
+// The Quick Test's seed: "look", but for Bomb Defusal, whose round the first success ends: with "look" a bot's first
+// cut is the code and the round is over before any page sees it open. With SEEDS' seed none of the 29 first cuts
+// defuses, and the bots cut again only 120 s later (quickBody's `botDelayS`).
+const SEEDS: Readonly<Record<string, string>> = { 'bomb-defusal': 'look-bomb' };
+
+// A match of the Quick Test: its code, and the round it set up (the one the host starts).
+interface Made {
+  readonly code: string;
+  readonly roundId: string;
+}
+
+async function makeMatch(driver: Page, game: string, body: Record<string, unknown>): Promise<Made> {
+  const seedText = SEEDS[game] ?? 'look';
+  const made = await call<{ matchCode: string; roundId: string }>(
     driver,
     '/dev/quicktest',
     // `demo` gives the bots the demo button's long names (the server's DEMO_NAMES); the rest of the body is ours.
-    quickBody(game, { seedText: 'look', bots: 29, lobby: true, demo: LONG_NAMES, ...body }),
+    quickBody(game, { seedText, bots: 29, lobby: true, demo: LONG_NAMES, ...body }),
   );
   if (made === null) {
     // The refusal's status, from the browser's own record of its last request.
@@ -101,7 +110,7 @@ async function makeMatch(
     );
     throw new Error(`${game}: the Quick Test made no match (status ${String(status)})`);
   }
-  return made.matchCode;
+  return { code: made.matchCode, roundId: made.roundId };
 }
 
 async function viewsOf(
@@ -136,7 +145,7 @@ const settle = (page: Page, ms: number): Promise<void> => page.waitForTimeout(ms
 
 // The waiting area, before any round.
 async function waiting(browser: Browser, driver: Page, game: string, screens: readonly Screen[]) {
-  const code = await makeMatch(driver, game, {});
+  const { code } = await makeMatch(driver, game, {});
   const views = await viewsOf(browser, code, screens);
   await settle(driver, 2_000);
   await shoot(views, 'waiting');
@@ -144,38 +153,57 @@ async function waiting(browser: Browser, driver: Page, game: string, screens: re
   await Promise.all(views.map((v) => v.page.context().close()));
 }
 
-// One player's first guess, so the match has its own row (the viewer's pinned row).
-async function firstGuess(browser: Browser, code: string, game: string): Promise<void> {
-  const page = await openPage(browser, 'player', WINDOWS[0] as Win, code);
-  const round = (await call<{ round: { id: string } | null }>(page, `/matches/${code}`))?.round;
-  if (round) await call(page, `/rounds/${round.id}/guesses`, { value: GUESSES[game]?.(0) });
-  await page.context().close();
+// One player's first guess, so the match has its own row (the viewer's pinned row). It goes out at once from a
+// player's page that is already open: a page opened for it signs in and loads beside every other page (25 s with
+// six pages), and with a full run's pages that wait outlasted the bots' second guesses (120 s after their first),
+// so a Seasonal Target round was over before its picture, which then showed the result.
+async function firstGuess(browser: Browser, views: readonly View[], made: Made, game: string) {
+  const open = views.find((v) => v.screen.role === 'player')?.page;
+  const page = open ?? (await openPage(browser, 'player', WINDOWS[0] as Win, made.code));
+  const round = `/rounds/${made.roundId}`;
+  const state = await call<{ game: unknown }>(page, `${round}/state`);
+  const sent = await call(page, `${round}/guesses`, { value: GUESSES[game]?.(0, state?.game) });
+  if (sent === null) throw new Error(`${game}: the player's first guess was refused`);
+  if (open === undefined) await page.context().close();
 }
 
-// The round, its result and the closed match, in one match, by the host's own buttons. A bot can end a round of
-// a game that a first success ends (Bomb Defusal) before it is seen open: the round's screens then cannot be
-// made and stop the run; the result's go on without the player's own row (said on the console).
+// The round's pictures show the running round: one that ended before them would show the result, so it stops the run.
+async function stillOpen(views: readonly View[], game: string): Promise<void> {
+  for (const v of views.filter((x) => x.screen.moment === 'round')) {
+    if ((await v.page.locator(OPEN_ROUND).count()) === 0) {
+      throw new Error(`${game}: the round ended before its picture at ${v.win.label}`);
+    }
+  }
+}
+
+// The host ends the round from its menu. A bot can find a Safecracker code while the round's pictures are taken: the
+// round is then over, "End round" is gone and the host's page shows the result, which is no fault.
+async function endRound(driver: Page): Promise<void> {
+  await hostClicks(driver, 'end-round').catch(async (error: unknown) => {
+    if ((await driver.locator(RESULT).count()) === 0) throw error;
+  });
+  await driver.keyboard.press('Escape');
+}
+
+// The round, its result and the closed match, in one match, by the host's own buttons. A round that a bot ended
+// before it was seen open stops the run (SEEDS keeps the bots' first moves from ending one).
 async function played(browser: Browser, driver: Page, game: string, screens: readonly Screen[]) {
-  const code = await makeMatch(driver, game, { countdownS: 3 });
+  const made = await makeMatch(driver, game, { countdownS: 3 });
+  const code = made.code;
   const views = await viewsOf(browser, code, screens);
   try {
     await driver.goto(gameUrl(`match/${code}`));
     await hostClicks(driver, 'start-round');
     await driver.keyboard.press('Escape');
     await driver.locator(`${OPEN_ROUND}, ${RESULT}`).first().waitFor({ timeout: 120_000 });
-    if ((await driver.locator(OPEN_ROUND).count()) > 0) {
-      await firstGuess(browser, code, game);
-      await settle(driver, 2_000);
-      await shoot(views, 'round');
-      await hostClicks(driver, 'end-round');
-      await driver.keyboard.press('Escape');
-    } else if (views.some((v) => v.screen.moment === 'round')) {
+    if ((await driver.locator(OPEN_ROUND).count()) === 0) {
       throw new Error(`${game}: a bot ended the round before it was seen`);
-    } else {
-      console.warn(
-        `${game}: a bot ended the round before it was seen; the player has no row of their own`,
-      );
     }
+    await firstGuess(browser, views, made, game);
+    await settle(driver, 2_000);
+    await stillOpen(views, game);
+    await shoot(views, 'round');
+    await endRound(driver);
     await driver.locator(RESULT).first().waitFor({ timeout: 60_000 });
     // The host's page shows the result: only then are the players' pages waited for, each on its own result (a
     // page that came late took its picture while the round still showed), and a round on any of them is no result.
@@ -205,7 +233,7 @@ async function played(browser: Browser, driver: Page, game: string, screens: rea
 // the Quick Test's own settings (the limit, and the point where the line shows, O71), not by another server path.
 async function idle(browser: Browser, driver: Page, game: string, screens: readonly Screen[]) {
   const settings = { 'round.inactivityLimitS': 60, 'round.inactivityWarnS': 30 };
-  const code = await makeMatch(driver, game, { countdownS: 3, settings });
+  const { code } = await makeMatch(driver, game, { countdownS: 3, settings });
   const views = await viewsOf(browser, code, screens);
   try {
     await driver.goto(gameUrl(`match/${code}`));

@@ -36,6 +36,7 @@ import {
   websiteSignInCheck,
 } from '@seasonal/kit/server';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import { limitKey } from '../clientAddress.js';
 import { tooMany } from './refusals.js';
 
 import { RATE_RULES } from '../../auth/rateRules.js';
@@ -66,14 +67,14 @@ function toLogin(reply: FastifyReply, env: Env, next: unknown) {
 export function registerWebsiteSignIn(app: FastifyInstance, deps: WebsiteSignInDeps): void {
   const loginLimit = new RateLimiter(RATE_RULES.websiteLogin);
   app.get<NextQuery>('/auth/website/login', (request, reply) => {
-    if (!loginLimit.take(request.ip).allowed) return tooMany(reply);
+    if (!loginLimit.take(limitKey(request.ip)).allowed) return tooMany(reply);
     return toLogin(reply, deps.env, request.query.next);
   });
   const signIn = websiteSignIn(deps);
   const signInLimit = new RateLimiter(RATE_RULES.websiteSignIn);
   app.get<NextQuery>('/auth/website', async (request, reply) => {
     reply.header('cache-control', 'no-store');
-    if (!signInLimit.take(request.ip).allowed) return tooMany(reply);
+    if (!signInLimit.take(limitKey(request.ip)).allowed) return tooMany(reply);
     return signIn(request, reply);
   });
 }

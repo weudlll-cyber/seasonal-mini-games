@@ -7,8 +7,7 @@
  *                 sealed at rest under its own derived key and replaces an unconfirmed one;
  *                 the first right code confirms it and answers ten recovery codes once, kept
  *                 as HMAC-SHA-256 under the game's recovery key (the kit's 'grouped' style,
- *                 kit DECISIONS K20); a code stored before as plain SHA-256 still works until
- *                 used (K27: the lookup asks for both hashes); a TOTP step is accepted once (`last_step`, raised in the
+ *                 kit DECISIONS K20); a TOTP step is accepted once (`last_step`, raised in the
  *                 same statement that checks it, so two requests cannot both use it); a
  *                 recovery code works once. A right code stamps the session's
  *                 `last_2fa_at` (the step-up). Disabling removes factor and codes. The
@@ -26,7 +25,6 @@ import {
   newSecret,
   otpauthUri,
   recoveryHash,
-  recoveryLookups,
 } from '@seasonal/kit/server';
 import type { TwoFactorStatusView } from '@smg/contracts';
 import type pg from 'pg';
@@ -129,7 +127,7 @@ export class TwoFactor {
       const row = await lockFactor(c, accountId, true);
       if (row === undefined) return 'notEnrolled';
       const result = looksLikeRecoveryCode(code)
-        ? await useRecoveryCode(c, accountId, recoveryLookups(code, STYLE, this.keys.recovery))
+        ? await useRecoveryCode(c, accountId, recoveryHash(code, STYLE, this.keys.recovery))
         : await useStep(
             c,
             accountId,
@@ -190,16 +188,12 @@ async function useStep(c: Db, accountId: string, step: number | null): Promise<C
   return r.rowCount === 1 ? 'totp' : 'invalid';
 }
 
-// The code's keyed hash or its legacy SHA-256 (kit K27), whichever is stored.
-async function useRecoveryCode(
-  c: Db,
-  accountId: string,
-  lookups: readonly Buffer[],
-): Promise<CheckResult> {
+// The code's keyed hash (the only form the kit knows).
+async function useRecoveryCode(c: Db, accountId: string, hash: Buffer): Promise<CheckResult> {
   const r = await c.query(
     `UPDATE smg.recovery_codes SET used_at = now()
-     WHERE account_id = $1 AND code_hash = ANY($2) AND used_at IS NULL`,
-    [accountId, lookups],
+     WHERE account_id = $1 AND code_hash = $2 AND used_at IS NULL`,
+    [accountId, hash],
   );
   return r.rowCount === 1 ? 'recovery' : 'invalid';
 }

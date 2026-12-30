@@ -121,14 +121,15 @@ describe('the door', () => {
 });
 
 describe('the ranking', () => {
-  it('keeps the server’s order and pins the own row', () => {
+  it('keeps the server’s order and marks the own row once, for the kit', () => {
     render(<PlayerPanel {...player} />);
     const rows = within(screen.getByTestId('ranking-rows')).getAllByRole('listitem');
     expect(rows.map((li) => li.textContent)).toEqual([
       '1Ben1 try',
       '2Anna (you)1312: 1 right · 2 wrong places2 tries',
     ]);
-    expect(screen.getByTestId('ranking-own').textContent).toBe(
+    expect(screen.queryByTestId('ranking-own')).toBeNull();
+    expect(document.querySelector('[data-sk-own]')?.textContent).toBe(
       '2Anna (you)1312: 1 right · 2 wrong places2 tries',
     );
   });

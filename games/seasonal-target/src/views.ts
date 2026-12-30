@@ -135,6 +135,7 @@ export const viewSchemas = {
   result: z
     .object({
       map: size,
+      feedbackMode: mode,
       target: cell.nullable(),
       targets: z.record(z.string(), cell).nullable(),
       guesses: guesses.result,
@@ -228,6 +229,7 @@ export const views: GameViews<StState, Secrets> = {
   },
   result: (state, secrets) => ({
     map: state.map,
+    feedbackMode: state.feedbackMode,
     target: secrets.mode === 'shared' ? cellOf(secrets.value) : null,
     targets:
       secrets.mode === 'individual'

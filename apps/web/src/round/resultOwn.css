@@ -10,7 +10,7 @@
  *                 standings in as many columns as the width holds (O213 M6), taking the rest,
  *                 never lower than their head and first three places (K138, @smg/ui RoomPanel
  *                 `floor`), scrolling inside where they do not fit, under their opaque head with
- *                 the viewer's own line pinned while their row is out of sight (O229); right,
+ *                 the viewer's own row held at the box's edge by the kit while out of sight (O229); right,
  *                 376 px, the next-round box.
  *                 What both views share stands without a view; the desktop's under its view mark here,
  *                 the phone's in ./resultOwnPhone.css, so neither undoes the other. The viewer's row in
@@ -31,10 +31,8 @@ html[data-sk-view='desktop'] .round-result--own {
   grid-template-rows: auto auto auto minmax(min-content, 1fr);
   /* The screen's scale (`--fit`, the kit's `useFitScale`, O111): 1 where the grid has the room. */
   gap: calc(var(--fit, 1) * 14px) calc(var(--fit, 1) * 20px);
-  /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
-     cutting its standings or reaching over the chat (sweep 47745000137); at 16 px it fits. */
-  /* Its scrollbar thin and shown on hover (K141, @smg/ui frameless.css). */
-  overflow-y: auto;
+  /* Where even the smallest scale does not fit (a 32 px root font), the kit marks this fitted root
+     `data-sk-fit="scroll"` and it scrolls as a whole, with its thin scrollbar (fit.css). */
 }
 
 :root[data-theme='dark'] .round-result--own {
@@ -72,11 +70,16 @@ html[data-sk-view='desktop'] .round-result--own .round-standings {
   grid-column: 1;
 }
 
-/* The next-round box fills its cells and never sets their height (size containment): the rows are the
-   game's reveal's and the standings' floor, and its pre-picks scroll inside it (O221). */
 html[data-sk-view='desktop'] .round-result--own > .next-round {
   grid-row: 2 / 5;
   grid-column: 2;
+}
+
+/* While the screen is fitted, the next-round box fills its cells and never sets their height (size containment):
+   the rows are the game's reveal's and the standings' floor, and its pre-picks scroll inside it (O221). Where the
+   kit marks the root `data-sk-fit="scroll"` the root scrolls as a whole and every pre-pick row shows: the box is
+   as high as its rows. */
+html[data-sk-view='desktop'] .round-result--own:not([data-sk-fit='scroll']) > .next-round {
   contain: size;
 }
 
@@ -99,8 +102,8 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
   background: color-mix(in srgb, var(--sk-color-surface) 72%, transparent);
 }
 
-/* The panel (./RoundStandings, @smg/ui RoomPanel): the shell keeps the padding and the head, its body scrolls with the rows,
-   and the kit's "More below" is the box's own bottom border (kit v0.60.4). A desktop (the reference
+/* The panel (./RoundStandings, @smg/ui RoomPanel): the shell keeps the padding and the head, its body scrolls with the rows
+   (the kit's scroll box). A desktop (the reference
    composition, N1): 10 px above and below (O207), at the screen's scale like the rest of this grid
    (`--fit`, O221). */
 .round-standings {
@@ -109,12 +112,6 @@ html[data-sk-view='desktop'] .round-result--own > .next-round {
 
 html[data-sk-view='desktop'] .round-standings {
   padding: calc(var(--fit, 1) * 10px) 18px;
-}
-
-.round-standings > .room-panel-body {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
 }
 
 .round-standings-head {
@@ -133,8 +130,11 @@ html[data-sk-view='desktop'] .round-standings-head {
   font-size: var(--sk-font-size-body);
 }
 
+/* The count is one phrase: the heading beside it wraps first ("22 player / s" at a 32 px root font on a phone). */
 .round-standings-head span {
+  flex: none;
   font-size: var(--sk-font-size-small);
+  white-space: nowrap;
 }
 
 .round-standings-rows {
@@ -152,8 +152,7 @@ html[data-sk-view='desktop'] .round-standings-rows {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
 }
 
-.round-standing,
-.round-standings-own {
+.round-standing {
   min-width: 0;
   display: flex;
   align-items: center;
@@ -165,18 +164,9 @@ html[data-sk-view='desktop'] .round-standings-rows {
   border-top: 1px solid var(--sk-color-border);
 }
 
-/* The desktop's rows, 5 px above and below (T367) at the screen's scale; the pinned own line, shown only
-   while the viewer's row is out of sight, 7 px. */
+/* The desktop's rows, 5 px above and below (T367) at the screen's scale. */
 html[data-sk-view='desktop'] .round-standing {
   padding: calc(var(--fit, 1) * 5px) 8px;
-  font-size: var(--sk-font-size-body);
-}
-
-html[data-sk-view='desktop'] .round-standings-own {
-  /* The pinned copy on this panel's ground: an image replaces the kit's wash (v0.65.2). */
-  background-image: linear-gradient(var(--sk-color-surface), var(--sk-color-surface));
-  padding: 7px 8px;
-  border-top: 1px solid var(--sk-color-border);
   font-size: var(--sk-font-size-body);
 }
 
@@ -194,16 +184,19 @@ html[data-sk-view='desktop'] .round-standings-own {
   overflow-wrap: break-word;
 }
 
+/* A number never breaks inside ("+1" stays one word). */
 .round-standing-round {
   flex: none;
   color: var(--sk-color-text-muted);
   text-align: right;
+  white-space: nowrap;
 }
 
 .round-standing-total {
   flex: none;
   font-weight: var(--sk-font-weight-strong);
   text-align: right;
+  white-space: nowrap;
 }
 
 html[data-sk-view='desktop'] .round-standing-round {
@@ -215,14 +208,12 @@ html[data-sk-view='desktop'] .round-standing-total {
 }
 
 /* The viewer: bold amber, the place and the round too. */
-.round-standing[data-own='true'],
-.round-standings-own {
+.round-standing[data-own='true'] {
   color: var(--own-amber);
   font-weight: var(--sk-font-weight-strong);
 }
 
-.round-standing[data-own='true'] > span,
-.round-standings-own > span {
+.round-standing[data-own='true'] > span {
   color: inherit;
 }
 

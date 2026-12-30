@@ -15,8 +15,13 @@
  *                 `--bd-*` and `--smg-scene-*` ones ./bunker.css's.
  * Spec:           docs/spec/02c-game-bomb-defusal.md §11.1; docs/spec/02-game-guess-the-number.md §12.1
  */
-/* The drawn bomb: the drawing with its tags, the warning stripe under it. */
+/* The drawn bomb: the drawing with its tags, the warning stripe under it. `--bd-tag-font` is a tag's font, the
+   kit's fitted small size (14 px at the least); `--bd-tags-h` the drawing's least height for a side's tags (see
+   .bd-art-room), which the room's height and the drawing's width are floored at. */
 .bd-art {
+  --bd-tag-font: var(--sk-fit-font-size-small, var(--sk-font-size-small));
+  --bd-tags-h: calc((var(--bd-rows, 4) - 1) * 1.2 * var(--bd-tag-font) / 0.59);
+
   position: relative;
   flex: 1 1 auto;
   display: flex;
@@ -64,10 +69,13 @@
 }
 
 /* The room the object leaves for the drawing, down to its floor: the fitted size (`--bd-room`, less
-   in a low window; a phone sizes the drawing by its width, below), never less than a side's tags need (each side's are spread
-   over 0.59 of the drawing's height, 1.6rem a tag: ./bombGeometry) nor than a drawing 9.6rem
-   wide, whose timer digits keep 14 px inside their box (5.5rem high). Its sides keep the room a
-   tag needs beyond the drawing's own margin (4rem; none on a phone, where a tag is its badge). */
+   in a low window; a phone sizes the drawing by its width, below), never less than a side's tags need nor than a
+   drawing whose timer digits keep 14 px inside their box (5.5rem high). A side's tags stand from the first cable's
+   point to the last one's, 0.59 of the drawing's height apart (./bombGeometry, BULGE), so the drawing is at least
+   (rows - 1) tags high over that share: a tag is one line of its own font (`--bd-tag-font`), which keeps its 14 px
+   when the fit shrinks everything else, so the floor is written in it, not in `--u` (a floor in `--u` let the tags
+   of an 8-wire bomb lie over each other in the result at 1279 x 663). Its sides keep the room a tag needs beyond the
+   drawing's own margin (4rem; none on a phone, where a tag is its badge). */
 .bd-art-room {
   --bd-room: calc(9 * var(--u, 1rem));
 
@@ -78,18 +86,19 @@
   justify-content: center;
   min-height: max(
     calc(var(--fit, 1) * var(--bd-room)),
-    calc(var(--bd-rows, 4) * calc(1.6 * var(--u, 1rem))),
+    var(--bd-tags-h),
     calc(5.5 * var(--u, 1rem))
   );
   padding-inline: calc(4 * var(--u, 1rem));
   container-type: size;
 }
 
-/* The drawing, as large as both sides of the room allow (the viewBox's 400 × 230). */
+/* The drawing, as large as both sides of the room allow (the viewBox's 400 × 230), and never narrower than its
+   tags' height needs: where the room is narrow, it reaches a few pixels into the tags' side room. */
 .bd-art-draw {
   position: relative;
   flex: none;
-  width: min(100cqw, 100cqh * 400 / 230);
+  width: max(min(100cqw, 100cqh * 400 / 230), var(--bd-tags-h) * 400 / 230);
   aspect-ratio: 400 / 230;
   container-type: inline-size;
 }
@@ -138,8 +147,10 @@
   padding: 0 calc(0.35 * var(--u, 1rem));
   translate: calc(1.6cqw + 2px) -50%;
   color: var(--smg-scene-ink);
-  font-size: var(--sk-fit-font-size-small, var(--sk-font-size-small));
-  line-height: 1.2;
+  font-size: var(--bd-tag-font);
+  /* 0.1 of its font lower than the 1.2 a tag gets in the drawing's floor (`--bd-tags-h`), so tags stacked at that
+     floor stand apart: at 1.2 they touched (0.1 px apart at 1280 x 630, one device pixel row shared at 1.5). */
+  line-height: 1.1;
   white-space: nowrap;
   background: var(--smg-scene-panel);
   border-radius: var(--sk-radius);

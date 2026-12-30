@@ -19,11 +19,17 @@ import { call, gameUrl, openHostConsole } from './stage.js';
 const WIRES = ['red', 'blue', 'yellow', 'green', 'white', 'black', 'orange', 'purple'];
 const turned = <T>(all: readonly T[], n: number): T[] => [...all.slice(n), ...all.slice(0, n)];
 
-// The player's n-th guess: unlikely to win, and never one already made.
-export const GUESSES: Readonly<Record<string, (n: number) => unknown>> = {
+// The player's n-th guess: unlikely to win, and never one already made. A Bomb Defusal guess cuts as many wires as the
+// round asks for (`cuts` of the player's view, the round state's `game`; without it the demo match's 6); a Safecracker
+// guess is as long as the code (`length` of that view, else 6).
+export const GUESSES: Readonly<Record<string, (n: number, view?: unknown) => unknown>> = {
   'guess-the-number': (n) => 3 + n,
-  safecracker: (n) => turned(['0', '1', '2', '3', '4', '5'], n % 6).join(''),
-  'bomb-defusal': (n) => turned(WIRES, n % 8).slice(0, 6),
+  safecracker: (n, view) =>
+    turned(['0', '1', '2', '3', '4', '5'], n % 6)
+      .slice(0, (view as { length?: number } | undefined)?.length ?? 6)
+      .join(''),
+  'bomb-defusal': (n, view) =>
+    turned(WIRES, n % 8).slice(0, (view as { cuts?: number } | undefined)?.cuts ?? 6),
   'seasonal-target': (n) => ({ x: 1 + n, y: 1 }),
   'mind-games': () => ({ choice: 'spring', hide: false }),
 };
@@ -33,6 +39,11 @@ const RESULT_MS = 20_000;
 interface MatchState {
   readonly round: { readonly id: string; readonly status: string } | null;
   readonly series?: { readonly rounds: number; readonly played: number } | null;
+}
+
+interface RoundTimes {
+  readonly status: string;
+  readonly endsAt: number | null;
 }
 
 // The day's case of a nightly run (O277): the hardest data stays, only the seed is the day's.
@@ -63,8 +74,12 @@ export async function startDemo(host: Page, game: string): Promise<string> {
   return /#\/match\/(\w+)/.exec(host.url())?.[1] ?? '';
 }
 
+// A control the host's console does not show (the round already over) fails the move in this
+// time instead of waiting for good.
+const CLICK_MS = 15_000;
+
 export async function hostClicks(host: Page, control: string): Promise<void> {
-  await (await openHostConsole(host)).getByTestId(control).click();
+  await (await openHostConsole(host)).getByTestId(control).click({ timeout: CLICK_MS });
 }
 
 // Guesses until `done` says the match is over; a refusal (no open round, a cooldown) is no fault.
@@ -89,9 +104,33 @@ async function guessing(player: Page, code: string, game: string, done: () => bo
   }
 }
 
+// Waits for the round's result on the driver's page. The round ends at its own `endsAt` (the
+// match's settings); the page shows the result when its load of the end answers, which a busy
+// round end (a dozen watched pages on one dev server) lets take tens of seconds (the client waits
+// `LIVE_LOAD_TIMEOUT_MS` for it, apps/web live/retry). So it waits for the page, and says so in
+// the log when the result came later than the result's pause after the round's end; the played
+// match's own limit ends the wait for a page that never shows it.
+async function untilResult(host: Page, code: string): Promise<void> {
+  const result = host.getByTestId('result').first();
+  let endsAt: number | null = null;
+  for (;;) {
+    if (await result.isVisible()) break;
+    const match = await call<MatchState>(host, `/matches/${code}`);
+    const id = match?.round?.id;
+    const state = id === undefined ? null : await call<RoundTimes>(host, `/rounds/${id}/state`);
+    endsAt = state?.endsAt ?? endsAt;
+    await host.waitForTimeout(2_000);
+  }
+  const late = endsAt === null ? 0 : Date.now() - endsAt;
+  if (late > RESULT_MS)
+    console.log(
+      `${code}: the driver's page showed the result ${String(Math.round(late / 1000))} s after the round's end`,
+    );
+}
+
 // A guess game: its one round to the end, the next round's start, then the match closed.
 async function twoRounds(host: Page, code: string): Promise<void> {
-  await host.getByTestId('result').first().waitFor({ timeout: 300_000 });
+  await untilResult(host, code);
   await host.waitForTimeout(RESULT_MS);
   await hostClicks(host, 'create-start');
   await host.waitForTimeout(RESULT_MS);

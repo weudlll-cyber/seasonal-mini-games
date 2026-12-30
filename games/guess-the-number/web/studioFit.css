@@ -8,7 +8,8 @@
  *                 1280 × 720, the page scaled as a whole): the ranking 28.5 rem wide; the LED panel
  *                 puts the number, its answer and the heat bar on one line, the comment under
  *                 them. Nothing is hidden or cut, the text keeps the kit's floors. A phone has
- *                 thin padding, and the heat bar beside the LED panel's title.
+ *                 thin padding, and the heat bar beside the LED panel's title where both fit on one
+ *                 line, else under it.
  * Spec:           docs/spec/02-game-guess-the-number.md §12.1
  */
 /* The ranking 28.5 rem wide in the picture (the frame's 26): the bust before each name (O212 K2)
@@ -38,8 +39,10 @@
   }
 }
 
-/* A phone (390 × 844): the same thin padding, and the heat bar beside the LED panel's title, so
-   the object stays low enough for "Just in" there too. */
+/* A phone (390 × 844): the same thin padding, and the heat bar beside the LED panel's title where
+   both fit on one line, so the object stays low enough for "Just in" there too. Where they do not
+   (large text), the heat bar goes under the title: a line that wraps, never a column that squeezes
+   the title to one letter per line (its heading breaks anywhere, @smg/ui base.css). */
 html[data-sk-view='phone'] .gtn-facts,
 html[data-sk-view='phone'] .gtn-led,
 html[data-sk-view='phone'] .gtn-justin {
@@ -47,8 +50,8 @@ html[data-sk-view='phone'] .gtn-justin {
 }
 
 html[data-sk-view='phone'] .gtn-led:has(.gtn-led-heat) {
-  display: grid;
-  grid-template-columns: repeat(2, auto);
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   column-gap: 0.75rem;
@@ -58,10 +61,8 @@ html[data-sk-view='phone'] .gtn-led:has(.gtn-led-heat) > .gtn-led-body {
   display: contents;
 }
 
-html[data-sk-view='phone'] .gtn-led-body > .gtn-led-heat {
-  grid-area: 1 / 2;
-}
-
+/* The number and the comment each take a whole line, after the title and the heat bar. */
 html[data-sk-view='phone'] .gtn-led-body > :not(.gtn-led-heat) {
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
+  order: 1;
 }

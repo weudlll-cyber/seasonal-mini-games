@@ -9,24 +9,32 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 
 ## Seen at the owner's windows, not closed
 
-- Guess The Number, Just in box at 390 x 844: 80 px, 78 px flipped (`signJumps`).
-- Guess The Number, phone round: 2 of the first 3 ranking rows in sight (the player's pinned copy covers one).
 - Mind Games, 390 x 844: a season icon in flight lies over a count for a moment (`coveredParts`).
 - Mind Games, 1280 x 630: the rotated seat names at the foot of the ring cross with 31 seats (the ring's design).
 - Mind Games, feed note "All N players are in" and whether a switch's coin should leave its card.
+- Accepted, the kit's fallback (2026-12-30): at 1024 x 600 @1.5 four game screens scroll at the fit's floor, scale 0.6, and the kit's `fitScrolls` probe (K168) reports them: Bomb Defusal's round for the host (`div.round-stage`, 0.6); Bomb Defusal's room result with "Fairness proof" opened (`RoomResult.tsx:171`, 0.65 closed, 0.6 opened); Seasonal Target's room result with the proof opened (same line, 0.93 closed, 0.6 opened); Mind Games' own result (`ResultScreen.tsx:69`; 0.6 and scrolling in the picture run's match, 0.7 without scrolling in a second one, the night run's had two winning seasons). Opening the proof changes the `open` attribute, which the kit's fit does not observe (`dist/fit.js:62-64`: child list and text only), so the scale stays until another change asks for a fit; the screen scrolls either way, the proof does not fit at 0.6.
+- Played match, standalone (`SMG_PLAY_MODE=standalone`): the driver waits for its own page to show the result and logs how late it came (`e2e/play/driver.ts`). The match phase `final` (`[data-testid="match-summary"]` on the host page) never came for Safecracker, Guess the Number and Mind Games, and Guess the Number showed its result 81 s late: taken as the effect of the next row (every push makes every page reload). The test's limit of `e2e/play.spec.ts` follows the games in the run (one game's limit times the games).
+- Live loads: every push makes every page reload the whole match or round state. Every room frame makes every page reload the whole round state 250 ms later (`apps/web/src/live/useRound.ts:52`, `:159`); every "match changed" makes every page reload the whole match (`useMatch.ts:67-69`), about 12 sequential queries (`apps/server/src/http/routes/matchDetails.ts:75-119`) on a pool of 10 (`apps/server/src/db/pool.ts:27`); the load grows with actions x pages and at a round end every page loads both at once. The mitigations compensate for it (`gateway.ts:92-96` one "match changed" a second, `oneAtATime`, `LIVE_LOAD_TIMEOUT_MS` 30 s in `retry.ts:24-29`, whose comment records 15 pages / 29 bots / no result in 120 s). Observed effects: Guess the Number's result 81 s after the round end and Mind Games' missing `final` phase in the standalone played match (round 2 created about 215 s late, `series.played` 100 s after the round end). Predates the kit adoption. Rebuild on its own branch (`fix/live-loads`) after the kit tag; a trace for the rebuild is built on `fix/live-loads` if needed.
+- Screen bench (decided 2026-12-29): the kit provides a harness that renders a game's screen from a recorded state at the owner's windows and the phone with large font, photographed and probed in seconds without server, database or bots. Mini Games supplies its states, recorded once from a real played match, with a check that fails when the server's view types change. The played match stays the one final proof. Order: after the v0.68.0 tag in the kit; in Mini Games after the live-loads rebuild. No Mini Games-only showcase.
+- Seasonal Target, steps and "(you)" move to a second line in the own row of Match standings (O214 N4, O246): the own row is 53.9 px against 31.6 px at 390 x 844. By design; the demo gives every member 3 steps.
+- Scene ranking, phone 412 x 915 at DPR 2.625, root font 16 px: at the held own row's bottom-left corner the ink of the row that scrolls under it shows outside the row's 14 px radius, because the kit's plate is the row's own shadow of 4 px (`scroll-box.css:234-238`) and the corner's cutout is 5.8 px deep; clean at 32 px. Kit finding, nothing worked around (picture `reports/kit-corners/font16-bottomleft-x8.png`).
 
-## With the kit rebuild (DECISIONS O317, O319)
+## Expected, not owner questions
 
-- Guess The Number result room scrolls by 1 px at 1279 x 663 at 1.5 (`scrollHeight` 429, `clientHeight` 428): the kit lets the parts reach a pixel short of its box while the room stands 2 px short. The fix of 2026-12-24 was reverted (it cut the closest room by 32 px at 1280 x 720). Checked again when the kit's rebuilt fit core is adopted.
+- The phone result scrolls with the held own row at the page edge (K261, kit rule).
+- The grey band above a held own row (kit `scroll-box.css:261-275`) shows while a row is partly hidden under it; with the row at its own place at the list end it is 0. Kit design.
+- Seasonal Target's phone hint fills the first screen at the 32 px root font (large text on a phone; the page scrolls).
+- Mind Games' result at 1024 x 600 scrolls 5.6 px over at the 0.6 floor with the held own row (K261): the kit's designed fallback, the screen scrolls as a whole there. 1024 x 600 is not an owner window and the result is not the game screen. Nothing changed.
+- Decided by the planner: `scrollbar-gutter: stable` (`shell.css:18-22`) stays, so a page does not jump when its scrollbar comes and goes.
+- Decided by the planner: the Mind Games Log button stays where O97 declares it.
 
 ## Nightly findings
 
 - Browsers #49 (run 51710525215, 2026-12-25), one failure, STAYED from #48: Firefox journey 38 (`e2e/mindGames.spec.ts:229`, step `firefox-timing`), `bandClear` at the phone size after the resize (line 277; the same check at 1280 x 720, line 269, passes): "the flight band covers nothing" got four `mg-choice`, the same four on both nights, so not a flake. The workflow kept no trace, so the cause is open between a test that reads before the scene has changed to `phone` in Firefox (c) and the kit's scene marks (b); the trace fix is branch ci/browsers-keep-traces (each step writes to its own folder under test-results); two manual runs on it, 51798032822 and 51803745991 (2026-12-25), were both green, so journey 38 passed and no trace exists yet: class still open, to decide read the trace of the next failing night (test-results/firefox-timing in the artifact). GONE: WebKit journey 22 (`e2e/target.spec.ts:177`, green in #48 and #49) and Firefox journey 9 (the axe crash). Noise, no failure: `scheduler tick failed: database "smg_test" does not exist` in the log.
-- Sweep #130 (run 51717593593, 2026-12-25), red since 2026-12-18; the same five games fail as in #129 (51501105757), 129 vs 130 findings: Guess The Number 9/11, Safecracker 47/47, Bomb Defusal 38/39, Seasonal Target 9/9, Mind Games 25/23. Two findings are in the owner's phone window 390 x 844 (Guess The Number [cooldown] svg.round-ring-check under the sign, class d; Mind Games li.sk-phase over the info line, with the kit chain since 2026-12-25), and both must be closed before the owner's test. The owner's windows are 1280 x 630 and 1279 x 663 at DPR 1.5 and 390 x 844 (DECISIONS O248). By class:
-  - d (list and fit behaviour the kit's rebuild replaces, O319; every one is a part "under the sign" of a `sk-scroll-box`, a fitted screen that scrolls, or "too few in sight"), STAYED: Guess The Number `[cooldown] svg.round-ring-check` under the sign at 1280 x 720, 390 x 844, 1280 x 759 (32 px); Safecracker `li.sc-ring-digit` under the sign (about 43 rows, 5 windows at 32 px) and `round-ring-check` at 900 x 901; Bomb Defusal `svg.bd-svg`, `span.bd-art-timer`, `span.bd-art-name`, `span.bd-colon` and `round-ring-check` under the sign; Seasonal Target `span.smg-mark-tag` under the sign (1024 x 600 to 1279 x 663), "fitted screen scrolls" and "too few in sight (O209)" at 1024 x 600 16 px; Mind Games `label.mg-hide` and its input under the sign (1920 x 950 and, new places, 1280 x 720 and 1024 x 600 at 16 px). NEW: Guess The Number result `svg.smg-fig-crown` (row 1 of `room-panel-body`) under the sign at 1920 x 950 32 px and 1024 x 600 16 px, the same mechanism, its row now is the first. GONE: Mind Games waiting room "the sign's words outside their strip" at 1280 x 720 16 px; Safecracker `sc-ring-digit` in the docked screen at 390 x 844.
-  - a (Mini Games cause, CSS, so only reported): Bomb Defusal `span.bd-chip-name` "yellow" cut by `li.bd-slot` (overflow hidden, "fit none yet") at 16 px in six windows, 14 findings, STAYED.
-  - a or b, not decided (CSS; the report names both parts): Mind Games phone and 899 to 900 px: the kit's `li.sk-phase` lies over our info line (`button.sk-panel.round-line`, `p.mg-line`) at 320 x 568, 390 x 844, 899 x 700, 900 x 901, STAYED; waiting room at 320 x 568 32 px: the chat dock's Send over the `footer.build-badge`, STAYED.
-  - not decided: "the page scrolls sideways" at 1920 x 950 32 px in all four other games (one finding each, STAYED); the message names no element, so it is the shared page, not one game.
+- Sweep #130 (run 51717593593, 2026-12-25), red since 2026-12-18; the same five games fail as in #129 (51501105757), 129 vs 130 findings: Guess The Number 9/11, Safecracker 47/47, Bomb Defusal 38/39, Seasonal Target 9/9, Mind Games 25/23. Two findings are in the owner's phone window 390 x 844 (Guess The Number [cooldown] svg.round-ring-check under the sign, class d; Mind Games li.sk-phase over the info line, closed since the fix of the phone stage), and both must be closed before the owner's test. The owner's windows are 1280 x 630 and 1279 x 663 at DPR 1.5 and 390 x 844 (DECISIONS O248). By class:
+  - d (list and fit behaviour the kit's rebuild replaces, O319; every one is a part "under the sign" of a `sk-scroll-box`, a fitted screen that scrolls, or "too few in sight"), STAYED: Guess The Number `[cooldown] svg.round-ring-check` under the sign at 1280 x 720, 390 x 844, 1280 x 759 (32 px); Safecracker `li.sc-ring-digit` under the sign (about 43 rows, 5 windows at 32 px) and `round-ring-check` at 900 x 901; Bomb Defusal `svg.bd-svg`, `span.bd-art-timer`, `span.bd-art-name`, `span.bd-colon` and `round-ring-check` under the sign; Seasonal Target `span.smg-mark-tag` under the sign (1024 x 600 to 1279 x 663), "fitted screen scrolls" and "too few in sight (O209)" at 1024 x 600 16 px; Mind Games `label.mg-hide` and its input under the sign (1920 x 950 and, new places, 1280 x 720 and 1024 x 600 at 16 px). NEW: Guess The Number result `svg.smg-fig-crown` (row 1 of `room-panel-body`) under the sign at 1920 x 950 32 px and 1024 x 600 16 px, the same mechanism, its row now is the first. GONE: Mind Games waiting room "the sign's words outside their strip" at 1280 x 720 16 px; Safecracker `sc-ring-digit` in the docked screen at 390 x 844. Check in the pictures of the kit 0.68.0 branch.
+  - a or b, not decided (CSS; the report names both parts): Mind Games phone and 899 to 900 px: the phase strip over the info line is closed (the phone stage is the fitted root and the page grid's own item, so the kit gives its row its content; measured at the five Sweep windows, no overlap); waiting room at 320 x 568 32 px: the chat dock's Send over the `footer.build-badge`, STAYED. Check in the pictures of the kit 0.68.0 branch.
+  - not decided: "the page scrolls sideways" at 1920 x 950 32 px in all four other games (one finding each, STAYED); the message names no element, so it is the shared page, not one game. Check in the pictures of the kit 0.68.0 branch.
   - No finding is class c, and none is sure to be a kit fault, so none is sent to the kit; the sideways scroll and the strip over the info line go to the kit once the element is named.
 
 ## Dependencies
@@ -53,10 +61,8 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 ### Owner's word
 
 - S01-1, S01-2, S01-3: decisions collected by the kit planner (`.claude/hooks/command-guard.mjs`, `.claude/settings.json`; S01-1 left as an owner decision).
-- S01-7, S01-9, S03-2, S07-21, S08-12, S10-5, S01-8: duplication or patch rows whose cure changes shared shapes or the look; the owner decides which copy is the one.
+- S01-7, S07-21: duplication rows whose cure changes shared shapes or the look; the owner decides which copy is the one.
 - S02-9: embed sandbox on a same-origin host is an unsupported setup, not a defect; a decision.
-- S02-10: ship the real common-password list or drop the ten entries.
-- S02-11: the legacy SHA-256 recovery lookup stays until the owner says no stored code is plain (K27).
 - S03-7: merging `BotPlan` and `BotDraws` changes every seeded Quick Test move.
 - S03-9: `/metrics` fail-open changes the scraper setup; an operations decision.
 - S03-11 (a): public rate limits are their own job. (c) is standalone only (`openRounds.ts:63`; website mode requires `SMG_PUBLIC_URL`, `env.ts:182`).
@@ -78,7 +84,7 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 ### Migration or stored data
 
-- S02-13: a migration drops `ip_prefix`.
+- S02-13: a migration drops `ip_prefix`. The same migration may cut the whole addresses of rows written before `storedAddress` (audit log `ip`, abuse signal `detail`) to their /24 or /48.
 - S03-8: a comment in the immutable migration 0015.
 - S04-23: the view `smg.counted_round_results` needs a migration.
 - S05-1 rest: the `special` value stays in the CHECK of `scheduled_actions.kind`.
@@ -92,10 +98,9 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 - S01-10: the table still copies each heading into `data-label` from the DOM; handing labels to the cells changes every page's cells.
 - S01-11: three integration forms repeat safeParse, issueText, the api call and failureText; the provider body is built twice; RoomsPanel's word-list textarea lacks `admin-textarea` (visible).
-- S01-12: the `.admin-diff` class name. S08-9: `sk-btn` may change the look. S08-18: e2e reads `data-cooldown-ms`.
+- S01-12: the `.admin-diff` class name. S08-18: e2e reads `data-cooldown-ms`.
 - S09-3, S18-5, S24-2: CSS copies. S08-13, S09-2, S09-12, S14-6, S17-10, S19-11, S20-13, S24-1: CSS numbers (S20-13 and S24-1 are the `--art-*` tokens named by value).
 - S09-10, S10-4, S19-7, S19-9, S20-7, S23-7, S24-4: CSS or motion patch-on-patch.
-- S10-14: `--sk-bg` and `--sk-text` are no token here; the crash screen's colours would change.
 - S17-9: moving `stage.css` to `index.ts` changes the cascade and one beam.
 - S18-4: the coin pixels mirrored in CSS and `LABEL_ROOM`. S19-8: JSX and CSS, waits for S19-4.
 - S09-11: the kit removes `data-sk-view` when nothing reads it.
@@ -103,12 +108,13 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 ### Kit
 
 - S07-5 follow-on (O324): the games' own input message lines (gtn-message, bd-message, mg-refusal and the others) take the kit's message block with the B1 block round, kit v0.68.0 or later. The web's `Problem` in `components/fields.tsx` stays as it is.
-- S05-13 and S11-9 (owner decision 2026-12-25): the kit drops the legacy recovery-code hash and gets the address-prefix helper; Mini Games adopts both with that kit version, no game change before.
+- With the B1 block round (kit v0.68.0 `useAction`, `Confirm`, `ActionMessage`, `LoadState`; no interim code): S01-9 (the Abuse page's Suspend asks for the Accounts page's confirmation, its effect sentence and required reason, `apps/admin/src/abuse/AbusePage.tsx`), S01-8 (a failed load or write on the admin pages shows a sentence: `AbusePage.tsx`, `integration/useListed.ts`, `seasons/SeasonsPage.tsx`), S08-12 (one action helper for the seven places that turn a refusal into words; a refused "Start now" and the website switch then say their cause: `match/SeriesStatus.tsx`, `EndMatch.tsx`, `JoinLeave.tsx`).
+- With the account module (step 5), owner decision 9: S02-10 (a real list of common passwords in place of the ten entries of `apps/server/src/auth/password.ts`; the set of refused passwords changes).
 - S07-3: (a) the sandbox string is kit decision K17; (b) and (c) are not reachable (`packages/contracts/src/settings/platform.ts:201` allows only `^https://`).
-- S02-8 rest: moving the linked-account code into the kit. S17-6: the CSS height cap beside the kit's `useWholeItems`. S24-6: the kit has no width hook for `useBox`. S07-18: the leaderboard neighbourhood keeps its own effect, because the kit's `useApiGet` clears its answer on each request (kit `dist/react/useApiGet.js:41-43`); `useMatch`, `games.ts` and `ExportData` are not loads of that kind.
+- S02-8 rest: moving the linked-account code into the kit. S24-6: the kit has no width hook for `useBox`. S07-18: the leaderboard neighbourhood keeps its own effect, because the kit's `useApiGet` clears its answer on each request (kit `dist/react/useApiGet.js:41-43`); `useMatch`, `games.ts` and `ExportData` are not loads of that kind.
 - S04-17, S14-4, S20-12: webhook sealing, room and bomb-art colours the kit or a shared package already offers.
 - Layouts, with the kit rebuild (O319, no layout work before): S08-1, S09-1, S10-1, S11-12, S13-5, S18-6, S19-1; and S08-8, S17-11, S23-9 (patch-on-patch that waits for the kit).
-- Ranking components, seven copies, and the `data-sk-own-pin` copies in e2e (the list change waits for the rebuild): S08-4, S09-7, S12-7, S13-4, S19-19, S23-2.
+- Ranking components, seven copies (the list change waits for the rebuild): S08-4, S09-7, S12-7, S13-4, S19-19, S23-2.
 - Jobs the kit should do, never a workaround here (40): S01-17, S03-20, S04-4, S05-4, S06-4, S07-1, S07-2, S07-9, S07-10, S07-13, S07-15, S07-22, S08-6, S08-7 (`dockedResult.test.ts` stays until its selectors are simplified), S08-14, S08-16, S09-8, S09-9, S09-15, S10-2, S10-12, S12-8, S14-1, S14-2, S14-5, S14-10, S17-7, S18-7, S19-10, S19-16, S20-5, S20-6, S21-4, S21-5, S23-3, S23-4, S23-11, S23-12, S24-5, S24-7.
 
 ### Only CI, a load run or a played match proves it
@@ -119,7 +125,7 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 - S06-5 rest: the tool ports and the two vite-build copies (separate toolchains).
 - S12-11 rest: 899 px in `flightProbe.ts` runs inside the page. S13-7 rest: ports 3965 and 4410, `sweepMatches.ts` pacing, flight times of `mindGamesFlights.spec.ts`.
 - S13-1 rest: `play/stage.ts call` and `play.ts call` are two transports with different refusals; `account.spec.ts` and `accountDeletion.spec.ts` repeat the session and CSRF fetch.
-- S13-12: still open. The 300 ms pause before the click in `mindGamesCards.spec.ts` (`clickIn`) cannot become a state wait: a "card holds still" poll failed in CI (journey 45, the first counts arrive after the poll agrees), so the pause stays. Also: `mindGamesDelay.spec.ts` 19.5 s wait (a probing choice would itself be accepted while the time is open), `mindGamesLastMove.spec.ts` first-switch wait (the clock is what the journey tests), the 1 s absence wait of `mindGamesCards.spec.ts`, the 1.5 s pause of `mindGames.spec.ts:140`, the 3 s waits of `embed.spec.ts:151` and `targetTags.spec.ts:44`, the poll intervals of `play.ts` and `play/driver.ts`.
+- S13-12: still open. The 300 ms pause before the click in `mindGamesCards.spec.ts` (`clickIn`) cannot become a state wait: a "card holds still" poll failed in CI (journey 45, the first counts arrive after the poll agrees), so the pause stays. Journey 45 at 390 × 844 (clicks on a card) and journey 38's band check at 390 × 844 (`bandClear`, "the flight band covers nothing", received `round-row`) fail on the kit 0.68.0 branch (CI runs 52131155209, 52152292812, 52156578092, 52171804003, 52184232636, 52189287429, 52190425500 of PR 120, 52236058384 (job 161534661495) and 52239737696 (job 161546387251, both journeys); green on 6382ff94, 99e45660, f6125357 and the earlier pin 03d0805; master green). Cause proven (kit finding KF-14, no game fix): the kit's `scroll-box.css:149-158` (`html[data-sk-view='phone'] .sk-docked-main .sk-scroll-box:not([data-sk-fit-scale] *)`, `!important`, `contain: none`) makes the round log (`.round-log-box.sk-list-rest`, outside any fitted screen) show every row and undoes the size containment of `.sk-list-area > .sk-list-rest` (`scroll-box.css:282-287`), so the log asks for all its rows and the grid row `minmax(0, max-content)` of the stage (`roundSplit.css:235`) gives way: at 390 × 844 `.mg-main` (fit `scroll`, scale 0.6) shrinks from 217 to 20 px as the delayed rows arrive while its table stays 254 px (card frame 206 to 401 px), so a card's lower part lies under the log's head (a click there opens the Log panel) and in the reveal the band's rect lies over a round row. Reproduced on a local stack (journey 45 fails at "spring clicked at its middle" after the same shrinking, journey 38 passes by 13 px). `fitDone` (waiting for `data-sk-fit-pending`) was not causal and is removed. Also: `mindGamesDelay.spec.ts` 19.5 s wait (a probing choice would itself be accepted while the time is open), `mindGamesLastMove.spec.ts` first-switch wait (the clock is what the journey tests), the 1 s absence wait of `mindGamesCards.spec.ts`, the 1.5 s pause of `mindGames.spec.ts:140`, the 3 s waits of `embed.spec.ts:151` and `targetTags.spec.ts:44`, the poll intervals of `play.ts` and `play/driver.ts`.
 - S21-1: one digest for the three PostgreSQL pins changes the production image (O267) and needs a registry lookup nothing here can do.
 - S21-8: the L5 load driver reusing `storm.mjs` (runs its main on import; a load run is the only proof). S21-9: `SPECTATORS` and `WORKERS` differ per script; not run.
 - S21-14 rest: the port in `compose.yml`, `Caddyfile`, `compose.website-nginx.yml` and the examples is text of those files.
@@ -130,8 +136,8 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 ### Reason not yet written (read the finding before the next piece)
 
-- Two mechanisms: S08-10 (a chat mode `panel` no game sets), S09-4, S10-7, S10-13 (three ways to set the height of `#root`), S18-9, S20-2, S23-10.
-- Other: S04-9, S18-8.
+- Two mechanisms: S08-10 (a chat mode `panel` no game sets), S09-4, S10-13 (three ways to set the height of `#root`), S18-9, S23-10.
+- Other: S18-8.
 
 ## Needed from the website repository
 
@@ -145,7 +151,6 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 ## Open after the fixes of 2026-12-25
 
-- Kit: the kit's API client sends requests with no timeout (seasonal-kit v0.67.6 src/apiClient.ts:67-97); a request that never answers would leave Mind Games' pre-pick note on "Saving..." forever. Latent, never observed. Reported to the kit by the main Plan chat on 2026-12-25; nothing to build in Mini Games.
 - Settings: since fix/settings-defaults-validation, a settings document whose stored defaults already fail the game's own rule refuses every further save until that field is fixed (the refusal names the field). Nobody has checked whether any stored document is in that state.
 
 ## Later games (roadmap only, DECISIONS O2)

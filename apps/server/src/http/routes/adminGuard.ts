@@ -10,13 +10,15 @@
  *                 (`features.twoFactor`, ./twoFactor: 403 AUTH_2FA_REQUIRED without a confirmed
  *                 factor, AUTH_STEP_UP_REQUIRED without a check in the last 10 minutes, Bingo
  *                 05 §3); otherwise give the route the actor its audit entry is written for
- *                 (account, roles, permissions, request id, address).
+ *                 (account, roles, permissions, request id, address as its /24 or /48).
  *                 `permittedWith` adds the parse of the request's input (400 VALIDATION_FAILED).
- * Depends on:     fastify, zod, @smg/application (AuditActor), ./refusals
+ * Depends on:     fastify, zod, @seasonal/kit/server (storedAddress), @smg/application
+ *                 (AuditActor), ./refusals
  * Used by:        every admin route (./admin*, ./seasons, ./leaderboards, the chat moderation
  *                 routes), ./matches, ./twoFactor (actorOf)
  * Spec:           docs/spec/05-security-threat-model.md §1, §8; Bingo 05 §3
  */
+import { storedAddress } from '@seasonal/kit/server';
 import type { AuditActor } from '@smg/application';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
@@ -103,6 +105,6 @@ export function actorOf(
     roles: s.roles,
     permissions: s.permissions,
     requestId: request.id,
-    ip: request.ip,
+    ip: storedAddress(request.ip),
   };
 }

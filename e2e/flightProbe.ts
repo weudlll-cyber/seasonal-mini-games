@@ -52,6 +52,8 @@ export interface ProbeResult {
 // Moments of the flight, as shares of it.
 const MOMENTS = [0.05, 0.2, 0.3, 0.5, 0.65, 0.9];
 const PAIR_MS = 1_000;
+// How long a coin marked gone may take to finish fading under a loaded page (its fade is 150 ms).
+const FADE_WAIT = 1_500;
 // The platform's phone layout (games/mind-games/web/FlightBand PHONE).
 const PHONE = '(max-width: 899px), (orientation: portrait)';
 const keyOf = (name: string): string => name.toLowerCase();
@@ -141,8 +143,27 @@ function replaced(p: Probe, wave: readonly Element[], at: number): void {
     if (t >= at || !cards.has(f.getAttribute('data-to'))) continue;
     if (age < fly + 50 || age > standEnd - 50) continue;
     p.out.replaced += 1;
-    if (opacity(f) > 0.05)
-      bad(p, 'standing', `a coin into ${f.getAttribute('data-to') ?? ''} stays beside a newer one`);
+    // Judged once the coin has faded, not at a fixed moment: it is marked gone by the wave's land timer
+    // and a render of its own (a task apart from the band's, which a loaded page delays past the 80 ms
+    // a fixed read allowed: two CI runs failed it, once each, with one coin judged). So: wait, up to FADE_WAIT, until it
+    // is marked and its animations have finished (or it is out of the band); a coin never marked, or
+    // still opaque then, is the fault.
+    const started = performance.now();
+    const judge = (): void => {
+      const done = !f.isConnected || f.getAttribute('data-gone') === 'true';
+      const idle = !f.isConnected || f.getAnimations().every((a) => a.playState === 'finished');
+      if (!(done && idle) && performance.now() - started < FADE_WAIT) {
+        window.setTimeout(judge, 50);
+        return;
+      }
+      if (opacity(f) > 0.05)
+        bad(
+          p,
+          'standing',
+          `a coin into ${f.getAttribute('data-to') ?? ''} stays beside a newer one`,
+        );
+    };
+    judge();
   }
 }
 
@@ -236,7 +257,7 @@ export function probeScript(times: Times, visible: boolean): string {
   ];
   return [
     '(() => {',
-    `const MOMENTS = ${JSON.stringify(MOMENTS)}, PAIR_MS = ${String(PAIR_MS)};`,
+    `const MOMENTS = ${JSON.stringify(MOMENTS)}, PAIR_MS = ${String(PAIR_MS)}, FADE_WAIT = ${String(FADE_WAIT)};`,
     `const PHONE = ${JSON.stringify(PHONE)};`,
     `const r1 = ${r1.toString()}, keyOf = ${keyOf.toString()};`,
     ...[...parts, names, overstay, measure, replaced, removed, onRender, install].map((f) =>

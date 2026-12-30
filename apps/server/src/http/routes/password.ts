@@ -13,6 +13,7 @@
  */
 import { type RateLimiter, type SessionEnds } from '@seasonal/kit/server';
 import type { FastifyInstance } from 'fastify';
+import { limitKey } from '../clientAddress.js';
 import { signInRequired, tooMany } from './refusals.js';
 import { z } from 'zod';
 
@@ -32,7 +33,7 @@ export function registerPasswordChange(
   app.post('/api/v1/me/password', async (request, reply) => {
     const s = request.session;
     if (s === null || s.accountId === null) return signInRequired(reply);
-    if (!limit.take(`${s.accountId}|${request.ip}`).allowed) {
+    if (!limit.take(`${s.accountId}|${limitKey(request.ip)}`).allowed) {
       return tooMany(reply);
     }
     const parsed = body.safeParse(request.body);

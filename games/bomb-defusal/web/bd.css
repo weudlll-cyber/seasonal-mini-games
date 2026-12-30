@@ -117,10 +117,13 @@ html[data-sk-view='phone'] .bd-help {
 }
 
 /* One row at 100 % text (the basis is 0); with larger text a slot asks for the room its colour
-   name needs, and the slots take a second row (journey 47). */
+   name needs, and the slots take a second row (journey 47). Never narrower than its number and
+   colour name (min-content: as a box that clips, its automatic minimum would be 0), so a slot
+   beside the actions on a desktop no longer cuts "yellow" to "yell"; a slot that does not fit
+   takes the next row. */
 .bd-slot {
   flex: 1 1 calc((calc(1 * var(--u, 1rem)) - 16px) * 10);
-  min-width: 0;
+  min-width: min-content;
   min-height: var(--sk-hit-target);
   display: flex;
   border-radius: var(--sk-radius);

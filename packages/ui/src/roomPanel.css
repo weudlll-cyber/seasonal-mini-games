@@ -1,29 +1,26 @@
 /*
  * @file   packages/ui/src/roomPanel.css
  * @module ui
- * @brief  The panel of ./RoomPanel: a shell and a body that scrolls, with the kit's "More below".
+ * @brief  The panel of ./RoomPanel: a shell and a body that scrolls, the kit's scroll box.
  *
- * Responsibility: round 15, rule a (K127, K135). The shell does not scroll; its body does, and the kit's sign
- *                 (@seasonal/kit scroll-box.css, since v0.60.4 the box's own bottom border) says that more lies below.
- *                 The panel has no strip, colour or guard of its own (rounds 15 to 18). A table's head marked
- *                 `data-pin="top"` is pinned to the body's top edge, the viewer's pinned row in it (the kit's `data-sk-own-pin`).
+ * Responsibility: round 15, rule a (K127, K135). The shell does not scroll; its body does (the kit's scroll box, its foot
+ *                 shadow and the viewer's own row, `data-sk-own`, held at its edge). The panel's ground is the flat colour
+ *                 the list stands on (`--sk-list-ground`). A table's head marked `data-pin="top"` is pinned to the
+ *                 body's top edge; its rows set `--sk-own-top` where they need it.
  * Used by:        ./RoomPanel
  * Spec:           docs/spec/02-game-guess-the-number.md §9
  */
+/* The list stands on the panel's ground, which the kit's held own row and foot shadow take. Set on the shell, so a
+   caller's class on the panel (Mind Games' veil on the result's standings) gives its own ground to the body. */
 .room-panel {
   display: flex;
   flex-direction: column;
+  --sk-list-ground: var(--smg-scene-panel, var(--sk-color-surface));
 }
 
 .room-panel-body {
   flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
-}
-
-/* An area that ends with a list (`area`, ./RoomPanel): the body is not a scroller, the list inside it (`rest`) is. */
-.room-panel-body.sk-list-area {
-  overflow: visible;
 }
 
 /* A floor in rows (`floor`, ./RoomPanel): on a desktop the panel's height comes from its cell, never
@@ -42,8 +39,7 @@ html[data-sk-view='desktop'] .room-panel[data-floor='rows'] {
 }
 
 /* A head marked `data-pin="top"` (a table's, or the standings' head) stays at the body's top edge while the rows scroll
-   under it. A row the caller puts in the head (the viewer's own, `data-sk-own-pin`, the kit's) lies above the
-   rows, so it covers none. */
+   under it. */
 .room-panel-body [data-pin='top'] {
   position: sticky;
   top: 0;

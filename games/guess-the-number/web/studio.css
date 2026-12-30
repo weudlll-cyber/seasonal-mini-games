@@ -248,8 +248,12 @@ html[data-sk-view='phone'] .gtn-facts {
   padding-inline: calc(0.5 * var(--u, 1rem));
 }
 
-html[data-sk-view='phone'] .gtn-heat {
-  width: calc(5 * var(--u, 1rem));
+/* The LED panel's heat bar on a phone: 5 rem, narrower where its line lacks the room (down to the
+   ranking's small bar), so it stays inside the panel at large text. The ranking's bars keep their size. */
+html[data-sk-view='phone'] .gtn-led .gtn-heat {
+  flex: 0 1 calc(5 * var(--u, 1rem));
+  width: auto;
+  min-width: calc(3 * var(--u, 1rem));
 }
 
 /* Motion: the spotlights sway, a new answer pops in. */

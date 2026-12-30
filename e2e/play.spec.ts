@@ -26,6 +26,14 @@ import { SITE } from './play/stage.js';
 import { GAMES } from './review/screens.js';
 
 const chosen = process.env['SMG_PLAY_GAMES']?.split(',');
+const played = GAMES.filter((g) => chosen === undefined || chosen.includes(g));
+
+// One game's own limit: what the kit's loop waits for the match's end (`timing.maxMs`, given to it
+// below, so the loop and the test share the value; the kit's own default is the same 900 s) and the
+// time to open the pages, probe the last phase and write the reports. The test's limit is this
+// times the games in the run.
+const MATCH_MS = 900_000;
+const GAME_LIMIT_MS = MATCH_MS + 120_000;
 
 async function playGame(browser: Browser, game: string): Promise<string> {
   // The host's own page, beside the watched ones; its cookies are its own too.
@@ -36,6 +44,7 @@ async function playGame(browser: Browser, game: string): Promise<string> {
     const { findings } = await playMatch(browser, demoScript(game, driver), {
       context: { baseURL: SITE },
       out: join(OUT, game),
+      timing: { maxMs: MATCH_MS },
     });
     return `${String(findings.length)} findings`;
   } finally {
@@ -67,12 +76,12 @@ function writeIndex(results: ReadonlyMap<string, string>): void {
 }
 
 test('the demo matches', async ({ browser }) => {
-  test.setTimeout(3_000_000);
+  test.setTimeout(GAME_LIMIT_MS * Math.max(played.length, 1));
   console.log('pictures in', OUT);
   mkdirSync(OUT, { recursive: true });
   const results = new Map<string, string>();
   const failed: string[] = [];
-  for (const game of GAMES.filter((g) => chosen === undefined || chosen.includes(g))) {
+  for (const game of played) {
     try {
       results.set(game, await playGame(browser, game));
     } catch (error) {

@@ -45,18 +45,23 @@ const envelope = z.object({
   data: z.unknown(),
 });
 const codeData = z.object({ code: z.string().min(1).max(16) });
-// A guess's value as the wire may carry it, bounded in size: a number, a short code, a short
-// list of names (wires), a small record (a cell's numbers; Mind Games' choice and box, short
-// strings and booleans, 06 §4.3). The round's game checks the exact shape with its own schema
-// before anything else (DECISIONS T122).
-const guessValue = z.union([
-  z.number(),
-  z.string().max(32),
-  z.array(z.string().max(16)).max(16),
-  z
-    .record(z.string().max(8), z.union([z.number(), z.string().max(16), z.boolean()]))
-    .refine((o) => Object.keys(o).length <= 4),
-]);
+// A guess's value as the wire may carry it: any value of a game, bounded only in size and
+// depth (06 §4.3). Its shape is the round's game's to check, with its own schema before
+// anything else (DECISIONS T122): a value it refuses is answered INVALID_ACTION.
+const GUESS_VALUE_MAX_CHARS = 1_024;
+const GUESS_VALUE_MAX_DEPTH = 4;
+const withinDepth = (v: unknown, left: number): boolean =>
+  typeof v !== 'object' || v === null
+    ? true
+    : left > 0 && Object.values(v).every((child) => withinDepth(child, left - 1));
+const guessValue = z
+  .unknown()
+  .refine(
+    (v) =>
+      v !== undefined &&
+      withinDepth(v, GUESS_VALUE_MAX_DEPTH) &&
+      JSON.stringify(v).length <= GUESS_VALUE_MAX_CHARS,
+  );
 const guessData = z.object({ roundId: z.uuid(), value: guessValue }).strict();
 const teamData = codeData.extend({ team: z.enum(SEASONS) });
 // A phased game's per-player match value; the game's schema checks it (04 §4.8 rule 8).

@@ -5,16 +5,17 @@
  *
  * Responsibility: "Others: bot-01: 8 guesses · bot-02: 5" (T150), the first count with its
  *                 unit, "timed out" beside a player out of time (O71), each name through
- *                 ./PlayerName with its Discord steps (07 §7); at most two lines, never cut: the
- *                 players that fit whole, then "+N more", which opens the Players panel with
- *                 every player and their count (the kit's `useWholeItems`, O110); a line breaks between two
- *                 players, never inside one, and on a short phone screen beside a board the
- *                 line has one line's room (../round.css, O141). The whole line is its title.
- * Depends on:     react, @seasonal/kit/react, @smg/contracts, ./PlayerName, ./roundText (guessCount)
+ *                 ./PlayerName with its Discord steps (07 §7); at most two lines high, a longer
+ *                 roster scrolls in the kit's scroll box (every player stays reachable); a line
+ *                 breaks between two players, never inside one, and on a short phone screen beside
+ *                 a board the line has one line's room (../round.css, O141). The whole line is its
+ *                 title.
+ * Depends on:     react, @seasonal/kit/react (ScrollBox, useScrollTabStop), @smg/contracts,
+ *                 ./PlayerName, ./roundText (guessCount)
  * Used by:        ./RoundLog
  * Spec:           docs/spec/02-game-guess-the-number.md §12
  */
-import { useWholeItems } from '@seasonal/kit/react';
+import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 import type { RoundStateView } from '@smg/contracts';
 import { Fragment, type ReactElement } from 'react';
 
@@ -44,15 +45,21 @@ export function othersLine(state: RoundStateView, viewerKey: string | null): str
 export function OthersLine(p: {
   readonly state: RoundStateView;
   readonly viewerKey: string | null;
-  // Opens the Players panel, where every player stands with their count.
-  readonly onMore?: (() => void) | undefined;
 }): ReactElement | null {
   const title = othersLine(p.state, p.viewerKey);
   const others = othersOf(p.state, p.viewerKey);
-  const fit = useWholeItems();
+  // Two lines high; a longer roster scrolls in the kit's box, a Tab stop while it does.
+  const scrolls = useScrollTabStop();
   if (title === null) return null;
   return (
-    <p ref={fit} className="round-log-others" data-testid="others-line" title={title}>
+    <ScrollBox
+      boxRef={scrolls}
+      className="round-log-others"
+      role="group"
+      aria-label="Other players"
+      data-testid="others-line"
+      title={title}
+    >
       Others:{' '}
       {/* A player is one unbreakable span, its separator in it, so a hidden player takes it along;
           the line breaks at the space between two players and never inside one (O141). */}
@@ -65,13 +72,7 @@ export function OthersLine(p: {
             {`: ${o.count}`}
           </span>
         </Fragment>
-      ))}{' '}
-      <button
-        type="button"
-        className="round-log-more"
-        onClick={p.onMore}
-        data-sk-more-line="+{n} more"
-      />
-    </p>
+      ))}
+    </ScrollBox>
   );
 }
