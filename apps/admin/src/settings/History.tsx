@@ -19,6 +19,8 @@ import { REASON_LIMITS, type SettingsVersionView } from '@smg/contracts';
 import type { SettingOverride } from '@smg/game-sdk';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { LoadState } from '@seasonal/kit/react';
+
 import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { api } from '../http.js';
 
@@ -134,7 +136,7 @@ export function History(props: HistoryProps): ReactElement {
   useEffect(() => {
     void load();
   }, [load, props.current]);
-  if (items === null) return <p className="smg-muted">Loading the history…</p>;
+  if (items === null) return <LoadState status="loading" />;
   return (
     <section className="smg-stack" aria-label="History">
       <h3>History</h3>

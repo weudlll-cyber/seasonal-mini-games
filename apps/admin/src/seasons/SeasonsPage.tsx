@@ -13,7 +13,7 @@
  */
 import { useCallback, useEffect, useState, type ReactElement, type SyntheticEvent } from 'react';
 
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionMessage, LoadState } from '@seasonal/kit/react';
 
 import { api } from '../http.js';
 import { TextInput } from '../TextInput.js';
@@ -54,7 +54,7 @@ function Feed(): ReactElement {
   return (
     <section className="sk-panel smg-stack" data-testid="feed">
       <h2>In Season feed</h2>
-      {feed === null ? <p className="smg-muted">Loading…</p> : <p>{feedText(feed)}</p>}
+      {feed === null ? <LoadState status="loading" /> : <p>{feedText(feed)}</p>}
       {feed?.lastError == null ? null : (
         <ActionMessage tone="error">Last error: {feed.lastError}</ActionMessage>
       )}
@@ -110,7 +110,7 @@ function HalvingDays(): ReactElement {
   return (
     <section className="sk-panel smg-stack" data-testid="halving-days">
       <h2>Halving days</h2>
-      {days === null ? <p className="smg-muted">Loading…</p> : null}
+      {days === null ? <LoadState status="loading" /> : null}
       {days?.length === 0 ? <p className="smg-muted">None yet.</p> : null}
       {/* The kit's plain list: no markers, a divider between rows, the button at the row's end. */}
       {days === null || days.length === 0 ? null : (

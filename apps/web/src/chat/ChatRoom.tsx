@@ -26,6 +26,7 @@
  */
 import {
   ActionMessage,
+  LoadState,
   useDockArrivals,
   useDockSight,
   useDockView,
@@ -183,7 +184,7 @@ export function ChatRoom({ target }: { readonly target: ChatTarget }): ReactElem
   }, [offer, room, send, writes]);
   const list = useMessageList(messages);
   if (problem !== null) return <p className="smg-muted">{problem}</p>;
-  if (room === null) return <p className="smg-muted">Loading the chat…</p>;
+  if (room === null) return <LoadState status="loading" />;
   return (
     <>
       <ol ref={list} className="chat-list" data-testid="chat-messages" aria-live="polite">

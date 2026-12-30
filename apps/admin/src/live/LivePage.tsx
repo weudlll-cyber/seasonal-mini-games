@@ -15,6 +15,8 @@
 import type { LiveRoundView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { LoadState } from '@seasonal/kit/react';
+
 import { api } from '../http.js';
 import { REFRESH_MS, RoundPanel, type Rights } from './RoundPanel.js';
 import { AdminTable } from '../AdminTable.js';
@@ -102,7 +104,7 @@ export function LivePage({ rights }: { readonly rights: Rights }): ReactElement 
       <section className="sk-panel smg-stack">
         <h1>Live rounds</h1>
         {rounds === null ? (
-          <p className="smg-muted">Loading…</p>
+          <LoadState status="loading" />
         ) : rounds.length === 0 ? (
           <p>No round is running.</p>
         ) : (

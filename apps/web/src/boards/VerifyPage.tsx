@@ -17,7 +17,7 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §10; docs/DECISIONS.md O9
  */
-import { ActionMessage, useApiGet } from '@seasonal/kit/react';
+import { ActionMessage, LoadState, useApiGet } from '@seasonal/kit/react';
 import type { RoundStateView } from '@smg/contracts';
 import { useEffect, useState, type ReactElement } from 'react';
 
@@ -114,7 +114,7 @@ export function VerifyPage({ roundId }: { readonly roundId: string }): ReactElem
       {verify.kind === 'failed' ? (
         <ActionMessage tone="error">{refusalText(verify.error)}</ActionMessage>
       ) : null}
-      {verify.kind === 'loading' ? <p className="smg-muted">Loading the proof…</p> : null}
+      {verify.kind === 'loading' ? <LoadState status="loading" /> : null}
       {proof === null || answer === null ? null : (
         <>
           <Seed proof={proof} />

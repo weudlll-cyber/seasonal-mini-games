@@ -21,7 +21,7 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
  */
-import { DockedScreen, useApiGet } from '@seasonal/kit/react';
+import { DockedScreen, LoadState, useApiGet } from '@seasonal/kit/react';
 import type { MatchSummaryView } from '@smg/contracts';
 import { Suspense, useState, type ReactElement } from 'react';
 
@@ -113,7 +113,7 @@ function Matches(): ReactElement {
     >
       <h2 id="matches-title">Matches</h2>
       {matches === null ? (
-        <p className="smg-muted">Loading…</p>
+        <LoadState status="loading" />
       ) : matches.length === 0 ? (
         <p className="smg-muted">No match is open right now.</p>
       ) : (

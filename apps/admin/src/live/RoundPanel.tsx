@@ -17,6 +17,8 @@
  */
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { LoadState } from '@seasonal/kit/react';
+
 import { REASON_ASK, useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { api } from '../http.js';
 import { AdminTable } from '../AdminTable.js';
@@ -166,7 +168,7 @@ export function RoundPanel(p: {
       clearInterval(timer);
     };
   }, [load]);
-  if (view === null) return <p className="smg-muted">Loading…</p>;
+  if (view === null) return <LoadState status="loading" />;
   return (
     <section className="sk-panel smg-stack" data-testid="round-panel">
       <h2>

@@ -11,7 +11,7 @@
  * Used by:        ./LeaderboardPage
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/03-seasonal-specials.md §5, §6
  */
-import { ActionMessage, SeasonIcon, useApiGet } from '@seasonal/kit/react';
+import { ActionMessage, LoadState, SeasonIcon, useApiGet } from '@seasonal/kit/react';
 import type { LeaderboardPeriodView, TeamLeagueRowView } from '@smg/contracts';
 import type { ReactElement } from 'react';
 
@@ -32,7 +32,7 @@ export function TeamBoard({
   );
   if (teams.kind === 'failed')
     return <ActionMessage tone="error">{refusalText(teams.error)}</ActionMessage>;
-  if (teams.kind !== 'ready') return <p className="smg-muted">Loading the teams…</p>;
+  if (teams.kind !== 'ready') return <LoadState status="loading" />;
   const { rows } = teams.value;
   if (rows.length === 0) return <p>No team points on this board yet.</p>;
   return (

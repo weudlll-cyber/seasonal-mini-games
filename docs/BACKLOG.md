@@ -106,7 +106,7 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 ### Kit
 
-- With the B1 block round (kit v0.68.0 `useAction`, `Confirm`, `ActionMessage`, `LoadState`; no interim code): S01-9 (the Abuse page's Suspend asks for the Accounts page's confirmation, its effect sentence and required reason, `apps/admin/src/abuse/AbusePage.tsx`), S01-8 (a failed load or write on the admin pages shows a sentence: `AbusePage.tsx`, `integration/useListed.ts`, `seasons/SeasonsPage.tsx`).
+- With the B1 block round (kit v0.68.0 `useAction`, `Confirm`, `ActionMessage`, `LoadState`; no interim code): S01-9 (the Abuse page's Suspend asks for the Accounts page's confirmation, its effect sentence and required reason, `apps/admin/src/abuse/AbusePage.tsx`).
 - With the account module (step 5), owner decision 9: S02-10 (a real list of common passwords in place of the ten entries of `apps/server/src/auth/password.ts`; the set of refused passwords changes).
 - S07-3: (a) the sandbox string is kit decision K17; (b) and (c) are not reachable (`packages/contracts/src/settings/platform.ts:201` allows only `^https://`).
 - S02-8 rest: moving the linked-account code into the kit. S24-6: the kit has no width hook for `useBox`. S07-18: the leaderboard neighbourhood keeps its own effect, because the kit's `useApiGet` clears its answer on each request (kit `dist/react/useApiGet.js:41-43`); `useMatch`, `games.ts` and `ExportData` are not loads of that kind.

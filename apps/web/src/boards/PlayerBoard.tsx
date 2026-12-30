@@ -15,7 +15,7 @@
  * Used by:        ./LeaderboardPage
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/06-data-model-api-realtime.md §2.6, §3.1
  */
-import { ActionMessage, StepBadges, useApiGet } from '@seasonal/kit/react';
+import { ActionMessage, LoadState, StepBadges, useApiGet } from '@seasonal/kit/react';
 import type {
   LeaderboardPageView,
   LeaderboardPeriodView,
@@ -134,7 +134,7 @@ export function PlayerBoard({
   const { shown, error, problem, loadMore } = usePages(period.id, game);
   const around = useNeighbourhood(period.id, game);
   if (error !== null) return <ActionMessage tone="error">{refusalText(error)}</ActionMessage>;
-  if (shown === null) return <p className="smg-muted">Loading the board…</p>;
+  if (shown === null) return <LoadState status="loading" />;
   if (shown.rows.length === 0) return <p data-testid="board-empty">No points on this board yet.</p>;
   const youShown = shown.rows.some((r) => r.you);
   return (

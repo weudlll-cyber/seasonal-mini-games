@@ -16,7 +16,7 @@
 import type { TwoFactorSetupView, TwoFactorStatusView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionMessage, LoadState } from '@seasonal/kit/react';
 
 import { useConfirm } from '../ConfirmDialog.js';
 import { api, failureText } from '../http.js';
@@ -124,7 +124,7 @@ export function TwoFactorPage(): ReactElement {
   useEffect(() => {
     void load();
   }, [load]);
-  if (status === null) return <p className="smg-muted">Loading…</p>;
+  if (status === null) return <LoadState status="loading" />;
   const disable = (): void => {
     open({
       title: 'Disable two-factor sign-in',

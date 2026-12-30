@@ -23,7 +23,7 @@ import type { ConfirmRequest } from '../ConfirmDialog.js';
 import { api, failureText } from '../http.js';
 import { TextInput } from '../TextInput.js';
 import { Checkbox } from '../Fields.js';
-import { FormEnd, issueText, NewOrForm } from './form.js';
+import { FormEnd, issueText, ListState, NewOrForm } from './form.js';
 import { useListed } from './useListed.js';
 
 const LABELS = { origin: 'Origin', label: 'Label', allowAuthHandoff: 'Sign-in handoff' };
@@ -142,7 +142,7 @@ export function OriginsPanel(): ReactElement {
         listed={origins ?? []}
         done={() => {
           setEditing(null);
-          void list.load();
+          list.load();
         }}
         cancel={() => {
           setEditing(null);
@@ -157,7 +157,7 @@ export function OriginsPanel(): ReactElement {
         The list drives frame-ancestors there, and the frames&apos; messages, the socket&apos;s
         Origin check, the sign-in handoff and the public API&apos;s CORS.
       </p>
-      {origins === null ? <p className="smg-muted">Loading…</p> : null}
+      <ListState list={list} />
       {origins?.length === 0 ? <p>No site is on the list.</p> : null}
       {origins === null || origins.length === 0 ? null : (
         <OriginsTable origins={origins} edit={setEditing} open={list.open} />

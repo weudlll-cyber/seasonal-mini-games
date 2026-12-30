@@ -22,7 +22,7 @@ import { REASON_LIMITS, type SettingsDocumentView } from '@smg/contracts';
 import type { SettingOverride } from '@smg/game-sdk';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionMessage, LoadState } from '@seasonal/kit/react';
 
 import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { api, ApiError, isRefusal, refusalOf } from '../http.js';
@@ -165,7 +165,7 @@ function Document({ id }: { readonly id: string }): ReactElement {
   useEffect(() => {
     void load();
   }, [load]);
-  if (doc === null) return <p className="smg-muted">Loading…</p>;
+  if (doc === null) return <LoadState status="loading" />;
   const put = () =>
     api(`/admin/settings/${id}`, {
       method: 'PUT',

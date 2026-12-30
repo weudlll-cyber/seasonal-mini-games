@@ -17,7 +17,7 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/06-data-model-api-realtime.md §3.1
  */
-import { ActionMessage, StepBadges, useApiGet } from '@seasonal/kit/react';
+import { ActionMessage, LoadState, StepBadges, useApiGet } from '@seasonal/kit/react';
 import type { PlayerProfileView } from '@smg/contracts';
 import type { ReactElement } from 'react';
 
@@ -143,7 +143,7 @@ export function ProfilePage({ displayName }: { readonly displayName: string }): 
   }
   if (profile.kind === 'failed')
     return <ActionMessage tone="error">{refusalText(profile.error)}</ActionMessage>;
-  if (profile.kind !== 'ready') return <p className="smg-muted">Loading the profile…</p>;
+  if (profile.kind !== 'ready') return <LoadState status="loading" />;
   const data = profile.value;
   return (
     <div className="smg-stack boards-page" data-testid="profile">
