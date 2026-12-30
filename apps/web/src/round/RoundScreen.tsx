@@ -25,6 +25,7 @@ import type { MatchStandingView, RoundStateView, TeamName } from '@smg/contracts
 import type { OwnMatchPart } from '@smg/game-sdk';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
+import { useBenchRound } from '../bench/benchProbe.js';
 import { serverNow } from '../live/socket.js';
 import type { RoundLive } from '../live/useRound.js';
 import { useTicker } from '../live/useTicker.js';
@@ -77,6 +78,7 @@ export function RoundScreen(props: RoundScreenProps): ReactElement {
   const { state } = props.live;
   const view = useDockView();
   useTicker(state !== null && state.status !== 'ended' && state.status !== 'aborted');
+  useBenchRound(props);
   const game = GAME_SCREENS[props.gameId] ?? null;
   // No season: the game names itself (O93); no secret: no "Shared" or "Individual" (T347).
   const { noSeason, mode } = useRoundLook(props.gameId);

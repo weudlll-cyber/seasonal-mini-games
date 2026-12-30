@@ -23,6 +23,7 @@ import { playMatch } from '@seasonal/kit/testing';
 import { OWNER_SIZES } from './ownerWindows.js';
 import { PLAY_FOLDER as OUT } from './play/folder.js';
 import { demoScript } from './play/script.js';
+import { SCREENS } from './play/screens.js';
 import { SITE } from './play/stage.js';
 import { GAMES } from './review/screens.js';
 
@@ -45,6 +46,7 @@ async function playGame(browser: Browser, game: string): Promise<string> {
     const { findings } = await playMatch(browser, demoScript(game, driver), {
       context: { baseURL: SITE },
       out: join(OUT, game),
+      screens: SCREENS,
       timing: { maxMs: MATCH_MS },
     });
     return `${String(findings.length)} findings`;

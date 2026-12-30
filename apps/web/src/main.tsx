@@ -38,9 +38,10 @@ import '@smg/ui/base.css';
 import '@smg/ui/frameless.css';
 
 import { CrashBoundary } from '@seasonal/kit/react';
-import { StrictMode } from 'react';
+import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { BenchPage, benchNameOf } from './bench/benchBuilt.js';
 import { EmbedShell } from './embed/EmbedShell.js';
 import { AppShell } from './shell/AppShell.js';
 import { redeemHandoffLanding } from './shell/handoffLanding.js';
@@ -56,6 +57,8 @@ const root = rootElement;
 
 // A page opened at an embed route stays the embed frame for its whole life.
 const first = parseRoute(window.location.hash);
+// The screen bench (development and preview builds only): a recording drawn, outside the shell.
+const bench = BenchPage === null ? null : benchNameOf(window.location.hash);
 
 // Errors no boundary sees (a handler, a timer, a promise) are recorded too (O219).
 watchPageErrors(window);
@@ -70,7 +73,11 @@ void redeemHandoffLanding().finally(() => {
         foot={<BuildBadge />}
       >
         <SessionProvider>
-          {first.name === 'embed' ? (
+          {BenchPage !== null && bench !== null ? (
+            <Suspense>
+              <BenchPage name={bench} />
+            </Suspense>
+          ) : first.name === 'embed' ? (
             <EmbedShell first={first} />
           ) : (
             <AppShell dev={QUICK_TEST_BUILT} />
