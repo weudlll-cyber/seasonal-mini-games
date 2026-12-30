@@ -7,15 +7,14 @@
  *                 guest session) and its page; `call` reaches the API as that person with the
  *                 CSRF header (`attempt` for an answer that may be a refusal); a host opens a
  *                 match the players join and watch (the host plays too, O16; `playerRow` is a
- *                 player's row in the waiting area); the host menu's
- *                 form creates a round, and `endRound` presses its End round; `fitsScreen`
- *                 checks the round view has no page scrollbar; `ownRows` are the viewer's own
- *                 rows of the round's guess list (O20) or of Guess The Number's "Just in" (O208), `ownRankRow` the viewer's row in a
- *                 scene's ranking at its place (O209), `ANSWER` and `COMMENT` a
- *                 row's parts in either; `search` plays a player's round from the screen only — the middle of what the
- *                 range and the player's own answers (in a scene game the Log panel's list,
- *                 opened for it) leave, until
- *                 the round ends or the player
+ *                 player's row in the waiting area); the host menu's form creates a round, and
+ *                 `endRound` presses its End round (`hostButton` is one of the console's buttons by its
+ *                 name); `fitsScreen` checks the round view has no page scrollbar; `ownRows` are the
+ *                 viewer's own rows of the round's guess list (O20) or of Guess The Number's "Just in" (O208),
+ *                 `ownRankRow` the viewer's row in a scene's ranking at its place (O209), `ANSWER` and
+ *                 `COMMENT` a row's parts in either; `search` plays a player's round from the screen only —
+ *                 the middle of what the range and the player's own answers (in a scene game the Log
+ *                 panel's list, opened for it) leave, until the round ends or the player
  *                 solved — exactly as a person reading the screen would.
  *                 Matches are aborted at the end, never deleted (CLAUDE.md).
  * Depends on:     @playwright/test, ./play/stage (openHostConsole), ./testStack, @seasonal/kit/testing
@@ -142,7 +141,6 @@ export async function fitsScreen(page: Page): Promise<void> {
   expect(height, 'the round view fits the screen').toBeLessThanOrEqual(inner);
 }
 
-// One button of the host's console by its name (the kit's ActionButton carries no test id).
 export const hostButton = (page: Page, name: string): Locator =>
   page.getByTestId('host-console').getByRole('button', { name, exact: true });
 
