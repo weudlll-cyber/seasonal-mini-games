@@ -24,7 +24,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
 
 import { direct, WIDE } from './guessGames.js';
-import { abortMatch, closeAll, hostMenu, person, roundOpen } from './play.js';
+import { abortMatch, closeAll, hostButton, hostMenu, person, roundOpen } from './play.js';
 
 // The first part inside the screen, the headline at most two lines, the bar not the header.
 async function firstPartFits(page: Page): Promise<void> {
@@ -178,10 +178,7 @@ for (const gameId of ['guess-the-number', 'safecracker', 'bomb-defusal', 'season
         await p.page.keyboard.press('Escape');
       }
       await hostMenu(p);
-      await p.page
-        .getByTestId('host-console')
-        .getByRole('button', { name: 'End round', exact: true })
-        .click();
+      await hostButton(p.page, 'End round').click();
       await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 15_000 });
       // Standalone there is no website: no shared call is framed (kit K77).
       await expect(p.page.getByTestId('shared-call-slot')).toHaveCount(0);

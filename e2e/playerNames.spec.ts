@@ -13,7 +13,7 @@
 import { expect, test } from '@playwright/test';
 
 import { direct, WIDE } from './guessGames.js';
-import { abortMatch, closeAll, hostMenu, person } from './play.js';
+import { abortMatch, closeAll, hostButton, hostMenu, person } from './play.js';
 
 // The longest display name an account may have (3–24 characters).
 const LONG = 'Maximilian_Wolfgang_Ob24';
@@ -26,10 +26,7 @@ test('journey 35: a 24-character name whole in "Next round" → Players', async 
     code = (await direct(p, { gameId: 'guess-the-number', season: 'summer', cooldownS: 30 }))
       .matchCode;
     await hostMenu(p);
-    await p.page
-      .getByTestId('host-console')
-      .getByRole('button', { name: 'End round', exact: true })
-      .click();
+    await hostButton(p.page, 'End round').click();
     await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 15_000 });
     await p.page.keyboard.press('Escape');
     const list = p.page.getByTestId('match-players');

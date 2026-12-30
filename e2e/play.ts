@@ -142,6 +142,10 @@ export async function fitsScreen(page: Page): Promise<void> {
   expect(height, 'the round view fits the screen').toBeLessThanOrEqual(inner);
 }
 
+// One button of the host's console by its name (the kit's ActionButton carries no test id).
+export const hostButton = (page: Page, name: string): Locator =>
+  page.getByTestId('host-console').getByRole('button', { name, exact: true });
+
 // The host menu open: the round form or the running round's controls (O16).
 export async function hostMenu(host: Person): Promise<void> {
   await expect(await openHostConsole(host.page)).toBeVisible();
@@ -152,12 +156,11 @@ export async function hostMenu(host: Person): Promise<void> {
 // counts only while `ended`, the result, is not yet in sight.
 export async function endRound(host: Person, ended: Locator): Promise<void> {
   await hostMenu(host);
-  const end = host.page
-    .getByTestId('host-console')
-    .getByRole('button', { name: 'End round', exact: true });
-  await end.click({ timeout: 10_000 }).catch(async (error: unknown) => {
-    if (!(await ended.isVisible())) throw error;
-  });
+  await hostButton(host.page, 'End round')
+    .click({ timeout: 10_000 })
+    .catch(async (error: unknown) => {
+      if (!(await ended.isVisible())) throw error;
+    });
 }
 
 // The host fills the round form by the fields' labels, then creates and starts the round.

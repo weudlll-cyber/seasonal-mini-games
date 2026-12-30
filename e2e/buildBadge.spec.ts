@@ -18,7 +18,15 @@ import { expect, test, type Page } from '@playwright/test';
 import { PHONE, setTheme } from '@seasonal/kit/testing';
 
 import { direct, WIDE } from './guessGames.js';
-import { abortMatch, closeAll, fitsScreen, hostMenu, person, roundOpen } from './play.js';
+import {
+  abortMatch,
+  closeAll,
+  fitsScreen,
+  hostButton,
+  hostMenu,
+  person,
+  roundOpen,
+} from './play.js';
 
 // The development build's label: dev, the branch (or "detached HEAD"), the commit (with "*" where
 // the working tree has uncommitted changes, a local run), the day.
@@ -82,10 +90,7 @@ test('journey 42: the build badge covers nothing', async ({ browser }) => {
     // The result page: the host ends the round.
     await host.page.setViewportSize(WIDE);
     await hostMenu(host);
-    await host.page
-      .getByTestId('host-console')
-      .getByRole('button', { name: 'End round', exact: true })
-      .click();
+    await hostButton(host.page, 'End round').click();
     await expect(host.page.getByTestId('result')).toBeVisible({ timeout: 15_000 });
     for (const size of [WIDE, PHONE]) {
       await host.page.setViewportSize(size);

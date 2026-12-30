@@ -27,13 +27,14 @@ import {
   call,
   closeAll,
   fitsScreen,
+  hostButton,
   hostMenu,
   hostRound,
   person,
+  type Person,
   playerRow,
   roundOpen,
   search,
-  type Person,
 } from './play.js';
 
 // The summary fits one screen at both sizes, the standings scrolling inside their own box.
@@ -138,10 +139,7 @@ test('journey 12: the Quick Test through the lobby, two rounds, End match and th
     code = await startFromLobby(p);
     // The normal Start in the host menu.
     await hostMenu(p);
-    await p.page
-      .getByTestId('host-console')
-      .getByRole('button', { name: 'Start round', exact: true })
-      .click();
+    await hostButton(p.page, 'Start round').click();
     // The intro with the form's countdown (the setting's default), then the round (O36).
     await expect(p.page.getByTestId('start-card')).toContainText('Spring Herald');
     await roundOpen(p.page);
@@ -185,10 +183,7 @@ test('journey 19: the summary of a 12-player match fits one screen', async ({ br
     await roundOpen(p.page);
     // The host ends the round, then the match.
     await hostMenu(p);
-    await p.page
-      .getByTestId('host-console')
-      .getByRole('button', { name: 'End round', exact: true })
-      .click();
+    await hostButton(p.page, 'End round').click();
     await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 15_000 });
     await hostMenu(p);
     await p.page.getByRole('button', { name: 'End match', exact: true }).click();
