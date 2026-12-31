@@ -64,8 +64,8 @@ env:
 jobs:
   changes:
     # What the change touches (K150): `docs_only`, `image`, `files`. Markdown a test reads is code
-    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The kit commit 5771d83 (v0.69.0 round 2, the release branch head; the tag follows).
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@5771d83226dceed668d27ddce7c96fdd4404d642 # v0.69.0 (5771d83, round 2, the release branch head)
+    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The kit commit a3aa3ef (v0.69.0 round 3, the release branch head; the tag follows).
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@a3aa3ef5bf6f0de7ac004110edca1d975a79f3c5 # v0.69.0 (a3aa3ef, round 3, the release branch head)
     permissions:
       contents: read
     with:
@@ -247,8 +247,8 @@ jobs:
     # The kit's scan (K108), reporting into its job summary and artifact: Trivy over the image
     # and the lockfile, a ZAP baseline against the started app. Blocking (K113, since v0.47.0): a
     # high or critical finding, or a scan that could not run, fails the job; ZAP's lower alerts are
-    # warnings. The kit commit 5771d83 (v0.69.0 round 2, the release branch head; the tag follows).
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@5771d83226dceed668d27ddce7c96fdd4404d642 # v0.69.0 (5771d83, round 2, the release branch head)
+    # warnings. The kit commit a3aa3ef (v0.69.0 round 3, the release branch head; the tag follows).
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@a3aa3ef5bf6f0de7ac004110edca1d975a79f3c5 # v0.69.0 (a3aa3ef, round 3, the release branch head)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     permissions:
