@@ -182,8 +182,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  ws@8.21.3: 8.23.4
-  ws@8.23.1: 8.23.4
+  ws: '>=8.23.4 <9'
   semver@7.8.5: 7.8.6
   minimatch@11.0.9: 11.0.28
 
@@ -1638,7 +1637,7 @@ packages:
 
   '@seasonal/kit@https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/5771d83226dceed668d27ddce7c96fdd4404d642':
     resolution: {gitHosted: true, integrity: sha512-ph/SVbE2eWVogQoh5EsvalyypTK7YSHJgbRuuuw9cef7IAUWh6vNYXfc3VH3F6Ndw0K6enTrVQdepR7I3U5Mww==, tarball: https://codeload.github.com/weudlll-cyber/seasonal-kit/tar.gz/5771d83226dceed668d27ddce7c96fdd4404d642}
-    version: 0.68.0
+    version: 0.69.0
     engines: {node: '>=22'}
     hasBin: true
     peerDependencies:
