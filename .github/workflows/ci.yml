@@ -179,6 +179,41 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src "$LYCHEE_IMAGE" --offline --no-progress \
             --exclude-path node_modules --exclude-path reports '**/*.md'
 
+  # The five code-quality gates (kit docs/tools/quality-gates.md; knip, jscpd, depcruise, sonarjs, stylelint): each judges only
+  # what is new against the pull request's base (`.base-checkout`, judged by this tree's rules); the stock it already has
+  # never fails a pull request. Not required checks. Only on a pull request: a push has no base. Nightly the same tools
+  # count the whole stock (quality-stock.yml). `limit`: about twice the gate's measured time on a runner.
+  gate:
+    name: gate ${{ matrix.gate }}
+    needs: changes
+    if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.changes.outputs.docs_only != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.limit }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { gate: knip, limit: 15 }
+          - { gate: jscpd, limit: 15 }
+          - { gate: depcruise, limit: 15 }
+          - { gate: sonarjs, limit: 15 }
+          - { gate: stylelint, limit: 15 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The base branch's tree, beside this one: the gate runs the tool on both.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .base-checkout
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: ${{ matrix.gate }}, new findings against the base
+        env:
+          GATE: ${{ matrix.gate }}
+        run: pnpm exec sk-gate "$GATE" --base .base-checkout
+
   e2e:
     # On every pull request too: a branch learns of a red browser test before it reaches
     # master (MERGE-AUDIT-1: master went red four times on tests no branch had run).

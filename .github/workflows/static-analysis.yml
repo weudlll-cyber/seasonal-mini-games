@@ -1,7 +1,8 @@
 # @file   .github/workflows/static-analysis.yml
 # @module ci
-# @brief  Nightly static analysis, reported and never failing: duplicate code (jscpd), workflow
-#         security (zizmor) and workflow syntax (actionlint). knip has its own ./knip.yml; gitleaks and
+# @brief  Nightly static analysis, reported and never failing: workflow security (zizmor) and
+#         workflow syntax (actionlint). knip, jscpd, dependency-cruiser, sonarjs and stylelint are
+#         the nightly stock of ./quality-stock.yml (`sk-gate stock`); gitleaks and
 #         osv-scanner run, blocking, in ./ci.yml (job `security`), which also runs every night.
 #
 # Responsibility: run each tool as a pinned container or a pinned npx package against a checkout of
@@ -9,7 +10,7 @@
 #                 trigger: these are never a check of a change (the audit of 2026-12-23, DECISIONS
 #                 O301 tiers); a finding is fixed in a change of its own or goes to docs/BACKLOG.md.
 #                 Every step ends green (`|| true`): the findings are read in the step's log. Every
-#                 night at 04:07 UTC, after ./knip.yml.
+#                 night at 04:07 UTC, after ./quality-stock.yml.
 # Depends on:     .github/workflows/*, pnpm-lock.yaml (the flags of each tool are given here)
 name: Static analysis
 
@@ -34,9 +35,6 @@ jobs:
         with:
           node-version-file: .nvmrc
           package-manager-cache: false
-      - name: jscpd (duplicate code, report only)
-        run: |
-          npx --yes jscpd@5.4.4 --min-lines 8 --min-tokens 60 --ignore "**/node_modules/**,**/*.test.*,**/dist/**,**/pnpm-lock.yaml,docs/**" --reporters console --silent . || true
       - name: zizmor (workflow security, report only)
         run: |
           docker run --rm -v "$PWD:/w:ro" ghcr.io/zizmorcore/zizmor:1.33.1 --offline --format plain /w/.github || true

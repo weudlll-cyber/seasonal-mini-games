@@ -52,7 +52,7 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 
 ## Tools not yet in the repository (nightly only)
 
-Stryker, Semgrep, dependency-cruiser (run once on 2026-12-23 as containers, see the audit list below). knip has its own nightly workflow; jscpd, zizmor and actionlint run in `.github/workflows/static-analysis.yml` (report only); gitleaks and osv-scanner run, blocking, in `ci.yml` (job `security`, also every night).
+Stryker, Semgrep, dependency-cruiser (run once on 2026-12-23 as containers, see the audit list below). knip, jscpd, dependency-cruiser, sonarjs and stylelint are the five PR gates (`ci.yml`, job `gate`, `pnpm exec sk-gate`) and the nightly stock (`quality-stock.yml`); zizmor and actionlint run in `.github/workflows/static-analysis.yml` (report only); gitleaks and osv-scanner run, blocking, in `ci.yml` (job `security`, also every night).
 
 ## Audit of 2026-12-23: open findings
 
