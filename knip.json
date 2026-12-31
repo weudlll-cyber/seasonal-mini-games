@@ -29,5 +29,5 @@
     }
   },
   "lefthook": true,
-  "ignoreDependencies": ["pino-pretty"]
+  "ignoreDependencies": ["pino-pretty", "jscpd", "eslint-plugin-sonarjs"]
 }

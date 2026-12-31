@@ -213,6 +213,13 @@ jobs:
         env:
           GATE: ${{ matrix.gate }}
         run: pnpm exec sk-gate "$GATE" --base .base-checkout
+      # TEMPORARY (diagnosis of "sonarjs could not run", removed in the next commit): what eslint says on stderr.
+      - name: sonarjs diagnosis
+        if: ${{ failure() && matrix.gate == 'sonarjs' }}
+        run: |
+          nproc; free -m
+          SK_SONARJS=1 pnpm exec eslint --config eslint.config.js . -f json > /dev/null 2> eslint-err.log || true
+          tail -n 40 eslint-err.log
 
   e2e:
     # On every pull request too: a branch learns of a red browser test before it reaches

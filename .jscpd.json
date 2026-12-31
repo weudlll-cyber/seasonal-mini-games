@@ -6,5 +6,11 @@
   "output": ".jscpd-report",
   "gitignore": true,
   "absolute": true,
-  "ignore": ["**/*.test.*", "**/*.spec.*", "**/dist/**", "**/node_modules/**"]
+  "ignore": [
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/dist/**",
+    "**/node_modules/**",
+    "apps/web/src/bench/recordings/**"
+  ]
 }
