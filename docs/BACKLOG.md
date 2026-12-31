@@ -7,6 +7,14 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 - Mind Games' round log column is outside the fitted root (`round-column` is a sibling of the stage in `RoundBody.tsx`); moving it inside means the stage box and the column share one fitted parent. The half-cut row after "Joining this round has closed" is the kit's (v0.67.0 lists end in a half row under the sign by decision K213), so it is no longer a fault.
 - Own measuring the kit does not cover (checked against DELIVERY "v0.67.0" and the kit's hooks): `packages/ui/src/scene/useBox.ts` (the cheering row's width; the kit's `useDrawingBox` needs a height the caller sets), `games/seasonal-target/web/measure.ts` (`useTileSize`; as high as its tiles), `apps/web/src/round/useComposition.ts` (reads the kit's scale, places a part over the picture's edge), `games/mind-games/web/FlightBand.tsx` (reads where elements stand), `e2e/review/measure.ts` (the kit has no per-picture measure). The `min-height: 0` lines and the kit-class selectors stay: removed in three batches on 2026-12-23 (the desktop rules of `apps/web/src/match/*.css`; the same without `docked.css` and `match.css`; the games' and `@smg/ui`'s), the pictures got worse each time (every result page lost its height chain and fitted at 1.5; the waiting room's "More below" sign took the whole room's width; Mind Games' pre-picks box lost its sign and cut "Round 4"), so all three were reverted. They are our own flex and grid chains, not something the kit covers.
 
+## Kit wishes for v0.70.0 (owner, 2026-12-31): each place stays ours until the kit has it
+
+- `ConfirmButton` with a reason field and a second step, and its own word for the way back (it says "Keep"; End match says "Cancel"): until then the admin `ConfirmDialog` and its `useConfirm` (reason, typed name), the chat's `ModActions`, `DeleteAccount` and `EndMatch` (the kit's `ActionButton` with the game's question and "Cancel") stay ours.
+- `data-testid`, `className` and `title` on the blocks (`ActionButton`, `ConfirmButton`, `ActionMessage`, `LoadState`): until then the tests choose by role and name, the series' buttons and the host menu's "Create round" stay plain `sk-btn`.
+- `FieldMessage` without announcing: the web `Labelled` field line (`components/fields.tsx`) stays ours, it must not announce while a number is typed.
+- Retry on `useApiGet`: the boards (`boards/*`) keep their `ActionMessage` with a button.
+- `LoadState` with its own sentence: the old loading sentences return then ("Loading the match…", "Loading the round…", "Loading the chat…", "Loading the boards…", the admin's "Loading the history…" and the rest); until then "Loading…" (owner, 2026-12-31).
+
 ## Seen at the owner's windows, not closed
 
 - Mind Games, 390 x 844: a season icon in flight lies over a count for a moment (`coveredParts`).
