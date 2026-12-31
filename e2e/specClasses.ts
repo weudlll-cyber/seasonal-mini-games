@@ -69,12 +69,6 @@ const TABLE: readonly SpecEntry[] = [
   { spec: 'players.spec.ts', kind: 'timing', group: 'timing-b', why: 'timers' },
   { spec: 'access.spec.ts', kind: 'timing', group: 'timing-b', why: 'timers' },
   { spec: 'range.spec.ts', kind: 'timing', group: 'timing-a', why: 'timers' },
-  {
-    spec: 'bench.spec.ts',
-    kind: 'timing',
-    group: 'timing-a',
-    why: 'pictures byte for byte on a held clock; alone, it loads the shared runner (journey 42 failed beside it)',
-  },
   { spec: 'lobby.spec.ts', kind: 'timing', group: 'timing-a', why: 'timers' },
   { spec: 'boards.spec.ts', kind: 'timing', group: 'timing-a', why: 'timers' },
   {
