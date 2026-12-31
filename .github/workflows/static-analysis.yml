@@ -1,8 +1,8 @@
 # @file   .github/workflows/static-analysis.yml
 # @module ci
 # @brief  Nightly static analysis, reported and never failing: workflow security (zizmor) and
-#         workflow syntax (actionlint). knip, jscpd, dependency-cruiser, sonarjs and stylelint are
-#         the nightly stock of ./quality-stock.yml (`sk-gate stock`); gitleaks and
+#         workflow syntax (actionlint). knip, jscpd, dependency-cruiser and stylelint are the pull
+#         request gates of ./ci.yml (job `gate`; the nightly stock and sonarjs come with v0.70.0); gitleaks and
 #         osv-scanner run, blocking, in ./ci.yml (job `security`), which also runs every night.
 #
 # Responsibility: run each tool as a pinned container or a pinned npx package against a checkout of
@@ -10,7 +10,7 @@
 #                 trigger: these are never a check of a change (the audit of 2026-12-23, DECISIONS
 #                 O301 tiers); a finding is fixed in a change of its own or goes to docs/BACKLOG.md.
 #                 Every step ends green (`|| true`): the findings are read in the step's log. Every
-#                 night at 04:07 UTC, after ./quality-stock.yml.
+#                 night at 04:07 UTC.
 # Depends on:     .github/workflows/*, pnpm-lock.yaml (the flags of each tool are given here)
 name: Static analysis
 

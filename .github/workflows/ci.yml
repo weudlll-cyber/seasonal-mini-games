@@ -64,8 +64,8 @@ env:
 jobs:
   changes:
     # What the change touches (K150): `docs_only`, `image`, `files`. Markdown a test reads is code
-    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The kit commit a3aa3ef (v0.69.0 round 3, the release branch head; the tag follows).
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@a3aa3ef5bf6f0de7ac004110edca1d975a79f3c5 # v0.69.0 (a3aa3ef, round 3, the release branch head)
+    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The kit commit dcdc9da (v0.69.1, the release branch final head; the tag follows).
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@dcdc9da5e041f61fa86c25e10f11a3459b656e30 # v0.69.1 (dcdc9da, the release branch final head)
     permissions:
       contents: read
     with:
@@ -179,10 +179,10 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src "$LYCHEE_IMAGE" --offline --no-progress \
             --exclude-path node_modules --exclude-path reports '**/*.md'
 
-  # The five code-quality gates (kit docs/tools/quality-gates.md; knip, jscpd, depcruise, sonarjs, stylelint): each judges only
+  # The four code-quality gates that run (kit docs/tools/quality-gates.md; knip, jscpd, depcruise, stylelint; the fifth, sonarjs,
+  # cannot run in v0.69.x and comes with v0.70.0, BACKLOG): each judges only
   # what is new against the pull request's base (`.base-checkout`, judged by this tree's rules); the stock it already has
-  # never fails a pull request. Not required checks. Only on a pull request: a push has no base. Nightly the same tools
-  # count the whole stock (quality-stock.yml). `limit`: about twice the gate's measured time on a runner.
+  # never fails a pull request. Not required checks. Only on a pull request: a push has no base. `limit`: about twice the gate's measured time on a runner.
   gate:
     name: gate ${{ matrix.gate }}
     needs: changes
@@ -196,7 +196,6 @@ jobs:
           - { gate: knip, limit: 2 }
           - { gate: jscpd, limit: 2 }
           - { gate: depcruise, limit: 2 }
-          - { gate: sonarjs, limit: 20 }
           - { gate: stylelint, limit: 2 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -212,10 +211,6 @@ jobs:
       - name: ${{ matrix.gate }}, new findings against the base
         env:
           GATE: ${{ matrix.gate }}
-          # The type-aware lint of the whole tree with the sonarjs rules ran out of Node's default heap (4 GB, run
-          # 53020020717: "JavaScript heap out of memory" after about a minute); the head and the base each get 6 GB of the
-          # runner's 16 (the gate runs them side by side). Only for sonarjs; the others keep the default.
-          NODE_OPTIONS: ${{ matrix.gate == 'sonarjs' && '--max-old-space-size=6144' || '' }}
         run: pnpm exec sk-gate "$GATE" --base .base-checkout
 
   e2e:
@@ -286,8 +281,8 @@ jobs:
     # The kit's scan (K108), reporting into its job summary and artifact: Trivy over the image
     # and the lockfile, a ZAP baseline against the started app. Blocking (K113, since v0.47.0): a
     # high or critical finding, or a scan that could not run, fails the job; ZAP's lower alerts are
-    # warnings. The kit commit a3aa3ef (v0.69.0 round 3, the release branch head; the tag follows).
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@a3aa3ef5bf6f0de7ac004110edca1d975a79f3c5 # v0.69.0 (a3aa3ef, round 3, the release branch head)
+    # warnings. The kit commit dcdc9da (v0.69.1, the release branch final head; the tag follows).
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@dcdc9da5e041f61fa86c25e10f11a3459b656e30 # v0.69.1 (dcdc9da, the release branch final head)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     permissions:
