@@ -193,11 +193,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { gate: knip, limit: 15 }
-          - { gate: jscpd, limit: 15 }
-          - { gate: depcruise, limit: 15 }
-          - { gate: sonarjs, limit: 15 }
-          - { gate: stylelint, limit: 15 }
+          - { gate: knip, limit: 2 }
+          - { gate: jscpd, limit: 2 }
+          - { gate: depcruise, limit: 2 }
+          - { gate: sonarjs, limit: 20 }
+          - { gate: stylelint, limit: 2 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -212,14 +212,11 @@ jobs:
       - name: ${{ matrix.gate }}, new findings against the base
         env:
           GATE: ${{ matrix.gate }}
+          # The type-aware lint of the whole tree with the sonarjs rules ran out of Node's default heap (4 GB, run
+          # 53020020717: "JavaScript heap out of memory" after about a minute); the head and the base each get 6 GB of the
+          # runner's 16 (the gate runs them side by side). Only for sonarjs; the others keep the default.
+          NODE_OPTIONS: ${{ matrix.gate == 'sonarjs' && '--max-old-space-size=6144' || '' }}
         run: pnpm exec sk-gate "$GATE" --base .base-checkout
-      # TEMPORARY (diagnosis of "sonarjs could not run", removed in the next commit): what eslint says on stderr.
-      - name: sonarjs diagnosis
-        if: ${{ failure() && matrix.gate == 'sonarjs' }}
-        run: |
-          nproc; free -m
-          SK_SONARJS=1 pnpm exec eslint --config eslint.config.js . -f json > /dev/null 2> eslint-err.log || true
-          tail -n 40 eslint-err.log
 
   e2e:
     # On every pull request too: a branch learns of a red browser test before it reaches
