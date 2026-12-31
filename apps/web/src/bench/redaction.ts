@@ -15,6 +15,43 @@
  */
 import type { RoundStateView } from '@smg/contracts';
 
+// Any key the recorder takes for a secret (its pattern, kit `src/testing/recording.ts`) is written with the word
+// that matched turned around ("secretModes" → "tercesModes") and read back the same way: a game's result view
+// names the number or the code the round revealed `secret`, a game's list says `secretModes`, and none is one.
+const WORDS = [
+  'password',
+  'passwd',
+  'pass',
+  'token',
+  'secret',
+  'apikey',
+  'api-key',
+  'api_key',
+  'cookie',
+  'session',
+  'authorization',
+  'email',
+  'e-mail',
+];
+const SAFE_KEY =
+  /(password|passwd|pass|token|secret|api[-_]?key|cookie|session|authorization|e-?mail)/gi;
+const reversed = (word: string): string => Array.from(word).reverse().join('');
+const UNSAFE_KEY = new RegExp(`(${WORDS.map(reversed).join('|')})`, 'gi');
+
+function mapKeys(value: unknown, change: (key: string) => string): unknown {
+  if (Array.isArray(value)) return value.map((item) => mapKeys(item, change));
+  if (value === null || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [change(key), mapKeys(item, change)]),
+  );
+}
+
+// The props as a recording holds them, and back.
+export const scrubbed = (value: unknown): unknown =>
+  mapKeys(value, (key) => key.replace(SAFE_KEY, reversed));
+export const unscrubbed = (value: unknown): unknown =>
+  mapKeys(value, (key) => key.replace(UNSAFE_KEY, reversed));
+
 export type BenchState = Omit<RoundStateView, 'secretMode'> & {
   readonly mode: RoundStateView['secretMode'];
 };

@@ -25,6 +25,7 @@ import type { MatchDetailsView, MatchEndView } from '@smg/contracts';
 import { formatNumber } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
+import { useBenchSummary } from '../bench/benchScreens.js';
 import { gameName, useGames } from '../lobby/games.js';
 import { MatchStandings } from '../round/MatchStandings.js';
 import { points } from '../round/ResultTeams.js';
@@ -92,6 +93,7 @@ export function MatchSummary({
   readonly viewerKey: string | null;
 }): ReactElement {
   const games = useGames();
+  useBenchSummary(match);
   const end = match.ended;
   const rounds = end?.roundsPlayed ?? 0;
   return (

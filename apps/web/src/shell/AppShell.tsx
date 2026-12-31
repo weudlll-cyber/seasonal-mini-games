@@ -31,7 +31,7 @@
  * Spec:           Bingo 01 §13; Bingo 05 §2.1; Seasonal Entertainment docs/GAME-INTEGRATION.md §8
  */
 import { AppHeader, LoadState } from '@seasonal/kit/react';
-import { lazy, Suspense, type ReactElement } from 'react';
+import { lazy, Suspense, type ReactElement, type ReactNode } from 'react';
 
 import emblem from '../../../../assets/brand/emblem.webp';
 import { AccountPage } from '../account/AccountPage.js';
@@ -57,7 +57,7 @@ const DevSignIn = import.meta.env.DEV
   ? lazy(() => import('./DevTools.js').then((m) => ({ default: m.DevSignIn })))
   : null;
 
-type ShellRoute = Exclude<Route, { name: 'embed' }>;
+export type ShellRoute = Exclude<Route, { name: 'embed' }>;
 
 export function AppShell({ dev }: { readonly dev: boolean }): ReactElement {
   const routed = useRoute();
@@ -65,11 +65,23 @@ export function AppShell({ dev }: { readonly dev: boolean }): ReactElement {
   // for a page opened at it (../main).
   const route: ShellRoute = routed.name === 'embed' ? { name: 'lobby' } : routed;
   return (
+    <ShellFrame route={route} dev={dev}>
+      <Screen route={route} dev={dev} />
+    </ShellFrame>
+  );
+}
+
+// The header, the main box a screen stands in and the build badge: what every screen has around it (the screen
+// bench draws a screen from a recording in the same frame, ../bench/benchMounts).
+export function ShellFrame(p: {
+  readonly route: ShellRoute;
+  readonly dev: boolean;
+  readonly children: ReactNode;
+}): ReactElement {
+  return (
     <>
-      <Header route={route} dev={dev} />
-      <main className="shell-main">
-        <Screen route={route} dev={dev} />
-      </main>
+      <Header route={p.route} dev={p.dev} />
+      <main className="shell-main">{p.children}</main>
       <BuildBadge />
     </>
   );

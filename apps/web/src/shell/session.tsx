@@ -35,7 +35,7 @@ import { api, BASE_PATH, setCsrfToken } from './http.js';
 
 // `hasPassword`: false for an account the website made (T201). `kind` null: no session at
 // all, not even a guest's. `authMode`, `signInPath`: how players sign in here (O66).
-type SessionInfo = Pick<
+export type SessionInfo = Pick<
   SessionView,
   'signedIn' | 'kind' | 'account' | 'permissions' | 'csrfToken' | 'authMode' | 'signInPath'
 >;
@@ -127,6 +127,28 @@ export function SessionProvider({ children }: { children: ReactNode }): ReactEle
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 
+// A session that is only a value, for a screen drawn from a recording (../bench/BenchPage): who the viewer is
+// and what they may do, and nothing that reaches the server.
+export function StaticSession(p: {
+  readonly session: SessionInfo;
+  readonly children: ReactNode;
+}): ReactElement {
+  const none = (): Promise<void> => Promise.resolve();
+  const value: SessionContextValue = {
+    session: p.session,
+    refresh: none,
+    devSignIn: none,
+    signOut: none,
+    signIn: none,
+    register: none,
+    handoff: none,
+    startGuest: none,
+    deleteAccount: none,
+    can: (permission) => p.session.permissions.includes(permission),
+  };
+  return <SessionContext.Provider value={value}>{p.children}</SessionContext.Provider>;
+}
+
 // The website serves the game under /games/<slug>/ (GAME-INTEGRATION §8): the page's own address.
 const UNDER_WEBSITE_PATH = BASE_PATH.startsWith('/games/');
 
@@ -140,6 +162,11 @@ export function useWebsiteMode(): boolean {
   const { session } = context;
   if (session?.authMode === 'website') return true;
   return UNDER_WEBSITE_PATH && (session === null || session.kind === null);
+}
+
+// The session without a provider's error: null where there is none (a screen rendered alone) or it is not known yet.
+export function useSessionOrNull(): SessionInfo | null {
+  return useContext(SessionContext)?.session ?? null;
 }
 
 export function useSession(): SessionContextValue {
