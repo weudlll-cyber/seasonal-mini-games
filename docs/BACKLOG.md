@@ -9,7 +9,7 @@ The one open list. Closed items, old night sheets and earlier versions of this l
 
 ## Kit wishes for v0.70.0 (owner, 2026-12-31): each place stays ours until the kit has it
 
-- `ConfirmButton` with a reason field and a second step, and its own word for the way back (it says "Keep"; End match says "Cancel"): until then the admin `ConfirmDialog` and its `useConfirm` (reason, typed name), the chat's `ModActions`, `DeleteAccount` and `EndMatch` (the kit's `ActionButton` with the game's question and "Cancel") stay ours.
+- `ConfirmButton` takes the label of the way back (it says "Keep", the game says "Cancel"), and a reason field and a second step: until then the admin `ConfirmDialog` and its `useConfirm` (reason, typed name), the chat's `ModActions`, `DeleteAccount` and `EndMatch` stay ours, `EndMatch` as it was on master before #129 (its own question, `ActionButton` and `Problem` of `components/fields.tsx`, "Cancel").
 - `data-testid`, `className` and `title` on the blocks (`ActionButton`, `ConfirmButton`, `ActionMessage`, `LoadState`): until then the tests choose by role and name, the series' buttons and the host menu's "Create round" stay plain `sk-btn`.
 - `FieldMessage` without announcing: the web `Labelled` field line (`components/fields.tsx`) stays ours, it must not announce while a number is typed.
 - Retry on `useApiGet`: the boards (`boards/*`) keep their `ActionMessage` with a button.
