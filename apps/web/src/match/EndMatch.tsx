@@ -4,8 +4,8 @@
  * @brief  The host menu's "End match", asked once more with its confirm sentence (O27).
  *
  * Responsibility: the kit's ConfirmButton: "End match" first shows the confirm sentence "End this
- *                 match for everyone? A running round is aborted." with End match and Keep (the
- *                 same place, no window); confirmed, it closes the match
+ *                 match for everyone? A running round is aborted." with End match and Cancel
+ *                 (`keepLabel`, the game's own word; the same place, no window); confirmed, it closes the match
  *                 (`POST /matches/:code/close`) and every viewer then sees the match summary. A
  *                 refusal reads as a sentence under the question, which stays open.
  * Depends on:     react, @seasonal/kit/react, ../round/roundText, ../shell/http
@@ -44,6 +44,7 @@ export function EndMatch({
         label="End match"
         question={END_MATCH_CONFIRM}
         confirmLabel="End match"
+        keepLabel="Cancel"
         danger
         action={end}
         onDone={done}

@@ -5,7 +5,7 @@
  * @brief  The end of a match (O27, O28): End match with its confirm sentence, and the summary.
  *
  * Responsibility: End match first asks with its sentence and closes the match only when
- *                 confirmed, Keep asks nothing of the server; the summary says how the match
+ *                 confirmed, Cancel asks nothing of the server; the summary says how the match
  *                 ended (the host, the idle close with its minutes, an abort with its reason),
  *                 how many rounds were played, every player's points and wins in standings
  *                 order with grouped numbers, the teams over the match (none without teams,
@@ -49,7 +49,7 @@ describe('End match', () => {
     const ask = screen.getByRole('group', {
       name: 'End this match for everyone? A running round is aborted.',
     });
-    fireEvent.click(within(ask).getByRole('button', { name: 'Keep' }));
+    fireEvent.click(within(ask).getByRole('button', { name: 'Cancel' }));
     expect(calls).toEqual([]);
     fireEvent.click(screen.getByRole('button', { name: 'End match' }));
     fireEvent.click(within(screen.getByRole('group')).getByRole('button', { name: 'End match' }));
