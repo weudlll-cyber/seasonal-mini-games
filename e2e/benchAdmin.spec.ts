@@ -64,6 +64,13 @@ function reader(page: Page, area: string, keysOnly: boolean): () => Promise<stri
     );
 }
 
+// Two readings are the same when their props are (the clock in `state` moves on its own).
+function sameProps(a: string, b: string): boolean {
+  const props = (json: string): string =>
+    JSON.stringify((JSON.parse(json) as { props: unknown }).props);
+  return props(a) === props(b);
+}
+
 async function reading(page: Page, area: string, keysOnly: boolean): Promise<object> {
   const read = reader(page, area, keysOnly);
   await settle(page);
@@ -71,7 +78,7 @@ async function reading(page: Page, area: string, keysOnly: boolean): Promise<obj
   for (let i = 0; i < 20; i += 1) {
     await page.waitForTimeout(500);
     const next = await read();
-    if (next === last) break;
+    if (sameProps(next, last)) break;
     last = next;
   }
   return JSON.parse(last) as object;
@@ -98,7 +105,7 @@ async function liveArea(browser: Browser, w: BenchWindow, area: string): Promise
       const box = await page.locator(FRAME).boundingBox();
       const text = await page.locator(FRAME).innerText();
       const picture = await page.screenshot({ animations: 'disabled' });
-      if ((await read()) === JSON.stringify(taken) || i === 5) {
+      if (sameProps(await read(), JSON.stringify(taken)) || i === 5) {
         shot = {
           recording: { version: 1, screen: area, ...taken } as unknown as Shot['recording'],
           box,
@@ -162,7 +169,10 @@ for (const w of WINDOWS) {
       if (!bench.picture.equals(live.picture) || process.env['SMG_BENCH_KEEP'] === '1') {
         keepBoth(`admin-${area}`, w, live.picture, bench.picture);
       }
-      expect(bench.text, `the bench's words of ${area} are the live page's`).toEqual(live.text);
+      expect(
+        bench.text,
+        `the bench's words of ${area} are the live page's; its reading: ${JSON.stringify(live.recording).slice(0, 2500)}`,
+      ).toEqual(live.text);
       expect(bench.box, `the bench's frame of ${area} is the live frame's box`).toEqual(live.box);
       expect(
         bench.picture.equals(live.picture),
