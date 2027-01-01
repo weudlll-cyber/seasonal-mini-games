@@ -49,14 +49,17 @@ async function settle(page: Page): Promise<void> {
 }
 
 // The page's reading, taken once two readings half a second apart are the same.
-async function reading(page: Page, area: string): Promise<object> {
+// A recording to keep is read with every stand-in; a reading drawn at once keeps the values as they are.
+async function reading(page: Page, area: string, keysOnly: boolean): Promise<object> {
   const read = (): Promise<string> =>
     page.evaluate(
-      (name) =>
+      ([name, keys]) =>
         JSON.stringify(
-          (window as never as { __admin: { read: (s: string) => unknown } }).__admin.read(name),
+          (
+            window as never as { __admin: { read: (s: string, keysOnly: boolean) => unknown } }
+          ).__admin.read(name, keys),
         ),
-      area,
+      [area, keysOnly] as const,
     );
   await settle(page);
   let last = await read();
@@ -81,7 +84,7 @@ async function liveArea(browser: Browser, w: BenchWindow, area: string): Promise
     const page = await ctx.newPage();
     await page.goto(`${ADMIN_URL}/#/${area}`);
     await expect(page.locator(FRAME)).toBeVisible({ timeout: 20_000 });
-    const taken = await reading(page, area);
+    const taken = await reading(page, area, !RECORD);
     return {
       recording: { version: 1, screen: area, ...taken } as unknown as Shot['recording'],
       box: await page.locator(FRAME).boundingBox(),

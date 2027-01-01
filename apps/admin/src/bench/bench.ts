@@ -17,7 +17,7 @@
  * Used by:        ../main, e2e/benchAdmin.spec.ts
  * Spec:           docs/spec/10-repository-structure.md (the screen bench)
  */
-import { scrubbed, unscrubbed } from '@smg/ui';
+import { scrubbed, scrubbedKeys, unscrubbed } from '@smg/ui';
 
 // One answer the page got: the call in parts, and the body.
 interface Call {
@@ -40,7 +40,7 @@ export interface Recording {
 
 declare global {
   interface Window {
-    __admin?: { read: (screen: string) => unknown };
+    __admin?: { read: (screen: string, keysOnly?: boolean) => unknown };
     __benchRecordings?: Readonly<Record<string, unknown>>;
   }
 }
@@ -93,10 +93,14 @@ export function probe(): void {
     return response;
   };
   window.__admin = {
-    read: (screen) =>
+    // `keysOnly`: the keys' stand-ins without the values' (a test that draws the reading at once keeps every name as long as it is).
+    read: (screen, keysOnly = false) =>
       screen === areaOf()
         ? {
-            props: scrubbed({ hash: areaOf(), calls: [...answers.values()] } satisfies AdminProps),
+            props: (keysOnly ? scrubbedKeys : scrubbed)({
+              hash: areaOf(),
+              calls: [...answers.values()],
+            } satisfies AdminProps),
             state: { now: Date.now() },
           }
         : undefined,

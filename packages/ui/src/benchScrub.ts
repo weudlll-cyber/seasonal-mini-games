@@ -66,11 +66,11 @@ function standIns(value: unknown, seen: Map<string, string>): unknown {
   );
 }
 
-// The props as a recording holds them, and back (the stand-ins for long token-like values stay).
-export const scrubbed = (value: unknown): unknown =>
-  standIns(
-    mapKeys(value, (key) => key.replace(SAFE_KEY, reversed)),
-    new Map(),
-  );
+// The props as a recording holds them, and back (the stand-ins for long token-like values stay). `scrubbedKeys` is the
+// keys alone: what a test that draws a reading at once (not a checked-in recording) needs, where a long name that
+// only looks like a token must keep its width.
+export const scrubbedKeys = (value: unknown): unknown =>
+  mapKeys(value, (key) => key.replace(SAFE_KEY, reversed));
+export const scrubbed = (value: unknown): unknown => standIns(scrubbedKeys(value), new Map());
 export const unscrubbed = (value: unknown): unknown =>
   mapKeys(value, (key) => key.replace(UNSAFE_KEY, reversed));
