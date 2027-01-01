@@ -63,8 +63,8 @@ jobs:
   image:
     needs: check
     if: github.event_name == 'push'
-    # The kit commit dcdc9da (v0.69.1, the release branch final head; the tag follows).
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@dcdc9da5e041f61fa86c25e10f11a3459b656e30 # v0.69.1 (dcdc9da, the release branch final head)
+    # The kit tag v0.69.1 (d3a3c59).
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@d3a3c59521d6b15c66482f41a684f533bab2da52 # v0.69.1 (d3a3c59)
     permissions:
       contents: read
       packages: write # push to the container registry
@@ -78,7 +78,7 @@ jobs:
   # called job asks for them.
   dry-run:
     if: github.event_name != 'push'
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@dcdc9da5e041f61fa86c25e10f11a3459b656e30 # v0.69.1 (dcdc9da, the release branch final head)
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/release-image.yml@d3a3c59521d6b15c66482f41a684f533bab2da52 # v0.69.1 (d3a3c59)
     permissions:
       contents: read
       packages: write

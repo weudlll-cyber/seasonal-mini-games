@@ -35,7 +35,7 @@
     "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.1",
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#dcdc9da5e041f61fa86c25e10f11a3459b656e30",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#d3a3c59521d6b15c66482f41a684f533bab2da52",
     "@types/node": "22.20.8",
     "@vitest/coverage-v8": "5.1.2",
     "dependency-cruiser": "18.9.1",
