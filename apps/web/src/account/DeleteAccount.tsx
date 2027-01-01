@@ -21,7 +21,7 @@
  */
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
-import { ActionMessage } from '@seasonal/kit/react';
+import { ActionMessage, Panel } from '@seasonal/kit/react';
 
 import { TextField } from '../components/fields.js';
 import { ApiError } from '../shell/http.js';
@@ -45,30 +45,37 @@ const KEPT = [
 export function DeleteAccount({ displayName }: { readonly displayName: string }): ReactElement {
   const [open, setOpen] = useState(false);
   return (
-    <section className="sk-panel account-form" aria-labelledby="delete-account-title">
-      <h2 id="delete-account-title">Delete my account</h2>
-      {open ? (
-        <DeleteForm
-          displayName={displayName}
-          cancel={() => {
-            setOpen(false);
-          }}
-        />
-      ) : (
-        <div className="smg-row">
-          <button
-            type="button"
-            className="sk-btn sk-btn--danger"
-            data-testid="delete-account-open"
-            onClick={() => {
-              setOpen(true);
+    <Panel
+      className="account-card"
+      title="Delete my account"
+      level={2}
+      titleId="delete-account-title"
+      scroll={false}
+    >
+      <div className="account-form">
+        {open ? (
+          <DeleteForm
+            displayName={displayName}
+            cancel={() => {
+              setOpen(false);
             }}
-          >
-            Delete my account
-          </button>
-        </div>
-      )}
-    </section>
+          />
+        ) : (
+          <div className="smg-row">
+            <button
+              type="button"
+              className="sk-btn sk-btn--danger"
+              data-testid="delete-account-open"
+              onClick={() => {
+                setOpen(true);
+              }}
+            >
+              Delete my account
+            </button>
+          </div>
+        )}
+      </div>
+    </Panel>
   );
 }
 

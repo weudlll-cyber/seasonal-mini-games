@@ -14,7 +14,7 @@
  * Used by:        ./AccountPage
  * Spec:           docs/PRIVACY-DATA.md; docs/spec/06-data-model-api-realtime.md §3
  */
-import { ActionButton } from '@seasonal/kit/react';
+import { ActionButton, Panel } from '@seasonal/kit/react';
 import type { AccountExportView } from '@smg/contracts';
 import type { ReactElement } from 'react';
 
@@ -37,16 +37,23 @@ async function download(): Promise<unknown> {
 
 export function ExportData(): ReactElement {
   return (
-    <section className="sk-panel account-form" aria-labelledby="export-data-title">
-      <h2 id="export-data-title">Download my data</h2>
-      <p>
-        A file with what this game keeps about you: your account, the matches and rounds you played,
-        your points, your chat messages and your sign-in history. It holds no password. Anyone who
-        has the file can read it, so keep it safe.
-      </p>
-      <div className="smg-row">
-        <ActionButton action={download}>Download my data</ActionButton>
+    <Panel
+      className="account-card"
+      title="Download my data"
+      level={2}
+      titleId="export-data-title"
+      scroll={false}
+    >
+      <div className="account-form">
+        <p>
+          A file with what this game keeps about you: your account, the matches and rounds you
+          played, your points, your chat messages and your sign-in history. It holds no password.
+          Anyone who has the file can read it, so keep it safe.
+        </p>
+        <div className="smg-row">
+          <ActionButton action={download}>Download my data</ActionButton>
+        </div>
       </div>
-    </section>
+    </Panel>
   );
 }
