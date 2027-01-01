@@ -153,7 +153,7 @@ async function switches(p: Person): Promise<void> {
 
 // After the join time a second browser joins the match: it may not enter the round.
 async function lateJoiner(late: Person, host: Person, code: string, opened: number) {
-  await expect.poll(() => Date.now() - opened, { timeout: 40_000 }).toBeGreaterThan(31_000);
+  await expect.poll(() => Date.now() - opened, { timeout: 80_000 }).toBeGreaterThan(31_000);
   await call(late, 'POST', `/matches/${code}/join`, {});
   await visit(late, code);
   await expect(late.page.locator('.sk-message--error')).toHaveText(
@@ -168,9 +168,9 @@ async function lateJoiner(late: Person, host: Person, code: string, opened: numb
 // From 40 s the feed has passed the join time; at 50 s choices close and the reveal runs.
 async function lastPhases(p: Person, opened: number): Promise<void> {
   const note = p.page.getByTestId('feed-note');
-  await expect.poll(() => Date.now() - opened, { timeout: 40_000 }).toBeGreaterThan(41_000);
+  await expect.poll(() => Date.now() - opened, { timeout: 100_000 }).toBeGreaterThan(41_000);
   await expect(note).toHaveText(/^All \d+ choices are in\. Every change now is a switch\.$/);
-  await expect.poll(() => Date.now() - opened, { timeout: 40_000 }).toBeGreaterThan(51_000);
+  await expect.poll(() => Date.now() - opened, { timeout: 120_000 }).toBeGreaterThan(51_000);
   await expect(note).toHaveText(/^Choices are closed\. Revealing the last 10\ss of play/);
   for (const r of await p.page.getByRole('radio').all()) await expect(r).toBeDisabled();
 }

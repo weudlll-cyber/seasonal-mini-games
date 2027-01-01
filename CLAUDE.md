@@ -33,6 +33,7 @@ Taking over from another session: read [docs/HANDOVER.md](docs/HANDOVER.md) firs
 - Once at the end, for a change that can alter a screen: the touched screens at the owner's windows (1280x630 and 1279x663 at DPR 1.5, 390x844), pictures looked at full size, with the hardest data (longest names, most players, largest numbers). A played match only where the change can have altered what it shows (O304).
 - A kit round or tag (2026-12-29): the work is the re-pin (manifests, workflows, CLAUDE.md, HANDOVER, lockfile with the tarball's checksum, the ops pin at a tag), CI and CodeQL, and the checks of what that round touched. No Sweep, played match or Browsers for it.
 - Read the last nightly runs before an order's other work (`gh run list --workflow <file> --branch master`); anything red goes on the fault list.
+- Nothing that takes longer than 5 minutes runs on the PC (picture sets, played matches, sweeps, whole-repository gates): it is a GitHub workflow, and the PC runs only the tests of what changed, one heavy command at a time. A wait for a run is a background command. A limit is never raised to get past a stop; the rules and the table of what hit a limit are in HOW-TO-CHECK "Time limits and restarts".
 - Long logs go to the git-ignored `logs/` folder; read only the failing part. Test runs print failures only (`--reporter=dot`).
 
 ## Safety
