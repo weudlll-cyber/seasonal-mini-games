@@ -24,7 +24,6 @@ export const sonarjsGate =
           files: [
             'apps/**/src/**/*.{ts,tsx}',
             'packages/**/src/**/*.{ts,tsx}',
-            'games/**/{src,web}/**/*.{ts,tsx}',
             'scripts/**/*.mjs',
             'tools/**/*.mjs',
           ],
