@@ -36,21 +36,11 @@ export interface LobbyProps {
 
 // "Before the round" or "Next round" with the players, and under it the chat as a panel of
 // its own (on a phone behind its "Chat" button, ../round/RoundChat, T116).
-export function Side(
-  p: LobbyProps & { readonly after: boolean; readonly area?: boolean },
-): ReactElement {
+export function Side(p: LobbyProps & { readonly after: boolean }): ReactElement {
   return (
-    <div className={p.area === true ? 'match-side sk-list-area' : 'match-side'}>
-      <div className="match-side-main">
-        {/* Beside a result the button ends the "Next round" heading's row (O309); on the waiting page the head has it. */}
-        <WaitingArea
-          match={p.match}
-          viewerKey={p.viewerKey}
-          after={p.after}
-          area={p.area}
-          reload={p.refresh}
-        />
-      </div>
+    <div className="match-side">
+      {/* Beside a result the button ends the "Next round" heading's row (O309); on the waiting page the head has it. */}
+      <WaitingArea match={p.match} viewerKey={p.viewerKey} after={p.after} reload={p.refresh} />
       <RoundChat chat={p.chat} />
     </div>
   );

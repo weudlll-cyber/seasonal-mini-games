@@ -24,9 +24,9 @@
  *                 buttons or column: the rows hold the name and the connection only. The match
  *                 chat is not part of the area: the match page shows it docked under the waiting
  *                 page (O189), or as a panel of its own beside a result (./MatchPage, T116). The
- *                 area is two parts, what the player does (state, pre-picks, team) and who is
- *                 here, which the waiting page puts side by side (./waiting.css, O190); who is
- *                 here is a RoomPanel (@smg/ui RoomPanel), the kit's "More below" as the box's own border where its rows scroll (O209, round 18).
+ *                 area is two parts, one under the other (step B, the owner's order of 2027-01-01): what
+ *                 the player does (state, pre-picks, team), then who is here, the players' list last.
+ *                 Nothing scrolls inside it; the window does.
  * Depends on:     react, @seasonal/kit/react, @smg-game/registry/web, @smg/contracts, @smg/ui,
  *                 ../live/socket, ../components/fields, ../round/PlayerName, ../round/roundText, ../season/*,
  *                 ./SeriesStatus, ./GamePrefs
@@ -36,10 +36,9 @@
 import { ActionMessage, SeasonIcon } from '@seasonal/kit/react';
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { MatchDetailsView, TeamName } from '@smg/contracts';
-import { FigureGroups, RoomPanel, type FigureGroup, type GroupMember } from '@smg/ui';
+import { FigureGroups, type FigureGroup, type GroupMember } from '@smg/ui';
 import { useState, type CSSProperties, type ReactElement } from 'react';
 
-import { useScrollingBox } from '../components/useScrollingBox.js';
 import { intent } from '../live/socket.js';
 import { PlayerName } from '../round/PlayerName.js';
 import { codeText } from '../round/roundText.js';
@@ -53,8 +52,6 @@ interface Props {
   readonly match: MatchDetailsView;
   // Under the last round's result: the area is about the next round.
   readonly after: boolean;
-  // In the result room's docked column: the area ends with its player list (the kit's list area, O295).
-  readonly area?: boolean | undefined;
   // The signed-in viewer's player key, to mark their team.
   readonly viewerKey: string | null;
   readonly reload: () => void;
@@ -185,15 +182,12 @@ const tellsTeams = (match: MatchDetailsView, after: boolean, choosing: boolean):
 
 export function WaitingArea(p: Props): ReactElement {
   const { match } = p;
-  // Where a part scrolls inside its column (./waiting.css), it is a Tab stop.
-  // ... and says "More below" where its content continues.
-  const attachMain = useScrollingBox();
   // The team is chosen once, before the player's first round (O26), in a team match (O34).
   const choosing = match.teamMatch && match.youPlayer && !match.teamLocked;
   const room = roomOf(match, p.after);
   return (
     <section
-      className={`sk-panel sk-panel--bare smg-stack match-waiting${room}${p.area === true ? ' sk-list-area' : ''}`}
+      className={`sk-panel sk-panel--bare smg-stack match-waiting${room}`}
       aria-labelledby="waiting-title"
       data-testid="waiting-area"
       data-sk-ground={darkGround(match, p.after)}
@@ -203,9 +197,8 @@ export function WaitingArea(p: Props): ReactElement {
         <h2 id="waiting-title">{p.after ? 'Next round' : 'Before the round'}</h2>
         {p.after ? <JoinLeave match={match} reload={p.reload} /> : null}
       </div>
-      {/* Two parts a wide waiting page puts side by side (./waiting.css, O190); elsewhere they
-          are transparent and the area is one column as before. */}
-      <div ref={attachMain} className="match-waiting-main sk-scroll-box">
+      {/* What the player does (the state, the pre-picks, the team), then who is here: one column on a normal page. */}
+      <div className="match-waiting-main">
         <p data-testid="waiting-state">{stateText(match)}</p>
         <SeriesStatus match={match} />
         <GamePrefs match={match} />
@@ -218,18 +211,13 @@ export function WaitingArea(p: Props): ReactElement {
         ) : null}
         {choosing ? <TeamPicker {...p} /> : null}
       </div>
-      {/* A panel with a body that scrolls: "More below" as the box's border while figures lie below (O209). */}
-      <RoomPanel
-        className="match-waiting-panel"
-        bodyClassName="match-waiting-players"
-        label="Players"
-        rest={p.area}
-        floor={p.area === true ? 1 : undefined}
-      >
-        {/* Over the team groups; a match without teams has one group, its title "Players". */}
-        {match.teamMatch ? <h3 className="match-players-title">Players</h3> : null}
-        <Players {...p} />
-      </RoomPanel>
+      <section className="match-waiting-panel" aria-label="Players">
+        <div className="match-waiting-players">
+          {/* Over the team groups; a match without teams has one group, its title "Players". */}
+          {match.teamMatch ? <h3 className="match-players-title">Players</h3> : null}
+          <Players {...p} />
+        </div>
+      </section>
     </section>
   );
 }

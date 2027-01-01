@@ -17,7 +17,7 @@
  * Used by:        ./MatchPage, ../bench/BenchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4, §11; docs/spec/02e-game-mind-games.md §11
  */
-import { ScrollBox, useFocusMode, useScrollTabStop } from '@seasonal/kit/react';
+import { useFocusMode } from '@seasonal/kit/react';
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { GameInfoView, MatchDetailsView } from '@smg/contracts';
 import type { OwnMatchPart } from '@smg/game-sdk';
@@ -59,14 +59,13 @@ const nextBox = (match: MatchDetailsView, live: RoundLive, reload: () => void) =
 // What a docked result holds at its right: Mind Games' next-round box (O97), or for a result room
 // the waiting area that stood beside the result ("Next round", the players and their teams,
 // joining or leaving; O214 N5), without the chat, which is docked.
-function afterNext(lobby: LobbyProps, live: RoundLive): (area: boolean) => ReactElement {
+function afterNext(lobby: LobbyProps, live: RoundLive): () => ReactElement {
   const { match, refresh } = lobby;
-  // `area`: the result holds it as a docked column, ending with its list (the kit's list area).
-  return (area) =>
+  return () =>
     GAME_SCREENS[match.gameId]?.ownResult === true ? (
       nextBox(match, live, refresh)
     ) : (
-      <Side {...lobby} after area={area} />
+      <Side {...lobby} after />
     );
 }
 
@@ -172,18 +171,13 @@ function PhaseBody(
     return <div {...outer(p.docked ? 'match-live' : 'match-live one-screen')}>{p.round}</div>;
   }
   if (p.phase === 'loading') return <p {...outer('smg-muted', false)}>Loading the round…</p>;
-  // The result is one screen too (O111): the page never scrolls, its area under the bar does.
-  return (
-    <AfterView
-      {...p}
-      outer={outer(p.docked ? 'match-result-page' : 'match-result-page one-screen')}
-    />
-  );
+  // The result is a normal page (step B): the slim bar, then the result and the next round's box in one column, the
+  // window scrolls.
+  return <AfterView {...p} outer={outer('match-result-page')} />;
 }
 
-// A finished round: the slim bar instead of the app header (T145), the result's first part
-// on one screen, the next round's box and the chat beside it on a desktop, under it on a
-// phone, where the page scrolls.
+// A finished round: the slim bar instead of the app header (T145), then the result and the next round's box in one
+// column, as high as their content. The page scrolls as a whole, nothing in it scrolls of its own.
 function AfterView(
   p: LobbyProps & {
     readonly round: ReactElement | null;
@@ -195,9 +189,6 @@ function AfterView(
   },
 ): ReactElement {
   const games = useGames();
-  // The area under the bar scrolls on a desktop (./docked.css); its scrollbar shows only under
-  // the pointer (O213 M2), so it is the kit's box with "More below" and a Tab stop while it does.
-  const scrolls = useScrollTabStop(undefined, 'Round result');
   return (
     <div {...p.outer}>
       <ResultBar
@@ -206,13 +197,10 @@ function AfterView(
         code={p.match.code}
         host={p.hostMenu}
       />
-      <ScrollBox
-        boxRef={scrolls}
-        className={p.ownAfter ? 'match-after match-after--docked' : 'match-after'}
-      >
+      <div className="match-after">
         {p.round}
         {p.ownAfter ? null : <Side {...p} after />}
-      </ScrollBox>
+      </div>
     </div>
   );
 }

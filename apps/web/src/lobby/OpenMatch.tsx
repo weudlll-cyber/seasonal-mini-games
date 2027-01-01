@@ -11,9 +11,8 @@
  *                 page, so their values are sent whether it is open or closed, and a field the
  *                 browser finds invalid or the server refuses opens it and takes the focus. Sends
  *                 `POST /matches` and goes to the new match, a refusal in plain words. The form
- *                 is a Tab stop while it scrolls inside its column (`useScrollingBox`).
+ *                 is as high as its content, the page scrolls (kit step B).
  * Depends on:     react, @seasonal/kit/react, @smg/contracts, ../components/fields,
- *                 ../components/useScrollingBox,
  *                 ../match/formHelp, ../round/roundText, ../shell/http, ../shell/router, ./games
  * Used by:        ./Lobby
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
@@ -35,7 +34,6 @@ import {
 } from 'react';
 
 import { ChoiceField, NumberField, SwitchField, TextField } from '../components/fields.js';
-import { useScrollingBox } from '../components/useScrollingBox.js';
 import { FORM_HELP } from '../match/formHelp.js';
 import { codeText } from '../round/roundText.js';
 import { api, ApiError } from '../shell/http.js';
@@ -178,15 +176,11 @@ function useOpenForm(games: ReturnType<typeof useGames>) {
 export function OpenMatch(): ReactElement {
   const games = useGames();
   const { choice, switches, problem, open } = useOpenForm(games);
-  // The form is a Tab stop while it scrolls inside its column, and says "More below" where its
-  // content continues (../components/useScrollingBox).
-  const attach = useScrollingBox();
   const fold = useDisclosure();
   const { panel, onInvalid } = useFoldFocus(fold, problem);
   return (
     <form
-      ref={attach}
-      className="sk-panel smg-stack lobby-open sk-scroll-box"
+      className="sk-panel smg-stack lobby-open"
       onSubmit={open}
       onInvalidCapture={onInvalid}
       data-testid="open-match"

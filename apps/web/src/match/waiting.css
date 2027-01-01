@@ -1,46 +1,32 @@
 /*
  * @file   apps/web/src/match/waiting.css
  * @module web/match
- * @brief  The match's waiting page (kit K126, K127; O189, O190): the head over the waiting area,
- *         the match chat docked under them.
+ * @brief  The match's waiting page (kit K126, K127; O189, O190; step B): the head over the waiting area, a normal page.
  *
- * Responsibility: the page is the kit's `DockedScreen` in `.page-docked` (the kit's docked page), so
- *                 the chat is the strip under it, as under the round, the result and the lobby, and
- *                 no column of its own. On a desktop (the one layout switch, N1) the
- *                 waiting area takes the whole width in two columns, what the player does (state,
- *                 pre-picks, team) at the left and who is here at the right, each scrolling inside
- *                 itself and only where its rows do not fit. The rows are compact, in the kit's
- *                 dense-list tokens (gaps 0.25 rem, rows at least `--sk-floor-row`; the selects
- *                 and buttons keep their 44 px target). Elsewhere the parts stand in one column
- *                 and the area above the chat scrolls. Before the round the area is the game's
- *                 room (O213 M3) without boxes (O214 N6): its title, the player's part and
- *                 "Players" plain text on the room's ground, the figures the wide column.
- *                 Colours only from the tokens.
+ * Responsibility: the page is the kit's `DockedScreen` with `otherPage` (./DockedMatch), so the window scrolls as a
+ *                 whole and the chat is the sticky strip under it. One column on every window, as high as its
+ *                 content, in the owner's order (2027-01-01): what the player does (state, pre-picks, team)
+ *                 first, then who is here, the players' list last. The rows are compact, in the kit's
+ *                 dense-list tokens (gaps 0.25 rem; the selects and buttons keep their 44 px target). Before
+ *                 the round the area is the game's room (O213 M3) without boxes (O214 N6): its title, the
+ *                 player's part and "Players" plain text on the room's ground. Nothing here is fitted,
+ *                 held or scrolling inside itself. Colours only from the tokens.
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2; DECISIONS O189, O190
  */
-/* One column (a phone, a narrow window): the two parts are transparent, the area's stack is the
-   layout. */
-.match-waiting-main,
-.match-waiting-players {
-  display: contents;
-}
-
-/* The player's part is a column of text and controls, no list: the kit's foot shadow (scroll-box.css) is for lists. */
+/* The player's part is a column of text and controls. */
 .match-waiting-main {
-  --sk-list-shadow-height: 0px;
+  display: grid;
+  align-content: start;
+  gap: var(--sk-space-1);
 }
 
-/* The players' panel (./WaitingArea, @smg/ui RoomPanel): a shell that fills its cell; its body, `.match-waiting-players`,
-   is the kit's scroll box (round 18). */
 .match-waiting-panel {
   min-width: 0;
-  min-height: 0;
 }
 
 /* Compact rows, everywhere on the waiting page (the kit's dense-list tokens). */
 .match-lobby .match-waiting,
-.match-lobby .match-waiting-main,
 .match-lobby .match-waiting-players {
   gap: var(--sk-space-1);
 }
@@ -57,7 +43,6 @@
    on the room's ground in the room's ink for it (`--smg-scene-on-bg`, @smg/ui room.css, 4.5:1 or
    more), the teams groups of figures on the floor (@smg/ui FigureGroups). */
 .match-waiting.smg-room {
-  padding: var(--sk-space-2);
   box-shadow: var(--smg-room-shadow, none);
 }
 
@@ -65,57 +50,10 @@
   font-size: var(--sk-font-size-body);
 }
 
-/* A box of its own in one column too (never `contents`): the player's part keeps its rows. */
-.match-waiting.smg-room .match-waiting-main {
-  display: grid;
-  align-content: start;
-  gap: var(--sk-space-1);
-}
-
-html[data-sk-view='desktop'] .match-lobby {
-  height: 100%;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-html[data-sk-view='desktop'] .match-lobby > .match-side,
-html[data-sk-view='desktop'] .match-lobby .match-side-main {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sk-space-1);
-}
-
-/* The area ends with its player list (O265, O269): it is as high as its content and gives way
-   inside the window, so under the list no empty room of its own is left. */
-html[data-sk-view='desktop'] .match-lobby .match-waiting {
-  flex: 0 1 auto;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
-  grid-template-rows: auto minmax(0, 1fr);
-  column-gap: var(--sk-space-3);
-  align-content: start;
-}
-
-/* In the room the figures take the wide column, what the player does the narrow one (O213 M3). */
-html[data-sk-view='desktop'] .match-lobby .match-waiting.smg-room {
-  grid-template-columns: minmax(0, 24rem) minmax(0, 1fr);
-}
-
-/* The heading's row (./matchWaiting.css, O309) spans both columns; it was the `h2` itself until O309
-   wrapped it, and a rule left on the `h2` put the row in the first column. */
-html[data-sk-view='desktop'] .match-lobby .match-waiting > .match-waiting-head {
-  grid-column: 1 / -1;
-}
-
 /* The waiting page's players' box is small: a member is the figure
    over ONE line (the name, the team's icon and the connection side by side, not stacked in three), so that a
-   whole row of figures and more fits in the box and no large empty area stays under it (round 20,
-   kit v0.60.5 finding 1; round 22, DELIVERY "v0.62.0"). The figure follows the screen's scale and stops at
-   1.5 rem; the names keep the text's own floor. */
-html[data-sk-view='desktop'] .match-lobby .match-waiting-panel .smg-member {
+   whole row of figures and more fits in the box (round 20, kit v0.60.5 finding 1; round 22). */
+.match-lobby .match-waiting-panel .smg-member {
   max-width: none;
   flex-flow: row wrap;
   justify-content: center;
@@ -125,7 +63,7 @@ html[data-sk-view='desktop'] .match-lobby .match-waiting-panel .smg-member {
 
 /* The figure on a line of its own; the icons go under a name too long to share its line, so no
    name breaks inside a word. */
-html[data-sk-view='desktop'] .match-lobby .match-waiting-panel .smg-member-figure {
+.match-lobby .match-waiting-panel .smg-member-figure {
   flex: 0 0 100%;
   display: flex;
   justify-content: center;
@@ -133,25 +71,6 @@ html[data-sk-view='desktop'] .match-lobby .match-waiting-panel .smg-member-figur
   margin-bottom: 0.15rem;
 }
 
-html[data-sk-view='desktop'] .match-lobby .match-waiting-panel .smg-member-figure > * {
-  width: max(1.5rem, calc(1.75rem * var(--fit, 1)));
-}
-
-/* Each part scrolls inside itself, and only where its rows do not fit. */
-html[data-sk-view='desktop'] .match-lobby .match-waiting-main,
-html[data-sk-view='desktop'] .match-lobby .match-waiting-players {
-  min-height: 0;
-  display: grid;
-  align-content: start;
-  /* Rows keep their own height: it is the part that scrolls, not a list inside it that
-     shrinks to one row. */
-  grid-auto-rows: max-content;
-  overflow-y: auto;
-}
-
-/* The player's part is a column, so a game's pre-picks give way inside it: their list scrolls,
-   over whole rows, before anything of the part is cut. */
-html[data-sk-view='desktop'] .match-lobby .match-waiting-main {
-  display: flex;
-  flex-direction: column;
+.match-lobby .match-waiting-panel .smg-member-figure > * {
+  width: 1.75rem;
 }

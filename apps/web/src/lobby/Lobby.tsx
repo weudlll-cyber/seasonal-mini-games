@@ -12,8 +12,8 @@
  *                 low strip in a window under 760 px, the phone's bar with its sheet), so the
  *                 width a third column took goes to the lobby's own columns (O182). The welcome
  *                 box is small (the kit's tokens, no empty space) so the list under it shows a
- *                 match whole in every window (O183); a box scrolls only when its content does
- *                 not fit (O184). Signed-out visitors are asked to sign in or register; in
+ *                 match whole in every window (O183); the page is a normal page (kit step B, `otherPage`): as
+ *                 high as its content, the window scrolls, no box scrolls inside itself. Signed-out visitors are asked to sign in or register; in
  *                 website mode only to sign in, through the website (O66, ../account/SignIn
  *                 SignInLink).
  * Depends on:     react, @seasonal/kit/react, @smg/contracts, ../account/SignIn,
@@ -96,7 +96,7 @@ function Greeting(p: {
   );
 }
 
-// The open matches: the kit's Panel, whose list scrolls only where the room it has is lower than its content.
+// The open matches: the kit's Panel, as high as its list (the page scrolls).
 function Matches({
   matches,
 }: {
@@ -129,7 +129,7 @@ function Matches({
 function Intro({ dev, host }: { readonly dev: boolean; readonly host: boolean }): ReactElement {
   const { session } = useSession();
   return (
-    <Panel className="lobby-intro" title="Seasonal Mini Games" level={1} scroll={false}>
+    <Panel className="lobby-intro" title="Seasonal Mini Games" level={1}>
       <div className="lobby-intro-body">
         <Greeting
           name={session?.account?.displayName ?? null}
@@ -177,7 +177,7 @@ export function LobbyView(p: {
     chat === null ? { withoutChat: true as const } : { chat, bar: 'line' as const, callId: null };
   return (
     <div className="page-docked" data-testid="lobby">
-      <DockedScreen {...dock} markPage={!inHostFrame}>
+      <DockedScreen {...dock} markPage={!inHostFrame} otherPage>
         <div className={host ? 'lobby-page lobby-page--host' : 'lobby-page'}>
           <div className="lobby-column">
             <Intro dev={dev} host={host} />

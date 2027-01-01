@@ -1,23 +1,15 @@
 /*
  * @file   apps/web/src/round/roomResult.css
  * @module web/round
- * @brief  The result of a game with a room (./RoomResult): the room as ground, panels on it.
+ * @brief  The result of a game with a room (./RoomResult): the room as ground, panels on it, one column.
  *
- * Responsibility: DECISIONS O214 N5, like Mind Games' result room (./resultOwn.css). The room is the
- *                 ground; what is read (the headline, the placings, "Closest to winning", the team
- *                 result and the standings, the waiting area) stands on the room's solid panel in
- *                 its ink (@smg/ui room.css, 4.5:1 or more), as plain lists with thin dividers; the
- *                 kit's text colours are the panel's there. A desktop (the reference composition,
- *                 N1): the head and the stage across the top, the placings and "Closest to winning"
- *                 side by side under them, each scrolling inside its box where it is longer, the
- *                 waiting area at the right (376 px, as Mind Games' next-round box) with the team result and
- *                 the standings under it; without it, they follow below. A board game: the board
- *                 at the left over the stage's and the placings' rows, the podium and the placings
- *                 at the right (./roomResultBoard.css). A phone is ./roomResultPhone.css (split off for the line limit).
- *                 The text follows the screen's scale (O111, the kit's fitted sizes, their floors
- *                 kept): the head, the stage and the placings are fixed parts (on a phone "Closest to winning"
- *                 too); the lists scroll in their boxes with "More below" (@smg/ui RoomPanel), each never lower
- *                 than its first three rows (K127, O221). The right column is ./roomResultSide.css.
+ * Responsibility: DECISIONS O214 N5, like Mind Games' result room (./resultOwn.css); step B of the kit. The
+ *                 room is the ground; what is read (the headline, the placings, "Closest to winning", the
+ *                 team result and the standings, the waiting area) stands on the room's solid panel in its
+ *                 ink (@smg/ui room.css, 4.5:1 or more), as plain lists with thin dividers; the kit's text
+ *                 colours are the panel's there. One column on every window, as high as its content: the
+ *                 window scrolls, nothing is held, fitted or scrolling inside itself. A board game's board is
+ *                 as tall as its content (the game gives it a height of its own).
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/02d-game-seasonal-target.md §11
  */
 .round-result--room {
@@ -25,23 +17,22 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sk-space-1);
-  padding: var(--sk-space-1);
-  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+  gap: var(--sk-space-2);
+  padding: var(--sk-space-2);
 }
 
 .room-result-first {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sk-space-1);
+  gap: var(--sk-space-2);
 }
 
 /* The panels on the room: its solid panel and ink; the kit's text colours are theirs inside. */
 .room-result-head,
 .room-result-placings,
 .room-result-guesses,
-.room-result-more:not(:has(> .room-panel-body:empty)),
+.room-result-more,
 .room-result-next {
   --sk-color-text: var(--smg-scene-ink);
   --sk-color-text-muted: var(--smg-scene-muted);
@@ -49,19 +40,13 @@
   --smg-scene-on-bg: var(--smg-scene-ink);
 
   min-width: 0;
-  min-height: 0;
-  padding: 8px 12px;
+  padding: 8px 16px;
   color: var(--smg-scene-ink);
   background: var(--smg-scene-panel);
   border-radius: 18px;
 }
 
-.room-result-more:has(> .room-panel-body:empty) {
-  display: none;
-}
-
-/* "All placings (N)" as a full target in its own head's height, as "All guesses (N)" (./roundLog.css):
-   no pull into the line, so it lies over neither the panel above nor the first row (sweep, O214 N5). */
+/* "All placings (N)" as a full target in its own head's height, as "All guesses (N)" (./roundLog.css). */
 .round-result--room .round-all-placings {
   margin-block: 0;
 }
@@ -73,6 +58,13 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--sk-space-1) var(--sk-space-3);
+  /* The opened proof lies over the stage, above it so its link can be clicked. */
+  position: relative;
+}
+
+.room-result-head > .round-proof {
+  position: relative;
+  z-index: 3;
 }
 
 .room-result-words {
@@ -83,7 +75,7 @@
   margin: 0;
   /* Whole words: a headline never breaks a word with a hyphen. */
   hyphens: manual;
-  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+  font-size: var(--sk-font-size-lead);
   line-height: 1.25;
 }
 
@@ -94,128 +86,17 @@
 .room-result-placings h2,
 .room-result-more h2 {
   margin: 0 0 4px;
-  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+  font-size: var(--sk-font-size-body);
 }
 
-/* A desktop: the reference composition (N1) at the kit's phone switch. */
-html[data-sk-view='desktop'] .round-result--room {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto auto auto auto;
-  align-content: start;
-  gap: calc(var(--fit, 1) * 8px) calc(var(--fit, 1) * 20px);
-  /* The height above the chat, never its content's. */
-  min-height: 0;
-  /* The air round and between the panels follows the screen's scale (O111), so a screen at its
-     smallest scale gives the height to what is read (K127). The room is the fitted root: its bottom padding is
-     the air under the lowest panels, which the kit's fit counts (a margin under a part it does not). */
-  padding: calc(var(--fit, 1) * 8px) 18px;
-  /* Where even the smallest scale does not fit (a 32 px root font), the grid scrolls instead of
-     reaching over the chat; its scrollbar thin and on hover (K141). */
-  overflow-y: auto;
+/* A board game's part is as tall as its content: the object under the podium, its board at a height of its
+   own (O271). */
+.round-result--room[data-layout='board'] .result-stage {
+  flex-flow: column nowrap;
+  align-items: stretch;
 }
 
-html[data-sk-view='desktop'] .room-result-head,
-html[data-sk-view='desktop'] .room-result-placings,
-html[data-sk-view='desktop'] .room-result-guesses,
-html[data-sk-view='desktop'] .room-result-more:not(:has(> .room-panel-body:empty)),
-html[data-sk-view='desktop'] .room-result-next {
-  padding: calc(var(--fit, 1) * 6px) 16px;
-}
-
-/* The first part's parts are the grid's own: the head and the stage across the two columns, the
-   placings at the left, "Closest to winning" beside them in the same row. It has no box of its
-   own, so none lies round "Closest to winning" (the sweep's overlap, O214 N5). */
-html[data-sk-view='desktop'] .room-result-first {
-  display: contents;
-}
-
-html[data-sk-view='desktop'] .room-result-head {
-  grid-column: 1 / 3;
-  grid-row: 1;
-  /* The opened proof lies over the stage, above it so its link can be clicked:
-     the proof's own box is raised (below), not the card. A card with a z-index of its own is painted
-     one device pixel too low in its middle at a fractional height (1279 x 663 at 1.5), a light
-     seam under it. */
-  position: relative;
-  /* As tall as its content: row 1 can be taller (the waiting area spanning rows 1 and 2 needs more
-     than head and stage give); a stretched head would take that slack as empty panel (O217). */
-  align-self: start;
-  /* Its content is its least height: with the panels' `min-height: 0` the row's least is nothing and the
-     grid shrank the head's row under its text when the lists' floor left less than head and stage need. */
-  min-height: auto;
-}
-
-/* The proof's disclosure above the stage's parts (their z-index is 1), whatever its card is. */
-html[data-sk-view='desktop'] .room-result-head > .round-proof {
-  position: relative;
-  z-index: 3;
-}
-
-html[data-sk-view='desktop'] .result-stage {
-  grid-column: 1 / 3;
-  grid-row: 2;
-}
-
-html[data-sk-view='desktop'] .room-result-placings {
-  grid-column: 1;
-  grid-row: 3;
-}
-
-html[data-sk-view='desktop'] .room-result-guesses {
-  grid-column: 2;
-  grid-row: 3;
-}
-
-html[data-sk-view='desktop'] .room-result-more {
-  grid-column: 1 / -1;
-  grid-row: 4;
-}
-
-/* Docked: the waiting area ("Next round", the players and their teams) at the right beside the
-   head and the stage, the team result and the standings under it; the lists' row takes the
-   height that is left and each part scrolls inside its box with the kit's "More below" (K127). */
-html[data-sk-view='desktop'] .round-result--room[data-next] {
-  /* Exactly the height above the chat (../match/docked.css), never its content's. */
-  min-height: 0;
-  /* The waiting area is 376 px where there is room and gives way to 16 rem at 30 % of a narrow window, so the two lists beside it
-     keep a width where a name stays whole (1024 x 600). */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) clamp(16rem, 30%, 376px);
-  /* The head's and the stage's rows are their content's (max-content): with `auto` they shrank under it when the
-     lists' row took the rest (the head would lie over the stage at 1279 x 663). The lists' row is never
-     lower than its panels' floors in rows (`min-content`, @smg/ui RoomPanel `floor`). */
-  grid-template-rows: max-content max-content minmax(min-content, 1fr);
-}
-
-/* The right column, the waiting area over the team result and the standings, is as high as the room: its two
-   panels share that height above their floors, apart from the rows at the left, so neither one's floor
-   stretches the head or the stage. The waiting area takes most of the spare height: its rows, a figure and
-   its name under a team's title, are the taller ones. */
-.room-result-side {
-  display: contents;
-}
-
-html[data-sk-view='desktop']
-  .round-result--room[data-layout='list'][data-next]
-  > .room-result-side {
-  grid-column: 3;
-  grid-row: 1 / -1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: inherit;
-}
-
-html[data-sk-view='desktop']
-  .round-result--room[data-layout='list'][data-next]
-  > .room-result-side
-  > * {
-  flex: 1 1 auto;
-}
-
-html[data-sk-view='desktop']
-  .round-result--room[data-layout='list'][data-next]
-  .room-result-side
-  > .room-result-next {
-  flex-grow: 3;
+.round-result--room[data-layout='board'] .result-stage-reveal {
+  flex: none;
+  align-items: stretch;
 }

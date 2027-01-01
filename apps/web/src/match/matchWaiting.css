@@ -81,11 +81,6 @@
   align-content: start;
 }
 
-html[data-sk-view='desktop'] .match-side .round-chat {
-  flex: none;
-  height: 20rem;
-}
-
 /* The host menu: one button, its panel over the page (opaque, as menus are). */
 .host-menu {
   position: relative;

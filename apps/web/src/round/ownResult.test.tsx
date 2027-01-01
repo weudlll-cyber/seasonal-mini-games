@@ -129,20 +129,21 @@ describe('the standings of 160 players (MG-N8)', () => {
     const panel = screen.getByTestId('round-standings');
     expect(panel.querySelectorAll('.round-standing')).toHaveLength(160);
     expect(panel.querySelector('.round-standing[data-own="true"]')?.textContent).toContain('You');
-    // The body does not scroll to the viewer's row; the kit holds it at the edge.
-    const body = panel.querySelector('.room-panel-body');
-    expect(body?.classList.contains('sk-scroll-box')).toBe(true);
-    expect(body?.scrollTop).toBe(0);
+    // A normal page (step B): the kit's Panel is plain there (its CSS, under `otherPage`); no room panel of ours
+    // scrolls, and the heading stands before the rows.
+    expect(panel.querySelector('.room-panel-body')).toBeNull();
+    const heading = panel.querySelector('h2');
+    const rows = panel.querySelector('.round-standings-rows');
+    expect(heading?.textContent).toContain('Standings after round 1');
+    expect(heading?.compareDocumentPosition(rows as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it("has the viewer's row once, with no copy of it, and the head above the body", () => {
+  it("has the viewer's row once, with no copy of it and nothing held", () => {
     at(300, 300);
     show();
     const panel = screen.getByTestId('round-standings');
-    const body = panel.querySelector('.room-panel-body');
-    expect(body?.previousElementSibling?.className).toBe('round-standings-head');
-    expect(panel.querySelectorAll('[data-sk-own]')).toHaveLength(1);
+    expect(panel.querySelectorAll('.round-standing[data-own="true"]')).toHaveLength(1);
+    expect(panel.querySelector('[data-sk-own]')).toBeNull();
     expect(panel.querySelector('[data-testid="own-standing"]')).toBeNull();
-    expect(body?.scrollTop).toBe(0);
   });
 });
