@@ -67,23 +67,10 @@ html[data-sk-view='desktop'] .match-summary {
   gap: var(--sk-space-1);
 }
 
-.match-summary-standings .round-table-wrap {
-  overflow-y: auto;
-}
-
-.match-summary .round-table {
-  --round-pad-block: 0.3rem;
-}
-
-/* The head is held as one box with one paint. A `background` on a `thead` (or on its `th`s) is drawn cell by cell, to
-   each cell's own edge, and a column's edge at a fraction of a device pixel showed what lies under the head as a hairline
-   there; the box-shadow is one box for the whole head (the kit's way for a held own row, scroll-box.css K301). The
-   page's ground, no white strip (O214 N8): the rows scroll under it. */
-.match-summary .round-table thead {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  box-shadow: inset 0 0 0 100vmax var(--sk-color-background);
+/* The table is the kit's `Ranking` in its scroll box: it takes what the heading leaves and scrolls inside itself. */
+.match-summary-standings .sk-ranking {
+  flex: 1;
+  min-height: 0;
 }
 
 .match-summary-side {

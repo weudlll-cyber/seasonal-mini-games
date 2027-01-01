@@ -205,19 +205,6 @@ html[data-sk-view='phone'] .round-col-num {
   width: 4.25rem;
 }
 
-/* The match standings' short numbers need little: "dev-host (you)" whole at 360 px. */
-html[data-sk-view='phone'] .round-table[data-testid='match-standings'] .round-col-place {
-  width: 2.25rem;
-}
-
-html[data-sk-view='phone'] .round-table[data-testid='match-standings'] .round-col-num {
-  width: 3rem;
-}
-
-html[data-sk-view='phone'] .round-table[data-testid='match-standings'] :is(th, td) {
-  padding-inline: 2px;
-}
-
 /* The last column ("Pts", "Wins") needs less than "Guesses". */
 html[data-sk-view='phone'] .round-col-num:last-child {
   width: 3.25rem;

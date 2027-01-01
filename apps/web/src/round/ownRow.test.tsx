@@ -37,7 +37,8 @@ describe('the own row', () => {
     expect(own()[0]).toBe(table().querySelectorAll('tbody tr')[2]);
     expect(own()[0]?.getAttribute('aria-hidden')).toBeNull();
     expect(table().querySelector('tr[aria-hidden]')).toBeNull();
-    expect(table().querySelector('thead')?.getAttribute('data-pin')).toBe('top');
+    // The kit's table holds its own head (sticky, ranking.css); nothing of ours marks it.
+    expect(table().querySelector('thead')).not.toBeNull();
   });
 
   it('is not marked for a spectator', () => {
