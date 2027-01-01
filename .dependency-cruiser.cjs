@@ -1,6 +1,6 @@
 /**
  * @file   .dependency-cruiser.cjs
- * @brief  Mini Games' dependency rules for dependency-cruiser (the gate and the nightly stock, kit K165, K300).
+ * @brief  Mini Games' dependency rules for dependency-cruiser (the gate, kit K165, K300).
  *         Copied from the kit's docs/templates/dependency-cruiser.cjs.
  *
  * Responsibility: the rules every game wants, all `warn` so the nightly run stays green:
