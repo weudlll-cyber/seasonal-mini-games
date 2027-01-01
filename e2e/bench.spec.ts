@@ -129,7 +129,7 @@ for (const game of GAMES) {
 
 for (const game of RECORDED) {
   test(`the bench draws the checked-in recording of ${game}`, async ({ browser }) => {
-    const ctx = await context(browser, WINDOWS[0] as Window, Date.now());
+    const ctx = await context(browser, WINDOWS[0] as BenchWindow, Date.now());
     try {
       const page = await ctx.newPage();
       const frame = await benchFrame(page, game, FRAME);

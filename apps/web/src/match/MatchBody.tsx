@@ -38,11 +38,11 @@ const LIVE = new Set(['countdown', 'open']);
 // A finished round's result stays above (or beside) the waiting area until the next one.
 const DONE = new Set(['ended', 'aborted']);
 
-export type Phase = 'live' | 'loading' | 'after' | 'waiting';
+type Phase = 'live' | 'loading' | 'after' | 'waiting';
 
 // What the match page shows: the round view, "loading" while a round's view is on its way
 // (no waiting area meanwhile), the last result with the waiting area, or the waiting area.
-export function phaseOf(match: MatchDetailsView, status: string | null): Phase {
+function phaseOf(match: MatchDetailsView, status: string | null): Phase {
   if (status === null) return match.round === null ? 'waiting' : 'loading';
   if (LIVE.has(status)) return 'live';
   return DONE.has(status) ? 'after' : 'waiting';

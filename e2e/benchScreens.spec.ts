@@ -16,7 +16,7 @@ import { expect, test } from '@playwright/test';
 
 import { prove, WINDOWS } from './benchKit.js';
 import { direct } from './guessGames.js';
-import { abortMatch, call, closeAll, endRound, person, visit, type Person } from './play.js';
+import { abortMatch, call, closeAll, endRound, person, type Person } from './play.js';
 
 // A round, two pages and a bench page on a shared runner: more than the default 90 s.
 test.describe.configure({ timeout: 240_000 });
@@ -65,7 +65,6 @@ for (const w of WINDOWS) {
       await expect(host.page.getByTestId('result')).toBeVisible({ timeout: 20_000 });
       await prove(browser, w, { url: `./#/match/${code}`, screen: 'result-room', frame: MATCH });
       await call(host, 'POST', `/matches/${code}/close`, {});
-      await visit(host, code);
       await prove(browser, w, { url: `./#/match/${code}`, screen: 'match-over', frame: SUMMARY });
     } finally {
       if (code !== '') await abortMatch(host, code).catch(() => undefined);

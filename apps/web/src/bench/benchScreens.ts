@@ -40,7 +40,7 @@ export interface BenchMatchProps {
 }
 
 // The viewer as a recording holds them: who they are and what they may do. The account's id and the CSRF token stay.
-export function benchSession(session: SessionInfo | null): SessionInfo | null {
+function benchSession(session: SessionInfo | null): SessionInfo | null {
   if (session === null) return null;
   return {
     signedIn: session.signedIn,

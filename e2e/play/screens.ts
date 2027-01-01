@@ -14,6 +14,7 @@
  * Used by:        ../play.spec, ../bench.spec
  * Spec:           kit HANDBOOK "The screen bench"
  */
+import type { Page } from '@playwright/test';
 import type { RecordedScreen, ScreenRecorder } from '@seasonal/kit/testing';
 
 // What the page offers the recorder (apps/web/src/bench/benchProbe.ts, development and preview builds).
@@ -25,7 +26,7 @@ declare global {
 
 // The screens a played match shows that the bench draws (apps/web/src/bench/benchMounts, ./benchProbe): the round's view
 // and, of the match page, its waiting page, the result in its three layouts, the pause between two rounds and the summary.
-export const SCREEN_NAMES = [
+const SCREEN_NAMES = [
   'round',
   'waiting',
   'pause',
@@ -37,7 +38,7 @@ export const SCREEN_NAMES = [
 
 const reader =
   (name: string) =>
-  async (page: Parameters<ScreenRecorder['names']>[0]): Promise<RecordedScreen | undefined> =>
+  async (page: Page): Promise<RecordedScreen | undefined> =>
     (await page.evaluate((screen) => window.__game?.read(screen), name)) as
       RecordedScreen | undefined;
 
