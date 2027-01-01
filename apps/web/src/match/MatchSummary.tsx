@@ -20,7 +20,7 @@
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §12; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon } from '@seasonal/kit/react';
+import { SeasonIcon, useFocusMode } from '@seasonal/kit/react';
 import type { MatchDetailsView, MatchEndView } from '@smg/contracts';
 import { formatNumber } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
@@ -94,6 +94,8 @@ export function MatchSummary({
 }): ReactElement {
   const games = useGames();
   useBenchSummary(match);
+  // The slim bar instead of the app header (T145): the kit's mark, set before the first paint (K326, K367).
+  useFocusMode(true, true);
   const end = match.ended;
   const rounds = end?.roundsPlayed ?? 0;
   return (

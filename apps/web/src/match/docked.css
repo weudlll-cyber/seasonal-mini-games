@@ -5,7 +5,7 @@
  *
  * Responsibility: the owner's reference of 2026-11-15 (MG-N8). The dock itself, its strip,
  *                 phone bar and sheet, is the kit's (@seasonal/kit/dock.css, `.sk-docked`), and so is
- *                 the page's size around it (`sk-docked-page`, ../shell/useDockedPage, kit v0.65.0); this
+ *                 the page's size around it (`sk-docked-page`, the kit's DockedScreen markPage, K325); this
  *                 file holds the page's room and what lies inside its main part. A desktop: one screen
  *                 without a page scrollbar, padding 20 × 28 px, the kit's 16 px between the view
  *                 above and the chat under it; the result fills exactly the height left (its own

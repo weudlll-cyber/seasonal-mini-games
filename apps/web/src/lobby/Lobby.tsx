@@ -29,11 +29,11 @@ import { SignInLink } from '../account/SignIn.js';
 import { useRoomChat } from '../chat/useRoomChat.js';
 import { useScrollingBox } from '../components/useScrollingBox.js';
 import { useBenchLobby } from '../bench/benchScreens.js';
+import { useInHostFrame } from '../embed/hostFrame.js';
 import { api } from '../shell/http.js';
 import { QuickTestLink } from '../shell/quickTestBuilt.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
-import { useDockedPage } from '../shell/useDockedPage.js';
 import { gameName, useGames } from './games.js';
 import { OpenMatch } from './OpenMatch.js';
 import '@seasonal/kit/dock.css';
@@ -175,7 +175,8 @@ export function LobbyView(p: {
 }): ReactElement {
   const { can } = useSession();
   const { dev, chat } = p;
-  useDockedPage();
+  // A host's frame has no app shell: its page stays as high as its content and is not sized (K325).
+  const inHostFrame = useInHostFrame();
   // Opening a match, and the Quick Test that opens one, are for hosts (`match.create`).
   const host = can('match.create');
   useBenchLobby({ matches: p.matches, dev, host });
@@ -184,7 +185,7 @@ export function LobbyView(p: {
     chat === null ? { withoutChat: true as const } : { chat, bar: 'line' as const, callId: null };
   return (
     <div className="page-docked" data-testid="lobby">
-      <DockedScreen {...dock}>
+      <DockedScreen {...dock} markPage={!inHostFrame}>
         <div className={host ? 'lobby-page lobby-page--host' : 'lobby-page'}>
           <div className="lobby-column">
             <Intro dev={dev} host={host} />

@@ -3,8 +3,8 @@
  * @module web/round
  * @brief  The focus mode's panels on demand, drawers and sheets (O46), and where its bar sits.
  *
- * Responsibility: the app header hidden and the page's column as wide as the screen while
- *                 the focus mode lasts; the bar (the kit's GameBar, @seasonal/kit/bar.css:
+ * Responsibility: the page's column as wide as the screen while the focus mode lasts (the app header is
+ *                 hidden by the kit's `useFocusMode(true, true)`); the bar (the kit's GameBar, @seasonal/kit/bar.css:
  *                 small text, its buttons 44 px, on a phone its facts on a second line when
  *                 they do not fit, ./FocusBar) placed as the round view's `bar` area, with no
  *                 inset of its own (the page around it has the gutter, `--sk-bar-gutter: 0`)
@@ -18,12 +18,8 @@
  *                 the round view keeps the page's background. Colours only from @smg/ui tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §12
  */
-/* A running round in focus mode (`.focus-mode` on the match page): no app header at all, the
-   round's own bar instead, and the round view as wide as the screen (../shell/shell.css). */
-#root:has(.focus-mode) .sk-header {
-  display: none;
-}
-
+/* A running round in focus mode (`.focus-mode` on the match page): the round view as wide as the screen (../shell/shell.css).
+   The app header is not drawn then: the kit's `useFocusMode(true, true)`, called where the class is set. */
 /* Through #root: the shell's one-screen padding (../shell/shell.css, loaded after this
    file) has the same weight and won, so a phone kept a 16 px gutter (night 7, T144). */
 #root .shell-main:has(.focus-mode) {

@@ -35,7 +35,7 @@ Open after the build: one complete picture run on this branch at the owner's win
 
 For the kit planner:
 
-- `sk-docked-page` is documented as set by the game (dock.css:209-213) but the kit never sets it; every consumer repeats the toggle (`useDockedPage`).
+- `sk-docked-page`: the kit sets it since v0.70.0 (`DockedScreen markPage`, K325; dock.css:209-213); our own `useDockedPage` is gone, and `markPage={!inHostFrame}` keeps a host's frame unsized (`embed/hostFrame.ts`).
 - scroll-box.css:114-120 makes any `.sk-scroll-box` in `.sk-docked-main` outside a fitted root a page part with a specificity above an ordinary game rule; a game list that keeps its own scroll on a phone (Mind Games' split round log) wins only by a longer selector.
 - `--sk-own-top` has no way to read the held head's height (scroll-box.css:173-177).
 - `connectChat` sends the theme only on `post`, not on connect; the game puts the first-load theme in the address.

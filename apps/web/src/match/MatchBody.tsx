@@ -17,7 +17,7 @@
  * Used by:        ./MatchPage, ../bench/BenchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4, §11; docs/spec/02e-game-mind-games.md §11
  */
-import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
+import { ScrollBox, useFocusMode, useScrollTabStop } from '@seasonal/kit/react';
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { GameInfoView, MatchDetailsView } from '@smg/contracts';
 import type { OwnMatchPart } from '@smg/game-sdk';
@@ -160,6 +160,9 @@ function PhaseBody(
     readonly round: ReactElement;
   },
 ): ReactElement {
+  // Not docked: the page is its own box in focus mode and the app header is not drawn (O46, K326); docked,
+  // `DockedMatch` does it.
+  useFocusMode(!p.docked && p.phase !== 'loading', true);
   const outer = (className: string, focus = true) =>
     p.docked
       ? { className }

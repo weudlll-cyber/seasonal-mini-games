@@ -8,7 +8,7 @@
  *                 to be on the allowlist, and a short refusal on any other page; a match opened
  *                 from the embedded lobby shows in the frame too. The host handshake is ./embedHost.
  * Depends on:     react, @seasonal/kit/react (useDockView), ../shell/*, ../lobby/Lobby, ../match/MatchPage, ../boards/*, ./embedHost,
- *                 ./embed.css
+ *                 ./hostFrame, ./embed.css
  * Used by:        ../main
  * Spec:           docs/spec/07-integration.md §1; Bingo 07 §3.1–§3.3
  */
@@ -22,6 +22,7 @@ import { MatchPage } from '../match/MatchPage.js';
 import { useRoute, type Route } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { useEmbedHost } from './embedHost.js';
+import { HostFrame } from './hostFrame.js';
 import './embed.css';
 
 type EmbedRoute = Extract<Route, { name: 'embed' }>;
@@ -43,10 +44,12 @@ export function EmbedShell({ first }: { readonly first: EmbedRoute }): ReactElem
     );
   }
   return (
-    <main className="embed-main" data-testid="embed">
-      <SignedIn />
-      <View route={shown} />
-    </main>
+    <HostFrame.Provider value>
+      <main className="embed-main" data-testid="embed">
+        <SignedIn />
+        <View route={shown} />
+      </main>
+    </HostFrame.Provider>
   );
 }
 
