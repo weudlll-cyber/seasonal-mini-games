@@ -58,5 +58,5 @@ One list, written by the night chain of 2026-12-31/2027-01-01. Each line says wh
 ## Recordings from a played match
 
 - Checked in (from run 53080736971, website mode): Guess The Number's `waiting`, `result-room` and `match-over`, Mind Games' `pause`. Every recording is drawn by `e2e/bench.spec.ts` and checked by `recordings.test.ts`.
-- Not recorded by the demo script: `result` (no game uses the generic result), `result-own` (not reachable, above), `lobby`, `start`, `account` (the script does not visit them), and the admin pages (another app: no probe, no mount).
+- Not recorded by the demo script: `result` (no game uses the generic result), `result-own` (not reachable, above), `lobby`, `start`, `account` (the script does not visit them). The admin app has its own bench since 2027-01-01 (HOW-TO-CHECK "The screen bench").
 - Why the first played match on this branch failed (53078026066): the kit's recorder refuses token-shaped values, and the match page's reading held the round's id and seed; `scrubbed` now stands in for them (`redaction.ts`).

@@ -47,3 +47,4 @@ export { type SeatSpec } from './scene/ringMath.js';
 export { SceneFrame, type SceneFrameProps } from './scene/SceneFrame.js';
 export { type SceneRankingProps, type SceneRankRow } from './scene/SceneRanking.js';
 export { sceneViewNow, useSceneView, type SceneView } from './scene/useSceneView.js';
+export { scrubbed, unscrubbed } from './benchScrub.js';

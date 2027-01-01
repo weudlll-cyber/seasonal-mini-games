@@ -1,0 +1,150 @@
+/**
+ * @file   e2e/benchAdmin.spec.ts
+ * @module e2e
+ * @brief  The screen bench draws each area of the admin app as the live page does (kit K308, K319).
+ *
+ * Responsibility: for every area of the admin app (Live, Settings, Accounts, Seasons, Moderation, Abuse, Audit log,
+ *                 Integration, Two-factor), at the owner's two windows (./benchKit): the live page's reading (the
+ *                 answers the server gave it, `window.__admin.read`, apps/admin/src/bench/bench), the bench's drawing of
+ *                 that reading (`?bench=<area>`, the same `App` answered from the recording) and the two pictures are
+ *                 the same bytes. With `SMG_BENCH_RECORD=1` the 1280-wide run writes the reading to
+ *                 apps/admin/src/bench/recordings/<area>.json instead (the dev accounts of the test stack, nobody's
+ *                 data); check the file before it is committed (docs/HOW-TO-CHECK.md "The screen bench").
+ * Depends on:     node:fs, node:path, @playwright/test, ./benchKit, ./testStack
+ * Spec:           docs/spec/09-testing-strategy.md §4a; kit HANDBOOK "The screen bench"
+ */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { expect, test, type Browser, type Page } from '@playwright/test';
+
+import { context, keepBoth, WINDOWS, type BenchWindow } from './benchKit.js';
+import { ADMIN_URL, REPO_ROOT } from './testStack.js';
+
+const AREAS = [
+  'live',
+  'settings',
+  'accounts',
+  'seasons',
+  'moderation',
+  'abuse',
+  'audit',
+  'integration',
+  'two-factor',
+] as const;
+
+const RECORD = process.env['SMG_BENCH_RECORD'] === '1';
+const FRAME = '.admin-main';
+
+interface Shot {
+  readonly recording: { readonly state: { readonly now: number } };
+  readonly box: unknown;
+  readonly picture: Buffer;
+}
+
+// A page is at rest when its requests are done and a moment has passed for what it draws on its own timers.
+async function settle(page: Page): Promise<void> {
+  await page.waitForLoadState('networkidle');
+  await page.waitForTimeout(1500);
+}
+
+// The page's reading, taken once two readings half a second apart are the same.
+async function reading(page: Page, area: string): Promise<object> {
+  const read = (): Promise<string> =>
+    page.evaluate(
+      (name) =>
+        JSON.stringify(
+          (window as never as { __admin: { read: (s: string) => unknown } }).__admin.read(name),
+        ),
+      area,
+    );
+  await settle(page);
+  let last = await read();
+  for (let i = 0; i < 20; i += 1) {
+    await page.waitForTimeout(500);
+    const next = await read();
+    if (next === last) break;
+    last = next;
+  }
+  return JSON.parse(last) as object;
+}
+
+async function liveArea(browser: Browser, w: BenchWindow, area: string): Promise<Shot> {
+  const ctx = await context(browser, w, Date.now());
+  try {
+    const first = await ctx.newPage();
+    await first.goto(`${ADMIN_URL}/`);
+    await first.getByTestId('dev-admin').click();
+    await expect(first.getByRole('navigation', { name: 'Areas' })).toBeVisible();
+    await first.close();
+    // A page of its own, so its answers are this area's and the session's alone.
+    const page = await ctx.newPage();
+    await page.goto(`${ADMIN_URL}/#/${area}`);
+    await expect(page.locator(FRAME)).toBeVisible({ timeout: 20_000 });
+    const taken = await reading(page, area);
+    return {
+      recording: { version: 1, screen: area, ...taken } as unknown as Shot['recording'],
+      box: await page.locator(FRAME).boundingBox(),
+      picture: await page.screenshot({ animations: 'disabled' }),
+    };
+  } finally {
+    await ctx.close();
+  }
+}
+
+async function benchArea(
+  browser: Browser,
+  w: BenchWindow,
+  live: Shot,
+  area: string,
+): Promise<Shot> {
+  const ctx = await context(browser, w, live.recording.state.now);
+  try {
+    const page = await ctx.newPage();
+    await page.addInitScript((r) => {
+      (window as never as { __benchRecordings: unknown }).__benchRecordings = { [area]: r };
+    }, live.recording);
+    await page.goto(`${ADMIN_URL}/?bench=${area}`);
+    await expect(page.locator(FRAME)).toBeVisible({ timeout: 20_000 });
+    await settle(page);
+    await expect(page.locator('[data-sk-bench-error]')).toHaveCount(0);
+    return {
+      recording: live.recording,
+      box: await page.locator(FRAME).boundingBox(),
+      picture: await page.screenshot({ animations: 'disabled' }),
+    };
+  } finally {
+    await ctx.close();
+  }
+}
+
+function keep(area: string, recording: Shot['recording']): void {
+  const dir = join(REPO_ROOT, 'apps', 'admin', 'src', 'bench', 'recordings');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, `${area}.json`), `${JSON.stringify(recording, null, 2)}\n`);
+}
+
+test.describe.configure({ timeout: 120_000 });
+
+for (const w of WINDOWS) {
+  for (const area of AREAS) {
+    test(`the bench draws the admin's ${area} at ${w.name} as the live page does`, async ({
+      browser,
+    }) => {
+      const live = await liveArea(browser, w, area);
+      if (RECORD) {
+        if (w.width > 600) keep(area, live.recording);
+        return;
+      }
+      const bench = await benchArea(browser, w, live, area);
+      if (!bench.picture.equals(live.picture) || process.env['SMG_BENCH_KEEP'] === '1') {
+        keepBoth(`admin-${area}`, w, live.picture, bench.picture);
+      }
+      expect(bench.box, `the bench's frame of ${area} is the live frame's box`).toEqual(live.box);
+      expect(
+        bench.picture.equals(live.picture),
+        `the bench picture of ${area} is the live one`,
+      ).toBe(true);
+    });
+  }
+}
