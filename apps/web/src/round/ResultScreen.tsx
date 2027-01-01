@@ -15,6 +15,9 @@
  *                 with "All placings" and one team line; its middle "Closest to winning" or every
  *                 guess (O110, fitted with the first part, O111); then the team result and the
  *                 match standings (O54).
+ *                 The own result (`result-own` of the bench) is not dead code: it is the screen
+ *                 that stays as the fallback of a host-less series, one that is stuck without a host
+ *                 (apps/server/src/match/series.ts:141, :171), and for the few milliseconds before the next round.
  * Depends on:     react, @seasonal/kit/react (ResultFrame, useFitScale), ./ResultPieces,
  *                 ./MatchStandings, ./ResultParts, ./ResultTeams, ./RoomResult, ./RoundStandings, ./playerMarks,
  *                 ./resultRules, ./result.css, ./resultBoard.css, ./resultOwn.css, ./resultOwnPhone.css,
