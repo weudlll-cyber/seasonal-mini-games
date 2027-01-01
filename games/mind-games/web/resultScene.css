@@ -15,7 +15,10 @@
  * Spec:           docs/spec/02e-game-mind-games.md §11
  */
 .round-result--own:has(.mg-result) {
-  padding: var(--sk-space-2);
+  /* "Round history" (../../../apps/web/src/round/resultLines.css) stands inside this padding. */
+  --round-result-pad: var(--sk-space-2);
+
+  padding: var(--round-result-pad);
   color: var(--smg-on-room);
   background: var(--smg-room);
   box-shadow: var(--smg-room-shadow);

@@ -9,11 +9,13 @@
  *                 Colours only from the tokens.
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
+/* Inside the result's panel, by the panel's own padding (`--round-result-pad`, a game's panel sets it
+   with its padding), not on the panel's edge. */
 .round-result-lines {
   position: absolute;
   z-index: 2;
-  top: 0;
-  right: 0;
+  top: var(--round-result-pad, 0);
+  right: var(--round-result-pad, 0);
 }
 
 .round-result-lines > summary {
