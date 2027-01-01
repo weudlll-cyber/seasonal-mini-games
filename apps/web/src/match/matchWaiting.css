@@ -57,7 +57,7 @@
   font-size: var(--sk-font-size-small);
 }
 
-/* Online: a filled dot; away: a hollow one. The word says it too. */
+/* Online: a filled dot; away: a hollow one. A screen reader hears the word (`sk-visually-hidden`). */
 .match-dot {
   display: inline-block;
   width: 0.6rem;

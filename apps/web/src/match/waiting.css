@@ -49,28 +49,3 @@
 .match-waiting.smg-room .match-players-title {
   font-size: var(--sk-font-size-body);
 }
-
-/* The waiting page's players' box is small: a member is the figure
-   over ONE line (the name, the team's icon and the connection side by side, not stacked in three), so that a
-   whole row of figures and more fits in the box (round 20, kit v0.60.5 finding 1; round 22). */
-.match-lobby .match-waiting-panel .smg-member {
-  max-width: none;
-  flex-flow: row wrap;
-  justify-content: center;
-  align-content: flex-start;
-  column-gap: 4px;
-}
-
-/* The figure on a line of its own; the icons go under a name too long to share its line, so no
-   name breaks inside a word. */
-.match-lobby .match-waiting-panel .smg-member-figure {
-  flex: 0 0 100%;
-  display: flex;
-  justify-content: center;
-  width: auto;
-  margin-bottom: 0.15rem;
-}
-
-.match-lobby .match-waiting-panel .smg-member-figure > * {
-  width: 1.75rem;
-}

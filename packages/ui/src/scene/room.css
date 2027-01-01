@@ -52,32 +52,36 @@
   padding: 0 var(--sk-space-1);
 }
 
+/* A group's title is the kit's section heading (`.sk-caption`, ./FigureGroups), its colour the room's
+   ink for the ground, so it reads on a dark room too; its space above sets it apart from the
+   players of the group before it. */
 .smg-group-title {
+  --sk-caption-color: var(--smg-scene-on-bg, currentcolor);
+
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  margin: 0 0 var(--sk-space-1);
-  font-size: var(--sk-font-size-small);
 }
 
 .smg-group-count {
   font-weight: var(--sk-font-weight-normal, 400);
 }
 
-/* The members: figures standing in a row that wraps, each with its label under it. */
+/* The members: a flexible row that wraps, each member as wide as its name needs. */
 .smg-group-members {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sk-space-1) var(--sk-space-2);
+  gap: var(--sk-space-1) var(--sk-space-3);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* As wide as its name up to 9 rem (a longer one wraps), at least a figure's room. */
+/* One way to show a player (./FigureGroups, the one member part): the figure above, then ONE line
+   with the name, the team mark and the dot. As wide as that line; only a name wider than the whole
+   row wraps, at a space, never inside a word unless it must. */
 .smg-member {
-  min-width: 4.5rem;
-  max-width: 9rem;
+  max-width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -86,6 +90,19 @@
 }
 
 .smg-member-figure {
-  width: 2.5rem;
-  margin-bottom: 0.3rem;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.15rem;
+}
+
+.smg-member-figure > * {
+  width: 1.75rem;
+}
+
+.smg-member-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 4px;
 }

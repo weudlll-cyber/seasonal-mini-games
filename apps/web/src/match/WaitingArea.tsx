@@ -11,7 +11,8 @@
  *                 who picks walking over (@smg/ui FigureGroups, O213 M3), under it the name (the
  *                 whole name, wrapping, ../round/PlayerName), the team as its icon (its name the
  *                 icon's accessible name and tooltip, "no team yet" a named dash,
- *                 ../season/TeamIcon, T212) and the connection (a dot and "online" or "away").
+ *                 ../season/TeamIcon, T212) and the connection (a dot alone, filled or hollow; "online"
+ *                 or "away" only for a screen reader), all on one line under the figure.
  *                 Before the round the area is the game's room (its `room`, @smg/ui `.smg-room`,
  *                 O213 M3), without boxes: what is read is plain text on its ground (O214 N6);
  *                 beside a result it is a frameless column. A player picks a team once and keeps it for the match
@@ -93,9 +94,9 @@ function TeamPicker({ match, viewerKey, reload }: Props): ReactElement {
 
 type Player = MatchDetailsView['players'][number];
 
-// Under a player's figure: the name, the team as its icon, and the connection apart from it (not
-// by colour alone: a filled or a hollow dot, and the word). The figure above is the player's, so
-// the name has no bust of its own here.
+// One line under a player's figure: the name, the team as its icon, and the connection as a dot
+// alone (not by colour alone: a filled or a hollow one; the word is for a screen reader). The
+// figure above is the player's, so the name has no bust of its own here.
 function MemberLabel(p: {
   readonly player: Player;
   readonly teams: boolean;
@@ -103,14 +104,11 @@ function MemberLabel(p: {
 }): ReactElement {
   return (
     <>
-      <PlayerName name={p.player.name} steps={p.player.steps} />{' '}
-      {p.teams ? (
-        <>
-          <TeamIcon team={p.player.team} className="match-player-team" />{' '}
-        </>
-      ) : null}
+      <PlayerName name={p.player.name} steps={p.player.steps} />
+      {p.teams ? <TeamIcon team={p.player.team} className="match-player-team" /> : null}
       <span className="match-presence" data-online={p.online}>
-        <span className="match-dot" aria-hidden="true" /> {p.online ? 'online' : 'away'}
+        <span className="match-dot" aria-hidden="true" />
+        <span className="sk-visually-hidden">{p.online ? 'online' : 'away'}</span>
       </span>
     </>
   );
