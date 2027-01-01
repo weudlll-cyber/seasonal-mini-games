@@ -14,6 +14,10 @@ name: Pictures
 
 on:
   workflow_dispatch:
+  # Until this file is on master (a workflow started by hand must be on the default branch): its own first run.
+  push:
+    branches: [chore/night-2027-01-01]
+    paths: ['.github/workflows/pictures.yml']
 
 permissions:
   contents: read
