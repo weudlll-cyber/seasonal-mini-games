@@ -33,8 +33,9 @@ const FONTS = [16, 32] as const;
 
 const RECORDINGS = join(REPO_ROOT, 'apps', 'web', 'src', 'bench', 'recordings');
 const OUT = join(REPO_ROOT, 'reports', 'pictures');
-// The frame each screen is drawn in (the bench page shows it once it has mounted).
-const FRAME = '[data-testid="match"]';
+// The frame a screen is drawn in (the bench page shows it once it has mounted): the match summary has its own.
+const frameOf = (screen: string): string =>
+  screen.endsWith('-match-over') ? '[data-testid="match-summary"]' : '[data-testid="match"]';
 const SCREENS = readdirSync(RECORDINGS)
   .filter((file) => file.endsWith('.json'))
   .map((file) => file.replace(/\.json$/, ''));
@@ -64,7 +65,7 @@ for (const screen of SCREENS) {
       const ctx = await context(browser, w, Date.now());
       try {
         const page = await ctx.newPage();
-        await benchFrame(page, screen, FRAME);
+        await benchFrame(page, screen, frameOf(screen));
         const dir = join(OUT, screen);
         mkdirSync(dir, { recursive: true });
         for (const font of FONTS) {

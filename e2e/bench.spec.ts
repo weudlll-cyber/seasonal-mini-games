@@ -21,15 +21,20 @@ import { abortMatch, closeAll, devSignIn, person, roundOpen } from './play.js';
 import { benchFrame, context, keepBoth, reading, WINDOWS, type BenchWindow } from './benchKit.js';
 
 const GAMES = ['safecracker', 'seasonal-target'] as const;
-// The recordings checked in (apps/web/src/bench/recordings): one per game.
-const RECORDED = [
-  'bomb-defusal',
-  'guess-the-number',
-  'mind-games',
-  'safecracker',
-  'seasonal-target',
-];
 const FRAME = '[data-testid="match"]';
+// The recordings checked in (apps/web/src/bench/recordings) with the frame each is drawn in: a round per game, then
+// the match page's screens of a played match.
+const RECORDED: readonly (readonly [string, string])[] = [
+  ['bomb-defusal', FRAME],
+  ['guess-the-number', FRAME],
+  ['mind-games', FRAME],
+  ['safecracker', FRAME],
+  ['seasonal-target', FRAME],
+  ['guess-the-number-waiting', FRAME],
+  ['guess-the-number-result-room', FRAME],
+  ['guess-the-number-match-over', '[data-testid="match-summary"]'],
+  ['mind-games-pause', FRAME],
+];
 
 // A round that stays as it is while the pictures are taken: no bot plays, nobody times out.
 const body = (gameId: string): Record<string, unknown> => ({
@@ -127,12 +132,12 @@ for (const game of GAMES) {
   }
 }
 
-for (const game of RECORDED) {
+for (const [game, shown] of RECORDED) {
   test(`the bench draws the checked-in recording of ${game}`, async ({ browser }) => {
     const ctx = await context(browser, WINDOWS[0] as BenchWindow, Date.now());
     try {
       const page = await ctx.newPage();
-      const frame = await benchFrame(page, game, FRAME);
+      const frame = await benchFrame(page, game, shown);
       await expect(frame).toBeVisible();
       await expect(page.locator('[data-sk-bench-error]')).toHaveCount(0);
     } finally {
