@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "screen": "account",
+  "props": {
+    "noisses": {
+      "signedIn": true,
+      "kind": "player",
+      "account": {
+        "id": "account",
+        "displayName": "Player 29",
+        "hasdrowssaP": true
+      },
+      "permissions": ["chat.send", "match.join", "match.watch"],
+      "csrfnekoT": null,
+      "authMode": "local",
+      "signInPath": null
+    }
+  },
+  "state": {
+    "now": 1798808219434.5
+  }
+}

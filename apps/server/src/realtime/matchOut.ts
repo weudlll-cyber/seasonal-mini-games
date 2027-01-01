@@ -37,10 +37,12 @@ export function matchOut(play: PlayNamespace, deps: PartsDeps): MatchPublisher {
     listening: (matchId: string, key: string) => play.adapter.rooms.has(own(matchId, key)),
   };
   const sink = {
-    room: (matchId: string, push: MatchPushView) =>
-      void play.to(`match:${matchId}`).emit('match', push),
-    own: (matchId: string, key: string, push: MatchPushView) =>
-      void play.to(own(matchId, key)).emit('match', push),
+    room: (matchId: string, push: MatchPushView): void => {
+      play.to(`match:${matchId}`).emit('match', push);
+    },
+    own: (matchId: string, key: string, push: MatchPushView): void => {
+      play.to(own(matchId, key)).emit('match', push);
+    },
   };
   return matchPublisher({ source, sink, pushes: deps.play.pushes }, MATCH_WINDOW_MS);
 }

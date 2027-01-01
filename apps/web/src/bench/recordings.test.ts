@@ -108,6 +108,7 @@ describe('the checked-in recordings of the round screen', () => {
     const files = [
       ...GAMES.map((game) => `${game}.json`),
       ...MATCH_SCREENS.map(([file]) => `${file}.json`),
+      ...PAGE_SCREENS.map(([file]) => `${file}.json`),
     ];
     expect(readdirSync(dir).sort()).toEqual(files.sort());
   });
@@ -139,6 +140,13 @@ const MATCH_SCREENS = [
 ] as const;
 const MATCH_KEYS = ['feed', 'games', 'match', 'noisses', 'own', 'phase', 'state'];
 
+// The pages around the match, read on the demo script's page tour (BenchLobbyProps, BenchAccountProps, ./benchScreens).
+const PAGE_SCREENS = [
+  ['guess-the-number-lobby', 'lobby', ['dev', 'games', 'host', 'matches', 'noisses']],
+  ['guess-the-number-start', 'start', ['dev', 'games', 'host', 'matches', 'noisses']],
+  ['guess-the-number-account', 'account', ['noisses']],
+] as const;
+
 describe('the checked-in recordings of the match page', () => {
   it.each(MATCH_SCREENS)('%s: passes the kit’s secret check', (file) => {
     expect(() => parseRecording(read(file), file)).not.toThrow();
@@ -153,4 +161,16 @@ describe('the checked-in recordings of the match page', () => {
       expect(keys.sort()).toEqual(MATCH_KEYS);
     },
   );
+});
+
+describe('the checked-in recordings of the pages around the match', () => {
+  it.each(PAGE_SCREENS)('%s: passes the kit’s secret check', (file) => {
+    expect(() => parseRecording(read(file), file)).not.toThrow();
+  });
+
+  it.each(PAGE_SCREENS)('%s: is the screen %s with the keys of its props', (file, screen, keys) => {
+    const recording = read(file);
+    expect([recording.version, recording.screen]).toEqual([1, screen]);
+    expect(Object.keys(recording.props).sort()).toEqual([...keys]);
+  });
 });

@@ -11,6 +11,7 @@
     "**/*.spec.*",
     "**/dist/**",
     "**/node_modules/**",
-    "apps/web/src/bench/recordings/**"
+    "apps/web/src/bench/recordings/**",
+    "apps/admin/src/bench/recordings/**"
   ]
 }

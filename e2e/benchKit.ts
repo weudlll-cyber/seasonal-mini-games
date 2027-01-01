@@ -108,6 +108,46 @@ interface Shot {
   readonly recording: { readonly state: { readonly now: number } };
   readonly box: unknown;
   readonly picture: Buffer;
+  readonly facts: unknown;
+}
+
+// What decides the kit's fit, read from a page as it stands (read only): the root's font size and every element
+// that carries the kit's fit marks, with the marks. Kept beside the two pictures when they differ.
+async function fitFacts(page: Page): Promise<unknown> {
+  return page.evaluate(() => ({
+    rootFontSize: getComputedStyle(document.documentElement).fontSize,
+    fitted: Array.from(document.querySelectorAll('[data-sk-fit], [data-sk-fit-scale]')).map(
+      (el) => ({
+        tag: el.tagName.toLowerCase(),
+        testid: el.getAttribute('data-testid'),
+        className: el.getAttribute('class'),
+        fit: el.getAttribute('data-sk-fit'),
+        scale: el.getAttribute('data-sk-fit-scale'),
+        fontSize: getComputedStyle(el).fontSize,
+        box: [el.clientWidth, el.clientHeight, el.scrollWidth, el.scrollHeight].join('x'),
+        // The chain above it: what gives it its room.
+        above: ((): string[] => {
+          const chain: string[] = [];
+          for (let p = el.parentElement; p !== null; p = p.parentElement) {
+            chain.push(
+              [
+                p.tagName.toLowerCase(),
+                p.getAttribute('class') ?? '',
+                p.clientWidth,
+                p.clientHeight,
+              ].join(' ') +
+                ' ' +
+                getComputedStyle(p).display +
+                '/' +
+                getComputedStyle(p).overflowY,
+            );
+          }
+          return chain;
+        })(),
+      }),
+    ),
+    html: Array.from(document.documentElement.attributes).map((a) => `${a.name}=${a.value}`),
+  }));
 }
 
 // The chat and the host's console are the page's, not the screen's: the viewer is no host, and the page is told there
@@ -148,6 +188,7 @@ async function liveScreen(browser: Browser, w: BenchWindow, t: Target): Promise<
       recording: { version: 1, screen, ...(taken as object) } as unknown as Shot['recording'],
       box: await page.locator(frame).boundingBox(),
       picture: await page.screenshot({ animations: 'disabled' }),
+      facts: await fitFacts(page),
     };
   } finally {
     await ctx.close();
@@ -172,6 +213,7 @@ async function benchScreen(
       recording: live.recording,
       box: await box.boundingBox(),
       picture: await page.screenshot({ animations: 'disabled' }),
+      facts: await fitFacts(page),
     };
   } finally {
     await ctx.close();
@@ -184,6 +226,8 @@ export async function prove(browser: Browser, w: BenchWindow, t: Target): Promis
   const bench = await benchScreen(browser, w, live, frame);
   if (!bench.picture.equals(live.picture) || process.env['SMG_BENCH_KEEP'] === '1') {
     keepBoth(screen, w, live.picture, bench.picture);
+    const facts = JSON.stringify({ live: live.facts, bench: bench.facts }, null, 2);
+    writeFileSync(join(REPO_ROOT, 'reports', 'bench', `${screen}-${w.name}-facts.json`), facts);
   }
   expect(bench.box, `the bench's frame of ${screen} is the live frame's box`).toEqual(live.box);
   expect(bench.picture.equals(live.picture), `the bench picture of ${screen} is the live one`).toBe(
