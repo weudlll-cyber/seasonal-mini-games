@@ -1,7 +1,7 @@
 /**
  * @file   apps/server/test/harness.ts
  * @module server/test
- * @brief  Integration harness: a Testcontainers PostgreSQL 17, migrations, the Fastify app.
+ * @brief  Integration harness: a Testcontainers PostgreSQL 19, migrations, the Fastify app.
  *
  * Responsibility: start one database per test file, migrate it and build the app with
  *                 test settings (overridable, e.g. NODE_ENV=production or feature flags);
@@ -107,7 +107,7 @@ export async function startHarness(
   limitsNow?: () => number,
 ): Promise<Harness> {
   const container = await new PostgreSqlContainer(
-    'mirror.gcr.io/library/postgres:17-alpine',
+    'mirror.gcr.io/library/postgres:19-alpine',
   ).start();
   const pool = createPool(container.getConnectionUri());
   const applied = await migrate(pool);

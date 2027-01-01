@@ -8,7 +8,7 @@
 #                 with 100 spectators, every driver its own step that does not stop the others:
 #                 L1's rounds, L5 and L2 at 500 players, L4 at 1 000, L3 as 10 matches of 50,
 #                 and the winter round with the server under V8's CPU profiler. Each driver starts its own server on 3950 with the fresh
-#                 database smg_load in the PostgreSQL 17 container of ops/compose.dev.yml (the
+#                 database smg_load in the PostgreSQL 19 container of ops/compose.dev.yml (the
 #                 image the development machine uses, so the numbers compare). While a driver
 #                 runs, the server's /metrics is saved every 2 s, so its batch commit times
 #                 (`smg_round_batch_seconds`) survive the server's stop. Before the runs the

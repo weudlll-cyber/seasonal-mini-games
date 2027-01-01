@@ -1,6 +1,6 @@
 # @file   ops/compose.dev.yml
 # @module ops
-# @brief  Local development services: PostgreSQL 17 and Mailpit.
+# @brief  Local development services: PostgreSQL 19 and Mailpit.
 #
 # Responsibility: the backing services "pnpm dev" needs, reachable from this machine only
 #                 (ports bound to 127.0.0.1). Not for staging or production (ops/compose.yml).
@@ -18,15 +18,18 @@ name: smg-dev
 services:
   postgres:
     restart: unless-stopped
-    image: mirror.gcr.io/library/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    image: mirror.gcr.io/library/postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?pass --env-file ops/.env.dev.example}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?pass --env-file ops/.env.dev.example}
       POSTGRES_DB: ${POSTGRES_DB:?pass --env-file ops/.env.dev.example}
     ports:
       - '127.0.0.1:${SMG_DEV_POSTGRES_PORT:?pass --env-file ops/.env.dev.example}:5432'
+    # From 18 the image keeps the data in a directory named for the major version, inside ONE mount at
+    # /var/lib/postgresql (a volume at .../data makes it stop with "in 18+, these Docker images ...").
+    # A volume that held PostgreSQL 17 is not read by 19: `docker compose ... down -v` makes a new one.
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - pgdata:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
       interval: 5s

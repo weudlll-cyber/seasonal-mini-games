@@ -21,7 +21,7 @@ No automated test, sweep or measurement uses the developer's database (`smg` in 
 | Suite | Database | Ports |
 |---|---|---|
 | Unit, property, component, conformance (`pnpm test`, every project but the server's integration tests) | none | none |
-| Server integration (`apps/server/test`, `pnpm test`) | its own PostgreSQL 17 container per test file (Testcontainers), removed afterwards | an ephemeral port per app (port 0) |
+| Server integration (`apps/server/test`, `pnpm test`) | its own PostgreSQL 19 container per test file (Testcontainers), removed afterwards | an ephemeral port per app (port 0) |
 | Browser tests (`pnpm e2e`, Playwright) | `smg_test` in the development PostgreSQL, dropped and created empty at every run's start and migrated by the test server (`apps/server/tools/testServer.ts`, which also starts that PostgreSQL) | server 3740, player client 5740, admin app 5741, test host site 5420; journey 36 its own database `smg_e2e_website`, recreated the same way at its start and dropped at its end, and ports 3960 and 5430 |
 | Load check (`node load/guessStorm.mjs`, 5) | `smg_load` in the development PostgreSQL, recreated the same way and dropped at the end (`load/stack.mjs`) | server 3950 |
 
