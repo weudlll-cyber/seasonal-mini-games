@@ -20,15 +20,6 @@
   container-type: size;
 }
 
-/* Lower than the standings' least rows and the rest together (a 320 px phone at a 32 px root font, in rem so it follows
-   the root font): the grid is as high as its parts and the card's body scrolls, where the standings' box, held to its
-   least rows by the kit, would else lie over the rest. */
-@container (max-height: 30rem) {
-  .match-summary-grid {
-    height: auto;
-  }
-}
-
 .match-summary-grid {
   display: grid;
   height: 100%;
@@ -49,6 +40,15 @@ html[data-sk-view='desktop'] .match-summary-grid {
     'end end'
     'standings side';
   column-gap: var(--sk-space-4);
+}
+
+/* Lower than the standings' least rows and the rest together (a phone or a short window at a 32 px root font, in rem so it
+   follows the root font): the grid is as high as its parts and the card's body scrolls, where the standings' box, held to
+   its least rows by the kit, would else lie over the rest. Stands after the grid's own rules so it wins. */
+@container (max-height: 30rem) {
+  .match-summary-grid {
+    height: auto;
+  }
 }
 
 /* The result page's grid sets the spacing, not the paragraphs' margins. */
