@@ -27,6 +27,12 @@ let loading: Promise<readonly GameInfoView[]> | null = null;
 // starts from it, so its first frame already knows what the games show (O197).
 let loaded: readonly GameInfoView[] | null = null;
 
+// The list as a recording holds it (../bench/BenchPage): no request is made for it.
+export function seedGames(list: readonly GameInfoView[]): void {
+  loaded = list;
+  loading = Promise.resolve(list);
+}
+
 // The list, requested once; a failed request is tried again by the next screen that asks.
 function loadGames(): Promise<readonly GameInfoView[]> {
   loading ??= api<{ games: GameInfoView[] }>('/games')

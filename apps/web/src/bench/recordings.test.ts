@@ -104,8 +104,12 @@ const read = (game: string): Recording =>
   JSON.parse(readFileSync(`${dir}${game}.json`, 'utf8')) as Recording;
 
 describe('the checked-in recordings of the round screen', () => {
-  it('are the five games, and no other file lies in the folder', () => {
-    expect(readdirSync(dir).sort()).toEqual(GAMES.map((game) => `${game}.json`));
+  it('are the five games and the match page screens, and no other file lies in the folder', () => {
+    const files = [
+      ...GAMES.map((game) => `${game}.json`),
+      ...MATCH_SCREENS.map(([file]) => `${file}.json`),
+    ];
+    expect(readdirSync(dir).sort()).toEqual(files.sort());
   });
 
   it.each(GAMES)('%s: passes the kit’s secret check', (game) => {
@@ -123,4 +127,30 @@ describe('the checked-in recordings of the round screen', () => {
       for (const key of Object.keys(row)) expect(Object.keys(STANDING_KEYS)).toContain(key);
     }
   });
+});
+
+// The match page's screens a played match recorded (BenchMatchProps, ./benchScreens; the session's key is written
+// reversed, ./redaction).
+const MATCH_SCREENS = [
+  ['guess-the-number-waiting', 'waiting'],
+  ['guess-the-number-result-room', 'result-room'],
+  ['guess-the-number-match-over', 'match-over'],
+  ['mind-games-pause', 'pause'],
+] as const;
+const MATCH_KEYS = ['feed', 'games', 'match', 'noisses', 'own', 'phase', 'state'];
+
+describe('the checked-in recordings of the match page', () => {
+  it.each(MATCH_SCREENS)('%s: passes the kit’s secret check', (file) => {
+    expect(() => parseRecording(read(file), file)).not.toThrow();
+  });
+
+  it.each(MATCH_SCREENS)(
+    '%s: is the screen %s with the keys of the props the page offers',
+    (file, screen) => {
+      const recording = read(file);
+      expect([recording.version, recording.screen]).toEqual([1, screen]);
+      const keys = Object.keys(recording.props).filter((key) => key !== 'clockOffset');
+      expect(keys.sort()).toEqual(MATCH_KEYS);
+    },
+  );
 });

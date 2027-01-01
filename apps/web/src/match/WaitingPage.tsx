@@ -29,7 +29,7 @@ export interface LobbyProps {
   readonly match: MatchDetailsView;
   readonly viewerKey: string | null;
   readonly refresh: () => void;
-  readonly hostMenu: ReactElement;
+  readonly hostMenu: ReactElement | null;
   // The match chat, a panel under the waiting area (07 §2), or null without a chat (or docked).
   readonly chat: ReactElement | null;
 }

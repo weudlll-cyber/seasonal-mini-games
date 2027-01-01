@@ -96,7 +96,9 @@ export default defineConfig({
         SMG_TEST_STOP_FILE: STOP_FILE,
       },
       reuseExistingServer: false,
-      timeout: 120_000,
+      // Each server's start: about 25 s on a runner, one to two minutes on a loaded PC (2027-01-01: 120 s ran out once);
+      // two to three times the loaded time (docs/HOW-TO-CHECK.md "Time limits and restarts").
+      timeout: 240_000,
     },
     {
       command: 'pnpm --filter @smg/web dev',
@@ -104,7 +106,7 @@ export default defineConfig({
       url: CLIENT_URL,
       env: viteEnv(CLIENT_PORT),
       reuseExistingServer: false,
-      timeout: 120_000,
+      timeout: 240_000,
     },
     {
       command: 'pnpm --filter @smg/admin dev',
@@ -112,7 +114,7 @@ export default defineConfig({
       url: ADMIN_URL,
       env: viteEnv(ADMIN_PORT),
       reuseExistingServer: false,
-      timeout: 120_000,
+      timeout: 240_000,
     },
     {
       // Development only: the test host site of journey 8 (never part of the image).

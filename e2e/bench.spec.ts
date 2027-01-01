@@ -14,45 +14,27 @@
  * Depends on:     @playwright/test, ./guessGames, ./play, ./testStack
  * Spec:           docs/spec/09-testing-strategy.md §4a; kit HANDBOOK "The screen bench"
  */
-import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-import {
-  expect,
-  test,
-  type Browser,
-  type BrowserContext,
-  type Locator,
-  type Page,
-} from '@playwright/test';
+import { expect, test, type Browser } from '@playwright/test';
 
 import { direct } from './guessGames.js';
 import { abortMatch, closeAll, devSignIn, person, roundOpen } from './play.js';
-import { CLIENT_URL, REPO_ROOT } from './testStack.js';
+import { benchFrame, context, keepBoth, reading, WINDOWS, type BenchWindow } from './benchKit.js';
 
-const REPORTS = join(REPO_ROOT, 'reports');
-
-interface Window {
-  readonly name: string;
-  readonly width: number;
-  readonly height: number;
-  readonly scale: number;
-}
-
-const WINDOWS: readonly Window[] = [
-  { name: '1280x630@1.5', width: 1280, height: 630, scale: 1.5 },
-  { name: '412x915@2.625', width: 412, height: 915, scale: 2.625 },
-];
 const GAMES = ['safecracker', 'seasonal-target'] as const;
-// The recordings checked in (apps/web/src/bench/recordings): one per game.
-const RECORDED = [
-  'bomb-defusal',
-  'guess-the-number',
-  'mind-games',
-  'safecracker',
-  'seasonal-target',
-];
 const FRAME = '[data-testid="match"]';
+// The recordings checked in (apps/web/src/bench/recordings) with the frame each is drawn in: a round per game, then
+// the match page's screens of a played match.
+const RECORDED: readonly (readonly [string, string])[] = [
+  ['bomb-defusal', FRAME],
+  ['guess-the-number', FRAME],
+  ['mind-games', FRAME],
+  ['safecracker', FRAME],
+  ['seasonal-target', FRAME],
+  ['guess-the-number-waiting', FRAME],
+  ['guess-the-number-result-room', FRAME],
+  ['guess-the-number-match-over', '[data-testid="match-summary"]'],
+  ['mind-games-pause', FRAME],
+];
 
 // A round that stays as it is while the pictures are taken: no bot plays, nobody times out.
 const body = (gameId: string): Record<string, unknown> => ({
@@ -64,44 +46,6 @@ const body = (gameId: string): Record<string, unknown> => ({
   settings: { 'round.inactivityLimitS': 0 },
 });
 
-// Where the two pictures are kept for a look: always with SMG_BENCH_KEEP=1, else when they differ (reports/ is git-ignored, CLAUDE.md).
-function keepBoth(game: string, w: Window, live: Buffer, bench: Buffer): void {
-  const dir = join(REPORTS, 'bench');
-  mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `${game}-${w.name}-live.png`), live);
-  writeFileSync(join(dir, `${game}-${w.name}-bench.png`), bench);
-}
-
-async function context(browser: Browser, w: Window, time?: number): Promise<BrowserContext> {
-  const ctx = await browser.newContext({
-    baseURL: `${CLIENT_URL}/`,
-    viewport: { width: w.width, height: w.height },
-    deviceScaleFactor: w.scale,
-    reducedMotion: 'reduce',
-  });
-  // The clock stands still for the page: the countdown reads the same at the reading and in the picture.
-  if (time !== undefined) await ctx.clock.setFixedTime(time);
-  return ctx;
-}
-
-// What the page offers the recorder, with the frame's box the live page gave the screen.
-async function reading(page: Page): Promise<unknown> {
-  await page.waitForTimeout(1500);
-  return page.evaluate(() =>
-    (window as never as { __game: { read: (s: string) => unknown } }).__game.read('round'),
-  );
-}
-
-// The bench's page for a reading, and its frame once the page has settled.
-async function benchFrame(page: Page, name: string): Promise<Locator> {
-  await page.goto(`./#/bench/${name}`);
-  const frame = page.locator(FRAME);
-  await expect(frame).toBeVisible();
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(1500);
-  return frame;
-}
-
 // A round, two pages and a bench page on a shared runner: more than the default 90 s (one case took 80 s, one 150 s on a loaded machine).
 test.describe.configure({ timeout: 240_000 });
 
@@ -112,7 +56,7 @@ interface Live {
 }
 
 // The round as a viewer's page shows it with the clock held: its reading, its frame's box and its picture.
-async function liveRound(browser: Browser, w: Window, code: string): Promise<Live> {
+async function liveRound(browser: Browser, w: BenchWindow, code: string): Promise<Live> {
   const ctx = await context(browser, w, Date.now());
   try {
     await devSignIn(ctx, 'player-1');
@@ -124,7 +68,7 @@ async function liveRound(browser: Browser, w: Window, code: string): Promise<Liv
     );
     await page.goto(`./#/match/${code}`);
     await roundOpen(page);
-    const taken = await reading(page);
+    const taken = await reading(page, 'round');
     expect(taken, 'the page reads its round screen').toBeTruthy();
     const frame = page.locator(FRAME);
     const recording = {
@@ -143,14 +87,14 @@ async function liveRound(browser: Browser, w: Window, code: string): Promise<Liv
 }
 
 // The bench's picture of a reading, on a page whose clock stands at the reading's time.
-async function benchRound(browser: Browser, w: Window, live: Live): Promise<Live> {
+async function benchRound(browser: Browser, w: BenchWindow, live: Live): Promise<Live> {
   const ctx = await context(browser, w, live.recording.state.now);
   try {
     const page = await ctx.newPage();
     await page.addInitScript((r) => {
       (window as never as { __benchRecordings: unknown }).__benchRecordings = { live: r };
     }, live.recording);
-    const frame = await benchFrame(page, 'live');
+    const frame = await benchFrame(page, 'live', FRAME);
     return {
       recording: live.recording,
       box: await frame.boundingBox(),
@@ -188,12 +132,12 @@ for (const game of GAMES) {
   }
 }
 
-for (const game of RECORDED) {
+for (const [game, shown] of RECORDED) {
   test(`the bench draws the checked-in recording of ${game}`, async ({ browser }) => {
-    const ctx = await context(browser, WINDOWS[0] as Window, Date.now());
+    const ctx = await context(browser, WINDOWS[0] as BenchWindow, Date.now());
     try {
       const page = await ctx.newPage();
-      const frame = await benchFrame(page, game);
+      const frame = await benchFrame(page, game, shown);
       await expect(frame).toBeVisible();
       await expect(page.locator('[data-sk-bench-error]')).toHaveCount(0);
     } finally {

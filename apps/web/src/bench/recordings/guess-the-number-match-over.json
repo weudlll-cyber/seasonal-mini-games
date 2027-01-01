@@ -1,0 +1,720 @@
+{
+  "version": 1,
+  "screen": "match-over",
+  "props": {
+    "match": {
+      "code": "PUKJG2",
+      "gameId": "guess-the-number",
+      "title": "Quick Test",
+      "status": "closed",
+      "visibility": "unlisted",
+      "maxPlayers": 500,
+      "countsForLeaderboard": false,
+      "teamMatch": true,
+      "createdAt": 1798773314060,
+      "showOnWebsite": false,
+      "quickTest": true,
+      "host": "Player 1",
+      "players": [
+        {
+          "playerKey": "p1",
+          "name": "Player 1",
+          "team": "spring",
+          "steps": [
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000001.webp",
+              "name": "Diamond holder",
+              "ladder": "holder"
+            },
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000002.webp",
+              "name": "Golden farmer",
+              "ladder": "farmer"
+            },
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000003.webp",
+              "name": "Early investor",
+              "ladder": "investor"
+            }
+          ],
+          "figure": "1127235120584002000"
+        },
+        {
+          "playerKey": "Player 2",
+          "name": "Player 2",
+          "team": "autumn",
+          "figure": "100427a001270304000"
+        },
+        {
+          "playerKey": "Player 3",
+          "name": "Player 3",
+          "team": "autumn",
+          "figure": "10160b8015330009000"
+        },
+        {
+          "playerKey": "Player 4",
+          "name": "Player 4",
+          "team": "spring",
+          "figure": "113c4cf12467000c000"
+        },
+        {
+          "playerKey": "Player 5",
+          "name": "Player 5",
+          "team": "autumn",
+          "figure": "102738202507300e004"
+        },
+        {
+          "playerKey": "Player 6",
+          "name": "Player 6",
+          "team": "autumn",
+          "figure": "1049227124380009000"
+        },
+        {
+          "playerKey": "Player 7",
+          "name": "Player 7",
+          "team": "summer",
+          "figure": "110b1910250a0005000"
+        },
+        {
+          "playerKey": "Player 8",
+          "name": "Player 8",
+          "team": "winter",
+          "figure": "1047319021960000000"
+        },
+        {
+          "playerKey": "Player 9",
+          "name": "Player 9",
+          "team": "autumn",
+          "figure": "10243f710449000a000"
+        },
+        {
+          "playerKey": "Player 10",
+          "name": "Player 10",
+          "team": "spring",
+          "figure": "101c24f01039000e000"
+        },
+        {
+          "playerKey": "Player 11",
+          "name": "Player 11",
+          "team": "spring",
+          "figure": "11182ec120100001000"
+        },
+        {
+          "playerKey": "Player 12",
+          "name": "Player 12",
+          "team": "winter",
+          "figure": "103d45700237000800k"
+        },
+        {
+          "playerKey": "Player 13",
+          "name": "Player 13",
+          "team": "winter",
+          "figure": "104c1cf1111a000e000"
+        },
+        {
+          "playerKey": "Player 14",
+          "name": "Player 14",
+          "team": "summer",
+          "figure": "100608b03123030d000"
+        },
+        {
+          "playerKey": "Player 15",
+          "name": "Player 15",
+          "team": "autumn",
+          "figure": "10244a803623000700c"
+        },
+        {
+          "playerKey": "Player 16",
+          "name": "Player 16",
+          "team": "winter",
+          "figure": "11150a212406004b000"
+        },
+        {
+          "playerKey": "Player 17",
+          "name": "Player 17",
+          "team": "summer",
+          "figure": "111628901100005b000"
+        },
+        {
+          "playerKey": "Player 18",
+          "name": "Player 18",
+          "team": "autumn",
+          "figure": "102c21511634125e005"
+        },
+        {
+          "playerKey": "Player 19",
+          "name": "Player 19",
+          "team": "winter",
+          "figure": "110828102038000c00i"
+        },
+        {
+          "playerKey": "Player 20",
+          "name": "Player 20",
+          "team": "spring",
+          "figure": "11010d0034020000000"
+        },
+        {
+          "playerKey": "Player 21",
+          "name": "Player 21",
+          "team": "summer",
+          "figure": "11101ea13248000a000"
+        },
+        {
+          "playerKey": "Player 22",
+          "name": "Player 22",
+          "team": "winter",
+          "figure": "10003ca125140005000"
+        },
+        {
+          "playerKey": "Player 23",
+          "name": "Player 23",
+          "team": "winter",
+          "figure": "113c43e10074010200f"
+        },
+        {
+          "playerKey": "Player 24",
+          "name": "Player 24",
+          "team": "spring",
+          "figure": "11480c4137360009004"
+        },
+        {
+          "playerKey": "Player 25",
+          "name": "Player 25",
+          "team": "summer",
+          "figure": "101901313762330f000"
+        },
+        {
+          "playerKey": "p2",
+          "name": "Player 26",
+          "team": "spring",
+          "steps": [
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000001.webp",
+              "name": "Diamond holder",
+              "ladder": "holder"
+            },
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000002.webp",
+              "name": "Golden farmer",
+              "ladder": "farmer"
+            },
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000003.webp",
+              "name": "Early investor",
+              "ladder": "investor"
+            }
+          ],
+          "figure": "102323f117481002000"
+        },
+        {
+          "playerKey": "Player 27",
+          "name": "Player 27",
+          "team": "summer",
+          "figure": "1027438010490306005"
+        },
+        {
+          "playerKey": "Player 28",
+          "name": "Player 28",
+          "team": "summer",
+          "figure": "1117032102160101003"
+        },
+        {
+          "playerKey": "Player 29",
+          "name": "Player 29",
+          "team": "autumn",
+          "figure": "102d4be01592000d000"
+        },
+        {
+          "playerKey": "Player 30",
+          "name": "Player 30",
+          "team": "summer",
+          "figure": "101023111614010c00k"
+        },
+        {
+          "playerKey": "Player 31",
+          "name": "Player 31",
+          "team": "winter",
+          "figure": "104a3781025a000000i"
+        },
+        {
+          "playerKey": "p3",
+          "name": "Player 32",
+          "team": "spring",
+          "steps": [
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000001.webp",
+              "name": "Diamond holder",
+              "ladder": "holder"
+            },
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000002.webp",
+              "name": "Golden farmer",
+              "ladder": "farmer"
+            },
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000003.webp",
+              "name": "Early investor",
+              "ladder": "investor"
+            }
+          ],
+          "figure": "11182b6116040009000"
+        }
+      ],
+      "connected": [
+        "p1",
+        "Player 2",
+        "Player 3",
+        "Player 4",
+        "Player 5",
+        "Player 6",
+        "Player 7",
+        "Player 8",
+        "Player 9",
+        "Player 10",
+        "Player 11",
+        "Player 12",
+        "Player 13",
+        "Player 14",
+        "Player 15",
+        "Player 16",
+        "Player 17",
+        "Player 18",
+        "Player 19",
+        "Player 20",
+        "Player 21",
+        "Player 22",
+        "Player 23",
+        "Player 24",
+        "Player 25",
+        "Player 27",
+        "p2",
+        "Player 28",
+        "Player 29",
+        "Player 30",
+        "Player 31",
+        "p3"
+      ],
+      "round": {
+        "id": "value-1",
+        "status": "aborted"
+      },
+      "teamStandings": [
+        {
+          "team": "autumn",
+          "points": 1
+        },
+        {
+          "team": "spring",
+          "points": 0
+        },
+        {
+          "team": "summer",
+          "points": 0
+        },
+        {
+          "team": "winter",
+          "points": 0
+        }
+      ],
+      "standings": [
+        {
+          "rank": 1,
+          "playerKey": "Player 18",
+          "name": "Player 18",
+          "figure": "102c21511634125e005",
+          "points": 10,
+          "wins": 1
+        },
+        {
+          "rank": 2,
+          "playerKey": "p3",
+          "name": "Player 32",
+          "steps": [
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000001.webp",
+              "name": "Diamond holder",
+              "ladder": "holder"
+            },
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000002.webp",
+              "name": "Golden farmer",
+              "ladder": "farmer"
+            },
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000003.webp",
+              "name": "Early investor",
+              "ladder": "investor"
+            }
+          ],
+          "figure": "11182b6116040009000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "p1",
+          "name": "Player 1",
+          "steps": [
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000001.webp",
+              "name": "Diamond holder",
+              "ladder": "holder"
+            },
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000002.webp",
+              "name": "Golden farmer",
+              "ladder": "farmer"
+            },
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000003.webp",
+              "name": "Early investor",
+              "ladder": "investor"
+            }
+          ],
+          "figure": "1127235120584002000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "p2",
+          "name": "Player 26",
+          "steps": [
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000001.webp",
+              "name": "Diamond holder",
+              "ladder": "holder"
+            },
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000002.webp",
+              "name": "Golden farmer",
+              "ladder": "farmer"
+            },
+            {
+              "icon": "/media/step-icons/00000000000000000000000000000003.webp",
+              "name": "Early investor",
+              "ladder": "investor"
+            }
+          ],
+          "figure": "102323f117481002000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 9",
+          "name": "Player 9",
+          "figure": "10243f710449000a000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 10",
+          "name": "Player 10",
+          "figure": "101c24f01039000e000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 2",
+          "name": "Player 2",
+          "figure": "100427a001270304000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 11",
+          "name": "Player 11",
+          "figure": "11182ec120100001000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 3",
+          "name": "Player 3",
+          "figure": "10160b8015330009000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 12",
+          "name": "Player 12",
+          "figure": "103d45700237000800k",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 4",
+          "name": "Player 4",
+          "figure": "113c4cf12467000c000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 13",
+          "name": "Player 13",
+          "figure": "104c1cf1111a000e000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 14",
+          "name": "Player 14",
+          "figure": "100608b03123030d000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 15",
+          "name": "Player 15",
+          "figure": "10244a803623000700c",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 16",
+          "name": "Player 16",
+          "figure": "11150a212406004b000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 17",
+          "name": "Player 17",
+          "figure": "111628901100005b000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 5",
+          "name": "Player 5",
+          "figure": "102738202507300e004",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 19",
+          "name": "Player 19",
+          "figure": "110828102038000c00i",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 20",
+          "name": "Player 20",
+          "figure": "11010d0034020000000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 21",
+          "name": "Player 21",
+          "figure": "11101ea13248000a000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 22",
+          "name": "Player 22",
+          "figure": "10003ca125140005000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 23",
+          "name": "Player 23",
+          "figure": "113c43e10074010200f",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 6",
+          "name": "Player 6",
+          "figure": "1049227124380009000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 24",
+          "name": "Player 24",
+          "figure": "11480c4137360009004",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 25",
+          "name": "Player 25",
+          "figure": "101901313762330f000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 7",
+          "name": "Player 7",
+          "figure": "110b1910250a0005000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 27",
+          "name": "Player 27",
+          "figure": "1027438010490306005",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 28",
+          "name": "Player 28",
+          "figure": "1117032102160101003",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 8",
+          "name": "Player 8",
+          "figure": "1047319021960000000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 29",
+          "name": "Player 29",
+          "figure": "102d4be01592000d000",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 30",
+          "name": "Player 30",
+          "figure": "101023111614010c00k",
+          "points": 0,
+          "wins": 0
+        },
+        {
+          "rank": 2,
+          "playerKey": "Player 31",
+          "name": "Player 31",
+          "figure": "104a3781025a000000i",
+          "points": 0,
+          "wins": 0
+        }
+      ],
+      "series": null,
+      "ended": {
+        "roundsPlayed": 1,
+        "by": "host",
+        "reason": null,
+        "idleMinutes": null
+      },
+      "youPlayer": false,
+      "teamLocked": false,
+      "myPrefs": null,
+      "youHost": false,
+      "nextRoundDefaults": null,
+      "frames": {
+        "e": "aea08562",
+        "room": 0,
+        "own": null
+      },
+      "you": null
+    },
+    "state": null,
+    "feed": [],
+    "own": null,
+    "games": [
+      {
+        "id": "guess-the-number",
+        "name": "Guess The Number",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "safecracker",
+        "name": "Seasonal Safecracker",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "bomb-defusal",
+        "name": "Seasonal Bomb Defusal",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "seasonal-target",
+        "name": "Seasonal Target",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "mind-games",
+        "name": "Seasonal Mind Games",
+        "tercesModes": [],
+        "teams": false,
+        "timing": "phased",
+        "seasons": false,
+        "chatDock": "below",
+        "chatBar": "field"
+      }
+    ],
+    "noisses": {
+      "signedIn": true,
+      "kind": "player",
+      "account": {
+        "id": "account",
+        "displayName": "Player 33",
+        "hasdrowssaP": false
+      },
+      "permissions": ["chat.send", "match.join", "match.watch"],
+      "csrfnekoT": null,
+      "authMode": "website",
+      "signInPath": "/games/mini-games/auth/website"
+    },
+    "phase": "after"
+  },
+  "state": {
+    "now": 1798773456135
+  }
+}

@@ -1,0 +1,57 @@
+# @file   .github/workflows/pictures.yml
+# @module ci
+# @brief  The baseline pictures: every screen the bench can draw, in every window, theme and font size, as an artifact.
+#
+# Responsibility: draws each recording checked in under apps/web/src/bench/recordings with the screen bench, at the
+#                 owner's four windows (1280x630 and 1279x663 at 1.5, 390x844 at 3, 412x915 at 2.625), light and dark,
+#                 at a root font of 16 and 32 px, and keeps the pictures as the artifact `baseline-pictures-<sha>` for
+#                 30 days. Started by hand on a branch (the night branch, a kit round's branch); nothing waits for it.
+#                 The pictures are the kit's steps A and B are compared against: docs/HOW-TO-CHECK.md "Baseline
+#                 pictures". One runner per window, so a window that stops is run again alone.
+# Depends on:     .github/actions/setup, e2e/benchPictures.spec.ts
+# Spec:           docs/spec/09-testing-strategy.md §4a
+name: Pictures
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pictures-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pictures:
+    name: ${{ matrix.window }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        window: ['1280x630@1.5', '1279x663@1.5', '390x844@3', '412x915@2.625']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Pictures at ${{ matrix.window }}
+        env:
+          SMG_PICTURES: '1'
+          WINDOW: ${{ matrix.window }}
+        run: pnpm e2e e2e/benchPictures.spec.ts --project=chromium --no-deps --grep " at ${WINDOW}$" --output=test-results/pictures
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: baseline-pictures-${{ github.sha }}-${{ strategy.job-index }}
+          path: reports/pictures
+          retention-days: 30
+          if-no-files-found: error
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-failed-${{ strategy.job-index }}
+          path: test-results
+          retention-days: 7

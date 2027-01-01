@@ -26,6 +26,7 @@ vi.mock('../shell/session.js', () => ({
     session: { account: { displayName: 'Robin' }, authMode: 'local' },
     can: (p: string) => permissions.list.includes(p),
   }),
+  useSessionOrNull: () => null,
 }));
 vi.mock('../shell/http.js', () => ({
   api: (path: string, init?: { body?: unknown }) => {

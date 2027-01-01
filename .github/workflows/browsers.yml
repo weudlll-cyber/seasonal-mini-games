@@ -6,10 +6,10 @@
 #                 only (./ci.yml, job `e2e`); Firefox and WebKit (at a phone's viewport) run here,
 #                 on master, at 02:30 UTC every night (03:30 in Vienna in winter, 04:30 in
 #                 summer, outside 06:00–09:00) and when started by hand, then on the ref it was
-#                 started on (owner decision O103, amending O69). Their specs first, then the timing specs one browser after the
-#                 other: some change platform-wide settings, so two browsers never run them at
-#                 once. Each step writes its traces to its own folder under test-results (a
-#                 Playwright run empties its output folder at its start). A failure is listed
+#                 started on (owner decision O103, amending O69). Three parts, each on a runner of its own: the
+#                 specs of both browsers, then the timing specs of Firefox and those of WebKit (some change
+#                 platform-wide settings of the run's own server, which no other part shares). A part that stops is
+#                 run again alone (`gh run rerun <id> --failed`), the others are not repeated. A failure is listed
 #                 in docs/BACKLOG.md "Nightly findings"; nothing waits for this run.
 # Depends on:     .github/actions/setup, e2e/
 # Spec:           docs/spec/09-testing-strategy.md §1
@@ -28,31 +28,44 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  firefox-webkit:
+  browsers:
+    name: ${{ matrix.part }}
     runs-on: ubuntu-latest
-    # Three times the longest green run seen (58.6 minutes): Firefox and WebKit, every spec and the timing specs, in one job.
-    timeout-minutes: 180
+    # Three parts on three runners. The longest green run seen had all three in one job: 58.6 minutes. Each part is
+    # bounded by three times that until its own time is measured (the next runs).
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: Firefox and WebKit, their specs
+            browsers: firefox webkit
+            command: pnpm e2e --project=firefox --project=webkit-mobile --output=test-results/browsers
+          - part: Firefox, the timing specs
+            browsers: firefox
+            command: pnpm e2e --project=firefox-timing --no-deps --output=test-results/firefox-timing
+          - part: WebKit, the timing specs
+            browsers: webkit
+            command: pnpm e2e --project=webkit-mobile-timing --no-deps --output=test-results/webkit-timing
     steps:
       # The ref the run was started on: master for the night's schedule, a branch by hand.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - name: Playwright browsers (Firefox, WebKit)
-        run: pnpm exec playwright install --with-deps firefox webkit
+      - name: Playwright browsers
+        env:
+          BROWSERS: ${{ matrix.browsers }}
+        run: pnpm exec playwright install --with-deps $BROWSERS
       # The run's own stack, as in ./ci.yml (e2e/playwright.config.ts, 09 §1.1).
-      - name: Firefox and WebKit, their specs
-        run: pnpm e2e --project=firefox --project=webkit-mobile --output=test-results/browsers
-      - name: Firefox, the timing specs
-        if: success() || failure()
-        run: pnpm e2e --project=firefox-timing --no-deps --output=test-results/firefox-timing
-      - name: WebKit, the timing specs
-        if: success() || failure()
-        run: pnpm e2e --project=webkit-mobile-timing --no-deps --output=test-results/webkit-timing
+      - name: ${{ matrix.part }}
+        env:
+          COMMAND: ${{ matrix.command }}
+        run: $COMMAND
       # On a failure: the traces and page snapshots of the failed tests, for a week.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-results-firefox-webkit
+          name: playwright-results-${{ strategy.job-index }}
           path: test-results
           retention-days: 7

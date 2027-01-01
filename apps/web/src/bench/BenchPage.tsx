@@ -10,7 +10,7 @@
  *                 recording that cannot be drawn shows one line saying why (`data-sk-bench-error`).
  *                 The window, the pixel ratio and the clock are the page's own, so a picture of it
  *                 is taken like one of any screen.
- * Depends on:     react, ./benchProbe (BenchRoundProps), ../round/RoundScreen
+ * Depends on:     react, ./benchProbe (BenchRoundProps), ./benchMounts, ../round/RoundScreen
  * Used by:        ./benchBuilt (lazy), e2e/bench.spec.ts
  * Spec:           docs/spec/10-repository-structure.md (the screen bench)
  */
@@ -19,15 +19,9 @@ import type { ReactElement } from 'react';
 import { DockedMatch } from '../match/DockedMatch.js';
 import { RoundScreen } from '../round/RoundScreen.js';
 import { BuildBadge } from '../shell/BuildBadge.js';
+import { MATCH_MOUNTS, problem, type Mount, type Recording } from './benchMounts.js';
 import type { BenchRoundProps } from './benchProbe.js';
-import { restored } from './redaction.js';
-
-interface Recording {
-  readonly version: number;
-  readonly screen: string;
-  readonly props: unknown;
-  readonly state: { readonly now: number };
-}
+import { restored, unscrubbed } from './redaction.js';
 
 // A test can hand the page a recording it has just read from a live screen (e2e/bench.spec): the
 // bench draws it as it draws a checked-in one.
@@ -44,47 +38,41 @@ const RECORDINGS = import.meta.glob<unknown>('./recordings/*.json', {
 
 // The frame of a running round: the page's own (../match/MatchPage, ../match/DockedMatch) without its chat,
 // inside the shell's main box and with the build badge under it, as the live page lays them out.
-const MOUNTS: Readonly<Record<string, (recording: Recording) => ReactElement>> = {
-  round: (recording) => {
-    const p = recording.props as BenchRoundProps;
-    const state = restored(p.state);
-    if (state.status === 'ended' || state.status === 'aborted') {
-      return problem(
-        'The result is drawn inside the match page; only a running round is drawn here.',
-      );
-    }
-    return (
-      <>
-        <main className="shell-main">
-          <DockedMatch phase="live" chat={null} bar="field">
-            <div className="match-live">
-              <RoundScreen
-                live={{ state, feed: p.feed, reload: () => Promise.resolve() }}
-                gameId={p.gameId}
-                viewerKey={p.viewerKey}
-                host={null}
-                teamPoints={p.teamPoints}
-                standings={p.standings}
-                chat={null}
-                own={
-                  p.own === null
-                    ? undefined
-                    : { ...p.own, save: () => Promise.resolve({ ok: true }) }
-                }
-                roundNo={p.roundNo}
-              />
-            </div>
-          </DockedMatch>
-        </main>
-        <BuildBadge />
-      </>
+const round: Mount = (recording) => {
+  const p = unscrubbed(recording.props) as BenchRoundProps;
+  const state = restored(p.state);
+  if (state.status === 'ended' || state.status === 'aborted') {
+    return problem(
+      'The result is drawn as the screen `result`; only a running round is drawn here.',
     );
-  },
+  }
+  return (
+    <>
+      <main className="shell-main">
+        <DockedMatch phase="live" chat={null} bar="field">
+          <div className="match-live">
+            <RoundScreen
+              live={{ state, feed: p.feed, reload: () => Promise.resolve() }}
+              gameId={p.gameId}
+              viewerKey={p.viewerKey}
+              host={null}
+              teamPoints={p.teamPoints}
+              standings={p.standings}
+              chat={null}
+              own={
+                p.own === null ? undefined : { ...p.own, save: () => Promise.resolve({ ok: true }) }
+              }
+              roundNo={p.roundNo}
+            />
+          </div>
+        </DockedMatch>
+      </main>
+      <BuildBadge />
+    </>
+  );
 };
 
-function problem(text: string): ReactElement {
-  return <p data-sk-bench-error="">{text}</p>;
-}
+const MOUNTS: Readonly<Record<string, Mount>> = { round, ...MATCH_MOUNTS };
 
 export function BenchPage({ name }: { readonly name: string }): ReactElement {
   const raw = (window.__benchRecordings?.[name] ?? RECORDINGS[`./recordings/${name}.json`]) as

@@ -147,6 +147,21 @@ const TABLE: readonly SpecEntry[] = [
     kind: 'chromium',
     why: "the bench draws the live frame byte for byte: the pictures of the owner's windows are Chromium's (Browsers 52868264362: one WebKit case differed)",
   },
+  {
+    spec: 'benchScreens.spec.ts',
+    kind: 'chromium',
+    why: "the bench draws the match page's screens byte for byte: the pictures of the owner's windows are Chromium's",
+  },
+  {
+    spec: 'benchScreensMind.spec.ts',
+    kind: 'chromium',
+    why: "the bench draws Mind Games' result and pause byte for byte: the pictures of the owner's windows are Chromium's",
+  },
+  {
+    spec: 'benchPictures.spec.ts',
+    kind: 'chromium',
+    why: "the baseline pictures of the owner's windows are Chromium's; the spec runs only with SMG_PICTURES=1 (pictures.yml)",
+  },
   { spec: 'play.spec.ts', kind: 'own', why: 'the played match: ./play.config' },
   { spec: 'review.spec.ts', kind: 'own', why: 'review pictures: ./review.config' },
 ];
