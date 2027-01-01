@@ -65,7 +65,10 @@
   min-height: 0;
   overflow-y: auto;
   padding: var(--sk-space-2);
-  gap: var(--sk-space-1);
+  /* The form's rows: a little more air than the list, still in the tokens. */
+  gap: var(--sk-space-2);
+  /* A form, no list: no foot shadow (kit scroll-box.css). */
+  --sk-list-shadow-height: 0px;
 }
 
 .lobby-open h2,
@@ -76,13 +79,6 @@
 .lobby-matches ul {
   margin: 0;
   gap: var(--sk-space-1);
-}
-
-/* The form's rows: a little more air than the list, still in the tokens. */
-.lobby-open {
-  gap: var(--sk-space-2);
-  /* A form, no list: no foot shadow (kit scroll-box.css). */
-  --sk-list-shadow-height: 0px;
 }
 
 /* The form's "More settings" (O198): the button, then the fold, which stays in the page while

@@ -9,7 +9,7 @@
  *                 page from them (a call with no answer is 404) and draws the same `LeaderboardPage` in the shell's
  *                 frame, as the live page does. The recording is written by hand from the shapes of
  *                 `LeaderboardPageView` and `TeamLeagueRowView` (no played match shows the boards).
- * Depends on:     react, @smg/contracts, ./benchMounts (Mount), ./redaction, ../boards/LeaderboardPage,
+ * Depends on:     react, @smg/contracts, ./redaction, ../boards/LeaderboardPage,
  *                 ../lobby/games, ../shell/*
  * Used by:        ./benchMounts
  * Spec:           docs/spec/10-repository-structure.md (the screen bench)
@@ -23,11 +23,10 @@ import { seedGames } from '../lobby/games.js';
 import { ShellFrame, type ShellRoute } from '../shell/AppShell.js';
 import { QUICK_TEST_BUILT } from '../shell/quickTestBuilt.js';
 import { StaticSession, type SessionInfo } from '../shell/session.js';
-import type { Recording } from './benchMounts.js';
 import { unscrubbed } from './redaction.js';
 
 // What a recording of the boards page holds: the viewer, the games, the board shown and the page's answers.
-export interface BenchBoardsProps {
+interface BenchBoardsProps {
   readonly session: SessionInfo;
   readonly games: readonly GameInfoView[];
   readonly periodId: string | null;
@@ -70,7 +69,7 @@ function framed(
   );
 }
 
-export function boardsScreen(recording: Recording): ReactElement {
+export function boardsScreen(recording: { readonly props: unknown }): ReactElement {
   const p = unscrubbed(recording.props) as BenchBoardsProps;
   return framed(
     p,
@@ -80,7 +79,7 @@ export function boardsScreen(recording: Recording): ReactElement {
 }
 
 // A player's profile: the recording names the player (`player`) instead of a board.
-export function profileScreen(recording: Recording): ReactElement {
+export function profileScreen(recording: { readonly props: unknown }): ReactElement {
   const p = unscrubbed(recording.props) as Omit<BenchBoardsProps, 'periodId'> & {
     readonly player: string;
   };
