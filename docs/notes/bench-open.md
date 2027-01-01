@@ -37,9 +37,23 @@ One list, written by the night chain of 2026-12-31/2027-01-01. Each line says wh
   (`dist/fitSettle.js:65-93`, `advance` and `aimInside`) end at whichever fit they meet first, which depends on the
   order of readings (start `settled.get(root) ?? 1`, line 187). Screen: Mind Games' pause, window 1280x630@1.5, our
   branch `fix/day-2027-01-01`; the two pictures are `reports/bench/pause-1280x630@1.5-live.png` and `-bench.png`
-  (git-ignored, on the PC of the session). The test stays at `test.fixme`.
-- **`result-own` without a pause:** not reachable in a played match. A series' last round also has its pause until the
-  match closes (a one-round match read `pause` as well), so the mount is the same function as `pause`'s.
+  (git-ignored, on the PC of the session). The test stays at `test.fixme` at 1280x630@1.5.
+- **`result-own` without a pause (traced 2027-01-01, piece 3c):** the screen's code is not dead: Mind Games' result
+  (`apps/web/src/round/ResultScreen.tsx:101` `OwnResult`, its CSS `resultOwn.css`, its tests `ownResult.test.tsx`) is the
+  same screen `pause` shows, and the bench's name `result-own` (`apps/web/src/bench/benchScreens.ts:68-70`) only marks
+  that result with no pause running (`series.nextAt` null, round `ended`, match not ended). Paths, for every mode
+  (standalone and website; the match page is the same) and every viewer (player, spectator, host): a series of one
+  round and the last round of a longer one both schedule the pause first (`apps/server/src/match/series.ts:95-101`
+  writes the `match_autostart` for every ended round, `close` on the last), so they read `pause` until the match
+  closes and then show the summary (`MatchPage.tsx:89`). What remains: (1) the moment between the host's "Start next
+  round now" claiming the action (`series.ts:122-127`) and the new round existing (a few ms; the page has the
+  result, no pause); (2) a series whose action ran and did nothing: `series.ts:171` returns silently when the match
+  has no host (`matches.created_by` is `ON DELETE SET NULL`, `apps/server/src/db/migrations/0004_matches_rounds.sql:22`,
+  so a deleted host account leaves one), after the claim (`series.ts:106-113`), and so does a `createRound` error
+  other than SERVER_BUSY (`series.ts:141`): the match stays open on its last result with no pause and no next
+  round until the match is closed. So the screen has a path, although no played match shows it; it is not removed.
+  Whether a series without a host should go on, close or wait is not in the spec as far as read (02e §2,
+  04 §4.8 rule 7): asked in the report, no rule invented. The mount is the same function as `pause`'s.
 
 ## Recordings from a played match
 
