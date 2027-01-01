@@ -4,13 +4,14 @@
  * @brief  The screens a played match records for the screen bench (kit K319).
  *
  * Responsibility: `SCREENS` is the kit's `ScreenRecorder` for the played match (`playMatch`'s option
- *                 `screens`): the game's round screen is read from the page through `window.__game`
- *                 (apps/web/src/bench/benchProbe), and the names the page shows, which the recorder
+ *                 `screens`): each screen is read from the page through `window.__game`
+ *                 (apps/web/src/bench/benchProbe), which holds the screen that is shown now and says
+ *                 nothing for the others, and the names the page shows, which the recorder
  *                 replaces by "Player N" before it writes anything. The recordings go into the match's
- *                 folder beside its pictures, `recordings/round@<window>-<hash>.json`; a recording worth
+ *                 folder beside its pictures, `recordings/<screen>@<window>-<hash>.json`; a recording worth
  *                 keeping is copied to apps/web/src/bench/recordings/ (docs/HOW-TO-CHECK.md "The screen bench").
  * Depends on:     @seasonal/kit/testing
- * Used by:        ../play.spec
+ * Used by:        ../play.spec, ../bench.spec
  * Spec:           kit HANDBOOK "The screen bench"
  */
 import type { RecordedScreen, ScreenRecorder } from '@seasonal/kit/testing';
@@ -22,10 +23,25 @@ declare global {
   }
 }
 
+// The screens a played match shows that the bench draws (apps/web/src/bench/benchMounts, ./benchProbe): the round's view
+// and, of the match page, its waiting page, the result in its three layouts, the pause between two rounds and the summary.
+export const SCREEN_NAMES = [
+  'round',
+  'waiting',
+  'pause',
+  'result-room',
+  'result-own',
+  'result',
+  'match-over',
+] as const;
+
+const reader =
+  (name: string) =>
+  async (page: Parameters<ScreenRecorder['names']>[0]): Promise<RecordedScreen | undefined> =>
+    (await page.evaluate((screen) => window.__game?.read(screen), name)) as
+      RecordedScreen | undefined;
+
 export const SCREENS: ScreenRecorder = {
-  screens: {
-    round: async (page) =>
-      (await page.evaluate(() => window.__game?.read('round'))) as RecordedScreen | undefined,
-  },
+  screens: Object.fromEntries(SCREEN_NAMES.map((name) => [name, reader(name)])),
   names: (page) => page.evaluate(() => window.__game?.names() ?? []),
 };
