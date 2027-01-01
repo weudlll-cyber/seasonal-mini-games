@@ -42,6 +42,7 @@ declare global {
   interface Window {
     __admin?: { read: (screen: string, keysOnly?: boolean) => unknown };
     __benchRecordings?: Readonly<Record<string, unknown>>;
+    __benchUsed?: string;
   }
 }
 
@@ -109,8 +110,9 @@ export function probe(): void {
 
 // The recording `name` draws: the address is set to its area and the page's calls are answered from it.
 export function mount(name: string): string | null {
-  const raw = (window.__benchRecordings?.[name] ?? RECORDINGS[`./recordings/${name}.json`]) as
-    Recording | undefined;
+  const handed = window.__benchRecordings?.[name];
+  const raw = (handed ?? RECORDINGS[`./recordings/${name}.json`]) as Recording | undefined;
+  window.__benchUsed = handed === undefined ? 'the checked-in file' : "the test's recording";
   if (raw?.version !== 1) return `No recording named ${name}.`;
   const props = unscrubbed(raw.props) as AdminProps;
   const table = new Map(props.calls.map((call) => [keyOf(call), call.body]));

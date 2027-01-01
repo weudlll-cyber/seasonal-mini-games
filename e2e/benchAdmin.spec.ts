@@ -129,13 +129,22 @@ async function benchArea(
   const ctx = await context(browser, w, live.recording.state.now);
   try {
     const page = await ctx.newPage();
-    await page.addInitScript((r) => {
-      (window as never as { __benchRecordings: unknown }).__benchRecordings = { [area]: r };
-    }, live.recording);
+    await page.addInitScript(
+      ([name, r]) => {
+        (window as never as { __benchRecordings: unknown }).__benchRecordings = {
+          [name]: r,
+        };
+      },
+      [area, live.recording] as const,
+    );
     await page.goto(`${ADMIN_URL}/?bench=${area}`);
     await expect(page.locator(FRAME)).toBeVisible({ timeout: 20_000 });
     await settle(page);
     await expect(page.locator('[data-sk-bench-error]')).toHaveCount(0);
+    const used = await page.evaluate(
+      () => (window as never as { __benchUsed?: string }).__benchUsed,
+    );
+    expect(used, `${area}: the recording the bench drew`).toBe("the test's recording");
     return {
       recording: live.recording,
       box: await page.locator(FRAME).boundingBox(),
