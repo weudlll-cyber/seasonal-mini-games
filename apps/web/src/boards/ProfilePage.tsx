@@ -50,7 +50,7 @@ function Facts({ p }: { readonly p: PlayerProfileView }): ReactElement {
 
 function Boards({ p }: { readonly p: PlayerProfileView }): ReactElement {
   return (
-    <Panel title="Boards" level={2} titleId="profile-boards" scroll={false}>
+    <Panel title="Boards" level={2} titleId="profile-boards">
       {p.boards.length === 0 ? (
         <p>Not on a board yet.</p>
       ) : (
@@ -70,7 +70,7 @@ function Boards({ p }: { readonly p: PlayerProfileView }): ReactElement {
 function Recent({ p }: { readonly p: PlayerProfileView }): ReactElement {
   const games = useGames();
   return (
-    <Panel title="Last rounds" level={2} titleId="profile-recent" scroll={false}>
+    <Panel title="Last rounds" level={2} titleId="profile-recent">
       {p.recent.length === 0 ? (
         <p>No rounds yet.</p>
       ) : (
@@ -112,7 +112,7 @@ function Recent({ p }: { readonly p: PlayerProfileView }): ReactElement {
 
 function Adjustments({ p }: { readonly p: PlayerProfileView }): ReactElement {
   return (
-    <Panel title="Staff adjustments" level={2} titleId="profile-adjustments" scroll={false}>
+    <Panel title="Staff adjustments" level={2} titleId="profile-adjustments">
       {p.adjustments.length === 0 ? (
         <p>No staff adjustments.</p>
       ) : (

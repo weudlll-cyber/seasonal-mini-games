@@ -45,11 +45,9 @@ export function BoardCard(p: {
   readonly children: ReactNode;
 }): ReactElement {
   return p.title === undefined ? (
-    <Panel label={p.name} scroll={false}>
-      {p.children}
-    </Panel>
+    <Panel label={p.name}>{p.children}</Panel>
   ) : (
-    <Panel title={p.title} level={2} scroll={false}>
+    <Panel title={p.title} level={2}>
       {p.children}
     </Panel>
   );
