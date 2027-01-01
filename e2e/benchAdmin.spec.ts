@@ -50,8 +50,8 @@ async function settle(page: Page): Promise<void> {
 
 // The page's reading, taken once two readings half a second apart are the same.
 // A recording to keep is read with every stand-in; a reading drawn at once keeps the values as they are.
-async function reading(page: Page, area: string, keysOnly: boolean): Promise<object> {
-  const read = (): Promise<string> =>
+function reader(page: Page, area: string, keysOnly: boolean): () => Promise<string> {
+  return (): Promise<string> =>
     page.evaluate(
       ([name, keys]) =>
         JSON.stringify(
@@ -61,6 +61,10 @@ async function reading(page: Page, area: string, keysOnly: boolean): Promise<obj
         ),
       [area, keysOnly] as const,
     );
+}
+
+async function reading(page: Page, area: string, keysOnly: boolean): Promise<object> {
+  const read = reader(page, area, keysOnly);
   await settle(page);
   let last = await read();
   for (let i = 0; i < 20; i += 1) {
@@ -84,12 +88,23 @@ async function liveArea(browser: Browser, w: BenchWindow, area: string): Promise
     const page = await ctx.newPage();
     await page.goto(`${ADMIN_URL}/#/${area}`);
     await expect(page.locator(FRAME)).toBeVisible({ timeout: 20_000 });
-    const taken = await reading(page, area, !RECORD);
-    return {
-      recording: { version: 1, screen: area, ...taken } as unknown as Shot['recording'],
-      box: await page.locator(FRAME).boundingBox(),
-      picture: await page.screenshot({ animations: 'disabled' }),
-    };
+    // The server's data moves while other tests run (rows come and go): the reading counts only when the page
+    // still shows the same answers after the picture is taken, else the page is read and taken again.
+    const read = reader(page, area, !RECORD);
+    let shot: Shot | null = null;
+    for (let i = 0; i < 6 && shot === null; i += 1) {
+      const taken = await reading(page, area, !RECORD);
+      const box = await page.locator(FRAME).boundingBox();
+      const picture = await page.screenshot({ animations: 'disabled' });
+      if ((await read()) === JSON.stringify(taken) || i === 5) {
+        shot = {
+          recording: { version: 1, screen: area, ...taken } as unknown as Shot['recording'],
+          box,
+          picture,
+        };
+      }
+    }
+    return shot as Shot;
   } finally {
     await ctx.close();
   }
