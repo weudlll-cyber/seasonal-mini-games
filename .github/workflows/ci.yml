@@ -64,8 +64,8 @@ env:
 jobs:
   changes:
     # What the change touches (K150): `docs_only`, `image`, `files`. Markdown a test reads is code
-    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The kit tag v0.69.1 (d3a3c59).
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@d3a3c59521d6b15c66482f41a684f533bab2da52 # v0.69.1 (d3a3c59)
+    # (apps/server/src/privacyData.test.ts reads docs/PRIVACY-DATA.md). The kit tag v0.70.0 (b8b6fc1).
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/changes.yml@b8b6fc1030d673672a9afac25c5a992207d38722 # v0.70.0 (b8b6fc1)
     permissions:
       contents: read
     with:
@@ -179,8 +179,7 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src "$LYCHEE_IMAGE" --offline --no-progress \
             --exclude-path node_modules --exclude-path reports '**/*.md'
 
-  # The four code-quality gates that run (kit docs/tools/quality-gates.md; knip, jscpd, depcruise, stylelint; the fifth, sonarjs,
-  # cannot run in v0.69.x and comes with v0.70.0, BACKLOG): each judges only
+  # The five code-quality gates (kit docs/tools/quality-gates.md; knip, jscpd, depcruise, stylelint, sonarjs): each judges only
   # what is new against the pull request's base (`.base-checkout`, judged by this tree's rules); the stock it already has
   # never fails a pull request. Not required checks. Only on a pull request: a push has no base. `limit`: about twice the gate's measured time on a runner.
   gate:
@@ -197,6 +196,7 @@ jobs:
           - { gate: jscpd, limit: 2 }
           - { gate: depcruise, limit: 2 }
           - { gate: stylelint, limit: 2 }
+          - { gate: sonarjs, limit: 20 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -281,8 +281,8 @@ jobs:
     # The kit's scan (K108), reporting into its job summary and artifact: Trivy over the image
     # and the lockfile, a ZAP baseline against the started app. Blocking (K113, since v0.47.0): a
     # high or critical finding, or a scan that could not run, fails the job; ZAP's lower alerts are
-    # warnings. The kit tag v0.69.1 (d3a3c59).
-    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@d3a3c59521d6b15c66482f41a684f533bab2da52 # v0.69.1 (d3a3c59)
+    # warnings. The kit tag v0.70.0 (b8b6fc1).
+    uses: weudlll-cyber/seasonal-kit/.github/workflows/scan.yml@b8b6fc1030d673672a9afac25c5a992207d38722 # v0.70.0 (b8b6fc1)
     needs: changes
     if: ${{ !cancelled() && needs.changes.outputs.docs_only != 'true' }}
     permissions:

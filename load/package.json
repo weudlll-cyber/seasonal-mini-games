@@ -9,7 +9,7 @@
     "guess-storm": "node guessStorm.mjs"
   },
   "dependencies": {
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#d3a3c59521d6b15c66482f41a684f533bab2da52",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#b8b6fc1030d673672a9afac25c5a992207d38722",
     "socket.io-client": "4.8.4"
   }
 }
