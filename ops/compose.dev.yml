@@ -18,7 +18,7 @@ name: smg-dev
 services:
   postgres:
     restart: unless-stopped
-    image: mirror.gcr.io/library/postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    image: mirror.gcr.io/library/postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?pass --env-file ops/.env.dev.example}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?pass --env-file ops/.env.dev.example}
