@@ -160,6 +160,12 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 - Settings: since fix/settings-defaults-validation, a settings document whose stored defaults already fail the game's own rule refuses every further save until that field is fixed (the refusal names the field). Nobody has checked whether any stored document is in that state.
 
+## Open after step B (2027-01-02)
+
+- "+1 each" for the winners of a round: the Mind Games winners table shows the "+N more" pill; the wording and whether every winner gets its own "+1" line is not decided (the pill itself no longer breaks at a 32 px root font, `winners.css`).
+- The shell `<h1>` ("Leaderboard") breaks mid-word at a 32 px root font on a 390 px phone; it has no smaller size in the kit.
+- The room-result tables keep the small bust beside the name; the waiting room shows the player as a figure with one line below. Whether the tables should too is the owner's call.
+
 ## Later games (roadmap only, DECISIONS O2)
 
 [GAME-IDEAS.md](GAME-IDEAS.md).
