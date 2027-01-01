@@ -42,6 +42,8 @@
   --smg-cheer-size: 3.6rem;
   width: 100%;
   flex: 1 1 auto;
+  flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 0.6rem;
 }
@@ -51,8 +53,11 @@
   color: var(--smg-on-felt);
 }
 
-/* "+N more": a button the size of a touch target, beside the figures. */
+/* "+N more": a button the size of a touch target, beside the figures; it keeps its words on one line
+   (at a 32 px root font on a phone it was squeezed to one letter a line). */
 .mg-winners .smg-cheer-more {
+  flex: none;
+  white-space: nowrap;
   min-height: var(--sk-hit-target);
   padding: 0 12px;
   border: 1px solid var(--smg-on-felt);
