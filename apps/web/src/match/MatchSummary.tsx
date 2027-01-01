@@ -20,7 +20,7 @@
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §12; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon, useFocusMode } from '@seasonal/kit/react';
+import { Panel, SeasonIcon, useFocusMode } from '@seasonal/kit/react';
 import type { MatchDetailsView, MatchEndView } from '@smg/contracts';
 import { formatNumber } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
@@ -108,28 +108,39 @@ export function MatchSummary({
         code={match.code}
         host={null}
       />
-      <section className="sk-panel match-summary" data-testid="match-summary">
-        <header className="match-summary-head">
-          <h1>Match over</h1>
-          {end === null ? null : <p data-testid="match-end">{endText(match.status, end)}</p>}
-        </header>
-        <div className="match-summary-standings">
-          {/* Without an ended round there is no standing, and the table is left out. */}
-          <MatchStandings standings={match.standings} viewerKey={viewerKey} />
+      {/* The card is the kit's `Panel` (level 1: the page's heading); its body is the grid of the summary's parts and
+          never scrolls itself, only the standings do, inside their own box (./summary.css). */}
+      <Panel
+        className="match-summary"
+        data-testid="match-summary"
+        title="Match over"
+        level={1}
+        scroll={false}
+      >
+        <div className="match-summary-grid">
+          {end === null ? null : (
+            <p className="match-summary-end" data-testid="match-end">
+              {endText(match.status, end)}
+            </p>
+          )}
+          <div className="match-summary-standings">
+            {/* Without an ended round there is no standing, and the table is left out. */}
+            <MatchStandings standings={match.standings} viewerKey={viewerKey} />
+          </div>
+          <div className="match-summary-side">
+            <p data-testid="match-rounds">
+              {formatNumber(rounds)} {rounds === 1 ? 'round' : 'rounds'} played.
+            </p>
+            <RoundWords end={end} />
+            <Teams match={match} />
+            <p>
+              <a className="sk-btn sk-btn--primary" href={hrefOf({ name: 'lobby' })}>
+                Back to Play
+              </a>
+            </p>
+          </div>
         </div>
-        <div className="match-summary-side">
-          <p data-testid="match-rounds">
-            {formatNumber(rounds)} {rounds === 1 ? 'round' : 'rounds'} played.
-          </p>
-          <RoundWords end={end} />
-          <Teams match={match} />
-          <p>
-            <a className="sk-btn sk-btn--primary" href={hrefOf({ name: 'lobby' })}>
-              Back to Play
-            </a>
-          </p>
-        </div>
-      </section>
+      </Panel>
     </div>
   );
 }
