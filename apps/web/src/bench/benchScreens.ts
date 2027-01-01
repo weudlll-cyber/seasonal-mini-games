@@ -15,9 +15,10 @@
  * Spec:           docs/spec/10-repository-structure.md (the screen bench)
  */
 import { GAME_SCREENS } from '@smg-game/registry/web';
-import type { GameInfoView, MatchDetailsView } from '@smg/contracts';
+import type { GameInfoView, MatchDetailsView, MatchSummaryView } from '@smg/contracts';
 import type { OwnMatchPart } from '@smg/game-sdk';
 
+import { useClockOffset } from '../live/socket.js';
 import type { RoundLive } from '../live/useRound.js';
 import { useGames } from '../lobby/games.js';
 import { useSessionOrNull, type SessionInfo } from '../shell/session.js';
@@ -34,6 +35,8 @@ export interface BenchMatchProps {
   readonly games: readonly GameInfoView[];
   readonly session: SessionInfo | null;
   readonly phase: 'live' | 'loading' | 'after' | 'waiting';
+  // The page's measure of the server's clock (ms), which its countdowns wait for.
+  readonly clockOffset?: number | null;
 }
 
 // The viewer as a recording holds them: who they are and what they may do. The account's id and the CSRF token stay.
@@ -88,6 +91,7 @@ export function useBenchMatch(given: {
   readonly phase: BenchMatchProps['phase'];
 }): void {
   const games = useGames();
+  const clockOffset = useClockOffset();
   const session = benchSession(useSessionOrNull());
   const { match, live, own } = given;
   const props: BenchMatchProps = {
@@ -101,6 +105,7 @@ export function useBenchMatch(given: {
     games,
     session,
     phase: given.phase,
+    clockOffset,
   };
   const name = nameOf(props);
   useBenchScreen(name, props, name === null ? [] : namesOf(props));
@@ -119,4 +124,40 @@ export function useBenchSummary(match: MatchDetailsView): void {
     phase: 'after',
   };
   useBenchScreen('match-over', props, namesOf(props));
+}
+
+// What a recording of the lobby holds: the open matches (null while they load), whether this build offers the Quick
+// Test, whether the viewer may open a match, and the two stores the screen reads.
+export interface BenchLobbyProps {
+  readonly matches: readonly MatchSummaryView[] | null;
+  readonly dev: boolean;
+  readonly host: boolean;
+  readonly games: readonly GameInfoView[];
+  readonly session: SessionInfo | null;
+}
+
+const namesOfSession = (session: SessionInfo | null): string[] =>
+  session?.account == null ? [] : [session.account.displayName];
+
+// Publishes the lobby while it is shown: `start` for a host (the form that opens a match is on it), else `lobby`.
+export function useBenchLobby(given: {
+  readonly matches: readonly MatchSummaryView[] | null;
+  readonly dev: boolean;
+  readonly host: boolean;
+}): void {
+  const games = useGames();
+  const session = benchSession(useSessionOrNull());
+  const props: BenchLobbyProps = { ...given, games, session };
+  useBenchScreen(given.host ? 'start' : 'lobby', props, namesOfSession(session));
+}
+
+// What a recording of the account page holds: the viewer.
+export interface BenchAccountProps {
+  readonly session: SessionInfo | null;
+}
+
+// Publishes the account page while it is shown.
+export function useBenchAccount(): void {
+  const session = benchSession(useSessionOrNull());
+  useBenchScreen('account', { session } satisfies BenchAccountProps, namesOfSession(session));
 }

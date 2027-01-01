@@ -21,6 +21,7 @@ import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
 import { ActionMessage } from '@seasonal/kit/react';
 
+import { useBenchAccount } from '../bench/benchScreens.js';
 import { TextField } from '../components/fields.js';
 import { api } from '../shell/http.js';
 import { useSession } from '../shell/session.js';
@@ -47,6 +48,7 @@ function problem(p: Passwords): string | null {
 
 export function AccountPage(): ReactElement {
   const { session } = useSession();
+  useBenchAccount();
   const account = session?.account ?? null;
   if (account === null) {
     return (

@@ -12,103 +12,14 @@
  * Depends on:     @playwright/test, ./benchKit, ./guessGames, ./play, ./testStack
  * Spec:           docs/spec/09-testing-strategy.md §4a; kit HANDBOOK "The screen bench"
  */
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 
-import { benchFrame, context, keepBoth, reading, WINDOWS, type BenchWindow } from './benchKit.js';
+import { prove, WINDOWS } from './benchKit.js';
 import { direct } from './guessGames.js';
-import {
-  abortMatch,
-  call,
-  closeAll,
-  devSignIn,
-  endRound,
-  person,
-  visit,
-  type Person,
-} from './play.js';
+import { abortMatch, call, closeAll, endRound, person, visit, type Person } from './play.js';
 
 // A round, two pages and a bench page on a shared runner: more than the default 90 s.
 test.describe.configure({ timeout: 240_000 });
-
-interface Shot {
-  readonly recording: { readonly state: { readonly now: number } };
-  readonly box: unknown;
-  readonly picture: Buffer;
-}
-
-// The chat and the host's console are the page's, not the screen's: the viewer is no host, and the page is told there
-// is no chat, as the bench page has none.
-async function noChat(page: Page): Promise<void> {
-  await page.route('**/chat/config', (route) =>
-    route.fulfill({ json: { provider: 'none', hostChatUrl: null } }),
-  );
-}
-
-// The screen as a viewer's page shows it with the clock held: its reading, its frame's box and the window's picture.
-// The screen to prove: the match it is in, its name in the page's reading and the selector of its frame.
-interface Target {
-  readonly code: string;
-  readonly screen: string;
-  readonly frame: string;
-}
-
-async function liveScreen(browser: Browser, w: BenchWindow, t: Target): Promise<Shot> {
-  const { code, screen, frame } = t;
-  const ctx = await context(browser, w, Date.now());
-  try {
-    await devSignIn(ctx, 'player-1');
-    const page = await ctx.newPage();
-    await noChat(page);
-    await page.goto(`./#/match/${code}`);
-    await expect(page.locator(frame)).toBeVisible({ timeout: 20_000 });
-    const taken = await reading(page, screen);
-    expect(taken, `the page reads its ${screen} screen`).toBeTruthy();
-    return {
-      recording: { version: 1, screen, ...(taken as object) } as unknown as Shot['recording'],
-      box: await page.locator(frame).boundingBox(),
-      picture: await page.screenshot({ animations: 'disabled' }),
-    };
-  } finally {
-    await ctx.close();
-  }
-}
-
-// The bench's picture of a reading, on a page whose clock stands at the reading's time.
-async function benchScreen(
-  browser: Browser,
-  w: BenchWindow,
-  live: Shot,
-  frame: string,
-): Promise<Shot> {
-  const ctx = await context(browser, w, live.recording.state.now);
-  try {
-    const page = await ctx.newPage();
-    await page.addInitScript((r) => {
-      (window as never as { __benchRecordings: unknown }).__benchRecordings = { live: r };
-    }, live.recording);
-    const box = await benchFrame(page, 'live', frame);
-    return {
-      recording: live.recording,
-      box: await box.boundingBox(),
-      picture: await page.screenshot({ animations: 'disabled' }),
-    };
-  } finally {
-    await ctx.close();
-  }
-}
-
-async function prove(browser: Browser, w: BenchWindow, t: Target): Promise<void> {
-  const { screen, frame } = t;
-  const live = await liveScreen(browser, w, t);
-  const bench = await benchScreen(browser, w, live, frame);
-  if (!bench.picture.equals(live.picture) || process.env['SMG_BENCH_KEEP'] === '1') {
-    keepBoth(screen, w, live.picture, bench.picture);
-  }
-  expect(bench.box, `the bench's frame of ${screen} is the live frame's box`).toEqual(live.box);
-  expect(bench.picture.equals(live.picture), `the bench picture of ${screen} is the live one`).toBe(
-    true,
-  );
-}
 
 const MATCH = '[data-testid="match"]';
 const SUMMARY = '[data-testid="match-summary"]';
@@ -127,7 +38,7 @@ for (const w of WINDOWS) {
           maxPlayers: 10,
         })
       ).code;
-      await prove(browser, w, { code, screen: 'waiting', frame: MATCH });
+      await prove(browser, w, { url: `./#/match/${code}`, screen: 'waiting', frame: MATCH });
     } finally {
       if (code !== '') await abortMatch(host, code);
       await closeAll([host]);
@@ -152,13 +63,29 @@ for (const w of WINDOWS) {
       ).matchCode;
       await endRound(host, host.page.getByTestId('result'));
       await expect(host.page.getByTestId('result')).toBeVisible({ timeout: 20_000 });
-      await prove(browser, w, { code, screen: 'result-room', frame: MATCH });
+      await prove(browser, w, { url: `./#/match/${code}`, screen: 'result-room', frame: MATCH });
       await call(host, 'POST', `/matches/${code}/close`, {});
       await visit(host, code);
-      await prove(browser, w, { code, screen: 'match-over', frame: SUMMARY });
+      await prove(browser, w, { url: `./#/match/${code}`, screen: 'match-over', frame: SUMMARY });
     } finally {
       if (code !== '') await abortMatch(host, code).catch(() => undefined);
       await closeAll([host]);
     }
+  });
+}
+
+// The pages that need no match: the lobby (a host's has the form that opens a match, `start`) and the account page.
+for (const w of WINDOWS) {
+  test(`the bench draws the lobby, the start page and the account page at ${w.name} as the live page does`, async ({
+    browser,
+  }) => {
+    await prove(browser, w, { url: './#/', screen: 'lobby', frame: '[data-testid="lobby"]' });
+    await prove(browser, w, {
+      url: './#/',
+      who: 'host',
+      screen: 'start',
+      frame: '[data-testid="lobby"]',
+    });
+    await prove(browser, w, { url: './#/account', screen: 'account', frame: 'main.shell-main' });
   });
 }

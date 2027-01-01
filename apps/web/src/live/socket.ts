@@ -89,6 +89,12 @@ export function useClockOffset(): number | null {
   return useSyncExternalStore(onOffset, () => offsetMs);
 }
 
+// The screen bench has no socket to measure with: it sets the offset its recording holds (../bench/benchMounts).
+export function seedClockOffset(ms: number | null): void {
+  offsetMs = ms;
+  for (const listener of offsetListeners) listener();
+}
+
 async function syncClock(): Promise<void> {
   const samples: ClockSample[] = [];
   let last: number | undefined;

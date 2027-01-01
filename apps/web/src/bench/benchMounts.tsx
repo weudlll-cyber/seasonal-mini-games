@@ -16,13 +16,16 @@
  */
 import type { ReactElement } from 'react';
 
+import { AccountPage } from '../account/AccountPage.js';
+import { LobbyView } from '../lobby/Lobby.js';
+import { seedClockOffset } from '../live/socket.js';
 import { seedGames } from '../lobby/games.js';
 import { MatchBody } from '../match/MatchBody.js';
 import { MatchSummary } from '../match/MatchSummary.js';
 import { ShellFrame } from '../shell/AppShell.js';
 import { StaticSession, type SessionInfo } from '../shell/session.js';
 import { QUICK_TEST_BUILT } from '../shell/quickTestBuilt.js';
-import type { BenchMatchProps } from './benchScreens.js';
+import type { BenchAccountProps, BenchLobbyProps, BenchMatchProps } from './benchScreens.js';
 import { restored, unscrubbed } from './redaction.js';
 
 export interface Recording {
@@ -54,6 +57,8 @@ function matchScreen(recording: Recording, summary: boolean): ReactElement {
   const p = unscrubbed(recording.props) as BenchMatchProps;
   // The games list is read from a store the page fills once; the recording's list is what it holds.
   seedGames(p.games);
+  // The countdowns show nothing until the page has measured the server's clock; the recording holds that measure.
+  seedClockOffset(p.clockOffset ?? null);
   const state = p.state === null ? null : restored(p.state);
   const none = (): void => undefined;
   return (
@@ -79,7 +84,34 @@ function matchScreen(recording: Recording, summary: boolean): ReactElement {
   );
 }
 
+// The lobby (for a host with the form that opens a match) and the account page, as published, in the shell's frame.
+function lobbyScreen(recording: Recording): ReactElement {
+  const p = unscrubbed(recording.props) as BenchLobbyProps;
+  seedGames(p.games);
+  return (
+    <StaticSession session={p.session ?? SIGNED_OUT}>
+      <ShellFrame route={{ name: 'lobby' }} dev={QUICK_TEST_BUILT}>
+        <LobbyView dev={p.dev} matches={p.matches} chat={null} />
+      </ShellFrame>
+    </StaticSession>
+  );
+}
+
+function accountScreen(recording: Recording): ReactElement {
+  const p = unscrubbed(recording.props) as BenchAccountProps;
+  return (
+    <StaticSession session={p.session ?? SIGNED_OUT}>
+      <ShellFrame route={{ name: 'account' }} dev={QUICK_TEST_BUILT}>
+        <AccountPage />
+      </ShellFrame>
+    </StaticSession>
+  );
+}
+
 export const MATCH_MOUNTS: Readonly<Record<string, Mount>> = {
+  lobby: lobbyScreen,
+  start: lobbyScreen,
+  account: accountScreen,
   waiting: (recording) => matchScreen(recording, false),
   pause: (recording) => matchScreen(recording, false),
   'result-room': (recording) => matchScreen(recording, false),

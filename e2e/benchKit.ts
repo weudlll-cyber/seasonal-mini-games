@@ -23,6 +23,7 @@ import {
   type Page,
 } from '@playwright/test';
 
+import { devSignIn, type Who } from './play.js';
 import { CLIENT_URL, REPO_ROOT } from './testStack.js';
 
 export interface BenchWindow {
@@ -61,13 +62,37 @@ export async function context(
   return ctx;
 }
 
-// What the page offers the recorder, with the frame's box the live page gave the screen.
-export async function reading(page: Page, screen: string): Promise<unknown> {
+// A page is at rest when its requests are done, the kit's fit has no call pending (its own mark, read only) and a
+// moment has passed for what the page draws on its own timers.
+async function settle(page: Page): Promise<void> {
+  await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => document.querySelector('[data-sk-fit-pending]') === null, null, {
+    timeout: 10_000,
+  });
   await page.waitForTimeout(1500);
-  return page.evaluate(
-    (name) => (window as never as { __game: { read: (s: string) => unknown } }).__game.read(name),
-    screen,
-  );
+}
+
+// What the page offers the recorder, with the frame's box the live page gave the screen.
+// It is taken once two readings half a second apart are the same: a page that still loads (the lobby's list of
+// matches) is not read half-way.
+export async function reading(page: Page, screen: string): Promise<unknown> {
+  const read = (): Promise<string> =>
+    page.evaluate(
+      (name) =>
+        JSON.stringify(
+          (window as never as { __game: { read: (s: string) => unknown } }).__game.read(name),
+        ),
+      screen,
+    );
+  await settle(page);
+  let last = await read();
+  for (let i = 0; i < 20; i += 1) {
+    await page.waitForTimeout(500);
+    const next = await read();
+    if (next === last) break;
+    last = next;
+  }
+  return JSON.parse(last) as unknown;
 }
 
 // The bench's page for a recording, and its frame once the page has settled.
@@ -75,7 +100,93 @@ export async function benchFrame(page: Page, name: string, frame: string): Promi
   await page.goto(`./#/bench/${name}`);
   const box = page.locator(frame);
   await expect(box).toBeVisible();
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(1500);
+  await settle(page);
   return box;
+}
+
+interface Shot {
+  readonly recording: { readonly state: { readonly now: number } };
+  readonly box: unknown;
+  readonly picture: Buffer;
+}
+
+// The chat and the host's console are the page's, not the screen's: the viewer is no host, and the page is told there
+// is no chat, as the bench page has none.
+async function noChat(page: Page): Promise<void> {
+  await page.route('**/chat/config', (route) =>
+    route.fulfill({ json: { provider: 'none', hostChatUrl: null } }),
+  );
+}
+
+// The screen as a viewer's page shows it with the clock held: its reading, its frame's box and the window's picture.
+// The screen to prove: the match it is in, its name in the page's reading and the selector of its frame.
+export interface Target {
+  // The page, and who looks at it.
+  readonly url: string;
+  readonly who?: Who;
+  readonly screen: string;
+  readonly frame: string;
+  // Something the live page shows only once its own timers have run (Mind Games' reveal); the reading waits for it.
+  readonly ready?: string;
+}
+
+async function liveScreen(browser: Browser, w: BenchWindow, t: Target): Promise<Shot> {
+  const { screen, frame } = t;
+  const ctx = await context(browser, w, Date.now());
+  try {
+    await devSignIn(ctx, t.who ?? 'player-1');
+    const page = await ctx.newPage();
+    await noChat(page);
+    await page.goto(t.url);
+    await expect(page.locator(frame)).toBeVisible({ timeout: 20_000 });
+    if (t.ready !== undefined) {
+      await expect(page.locator(t.ready)).toBeVisible({ timeout: 30_000 });
+    }
+    const taken = await reading(page, screen);
+    expect(taken, `the page reads its ${screen} screen`).toBeTruthy();
+    return {
+      recording: { version: 1, screen, ...(taken as object) } as unknown as Shot['recording'],
+      box: await page.locator(frame).boundingBox(),
+      picture: await page.screenshot({ animations: 'disabled' }),
+    };
+  } finally {
+    await ctx.close();
+  }
+}
+
+// The bench's picture of a reading, on a page whose clock stands at the reading's time.
+async function benchScreen(
+  browser: Browser,
+  w: BenchWindow,
+  live: Shot,
+  frame: string,
+): Promise<Shot> {
+  const ctx = await context(browser, w, live.recording.state.now);
+  try {
+    const page = await ctx.newPage();
+    await page.addInitScript((r) => {
+      (window as never as { __benchRecordings: unknown }).__benchRecordings = { live: r };
+    }, live.recording);
+    const box = await benchFrame(page, 'live', frame);
+    return {
+      recording: live.recording,
+      box: await box.boundingBox(),
+      picture: await page.screenshot({ animations: 'disabled' }),
+    };
+  } finally {
+    await ctx.close();
+  }
+}
+
+export async function prove(browser: Browser, w: BenchWindow, t: Target): Promise<void> {
+  const { screen, frame } = t;
+  const live = await liveScreen(browser, w, t);
+  const bench = await benchScreen(browser, w, live, frame);
+  if (!bench.picture.equals(live.picture) || process.env['SMG_BENCH_KEEP'] === '1') {
+    keepBoth(screen, w, live.picture, bench.picture);
+  }
+  expect(bench.box, `the bench's frame of ${screen} is the live frame's box`).toEqual(live.box);
+  expect(bench.picture.equals(live.picture), `the bench picture of ${screen} is the live one`).toBe(
+    true,
+  );
 }
