@@ -142,6 +142,13 @@ Every screen the bench can draw (every recording under `apps/web/src/bench/recor
 - **Comparing (kit step A and step B):** run the workflow on the branch with the kit step and on the branch without it (master, or the night branch before the step), download both, and compare the two trees file by file with any pixel comparison (the count of differing pixels per picture); a file that differs is looked at full size; the build badge in the page's foot (branch, commit, date) differs in every pair, so its band is left out of the comparison. A screen that appears in only one tree is new or gone. The pictures are never committed (`reports/` is git-ignored, CLAUDE.md); a kept set lives as the artifact of its run, named in the report.
 - **What it covers:** the screens that have a recording. Nine recordings are checked in (the five rounds, Guess The Number's waiting page, room result and match summary, Mind Games' pause, taken from the played match 53080736971). A screen without one (`result`, `result-own`, the lobby, start and account pages, the admin pages) is proven byte-equal by its spec where it has one, but has no baseline picture yet; a recording is added by copying one out of a played match's artifact (`recordings/<screen>@<window>-<hash>.json`) to `apps/web/src/bench/recordings/<game>-<screen>.json` and listing it in `recordings.test.ts` and `e2e/bench.spec.ts`.
 
+## What proves a change to a screen (standing rule of 2027-01-01)
+
+1. A change to how a screen looks is proven with the bench: the screen drawn from its recording at the owner's windows (1280x630@1.5, 1279x663@1.5) and the phone (390x844, 412x915@2.625), compared with the baseline artifact; every picture that differs is opened and looked at. No played match and no Sweep for that.
+2. A played match (both modes), the Sweep and Browsers run once at the end of a whole rebuild, or when the change touches the game's flow, the server, or what a recording contains. Never per piece, never per fix.
+3. A screen without a recording gets its recording and mount first, in the same task, if the task changes that screen.
+4. After a merged visible change the baseline is taken again on master (`gh workflow run pictures.yml --ref master`), so the next comparison starts from the state of master.
+
 ## Review pictures for the kit
 
 From kit v0.66.5 on, the kit checks every release in its users: it clones this repository on the working
