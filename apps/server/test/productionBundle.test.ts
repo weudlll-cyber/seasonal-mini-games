@@ -27,7 +27,15 @@ import path from 'node:path';
 import { devMarkersIn, KIT_DEV_MARKERS } from '@seasonal/kit/devtools';
 import { afterAll, describe, expect, it } from 'vitest';
 
-const DEV_MARKERS = ['dev/quicktest', 'dev-sign-in', 'Quick Test', '127.0.0.1:3910'];
+// 'data-sk-bench-error' is the screen bench's page (web/src/bench), 'window.__game' its recorder's probe.
+const DEV_MARKERS = [
+  'dev/quicktest',
+  'dev-sign-in',
+  'Quick Test',
+  '127.0.0.1:3910',
+  'data-sk-bench-error',
+  '__game',
+];
 const SERVER_DIR = path.resolve(import.meta.dirname, '..');
 const WEB_DIR = path.resolve(SERVER_DIR, '../web');
 const ADMIN_DIR = path.resolve(SERVER_DIR, '../admin');

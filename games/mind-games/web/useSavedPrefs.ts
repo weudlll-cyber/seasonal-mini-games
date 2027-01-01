@@ -41,9 +41,15 @@ export const asPrefs = (value: unknown): Prefs => ({
 });
 
 // The value as the player edits it, and its saving 2.1 s after the last change.
+// The line under the panel: what the save is doing, in the tone of the kit's ActionMessage.
+export interface Note {
+  readonly tone: 'info' | 'done' | 'error';
+  readonly text: string;
+}
+
 export function useSavedPrefs(initial: unknown, save: PrefsPanelProps['save']) {
   const [draft, setDraft] = useState<Prefs>(() => asPrefs(initial));
-  const [note, setNote] = useState<string | null>(null);
+  const [note, setNote] = useState<Note | null>(null);
   const timer = useRef<number | null>(null);
   useEffect(
     () => () => {
@@ -59,15 +65,18 @@ export function useSavedPrefs(initial: unknown, save: PrefsPanelProps['save']) {
   }, [saved]);
   const change = (next: Prefs): void => {
     setDraft(next);
-    setNote('Saving…');
+    setNote({ tone: 'info', text: 'Saving…' });
     if (timer.current !== null) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
       timer.current = null;
       void save(next).then((reply) => {
         setNote(
           reply.ok
-            ? 'Saved.'
-            : (REFUSALS[reply.code ?? ''] ?? 'Your pre-picks could not be saved. Try again.'),
+            ? { tone: 'done', text: 'Saved.' }
+            : {
+                tone: 'error',
+                text: REFUSALS[reply.code ?? ''] ?? 'Your pre-picks could not be saved. Try again.',
+              },
         );
       });
     }, SAVE_AFTER_MS);

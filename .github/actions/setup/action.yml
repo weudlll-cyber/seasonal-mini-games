@@ -4,10 +4,10 @@
 #
 # Responsibility: one place for the toolchain setup every Node job repeats; versions come
 #                 from package.json "packageManager" and .nvmrc, never from the workflow.
-#                 The nightly report jobs (knip, sweep) pass `cache: 'false'` and
+#                 The nightly report jobs (quality stock, sweep) pass `cache: 'false'` and
 #                 `ignore-scripts: 'true'`.
 # Used by:        .github/workflows/ci.yml (jobs verify, security, e2e), .github/workflows/browsers.yml,
-#                 .github/workflows/load.yml, .github/workflows/knip.yml, .github/workflows/sweep.yml
+#                 .github/workflows/load.yml, .github/workflows/sweep.yml
 # Spec:           Bingo 08 §3, Bingo 03 §18
 name: Setup
 description: Install pnpm and Node, restore the pnpm store cache and install dependencies.

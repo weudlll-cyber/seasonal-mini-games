@@ -98,11 +98,6 @@ html[data-sk-view='phone'] .mg-input {
   min-height: 1.5em;
 }
 
-.mg-refusal {
-  margin: 0;
-  color: var(--sk-color-danger);
-}
-
 /* The phone scene (./useScene: under 900 px or upright): the cards share the felt's
    width, with icon, name and count, the choice in a line of its own. */
 .mg-stage[data-scene='phone'] {

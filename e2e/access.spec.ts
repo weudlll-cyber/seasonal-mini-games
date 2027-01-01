@@ -67,7 +67,7 @@ test('journey 9: lobby, round and result pass axe; a guess by keyboard only', as
     await expect(ownRows(p.page).first()).toContainText('10');
     // The Quick Test player hosts the round: End round in the host menu brings the result.
     await hostMenu(p);
-    await p.page.getByTestId('end-round').click();
+    await p.page.getByRole('button', { name: 'End round', exact: true }).click();
     await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 10_000 });
     await noSeriousViolations(p.page, 'result');
   } finally {

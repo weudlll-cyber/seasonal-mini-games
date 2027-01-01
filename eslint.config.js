@@ -17,6 +17,8 @@ import { defineConfig } from 'eslint/config';
 import boundariesModule from 'eslint-plugin-boundaries';
 import tseslint from 'typescript-eslint';
 
+import { sonarjsGate } from './eslint-sonarjs.config.js';
+
 // The package types declare an ESM default export, but the package is CommonJS and its
 // module.exports is the plugin itself, so the default import already is the plugin.
 const boundaries = /** @type {import('eslint').ESLint.Plugin} */ (
@@ -132,17 +134,18 @@ export default defineConfig(
     },
   },
   {
-    // The server's build script and its stub, and the Claude Code hooks: plain JavaScript run by Node, outside the TS projects.
+    // The server's build script and its stub, the Claude Code hooks and dependency-cruiser's rules: plain JavaScript run by Node, outside the TS projects.
     files: [
       'apps/server/build.mjs',
       'apps/server/devStub.mjs',
       '.claude/hooks/*.mjs',
       'scripts/review-pictures.mjs',
+      '.dependency-cruiser.cjs',
     ],
     ...tseslint.configs.disableTypeChecked,
     languageOptions: {
       parserOptions: { projectService: false, project: false, program: null },
-      globals: { console: 'readonly', process: 'readonly' },
+      globals: { console: 'readonly', process: 'readonly', module: 'readonly' },
     },
   },
   {
@@ -170,4 +173,6 @@ export default defineConfig(
     rules: { 'no-restricted-syntax': 'off' },
   },
   prettier,
+  // Only where the code-quality gate sets SK_SONARJS=1 (eslint-sonarjs.config.js); empty otherwise.
+  ...sonarjsGate,
 );

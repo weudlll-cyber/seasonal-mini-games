@@ -17,7 +17,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
 
 import { direct, tap, WIDE, WIRES } from './guessGames.js';
-import { abortMatch, closeAll, hostMenu, ownRankRow, person } from './play.js';
+import { abortMatch, closeAll, hostButton, hostMenu, ownRankRow, person } from './play.js';
 
 const FULL_HD = { width: 1920, height: 1080 };
 
@@ -100,7 +100,7 @@ test('journey 33: the Bomb Defusal picker, and its result without sideways scrol
 
     await p.page.setViewportSize(WIDE);
     await hostMenu(p);
-    await p.page.getByTestId('host-console').getByTestId('end-round').click();
+    await hostButton(p.page, 'End round').click();
     for (const size of [WIDE, FULL_HD, PHONE]) {
       await p.page.setViewportSize(size);
       await p.page.reload();

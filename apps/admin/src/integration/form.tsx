@@ -11,6 +11,7 @@
  * Used by:        ./ProviderForm, ./ProvidersPanel, ./OriginsPanel, ./WebhookForm, ./WebhooksPanel
  * Spec:           Bingo 01 §13 (forms); Bingo 11 §1
  */
+import { ActionMessage, LoadState } from '@seasonal/kit/react';
 import type { ReactElement } from 'react';
 
 interface Issue {
@@ -29,6 +30,25 @@ export function issueText(
   return `${label}: ${first.message}`;
 }
 
+// What a list shows while it has no data: loading, or why it failed with a way to try again.
+export function ListState(p: {
+  readonly list: {
+    readonly data: unknown;
+    readonly failed: string | null;
+    readonly load: () => void;
+  };
+}): ReactElement | null {
+  const { data, failed, load } = p.list;
+  if (data !== null) return null;
+  return failed === null ? (
+    <LoadState status="loading" />
+  ) : (
+    <LoadState status="failed" onRetry={load}>
+      {failed}
+    </LoadState>
+  );
+}
+
 // Save and Cancel under a form, with the refusal of the moment above them.
 export function FormEnd(p: {
   readonly saveLabel: string;
@@ -37,7 +57,7 @@ export function FormEnd(p: {
 }): ReactElement {
   return (
     <>
-      {p.problem === null ? null : <p role="alert">{p.problem}</p>}
+      {p.problem === null ? null : <ActionMessage tone="error">{p.problem}</ActionMessage>}
       <div className="smg-row">
         <button type="submit" className="sk-btn sk-btn--primary">
           {p.saveLabel}

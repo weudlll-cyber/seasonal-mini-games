@@ -5,7 +5,8 @@
  *
  * Responsibility: `pnpm play` (./play.config): for each game, the kit's `playMatch` in the day's
  *                 windows (or `SK_PLAY_SET=night`'s), into a folder of its own; then one page that
- *                 links the five and one summary, in this checkout's own folder (./play/folder);
+ *                 links the five, one summary and one comparison (the play workflow's K317 reads
+ *                 both), in this checkout's own folder (./play/folder);
  *                 `SMG_PLAY_GAMES` (comma separated) plays only those. sk-play itself refuses a
  *                 server of another game or commit (the kit's build stamp, K178). Reports every finding and
  *                 fails only where the kit's run comparison names a NEW one (or a match did not
@@ -13,7 +14,7 @@
  * Depends on:     node:fs, node:path, @playwright/test, @seasonal/kit/testing, ./play/folder, ./play/script, ./play/stage
  * Spec:           docs/spec/09-testing-strategy.md §7; DECISIONS O231, O237; docs/HOW-TO-CHECK.md §8
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { test, type Browser } from '@playwright/test';
@@ -22,6 +23,7 @@ import { playMatch } from '@seasonal/kit/testing';
 import { OWNER_SIZES } from './ownerWindows.js';
 import { PLAY_FOLDER as OUT } from './play/folder.js';
 import { demoScript } from './play/script.js';
+import { SCREENS } from './play/screens.js';
 import { SITE } from './play/stage.js';
 import { GAMES } from './review/screens.js';
 
@@ -44,6 +46,7 @@ async function playGame(browser: Browser, game: string): Promise<string> {
     const { findings } = await playMatch(browser, demoScript(game, driver), {
       context: { baseURL: SITE },
       out: join(OUT, game),
+      screens: SCREENS,
       timing: { maxMs: MATCH_MS },
     });
     return `${String(findings.length)} findings`;
@@ -73,12 +76,22 @@ function writeIndex(results: ReadonlyMap<string, string>): void {
     return existsSync(file) ? readFileSync(file, 'utf8') : `# ${game}\n\nno report`;
   });
   writeFileSync(join(OUT, 'summary.md'), summaries.join('\n\n'));
+  // The play workflow (K317) reads a `compare.md` in the folder as "the matches ran to their end": it is
+  // written only when every played game wrote its own, so a finding in a finished match stays a warning.
+  const compares = [...results.keys()].map((game) => join(OUT, game, 'compare.md'));
+  if (compares.every((file) => existsSync(file))) {
+    writeFileSync(
+      join(OUT, 'compare.md'),
+      compares.map((file) => readFileSync(file, 'utf8')).join('\n\n'),
+    );
+  }
 }
 
 test('the demo matches', async ({ browser }) => {
   test.setTimeout(GAME_LIMIT_MS * Math.max(played.length, 1));
   console.log('pictures in', OUT);
   mkdirSync(OUT, { recursive: true });
+  rmSync(join(OUT, 'compare.md'), { force: true }); // an earlier run's must not stand for this one
   const results = new Map<string, string>();
   const failed: string[] = [];
   for (const game of played) {

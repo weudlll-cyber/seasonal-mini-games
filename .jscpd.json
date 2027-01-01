@@ -1,0 +1,16 @@
+{
+  "path": ["apps", "packages", "games", "scripts"],
+  "minLines": 8,
+  "minTokens": 70,
+  "reporters": ["json"],
+  "output": ".jscpd-report",
+  "gitignore": true,
+  "absolute": true,
+  "ignore": [
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/dist/**",
+    "**/node_modules/**",
+    "apps/web/src/bench/recordings/**"
+  ]
+}

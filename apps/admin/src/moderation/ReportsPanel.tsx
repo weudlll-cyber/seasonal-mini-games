@@ -15,6 +15,8 @@
 import type { ChatReportView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { ActionMessage } from '@seasonal/kit/react';
+
 import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { api, failureText } from '../http.js';
 
@@ -137,7 +139,7 @@ export function ReportsPanel(): ReactElement {
           ))}
         </select>
       </label>
-      {problem === null ? null : <p role="alert">{problem}</p>}
+      {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
       {items === null ? null : items.length === 0 ? (
         <p>No {status} reports.</p>
       ) : (

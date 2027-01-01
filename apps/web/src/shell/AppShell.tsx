@@ -30,7 +30,7 @@
  * Used by:        ../main
  * Spec:           Bingo 01 §13; Bingo 05 §2.1; Seasonal Entertainment docs/GAME-INTEGRATION.md §8
  */
-import { AppHeader } from '@seasonal/kit/react';
+import { AppHeader, LoadState } from '@seasonal/kit/react';
 import { lazy, Suspense, type ReactElement } from 'react';
 
 import emblem from '../../../../assets/brand/emblem.webp';
@@ -162,7 +162,7 @@ const isAccountRoute = (r: ShellRoute): r is AccountRoute => ACCOUNT_ROUTES.incl
 // first, so the match socket opens with it (./session useWatchSession).
 function MatchScreen({ code }: { readonly code: string }): ReactElement {
   const ready = useWatchSession();
-  return ready ? <MatchPage code={code} /> : <p className="smg-muted">Loading the match…</p>;
+  return ready ? <MatchPage code={code} /> : <LoadState status="loading" />;
 }
 
 // The account's screens: sign in, register, the own account and the notice after its deletion.

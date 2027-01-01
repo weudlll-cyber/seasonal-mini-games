@@ -19,9 +19,11 @@
 import type { WebhookEndpointCreated, WebhookEndpointView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
 
+import { ActionMessage } from '@seasonal/kit/react';
+
 import type { ConfirmRequest } from '../ConfirmDialog.js';
 import { api } from '../http.js';
-import { NewOrForm } from './form.js';
+import { ListState, NewOrForm } from './form.js';
 import { WebhookDeliveries } from './WebhookDeliveries.js';
 import { WebhookForm } from './WebhookForm.js';
 import { useListed } from './useListed.js';
@@ -141,7 +143,7 @@ export function WebhooksPanel(): ReactElement {
         done={(created) => {
           setEditing(null);
           setMade(created);
-          void list.load();
+          list.load();
         }}
         cancel={() => {
           setEditing(null);
@@ -156,7 +158,7 @@ export function WebhooksPanel(): ReactElement {
           ? 'Webhooks are off on this server (SMG_FEATURE_WEBHOOKS): nothing is queued or sent.'
           : 'Each event is posted, signed, to every enabled endpoint that wants it.'}
       </p>
-      {list.problem === null ? null : <p role="alert">{list.problem}</p>}
+      {list.problem === null ? null : <ActionMessage tone="error">{list.problem}</ActionMessage>}
       {made === null ? null : (
         <Secret
           made={made}
@@ -165,6 +167,7 @@ export function WebhooksPanel(): ReactElement {
           }}
         />
       )}
+      <ListState list={list} />
       {list.data?.endpoints.length === 0 ? <p>No webhook endpoint yet.</p> : null}
       <ul className="admin-list">
         {list.data?.endpoints.map((w) => (

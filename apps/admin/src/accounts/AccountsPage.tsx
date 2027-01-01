@@ -17,6 +17,8 @@
 import { ACCOUNT_QUERY_MAX, type AccountView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { LoadState } from '@seasonal/kit/react';
+
 import { REASON_ASK, useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { DisplayName } from '../DisplayName.js';
 import { api } from '../http.js';
@@ -148,7 +150,7 @@ export function AccountsPage({ rights }: { readonly rights: AccountRights }): Re
         maxLength={ACCOUNT_QUERY_MAX}
       />
       {items === null ? (
-        <p className="smg-muted">Loading…</p>
+        <LoadState status="loading" />
       ) : items.length === 0 ? (
         <p>No account matches.</p>
       ) : (

@@ -109,7 +109,7 @@ describe('sending a sequence', () => {
       fireEvent.click(cutButton());
       await Promise.resolve();
     });
-    expect(screen.getByRole('status').textContent).toBe('You already tried that order.');
+    expect(screen.getByRole('alert').textContent).toBe('You already tried that order.');
     expect(slots()).toBe('1red2blue3yellow4green');
   });
 
@@ -118,7 +118,7 @@ describe('sending a sequence', () => {
     render(<WireInput {...p} />);
     const row = screen.getByTestId('bd-input');
     fireEvent.keyDown(row, { key: 'Enter' });
-    expect(screen.getByRole('status').textContent).toBe('Choose 4 different wires of this bomb.');
+    expect(screen.getByRole('alert').textContent).toBe('Choose 4 different wires of this bomb.');
     for (const key of ['2', '1', '9', '3']) fireEvent.keyDown(row, { key });
     expect(slots()).toBe('1blue2red3yellow4');
     fireEvent.keyDown(row, { key: 'Backspace' });
@@ -156,9 +156,11 @@ describe('the specials in the input row', () => {
     expect(screen.getByText('The green wire is harmless now — take it out.')).toBeTruthy();
     fireEvent.click(cutButton());
     expect(p.act).not.toHaveBeenCalled();
-    expect(screen.getByRole('status').textContent).toBe(
-      'That wire is harmless — it is not part of the sequence.',
-    );
+    expect(
+      screen
+        .getByText('That wire is harmless — it is not part of the sequence.')
+        .getAttribute('role'),
+    ).toBe('alert');
   });
 });
 

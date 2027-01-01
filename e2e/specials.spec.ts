@@ -136,7 +136,7 @@ test('journey 4: a halving round halves the range and refuses a guess outside it
     await expect(p.page.getByTestId('guess-button')).toBeEnabled();
     await p.page.getByTestId('guess-input').fill(String(outside));
     await p.page.getByTestId('guess-button').click();
-    await expect(p.page.locator('.gtn-message')).toContainText('outside the range');
+    await expect(p.page.locator('.sk-message--error')).toContainText('outside the range');
     await expect(ownRows(p.page)).toHaveCount(before);
   } finally {
     if (code !== null) await abortMatch(p, code);

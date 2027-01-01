@@ -30,9 +30,8 @@
 import type { MatchDetailsView } from '@smg/contracts';
 import type { SettingValue } from '@smg/game-sdk';
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
-import { useDisclosure } from '@seasonal/kit/react';
+import { ActionMessage, useDisclosure } from '@seasonal/kit/react';
 
-import { ActionButton, Problem } from '../components/fields.js';
 import { gameLook, useGames } from '../lobby/games.js';
 import { api } from '../shell/http.js';
 import { EndMatch } from './EndMatch.js';
@@ -69,6 +68,26 @@ interface RoundFormProps {
 // The settings the host chooses per round; in a match without teams not the teams (O34).
 const shown = (match: MatchDetailsView, key: string) =>
   !OWN_CONTROLS.has(key) && (match.teamMatch || key !== 'round.teamsOn');
+
+// The form's two ways to send it: start at once (the submit), or only create the round.
+function CreateButtons({ create }: { readonly create: (startNow: boolean) => void }): ReactElement {
+  return (
+    <div className="smg-row">
+      <button type="submit" className="sk-btn sk-btn--primary" data-testid="create-start">
+        Create and start round
+      </button>
+      <button
+        type="button"
+        className="sk-btn"
+        onClick={() => {
+          create(false);
+        }}
+      >
+        Create round
+      </button>
+    </div>
+  );
+}
 
 function RoundForm({ match, doc, last, done }: RoundFormProps): ReactElement {
   const fields = doc.defs.filter((d) => d.hostChooses && shown(match, d.key));
@@ -114,18 +133,8 @@ function RoundForm({ match, doc, last, done }: RoundFormProps): ReactElement {
           }}
         />
       </div>
-      <Problem text={problems.form} />
-      <div className="smg-row">
-        <button type="submit" className="sk-btn sk-btn--primary" data-testid="create-start">
-          Create and start round
-        </button>
-        <ActionButton
-          label="Create round"
-          onClick={() => {
-            create(false);
-          }}
-        />
-      </div>
+      {problems.form === null ? null : <ActionMessage tone="error">{problems.form}</ActionMessage>}
+      <CreateButtons create={create} />
     </form>
   );
 }

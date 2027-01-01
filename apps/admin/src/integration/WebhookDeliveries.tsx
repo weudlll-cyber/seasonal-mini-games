@@ -12,6 +12,8 @@
 import type { WebhookDeliveryView } from '@smg/contracts';
 import { useEffect, useState, type ReactElement } from 'react';
 
+import { ActionMessage, LoadState } from '@seasonal/kit/react';
+
 import { api, failureText } from '../http.js';
 
 const when = (iso: string | null) => (iso === null ? '—' : new Date(iso).toLocaleString());
@@ -28,8 +30,8 @@ export function WebhookDeliveries({ id }: { readonly id: string }): ReactElement
         setProblem(failureText(e, 'Loading the deliveries'));
       });
   }, [id]);
-  if (problem !== null) return <p role="alert">{problem}</p>;
-  if (rows === null) return <p className="smg-muted">Loading…</p>;
+  if (problem !== null) return <ActionMessage tone="error">{problem}</ActionMessage>;
+  if (rows === null) return <LoadState status="loading" />;
   if (rows.length === 0) return <p data-testid="deliveries">No delivery yet.</p>;
   return (
     <ul className="admin-list" data-testid="deliveries">

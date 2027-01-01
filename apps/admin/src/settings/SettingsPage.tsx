@@ -22,6 +22,8 @@ import { REASON_LIMITS, type SettingsDocumentView } from '@smg/contracts';
 import type { SettingOverride } from '@smg/game-sdk';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { ActionMessage, LoadState } from '@seasonal/kit/react';
+
 import { useConfirm, type ConfirmRequest } from '../ConfirmDialog.js';
 import { api, ApiError, isRefusal, refusalOf } from '../http.js';
 import { TextInput } from '../TextInput.js';
@@ -141,12 +143,19 @@ function securityRequest(put: () => Promise<unknown>): ConfirmRequest {
   };
 }
 
+// What the page says after a save: the kit's message tone, and the row a refusal belongs to.
+interface Message {
+  readonly text: string;
+  readonly row: RowProblem | null;
+  readonly tone: 'done' | 'error';
+}
+
 function Document({ id }: { readonly id: string }): ReactElement {
   const [doc, setDoc] = useState<SettingsDocumentView | null>(null);
   const [draft, setDraft] = useState<Draft>({});
   const [comment, setComment] = useState('');
   // The save's line under the table, and a refused value's sentence for its row (O74).
-  const [message, setMessage] = useState<{ text: string; row: RowProblem | null } | null>(null);
+  const [message, setMessage] = useState<Message | null>(null);
   const load = useCallback(async () => {
     const d = await api<SettingsDocumentView>(`/admin/settings/${id}`);
     setDoc(d);
@@ -156,7 +165,7 @@ function Document({ id }: { readonly id: string }): ReactElement {
   useEffect(() => {
     void load();
   }, [load]);
-  if (doc === null) return <p className="smg-muted">Loading…</p>;
+  if (doc === null) return <LoadState status="loading" />;
   const put = () =>
     api(`/admin/settings/${id}`, {
       method: 'PUT',
@@ -166,7 +175,7 @@ function Document({ id }: { readonly id: string }): ReactElement {
         ...(comment === '' ? {} : { comment }),
       },
     }).then(() => {
-      setMessage({ text: 'Saved as a new version.', row: null });
+      setMessage({ text: 'Saved as a new version.', row: null, tone: 'done' });
       setComment('');
       return load();
     });
@@ -177,7 +186,7 @@ function Document({ id }: { readonly id: string }): ReactElement {
       return;
     }
     put().catch((error: unknown) => {
-      setMessage({ text: problemText(error), row: rowProblemOf(error) });
+      setMessage({ text: problemText(error), row: rowProblemOf(error), tone: 'error' });
       if (error instanceof ApiError && error.code === 'CONFIG_VERSION_CONFLICT') void load();
     });
   };
@@ -190,7 +199,7 @@ function Document({ id }: { readonly id: string }): ReactElement {
       {doc.editable.length === 0 ? null : (
         <SaveBar comment={comment} setComment={setComment} save={save} />
       )}
-      {message === null ? null : <p role="status">{message.text}</p>}
+      {message === null ? null : <ActionMessage tone={message.tone}>{message.text}</ActionMessage>}
       <History
         id={id}
         current={doc.version}

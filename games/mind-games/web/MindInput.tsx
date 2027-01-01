@@ -18,12 +18,13 @@
  *                 `prefs.refused` as it arrives, or from the player's own pre-pick and the
  *                 round's rules after a reconnect. A refusal is said under the row in the game's
  *                 words (02e §5.2); the server decides every case.
- * Depends on:     react, react-dom (portal), @smg/game-sdk (panel props),
+ * Depends on:     react, @seasonal/kit/react (ActionMessage), react-dom (portal), @smg/game-sdk (panel props),
  *                 @smg-game/mind-games (views, names), ./HideBox, ./Scene, ./phases, ./text, ./useSavedPrefs
  * Used by:        ./index
  * Spec:           docs/spec/02e-game-mind-games.md §5, §6.3, §7, §11
  */
 import { CHOICE_NAMES, type Choice, type PlayerView } from '@smg-game/mind-games';
+import { ActionMessage } from '@seasonal/kit/react';
 import type { OwnMatchPart, PhasedTiming, PlayerPanelProps } from '@smg/game-sdk';
 import { useState, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -114,11 +115,7 @@ export function MindInput(p: MindInputProps): ReactElement {
   return (
     <div className="mg-input">
       {p.stage == null ? stage : createPortal(stage, p.stage)}
-      {said === null ? null : (
-        <p role="status" className="mg-refusal">
-          {said}
-        </p>
-      )}
+      {said === null ? null : <ActionMessage tone="error">{said}</ActionMessage>}
     </div>
   );
 }

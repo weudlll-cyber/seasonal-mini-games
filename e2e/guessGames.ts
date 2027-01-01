@@ -16,7 +16,15 @@
 import { expect, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
 
-import { call, fitsScreen, hostMenu, playerRow, roundOpen, type Person } from './play.js';
+import {
+  call,
+  fitsScreen,
+  hostButton,
+  hostMenu,
+  type Person,
+  playerRow,
+  roundOpen,
+} from './play.js';
 
 export const WIDE = { width: 1280, height: 720 };
 
@@ -54,7 +62,7 @@ export async function fromLobby(
   // The bot arrives within about 2 s; a round needs two players.
   await expect(playerRow(p, 'bot-01')).toContainText('online', { timeout: 10_000 });
   await hostMenu(p);
-  await p.page.getByTestId('host-console').getByTestId('start-round').click();
+  await hostButton(p.page, 'Start round').click();
   await expect(p.page.getByTestId('start-card')).toBeVisible();
   return code;
 }

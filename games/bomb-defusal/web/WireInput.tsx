@@ -19,12 +19,13 @@
  *                 "Wait 6 s" during the cooldown (T125); the game's
  *                 refusals in words; the explosion when a wrong first cut's answer arrives
  *                 (02c §5.2, §11). Building is local (./useSequence).
- * Depends on:     react, @smg/game-sdk (props, buttonText), @smg-game/bomb-defusal (types),
+ * Depends on:     react, @seasonal/kit/react (ActionMessage), @smg/game-sdk (props, buttonText), @smg-game/bomb-defusal (types),
  *                 ./Explosion, ./text, ./useSequence, ./WireChip
  * Used by:        ./index
  * Spec:           docs/spec/02c-game-bomb-defusal.md §5.2, §11, §11.1
  */
 import type { PlayerView, Wire } from '@smg-game/bomb-defusal';
+import { ActionMessage } from '@seasonal/kit/react';
 import { buttonText, type PlayerPanelProps } from '@smg/game-sdk';
 import type { ReactElement, ReactNode } from 'react';
 
@@ -181,12 +182,10 @@ export function WireInput(props: PlayerPanelProps & { readonly ring?: ReactNode 
           {props.waitS === null ? <span aria-hidden="true"> ✂</span> : null}
         </button>
       </div>
-      {stale === undefined ? null : <p className="bd-message">{takeOutText(stale)}</p>}
-      {s.message === null ? null : (
-        <p className="bd-message" role="status">
-          {s.message}
-        </p>
+      {stale === undefined ? null : (
+        <ActionMessage tone="error">{takeOutText(stale)}</ActionMessage>
       )}
+      {s.message === null ? null : <ActionMessage tone="error">{s.message}</ActionMessage>}
       {boom ? <Explosion /> : null}
     </div>
   );

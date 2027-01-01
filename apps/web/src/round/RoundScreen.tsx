@@ -19,12 +19,13 @@
  * Used by:        ../match/MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §4, §7, §11, §12; docs/spec/03-seasonal-specials.md §2, §6
  */
-import { useDockView } from '@seasonal/kit/react';
+import { LoadState, useDockView } from '@seasonal/kit/react';
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { MatchStandingView, RoundStateView, TeamName } from '@smg/contracts';
 import type { OwnMatchPart } from '@smg/game-sdk';
 import type { CSSProperties, ReactElement, ReactNode } from 'react';
 
+import { useBenchRound } from '../bench/benchProbe.js';
 import { serverNow } from '../live/socket.js';
 import type { RoundLive } from '../live/useRound.js';
 import { useTicker } from '../live/useTicker.js';
@@ -77,11 +78,12 @@ export function RoundScreen(props: RoundScreenProps): ReactElement {
   const { state } = props.live;
   const view = useDockView();
   useTicker(state !== null && state.status !== 'ended' && state.status !== 'aborted');
+  useBenchRound(props);
   const game = GAME_SCREENS[props.gameId] ?? null;
   // No season: the game names itself (O93); no secret: no "Shared" or "Individual" (T347).
   const { noSeason, mode } = useRoundLook(props.gameId);
   const season = noSeason === null;
-  if (state === null) return <p className="smg-muted">Loading the round…</p>;
+  if (state === null) return <LoadState status="loading" />;
   if (state.status === 'ended') {
     // The viewer, the standings and the docked page's next-round box come with the props.
     return <ResultScreen {...props} state={state} game={game} />;

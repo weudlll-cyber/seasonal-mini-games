@@ -33,13 +33,12 @@
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon } from '@seasonal/kit/react';
+import { ActionMessage, SeasonIcon } from '@seasonal/kit/react';
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { MatchDetailsView, TeamName } from '@smg/contracts';
 import { FigureGroups, RoomPanel, type FigureGroup, type GroupMember } from '@smg/ui';
 import { useState, type CSSProperties, type ReactElement } from 'react';
 
-import { Problem } from '../components/fields.js';
 import { useScrollingBox } from '../components/useScrollingBox.js';
 import { intent } from '../live/socket.js';
 import { PlayerName } from '../round/PlayerName.js';
@@ -90,7 +89,7 @@ function TeamPicker({ match, viewerKey, reload }: Props): ReactElement {
           </button>
         ))}
       </div>
-      <Problem text={problem} />
+      {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
     </>
   );
 }

@@ -14,6 +14,8 @@
 import type { AbuseRowView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { ActionMessage, LoadState } from '@seasonal/kit/react';
+
 import { DisplayName } from '../DisplayName.js';
 import { api, isRefusal } from '../http.js';
 import { TextInput } from '../TextInput.js';
@@ -57,7 +59,7 @@ function Suspend({
       >
         Suspend
       </button>
-      {problem === null ? null : <span role="alert">{problem}</span>}
+      {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
     </div>
   );
 }
@@ -77,7 +79,7 @@ export function AbusePage({ canSuspend }: { readonly canSuspend: boolean }): Rea
         Scores add up the weighted signals of the last 7 days. A score never sanctions by itself.
       </p>
       {rows === null ? (
-        <p className="smg-muted">Loading…</p>
+        <LoadState status="loading" />
       ) : rows.length === 0 ? (
         <p>No signals in the last 7 days.</p>
       ) : (

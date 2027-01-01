@@ -14,7 +14,7 @@
  */
 import { expect, type Page } from '@playwright/test';
 
-import { attempt, call, hostMenu, playerRow, type Person } from './play.js';
+import { attempt, call, hostButton, hostMenu, type Person, playerRow } from './play.js';
 
 export interface MindQuick {
   // The game's own fields by label ("Total length": "60").
@@ -63,7 +63,7 @@ export async function prePick(page: Page, picks: Readonly<Record<number, string>
 // The host starts the next round from the Host menu.
 export async function startRound(host: Person): Promise<void> {
   await hostMenu(host);
-  await host.page.getByTestId('host-console').getByTestId('start-round').click();
+  await hostButton(host.page, 'Start round').click();
   await expect(host.page.getByTestId('start-card')).toBeVisible();
 }
 

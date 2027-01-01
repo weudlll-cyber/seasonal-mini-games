@@ -15,7 +15,7 @@
  * Used by:        ./LeaderboardPage
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/06-data-model-api-realtime.md §2.6, §3.1
  */
-import { StepBadges, useApiGet } from '@seasonal/kit/react';
+import { ActionMessage, LoadState, StepBadges, useApiGet } from '@seasonal/kit/react';
 import type {
   LeaderboardPageView,
   LeaderboardPeriodView,
@@ -23,7 +23,6 @@ import type {
 } from '@smg/contracts';
 import { useEffect, useState, type ReactElement } from 'react';
 
-import { Problem } from '../components/fields.js';
 import { api } from '../shell/http.js';
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
@@ -134,8 +133,8 @@ export function PlayerBoard({
 }): ReactElement {
   const { shown, error, problem, loadMore } = usePages(period.id, game);
   const around = useNeighbourhood(period.id, game);
-  if (error !== null) return <Problem text={refusalText(error)} />;
-  if (shown === null) return <p className="smg-muted">Loading the board…</p>;
+  if (error !== null) return <ActionMessage tone="error">{refusalText(error)}</ActionMessage>;
+  if (shown === null) return <LoadState status="loading" />;
   if (shown.rows.length === 0) return <p data-testid="board-empty">No points on this board yet.</p>;
   const youShown = shown.rows.some((r) => r.you);
   return (
@@ -146,7 +145,7 @@ export function PlayerBoard({
           Show more
         </button>
       )}
-      <Problem text={problem} />
+      {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
       {youShown || around.length === 0 ? null : (
         <BoardTable caption="Your place on this board" rows={around} testId="board-around" />
       )}

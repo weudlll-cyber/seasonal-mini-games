@@ -18,7 +18,7 @@
  * Used by:        ./Lobby
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
  */
-import { useDisclosure, type Disclosure } from '@seasonal/kit/react';
+import { ActionMessage, type Disclosure, useDisclosure } from '@seasonal/kit/react';
 import {
   MATCH_PLAYERS_MAX,
   MATCH_PLAYERS_MIN,
@@ -34,7 +34,7 @@ import {
   type SyntheticEvent,
 } from 'react';
 
-import { ChoiceField, NumberField, Problem, SwitchField, TextField } from '../components/fields.js';
+import { ChoiceField, NumberField, SwitchField, TextField } from '../components/fields.js';
 import { useScrollingBox } from '../components/useScrollingBox.js';
 import { FORM_HELP } from '../match/formHelp.js';
 import { codeText } from '../round/roundText.js';
@@ -215,7 +215,7 @@ export function OpenMatch(): ReactElement {
         onChange={switches.setTeamMatch}
       />
       <MoreSettings {...{ choice, switches, fold, panel }} />
-      <Problem text={problem?.text ?? null} />
+      {problem === null ? null : <ActionMessage tone="error">{problem.text}</ActionMessage>}
       <button
         type="submit"
         className="sk-btn sk-btn--primary"

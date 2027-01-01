@@ -224,7 +224,7 @@ function resultOf(p: Person, matches: Matches): (page: Page) => Promise<void> {
     if (!anew || (await result.isVisible())) return;
     await roundOpen(page);
     await hostMenu(p);
-    await page.getByTestId('end-round').click();
+    await page.getByRole('button', { name: 'End round', exact: true }).click();
     await expect(result).toBeVisible({ timeout: 20_000 });
     matches.keepRound();
     // Loaded afresh next time, as the result's own page.

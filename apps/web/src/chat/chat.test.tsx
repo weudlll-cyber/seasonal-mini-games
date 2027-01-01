@@ -180,9 +180,7 @@ describe('the builtin room', () => {
     const field = screen.getByTestId('chat-input');
     fireEvent.change(field, { target: { value: 'hello' } });
     fireEvent.submit(field.closest('form') as HTMLFormElement);
-    expect((await screen.findByTestId('chat-refusal')).textContent).toBe(
-      'You are muted for 5 min more.',
-    );
+    expect((await screen.findByRole('alert')).textContent).toBe('You are muted for 5 min more.');
     expect(intent).toHaveBeenCalledWith('chat.send', { roomId: 'room-1', text: 'hello' });
   });
 

@@ -16,11 +16,11 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/06-data-model-api-realtime.md §2.6, §3.1
  */
-import { useApiGet } from '@seasonal/kit/react';
+import { ActionMessage, LoadState, useApiGet } from '@seasonal/kit/react';
 import type { LeaderboardPeriodView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
 
-import { ChoiceField, Problem } from '../components/fields.js';
+import { ChoiceField } from '../components/fields.js';
 import { useGames } from '../lobby/games.js';
 import { api } from '../shell/http.js';
 import { navigate } from '../shell/router.js';
@@ -73,8 +73,10 @@ export function LeaderboardPage({ periodId }: { readonly periodId: string | null
   return (
     <section className="smg-stack" aria-labelledby="boards-title" data-testid="leaderboard">
       <h1 id="boards-title">Leaderboard</h1>
-      <Problem text={boards.kind === 'failed' ? refusalText(boards.error) : null} />
-      {boards.kind === 'loading' ? <p className="smg-muted">Loading the boards…</p> : null}
+      {boards.kind === 'failed' ? (
+        <ActionMessage tone="error">{refusalText(boards.error)}</ActionMessage>
+      ) : null}
+      {boards.kind === 'loading' ? <LoadState status="loading" /> : null}
       {boards.kind === 'ready' && chosen === null ? <p>There are no boards yet.</p> : null}
       {chosen === null ? null : (
         <>

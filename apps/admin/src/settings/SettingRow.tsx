@@ -29,6 +29,8 @@ import {
 } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
+import { ActionMessage } from '@seasonal/kit/react';
+
 import { plainText, runningText, statusText, valueText, whoText } from './settingText.js';
 
 interface SettingRowProps {
@@ -194,15 +196,7 @@ export function SettingRow({
                 {unavailable}
               </small>
             )}
-            {problem === undefined ? null : (
-              <small
-                role="alert"
-                className="smg-muted sk-field-help--error"
-                data-testid="setting-problem"
-              >
-                {problem}
-              </small>
-            )}
+            {problem === undefined ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
           </>
         ) : (
           <span className="smg-muted">view only</span>

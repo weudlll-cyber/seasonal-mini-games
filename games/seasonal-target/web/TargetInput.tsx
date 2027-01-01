@@ -25,7 +25,7 @@
  *                 read-only (./slot, T78, O136). Nothing is sent before Guess
  *                 (05 §3.1). A tile already tried is refused at once with its sentence, Guess
  *                 staying enabled (02d §4, T113).
- * Depends on:     react, react-dom (createPortal), @smg/game-sdk (props, buttonText),
+ * Depends on:     react, @seasonal/kit/react (ActionMessage), react-dom (createPortal), @smg/game-sdk (props, buttonText),
  *                 @smg-game/seasonal-target (types, helpers), ./heat, ./Loupe, ./measure,
  *                 ./readCursor, ./slot, ./Steer, ./text, ./TileGrid, ./words, ./players
  * Used by:        ./index
@@ -41,6 +41,7 @@ import {
   type Cell,
   type PlayerView,
 } from '@smg-game/seasonal-target';
+import { ActionMessage } from '@seasonal/kit/react';
 import { buttonText, type PlayerPanelProps } from '@smg/game-sdk';
 import { useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -222,9 +223,9 @@ export function TargetInput(props: StInputProps): ReactElement {
           </button>
         </div>
         {t.message === null ? null : (
-          <p className="st-message" role="status">
-            {t.message}
-          </p>
+          <div className="st-message">
+            <ActionMessage tone="error">{t.message}</ActionMessage>
+          </div>
         )}
         {/* A phone aims through the loupe, which holds its own fields. */}
         {compact ? null : <TypedSteer selected={t.selected} select={t.select} />}

@@ -18,13 +18,14 @@
  *                 (T53). The game's own refusals are shown in plain words; the platform's are
  *                 shown by the platform. A fallen number gets "Already fallen." at once,
  *                 without being sent (O37).
- * Depends on:     react, @smg/game-sdk (props, buttonText), @smg/ui (sign toggle),
+ * Depends on:     react, @seasonal/kit/react (ActionMessage), @smg/game-sdk (props, buttonText), @smg/ui (sign toggle),
  *                 @smg-game/guess-the-number (types, limit), ./FallenNumbers (leafFallOn),
  *                 ./Studio, ./text
  * Used by:        ./index
  * Spec:           docs/spec/02-game-guess-the-number.md §6, §12, §12.1; docs/spec/03-seasonal-specials.md §2.1, §2.4
  */
 import { GUESS_LIMIT, type PlayerView } from '@smg-game/guess-the-number';
+import { ActionMessage } from '@seasonal/kit/react';
 import { buttonText, type PlayerPanelProps } from '@smg/game-sdk';
 import { flipSign, SignToggle } from '@smg/ui';
 import { useState, type ReactElement, type ReactNode, type SyntheticEvent } from 'react';
@@ -117,11 +118,7 @@ export function GuessInput(props: GtnPlayerProps): ReactElement {
           {buttonText('Guess', props.waitS)}
         </button>
       </form>
-      {message === null ? null : (
-        <p className="gtn-message" role="status">
-          {message}
-        </p>
-      )}
+      {message === null ? null : <ActionMessage tone="error">{message}</ActionMessage>}
     </div>
   );
 }

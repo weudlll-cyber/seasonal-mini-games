@@ -22,6 +22,8 @@
 import { websiteSignInHref } from '@seasonal/kit';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { LoadState } from '@seasonal/kit/react';
+
 import { AbusePage } from './abuse/AbusePage.js';
 import { AccountsPage } from './accounts/AccountsPage.js';
 import { AuditPage } from './audit/AuditPage.js';
@@ -122,7 +124,12 @@ export function App({ dev }: { readonly dev: boolean }): ReactElement {
   useEffect(() => {
     void refresh();
   }, [refresh]);
-  if (session === null) return <p className="smg-muted admin-main">Loading…</p>;
+  if (session === null)
+    return (
+      <div className="admin-main">
+        <LoadState status="loading" />
+      </div>
+    );
   if (session.account === null && session.signInPath !== null) {
     return (
       <main className="admin-main">

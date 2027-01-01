@@ -102,7 +102,7 @@ describe('selecting', () => {
     fireEvent.change(screen.getByLabelText('Column'), { target: { value: '2' } });
     // Outside the area: the selection stays, the view says why (T151).
     expect(selected()).toBe('Selected: column 10, row 10');
-    expect(screen.getByRole('status').textContent).toBe('That tile is outside the target area.');
+    expect(screen.getByRole('alert').textContent).toBe('That tile is outside the target area.');
     fireEvent.change(screen.getByLabelText('Column'), { target: { value: '6' } });
     fireEvent.change(screen.getByLabelText('Row'), { target: { value: '' } });
     fireEvent.change(screen.getByLabelText('Row'), { target: { value: '3' } });
@@ -119,7 +119,7 @@ describe('selecting', () => {
     expect(selected()).toBe('Selected: column 12, row 7');
     fireEvent.click(tileAt(2, 7));
     expect(selected()).toBe('Selected: column 12, row 7');
-    expect(screen.getByRole('status').textContent).toBe('That tile is outside the target area.');
+    expect(screen.getByRole('alert').textContent).toBe('That tile is outside the target area.');
     expect(screen.queryByTestId('loupe')).toBeNull();
   });
 
@@ -134,7 +134,7 @@ describe('selecting', () => {
     );
     fireEvent.click(tileAt(12, 7));
     expect(selected()).toBe('Selected: column 10, row 10');
-    expect(screen.getByRole('status').textContent).toBe('That tile fell.');
+    expect(screen.getByRole('alert').textContent).toBe('That tile fell.');
     fireEvent.keyDown(screen.getByTestId('tile-grid'), { key: 'ArrowRight' });
     expect(selected()).toBe('Selected: column 12, row 10');
     expect(screen.getByTestId('guess-button').hasAttribute('disabled')).toBe(false);
@@ -158,11 +158,11 @@ describe('guessing', () => {
     );
     // The selection's tile fell (here: the first one): Guess is disabled and the view says so.
     expect(screen.getByTestId('guess-button').hasAttribute('disabled')).toBe(true);
-    expect(screen.getByRole('status').textContent).toBe('That tile fell.');
+    expect(screen.getByRole('alert').textContent).toBe('That tile fell.');
     typeCoordinates();
     fireEvent.click(screen.getByRole('button', { name: 'Move north' }));
     fireEvent.click(screen.getByTestId('guess-button'));
-    expect(screen.getByRole('status').textContent).toBe('You already tried that tile.');
+    expect(screen.getByRole('alert').textContent).toBe('You already tried that tile.');
     expect(send).not.toHaveBeenCalled();
   });
 
@@ -171,7 +171,7 @@ describe('guessing', () => {
     render(<TargetInput {...props(playerView())} act={send} />);
     fireEvent.click(screen.getByTestId('guess-button'));
     await act(() => Promise.resolve());
-    expect(screen.getByRole('status').textContent).toBe('That tile is outside the target area.');
+    expect(screen.getByRole('alert').textContent).toBe('That tile is outside the target area.');
   });
 
   it('keeps Guess disabled and counting during the cooldown, and Enter does nothing', () => {

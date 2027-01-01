@@ -19,12 +19,19 @@
  *                 `Writer` (the docked chat's phone bar, T363).
  * Depends on:     react, @seasonal/kit/react (useDockArrivals, useDockSight, useDockView,
  *                 useScrollTabStop),
- *                 @smg/contracts (views), ../components/fields (Problem), ../round/PlayerName, ../shell/session, ./chatArrivals,
+ *                 @smg/contracts (views), @seasonal/kit/react (ActionMessage), ../round/PlayerName, ../shell/session, ./chatArrivals,
  *                 ./ModActions, ./useChat
  * Used by:        ./ChatPanel, ../match/DockedMatch (Writer)
  * Spec:           docs/spec/07-integration.md §2; Bingo 06 §7, Bingo 03 §12
  */
-import { useDockArrivals, useDockSight, useDockView, useScrollTabStop } from '@seasonal/kit/react';
+import {
+  ActionMessage,
+  LoadState,
+  useDockArrivals,
+  useDockSight,
+  useDockView,
+  useScrollTabStop,
+} from '@seasonal/kit/react';
 import { CHAT_LIMITS, type ChatMessageView, type ChatRoomView } from '@smg/contracts';
 import {
   useCallback,
@@ -36,7 +43,6 @@ import {
   type SyntheticEvent,
 } from 'react';
 
-import { Problem } from '../components/fields.js';
 import { PlayerName } from '../round/PlayerName.js';
 import { useSession } from '../shell/session.js';
 import { ChatArrivals, ChatComposerSlot } from './chatArrivals.js';
@@ -117,7 +123,7 @@ export function Writer(p: {
           Send
         </button>
       </form>
-      <Problem text={refusal} testId="chat-refusal" />
+      {refusal === null ? null : <ActionMessage tone="error">{refusal}</ActionMessage>}
     </div>
   );
 }
@@ -178,7 +184,7 @@ export function ChatRoom({ target }: { readonly target: ChatTarget }): ReactElem
   }, [offer, room, send, writes]);
   const list = useMessageList(messages);
   if (problem !== null) return <p className="smg-muted">{problem}</p>;
-  if (room === null) return <p className="smg-muted">Loading the chat…</p>;
+  if (room === null) return <LoadState status="loading" />;
   return (
     <>
       <ol ref={list} className="chat-list" data-testid="chat-messages" aria-live="polite">

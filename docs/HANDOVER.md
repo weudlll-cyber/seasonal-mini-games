@@ -4,7 +4,7 @@ Written for: a fresh Claude Code session taking over Mini Games. Read it once, t
 
 ## 1. Current state
 
-- Master: `b911d878` (2026-12-25). Kit pin: v0.68.0 (994688d, the tag; commit `994688dbe78404588ea7b9f5e21eb4cf84bfa80e`). The ops bundle (`ops/lib/kitops.sh`) pins the same tag.
+- Master: `b911d878` (2026-12-25). Kit pin: the tag v0.69.1 (d3a3c59; commit `d3a3c59521d6b15c66482f41a684f533bab2da52`). The ops bundle (`ops/lib/kitops.sh`) pins the same tag.
 - Last CI on master's merge commit: run 51787873331, success (the merge of PR #103, the hidden-range conformance test; CodeQL run 51787873039 green too). PR #102 (game defaults refused at the settings save) merged before it, CI run 51786789802 green.
 - Open PR: #47 (`renovate/typescript-7.x`, TypeScript 7), blocked until typescript-eslint supports it.
 - Branches on origin (`git ls-remote`, 2026-12-25): `master`, `proto/simple-fit` (not from this job's chain; no PR) and `renovate/typescript-7.x` (PR #47).

@@ -142,6 +142,11 @@ const TABLE: readonly SpecEntry[] = [
   { spec: 'website.spec.ts', kind: 'chromium', why: 'journey 36: own server and nginx (T241)' },
   { spec: SWEEP, kind: 'chromium', why: 'journey 47: the layout alone (T444)' },
   { spec: 'fit.spec.ts', kind: 'chromium', why: 'journey 48: the layout alone (T451)' },
+  {
+    spec: 'bench.spec.ts',
+    kind: 'chromium',
+    why: "the bench draws the live frame byte for byte: the pictures of the owner's windows are Chromium's (Browsers 52868264362: one WebKit case differed)",
+  },
   { spec: 'play.spec.ts', kind: 'own', why: 'the played match: ./play.config' },
   { spec: 'review.spec.ts', kind: 'own', why: 'review pictures: ./review.config' },
 ];

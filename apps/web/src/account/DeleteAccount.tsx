@@ -21,7 +21,9 @@
  */
 import { useState, type ReactElement, type SyntheticEvent } from 'react';
 
-import { ActionButton, Problem, TextField } from '../components/fields.js';
+import { ActionMessage } from '@seasonal/kit/react';
+
+import { TextField } from '../components/fields.js';
 import { ApiError } from '../shell/http.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
@@ -54,14 +56,16 @@ export function DeleteAccount({ displayName }: { readonly displayName: string })
         />
       ) : (
         <div className="smg-row">
-          <ActionButton
-            label="Delete my account"
-            kind="danger"
-            testId="delete-account-open"
+          <button
+            type="button"
+            className="sk-btn sk-btn--danger"
+            data-testid="delete-account-open"
             onClick={() => {
               setOpen(true);
             }}
-          />
+          >
+            Delete my account
+          </button>
         </div>
       )}
     </section>
@@ -146,7 +150,7 @@ function DeleteForm(p: { readonly displayName: string; readonly cancel: () => vo
           onChange={setPassword}
         />
       )}
-      <Problem text={error} testId="delete-account-error" />
+      {error === null ? null : <ActionMessage tone="error">{error}</ActionMessage>}
       <div className="smg-row">
         <button
           type="submit"
@@ -156,7 +160,9 @@ function DeleteForm(p: { readonly displayName: string; readonly cancel: () => vo
         >
           Delete my account
         </button>
-        <ActionButton label="Cancel" onClick={p.cancel} />
+        <button type="button" className="sk-btn" onClick={p.cancel}>
+          Cancel
+        </button>
       </div>
     </form>
   );

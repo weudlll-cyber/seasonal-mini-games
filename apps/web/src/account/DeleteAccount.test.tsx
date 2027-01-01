@@ -118,7 +118,7 @@ describe('the deletion form', () => {
     type('delete-account-name', NAME);
     fireEvent.click(submit());
     await settle(1);
-    expect(screen.getByTestId('delete-account-error').textContent).toMatch(/has a password/);
+    expect(screen.getByRole('alert').textContent).toMatch(/has a password/);
     expect(submit()).toHaveProperty('disabled', true);
     type('delete-account-password', 'correct horse battery');
     fireEvent.click(submit());
@@ -136,7 +136,7 @@ describe('the deletion form', () => {
     type('delete-account-name', NAME);
     fireEvent.click(submit());
     await settle(1);
-    expect(screen.getByTestId('delete-account-error').textContent).toBe(
+    expect(screen.getByRole('alert').textContent).toBe(
       'The name you typed is not your display name.',
     );
     expect(submit()).toHaveProperty('disabled', false);

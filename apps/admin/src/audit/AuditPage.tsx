@@ -14,6 +14,8 @@
 import type { AuditEntryView } from '@smg/contracts';
 import { useCallback, useEffect, useState, type ReactElement } from 'react';
 
+import { ActionMessage } from '@seasonal/kit/react';
+
 import { api } from '../http.js';
 import { TextInput } from '../TextInput.js';
 import { AdminTable } from '../AdminTable.js';
@@ -90,7 +92,7 @@ export function AuditPage(): ReactElement {
         <button type="button" className="sk-btn" onClick={verify} data-testid="verify-chain">
           Check the chain
         </button>
-        {chain === null ? null : <span role="status">{chain}</span>}
+        {chain === null ? null : <ActionMessage tone="info">{chain}</ActionMessage>}
       </div>
       {items.length === 0 ? (
         <p className="smg-muted">No entries to show.</p>

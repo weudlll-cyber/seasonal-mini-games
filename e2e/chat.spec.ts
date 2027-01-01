@@ -89,7 +89,7 @@ test('journey 14: a match chat, a mute and a ban by a moderator, and no chat wit
     await moderate(admin, 'Hello from one', 'Mute 5 min');
     await expect(admin.page.getByText('dev-player-1 is muted.')).toBeVisible();
     await say(one.page, 'Am I muted?');
-    await expect(one.page.getByTestId('chat-refusal')).toHaveText(/You are muted for/);
+    await expect(one.page.locator('.sk-message--error')).toHaveText(/You are muted for/);
     await expect(two.page.getByTestId('chat-messages')).not.toContainText('Am I muted?');
 
     await liftAll(admin);
@@ -99,7 +99,9 @@ test('journey 14: a match chat, a mute and a ban by a moderator, and no chat wit
     await moderate(admin, 'Back again', 'Ban');
     await expect(admin.page.getByText('dev-player-1 is banned from the chat.')).toBeVisible();
     await say(one.page, 'Still here');
-    await expect(one.page.getByTestId('chat-refusal')).toHaveText('You are banned from the chat.');
+    await expect(one.page.locator('.sk-message--error')).toHaveText(
+      'You are banned from the chat.',
+    );
 
     restore.push(
       await setSettings(admin, 'integrations', { 'integrations.chatProvider': { value: 'none' } }),

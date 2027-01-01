@@ -33,7 +33,7 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §4, §11; docs/spec/03-seasonal-specials.md §5
  */
-import { ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
+import { LoadState, ScrollBox, useScrollTabStop } from '@seasonal/kit/react';
 import { GAME_SCREENS } from '@smg-game/registry/web';
 import type { GameInfoView, MatchDetailsView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
@@ -84,7 +84,7 @@ export function MatchPage({ code }: { readonly code: string }): ReactElement {
         <p>Check the code and try again.</p>
       </section>
     );
-  if (match === null || !settled) return <p className="smg-muted">Loading the match…</p>;
+  if (match === null || !settled) return <LoadState status="loading" />;
   // An ended match stays readable at its address as its summary (O27).
   if (match.ended !== null) return <MatchSummary match={match} viewerKey={match.you} />;
   return <MatchView match={match} live={live} reload={reload} />;

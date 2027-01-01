@@ -11,13 +11,13 @@
  *                 screen scales only through the kit's fit, O221), redeem a
  *                 handoff landing (`?handoff#token=…`), then render the app shell, or, for a page opened at
  *                 `#/embed/…` inside a host page, the embed frame, inside the session provider and
- *                 the root error boundary (a crash shows "Something went wrong", never a blank
- *                 page; page errors are recorded, O219).
+ *                 the kit's crash boundary (a crash shows "Something went wrong", never a blank
+ *                 page, with the build badge under the button; page errors are recorded, O219).
  *                 Development-only parts (quick sign-in, Quick Test, bots) follow Vite's DEV
  *                 flag, so production builds leave them out; the local preview's build sets
  *                 VITE_SMG_DEMO=1 to keep the Quick Test with its demo match (kit K171).
- * Depends on:     react-dom, @seasonal/kit (CSS), @smg/ui (CSS), ./shell/* (quickTestBuilt),
- *                 ./embed/EmbedShell, ./shell/RootErrorBoundary, ./shell/pageErrorLog
+ * Depends on:     react-dom, @seasonal/kit (CSS, CrashBoundary), @smg/ui (CSS), ./shell/* (quickTestBuilt),
+ *                 ./embed/EmbedShell, ./shell/BuildBadge, ./shell/pageErrorLog
  * Spec:           Bingo 01 §13; Bingo 15 WP-12; docs/spec/07-integration.md §1
  */
 // The kit's shared parts first; the game's own tokens and styles build on them.
@@ -37,16 +37,18 @@ import '@smg/ui/base.css';
 // Every panel frameless, no white cards (O213 M2).
 import '@smg/ui/frameless.css';
 
-import { StrictMode } from 'react';
+import { CrashBoundary } from '@seasonal/kit/react';
+import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 
+import { BenchPage, benchNameOf } from './bench/benchBuilt.js';
 import { EmbedShell } from './embed/EmbedShell.js';
 import { AppShell } from './shell/AppShell.js';
 import { redeemHandoffLanding } from './shell/handoffLanding.js';
 import { parseRoute } from './shell/router.js';
-import { watchPageErrors } from './shell/pageErrorLog.js';
+import { BuildBadge } from './shell/BuildBadge.js';
+import { reportPageError, watchPageErrors } from './shell/pageErrorLog.js';
 import { QUICK_TEST_BUILT } from './shell/quickTestBuilt.js';
-import { RootErrorBoundary } from './shell/RootErrorBoundary.js';
 import { SessionProvider } from './shell/session.js';
 
 const rootElement = document.getElementById('root');
@@ -55,6 +57,8 @@ const root = rootElement;
 
 // A page opened at an embed route stays the embed frame for its whole life.
 const first = parseRoute(window.location.hash);
+// The screen bench (development and preview builds only): a recording drawn, outside the shell.
+const bench = BenchPage === null ? null : benchNameOf(window.location.hash);
 
 // Errors no boundary sees (a handler, a timer, a promise) are recorded too (O219).
 watchPageErrors(window);
@@ -62,15 +66,24 @@ watchPageErrors(window);
 void redeemHandoffLanding().finally(() => {
   createRoot(root).render(
     <StrictMode>
-      <RootErrorBoundary>
+      <CrashBoundary
+        onError={(error) => {
+          reportPageError('render', error);
+        }}
+        foot={<BuildBadge />}
+      >
         <SessionProvider>
-          {first.name === 'embed' ? (
+          {BenchPage !== null && bench !== null ? (
+            <Suspense>
+              <BenchPage name={bench} />
+            </Suspense>
+          ) : first.name === 'embed' ? (
             <EmbedShell first={first} />
           ) : (
             <AppShell dev={QUICK_TEST_BUILT} />
           )}
         </SessionProvider>
-      </RootErrorBoundary>
+      </CrashBoundary>
     </StrictMode>,
   );
 });

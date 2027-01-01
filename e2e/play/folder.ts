@@ -1,28 +1,29 @@
 /**
  * @file   e2e/play/folder.ts
  * @module e2e/play
- * @brief  Where the played runs lie: the game's own folder from the root package.json.
+ * @brief  Where the played runs lie: the kit's folder rule, asked from this checkout's root.
  *
- * Responsibility: `SK_PLAY_OUT`, else the `folder` of package.json's "seasonalKit" entry, in the
- *                 home folder (the temp folder where there is no Windows), as sk-play resolves it
- *                 (kit K178: a game has its own preview port and folder; a second session works in
- *                 a clone with its own entry). Each branch's comparison history lies inside.
- * Depends on:     node:fs, node:os, node:path, node:url
+ * Responsibility: `playOutFolder` of the kit (K315) answers `SK_PLAY_OUT`, else the `folder` of
+ *                 package.json's "seasonalKit" entry; the rule is the kit's alone, this file only
+ *                 hands it the root's entry, because the kit reads the entry of the working folder
+ *                 (`pnpm play` runs at the root, `push.ts` from apps/server). Each branch's
+ *                 comparison history lies inside the folder.
+ * Depends on:     node:fs, node:path, node:url, @seasonal/kit/testing
  * Used by:        ../play.spec, ./push
  * Spec:           docs/HOW-TO-CHECK.md §8
  */
 import { readFileSync } from 'node:fs';
-import { homedir, platform, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { playOutFolder } from '@seasonal/kit/testing';
+
 export const ROOT = resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
+// The kit's own override of the entry's source (JSON); an own one is kept.
 const { seasonalKit } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
-  seasonalKit: { folder: string };
+  seasonalKit: unknown;
 };
+process.env['SK_GAME_CONFIG'] ||= JSON.stringify(seasonalKit);
 
-export const PLAY_FOLDER = resolve(
-  process.env['SK_PLAY_OUT'] ||
-    resolve(platform() === 'win32' ? homedir() : tmpdir(), seasonalKit.folder),
-);
+export const PLAY_FOLDER = playOutFolder();

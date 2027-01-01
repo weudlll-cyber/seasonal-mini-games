@@ -74,7 +74,7 @@ async function openPage(browser: Browser, role: Role, win: Win, code: string): P
   await signIn(page, MEMBERS[role]);
   await page.goto(gameUrl(`match/${code}`));
   await page.locator(IN_THE_MATCH).first().waitFor();
-  const join = page.getByTestId('join');
+  const join = page.getByRole('button', { name: 'Join match', exact: true });
   if (role === 'player' && (await join.isVisible())) {
     await join.click();
     await join.waitFor({ state: 'detached' });
@@ -179,7 +179,7 @@ async function stillOpen(views: readonly View[], game: string): Promise<void> {
 // The host ends the round from its menu. A bot can find a Safecracker code while the round's pictures are taken: the
 // round is then over, "End round" is gone and the host's page shows the result, which is no fault.
 async function endRound(driver: Page): Promise<void> {
-  await hostClicks(driver, 'end-round').catch(async (error: unknown) => {
+  await hostClicks(driver, { button: 'End round' }).catch(async (error: unknown) => {
     if ((await driver.locator(RESULT).count()) === 0) throw error;
   });
   await driver.keyboard.press('Escape');
@@ -193,7 +193,7 @@ async function played(browser: Browser, driver: Page, game: string, screens: rea
   const views = await viewsOf(browser, code, screens);
   try {
     await driver.goto(gameUrl(`match/${code}`));
-    await hostClicks(driver, 'start-round');
+    await hostClicks(driver, { button: 'Start round' });
     await driver.keyboard.press('Escape');
     await driver.locator(`${OPEN_ROUND}, ${RESULT}`).first().waitFor({ timeout: 120_000 });
     if ((await driver.locator(OPEN_ROUND).count()) === 0) {
@@ -237,7 +237,7 @@ async function idle(browser: Browser, driver: Page, game: string, screens: reado
   const views = await viewsOf(browser, code, screens);
   try {
     await driver.goto(gameUrl(`match/${code}`));
-    await hostClicks(driver, 'start-round');
+    await hostClicks(driver, { button: 'Start round' });
     await driver.keyboard.press('Escape');
     await driver.locator(OPEN_ROUND).first().waitFor({ timeout: 120_000 });
     for (const v of views)

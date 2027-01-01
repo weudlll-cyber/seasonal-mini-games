@@ -17,10 +17,12 @@
 import type { IdentityProviderView } from '@smg/contracts';
 import { useState, type ReactElement } from 'react';
 
+import { ActionMessage } from '@seasonal/kit/react';
+
 import { AdminTable } from '../AdminTable.js';
 import type { ConfirmRequest } from '../ConfirmDialog.js';
 import { api } from '../http.js';
-import { NewOrForm } from './form.js';
+import { ListState, NewOrForm } from './form.js';
 import { mappingText, ProviderForm } from './ProviderForm.js';
 import { useListed } from './useListed.js';
 
@@ -121,7 +123,7 @@ export function ProvidersPanel(): ReactElement {
         provider={editing === 'new' ? null : editing}
         done={() => {
           setEditing(null);
-          void list.load();
+          list.load();
         }}
         cancel={() => {
           setEditing(null);
@@ -135,8 +137,8 @@ export function ProvidersPanel(): ReactElement {
         Hosts that sign their users in here with a JWT handoff (audience seasonal-mini-games). A
         mapping never grants an admin role.
       </p>
-      {list.problem === null ? null : <p role="alert">{list.problem}</p>}
-      {providers === null ? <p className="smg-muted">Loading…</p> : null}
+      {list.problem === null ? null : <ActionMessage tone="error">{list.problem}</ActionMessage>}
+      <ListState list={list} />
       {providers?.length === 0 ? <p>No identity provider yet.</p> : null}
       {providers === null || providers.length === 0 ? null : (
         <AdminTable head={HEAD}>

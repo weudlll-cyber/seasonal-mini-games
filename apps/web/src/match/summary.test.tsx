@@ -16,7 +16,7 @@
  * Spec:           docs/spec/02-game-guess-the-number.md §2
  */
 import type { MatchDetailsView } from '@smg/contracts';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { EndMatch } from './EndMatch.js';
@@ -45,14 +45,14 @@ describe('End match', () => {
   it('asks with its sentence and closes the match only when confirmed', async () => {
     const done = vi.fn();
     render(<EndMatch code="ABC123" done={done} />);
-    fireEvent.click(screen.getByTestId('end-match'));
-    expect(screen.getByTestId('end-match-confirm').textContent).toBe(
-      'End this match for everyone? A running round is aborted.',
-    );
-    fireEvent.click(screen.getByText('Cancel'));
+    fireEvent.click(screen.getByRole('button', { name: 'End match' }));
+    const ask = screen.getByRole('group', {
+      name: 'End this match for everyone? A running round is aborted.',
+    });
+    fireEvent.click(within(ask).getByRole('button', { name: 'Cancel' }));
     expect(calls).toEqual([]);
-    fireEvent.click(screen.getByTestId('end-match'));
-    fireEvent.click(screen.getByTestId('end-match-yes'));
+    fireEvent.click(screen.getByRole('button', { name: 'End match' }));
+    fireEvent.click(within(screen.getByRole('group')).getByRole('button', { name: 'End match' }));
     await waitFor(() => {
       expect(done).toHaveBeenCalled();
     });

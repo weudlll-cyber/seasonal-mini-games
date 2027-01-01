@@ -68,10 +68,12 @@ describe('a refused settings save (O74)', () => {
     await settle();
     fireEvent.click(screen.getByTestId('save-settings'));
     await settle();
-    const problem = screen.getByTestId('setting-problem');
-    expect(problem.textContent).toBe(PAIR);
-    expect(problem.getAttribute('role')).toBe('alert');
-    expect(screen.getByTestId('setting-round.inactivityWarnS').contains(problem)).toBe(true);
-    expect(screen.getByRole('status').textContent).toBe(PAIR);
+    // The sentence in the setting's row, and the failure under the table (both the kit's error line).
+    const [problem, failure] = screen.getAllByRole('alert');
+    expect(problem?.textContent).toBe(PAIR);
+    expect(screen.getByTestId('setting-round.inactivityWarnS').contains(problem ?? null)).toBe(
+      true,
+    );
+    expect(failure?.textContent).toBe(PAIR);
   });
 });
