@@ -16,6 +16,17 @@
 .match-summary {
   flex: 1;
   min-height: 0;
+  /* Its own height is what the page leaves (never its content's), so the grid below can ask how much that is. */
+  container-type: size;
+}
+
+/* Lower than the standings' least rows and the rest together (a 320 px phone at a 32 px root font, in rem so it follows
+   the root font): the grid is as high as its parts and the card's body scrolls, where the standings' box, held to its
+   least rows by the kit, would else lie over the rest. */
+@container (max-height: 30rem) {
+  .match-summary-grid {
+    height: auto;
+  }
 }
 
 .match-summary-grid {
