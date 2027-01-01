@@ -69,7 +69,7 @@ async function settled(page: Page, names: readonly string[]): Promise<[string, R
       await page.evaluate((all) => all.map((n) => [n, window.__game?.read(n) ?? null]), [...names]),
     );
   let last = await read();
-  for (let i = 0; i < 40; i += 1) {
+  for (let i = 0; i < 20; i += 1) {
     await page.waitForTimeout(500);
     const next = await read();
     if (next === last && next.includes('"props"')) break;
@@ -85,8 +85,14 @@ async function tour(context: BrowserContext): Promise<Toured> {
   const page = await context.newPage();
   try {
     for (const { route, names } of TOUR) {
-      await page.goto(gameUrl(route));
-      await page.waitForLoadState('networkidle');
+      // A page that does not come is left out, not waited for: the tour must never hold the match up.
+      const came = await page
+        .goto(gameUrl(route), { waitUntil: 'domcontentloaded', timeout: 15_000 })
+        .then(
+          () => true,
+          () => false,
+        );
+      if (!came) continue;
       for (const [name, screen] of await settled(page, names)) found.screens.set(name, screen);
       // The names these pages show go to the recorder too, which writes them as "Player N".
       for (const shown of await page.evaluate(() => window.__game?.names() ?? [])) {

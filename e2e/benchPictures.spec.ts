@@ -33,9 +33,13 @@ const FONTS = [16, 32] as const;
 
 const RECORDINGS = join(REPO_ROOT, 'apps', 'web', 'src', 'bench', 'recordings');
 const OUT = join(REPO_ROOT, 'reports', 'pictures');
-// The frame a screen is drawn in (the bench page shows it once it has mounted): the match summary has its own.
-const frameOf = (screen: string): string =>
-  screen.endsWith('-match-over') ? '[data-testid="match-summary"]' : '[data-testid="match"]';
+// The frame a screen is drawn in (the bench page shows it once it has mounted): the match summary, the lobby and the
+// account page have their own.
+function frameOf(screen: string): string {
+  if (screen.endsWith('-match-over')) return '[data-testid="match-summary"]';
+  if (screen.endsWith('-lobby') || screen.endsWith('-start')) return '[data-testid="lobby"]';
+  return screen.endsWith('-account') ? 'main.shell-main' : '[data-testid="match"]';
+}
 const SCREENS = readdirSync(RECORDINGS)
   .filter((file) => file.endsWith('.json'))
   .map((file) => file.replace(/\.json$/, ''));
