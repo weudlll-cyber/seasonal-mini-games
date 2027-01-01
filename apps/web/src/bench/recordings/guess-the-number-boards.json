@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "screen": "boards",
+  "props": {
+    "noisses": {
+      "signedIn": true,
+      "kind": "player",
+      "account": {
+        "id": "account",
+        "displayName": "Player 29",
+        "hasdrowssaP": true
+      },
+      "permissions": ["chat.send", "match.join", "match.watch"],
+      "csrfnekoT": null,
+      "authMode": "local",
+      "signInPath": null
+    },
+    "games": [
+      {
+        "id": "guess-the-number",
+        "name": "Guess The Number",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "safecracker",
+        "name": "Seasonal Safecracker",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "bomb-defusal",
+        "name": "Seasonal Bomb Defusal",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "seasonal-target",
+        "name": "Seasonal Target",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "mind-games",
+        "name": "Seasonal Mind Games",
+        "tercesModes": [],
+        "teams": false,
+        "timing": "phased",
+        "seasons": false,
+        "chatDock": "below",
+        "chatBar": "field"
+      }
+    ],
+    "periodId": "p0",
+    "calls": [
+      {
+        "path": "leaderboards",
+        "body": {
+          "periods": [
+            {
+              "id": "p0",
+              "kind": "season",
+              "name": "Winter 2026",
+              "startsAt": 0,
+              "endsAt": null,
+              "status": "active"
+            },
+            {
+              "id": "p1",
+              "kind": "all_time",
+              "name": "All time",
+              "startsAt": 0,
+              "endsAt": null,
+              "status": "active"
+            }
+          ]
+        }
+      },
+      {
+        "path": "leaderboards/p0",
+        "body": {
+          "period": {
+            "id": "p0",
+            "kind": "season",
+            "name": "Winter 2026",
+            "startsAt": 0,
+            "endsAt": null,
+            "status": "active"
+          },
+          "rows": [
+            {
+              "rank": 1,
+              "displayName": "Player 18",
+              "points": 300,
+              "wins": 12,
+              "solves": 30,
+              "matches": 40,
+              "you": false
+            },
+            {
+              "rank": 2,
+              "displayName": "Player 4",
+              "points": 283,
+              "wins": 11,
+              "solves": 28,
+              "matches": 39,
+              "you": false
+            },
+            {
+              "rank": 2,
+              "displayName": "Player 6",
+              "points": 266,
+              "wins": 10,
+              "solves": 26,
+              "matches": 38,
+              "you": false
+            },
+            {
+              "rank": 3,
+              "displayName": "Player 10",
+              "points": 249,
+              "wins": 9,
+              "solves": 24,
+              "matches": 37,
+              "you": false
+            },
+            {
+              "rank": 4,
+              "displayName": "Player 11",
+              "points": 232,
+              "wins": 8,
+              "solves": 22,
+              "matches": 36,
+              "you": false
+            },
+            {
+              "rank": 5,
+              "displayName": "Player 20",
+              "points": 215,
+              "wins": 7,
+              "solves": 20,
+              "matches": 35,
+              "you": false
+            },
+            {
+              "rank": 6,
+              "displayName": "Player 24",
+              "points": 198,
+              "wins": 6,
+              "solves": 18,
+              "matches": 34,
+              "you": false
+            },
+            {
+              "rank": 7,
+              "displayName": "Player 1",
+              "points": 181,
+              "wins": 5,
+              "solves": 16,
+              "matches": 33,
+              "you": false
+            },
+            {
+              "rank": 8,
+              "displayName": "A Player With A Very Long Display Name Indeed",
+              "points": 164,
+              "wins": 4,
+              "solves": 14,
+              "matches": 32,
+              "you": false
+            },
+            {
+              "rank": 9,
+              "displayName": "Player 2",
+              "points": 147,
+              "wins": 3,
+              "solves": 12,
+              "matches": 31,
+              "you": false
+            },
+            {
+              "rank": 10,
+              "displayName": "Player 3",
+              "points": 130,
+              "wins": 2,
+              "solves": 10,
+              "matches": 30,
+              "you": false
+            },
+            {
+              "rank": 11,
+              "displayName": "Player 12",
+              "points": 113,
+              "wins": 1,
+              "solves": 8,
+              "matches": 29,
+              "you": false
+            }
+          ],
+          "next": 50
+        }
+      },
+      {
+        "path": "leaderboards/p0/me",
+        "body": {
+          "period": {
+            "id": "p0",
+            "kind": "season",
+            "name": "Winter 2026",
+            "startsAt": 0,
+            "endsAt": null,
+            "status": "active"
+          },
+          "rows": [
+            {
+              "rank": 61,
+              "displayName": "Player 29",
+              "points": 14,
+              "wins": 1,
+              "solves": 3,
+              "matches": 9,
+              "you": true
+            }
+          ]
+        }
+      },
+      {
+        "path": "leaderboards/p0/teams",
+        "body": {
+          "period": {
+            "id": "p0",
+            "kind": "season",
+            "name": "Winter 2026",
+            "startsAt": 0,
+            "endsAt": null,
+            "status": "active"
+          },
+          "rows": [
+            {
+              "rank": 1,
+              "team": "winter",
+              "points": 44,
+              "wins": 12
+            },
+            {
+              "rank": 2,
+              "team": "autumn",
+              "points": 31,
+              "wins": 9
+            },
+            {
+              "rank": 3,
+              "team": "spring",
+              "points": 22,
+              "wins": 6
+            },
+            {
+              "rank": 4,
+              "team": "summer",
+              "points": 9,
+              "wins": 2
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "state": {
+    "now": 1798808219434.5
+  }
+}

@@ -145,6 +145,8 @@ const PAGE_SCREENS = [
   ['guess-the-number-lobby', 'lobby', ['dev', 'games', 'host', 'matches', 'noisses']],
   ['guess-the-number-start', 'start', ['dev', 'games', 'host', 'matches', 'noisses']],
   ['guess-the-number-account', 'account', ['noisses']],
+  // Written by hand from the page's answers (./benchBoards): no played match shows the boards.
+  ['guess-the-number-boards', 'boards', ['calls', 'games', 'noisses', 'periodId']],
 ] as const;
 
 describe('the checked-in recordings of the match page', () => {
