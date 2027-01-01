@@ -17,13 +17,23 @@ import { useState, type ReactElement } from 'react';
 import { ActionMessage } from '@seasonal/kit/react';
 
 import { TextField } from '../components/fields.js';
+import { OtherPage } from '../shell/OtherPage.js';
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { PASSWORD_HINT, registerProblem, type RegisterValues } from './accountText.js';
 import { useAccountSubmit } from './formParts.js';
 import './account.css';
 
+// A normal page that scrolls as a whole (kit step B, ../shell/OtherPage).
 export function Register(): ReactElement {
+  return (
+    <OtherPage>
+      <RegisterForm />
+    </OtherPage>
+  );
+}
+
+function RegisterForm(): ReactElement {
   const { register } = useSession();
   const [v, setV] = useState<RegisterValues>({ displayName: '', email: '', password: '' });
   const set = (key: keyof RegisterValues) => (value: string) => {

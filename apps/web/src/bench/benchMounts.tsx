@@ -26,6 +26,7 @@ import { ShellFrame } from '../shell/AppShell.js';
 import { StaticSession, type SessionInfo } from '../shell/session.js';
 import { QUICK_TEST_BUILT } from '../shell/quickTestBuilt.js';
 import { boardsScreen, profileScreen } from './benchBoards.js';
+import { accountDeletedScreen, registerScreen, signInScreen, verifyScreen } from './benchPages.js';
 import type { BenchAccountProps, BenchLobbyProps, BenchMatchProps } from './benchScreens.js';
 import { restored, unscrubbed } from './redaction.js';
 
@@ -118,6 +119,10 @@ export const MATCH_MOUNTS: Readonly<Record<string, Mount>> = {
   account: accountScreen,
   boards: boardsScreen,
   profile: profileScreen,
+  'sign-in': signInScreen,
+  register: registerScreen,
+  'account-deleted': accountDeletedScreen,
+  verify: verifyScreen,
   waiting: (recording) => matchScreen(recording, false),
   pause: (recording) => matchScreen(recording, false),
   'result-room': (recording) => matchScreen(recording, false),

@@ -20,12 +20,22 @@ import { useState, type ReactElement, type ReactNode } from 'react';
 import { ActionMessage } from '@seasonal/kit/react';
 
 import { TextField } from '../components/fields.js';
+import { OtherPage } from '../shell/OtherPage.js';
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { useAccountSubmit } from './formParts.js';
 import './account.css';
 
+// A normal page that scrolls as a whole (kit step B, ../shell/OtherPage).
 export function SignIn(): ReactElement {
+  return (
+    <OtherPage>
+      <SignInForm />
+    </OtherPage>
+  );
+}
+
+function SignInForm(): ReactElement {
   const { signIn } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -87,10 +97,12 @@ export function SignInLink(p: {
 // Website mode: the sign-in and register addresses lead to the website's sign-in instead.
 export function WebsiteSignIn(): ReactElement {
   return (
-    <section className="sk-panel account-form" data-testid="website-sign-in">
-      <h1>Sign in</h1>
-      <p>Players sign in with their Seasonal Entertainment account.</p>
-      <SignInLink className="sk-btn sk-btn--primary">Sign in</SignInLink>
-    </section>
+    <OtherPage>
+      <section className="sk-panel account-form" data-testid="website-sign-in">
+        <h1>Sign in</h1>
+        <p>Players sign in with their Seasonal Entertainment account.</p>
+        <SignInLink className="sk-btn sk-btn--primary">Sign in</SignInLink>
+      </section>
+    </OtherPage>
   );
 }

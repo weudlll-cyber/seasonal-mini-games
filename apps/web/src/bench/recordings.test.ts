@@ -148,6 +148,11 @@ const PAGE_SCREENS = [
   // Written by hand from the page's answers (./benchBoards): no played match shows the boards.
   ['guess-the-number-boards', 'boards', ['calls', 'games', 'noisses', 'periodId']],
   ['guess-the-number-profile', 'profile', ['calls', 'games', 'noisses', 'player']],
+  // Written by hand too (./benchPages): the forms and the notice need the signed-out session only.
+  ['guess-the-number-sign-in', 'sign-in', ['noisses']],
+  ['guess-the-number-register', 'register', ['noisses']],
+  ['guess-the-number-account-deleted', 'account-deleted', ['noisses']],
+  ['guess-the-number-verify', 'verify', ['calls', 'noisses', 'roundId']],
 ] as const;
 
 describe('the checked-in recordings of the match page', () => {

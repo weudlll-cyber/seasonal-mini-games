@@ -102,16 +102,10 @@ html[data-sk-view='desktop'] .boards-grid {
   font-size: var(--sk-font-size-small);
 }
 
-/* The accepted guesses scroll inside their panel; the header row stays in view. */
+/* The accepted guesses run down the page (the window scrolls); only a table wider than the window
+   scrolls sideways inside its own box, so the page itself never does. */
 .boards-scroll {
-  max-height: 24rem;
-  overflow: auto;
-}
-
-.boards-scroll th {
-  position: sticky;
-  top: 0;
-  background: var(--sk-color-surface);
+  overflow-x: auto;
 }
 
 .boards-json {

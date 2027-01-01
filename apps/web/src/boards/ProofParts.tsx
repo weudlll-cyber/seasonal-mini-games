@@ -7,8 +7,9 @@
  *                 name (one number in shared mode); the round's season and mode with every
  *                 published setting behind a disclosure, and the roster with team icons; the
  *                 accepted guesses in receive order (receive order, player, guess) in a table
- *                 that scrolls inside itself; the kit's `useScrollTabStop` makes it a Tab stop
- *                 and a named region only while it scrolls, so it can be scrolled by keyboard.
+ *                 that runs down the page (the window scrolls); only a table wider than the window
+ *                 scrolls sideways inside its box, and the kit's `useScrollTabStop` makes it a Tab
+ *                 stop and a named region only then, so it can be scrolled by keyboard.
  * Depends on:     react, @seasonal/kit/react, ../season/*, ./proof
  * Used by:        ./VerifyPage
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §10

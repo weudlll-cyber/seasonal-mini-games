@@ -25,6 +25,7 @@ import { ActionMessage, Panel } from '@seasonal/kit/react';
 
 import { TextField } from '../components/fields.js';
 import { ApiError } from '../shell/http.js';
+import { OtherPage } from '../shell/OtherPage.js';
 import { hrefOf, navigate } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { accountError } from './accountText.js';
@@ -177,12 +178,14 @@ function DeleteForm(p: { readonly displayName: string; readonly cancel: () => vo
 // After the deletion: the session is gone; this page only says so (#/account/deleted).
 export function AccountDeleted(): ReactElement {
   return (
-    <section className="sk-panel account-form" data-testid="account-deleted">
-      <h1>Account deleted</h1>
-      <p role="status">Your account was deleted and you are signed out.</p>
-      <p>
-        <a href={hrefOf({ name: 'lobby' })}>Back to Play</a>
-      </p>
-    </section>
+    <OtherPage>
+      <section className="sk-panel account-form" data-testid="account-deleted">
+        <h1>Account deleted</h1>
+        <p role="status">Your account was deleted and you are signed out.</p>
+        <p>
+          <a href={hrefOf({ name: 'lobby' })}>Back to Play</a>
+        </p>
+      </section>
+    </OtherPage>
   );
 }

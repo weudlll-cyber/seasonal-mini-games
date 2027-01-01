@@ -8,7 +8,8 @@
  *                 published at creation and the seed revealed at the end, and check here in
  *                 the browser that the seed hashes to the commitment (./proof); show the
  *                 secret(s) the server recomputed from the seed, the settings, the roster and
- *                 the accepted guesses in receive order in a list that scrolls inside itself;
+ *                 the accepted guesses in receive order in a table down the page (a normal page,
+ *                 kit step B);
  *                 and save the whole answer as a file. A round without a proof, or one still
  *                 running, says so in one sentence.
  * Depends on:     react, @seasonal/kit/react (useApiGet), @smg/contracts (RoundStateView),
@@ -22,6 +23,7 @@ import type { RoundStateView } from '@smg/contracts';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { api } from '../shell/http.js';
+import { OtherPage } from '../shell/OtherPage.js';
 import { saveJson } from '../shell/saveJson.js';
 import { refusalText } from './boardsText.js';
 import { readProof, seedMatches, type Proof, type ProofAnswer } from './proof.js';
@@ -98,7 +100,16 @@ function Intro({
   );
 }
 
+// A normal page that scrolls as a whole (kit step B, ../shell/OtherPage).
 export function VerifyPage({ roundId }: { readonly roundId: string }): ReactElement {
+  return (
+    <OtherPage>
+      <VerifyBody roundId={roundId} />
+    </OtherPage>
+  );
+}
+
+function VerifyBody({ roundId }: { readonly roundId: string }): ReactElement {
   const id = encodeURIComponent(roundId);
   const verify = useApiGet<ProofAnswer>(api, `/rounds/${id}/verify`);
   // Only for the players' names; without them (no answer yet, or none in it) the page shows
