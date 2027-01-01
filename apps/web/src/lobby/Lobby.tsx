@@ -21,13 +21,12 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §2; docs/spec/06-data-model-api-realtime.md §3.1
  */
-import { DockedScreen, LoadState, useApiGet } from '@seasonal/kit/react';
+import { DockedScreen, LoadState, Panel, useApiGet } from '@seasonal/kit/react';
 import type { MatchSummaryView } from '@smg/contracts';
 import { Suspense, useState, type ReactElement } from 'react';
 
 import { SignInLink } from '../account/SignIn.js';
 import { useRoomChat } from '../chat/useRoomChat.js';
-import { useScrollingBox } from '../components/useScrollingBox.js';
 import { useBenchLobby } from '../bench/benchScreens.js';
 import { useInHostFrame } from '../embed/hostFrame.js';
 import { api } from '../shell/http.js';
@@ -97,22 +96,15 @@ function Greeting(p: {
   );
 }
 
-// The open matches; a box that scrolls only when its list is longer than the room it has.
+// The open matches: the kit's Panel, whose list scrolls only where the room it has is lower than its content.
 function Matches({
   matches,
 }: {
   readonly matches: readonly MatchSummaryView[] | null;
 }): ReactElement {
-  // The list of matches is a Tab stop while it scrolls inside its box (./lobby.css).
-  const attach = useScrollingBox();
   const games = useGames();
   return (
-    <section
-      ref={attach}
-      className="sk-panel smg-stack lobby-matches sk-scroll-box"
-      aria-labelledby="matches-title"
-    >
-      <h2 id="matches-title">Matches</h2>
+    <Panel className="lobby-matches" title="Matches" level={2} titleId="matches-title">
       {matches === null ? (
         <LoadState status="loading" />
       ) : matches.length === 0 ? (
@@ -129,29 +121,29 @@ function Matches({
           ))}
         </ul>
       )}
-    </section>
+    </Panel>
   );
 }
 
-// The welcome box: small, in the kit's tokens (O183). The Quick Test's link, development builds
-// and hosts only.
+// The welcome box, the kit's Panel at level 1 (O183). The Quick Test's link, development builds and hosts only.
 function Intro({ dev, host }: { readonly dev: boolean; readonly host: boolean }): ReactElement {
   const { session } = useSession();
   return (
-    <section className="sk-panel lobby-intro">
-      <h1>Seasonal Mini Games</h1>
-      <Greeting
-        name={session?.account?.displayName ?? null}
-        host={host}
-        website={session?.authMode === 'website'}
-      />
-      <ByCode />
-      {dev && host && QuickTestLink !== null ? (
-        <Suspense fallback={null}>
-          <QuickTestLink />
-        </Suspense>
-      ) : null}
-    </section>
+    <Panel className="lobby-intro" title="Seasonal Mini Games" level={1} scroll={false}>
+      <div className="lobby-intro-body">
+        <Greeting
+          name={session?.account?.displayName ?? null}
+          host={host}
+          website={session?.authMode === 'website'}
+        />
+        <ByCode />
+        {dev && host && QuickTestLink !== null ? (
+          <Suspense fallback={null}>
+            <QuickTestLink />
+          </Suspense>
+        ) : null}
+      </div>
+    </Panel>
   );
 }
 
