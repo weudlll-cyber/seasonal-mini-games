@@ -108,15 +108,10 @@ export function MatchSummary({
         code={match.code}
         host={null}
       />
-      {/* The card is the kit's `Panel` (level 1: the page's heading); its body is the grid of the summary's parts and
-          never scrolls itself, only the standings do, inside their own box (./summary.css). */}
-      <Panel
-        className="match-summary"
-        data-testid="match-summary"
-        title="Match over"
-        level={1}
-        scroll={false}
-      >
+      {/* The card is the kit's `Panel` (level 1: the page's heading); its body is the grid of the summary's parts; the standings
+          shrink and scroll inside their own box first, and only where even the rest does not fit (a 32 px root font on a
+          320 px phone) the body scrolls, so nothing is laid over the build badge (./summary.css). */}
+      <Panel className="match-summary" data-testid="match-summary" title="Match over" level={1}>
         <div className="match-summary-grid">
           {end === null ? null : (
             <p className="match-summary-end" data-testid="match-end">
