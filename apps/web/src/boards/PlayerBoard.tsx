@@ -15,62 +15,102 @@
  * Used by:        ./LeaderboardPage
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/06-data-model-api-realtime.md §2.6, §3.1
  */
-import { ActionMessage, LoadState, StepBadges, useApiGet } from '@seasonal/kit/react';
+import {
+  ActionMessage,
+  LoadState,
+  Panel,
+  Ranking,
+  StepBadges,
+  useApiGet,
+  type RankMore,
+  type RankRowBase,
+} from '@seasonal/kit/react';
 import type {
   LeaderboardPageView,
   LeaderboardPeriodView,
   LeaderboardRowView,
 } from '@smg/contracts';
-import { useEffect, useState, type ReactElement } from 'react';
+import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 
 import { api } from '../shell/http.js';
 import { hrefOf } from '../shell/router.js';
 import { useSession } from '../shell/session.js';
 import { refusalText, withGame } from './boardsText.js';
 
+// One card of the boards page: its caption is the card's visible title (the kit's Panel, G4) once rows show;
+// before that (loading, refusal, empty) the card has only a name.
+export function BoardCard(p: {
+  readonly name: string;
+  readonly title?: string;
+  readonly children: ReactNode;
+}): ReactElement {
+  return p.title === undefined ? (
+    <Panel label={p.name} scroll={false}>
+      {p.children}
+    </Panel>
+  ) : (
+    <Panel title={p.title} level={2} scroll={false}>
+      {p.children}
+    </Panel>
+  );
+}
+
+const COLUMNS = [
+  { id: 'player', head: 'Player' },
+  { id: 'points', head: 'Points' },
+  { id: 'wins', head: 'Wins' },
+  { id: 'solves', head: 'Solves' },
+  { id: 'matches', head: 'Matches' },
+];
+
+interface BoardRow extends RankRowBase {
+  readonly r: LeaderboardRowView;
+}
+
 function BoardTable(p: {
   readonly caption: string;
   readonly rows: readonly LeaderboardRowView[];
   readonly testId: string;
+  readonly more?: RankMore;
 }): ReactElement {
+  const rows: BoardRow[] = p.rows.map((r) => ({
+    key: r.displayName,
+    place: r.rank,
+    r,
+    ...(r.you ? { attrs: { className: 'round-you' } } : {}),
+  }));
+  const you = p.rows.find((r) => r.you);
   return (
-    <div className="round-table-wrap">
-      <table className="round-table" data-testid={p.testId}>
-        <caption>{p.caption}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Rank</th>
-            <th scope="col">Player</th>
-            <th scope="col">Points</th>
-            <th scope="col">Wins</th>
-            <th scope="col">Solves</th>
-            <th scope="col">Matches</th>
-          </tr>
-        </thead>
-        <tbody>
-          {p.rows.map((r) => (
-            <tr key={r.displayName} className={r.you ? 'round-you' : undefined}>
-              <td>{r.rank}</td>
-              <td>
-                <a
-                  className="player-name"
-                  title={r.displayName}
-                  href={hrefOf({ name: 'player', displayName: r.displayName })}
-                >
-                  {r.displayName}
-                </a>
-                <StepBadges steps={r.steps} />
-                {r.you ? ' (you)' : ''}
-              </td>
-              <td>{r.points}</td>
-              <td>{r.wins}</td>
-              <td>{r.solves}</td>
-              <td>{r.matches}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <BoardCard name="Players" title={p.caption}>
+      <Ranking
+        form="table"
+        label={p.caption}
+        data-testid={p.testId}
+        rows={rows}
+        {...(you === undefined ? {} : { own: you.displayName })}
+        scroll={false}
+        placeHead="Rank"
+        columns={COLUMNS}
+        {...(p.more === undefined ? {} : { more: p.more })}
+        renderCells={({ r }) => [
+          <span key="player">
+            <a
+              className="player-name"
+              title={r.displayName}
+              href={hrefOf({ name: 'player', displayName: r.displayName })}
+            >
+              {r.displayName}
+            </a>
+            <StepBadges steps={r.steps} />
+            {r.you ? ' (you)' : ''}
+          </span>,
+          r.points,
+          r.wins,
+          r.solves,
+          r.matches,
+        ]}
+      />
+    </BoardCard>
   );
 }
 
@@ -133,18 +173,22 @@ export function PlayerBoard({
 }): ReactElement {
   const { shown, error, problem, loadMore } = usePages(period.id, game);
   const around = useNeighbourhood(period.id, game);
-  if (error !== null) return <ActionMessage tone="error">{refusalText(error)}</ActionMessage>;
-  if (shown === null) return <LoadState status="loading" />;
-  if (shown.rows.length === 0) return <p data-testid="board-empty">No points on this board yet.</p>;
+  const card = (body: ReactNode): ReactElement => <BoardCard name="Players">{body}</BoardCard>;
+  if (error !== null) return card(<ActionMessage tone="error">{refusalText(error)}</ActionMessage>);
+  if (shown === null) return card(<LoadState status="loading" />);
+  if (shown.rows.length === 0)
+    return card(<p data-testid="board-empty">No points on this board yet.</p>);
   const youShown = shown.rows.some((r) => r.you);
   return (
     <div className="smg-stack">
-      <BoardTable caption={`Players — ${period.name}`} rows={shown.rows} testId="board" />
-      {shown.next === null ? null : (
-        <button type="button" className="sk-btn boards-more" onClick={loadMore}>
-          Show more
-        </button>
-      )}
+      <BoardTable
+        caption={`Players — ${period.name}`}
+        rows={shown.rows}
+        testId="board"
+        {...(shown.next === null
+          ? {}
+          : { more: { label: 'Show more', onMore: loadMore, className: 'boards-more' } })}
+      />
       {problem === null ? null : <ActionMessage tone="error">{problem}</ActionMessage>}
       {youShown || around.length === 0 ? null : (
         <BoardTable caption="Your place on this board" rows={around} testId="board-around" />

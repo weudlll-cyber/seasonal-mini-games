@@ -33,8 +33,7 @@ html[data-sk-view='desktop'] .boards-grid {
   min-width: 0;
 }
 
-.boards-page caption,
-.boards-grid caption {
+.boards-page caption {
   text-align: left;
   font-weight: var(--sk-font-weight-strong);
   padding-bottom: var(--sk-space-1);
