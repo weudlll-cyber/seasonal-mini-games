@@ -39,6 +39,7 @@ function frameOf(screen: string): string {
   if (screen.endsWith('-match-over')) return '[data-testid="match-summary"]';
   if (screen.endsWith('-lobby') || screen.endsWith('-start')) return '[data-testid="lobby"]';
   if (screen.endsWith('-boards')) return '[data-testid="leaderboard"]';
+  if (screen.endsWith('-profile')) return '[data-testid="profile"]';
   return screen.endsWith('-account') ? 'main.shell-main' : '[data-testid="match"]';
 }
 const SCREENS = readdirSync(RECORDINGS)

@@ -40,6 +40,7 @@ const RECORDED: readonly (readonly [string, string])[] = [
   ['guess-the-number-account', 'main.shell-main'],
   // Written by hand from the page's answers (apps/web/src/bench/benchBoards).
   ['guess-the-number-boards', '[data-testid="leaderboard"]'],
+  ['guess-the-number-profile', '[data-testid="profile"]'],
 ];
 
 // A round that stays as it is while the pictures are taken: no bot plays, nobody times out.
