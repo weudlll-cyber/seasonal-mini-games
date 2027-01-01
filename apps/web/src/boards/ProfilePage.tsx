@@ -17,7 +17,7 @@
  * Used by:        ../shell/AppShell
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/06-data-model-api-realtime.md §3.1
  */
-import { ActionMessage, LoadState, StepBadges, useApiGet } from '@seasonal/kit/react';
+import { ActionMessage, LoadState, Panel, StepBadges, useApiGet } from '@seasonal/kit/react';
 import type { PlayerProfileView } from '@smg/contracts';
 import type { ReactElement } from 'react';
 
@@ -50,8 +50,7 @@ function Facts({ p }: { readonly p: PlayerProfileView }): ReactElement {
 
 function Boards({ p }: { readonly p: PlayerProfileView }): ReactElement {
   return (
-    <section className="sk-panel smg-stack" aria-labelledby="profile-boards">
-      <h2 id="profile-boards">Boards</h2>
+    <Panel title="Boards" level={2} titleId="profile-boards" scroll={false}>
       {p.boards.length === 0 ? (
         <p>Not on a board yet.</p>
       ) : (
@@ -64,15 +63,14 @@ function Boards({ p }: { readonly p: PlayerProfileView }): ReactElement {
           ))}
         </ul>
       )}
-    </section>
+    </Panel>
   );
 }
 
 function Recent({ p }: { readonly p: PlayerProfileView }): ReactElement {
   const games = useGames();
   return (
-    <section className="sk-panel smg-stack" aria-labelledby="profile-recent">
-      <h2 id="profile-recent">Last rounds</h2>
+    <Panel title="Last rounds" level={2} titleId="profile-recent" scroll={false}>
       {p.recent.length === 0 ? (
         <p>No rounds yet.</p>
       ) : (
@@ -108,14 +106,13 @@ function Recent({ p }: { readonly p: PlayerProfileView }): ReactElement {
           </table>
         </div>
       )}
-    </section>
+    </Panel>
   );
 }
 
 function Adjustments({ p }: { readonly p: PlayerProfileView }): ReactElement {
   return (
-    <section className="sk-panel smg-stack" aria-labelledby="profile-adjustments">
-      <h2 id="profile-adjustments">Staff adjustments</h2>
+    <Panel title="Staff adjustments" level={2} titleId="profile-adjustments" scroll={false}>
       {p.adjustments.length === 0 ? (
         <p>No staff adjustments.</p>
       ) : (
@@ -127,7 +124,7 @@ function Adjustments({ p }: { readonly p: PlayerProfileView }): ReactElement {
           ))}
         </ul>
       )}
-    </section>
+    </Panel>
   );
 }
 
@@ -147,14 +144,21 @@ export function ProfilePage({ displayName }: { readonly displayName: string }): 
   const data = profile.value;
   return (
     <div className="smg-stack boards-page" data-testid="profile">
-      <header className="sk-panel smg-stack">
-        <h1>
-          {data.displayName}
-          <StepBadges steps={data.steps} />
-        </h1>
-        <p className="smg-muted">Member since {dateText(data.memberSince)}</p>
-        <Facts p={data} />
-      </header>
+      <Panel
+        title={
+          <>
+            {data.displayName}
+            <StepBadges steps={data.steps} />
+          </>
+        }
+        level={1}
+        scroll={false}
+      >
+        <div className="smg-stack">
+          <p className="smg-muted">Member since {dateText(data.memberSince)}</p>
+          <Facts p={data} />
+        </div>
+      </Panel>
       <Boards p={data} />
       <Recent p={data} />
       <Adjustments p={data} />
