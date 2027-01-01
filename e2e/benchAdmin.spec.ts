@@ -39,6 +39,7 @@ const FRAME = '.admin-main';
 interface Shot {
   readonly recording: { readonly state: { readonly now: number } };
   readonly box: unknown;
+  readonly text: string;
   readonly picture: Buffer;
 }
 
@@ -95,11 +96,13 @@ async function liveArea(browser: Browser, w: BenchWindow, area: string): Promise
     for (let i = 0; i < 6 && shot === null; i += 1) {
       const taken = await reading(page, area, !RECORD);
       const box = await page.locator(FRAME).boundingBox();
+      const text = await page.locator(FRAME).innerText();
       const picture = await page.screenshot({ animations: 'disabled' });
       if ((await read()) === JSON.stringify(taken) || i === 5) {
         shot = {
           recording: { version: 1, screen: area, ...taken } as unknown as Shot['recording'],
           box,
+          text,
           picture,
         };
       }
@@ -129,6 +132,7 @@ async function benchArea(
     return {
       recording: live.recording,
       box: await page.locator(FRAME).boundingBox(),
+      text: await page.locator(FRAME).innerText(),
       picture: await page.screenshot({ animations: 'disabled' }),
     };
   } finally {
@@ -158,6 +162,7 @@ for (const w of WINDOWS) {
       if (!bench.picture.equals(live.picture) || process.env['SMG_BENCH_KEEP'] === '1') {
         keepBoth(`admin-${area}`, w, live.picture, bench.picture);
       }
+      expect(bench.text, `the bench's words of ${area} are the live page's`).toEqual(live.text);
       expect(bench.box, `the bench's frame of ${area} is the live frame's box`).toEqual(live.box);
       expect(
         bench.picture.equals(live.picture),
