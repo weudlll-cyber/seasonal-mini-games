@@ -36,7 +36,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#b8b6fc1030d673672a9afac25c5a992207d38722",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#da94d66057565e479465d0c7e83d0ce1244a6744",
     "@testcontainers/postgresql": "12.2.4",
     "@types/pg": "8.23.1",
     "esbuild": "0.28.2",
