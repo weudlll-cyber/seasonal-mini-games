@@ -1,0 +1,84 @@
+/**
+ * @file   e2e/benchPictures.spec.ts
+ * @module e2e
+ * @brief  The baseline pictures: every checked-in recording drawn by the bench, in every window, theme and font size.
+ *
+ * Responsibility: for each recording under apps/web/src/bench/recordings (the screens the bench can draw), at the
+ *                 owner's four windows (1280x630 and 1279x663 at 1.5, a phone 390x844 at 3 and 412x915 at 2.625), in
+ *                 light and dark, at a root font of 16 and of 32 px: the window's picture, written to
+ *                 reports/pictures/<screen>/<window>-<theme>-<font>.png. It runs only when `SMG_PICTURES=1` (the
+ *                 workflow `pictures.yml`, which keeps the folder as its artifact); in every other run the tests
+ *                 are skipped. The pictures are the baseline the kit's steps A and B are compared against
+ *                 (docs/HOW-TO-CHECK.md "Baseline pictures").
+ * Depends on:     node:fs, node:path, @playwright/test, @seasonal/kit/testing, ./benchKit, ./testStack
+ * Spec:           docs/spec/09-testing-strategy.md §4a; kit HANDBOOK "The screen bench"
+ */
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { expect, test, type Page } from '@playwright/test';
+import { setTheme } from '@seasonal/kit/testing';
+
+import { benchFrame, context, type BenchWindow } from './benchKit.js';
+import { REPO_ROOT } from './testStack.js';
+
+const WINDOWS: readonly BenchWindow[] = [
+  { name: '1280x630@1.5', width: 1280, height: 630, scale: 1.5 },
+  { name: '1279x663@1.5', width: 1279, height: 663, scale: 1.5 },
+  { name: '390x844@3', width: 390, height: 844, scale: 3 },
+  { name: '412x915@2.625', width: 412, height: 915, scale: 2.625 },
+];
+const THEMES = ['light', 'dark'] as const;
+const FONTS = [16, 32] as const;
+
+const RECORDINGS = join(REPO_ROOT, 'apps', 'web', 'src', 'bench', 'recordings');
+const OUT = join(REPO_ROOT, 'reports', 'pictures');
+// The frame each screen is drawn in (the bench page shows it once it has mounted).
+const FRAME = '[data-testid="match"]';
+const SCREENS = readdirSync(RECORDINGS)
+  .filter((file) => file.endsWith('.json'))
+  .map((file) => file.replace(/\.json$/, ''));
+
+// What the page does when its owner sets a larger root font: the same event the kit's own fit listens for.
+async function rootFont(page: Page, px: number): Promise<void> {
+  await page.evaluate((f) => {
+    document.documentElement.style.fontSize = `${String(f)}px`;
+    document.dispatchEvent(new CustomEvent('sk-root-font', { detail: { fontSize: f } }));
+  }, px);
+  const size = page.viewportSize();
+  if (size === null) return;
+  await page.setViewportSize({ ...size, height: size.height - 1 });
+  await page.setViewportSize(size);
+  await page.waitForTimeout(1500);
+}
+
+test.skip(
+  process.env['SMG_PICTURES'] !== '1',
+  'the baseline pictures are made by the workflow pictures.yml',
+);
+test.describe.configure({ timeout: 300_000 });
+
+for (const screen of SCREENS) {
+  for (const w of WINDOWS) {
+    test(`the baseline pictures of ${screen} at ${w.name}`, async ({ browser }) => {
+      const ctx = await context(browser, w, Date.now());
+      try {
+        const page = await ctx.newPage();
+        await benchFrame(page, screen, FRAME);
+        const dir = join(OUT, screen);
+        mkdirSync(dir, { recursive: true });
+        for (const font of FONTS) {
+          if (font !== 16) await rootFont(page, font);
+          for (const theme of THEMES) {
+            await setTheme(page, theme);
+            await expect(page.locator('[data-sk-bench-error]')).toHaveCount(0);
+            const picture = await page.screenshot({ animations: 'disabled' });
+            writeFileSync(join(dir, `${w.name}-${theme}-${String(font)}.png`), picture);
+          }
+        }
+      } finally {
+        await ctx.close();
+      }
+    });
+  }
+}
