@@ -152,6 +152,7 @@ export function ProfilePage({ displayName }: { readonly displayName: string }): 
           </>
         }
         level={1}
+        titleLook="plain"
         scroll={false}
       >
         <div className="smg-stack">
