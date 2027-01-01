@@ -40,6 +40,10 @@ For the kit planner:
 - `--sk-own-top` has no way to read the held head's height (scroll-box.css:173-177).
 - `connectChat` sends the theme only on `post`, not on connect; the game puts the first-load theme in the address.
 
+## 4b. Step A of the kit's v0.70.0, today's state (branch chore/kit-0.70.0, PR #133, 2027-01-02)
+
+Swapped to the kit's blocks: head and bars (`useFocusMode`, `DockedScreen markPage`), the match standings (Ranking table), the match summary card (Panel, level 1), the boards (Panel and Ranking), the lobby's welcome box and match list (Panel), the account page's Download and Delete cards (Panel) and the player profile (Panel). The headings of these cards have the kit's caption look (the profile's name keeps `titleLook="plain"`). Stays ours, each with the need the blocks cannot meet: the waiting area card and `RoomPanel` (list area and rest, G9), `OpenMatch` and the account form cards (a form element), `ResultParts` placings (row handlers), `ClosestToWinning` (no server place, G30), the scene ranking, Mind Games standings, `OthersPanel`, `FocusPanel`, `InfoParts`, `RoundBody` cards, `NextRound`, `RoundStandings` (the scene's unit, subgrid rows, `--fit` and dialog needs, G10 to G15), the scene podium and winners (owner: narrow steps stay), the verify and proof cards (no recording: hex the recorder refuses). The screen bench has two new recordings (`guess-the-number-boards`, `guess-the-number-profile`, written by hand from the page's answers, mount `apps/web/src/bench/benchBoards.tsx`). The sonarjs gate job is out again: it ran out of its 4 GB heap on the v0.70.0 pin (BACKLOG, kit finding).
+
 ## 4a. The live layer, today's state (branch fix/live-loads)
 
 A push carries the change; a page loads only at its first load, a reconnect, a gap and its own join, leave or host action (shapes and rules: spec 06 §4.4; code: `packages/contracts/src/http/frames.ts`, `apps/server/src/round/roundPush.ts`, `apps/server/src/match/matchPush.ts`, `apps/web/src/live/heldRound.ts`, `heldMatch.ts`).

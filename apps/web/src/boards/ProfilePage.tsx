@@ -146,10 +146,10 @@ export function ProfilePage({ displayName }: { readonly displayName: string }): 
     <div className="smg-stack boards-page" data-testid="profile">
       <Panel
         title={
-          <>
+          <span className="boards-name">
             {data.displayName}
             <StepBadges steps={data.steps} />
-          </>
+          </span>
         }
         level={1}
         titleLook="plain"
