@@ -46,9 +46,33 @@ function mapKeys(value: unknown, change: (key: string) => string): unknown {
   );
 }
 
-// The props as a recording holds them, and back.
+// A string the recorder takes for a secret or an address by its shape (kit `src/testing/recording.ts`: 32 or more
+// letters, digits and `+/_=-`): a round's id, its seed, a hash. The same string gets the same stand-in, so what the
+// screen compares by these values is still equal or still different.
+const TOKEN_SHAPE = /^[A-Za-z0-9+/_=-]{32,}$/;
+
+function standIns(value: unknown, seen: Map<string, string>): unknown {
+  if (typeof value === 'string') {
+    if (!TOKEN_SHAPE.test(value)) return value;
+    const known = seen.get(value);
+    if (known !== undefined) return known;
+    const made = `value-${String(seen.size + 1)}`;
+    seen.set(value, made);
+    return made;
+  }
+  if (Array.isArray(value)) return value.map((item) => standIns(item, seen));
+  if (value === null || typeof value !== 'object') return value;
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [key, standIns(item, seen)]),
+  );
+}
+
+// The props as a recording holds them, and back (the stand-ins for long token-like values stay).
 export const scrubbed = (value: unknown): unknown =>
-  mapKeys(value, (key) => key.replace(SAFE_KEY, reversed));
+  standIns(
+    mapKeys(value, (key) => key.replace(SAFE_KEY, reversed)),
+    new Map(),
+  );
 export const unscrubbed = (value: unknown): unknown =>
   mapKeys(value, (key) => key.replace(UNSAFE_KEY, reversed));
 
