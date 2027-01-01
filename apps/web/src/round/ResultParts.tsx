@@ -79,7 +79,7 @@ const byWin = (results: readonly Result[], names: Readonly<Record<string, string
 
 // The viewer's own row carries a class and `data-sk-own`: it is the one row, which the kit holds at the edge of the
 // scroll box it stands in (under the pinned head, ./result.css `--sk-own-top`) while it is out of sight.
-export const rowAttrs = (you: boolean) => ({
+const rowAttrs = (you: boolean) => ({
   className: you ? 'round-you' : undefined,
   'data-sk-own': you ? '' : undefined,
 });
