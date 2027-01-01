@@ -88,7 +88,7 @@ function RoomLists(p: ResultProps): ReactElement {
       )}
       {/* The standings first, then the team result under them (O226, the owner's answer of 2026-12-11). */}
       <section className="room-result-more" aria-label="Match standings and team result">
-        <MatchStandings standings={p.standings} viewerKey={viewerKey} inPanel />
+        <MatchStandings standings={p.standings} viewerKey={viewerKey} />
         <Teams state={state} />
       </section>
     </>

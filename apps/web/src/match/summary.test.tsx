@@ -10,7 +10,7 @@
  *                 how many rounds were played, every player's points and wins in standings
  *                 order with grouped numbers, the teams over the match (none without teams,
  *                 O34), and links back to Play; the standings and the rest in their own parts
- *                 of a one-screen page.
+ *                 of a normal page.
  * Depends on:     vitest, @testing-library/react, @smg/contracts, ./EndMatch, ./MatchSummary
  *                 (with ../shell/http replaced)
  * Spec:           docs/spec/02-game-guess-the-number.md §2
@@ -114,9 +114,9 @@ describe('the match summary', () => {
       ' Team Summer: 2 points Team Winter: 0 points',
     );
     expect(screen.getByRole('link', { name: 'Back to Play' }).getAttribute('href')).toBe('#/');
-    // One screen: the standings in their own column, the rest beside them (./summary.css).
+    // A normal page (kit step B): not one screen; the standings in their own part, the rest beside them (./summary.css).
     const summary = screen.getByTestId('match-summary');
-    expect(summary.closest('.one-screen')).not.toBeNull();
+    expect(summary.closest('.one-screen')).toBeNull();
     const standings = summary.querySelector('.match-summary-standings');
     const side = summary.querySelector('.match-summary-side');
     expect(standings?.contains(screen.getByTestId('match-standings'))).toBe(true);

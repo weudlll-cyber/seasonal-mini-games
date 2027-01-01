@@ -9,23 +9,22 @@
  *                 result screen's standings table, ../round/MatchStandings, the viewer's line
  *                 highlighted), the team standing over the match (a team match only, O34),
  *                 and a link back to Play, under the slim result bar instead of the app header
- *                 (./ResultBar, T145). One screen without a page scrollbar at 1280 × 720
- *                 and 390 × 844 for up to 12 players: on a desktop the standings on the left
- *                 and the rounds played, the teams and the link on the right; on a phone one
- *                 column; with more players than fit, only the standings scroll, inside their
- *                 own box (./summary.css). The server gives the figures; the page renders them.
- * Depends on:     react, @smg/contracts, @smg/game-sdk (formatNumber), ../lobby/games,
+ *                 (./ResultBar, T145). A normal page (kit step B): as high as its content, the window scrolls;
+ *                 on a desktop the standings on the left and the rounds played, the teams and the link on the
+ *                 right; on a phone one column, the standings first (./summary.css). The server gives the figures; the page renders them.
+ * Depends on:     react, @seasonal/kit/react (DockedScreen), ../embed/hostFrame, @smg/contracts, @smg/game-sdk (formatNumber), ../lobby/games,
  *                 ../round/MatchStandings, ../round/ResultTeams (points), ../round/result.css, ../season/*,
  *                 ../shell/router, ./ResultBar, ./summary.css
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §12; docs/spec/03-seasonal-specials.md §5
  */
-import { Panel, SeasonIcon, useFocusMode } from '@seasonal/kit/react';
+import { DockedScreen, Panel, SeasonIcon, useFocusMode } from '@seasonal/kit/react';
 import type { MatchDetailsView, MatchEndView } from '@smg/contracts';
 import { formatNumber } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
 
 import { useBenchSummary } from '../bench/benchScreens.js';
+import { useInHostFrame } from '../embed/hostFrame.js';
 import { gameName, useGames } from '../lobby/games.js';
 import { MatchStandings } from '../round/MatchStandings.js';
 import { points } from '../round/ResultTeams.js';
@@ -96,46 +95,47 @@ export function MatchSummary({
   useBenchSummary(match);
   // The slim bar instead of the app header (T145): the kit's mark, set before the first paint (K326, K367).
   useFocusMode(true, true);
+  const inHostFrame = useInHostFrame();
   const end = match.ended;
   const rounds = end?.roundsPlayed ?? 0;
   return (
-    // `one-screen`: the shell gives the page exactly the screen's height (../shell/shell.css);
-    // `focus-mode`: the slim bar instead of the app header (T145).
-    <div className="match-summary-page one-screen focus-mode">
-      <ResultBar
-        title={match.title}
-        game={gameName(games, match.gameId)}
-        code={match.code}
-        host={null}
-      />
-      {/* The card is the kit's `Panel` (level 1: the page's heading); its body is the grid of the summary's parts; the standings
-          shrink and scroll inside their own box first, and only where even the rest does not fit (a 32 px root font on a
-          320 px phone) the body scrolls, so nothing is laid over the build badge (./summary.css). */}
-      <Panel className="match-summary" data-testid="match-summary" title="Match over" level={1}>
-        <div className="match-summary-grid">
-          {end === null ? null : (
-            <p className="match-summary-end" data-testid="match-end">
-              {endText(match.status, end)}
-            </p>
-          )}
-          <div className="match-summary-standings">
-            {/* Without an ended round there is no standing, and the table is left out. */}
-            <MatchStandings standings={match.standings} viewerKey={viewerKey} />
+    // `focus-mode`: the slim bar instead of the app header (T145). A normal page (kit step B, `otherPage`): as high as
+    // its content, the window scrolls.
+    <div className="match-summary-page focus-mode">
+      <DockedScreen withoutChat markPage={!inHostFrame} otherPage>
+        <ResultBar
+          title={match.title}
+          game={gameName(games, match.gameId)}
+          code={match.code}
+          host={null}
+        />
+        {/* The card is the kit's `Panel` (level 1: the page's heading); its body is the grid of the summary's parts (./summary.css). */}
+        <Panel className="match-summary" data-testid="match-summary" title="Match over" level={1}>
+          <div className="match-summary-grid">
+            {end === null ? null : (
+              <p className="match-summary-end" data-testid="match-end">
+                {endText(match.status, end)}
+              </p>
+            )}
+            <div className="match-summary-standings">
+              {/* Without an ended round there is no standing, and the table is left out. */}
+              <MatchStandings standings={match.standings} viewerKey={viewerKey} />
+            </div>
+            <div className="match-summary-side">
+              <p data-testid="match-rounds">
+                {formatNumber(rounds)} {rounds === 1 ? 'round' : 'rounds'} played.
+              </p>
+              <RoundWords end={end} />
+              <Teams match={match} />
+              <p>
+                <a className="sk-btn sk-btn--primary" href={hrefOf({ name: 'lobby' })}>
+                  Back to Play
+                </a>
+              </p>
+            </div>
           </div>
-          <div className="match-summary-side">
-            <p data-testid="match-rounds">
-              {formatNumber(rounds)} {rounds === 1 ? 'round' : 'rounds'} played.
-            </p>
-            <RoundWords end={end} />
-            <Teams match={match} />
-            <p>
-              <a className="sk-btn sk-btn--primary" href={hrefOf({ name: 'lobby' })}>
-                Back to Play
-              </a>
-            </p>
-          </div>
-        </div>
-      </Panel>
+        </Panel>
+      </DockedScreen>
     </div>
   );
 }

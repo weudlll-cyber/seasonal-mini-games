@@ -64,7 +64,6 @@ export function TeamBoard({
         label={caption}
         data-testid="team-board"
         rows={ranked}
-        scroll={false}
         placeHead="Rank"
         columns={COLUMNS}
         renderCells={({ r }) => [

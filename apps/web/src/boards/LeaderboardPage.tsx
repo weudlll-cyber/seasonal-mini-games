@@ -23,6 +23,7 @@ import { useState, type ReactElement } from 'react';
 import { ChoiceField } from '../components/fields.js';
 import { useGames } from '../lobby/games.js';
 import { api } from '../shell/http.js';
+import { OtherPage } from '../shell/OtherPage.js';
 import { navigate } from '../shell/router.js';
 import { refusalText } from './boardsText.js';
 import { PlayerBoard } from './PlayerBoard.js';
@@ -63,7 +64,16 @@ function Pickers(p: {
   );
 }
 
+// A normal page that scrolls as a whole (kit step B, ../shell/OtherPage).
 export function LeaderboardPage({ periodId }: { readonly periodId: string | null }): ReactElement {
+  return (
+    <OtherPage>
+      <LeaderboardBody periodId={periodId} />
+    </OtherPage>
+  );
+}
+
+function LeaderboardBody({ periodId }: { readonly periodId: string | null }): ReactElement {
   const boards = useApiGet<{ periods: LeaderboardPeriodView[] }>(api, '/leaderboards');
   // '' is the total over every game.
   const [game, setGame] = useState('');

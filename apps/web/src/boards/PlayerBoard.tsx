@@ -86,7 +86,6 @@ function BoardTable(p: {
         data-testid={p.testId}
         rows={rows}
         {...(you === undefined ? {} : { own: you.displayName })}
-        scroll={false}
         placeHead="Rank"
         columns={COLUMNS}
         {...(p.more === undefined ? {} : { more: p.more })}

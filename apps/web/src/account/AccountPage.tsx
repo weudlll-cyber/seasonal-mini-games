@@ -24,6 +24,7 @@ import { ActionMessage } from '@seasonal/kit/react';
 import { useBenchAccount } from '../bench/benchScreens.js';
 import { TextField } from '../components/fields.js';
 import { api } from '../shell/http.js';
+import { OtherPage } from '../shell/OtherPage.js';
 import { useSession } from '../shell/session.js';
 import { PASSWORD_HINT, accountError, passwordLength, passwordText } from './accountText.js';
 import { DeleteAccount } from './DeleteAccount.js';
@@ -46,7 +47,16 @@ function problem(p: Passwords): string | null {
   );
 }
 
+// A normal page that scrolls as a whole (kit step B, ../shell/OtherPage).
 export function AccountPage(): ReactElement {
+  return (
+    <OtherPage>
+      <AccountBody />
+    </OtherPage>
+  );
+}
+
+function AccountBody(): ReactElement {
   const { session } = useSession();
   useBenchAccount();
   const account = session?.account ?? null;

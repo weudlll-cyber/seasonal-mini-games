@@ -50,7 +50,6 @@ export function DeleteAccount({ displayName }: { readonly displayName: string })
       title="Delete my account"
       level={2}
       titleId="delete-account-title"
-      scroll={false}
     >
       <div className="account-form">
         {open ? (

@@ -37,13 +37,7 @@ async function download(): Promise<unknown> {
 
 export function ExportData(): ReactElement {
   return (
-    <Panel
-      className="account-card"
-      title="Download my data"
-      level={2}
-      titleId="export-data-title"
-      scroll={false}
-    >
+    <Panel className="account-card" title="Download my data" level={2} titleId="export-data-title">
       <div className="account-form">
         <p>
           A file with what this game keeps about you: your account, the matches and rounds you
