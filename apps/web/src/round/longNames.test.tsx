@@ -146,14 +146,15 @@ describe('a 30-character name, in its cells', () => {
     showWaiting(match);
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Next round');
     const [name] = expectWhole(screen.getByTestId('match-players'));
-    const parts = [...(name?.closest('li')?.children ?? [])].map((c) => c.className);
-    // The figure over the name, so no bust; the team and the connection apart (O213 M3).
-    expect(parts).toEqual([
+    const li = name?.closest('li');
+    // The figure over ONE line, so no bust: the name, the team and the connection (O213 M3).
+    expect([...(li?.children ?? [])].map((c) => c.className)).toEqual([
       'smg-member-figure',
-      'player-name',
-      'match-player-team',
-      'match-presence',
+      'smg-member-line',
     ]);
+    expect(
+      [...(li?.querySelector('.smg-member-line')?.children ?? [])].map((c) => c.className),
+    ).toEqual(['player-name', 'match-player-team', 'match-presence']);
     expect(screen.getByRole('img', { name: 'no team yet' }).className).toBe('match-player-team');
   });
 });

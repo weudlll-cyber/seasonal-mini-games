@@ -40,6 +40,10 @@ function frameOf(screen: string): string {
   if (screen.endsWith('-lobby') || screen.endsWith('-start')) return '[data-testid="lobby"]';
   if (screen.endsWith('-boards')) return '[data-testid="leaderboard"]';
   if (screen.endsWith('-profile')) return '[data-testid="profile"]';
+  if (screen.endsWith('-sign-in')) return '[data-testid="sign-in-form"]';
+  if (screen.endsWith('-register')) return '[data-testid="register-form"]';
+  if (screen.endsWith('-account-deleted')) return '[data-testid="account-deleted"]';
+  if (screen.endsWith('-verify')) return '[data-testid="verify"]';
   return screen.endsWith('-account') ? 'main.shell-main' : '[data-testid="match"]';
 }
 const SCREENS = readdirSync(RECORDINGS)

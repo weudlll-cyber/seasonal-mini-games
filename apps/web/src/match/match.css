@@ -69,62 +69,26 @@
 }
 
 /* After a round (T145): the app header hidden (`focus-mode`, ../round/focus.css), the slim
-   bar on top (./ResultBar); the result's first part one screen high under it (`--sk-result-top`
-   is everything above it: the page's padding, the bar and the gap), the page scrolling past
-   it; the next round's box and the chat in a column beside it on a desktop, under it on a
-   phone. */
+   bar on top (./ResultBar), then the result and the next round's box in one column. A normal page
+   (step B): as high as its content, the window scrolls. */
 .match-result-page {
-  --sk-result-top: calc(44px + 3 * var(--sk-space-1));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--sk-space-1);
+  gap: var(--sk-space-2);
 }
 
 .match-after {
   display: grid;
-  gap: var(--sk-space-2);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sk-space-3);
   align-items: start;
   min-width: 0;
 }
 
-/* A game whose chat is a panel (none today): the result is one screen as well (O111), the
-   page never scrolls; under the bar the result and the waiting area beside it (under it on a
-   phone) scroll as one area, holding what they place inside (the visually hidden labels). */
-.match-result-page.one-screen {
-  flex: 1;
-  min-height: 0;
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-.match-result-page.one-screen > .match-after {
-  position: relative;
-  min-height: 0;
-  overflow-y: auto;
-}
-
-html[data-sk-view='desktop'] .match-after {
-  /* 340 px and the player's bust before each name (1.5em with its gap, and a little room,
-     O212 K2), so a 24-character name stays whole beside the team and "online" (T212). */
-  grid-template-columns: minmax(0, 1fr) calc(340px + 1.75em);
-}
-
-/* Beside the result: the next round's box, then the chat in what is left of the screen,
-   so its field stays in view (night-7 review). */
-html[data-sk-view='desktop'] .match-after > .match-side {
-  max-height: calc(var(--sk-visible-height, 100dvh) - var(--sk-result-top));
-  display: flex;
-  flex-direction: column;
-  gap: var(--sk-space-2);
-}
-
+/* The match chat's own panel beside a result (a game whose chat is a panel, none today): a box of its own height. */
 html[data-sk-view='desktop'] .match-after > .match-side .round-chat {
-  flex: 1 1 auto;
   min-height: 12rem;
   height: auto;
-}
-
-html[data-sk-view='phone'] .match-result-page {
-  --sk-result-top: calc(52px + 3 * var(--sk-space-1));
 }
 
 /* The slim bar: one row of small text, at most 44 px high (on a phone two where needed, below), its facts

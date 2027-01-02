@@ -33,6 +33,11 @@ interface BenchBoardsProps {
   readonly calls: readonly { readonly path: string; readonly body: unknown }[];
 }
 
+// A page's answers, as a recording holds them.
+export interface BenchCalls {
+  readonly calls: BenchBoardsProps['calls'];
+}
+
 // The path of a call after /api/v1, query included.
 const pathOf = (input: RequestInfo | URL): string => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
@@ -53,7 +58,7 @@ function answerFrom(calls: BenchBoardsProps['calls']): void {
   };
 }
 
-function framed(
+export function framed(
   p: Omit<BenchBoardsProps, 'periodId'>,
   route: ShellRoute,
   page: ReactElement,

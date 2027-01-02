@@ -4,13 +4,11 @@
  * @brief  The lobby page (kit K127, O182 to O184): the welcome and the open matches, for a host
  *         the form that opens a match, and the kit's docked chat under them.
  *
- * Responsibility: the page's box, as high as the window leaves it, and the docked chat are
- *                 the kit's docked page (`.page-docked`, the kit's DockedScreen markPage). On a desktop (the one layout switch,
- *                 N1) the page has one column, for a host two:
- *                 the welcome over the matches, and the form beside them; each long box scrolls
- *                 inside itself, and only when its content does not fit (`overflow: auto`, never
- *                 `scroll`). Elsewhere the page's boxes stand one under the other and the area
- *                 above the chat scrolls. The welcome box is small: the kit's tokens, no empty
+ * Responsibility: a normal page (kit step B, DockedScreen `otherPage`): as high as its content, the
+ *                 window scrolls, the docked chat is the sticky strip under it. On a desktop (the one
+ *                 layout switch, N1) the page has one column, for a host two: the welcome over the
+ *                 matches, and the form beside them; no box scrolls inside itself. Elsewhere the page's
+ *                 boxes stand one under the other. The welcome box is small: the kit's tokens, no empty
  *                 space, so a match shows whole under it (O183). Colours only from the tokens.
  * Used by:        ./Lobby
  * Spec:           docs/spec/09-testing-strategy.md §4 (journey 48); DECISIONS O182, O183, O184
@@ -49,26 +47,29 @@
   min-width: 0;
 }
 
+/* A phone at a large text: the row wraps (the field under its label, Go beside it) instead of squeezing the
+   field under a target's least size (sweep, 320 px at a 32 px root font, axe target-size). */
+html[data-sk-view='phone'] .lobby-intro .smg-row {
+  flex-wrap: wrap;
+}
+
+html[data-sk-view='phone'] .lobby-intro .sk-input {
+  min-width: max(var(--sk-hit-target), 5rem);
+}
+
 /* Go keeps its whole target when the field gives way (44 px, journey 47). */
 .lobby-intro .smg-row > .sk-btn {
   flex: none;
   min-width: var(--sk-hit-target);
 }
 
-/* The form's box fills the height its column leaves down to the chat strip and scrolls only when
-   its entries do not fit (O188): the kit's panel padding and the stack's gap are narrowed to the
-   tokens the welcome box uses. The match list is the kit's Panel: its box, padding and scroll are the kit's; the
-   empty-state line has no margin of its own, so "No match is open right now" and a few matches never reach a
-   scroll bar. */
+/* The form's box is as high as its entries: the kit's panel padding and the stack's gap are narrowed to the
+   tokens the welcome box uses. The match list is the kit's Panel: its box and padding are the kit's. */
 .lobby-open {
   align-content: start;
-  min-height: 0;
-  overflow-y: auto;
   padding: var(--sk-space-2);
   /* The form's rows: a little more air than the list, still in the tokens. */
   gap: var(--sk-space-2);
-  /* A form, no list: no foot shadow (kit scroll-box.css). */
-  --sk-list-shadow-height: 0px;
 }
 
 .lobby-open h2,
@@ -95,27 +96,11 @@
   display: none;
 }
 
-/* A desktop window: the boxes in columns, each long one scrolling inside itself. */
-html[data-sk-view='desktop'] .lobby-page {
-  height: 100%;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-}
-
-/* A host has the form that opens a match in a column of its own. */
+/* A host has the form that opens a match in a column of its own on a desktop window; both columns are as
+   high as their content. */
 html[data-sk-view='desktop'] .lobby-page--host {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-html[data-sk-view='desktop'] .lobby-column {
-  min-height: 0;
-  /* The list never gets less than a heading and one match whole. */
-  grid-template-rows: auto minmax(6rem, 1fr);
-}
-
-/* The waiting page's own column of parts: the head, then the waiting area. */
-.match-side-main {
-  display: contents;
+  align-items: start;
 }
 
 /* A desktop's docked page (the lobby and a match's waiting page): the room above and under it, by the

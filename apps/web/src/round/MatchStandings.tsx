@@ -5,11 +5,10 @@
  *
  * Responsibility: the sum over the match's ended rounds as the server ranks it (02 §9), as the kit's `Ranking` table
  *                 (K323) with each player's bust before the name (O212 K2) and the viewer's line marked as the kit marks
- *                 it (`data-sk-own`: bold, with its bar, held under the head while it is out of sight, O290); nothing
+ *                 it (`data-sk-own`: bold); nothing
  *                 before the match has a standing. The places are the server's (`rank`, shared ones stay shared). The
- *                 match summary shows the same table (../match/MatchSummary). The block is the kit's scroll box where the
- *                 table is the part that scrolls, as in the match summary, and a plain box (`scroll={false}`) inside a
- *                 panel that scrolls (@smg/ui RoomPanel), so the panel is the one box that scrolls.
+ *                 match summary shows the same table (../match/MatchSummary). On every page it stands on (kit step B,
+ *                 `otherPage`) the table is a plain box: the window scrolls, nothing is held.
  * Depends on:     react, @seasonal/kit/react (Ranking), @smg/contracts (MatchStandingView),
  *                 @smg/game-sdk (formatNumber), ./PlayerName, ./ResultParts (Shortened)
  * Used by:        ./ResultScreen, ./RoomResult, ../match/MatchSummary
@@ -36,11 +35,9 @@ const COLUMNS = [
 export function MatchStandings({
   standings,
   viewerKey,
-  inPanel = false,
 }: {
   readonly standings: readonly MatchStandingView[];
   readonly viewerKey: string | null;
-  readonly inPanel?: boolean;
 }): ReactElement | null {
   if (standings.length === 0) return null;
   const rows: StandingRow[] = standings.map((s) => ({
@@ -59,7 +56,6 @@ export function MatchStandings({
         data-testid="match-standings"
         rows={rows}
         {...(viewerKey === null ? {} : { own: viewerKey })}
-        scroll={!inPanel}
         placeHead={<Shortened long="Rank" short="#" />}
         placeText={(row) => formatNumber(row.s.rank)}
         columns={COLUMNS}

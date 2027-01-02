@@ -3,35 +3,20 @@
  * @module web/round
  * @brief  The result page's parts the kit's frame does not draw: the placings table, names, hex.
  *
- * Responsibility: the platform's result is the kit's `ResultFrame` (@seasonal/kit/frames.css,
- *                 T424): its first part exactly the screen under the slim bar (T145,
- *                 `--sk-result-top`, ../match/match.css) on a desktop and a phone, with the
- *                 headline, the margin or closest miss, the proof, the game's reveal, the top
- *                 placings with the team line, "Closest to winning" or every guess in full as
- *                 its middle card (T150) and the team result and standings after it. Here:
- *                 with "All placings" open the first part grows and the page scrolls; the
- *                 placings (and the match summary's standings) as a table with fixed number
+ * Responsibility: the result page is a normal page (kit step B, ./RoomResult): one column, the window
+ *                 scrolls. Here: the placings (and the match summary's standings) as a table with fixed number
  *                 columns that fits a 390 px phone without scrolling; a player's name whole,
  *                 wrapping where it has no room, never with an ellipsis, its steps and "(you)"
  *                 going under it (./PlayerName, ./playerName.css, O214 N4); the viewer's own
  *                 line highlighted; the team result list. Colours only from the tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §9, §12
  */
-/* The platform's result is the kit's `ResultFrame` (@seasonal/kit/frames.css: the first part one
-   screen high, its grid, the headline, the middle card, the card for the rest; T424); a game's
-   own result (`ownResult`, ./resultOwn.css) keeps this grid box. */
+/* The result page's root (room result and a game's own result): one column, as high as its content. */
 .round-result {
   display: grid;
   gap: var(--sk-space-2);
   min-width: 0;
   overflow-wrap: anywhere;
-}
-
-/* Every placing shown: the part grows and its box scrolls; it is never lower than that box
-   (`--sk-result-box`, measured by the kit since v0.52.1; `--sk-result-top` is its fallback). */
-.sk-result-first:has([data-testid='all-placings'][aria-expanded='true']) {
-  height: auto;
-  min-height: var(--sk-result-box, calc(var(--sk-visible-height, 100dvh) - var(--sk-result-top)));
 }
 
 .round-placings {
@@ -49,34 +34,25 @@
   font-weight: var(--sk-font-weight-strong);
 }
 
-/* The team result and the match standings, in the frame's card for the rest, each at its own
-   height (no box that cuts a line, T150). */
-.sk-result-more h2 {
-  margin: 0;
-  font-size: var(--sk-font-size-lead);
-}
-
-/* A desktop: the kit's placings column is 20 to 28 rem wide, so the number columns stay narrow
-   (a 6.5 rem place column and two 5.25 rem ones left a name 48 px, T424): "–" and the two
-   numbers need little, and a short name with its icon and "(you)" keeps its room. */
-html[data-sk-view='desktop']
-  :is(.round-result, .sk-result)
-  .round-col-place:not(.round-result--room *) {
+/* A desktop: the number columns stay narrow ("–" and the two numbers need little), and a short name with
+   its icon and "(you)" keeps its room. */
+html[data-sk-view='desktop'] .round-result .round-col-place:not(.round-result--room *) {
   width: 3.5rem;
 }
 
-html[data-sk-view='desktop']
-  :is(.round-result, .sk-result)
-  .round-col-num:not(.round-result--room *) {
+html[data-sk-view='desktop'] .round-result .round-col-num:not(.round-result--room *) {
   width: 4.5rem;
 }
 
-html[data-sk-view='desktop'] :is(.round-result, .sk-result) .round-table td:first-child {
+html[data-sk-view='desktop'] .round-result .round-table td:first-child {
   white-space: nowrap;
 }
 
 /* A table never widens the page; with the fixed columns below it fits a 390 px phone. */
 .round-table-wrap {
+  /* The box of the screen-reader-only words in its cells (they are positioned): without it they lie outside the
+     box, beyond the window's edge, and widen the page (sweep, 320 px at a 32 px root font). */
+  position: relative;
   max-width: 100%;
   overflow-x: auto;
 }

@@ -201,7 +201,7 @@ test('journey 17: a match without teams shows no team anywhere', async ({ browse
     await expect(playerRow(p, 'bot-02')).toContainText('online', { timeout: 10_000 });
     await expect(area).not.toContainText(/team/i);
     await expect(p.page.getByRole('group', { name: 'Season team' })).toHaveCount(0);
-    await expect(playerRow(p, 'dev-player-1')).toHaveText(/^dev-player-1\s+(online|away)$/);
+    await expect(playerRow(p, 'dev-player-1')).toHaveText(/^dev-player-1\s*(online|away)$/);
     await hostMenu(p);
     await hostButton(p.page, 'Start round').click();
     await roundOpen(p.page);

@@ -23,10 +23,8 @@
   margin: 0;
 }
 
-/* The rows' air follows the screen's scale as the text does (O111), so a smaller screen shows the
-   same rows in less height. */
 .round-result--room .round-table {
-  --round-pad-block: calc(var(--fit, 1) * var(--sk-space-1));
+  --round-pad-block: var(--sk-space-1);
 }
 
 .round-result--room .round-table :is(th, td) {
@@ -42,17 +40,16 @@
   gap: 4px;
 }
 
-/* A desktop's placings box keeps a name on one line (@smg/ui KeptName): the player column takes what the others leave and
-   never less than the name's least width (its first ten characters, K177, O291); a box narrower than that is for the
-   kit's fit to answer, with a smaller scale (v0.66.2). */
-html[data-sk-view='desktop'] .room-result-placings .round-table td:has(.smg-kept-name) {
+/* The placings box keeps a name on one line (@smg/ui KeptName): the player column takes what the others leave and
+   never less than the name's least width (its first ten characters, K177, O291). */
+.room-result-placings .round-table td:has(.smg-kept-name) {
   width: 100%;
 }
 
 /* A game without best guesses lists every guess under its own heading, in the size of "Closest to winning"'s. */
 .round-result--room .round-result-all > h2 {
   margin: 0 0 var(--sk-space-1);
-  font-size: var(--sk-fit-font-size-body, var(--sk-font-size-body));
+  font-size: var(--sk-font-size-body);
 }
 
 /* Plain lists: no bullets, thin dividers between the rows; the team result's rows stand close, so four
@@ -98,10 +95,8 @@ html[data-sk-view] .round-result--room .round-closest-row .round-who {
   table-layout: auto;
 }
 
-/* A desktop's tables in the kit's small fitted size, as a phone's: in the room's narrow columns (the placings
-   at 1280 x 759) a name no longer breaks into three lines, so the floor's three rows are whole (O179, K138). */
-html[data-sk-view='desktop'] .round-result--room .round-table {
-  font-size: max(var(--sk-floor-text), var(--sk-fit-font-size-small, var(--sk-font-size-small)));
+.round-result--room .round-table {
+  font-size: var(--sk-font-size-small);
 }
 
 /* A placings box, or the standings' (1024 x 600: its box is 248 px, 216 for Seasonal Target, where "Rank", "Points" and
@@ -110,7 +105,7 @@ html[data-sk-view='desktop'] .round-result--room .round-table {
    decides, not the window's. A member's steps are part of the name's room (O246), so a table with
    them needs the wider box; else they stand on a line of their own and the first three places are
    no longer whole. */
-html[data-sk-view='desktop'] .round-result--room :is(.room-result-placings, .room-result-more) {
+.round-result--room :is(.room-result-placings, .room-result-more) {
   container-type: inline-size;
 }
 

@@ -3,40 +3,24 @@
  * @module web/round
  * @brief  "Round history" on a game's own result: a small button, its list over the page.
  *
- * Responsibility: the button at the right of the headline row; on a desktop it has the head row's
- *                 right cell, over the next-round box's column, the headline the left column, so it
- *                 lies over nothing (O186); a full target (44 px, journey 47) in the line's own
- *                 height; its list a raised surface over the page. Taken out of ./resultOwn.css
- *                 (its 300-line limit, O207). Colours only from the tokens.
+ * Responsibility: the button at the right of the headline row, a full target (44 px, journey 47) in the
+ *                 line's own height; its list a raised surface over the page. The page is one column
+ *                 (step B), so the button stands at the page's top right on every window.
+ *                 Colours only from the tokens.
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
+/* Inside the result's panel, by the panel's own padding (`--round-result-pad`, a game's panel sets it
+   with its padding), not on the panel's edge. */
 .round-result-lines {
   position: absolute;
   z-index: 2;
-  top: 0;
-  right: 0;
-}
-
-html[data-sk-view='desktop'] .round-result--own .round-result-first > * > :first-child {
-  grid-column: 1;
-}
-
-html[data-sk-view='desktop'] .round-result--own .round-result-first > .round-result-lines {
-  position: relative;
-  grid-row: 1;
-  grid-column: 2;
-  justify-self: end;
-  align-self: start;
-}
-
-html[data-sk-view='desktop'] .round-result-lines > summary {
-  margin-block: 0;
+  top: var(--round-result-pad, 0);
+  right: var(--round-result-pad, 0);
 }
 
 .round-result-lines > summary {
   min-height: var(--sk-hit-target);
-  /* Downwards only: above it is the screen's edge. */
-  margin-block: 0 -8px;
+  margin-block: 0;
   padding-inline: 0.85rem;
   font-size: var(--sk-font-size-small);
   list-style: none;
@@ -59,9 +43,4 @@ html[data-sk-view='desktop'] .round-result-lines > summary {
   border-radius: var(--sk-radius);
   background: var(--sk-color-surface);
   box-shadow: var(--sk-shadow-raised);
-}
-
-/* A phone: the button in the page's flow line. */
-html[data-sk-view='phone'] .round-result-lines > summary {
-  margin-block: 0;
 }

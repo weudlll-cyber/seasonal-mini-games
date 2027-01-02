@@ -1,173 +1,58 @@
 /*
  * @file   apps/web/src/round/resultOwn.css
  * @module web/round
- * @brief  The result of a game that draws its own first part (`ownResult`, O97, T352).
+ * @brief  The result of a game that draws its own first part (`ownResult`, O97, T352), a normal page.
  *
- * Responsibility: the owner's reference of 2026-11-15 (MG-N8). A desktop: one grid filling the
- *                 height the page leaves (scrolling only where the smallest scale does not fit):
- *                 the headline over the left column, "Round history" (./resultLines.css) in the
- *                 head row's right cell (O186); left the game's winners and cards, then the
- *                 standings in as many columns as the width holds (O213 M6), taking the rest,
- *                 never lower than their head and first three places (K138, @smg/ui RoomPanel
- *                 `floor`), scrolling inside where they do not fit, under their opaque head with
- *                 the viewer's own row held at the box's edge by the kit while out of sight (O229); right,
- *                 376 px, the next-round box.
- *                 What both views share stands without a view; the desktop's under its view mark here,
- *                 the phone's in ./resultOwnPhone.css, so neither undoes the other. The viewer's row in
- *                 amber, AA (T362).
+ * Responsibility: kit step B. One column on every window, as high as its content, in the page's order: the
+ *                 game's winners and cards (with "Round history", ./resultLines.css, at the headline's right),
+ *                 the next-round box, then the standings, the first places first (O213 M6: on a wide window in
+ *                 as many columns as the width holds). The window scrolls; nothing is fitted, held or scrolling
+ *                 inside itself. The viewer's row in amber, AA (T362).
  * Spec:           docs/spec/02e-game-mind-games.md §9, §11
  */
 .round-result--own {
   --own-amber: var(--art-8a5a00);
   position: relative;
-  min-height: 0;
-  display: grid;
-}
-
-html[data-sk-view='desktop'] .round-result--own {
-  /* The reference's right column: 340 px of content and its padding (T366). */
-  grid-template-columns: minmax(0, 1fr) 376px;
-  /* The standings are never lower than their head and first three places (@smg/ui RoomPanel `floor`). */
-  grid-template-rows: auto auto auto minmax(min-content, 1fr);
-  /* The screen's scale (`--fit`, the kit's `useFitScale`, O111): 1 where the grid has the room. */
-  gap: calc(var(--fit, 1) * 14px) calc(var(--fit, 1) * 20px);
-  /* Where even the smallest scale does not fit (a 32 px root font), the kit marks this fitted root
-     `data-sk-fit="scroll"` and it scrolls as a whole, with its thin scrollbar (fit.css). */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sk-space-3);
 }
 
 :root[data-theme='dark'] .round-result--own {
   --own-amber: var(--art-ffd27a);
 }
 
-/* The game's part is no box of its own: its children are this grid's items. */
 .round-result--own .round-result-first {
-  display: contents;
-}
-
-.round-result--own .round-result-first > * > :first-child {
-  grid-row: 1;
-  grid-column: 1 / -1;
-  margin-bottom: 2px;
-}
-
-.round-result--own .round-result-first > * > :nth-child(2) {
-  grid-row: 2;
-  grid-column: 1;
-}
-
-.round-result--own .round-result-first > * > :nth-child(3) {
-  grid-row: 3;
-  grid-column: 1;
-}
-
-/* The standings' wrapper is no box: it hears their floor move (./ResultScreen). */
-.round-own-standings {
-  display: contents;
-}
-
-html[data-sk-view='desktop'] .round-result--own .round-standings {
-  grid-row: 4;
-  grid-column: 1;
-}
-
-html[data-sk-view='desktop'] .round-result--own > .next-round {
-  grid-row: 2 / 5;
-  grid-column: 2;
-}
-
-/* While the screen is fitted, the next-round box fills its cells and never sets their height (size containment):
-   the rows are the game's reveal's and the standings' floor, and its pre-picks scroll inside it (O221). Where the
-   kit marks the root `data-sk-fit="scroll"` the root scrolls as a whole and every pre-pick row shows: the box is
-   as high as its rows. */
-html[data-sk-view='desktop'] .round-result--own:not([data-sk-fit='scroll']) > .next-round {
-  contain: size;
-}
-
-/* The fit's fixed parts on a desktop (./ResultScreen): a hidden box, the rows of the reveal (the headline,
-   the winners, the cards), and the standings, which state their floor in rows (@smg/ui RoomPanel `floor`): they
-   scroll in their cell, so the kit counts the floor and never the hidden rows. */
-.round-own-rows {
-  grid-row: 1 / 4;
-  grid-column: 1;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-/* The panels: the surface, a hairline, the reference's radius. */
-.round-standings,
-.round-result--own > .next-round {
-  min-height: 0;
-  border: 1px solid var(--sk-color-border);
-  border-radius: 18px;
-  background: color-mix(in srgb, var(--sk-color-surface) 72%, transparent);
-}
-
-/* The panel (./RoundStandings, @smg/ui RoomPanel): the shell keeps the padding and the head, its body scrolls with the rows
-   (the kit's scroll box). A desktop (the reference
-   composition, N1): 10 px above and below (O207), at the screen's scale like the rest of this grid
-   (`--fit`, O221). */
-.round-standings {
-  position: relative;
-}
-
-html[data-sk-view='desktop'] .round-standings {
-  padding: calc(var(--fit, 1) * 10px) 18px;
-}
-
-.round-standings-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--sk-space-2);
-}
-
-html[data-sk-view='desktop'] .round-standings-head {
-  padding: 0 0 6px;
-}
-
-.round-standings-head h2 {
-  margin: 0;
-  font-size: var(--sk-font-size-body);
-}
-
-/* The count is one phrase: the heading beside it wraps first ("22 player / s" at a 32 px root font on a phone). */
-.round-standings-head span {
-  flex: none;
-  font-size: var(--sk-font-size-small);
-  white-space: nowrap;
+  min-width: 0;
 }
 
 .round-standings-rows {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   column-gap: 28px;
   margin: 0;
   padding: 0;
   list-style: none;
+  /* The list in the rows' text size, so its width is measured in that text (the query below). */
+  container-type: inline-size;
+  font-size: var(--sk-font-size-small);
 }
 
 /* As many columns as the box's width holds (O213 M6), each at least wide enough for a name of the longest
-   length whole beside its place and numbers (21 rem), filled row by row, so the places read across; the
-   rest scrolls in the box. */
+   length whole beside its place and numbers (21 rem), filled row by row, so the places read across. */
 html[data-sk-view='desktop'] .round-standings-rows {
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  font-size: var(--sk-font-size-body);
 }
 
 .round-standing {
   min-width: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin: 0;
-}
-
-.round-standing {
+  padding: 5px 4px;
   border-top: 1px solid var(--sk-color-border);
-}
-
-/* The desktop's rows, 5 px above and below (T367) at the screen's scale. */
-html[data-sk-view='desktop'] .round-standing {
-  padding: calc(var(--fit, 1) * 5px) 8px;
-  font-size: var(--sk-font-size-body);
 }
 
 .round-standing-place {
@@ -176,17 +61,20 @@ html[data-sk-view='desktop'] .round-standing {
   color: var(--sk-color-text-muted);
 }
 
-/* The name's room: whole, wrapping on a phone (O214 N4), one line on a desktop (./playerName.css). */
+/* The name's room: whole, wrapping (O214 N4); it keeps its bust and first ten characters (@smg/ui KeptName)
+   and never lies under the numbers. */
 .round-standing-name {
   flex: 1;
-  min-width: 0;
+  min-width: min-content;
   white-space: normal;
   overflow-wrap: break-word;
 }
 
-/* A number never breaks inside ("+1" stays one word). */
+/* A number never breaks inside ("+1" stays one word), in widths of the row's own text, at the row's end. */
 .round-standing-round {
   flex: none;
+  width: 2.15em;
+  margin-inline-start: auto;
   color: var(--sk-color-text-muted);
   text-align: right;
   white-space: nowrap;
@@ -194,17 +82,32 @@ html[data-sk-view='desktop'] .round-standing {
 
 .round-standing-total {
   flex: none;
+  width: 1.86em;
   font-weight: var(--sk-font-weight-strong);
   text-align: right;
   white-space: nowrap;
 }
 
-html[data-sk-view='desktop'] .round-standing-round {
-  width: 44px;
+/* Where a row lacks the room for its place, a kept name (about 7.5 of its text's em with the bust) and both
+   numbers with their gaps (a 32 px root font), every row has two lines alike: the place and the name, then both
+   numbers at the row's end. */
+@container (width < calc(52px + 12em)) {
+  .round-standing-name {
+    flex-basis: calc(100% - 32px);
+  }
 }
 
-html[data-sk-view='desktop'] .round-standing-total {
-  width: 36px;
+/* Under that, a 320 px phone at a 32 px root font: the box has no room for the ten characters either, so the name
+   gives them up and ends in its ellipsis; the page never widens (sweep). */
+@container (width < 9em) {
+  .round-standing-name {
+    min-width: 0;
+  }
+
+  .round-standing-name .smg-kept-name {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* The viewer: bold amber, the place and the round too. */

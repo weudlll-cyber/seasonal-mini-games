@@ -23,6 +23,7 @@ import type { ReactElement } from 'react';
 
 import { gameName, useGames } from '../lobby/games.js';
 import { api } from '../shell/http.js';
+import { OtherPage } from '../shell/OtherPage.js';
 import { hrefOf } from '../shell/router.js';
 import { dateText, deltaText, placeText, pointsText, refusalText } from './boardsText.js';
 import '../round/result.css';
@@ -128,7 +129,16 @@ function Adjustments({ p }: { readonly p: PlayerProfileView }): ReactElement {
   );
 }
 
+// A normal page that scrolls as a whole (kit step B, ../shell/OtherPage).
 export function ProfilePage({ displayName }: { readonly displayName: string }): ReactElement {
+  return (
+    <OtherPage>
+      <ProfileBody displayName={displayName} />
+    </OtherPage>
+  );
+}
+
+function ProfileBody({ displayName }: { readonly displayName: string }): ReactElement {
   const path = `/players/${encodeURIComponent(displayName)}`;
   const profile = useApiGet<PlayerProfileView>(api, path);
   if (profile.kind === 'failed' && profile.error.status === 404) {
@@ -153,7 +163,6 @@ export function ProfilePage({ displayName }: { readonly displayName: string }): 
         }
         level={1}
         titleLook="plain"
-        scroll={false}
       >
         <div className="smg-stack">
           <p className="smg-muted">Member since {dateText(data.memberSince)}</p>

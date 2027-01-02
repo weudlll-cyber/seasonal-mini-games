@@ -168,7 +168,12 @@ describe('the players as figures in their teams (O213 M3)', () => {
     expect(teams.map((t) => t?.textContent.trim())).toEqual(['', '', '–']);
     const presence = rows.map((li) => li.querySelector('.match-presence'));
     expect(presence.map((p) => p?.getAttribute('data-online'))).toEqual(['false', 'true', 'true']);
-    expect(presence.every((p) => p?.querySelector('.match-dot[aria-hidden="true"]'))).toBe(true);
+    // The dot alone is seen; the word stays for a screen reader (step B, 2027-01-01).
+    expect(
+      presence.map(
+        (p) => p?.querySelector('.match-dot[aria-hidden]')?.nextElementSibling?.textContent,
+      ),
+    ).toEqual(['away', 'online', 'online']);
   });
 
   it('stand in the game’s room before the round, beside a result frameless', () => {
@@ -202,9 +207,13 @@ describe('a match without teams (O34)', () => {
     const list = screen.getByTestId('match-players');
     expect(list.querySelectorAll('[data-group-key]')).toHaveLength(1);
     const rows = [...list.querySelectorAll('li')];
-    // The figure, the name, the connection.
-    expect(rows.map((li) => li.children.length)).toEqual([3, 3, 3]);
-    expect(rows[1]?.textContent.replace(/\s+/g, ' ').trim()).toBe('Anna away');
+    // The figure, then one line: the name, the connection.
+    expect(rows.map((li) => li.children.length)).toEqual([2, 2, 2]);
+    expect(rows.map((li) => li.querySelector('.smg-member-line')?.children.length)).toEqual([
+      2, 2, 2,
+    ]);
+    expect(rows[1]?.querySelector('.player-name')?.textContent).toBe('Anna');
+    expect(rows[1]?.querySelector('.sk-visually-hidden')?.textContent).toBe('away');
   });
 });
 

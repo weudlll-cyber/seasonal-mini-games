@@ -1,7 +1,7 @@
 /*
  * @file   apps/web/src/match/nextRound.css
  * @module web/match
- * @brief  The next round's box under a game's own result on the docked page (./NextRound, O97).
+ * @brief  The next round's box under a game's own result on the result page (./NextRound, O97).
  *
  * Responsibility: the box's column, its row with the countdown and the host's Start now, the bar and the
  *                 game's panel under them; split from ./docked.css (the page around the dock) by
@@ -10,20 +10,15 @@
  */
 /* The next round's box under a game's own result (./NextRound, the reference of MG-N8): a
    column, one row with "Round 3 in 0:11" and the host's Start now, the 6 px bar, then the
-   game's panel (the pre-picks) filling the rest. */
+   game's panel (the pre-picks), each as high as its content. */
 .next-round {
   display: flex;
   flex-direction: column;
-  gap: calc(var(--fit, 1) * 12px);
-  padding: calc(var(--fit, 1) * 16px) 18px;
-  overflow: hidden;
-}
-
-/* The game's panel fills the rest. Without one (a spectator, the last round) the bar is the last
-   part and keeps its 6 px: it filled the box as a large oval (round 22). */
-.next-round > :last-child:not(.next-round-bar) {
-  flex: 1;
-  min-height: 0;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--sk-color-border);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--sk-color-surface) 72%, transparent);
 }
 
 .next-round-row {
@@ -36,20 +31,15 @@
 
 .next-round-when {
   margin: 0;
-  font-size: var(--sk-fit-font-size-lead, var(--sk-font-size-lead));
+  font-size: var(--sk-font-size-lead);
   font-weight: var(--sk-font-weight-strong);
 }
 
 /* The accent blue of the round's winter and the focus ring, with dark text (8.4:1). */
 .next-round-start {
-  /* A full target that takes the screen's scale only in the room it asks for (journey 47), and
-     never more than the box's own gap above and below (6 px at the full scale): it reached 9 px
-     into the 7 px gap at the scale floor and lay over the countdown bar (O191). */
+  /* A full target (journey 47), pulled into the box's gap above and below so the row keeps its height. */
   min-height: var(--sk-hit-target);
-  margin-block: max(
-    calc(var(--fit, 1) * -6px),
-    min(0px, calc((var(--fit, 1) - 1) * var(--sk-hit-target) / 2))
-  );
+  margin-block: -6px;
   border-color: transparent;
   border-radius: 999px;
   background: var(--sk-color-accent);

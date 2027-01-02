@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "screen": "account-deleted",
+  "props": {
+    "noisses": {
+      "signedIn": false,
+      "kind": null,
+      "account": null,
+      "permissions": [],
+      "csrfnekoT": null,
+      "authMode": "local",
+      "signInPath": null
+    }
+  },
+  "state": {
+    "now": 1798808219434.5
+  }
+}

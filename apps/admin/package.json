@@ -10,7 +10,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
-    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#b8b6fc1030d673672a9afac25c5a992207d38722",
+    "@seasonal/kit": "github:weudlll-cyber/seasonal-kit#28e1457948d9c3df9db4876c0312cb80f9480d82",
     "@smg/contracts": "workspace:*",
     "@smg/game-sdk": "workspace:*",
     "@smg/ui": "workspace:*",

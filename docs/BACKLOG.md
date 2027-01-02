@@ -160,6 +160,14 @@ Report: docs/audit/SIMPLER-2026-12-25.md on branch audit/simpler-2026-12-25 (2e4
 
 - Settings: since fix/settings-defaults-validation, a settings document whose stored defaults already fail the game's own rule refuses every further save until that field is fixed (the refusal names the field). Nobody has checked whether any stored document is in that state.
 
+## Open after step B (2027-01-02)
+
+- "+1 each" for the winners of a round: the Mind Games winners table shows the "+N more" pill; the wording and whether every winner gets its own "+1" line is not decided (the pill itself no longer breaks at a 32 px root font, `winners.css`).
+- The shell `<h1>` ("Leaderboard") breaks mid-word at a 32 px root font on a 390 px phone; it has no smaller size in the kit.
+- The room-result tables keep the small bust beside the name; the waiting room shows the player as a figure with one line below. Whether the tables should too is the owner's call.
+- Kit finding, Sweep axe `target-size` (run 53220365066; measured 2027-01-02 in a real page): on an other page the kit's chat strip (`.sk-chat-dock`, `position: sticky; bottom: 0`, 54 px high on a phone, 110 px at 1280) lies over the page's last 54 px at scroll 0. It covers `.round-log-all` (Safecracker result, 390x844, strip 790-844, button 779.7-823.7, its centre under the strip), `.round-all-placings` (Bomb Defusal result, 320x568, strip 514-568, button 536.2-580.2) and `.mg-prefs-round select` (Mind Games waiting, 1280x759 at 32 px, strip 649-759, two selects at 648.3-692.3). Every one is 44 px high and scrolls clear of the strip; axe at the foot of the page finds nothing. Nothing of ours is built; the kit reserves the strip's height at an other page's foot in v0.71.0.
+- Browsers journeys 12 and 19 in WebKit (run 53223542471): after the window goes from 1280 to 390 px the summary's scroll width is 421/428 px. Locally in WebKit the summary opened at 390 px is exactly 390 wide (no element reaches past it), and a plain page (the lobby) stays at the wide layout width after the same resize, so the cause is not proven to be an element; `e2e/pageScroll.ts` now names the elements that reach past the window when the check fails.
+
 ## Later games (roadmap only, DECISIONS O2)
 
 [GAME-IDEAS.md](GAME-IDEAS.md).

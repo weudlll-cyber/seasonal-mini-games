@@ -22,11 +22,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
 
 import { WIDE } from './guessGames.js';
+import { noSideways } from './pageScroll.js';
 import {
   abortMatch,
   call,
   closeAll,
-  fitsScreen,
   hostButton,
   hostMenu,
   hostRound,
@@ -37,13 +37,15 @@ import {
   search,
 } from './play.js';
 
-// The summary fits one screen at both sizes, the standings scrolling inside their own box.
+// The summary is a normal page at both sizes: it never scrolls sideways and its last link is reachable.
 async function summaryFits(page: Page): Promise<void> {
   for (const size of [WIDE, PHONE]) {
     await page.setViewportSize(size);
     await expect(page.getByTestId('match-summary')).toBeVisible();
-    await fitsScreen(page);
-    await expect(page.getByRole('link', { name: 'Back to Play' })).toBeInViewport();
+    await noSideways(page, 'the summary');
+    const back = page.getByRole('link', { name: 'Back to Play' });
+    await back.scrollIntoViewIfNeeded();
+    await expect(back).toBeInViewport();
   }
 }
 
@@ -115,18 +117,15 @@ async function chatApart(page: Page): Promise<void> {
   await expect(page.getByTestId('round-chat')).toHaveCount(0);
   const dock = page.getByTestId('chat-dock');
   await expect(dock).toBeVisible();
-  // The waiting area's visible foot: in the result room it scrolls inside its box (O209), so its
-  // own box can reach past what shows; each box round it that clips or scrolls cuts it there.
-  const foot = await waiting.evaluate((area) => {
-    let bottom = area.getBoundingClientRect().bottom;
-    for (let e = area.parentElement; e !== null; e = e.parentElement) {
-      if (getComputedStyle(e).overflowY !== 'visible')
-        bottom = Math.min(bottom, e.getBoundingClientRect().bottom);
-    }
-    return bottom;
+  // The page scrolls (step B): the waiting area's foot, scrolled to, lies above the chat's strip.
+  await waiting.scrollIntoViewIfNeeded();
+  await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
   });
+  const foot = (await waiting.boundingBox())?.y ?? 0;
+  const bottom = foot + ((await waiting.boundingBox())?.height ?? 0);
   const d = await dock.boundingBox();
-  expect(d?.y ?? 0, 'the chat under the waiting area').toBeGreaterThanOrEqual(foot - 1);
+  expect(d?.y ?? 0, 'the chat under the waiting area').toBeGreaterThanOrEqual(bottom - 1);
 }
 
 test('journey 12: the Quick Test through the lobby, two rounds, End match and the summary', async ({

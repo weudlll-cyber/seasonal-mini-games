@@ -41,6 +41,7 @@ import {
   roundIdOf,
   startRound,
 } from './mindGames.js';
+import { noSideways } from './pageScroll.js';
 import {
   abortMatch,
   call,
@@ -187,7 +188,8 @@ async function dockedChat(page: Page): Promise<void> {
 async function result(p: Person): Promise<void> {
   await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 20_000 });
   await expect(p.page.getByTestId('chat-dock').getByRole('textbox')).toHaveValue(DRAFT);
-  await fitsScreen(p.page);
+  // The result is a normal page (step B): it scrolls, and never sideways.
+  await noSideways(p.page, 'the result');
   await expect(p.page.getByTestId('result-title')).toHaveText(/ wins?!$/);
   await expect(p.page.getByTestId('result-line')).toHaveText(
     /^Least chosen season · \d+ of \d+ chose · \d+ made no choice$/,

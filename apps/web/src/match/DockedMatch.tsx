@@ -2,16 +2,15 @@
  * @file   apps/web/src/match/DockedMatch.tsx
  * @module web/match
  * @brief  The match page of a game that docks its chat (`meta.chatDock` 'below', O97): the
- *         round view or the result above, the chat under it, one screen.
+ *         round view, the result or the waiting page above, the chat under it.
  *
- * Responsibility: before the first round and while the next is set up (`phase` 'waiting', O189) the
- *                 same dock under the waiting page, which keeps the app header (the page box
- *                 `.page-docked`, not the focus mode), so the chat is
- *                 one mounted room from the waiting page into the round. From the countdown through the result and the pause to the next round, one
- *                 box in focus mode (the app header hidden, ../round/focus.css) a screen high:
- *                 what the match page shows now (the round view, "Loading the round…", the
- *                 result with the next round's box) on top, taking the height the chat leaves,
- *                 and the docked chat under it: the kit's `DockedScreen` (its strip on a
+ * Responsibility: kit step B. The running round (`phase` 'live', 'loading') is one screen in focus mode (the app
+ *                 header hidden, ../round/focus.css): the round view on top, taking the height the chat leaves.
+ *                 Every other page, the waiting page (`phase` 'waiting', O189, with the app header, the page box
+ *                 `.page-docked`) and the result with the pause (`phase` 'after', in focus mode), is a normal
+ *                 page (`otherPage`): as high as its content, the window scrolls, the chat's strip sticks at the
+ *                 window's foot. The chat stays one mounted room from the waiting page into the round. The
+ *                 docked chat under the page is: the kit's `DockedScreen` (its strip on a
  *                 desktop; on a phone its bar with the sheet, the page the visible viewport's
  *                 height, `--sk-visible-height`, so the bar stays above the on-screen keyboard,
  *                 MG-N8, T364). The chat keeps its place in this box whatever is above it, so it
@@ -43,6 +42,13 @@ import { SharedCallContext } from './sharedCall.js';
 import '@seasonal/kit/dock.css';
 import '@seasonal/kit/call.css';
 import './docked.css';
+
+// The waiting page keeps the app header: the page box of the lobby, not the focus mode. The result has the slim
+// bar instead of it and is as high as its content; the round is one screen.
+function pageClass(phase: 'live' | 'loading' | 'after' | 'waiting'): string {
+  if (phase === 'waiting') return 'page-docked';
+  return phase === 'after' ? 'match-docked focus-mode' : 'match-docked one-screen focus-mode';
+}
 
 export function DockedMatch(p: {
   readonly phase: 'live' | 'loading' | 'after' | 'waiting';
@@ -81,17 +87,15 @@ export function DockedMatch(p: {
   // Only the form 'field' has a field in its bar, so only then the room offers its writer (and
   // hides its own in the open sheet, ../chat/ChatRoom).
   const offers = p.chat !== null && p.bar === 'field';
+  // Every page but the running round is a normal page that scrolls as a whole (step B): the window scrolls, the chat's
+  // strip is held at its foot, nothing inside is fitted or scrolls of its own.
+  const other = p.phase === 'waiting' || p.phase === 'after';
   // One tree with and without a chat: what is shown above keeps its state (an open panel) when
   // the chat's settings arrive after it.
   return (
-    <div
-      // The waiting page keeps the app header: the page box of the lobby, not the focus mode.
-      className={p.phase === 'waiting' ? 'page-docked' : 'match-docked one-screen focus-mode'}
-      data-testid="match"
-      data-phase={p.phase}
-    >
+    <div className={pageClass(p.phase)} data-testid="match" data-phase={p.phase}>
       <ChatComposerSlot.Provider value={offers ? setComposer : null}>
-        <DockedScreen {...dock} markPage={!inHostFrame}>
+        <DockedScreen {...dock} markPage={!inHostFrame} otherPage={other}>
           <SharedCallContext.Provider value={call}>{p.children}</SharedCallContext.Provider>
         </DockedScreen>
       </ChatComposerSlot.Provider>

@@ -41,6 +41,10 @@ const RECORDED: readonly (readonly [string, string])[] = [
   // Written by hand from the page's answers (apps/web/src/bench/benchBoards).
   ['guess-the-number-boards', '[data-testid="leaderboard"]'],
   ['guess-the-number-profile', '[data-testid="profile"]'],
+  ['guess-the-number-sign-in', '[data-testid="sign-in-form"]'],
+  ['guess-the-number-register', '[data-testid="register-form"]'],
+  ['guess-the-number-account-deleted', '[data-testid="account-deleted"]'],
+  ['guess-the-number-verify', '[data-testid="verify"]'],
 ];
 
 // A round that stays as it is while the pictures are taken: no bot plays, nobody times out.

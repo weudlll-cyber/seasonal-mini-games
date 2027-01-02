@@ -18,6 +18,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { PHONE } from '@seasonal/kit/testing';
 
 import { mindQuickTest, startRound } from './mindGames.js';
+import { noSideways } from './pageScroll.js';
 import { abortMatch, closeAll, person, roundOpen } from './play.js';
 
 // Every box that scrolls now (its content taller than it and its overflow scrolling).
@@ -99,11 +100,12 @@ test('journey 43: a phone has one scrolling area above the chat bar', async ({ b
     await expect(p.page.getByTestId('chat-bar')).toHaveAttribute('aria-expanded', 'false');
     await expect(p.page.getByTestId('chat-bar')).toContainText('sent from the bar');
     await expect(p.page.getByTestId('result')).toBeVisible({ timeout: 60_000 });
-    await oneScreen(p.page, 'the result');
+    // The result is a normal page (step B): the window scrolls, never sideways, to a last row above the bar.
+    await noSideways(p.page, 'the result');
     for (const id of ['winners', 'series-countdown']) await clearOfBar(p.page, id);
-    await expect(p.page.locator('.round-standing[data-sk-own]')).toHaveCount(1);
-    await p.page.locator('.sk-docked-main').evaluate((m) => {
-      m.scrollTop = m.scrollHeight;
+    await expect(p.page.locator('.round-standing[data-own="true"]')).toHaveCount(1);
+    await p.page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
     });
     const last = await p.page.locator('.round-standing').last().boundingBox();
     const { barTop } = await edges(p.page);

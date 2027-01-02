@@ -4,8 +4,9 @@
  * @brief  The boards' layout: player and team boards side by side, profile facts, the proof.
  *
  * Responsibility: on wide screens the team board stands beside the player board, on a phone
- *                 below it; tables (../round/result.css) scroll inside their panel, never the
- *                 page; the profile's numbers as a grid of facts; the verification page's
+ *                 below it; the leaderboard and the profile are normal pages (kit step B,
+ *                 ../shell/OtherPage): as high as their content, the window scrolls, a table is a plain box in
+ *                 its panel (./boards.css, ../round/result.css); the profile's numbers as a grid of facts; the verification page's
  *                 check line in the success or danger text colour, the guesses in a list that
  *                 scrolls inside itself, and long hex values that wrap. Colours only from
  *                 @smg/ui tokens; text keeps 4.5:1 in both themes.
@@ -101,16 +102,10 @@ html[data-sk-view='desktop'] .boards-grid {
   font-size: var(--sk-font-size-small);
 }
 
-/* The accepted guesses scroll inside their panel; the header row stays in view. */
+/* The accepted guesses run down the page (the window scrolls); only a table wider than the window
+   scrolls sideways inside its own box, so the page itself never does. */
 .boards-scroll {
-  max-height: 24rem;
-  overflow: auto;
-}
-
-.boards-scroll th {
-  position: sticky;
-  top: 0;
-  background: var(--sk-color-surface);
+  overflow-x: auto;
 }
 
 .boards-json {
