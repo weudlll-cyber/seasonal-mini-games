@@ -11,9 +11,21 @@
 import { expect, type Page } from '@playwright/test';
 
 export async function noSideways(page: Page, where = 'the page'): Promise<void> {
-  const [width, inner] = await page.evaluate(() => [
-    document.scrollingElement?.scrollWidth ?? 0,
-    document.documentElement.clientWidth,
-  ]);
-  expect(width, `${where} does not scroll sideways`).toBeLessThanOrEqual(inner);
+  const { width, inner, wide } = await page.evaluate(() => {
+    const client = document.documentElement.clientWidth;
+    // The elements that reach past the window (page coordinates), widest first: what a failure names.
+    const reaching = [...document.querySelectorAll('body *')]
+      .map((el) => ({ el, right: el.getBoundingClientRect().right + scrollX }))
+      .filter(({ right }) => right > client + 0.5)
+      .sort((a, b) => b.right - a.right)
+      .slice(0, 6)
+      .map(
+        ({ el, right }) =>
+          `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''} right ${String(Math.round(right))}`,
+      );
+    return { width: document.scrollingElement?.scrollWidth ?? 0, inner: client, wide: reaching };
+  });
+  expect(width, `${where} does not scroll sideways (wide: ${wide.join('; ')})`).toBeLessThanOrEqual(
+    inner,
+  );
 }
