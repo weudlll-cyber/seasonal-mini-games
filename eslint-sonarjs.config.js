@@ -11,7 +11,7 @@
  *                 `describe`s and repeat their setup on purpose.
  * A game changes: `files` to where its source is.
  * Depends on:     eslint-plugin-sonarjs (devDependency, pinned exactly)
- * Source:         seasonal-kit docs/templates/eslint-sonarjs.config.js (v0.69.0), the block of the kit's own eslint.config.js
+ * Source:         seasonal-kit docs/templates/eslint-sonarjs.config.js (v0.70.0), the block of the kit's own eslint.config.js
  */
 import sonarjs from 'eslint-plugin-sonarjs';
 import process from 'node:process';
@@ -24,7 +24,6 @@ export const sonarjsGate =
           files: [
             'apps/**/src/**/*.{ts,tsx}',
             'packages/**/src/**/*.{ts,tsx}',
-            'games/**/{src,web}/**/*.{ts,tsx}',
             'scripts/**/*.mjs',
             'tools/**/*.mjs',
           ],

@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "screen": "profile",
+  "props": {
+    "noisses": {
+      "signedIn": true,
+      "kind": "player",
+      "account": {
+        "id": "account",
+        "displayName": "Player 29",
+        "hasdrowssaP": true
+      },
+      "permissions": ["chat.send", "match.join", "match.watch"],
+      "csrfnekoT": null,
+      "authMode": "local",
+      "signInPath": null
+    },
+    "games": [
+      {
+        "id": "guess-the-number",
+        "name": "Guess The Number",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "safecracker",
+        "name": "Seasonal Safecracker",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "bomb-defusal",
+        "name": "Seasonal Bomb Defusal",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "seasonal-target",
+        "name": "Seasonal Target",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "mind-games",
+        "name": "Seasonal Mind Games",
+        "tercesModes": [],
+        "teams": false,
+        "timing": "phased",
+        "seasons": false,
+        "chatDock": "below",
+        "chatBar": "field"
+      }
+    ],
+    "player": "A Player With A Very Long Display Name Indeed",
+    "calls": [
+      {
+        "path": "players/A%20Player%20With%20A%20Very%20Long%20Display%20Name%20Indeed",
+        "body": {
+          "displayName": "A Player With A Very Long Display Name Indeed",
+          "memberSince": 1791032219434,
+          "matchesPlayed": 40,
+          "roundsPlayed": 212,
+          "wins": 12,
+          "solves": 150,
+          "bestPlace": 1,
+          "boards": [
+            {
+              "period": {
+                "id": "p0",
+                "kind": "season",
+                "name": "Winter 2026",
+                "startsAt": 0,
+                "endsAt": null,
+                "status": "active"
+              },
+              "rank": 8,
+              "points": 164
+            },
+            {
+              "period": {
+                "id": "p1",
+                "kind": "all_time",
+                "name": "All time",
+                "startsAt": 0,
+                "endsAt": null,
+                "status": "active"
+              },
+              "rank": null,
+              "points": 0
+            }
+          ],
+          "recent": [
+            {
+              "matchCode": "CODE0",
+              "matchTitle": "Match 1",
+              "gameId": "guess-the-number",
+              "roundId": "round0",
+              "endedAt": 1798808219434,
+              "tercesMode": "individual",
+              "place": 1,
+              "solved": true,
+              "points": 30
+            },
+            {
+              "matchCode": "CODE1",
+              "matchTitle": "Match 2",
+              "gameId": "safecracker",
+              "roundId": "round1",
+              "endedAt": 1798721819434,
+              "tercesMode": "shared",
+              "place": 2,
+              "solved": false,
+              "points": 26
+            },
+            {
+              "matchCode": "CODE2",
+              "matchTitle": "A match with a rather long title that has to wrap somewhere",
+              "gameId": "guess-the-number",
+              "roundId": "round2",
+              "endedAt": 1798635419434,
+              "tercesMode": "shared",
+              "place": 3,
+              "solved": true,
+              "points": 22
+            },
+            {
+              "matchCode": "CODE3",
+              "matchTitle": "Match 4",
+              "gameId": "safecracker",
+              "roundId": "round3",
+              "endedAt": 1798549019434,
+              "tercesMode": "individual",
+              "place": 4,
+              "solved": false,
+              "points": 18
+            },
+            {
+              "matchCode": "CODE4",
+              "matchTitle": "Match 5",
+              "gameId": "guess-the-number",
+              "roundId": "round4",
+              "endedAt": 1798462619434,
+              "tercesMode": "shared",
+              "place": null,
+              "solved": true,
+              "points": 14
+            },
+            {
+              "matchCode": "CODE5",
+              "matchTitle": "Match 6",
+              "gameId": "safecracker",
+              "roundId": "round5",
+              "endedAt": 1798376219434,
+              "tercesMode": "shared",
+              "place": 6,
+              "solved": false,
+              "points": 10
+            }
+          ],
+          "adjustments": [
+            {
+              "periodName": "Winter 2026",
+              "delta": -5,
+              "reason": "A correction after a disputed round",
+              "at": 1798549019434
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "state": {
+    "now": 1798808219434
+  }
+}

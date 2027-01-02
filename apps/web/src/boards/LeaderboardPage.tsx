@@ -82,12 +82,8 @@ export function LeaderboardPage({ periodId }: { readonly periodId: string | null
         <>
           <Pickers periods={periods} chosen={chosen} game={game} setGame={setGame} />
           <div className="boards-grid">
-            <section className="sk-panel" aria-label="Players">
-              <PlayerBoard key={`${chosen.id}${game}`} period={chosen} game={filter} />
-            </section>
-            <section className="sk-panel" aria-label="Teams">
-              <TeamBoard key={`${chosen.id}${game}`} period={chosen} game={filter} />
-            </section>
+            <PlayerBoard key={`players${chosen.id}${game}`} period={chosen} game={filter} />
+            <TeamBoard key={`teams${chosen.id}${game}`} period={chosen} game={filter} />
           </div>
         </>
       )}

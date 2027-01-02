@@ -23,9 +23,16 @@ import { seedGames } from '../lobby/games.js';
 import { MatchBody } from '../match/MatchBody.js';
 import { MatchSummary } from '../match/MatchSummary.js';
 import { ShellFrame } from '../shell/AppShell.js';
-import { StaticSession, type SessionInfo } from '../shell/session.js';
+import { StaticSession } from '../shell/session.js';
 import { QUICK_TEST_BUILT } from '../shell/quickTestBuilt.js';
-import type { BenchAccountProps, BenchLobbyProps, BenchMatchProps } from './benchScreens.js';
+import { boardsScreen, profileScreen } from './benchBoards.js';
+import { verifyScreen } from './benchVerify.js';
+import {
+  SIGNED_OUT,
+  type BenchAccountProps,
+  type BenchLobbyProps,
+  type BenchMatchProps,
+} from './benchScreens.js';
 import { restored, unscrubbed } from './redaction.js';
 
 export interface Recording {
@@ -41,24 +48,16 @@ export function problem(text: string): ReactElement {
   return <p data-sk-bench-error="">{text}</p>;
 }
 
-// Nobody is signed in where the recording holds no session.
-const SIGNED_OUT: SessionInfo = {
-  signedIn: false,
-  kind: null,
-  account: null,
-  permissions: [],
-  csrfToken: null,
-  authMode: 'local',
-  signInPath: null,
-};
-
 // The match page's body, as `useBenchMatch` published it, in the shell's frame.
 function matchScreen(recording: Recording, summary: boolean): ReactElement {
   const p = unscrubbed(recording.props) as BenchMatchProps;
   // The games list is read from a store the page fills once; the recording's list is what it holds.
   seedGames(p.games);
-  // The countdowns show nothing until the page has measured the server's clock; the recording holds that measure.
-  seedClockOffset(p.clockOffset ?? null);
+  // The countdowns show nothing until the page has measured the server's clock. The recording's `now` is the server's
+  // time already (`serverNow`, ./benchProbe) and the bench page's clock stands at it, so the measure that was added
+  // to the page's time then is none now: the offset is 0 where the recording holds one (adding it again set the
+  // countdown as far ahead as the live page's offset, as much as seconds), and none where it holds none.
+  seedClockOffset(p.clockOffset == null ? null : 0);
   const state = p.state === null ? null : restored(p.state);
   const none = (): void => undefined;
   return (
@@ -112,6 +111,9 @@ export const MATCH_MOUNTS: Readonly<Record<string, Mount>> = {
   lobby: lobbyScreen,
   start: lobbyScreen,
   account: accountScreen,
+  boards: boardsScreen,
+  profile: profileScreen,
+  verify: verifyScreen,
   waiting: (recording) => matchScreen(recording, false),
   pause: (recording) => matchScreen(recording, false),
   'result-room': (recording) => matchScreen(recording, false),

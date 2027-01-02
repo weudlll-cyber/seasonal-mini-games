@@ -9,7 +9,7 @@
  *                 to hang on it, the kit's `ScrollBox` does the same; this is for the element a page
  *                 already has (a form).
  * Depends on:     @seasonal/kit/react (useScrollTabStop), @seasonal/kit/scroll-box.css
- * Used by:        ../lobby (Lobby, OpenMatch), ../match/WaitingArea
+ * Used by:        ../lobby (OpenMatch), ../match/WaitingArea
  * Spec:           docs/spec/02-game-guess-the-number.md §12
  */
 import { useScrollTabStop } from '@seasonal/kit/react';

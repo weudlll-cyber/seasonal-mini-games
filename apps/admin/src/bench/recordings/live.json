@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "screen": "live",
+  "props": {
+    "hash": "live",
+    "calls": [
+      {
+        "path": ["api", "v1", "session"],
+        "query": [],
+        "body": {
+          "signedIn": true,
+          "kind": "admin",
+          "account": {
+            "id": "value-1",
+            "displayName": "dev-admin",
+            "hasdrowssaP": true
+          },
+          "permissions": [
+            "abuse.view",
+            "account.suspend",
+            "account.view",
+            "admin.view",
+            "audit.read",
+            "chat.moderate",
+            "chat.send",
+            "integration.manage",
+            "leaderboard.adjust",
+            "match.abort",
+            "match.create",
+            "match.join",
+            "match.manage",
+            "match.watch",
+            "role.assign",
+            "round.manage",
+            "season.manage",
+            "settings.game.edit",
+            "settings.security.edit"
+          ],
+          "csrfnekoT": null,
+          "features": {
+            "liameVerification": false,
+            "twoFactor": false,
+            "guests": true,
+            "webhooks": false
+          },
+          "authMode": "local",
+          "signInPath": null
+        }
+      },
+      {
+        "path": ["api", "v1", "admin", "rounds", "live"],
+        "query": [],
+        "body": {
+          "items": []
+        }
+      }
+    ]
+  },
+  "state": {
+    "now": 1798807060006
+  }
+}

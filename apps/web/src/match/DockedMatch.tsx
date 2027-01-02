@@ -25,20 +25,20 @@
  *                 the dock's call place holds the website's one shared call while it is live (the
  *                 kit's `onSharedCall`, K77; its id to ./ResultBar through ./sharedCall);
  *                 standalone nothing is framed.
- * Depends on:     react, @seasonal/kit/react (DockedScreen), @seasonal/kit (dock.css, call.css), ../shell/useDockedPage,
+ * Depends on:     react, @seasonal/kit/react (DockedScreen), @seasonal/kit (dock.css, call.css), ../embed/hostFrame,
  *                 ../chat/chatArrivals (ChatComposerSlot), ../chat/ChatRoom (Writer),
  *                 ../shell/session (useWebsiteMode), ./sharedCall, ./docked.css
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02e-game-mind-games.md §11; docs/spec/02-game-guess-the-number.md §12;
  *                 docs/spec/07-integration.md §2
  */
-import { DockedScreen } from '@seasonal/kit/react';
+import { DockedScreen, useFocusMode } from '@seasonal/kit/react';
 import { useState, type ReactElement, type ReactNode } from 'react';
 
 import { ChatComposerSlot, type ChatComposer } from '../chat/chatArrivals.js';
 import { Writer } from '../chat/ChatRoom.js';
+import { useInHostFrame } from '../embed/hostFrame.js';
 import { useWebsiteMode } from '../shell/session.js';
-import { useDockedPage } from '../shell/useDockedPage.js';
 import { SharedCallContext } from './sharedCall.js';
 import '@seasonal/kit/dock.css';
 import '@seasonal/kit/call.css';
@@ -54,7 +54,11 @@ export function DockedMatch(p: {
 }): ReactElement {
   // The room's writing part, for the phone bar's own field (T363).
   const [composer, setComposer] = useState<ChatComposer | null>(null);
-  useDockedPage();
+  // The app header is not drawn while the round or its result is shown (O46): the kit's own mark, set before the first
+  // paint (K326, K367); the waiting page keeps the header.
+  useFocusMode(p.phase !== 'waiting', true);
+  // A host's frame has no app shell, so its page stays as high as its content and is not sized (K325).
+  const inHostFrame = useInHostFrame();
   // The website's shared call, if one is live (website mode only: standalone there is no
   // website to frame).
   const website = useWebsiteMode();
@@ -87,7 +91,7 @@ export function DockedMatch(p: {
       data-phase={p.phase}
     >
       <ChatComposerSlot.Provider value={offers ? setComposer : null}>
-        <DockedScreen {...dock}>
+        <DockedScreen {...dock} markPage={!inHostFrame}>
           <SharedCallContext.Provider value={call}>{p.children}</SharedCallContext.Provider>
         </DockedScreen>
       </ChatComposerSlot.Provider>

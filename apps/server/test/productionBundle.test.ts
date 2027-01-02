@@ -99,5 +99,7 @@ describe('production bundles', () => {
   it('ship the admin page without its comments', () => {
     const dir = viteBuild(ADMIN_DIR, 'admin');
     expect(text(dir, 'index.html')).not.toMatch(COMMENT);
+    // The admin app's screen bench (admin/src/bench: `window.__admin`, the recordings' hand-over) is left out.
+    expect(devMarkersIn(dir, ['__admin', '__benchRecordings', 'data-sk-bench-error'])).toEqual([]);
   }, 120_000);
 });

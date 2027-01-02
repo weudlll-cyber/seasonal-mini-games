@@ -161,3 +161,43 @@ export function useBenchAccount(): void {
   const session = benchSession(useSessionOrNull());
   useBenchScreen('account', { session } satisfies BenchAccountProps, namesOfSession(session));
 }
+
+// Nobody is signed in where a recording holds no session.
+export const SIGNED_OUT: SessionInfo = {
+  signedIn: false,
+  kind: null,
+  account: null,
+  permissions: [],
+  csrfToken: null,
+  authMode: 'local',
+  signInPath: null,
+};
+
+// What a recording of the verification page holds: the viewer, the round under its stand-in (`round`) and the page's two
+// answers under the paths it asks, after /api/v1 (the proof, and the result for the players' names).
+export interface BenchVerifyProps {
+  readonly session: SessionInfo | null;
+  readonly roundId: string;
+  readonly calls: readonly { readonly path: string; readonly body: unknown }[];
+}
+
+// Publishes the verification page once its proof has come. The proof's seed and commitment stay as the page holds them,
+// for the recorder to stand in for (./redaction).
+export function useBenchVerify(given: {
+  readonly proof: unknown;
+  readonly names: Readonly<Record<string, string>>;
+}): void {
+  const session = benchSession(useSessionOrNull());
+  const props: BenchVerifyProps = {
+    session,
+    roundId: 'round',
+    calls: [
+      { path: 'rounds/round/verify', body: given.proof },
+      { path: 'rounds/round/result', body: { names: given.names } },
+    ],
+  };
+  useBenchScreen(given.proof === null ? null : 'verify', props, [
+    ...Object.values(given.names),
+    ...namesOfSession(session),
+  ]);
+}

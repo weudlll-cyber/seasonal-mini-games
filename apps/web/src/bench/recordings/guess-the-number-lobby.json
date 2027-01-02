@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "screen": "lobby",
+  "props": {
+    "matches": [],
+    "dev": true,
+    "host": false,
+    "games": [
+      {
+        "id": "guess-the-number",
+        "name": "Guess The Number",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "safecracker",
+        "name": "Seasonal Safecracker",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "bomb-defusal",
+        "name": "Seasonal Bomb Defusal",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "seasonal-target",
+        "name": "Seasonal Target",
+        "tercesModes": ["shared", "individual"],
+        "teams": true,
+        "timing": "cooldown",
+        "seasons": true,
+        "chatDock": "below",
+        "chatBar": "line"
+      },
+      {
+        "id": "mind-games",
+        "name": "Seasonal Mind Games",
+        "tercesModes": [],
+        "teams": false,
+        "timing": "phased",
+        "seasons": false,
+        "chatDock": "below",
+        "chatBar": "field"
+      }
+    ],
+    "noisses": {
+      "signedIn": true,
+      "kind": "player",
+      "account": {
+        "id": "account",
+        "displayName": "Player 33",
+        "hasdrowssaP": true
+      },
+      "permissions": ["chat.send", "match.join", "match.watch"],
+      "csrfnekoT": null,
+      "authMode": "local",
+      "signInPath": null
+    }
+  },
+  "state": {
+    "now": 1798808218641
+  }
+}

@@ -22,6 +22,7 @@ import type { RoundStateView } from '@smg/contracts';
 import { useEffect, useState, type ReactElement } from 'react';
 
 import { api } from '../shell/http.js';
+import { useBenchVerify } from '../bench/benchScreens.js';
 import { saveJson } from '../shell/saveJson.js';
 import { refusalText } from './boardsText.js';
 import { readProof, seedMatches, type Proof, type ProofAnswer } from './proof.js';
@@ -108,6 +109,7 @@ export function VerifyPage({ roundId }: { readonly roundId: string }): ReactElem
   const name = (key: string): string => names[key] ?? key;
   const answer = verify.kind === 'ready' ? verify.value : null;
   const proof = answer === null ? null : readProof(answer);
+  useBenchVerify({ proof: answer, names });
   return (
     <div className="smg-stack boards-page" data-testid="verify">
       <Intro answer={answer} roundId={roundId} />

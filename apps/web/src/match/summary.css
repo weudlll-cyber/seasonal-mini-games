@@ -12,43 +12,57 @@
  *                 its header staying in view. Colours only from @smg/ui tokens.
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §12
  */
+/* The card is the kit's `Panel` (./MatchSummary): it fills what the slim bar leaves, and its body is this grid. */
 .match-summary {
-  display: grid;
   flex: 1;
+  min-height: 0;
+  /* Its own height is what the page leaves (never its content's), so the grid below can ask how much that is. */
+  container-type: size;
+}
+
+.match-summary-grid {
+  display: grid;
+  height: 100%;
   min-height: 0;
   grid-template-columns: minmax(0, 1fr);
   /* The standings take what their table needs and shrink, scrolling, when that is more than
      the screen has left; the rest follows right under them. */
   grid-template-rows: auto minmax(0, max-content) auto;
   align-content: start;
-  grid-template-areas: 'head' 'standings' 'side';
+  grid-template-areas: 'end' 'standings' 'side';
   gap: var(--sk-space-2);
-  padding: var(--sk-space-3);
 }
 
-html[data-sk-view='desktop'] .match-summary {
+html[data-sk-view='desktop'] .match-summary-grid {
   grid-template-columns: minmax(0, 1fr) 20rem;
   grid-template-rows: auto minmax(0, max-content);
   grid-template-areas:
-    'head head'
+    'end end'
     'standings side';
   column-gap: var(--sk-space-4);
 }
 
+/* Lower than the standings' least rows and the rest together (a phone or a short window at a 32 px root font, in rem so it
+   follows the root font): the grid is as high as its parts and the card's body scrolls, where the standings' box, held to
+   its least rows by the kit, would else lie over the rest. Stands after the grid's own rules so it wins. */
+@container (max-height: 30rem) {
+  .match-summary-grid {
+    height: auto;
+  }
+}
+
 /* The result page's grid sets the spacing, not the paragraphs' margins. */
-.match-summary p,
-.match-summary h2 {
+.match-summary-grid p,
+.match-summary-grid h2 {
   margin: 0;
 }
 
-.match-summary h2 {
+.match-summary-grid h2 {
   font-size: var(--sk-font-size-lead);
 }
 
-.match-summary-head {
-  grid-area: head;
-  display: grid;
-  gap: 0.25rem;
+.match-summary-end {
+  grid-area: end;
 }
 
 /* The standings: the heading, then the table in a box that scrolls only inside itself. */
@@ -67,23 +81,10 @@ html[data-sk-view='desktop'] .match-summary {
   gap: var(--sk-space-1);
 }
 
-.match-summary-standings .round-table-wrap {
-  overflow-y: auto;
-}
-
-.match-summary .round-table {
-  --round-pad-block: 0.3rem;
-}
-
-/* The head is held as one box with one paint. A `background` on a `thead` (or on its `th`s) is drawn cell by cell, to
-   each cell's own edge, and a column's edge at a fraction of a device pixel showed what lies under the head as a hairline
-   there; the box-shadow is one box for the whole head (the kit's way for a held own row, scroll-box.css K301). The
-   page's ground, no white strip (O214 N8): the rows scroll under it. */
-.match-summary .round-table thead {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  box-shadow: inset 0 0 0 100vmax var(--sk-color-background);
+/* The table is the kit's `Ranking` in its scroll box: it takes what the heading leaves and scrolls inside itself. */
+.match-summary-standings .sk-ranking {
+  flex: 1;
+  min-height: 0;
 }
 
 .match-summary-side {
@@ -128,9 +129,4 @@ html[data-sk-view='desktop'] .match-summary-standings:empty + .match-summary-sid
    (the browser's 40 px left a quarter of a phone's width empty). */
 .match-summary-rounds {
   padding-inline-start: 1.5em;
-}
-
-/* A phone: tighter. */
-html[data-sk-view='phone'] .match-summary {
-  padding: var(--sk-space-2);
 }

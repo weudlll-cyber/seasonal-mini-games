@@ -1,6 +1,6 @@
 # CLAUDE.md — Working rules for this repository
 
-The rules that hold for every Seasonal project (language, branches and merges, CI, faults, reports, security, hygiene) are the kit's [HANDBOOK](https://github.com/weudlll-cyber/seasonal-kit/blob/d3a3c59521d6b15c66482f41a684f533bab2da52/docs/HANDBOOK.md) (`docs/HANDBOOK.md`, read it from the pinned kit commit, the tag v0.69.1 (d3a3c59); DECISIONS O301). This file keeps only what is Mini Games' own.
+The rules that hold for every Seasonal project (language, branches and merges, CI, faults, reports, security, hygiene) are the kit's [HANDBOOK](https://github.com/weudlll-cyber/seasonal-kit/blob/a88c0580ea6a62f478449959072d39c560c7bc19/docs/HANDBOOK.md) (`docs/HANDBOOK.md`, read it from the pinned kit commit, the tag v0.70.2 (a88c058); DECISIONS O301). This file keeps only what is Mini Games' own.
 
 Taking over from another session: read [docs/HANDOVER.md](docs/HANDOVER.md) first (state, plan, hold rule).
 
@@ -32,6 +32,11 @@ Taking over from another session: read [docs/HANDOVER.md](docs/HANDOVER.md) firs
 - After a change: the unit tests of the touched files, typecheck, lint, and the changed part on one screen in one window (HOW-TO-CHECK has the commands). Never a full local `pnpm verify` or full local e2e; the proof of a task is the draft PR's CI run on the last push.
 - Once at the end, for a change that can alter a screen: the touched screens at the owner's windows (1280x630 and 1279x663 at DPR 1.5, 390x844), pictures looked at full size, with the hardest data (longest names, most players, largest numbers). A played match only where the change can have altered what it shows (O304).
 - A kit round or tag (2026-12-29): the work is the re-pin (manifests, workflows, CLAUDE.md, HANDOVER, lockfile with the tarball's checksum, the ops pin at a tag), CI and CodeQL, and the checks of what that round touched. No Sweep, played match or Browsers for it.
+- What proves a change to a screen (standing rule of 2027-01-01; the long form is HOW-TO-CHECK "What proves a change to a screen"):
+  1. A change to how a screen looks is proven with the screen bench: the screen drawn from its recording at 1280x630@1.5, 1279x663@1.5, 390x844 and 412x915@2.625, compared with the baseline artifact of `pictures.yml`; every picture that differs is opened and looked at. No played match and no Sweep for that.
+  2. The played match (both modes), the Sweep and Browsers run once at the end of a whole rebuild, or when the change touches the game's flow, the server, or what a recording contains. Never per piece, never per fix.
+  3. A screen without a recording gets its recording and mount first, in the same task, if the task changes that screen.
+  4. After a merged visible change the baseline is taken again on master (`gh workflow run pictures.yml --ref master`), so the next comparison starts from master's state.
 - Read the last nightly runs before an order's other work (`gh run list --workflow <file> --branch master`); anything red goes on the fault list.
 - Nothing that takes longer than 5 minutes runs on the PC (picture sets, played matches, sweeps, whole-repository gates): it is a GitHub workflow, and the PC runs only the tests of what changed, one heavy command at a time. A wait for a run is a background command. A limit is never raised to get past a stop; the rules and the table of what hit a limit are in HOW-TO-CHECK "Time limits and restarts".
 - Long logs go to the git-ignored `logs/` folder; read only the failing part. Test runs print failures only (`--reporter=dot`).

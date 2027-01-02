@@ -34,6 +34,14 @@ const RECORDED: readonly (readonly [string, string])[] = [
   ['guess-the-number-result-room', FRAME],
   ['guess-the-number-match-over', '[data-testid="match-summary"]'],
   ['mind-games-pause', FRAME],
+  // The pages around the match, from the demo script's page tour (e2e/play/screens).
+  ['guess-the-number-lobby', '[data-testid="lobby"]'],
+  ['guess-the-number-start', '[data-testid="lobby"]'],
+  ['guess-the-number-account', 'main.shell-main'],
+  ['guess-the-number-verify', '[data-testid="verify"]'],
+  // Written by hand from the page's answers (apps/web/src/bench/benchBoards).
+  ['guess-the-number-boards', '[data-testid="leaderboard"]'],
+  ['guess-the-number-profile', '[data-testid="profile"]'],
 ];
 
 // A round that stays as it is while the pictures are taken: no bot plays, nobody times out.

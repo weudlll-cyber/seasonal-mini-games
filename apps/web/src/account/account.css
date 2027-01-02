@@ -17,6 +17,12 @@
   margin: 0 auto;
 }
 
+/* A card the kit's Panel draws (Download, Delete): only where it stands; its rows are `.account-form` inside it. */
+.account-card {
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
 .account-form small {
   font-weight: var(--sk-font-weight-body);
   font-size: var(--sk-font-size-small);

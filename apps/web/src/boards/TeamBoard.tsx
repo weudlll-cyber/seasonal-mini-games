@@ -4,20 +4,39 @@
  * @brief  One board's season teams: rank, team with its icon, points and round wins.
  *
  * Responsibility: the team league of a board as a table beside the player board (below it
- *                 on a phone, ./boards.css); each team by its season icon and name, so colour
+ *                 on a phone, ./boards.css), drawn by the kit's Ranking in a Panel whose title is the
+ *                 table's caption; each team by its season icon and name, so colour
  *                 never carries the meaning alone. An empty league says so in one sentence.
- * Depends on:     react, @seasonal/kit/react (useApiGet), @smg/contracts (shapes), ../season/*,
- *                 ../components/fields, ../shell/http, ./boardsText
+ * Depends on:     react, @seasonal/kit/react (useApiGet, Ranking), @smg/contracts (shapes), ../season/*,
+ *                 ../components/fields, ../shell/http, ./boardsText, ./PlayerBoard (BoardCard)
  * Used by:        ./LeaderboardPage
  * Spec:           docs/spec/02-game-guess-the-number.md §9; docs/spec/03-seasonal-specials.md §5, §6
  */
-import { ActionMessage, LoadState, SeasonIcon, useApiGet } from '@seasonal/kit/react';
+import {
+  ActionMessage,
+  LoadState,
+  Ranking,
+  SeasonIcon,
+  useApiGet,
+  type RankRowBase,
+} from '@seasonal/kit/react';
 import type { LeaderboardPeriodView, TeamLeagueRowView } from '@smg/contracts';
-import type { ReactElement } from 'react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { teamName } from '../season/season.js';
 import { api } from '../shell/http.js';
 import { refusalText, withGame } from './boardsText.js';
+import { BoardCard } from './PlayerBoard.js';
+
+interface TeamRow extends RankRowBase {
+  readonly r: TeamLeagueRowView;
+}
+
+const COLUMNS = [
+  { id: 'team', head: 'Team' },
+  { id: 'points', head: 'Points' },
+  { id: 'wins', head: 'Wins' },
+];
 
 export function TeamBoard({
   period,
@@ -30,38 +49,34 @@ export function TeamBoard({
     api,
     withGame(`/leaderboards/${period.id}/teams`, game),
   );
+  const card = (body: ReactNode): ReactElement => <BoardCard name="Teams">{body}</BoardCard>;
   if (teams.kind === 'failed')
-    return <ActionMessage tone="error">{refusalText(teams.error)}</ActionMessage>;
-  if (teams.kind !== 'ready') return <LoadState status="loading" />;
+    return card(<ActionMessage tone="error">{refusalText(teams.error)}</ActionMessage>);
+  if (teams.kind !== 'ready') return card(<LoadState status="loading" />);
   const { rows } = teams.value;
-  if (rows.length === 0) return <p>No team points on this board yet.</p>;
+  if (rows.length === 0) return card(<p>No team points on this board yet.</p>);
+  const caption = `Teams — ${period.name}`;
+  const ranked: TeamRow[] = rows.map((r) => ({ key: r.team, place: r.rank, r }));
   return (
-    <div className="round-table-wrap">
-      <table className="round-table" data-testid="team-board">
-        <caption>Teams — {period.name}</caption>
-        <thead>
-          <tr>
-            <th scope="col">Rank</th>
-            <th scope="col">Team</th>
-            <th scope="col">Points</th>
-            <th scope="col">Wins</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r) => (
-            <tr key={r.team}>
-              <td>{r.rank}</td>
-              <td>
-                {/* The icon's name is the team's: it is read out once, the text is for the eye. */}
-                <SeasonIcon season={r.team} size="1rem" />{' '}
-                <span aria-hidden="true">{teamName(r.team)}</span>
-              </td>
-              <td>{r.points}</td>
-              <td>{r.wins}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <BoardCard name="Teams" title={caption}>
+      <Ranking
+        form="table"
+        label={caption}
+        data-testid="team-board"
+        rows={ranked}
+        scroll={false}
+        placeHead="Rank"
+        columns={COLUMNS}
+        renderCells={({ r }) => [
+          <span key="team">
+            {/* The icon's name is the team's: it is read out once, the text is for the eye. */}
+            <SeasonIcon season={r.team} size="1rem" />{' '}
+            <span aria-hidden="true">{teamName(r.team)}</span>
+          </span>,
+          r.points,
+          r.wins,
+        ]}
+      />
+    </BoardCard>
   );
 }

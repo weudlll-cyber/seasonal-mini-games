@@ -11,7 +11,7 @@
  *                 conventions, each switched off here with its reason beside it; the globs the gate reads are
  *                 `stylelint` in `sk-gate.json`, not here.
  * Depends on:     stylelint, stylelint-config-standard (devDependencies, pinned exactly)
- * Source:         seasonal-kit docs/templates/stylelint.config.js (v0.69.0)
+ * Source:         seasonal-kit docs/templates/stylelint.config.js (v0.70.0)
  */
 export default {
   extends: ['stylelint-config-standard'],

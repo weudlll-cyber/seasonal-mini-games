@@ -64,12 +64,14 @@ const CLOSE_STEPS: Readonly<Record<MissTier, Step>> = {
   justMissed: 'k7',
 };
 
+// Every heat's step, the found target's own mark included, in each of the two modes.
+const HEATS: Readonly<Record<Heat, Step>> = { ...STEPS, correct: 'correct' };
+const CLOSE_HEATS: Readonly<Record<Heat, Step>> = { ...CLOSE_STEPS, correct: 'correct' };
+
 // The colour step of a heat (O213 M5: all a viewer sees of another player's guess), in
 // `closeness` mode the step of its own (T151).
-export function heatStep(heat: Heat, closeness: boolean): Step {
-  if (heat === 'correct') return 'correct';
-  return closeness ? CLOSE_STEPS[heat] : STEPS[heat];
-}
+export const heatStep = (heat: Heat, closeness: boolean): Step =>
+  (closeness ? CLOSE_HEATS : HEATS)[heat];
 
 export const stepOf = (f: Feedback): Step => heatStep(heatOf(f), f.kind === 'closeness');
 

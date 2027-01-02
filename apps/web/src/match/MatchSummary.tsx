@@ -20,7 +20,7 @@
  * Used by:        ./MatchPage
  * Spec:           docs/spec/02-game-guess-the-number.md §2, §12; docs/spec/03-seasonal-specials.md §5
  */
-import { SeasonIcon } from '@seasonal/kit/react';
+import { Panel, SeasonIcon, useFocusMode } from '@seasonal/kit/react';
 import type { MatchDetailsView, MatchEndView } from '@smg/contracts';
 import { formatNumber } from '@smg/game-sdk';
 import type { ReactElement } from 'react';
@@ -94,6 +94,8 @@ export function MatchSummary({
 }): ReactElement {
   const games = useGames();
   useBenchSummary(match);
+  // The slim bar instead of the app header (T145): the kit's mark, set before the first paint (K326, K367).
+  useFocusMode(true, true);
   const end = match.ended;
   const rounds = end?.roundsPlayed ?? 0;
   return (
@@ -106,28 +108,34 @@ export function MatchSummary({
         code={match.code}
         host={null}
       />
-      <section className="sk-panel match-summary" data-testid="match-summary">
-        <header className="match-summary-head">
-          <h1>Match over</h1>
-          {end === null ? null : <p data-testid="match-end">{endText(match.status, end)}</p>}
-        </header>
-        <div className="match-summary-standings">
-          {/* Without an ended round there is no standing, and the table is left out. */}
-          <MatchStandings standings={match.standings} viewerKey={viewerKey} />
+      {/* The card is the kit's `Panel` (level 1: the page's heading); its body is the grid of the summary's parts; the standings
+          shrink and scroll inside their own box first, and only where even the rest does not fit (a 32 px root font on a
+          320 px phone) the body scrolls, so nothing is laid over the build badge (./summary.css). */}
+      <Panel className="match-summary" data-testid="match-summary" title="Match over" level={1}>
+        <div className="match-summary-grid">
+          {end === null ? null : (
+            <p className="match-summary-end" data-testid="match-end">
+              {endText(match.status, end)}
+            </p>
+          )}
+          <div className="match-summary-standings">
+            {/* Without an ended round there is no standing, and the table is left out. */}
+            <MatchStandings standings={match.standings} viewerKey={viewerKey} />
+          </div>
+          <div className="match-summary-side">
+            <p data-testid="match-rounds">
+              {formatNumber(rounds)} {rounds === 1 ? 'round' : 'rounds'} played.
+            </p>
+            <RoundWords end={end} />
+            <Teams match={match} />
+            <p>
+              <a className="sk-btn sk-btn--primary" href={hrefOf({ name: 'lobby' })}>
+                Back to Play
+              </a>
+            </p>
+          </div>
         </div>
-        <div className="match-summary-side">
-          <p data-testid="match-rounds">
-            {formatNumber(rounds)} {rounds === 1 ? 'round' : 'rounds'} played.
-          </p>
-          <RoundWords end={end} />
-          <Teams match={match} />
-          <p>
-            <a className="sk-btn sk-btn--primary" href={hrefOf({ name: 'lobby' })}>
-              Back to Play
-            </a>
-          </p>
-        </div>
-      </section>
+      </Panel>
     </div>
   );
 }

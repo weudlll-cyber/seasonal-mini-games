@@ -37,48 +37,51 @@ const SCREENS = [{ rounds: 3, screen: 'pause' }] as const;
 
 for (const w of WINDOWS) {
   for (const { rounds, screen } of SCREENS) {
-    // Open: see docs/notes/bench-open.md (Mind Games' pause).
-    test.fixme(`the bench draws Mind Games' ${screen} at ${w.name} as the live page does`, async ({
-      browser,
-    }) => {
-      test.setTimeout(300_000);
-      const host = await person(browser, 'host');
-      const player = await person(browser, 'player-1');
-      let code = '';
-      try {
-        code = (
-          await call<{ code: string }>(host, 'POST', '/matches', {
-            gameId: 'mind-games',
-            title: 'Bench match',
-            maxPlayers: 10,
-          })
-        ).code;
-        await call(player, 'POST', `/matches/${code}/join`, {});
-        await call(host, 'PUT', `/matches/${code}/prefs`, { prefs: { picks: prefs(rounds) } });
-        await call(player, 'PUT', `/matches/${code}/prefs`, {
-          prefs: {
-            picks: Object.fromEntries(Object.keys(prefs(rounds)).map((k) => [k, 'winter'])),
-          },
-        });
-        for (const p of [host, player]) await visit(p, code);
-        await expect(playerRow(host, 'dev-player-1')).toContainText('online');
-        await call(host, 'POST', `/matches/${code}/rounds`, {
-          season: 'winter',
-          settings: settings(rounds),
-          startNow: true,
-        });
-        // The result is on the host's page: the round has run its time and its hold.
-        await expect(host.page.getByTestId('mind-result')).toBeVisible({ timeout: 120_000 });
-        await prove(browser, w, {
-          url: `./#/match/${code}`,
-          screen,
-          frame: '[data-testid="match"]',
-          ready: '[data-testid="mind-result"]',
-        });
-      } finally {
-        if (code !== '') await abortMatch(host, code).catch(() => undefined);
-        await closeAll([host, player]);
-      }
-    });
+    // At the desktop window the kit's fit reaches another scale on the bench from the same DOM and window (a kit
+    // finding, docs/notes/bench-open.md "Mind Games' pause"): open there, proven on the phone.
+    const open = w.name.startsWith('1280');
+    (open ? test.fixme.bind(test) : test)(
+      `the bench draws Mind Games' ${screen} at ${w.name} as the live page does`,
+      async ({ browser }) => {
+        test.setTimeout(300_000);
+        const host = await person(browser, 'host');
+        const player = await person(browser, 'player-1');
+        let code = '';
+        try {
+          code = (
+            await call<{ code: string }>(host, 'POST', '/matches', {
+              gameId: 'mind-games',
+              title: 'Bench match',
+              maxPlayers: 10,
+            })
+          ).code;
+          await call(player, 'POST', `/matches/${code}/join`, {});
+          await call(host, 'PUT', `/matches/${code}/prefs`, { prefs: { picks: prefs(rounds) } });
+          await call(player, 'PUT', `/matches/${code}/prefs`, {
+            prefs: {
+              picks: Object.fromEntries(Object.keys(prefs(rounds)).map((k) => [k, 'winter'])),
+            },
+          });
+          for (const p of [host, player]) await visit(p, code);
+          await expect(playerRow(host, 'dev-player-1')).toContainText('online');
+          await call(host, 'POST', `/matches/${code}/rounds`, {
+            season: 'winter',
+            settings: settings(rounds),
+            startNow: true,
+          });
+          // The result is on the host's page: the round has run its time and its hold.
+          await expect(host.page.getByTestId('mind-result')).toBeVisible({ timeout: 120_000 });
+          await prove(browser, w, {
+            url: `./#/match/${code}`,
+            screen,
+            frame: '[data-testid="match"]',
+            ready: '[data-testid="mind-result"]',
+          });
+        } finally {
+          if (code !== '') await abortMatch(host, code).catch(() => undefined);
+          await closeAll([host, player]);
+        }
+      },
+    );
   }
 }

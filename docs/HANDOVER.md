@@ -4,7 +4,7 @@ Written for: a fresh Claude Code session taking over Mini Games. Read it once, t
 
 ## 1. Current state
 
-- Master: `b911d878` (2026-12-25). Kit pin: the tag v0.69.1 (d3a3c59; commit `d3a3c59521d6b15c66482f41a684f533bab2da52`). The ops bundle (`ops/lib/kitops.sh`) pins the same tag.
+- Master: `b911d878` (2026-12-25). Kit pin: the tag v0.70.2 (a88c058; commit `a88c0580ea6a62f478449959072d39c560c7bc19`). The ops bundle (`ops/lib/kitops.sh`) pins the same tag.
 - Last CI on master's merge commit: run 51787873331, success (the merge of PR #103, the hidden-range conformance test; CodeQL run 51787873039 green too). PR #102 (game defaults refused at the settings save) merged before it, CI run 51786789802 green.
 - Open PR: #47 (`renovate/typescript-7.x`, TypeScript 7), blocked until typescript-eslint supports it.
 - Branches on origin (`git ls-remote`, 2026-12-25): `master`, `proto/simple-fit` (not from this job's chain; no PR) and `renovate/typescript-7.x` (PR #47).
@@ -35,10 +35,14 @@ Open after the build: one complete picture run on this branch at the owner's win
 
 For the kit planner:
 
-- `sk-docked-page` is documented as set by the game (dock.css:209-213) but the kit never sets it; every consumer repeats the toggle (`useDockedPage`).
+- `sk-docked-page`: the kit sets it since v0.70.0 (`DockedScreen markPage`, K325; dock.css:209-213); our own `useDockedPage` is gone, and `markPage={!inHostFrame}` keeps a host's frame unsized (`embed/hostFrame.ts`).
 - scroll-box.css:114-120 makes any `.sk-scroll-box` in `.sk-docked-main` outside a fitted root a page part with a specificity above an ordinary game rule; a game list that keeps its own scroll on a phone (Mind Games' split round log) wins only by a longer selector.
 - `--sk-own-top` has no way to read the held head's height (scroll-box.css:173-177).
 - `connectChat` sends the theme only on `post`, not on connect; the game puts the first-load theme in the address.
+
+## 4b. Step A of the kit's v0.70.0, today's state (branch chore/kit-0.70.0, PR #133, 2027-01-02)
+
+Swapped to the kit's blocks: head and bars (`useFocusMode`, `DockedScreen markPage`), the match standings (Ranking table), the match summary card (Panel, level 1), the boards (Panel and Ranking), the lobby's welcome box and match list (Panel), the account page's Download and Delete cards (Panel) and the player profile (Panel). The headings of these cards have the kit's caption look (the profile's name keeps `titleLook="plain"`). Stays ours, each with the need the blocks cannot meet: the waiting area card and `RoomPanel` (list area and rest, G9), `OpenMatch` and the account form cards (a form element), `ResultParts` placings (row handlers), `ClosestToWinning` (no server place, G30), the scene ranking, Mind Games standings, `OthersPanel`, `FocusPanel`, `InfoParts`, `RoundBody` cards, `NextRound`, `RoundStandings` (the scene's unit, subgrid rows, `--fit` and dialog needs, G10 to G15), the scene podium and winners (owner: narrow steps stay), the verify and proof cards (the kit's v0.70.2 notes list no swap). The screen bench has three new recordings (`guess-the-number-boards`, `guess-the-number-profile`, written by hand from the page's answers, mount `apps/web/src/bench/benchBoards.tsx`; `guess-the-number-verify`, mount `benchVerify.tsx`, its seed and commitment are the recorder's `standIn`). The sonarjs gate job is back on v0.70.2 (`sk-gate.json` folders).
 
 ## 4a. The live layer, today's state (branch fix/live-loads)
 

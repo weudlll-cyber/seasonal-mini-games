@@ -38,7 +38,7 @@ import '@smg/ui/base.css';
 import '@smg/ui/frameless.css';
 
 import { CrashBoundary } from '@seasonal/kit/react';
-import { StrictMode, Suspense } from 'react';
+import { StrictMode, Suspense, type ReactElement } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { BenchPage, benchNameOf } from './bench/benchBuilt.js';
@@ -60,6 +60,22 @@ const first = parseRoute(window.location.hash);
 // The screen bench (development and preview builds only): a recording drawn, outside the shell.
 const bench = BenchPage === null ? null : benchNameOf(window.location.hash);
 
+// What the page holds: the bench's recording, the embed frame or the app.
+function screen(): ReactElement {
+  if (BenchPage !== null && bench !== null) {
+    return (
+      <Suspense>
+        <BenchPage name={bench} />
+      </Suspense>
+    );
+  }
+  return first.name === 'embed' ? (
+    <EmbedShell first={first} />
+  ) : (
+    <AppShell dev={QUICK_TEST_BUILT} />
+  );
+}
+
 // Errors no boundary sees (a handler, a timer, a promise) are recorded too (O219).
 watchPageErrors(window);
 
@@ -72,17 +88,7 @@ void redeemHandoffLanding().finally(() => {
         }}
         foot={<BuildBadge />}
       >
-        <SessionProvider>
-          {BenchPage !== null && bench !== null ? (
-            <Suspense>
-              <BenchPage name={bench} />
-            </Suspense>
-          ) : first.name === 'embed' ? (
-            <EmbedShell first={first} />
-          ) : (
-            <AppShell dev={QUICK_TEST_BUILT} />
-          )}
-        </SessionProvider>
+        <SessionProvider>{screen()}</SessionProvider>
       </CrashBoundary>
     </StrictMode>,
   );
