@@ -103,7 +103,7 @@ test('journey 43: a phone has one scrolling area above the chat bar', async ({ b
     // The result is a normal page (step B): the window scrolls, never sideways, to a last row above the bar.
     await noSideways(p.page, 'the result');
     for (const id of ['winners', 'series-countdown']) await clearOfBar(p.page, id);
-    await expect(p.page.locator('.round-standing[data-sk-own]')).toHaveCount(1);
+    await expect(p.page.locator('.round-standing[data-own="true"]')).toHaveCount(1);
     await p.page.evaluate(() => {
       window.scrollTo(0, document.documentElement.scrollHeight);
     });
