@@ -152,6 +152,18 @@ const PAGE_SCREENS = [
   ['guess-the-number-verify', 'verify', ['calls', 'noisses', 'roundId']],
 ] as const;
 
+// The keys the recorder's `standIn` fills with a same-shape value (e2e/play/screens); the check knows them as no secret.
+const STAND_INS = [
+  {
+    key: 'seed',
+    reason: 'the recorder’s stand-in for the round seed; the bench inserts a genuine pair',
+  },
+  {
+    key: 'commitment',
+    reason: 'the recorder’s stand-in for the round commitment; the bench inserts a genuine pair',
+  },
+] as const;
+
 describe('the checked-in recordings of the match page', () => {
   it.each(MATCH_SCREENS)('%s: passes the kit’s secret check', (file) => {
     expect(() => parseRecording(read(file), file)).not.toThrow();
@@ -170,7 +182,7 @@ describe('the checked-in recordings of the match page', () => {
 
 describe('the checked-in recordings of the pages around the match', () => {
   it.each(PAGE_SCREENS)('%s: passes the kit’s secret check', (file) => {
-    expect(() => parseRecording(read(file), file)).not.toThrow();
+    expect(() => parseRecording(read(file), file, STAND_INS)).not.toThrow();
   });
 
   it.each(PAGE_SCREENS)('%s: is the screen %s with the keys of its props', (file, screen, keys) => {

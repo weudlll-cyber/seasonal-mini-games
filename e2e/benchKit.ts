@@ -64,7 +64,7 @@ export async function context(
 
 // A page is at rest when its requests are done, the kit's fit has no call pending (its own mark, read only) and a
 // moment has passed for what the page draws on its own timers.
-async function settle(page: Page): Promise<void> {
+export async function settle(page: Page): Promise<void> {
   await page.waitForLoadState('networkidle');
   await page.waitForFunction(() => document.querySelector('[data-sk-fit-pending]') === null, null, {
     timeout: 10_000,

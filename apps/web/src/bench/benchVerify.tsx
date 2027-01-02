@@ -25,17 +25,16 @@ const SEED = '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
 const COMMITMENT = '4884fdaafea47c29fea7159d0daddd9c085d6200e1359e85bb81736af6b7c837';
 
 // The recorded proof's events get the genuine seed and commitment where the recording holds a stand-in.
+const PAIR: Readonly<Record<string, Record<string, string>>> = {
+  RoundCreated: { commitment: COMMITMENT },
+  RoundEnded: { seed: SEED },
+};
+
 function withPair(calls: BenchCalls['calls']): BenchCalls['calls'] {
   return calls.map((call) => {
     const body = call.body as { readonly events?: readonly Record<string, unknown>[] } | null;
     if (body === null || body.events === undefined) return call;
-    const events = body.events.map((e) =>
-      e['type'] === 'RoundCreated'
-        ? { ...e, commitment: COMMITMENT }
-        : e['type'] === 'RoundEnded'
-          ? { ...e, seed: SEED }
-          : e,
-    );
+    const events = body.events.map((e) => ({ ...e, ...PAIR[String(e['type'])] }));
     return { ...call, body: { ...body, events } };
   });
 }
