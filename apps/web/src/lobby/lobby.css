@@ -47,6 +47,16 @@
   min-width: 0;
 }
 
+/* A phone at a large text: the row wraps (the field under its label, Go beside it) instead of squeezing the
+   field under a target's least size (sweep, 320 px at a 32 px root font, axe target-size). */
+html[data-sk-view='phone'] .lobby-intro .smg-row {
+  flex-wrap: wrap;
+}
+
+html[data-sk-view='phone'] .lobby-intro .sk-input {
+  min-width: max(var(--sk-hit-target), 5rem);
+}
+
 /* Go keeps its whole target when the field gives way (44 px, journey 47). */
 .lobby-intro .smg-row > .sk-btn {
   flex: none;

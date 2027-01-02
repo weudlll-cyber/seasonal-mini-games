@@ -97,6 +97,19 @@ html[data-sk-view='desktop'] .round-standings-rows {
   }
 }
 
+/* Under that, a 320 px phone at a 32 px root font: the box has no room for the ten characters either, so the name
+   gives them up and ends in its ellipsis; the page never widens (sweep). */
+@container (width < 9em) {
+  .round-standing-name {
+    min-width: 0;
+  }
+
+  .round-standing-name .smg-kept-name {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* The viewer: bold amber, the place and the round too. */
 .round-standing[data-own='true'] {
   color: var(--own-amber);

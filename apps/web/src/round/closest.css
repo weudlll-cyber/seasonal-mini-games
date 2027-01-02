@@ -73,6 +73,10 @@ html[data-sk-view='phone'] .round-closest-row .round-who {
   max-width: 60%;
 }
 
+html[data-sk-view='phone'] .round-closest-words {
+  white-space: normal;
+}
+
 .round-closest-rank {
   flex: none;
   width: 1.25rem;
@@ -84,6 +88,8 @@ html[data-sk-view='phone'] .round-closest-row .round-who {
 
 .round-closest-words {
   flex: none;
+  /* A phone at a large text: the words never take more than the row (they wrap; the page never widens). */
+  max-width: 100%;
   color: var(--sk-color-text-muted);
   font-size: var(--sk-font-size-small);
 }

@@ -50,6 +50,9 @@ html[data-sk-view='desktop'] .round-result .round-table td:first-child {
 
 /* A table never widens the page; with the fixed columns below it fits a 390 px phone. */
 .round-table-wrap {
+  /* The box of the screen-reader-only words in its cells (they are positioned): without it they lie outside the
+     box, beyond the window's edge, and widen the page (sweep, 320 px at a 32 px root font). */
+  position: relative;
   max-width: 100%;
   overflow-x: auto;
 }

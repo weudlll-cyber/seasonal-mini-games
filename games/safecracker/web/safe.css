@@ -31,7 +31,8 @@ html[data-sk-view='desktop'] .sc-result {
 
   position: relative;
   /* Written with the kit's `--fit`, so the safe follows the result's scale (O221). */
-  width: calc(9.5rem * var(--fit, 1));
+  /* Never wider than a phone's window has room for, whatever the root font (the page never widens). */
+  width: min(calc(9.5rem * var(--fit, 1)), 38vw);
   aspect-ratio: 1;
   /* At the right, room for the door swung open. */
   margin: var(--sc-frame) calc(2.25rem * var(--fit, 1)) var(--sc-frame) var(--sc-frame);
