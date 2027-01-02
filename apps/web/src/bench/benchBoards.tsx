@@ -40,7 +40,9 @@ export interface BenchCalls {
 
 // The path of a call after /api/v1, query included.
 const pathOf = (input: RequestInfo | URL): string => {
-  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  let url: string;
+  if (typeof input === 'string') url = input;
+  else url = input instanceof URL ? input.href : input.url;
   return url.replace(/^.*\/api\/v1\//, '');
 };
 

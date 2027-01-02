@@ -61,11 +61,15 @@ function partsOf(url: string): Pick<Call, 'path' | 'query'> {
   };
 }
 
-const keyOf = ({ path, query }: Pick<Call, 'path' | 'query'>): string =>
-  `${path.join('/')}?${query.map(([k, v]) => `${k}=${v}`).join('&')}`;
+const pairText = ([k, v]: readonly [string, string]): string => `${k}=${v}`;
 
-const urlOf = (input: RequestInfo | URL): string =>
-  typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+const keyOf = ({ path, query }: Pick<Call, 'path' | 'query'>): string =>
+  `${path.join('/')}?${query.map(pairText).join('&')}`;
+
+function urlOf(input: RequestInfo | URL): string {
+  if (typeof input === 'string') return input;
+  return input instanceof URL ? input.href : input.url;
+}
 
 // The answers the page got to its GETs, the last for each call; the session without the CSRF token.
 const answers = new Map<string, Call>();
