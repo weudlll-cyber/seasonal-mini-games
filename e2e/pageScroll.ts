@@ -11,7 +11,7 @@
 import { expect, type Page } from '@playwright/test';
 
 export async function noSideways(page: Page, where = 'the page'): Promise<void> {
-  const { width, inner, wide } = await page.evaluate(() => {
+  const { width, inner, wide, seen } = await page.evaluate(() => {
     const client = document.documentElement.clientWidth;
     // The elements that reach past the window (page coordinates), widest first: what a failure names.
     const reaching = [...document.querySelectorAll('body *')]
@@ -23,9 +23,22 @@ export async function noSideways(page: Page, where = 'the page'): Promise<void> 
         ({ el, right }) =>
           `${el.tagName.toLowerCase()}.${el.getAttribute('class') ?? ''} right ${String(Math.round(right))}`,
       );
-    return { width: document.scrollingElement?.scrollWidth ?? 0, inner: client, wide: reaching };
+    // The window as the page sees it, read only: the kit's view mark, the window, the layout and the visual viewport.
+    const seen = [
+      `view ${document.documentElement.getAttribute('data-sk-view') ?? 'none'}`,
+      `innerWidth ${String(innerWidth)}`,
+      `client ${String(client)}`,
+      `visual ${String(Math.round(window.visualViewport?.width ?? 0))}`,
+    ].join(', ');
+    return {
+      width: document.scrollingElement?.scrollWidth ?? 0,
+      inner: client,
+      wide: reaching,
+      seen,
+    };
   });
-  expect(width, `${where} does not scroll sideways (wide: ${wide.join('; ')})`).toBeLessThanOrEqual(
-    inner,
-  );
+  expect(
+    width,
+    `${where} does not scroll sideways (${seen}; wide: ${wide.join('; ')})`,
+  ).toBeLessThanOrEqual(inner);
 }
