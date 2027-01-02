@@ -23,10 +23,16 @@ import { seedGames } from '../lobby/games.js';
 import { MatchBody } from '../match/MatchBody.js';
 import { MatchSummary } from '../match/MatchSummary.js';
 import { ShellFrame } from '../shell/AppShell.js';
-import { StaticSession, type SessionInfo } from '../shell/session.js';
+import { StaticSession } from '../shell/session.js';
 import { QUICK_TEST_BUILT } from '../shell/quickTestBuilt.js';
 import { boardsScreen, profileScreen } from './benchBoards.js';
-import type { BenchAccountProps, BenchLobbyProps, BenchMatchProps } from './benchScreens.js';
+import { verifyScreen } from './benchVerify.js';
+import {
+  SIGNED_OUT,
+  type BenchAccountProps,
+  type BenchLobbyProps,
+  type BenchMatchProps,
+} from './benchScreens.js';
 import { restored, unscrubbed } from './redaction.js';
 
 export interface Recording {
@@ -41,17 +47,6 @@ export type Mount = (recording: Recording) => ReactElement;
 export function problem(text: string): ReactElement {
   return <p data-sk-bench-error="">{text}</p>;
 }
-
-// Nobody is signed in where the recording holds no session.
-const SIGNED_OUT: SessionInfo = {
-  signedIn: false,
-  kind: null,
-  account: null,
-  permissions: [],
-  csrfToken: null,
-  authMode: 'local',
-  signInPath: null,
-};
 
 // The match page's body, as `useBenchMatch` published it, in the shell's frame.
 function matchScreen(recording: Recording, summary: boolean): ReactElement {
@@ -118,6 +113,7 @@ export const MATCH_MOUNTS: Readonly<Record<string, Mount>> = {
   account: accountScreen,
   boards: boardsScreen,
   profile: profileScreen,
+  verify: verifyScreen,
   waiting: (recording) => matchScreen(recording, false),
   pause: (recording) => matchScreen(recording, false),
   'result-room': (recording) => matchScreen(recording, false),

@@ -1,0 +1,283 @@
+{
+  "version": 1,
+  "screen": "verify",
+  "props": {
+    "noisses": {
+      "signedIn": true,
+      "kind": "player",
+      "account": {
+        "id": "account",
+        "displayName": "Player 29",
+        "hasdrowssaP": true
+      },
+      "permissions": ["chat.send", "match.join", "match.watch"],
+      "csrfnekoT": null,
+      "authMode": "local",
+      "signInPath": null
+    },
+    "roundId": "round",
+    "calls": [
+      {
+        "path": "rounds/round/verify",
+        "body": {
+          "ok": true,
+          "tercess": {
+            "shared": 415166
+          },
+          "events": [
+            {
+              "type": "RoundCreated",
+              "season": "autumn",
+              "config": {
+                "tercesMode": "shared",
+                "timing": "cooldown"
+              },
+              "gameConfig": {
+                "min": 1,
+                "max": 1000000
+              }
+            },
+            {
+              "type": "CountdownStarted",
+              "roster": [
+                {
+                  "playerId": "p1",
+                  "team": "autumn"
+                },
+                {
+                  "playerId": "p2",
+                  "team": "spring"
+                },
+                {
+                  "playerId": "p3",
+                  "team": null
+                },
+                {
+                  "playerId": "p4",
+                  "team": "winter"
+                }
+              ]
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 1,
+              "playerId": "p1",
+              "action": {
+                "guess": 500000
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 2,
+              "playerId": "p2",
+              "action": {
+                "guess": 250000
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 3,
+              "playerId": "p3",
+              "action": {
+                "guess": 750000
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 4,
+              "playerId": "p4",
+              "action": {
+                "guess": 125000
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 5,
+              "playerId": "p1",
+              "action": {
+                "guess": 375000
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 6,
+              "playerId": "p2",
+              "action": {
+                "guess": 312500
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 7,
+              "playerId": "p3",
+              "action": {
+                "guess": 531250
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 8,
+              "playerId": "p4",
+              "action": {
+                "guess": 437500
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 9,
+              "playerId": "p1",
+              "action": {
+                "guess": 406250
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 10,
+              "playerId": "p2",
+              "action": {
+                "guess": 421875
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 11,
+              "playerId": "p3",
+              "action": {
+                "guess": 414062
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 12,
+              "playerId": "p4",
+              "action": {
+                "guess": 417968
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 13,
+              "playerId": "p1",
+              "action": {
+                "guess": 415000
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 14,
+              "playerId": "p2",
+              "action": {
+                "guess": 416000
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 15,
+              "playerId": "p3",
+              "action": {
+                "guess": 415500
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 16,
+              "playerId": "p4",
+              "action": {
+                "guess": 415250
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 17,
+              "playerId": "p1",
+              "action": {
+                "guess": 415125
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 18,
+              "playerId": "p2",
+              "action": {
+                "guess": 415188
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 19,
+              "playerId": "p3",
+              "action": {
+                "guess": 415150
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 20,
+              "playerId": "p4",
+              "action": {
+                "guess": 415170
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 21,
+              "playerId": "p1",
+              "action": {
+                "guess": 415160
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 22,
+              "playerId": "p2",
+              "action": {
+                "guess": 415165
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 23,
+              "playerId": "p3",
+              "action": {
+                "guess": 415168
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 24,
+              "playerId": "p4",
+              "action": {
+                "guess": 415167
+              }
+            },
+            {
+              "type": "GuessAccepted",
+              "receiveSeq": 25,
+              "playerId": "p1",
+              "action": {
+                "guess": 415166
+              }
+            },
+            {
+              "type": "RoundEnded"
+            }
+          ]
+        }
+      },
+      {
+        "path": "rounds/round/result",
+        "body": {
+          "names": {
+            "p1": "Player 18",
+            "p2": "Player 4",
+            "p3": "Player 6",
+            "p4": "Player With A Rather Long Display Name"
+          }
+        }
+      }
+    ]
+  },
+  "state": {
+    "now": 1798808219434.5
+  }
+}

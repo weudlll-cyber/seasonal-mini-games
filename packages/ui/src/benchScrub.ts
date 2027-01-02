@@ -50,6 +50,11 @@ function mapKeys(value: unknown, change: (key: string) => string): unknown {
 // letters, digits and `+/_=-`): a round's id, its seed, a hash. The same string gets the same stand-in.
 const TOKEN_SHAPE = /^[A-Za-z0-9+/_=-]{32,}$/;
 
+// The two keys the played match's recorder names itself (`standIn` of e2e/play/screens, kit K376): it gives their
+// values a stand-in of the same shape (64 digits stay 64 digits), so the card that shows a seed or a commitment is laid
+// out as the live one is. They are left as the page holds them here, for the recorder to replace before it writes.
+const RECORDER_KEYS = new Set(['seed', 'commitment']);
+
 function standIns(value: unknown, seen: Map<string, string>): unknown {
   if (typeof value === 'string') {
     if (!TOKEN_SHAPE.test(value)) return value;
@@ -62,7 +67,10 @@ function standIns(value: unknown, seen: Map<string, string>): unknown {
   if (Array.isArray(value)) return value.map((item) => standIns(item, seen));
   if (value === null || typeof value !== 'object') return value;
   return Object.fromEntries(
-    Object.entries(value).map(([key, item]) => [key, standIns(item, seen)]),
+    Object.entries(value).map(([key, item]) => [
+      key,
+      RECORDER_KEYS.has(key) && typeof item === 'string' ? item : standIns(item, seen),
+    ]),
   );
 }
 

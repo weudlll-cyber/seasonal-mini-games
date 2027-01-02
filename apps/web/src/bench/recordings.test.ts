@@ -148,6 +148,8 @@ const PAGE_SCREENS = [
   // Written by hand from the page's answers (./benchBoards): no played match shows the boards.
   ['guess-the-number-boards', 'boards', ['calls', 'games', 'noisses', 'periodId']],
   ['guess-the-number-profile', 'profile', ['calls', 'games', 'noisses', 'player']],
+  // Read on the demo script's page tour too (e2e/play/screens): the proof's seed and commitment are the recorder's stand-ins.
+  ['guess-the-number-verify', 'verify', ['calls', 'noisses', 'roundId']],
 ] as const;
 
 describe('the checked-in recordings of the match page', () => {

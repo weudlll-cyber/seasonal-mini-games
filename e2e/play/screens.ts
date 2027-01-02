@@ -118,16 +118,66 @@ const toured =
   async (page: Page): Promise<RecordedScreen | undefined> =>
     (await tourOf(page.context())).screens.get(name);
 
-// The match page's names and those of the pages around it.
+// The verification page of the round the match page has just shown the result of: its address is the link of the fairness
+// proof (`Verify this round`), which stands on the page once the seed is revealed. Opened on a page of the viewer's own,
+// read once, and kept for the viewer's window; before the result there is no link and nothing is kept.
+const verifications = new WeakMap<BrowserContext, Map<string, Toured>>();
+
+async function verification(match: Page): Promise<Toured | null> {
+  const href = await match.evaluate(
+    () =>
+      document.querySelector('[data-testid="proof"] a[href*="verify"]')?.getAttribute('href') ??
+      null,
+  );
+  if (href === null) return null;
+  const kept = verifications.get(match.context()) ?? new Map<string, Toured>();
+  verifications.set(match.context(), kept);
+  const known = kept.get(href);
+  if (known !== undefined) return known;
+  const page = await match.context().newPage();
+  try {
+    const came = await page
+      .goto(new URL(href, match.url()).href, { waitUntil: 'domcontentloaded', timeout: 15_000 })
+      .then(
+        () => true,
+        () => false,
+      );
+    if (!came) return null;
+    const found: Toured = { screens: new Map(await settled(page, ['verify'])), names: new Set() };
+    for (const shown of await page.evaluate(() => window.__game?.names() ?? []))
+      found.names.add(shown);
+    kept.set(href, found);
+    return found;
+  } finally {
+    await page.close();
+  }
+}
+
+const verified = async (page: Page): Promise<RecordedScreen | undefined> =>
+  (await verification(page))?.screens.get('verify');
+
+// The match page's names and those of the pages around it (and of the verification page, once the round has a result).
 async function namesOf(page: Page): Promise<string[]> {
   const own = await page.evaluate(() => window.__game?.names() ?? []);
-  return [...new Set([...own, ...(await tourOf(page.context())).names])];
+  const checked = (await verification(page))?.names ?? [];
+  return [...new Set([...own, ...(await tourOf(page.context())).names, ...checked])];
 }
 
 export const SCREENS: ScreenRecorder = {
   screens: {
     ...Object.fromEntries(SCREEN_NAMES.map((name) => [name, reader(name)])),
     ...Object.fromEntries(TOUR.flatMap((t) => t.names).map((name) => [name, toured(name)])),
+    verify: verified,
   },
   names: namesOf,
+  // A seed and a commitment are real where the proof shows them: the recorder writes a stand-in of the same shape (64
+  // digits stay 64 digits) in place of each, so the result's proof card and the verification page are laid out as
+  // live (kit K376; apps/web/src/bench/redaction leaves both for it).
+  standIn: [
+    {
+      key: 'seed',
+      reason: 'the round seed, shown on the fairness proof and the verification page',
+    },
+    { key: 'commitment', reason: 'the published hash of the round seed, shown beside it' },
+  ],
 };

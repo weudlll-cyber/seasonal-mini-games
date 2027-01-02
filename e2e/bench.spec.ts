@@ -38,6 +38,7 @@ const RECORDED: readonly (readonly [string, string])[] = [
   ['guess-the-number-lobby', '[data-testid="lobby"]'],
   ['guess-the-number-start', '[data-testid="lobby"]'],
   ['guess-the-number-account', 'main.shell-main'],
+  ['guess-the-number-verify', '[data-testid="verify"]'],
   // Written by hand from the page's answers (apps/web/src/bench/benchBoards).
   ['guess-the-number-boards', '[data-testid="leaderboard"]'],
   ['guess-the-number-profile', '[data-testid="profile"]'],
