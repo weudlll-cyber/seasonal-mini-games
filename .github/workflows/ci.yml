@@ -179,7 +179,7 @@ jobs:
           docker run --rm -v "$PWD:/src" -w /src "$LYCHEE_IMAGE" --offline --no-progress \
             --exclude-path node_modules --exclude-path reports '**/*.md'
 
-  # The four code-quality gates (kit docs/tools/quality-gates.md; knip, jscpd, depcruise, stylelint; sonarjs is out, see BACKLOG): each judges only
+  # The five code-quality gates (kit docs/tools/quality-gates.md; knip, jscpd, depcruise, stylelint, sonarjs: the last judges only the folders of `sk-gate.json`, since kit v0.70.2): each judges only
   # what is new against the pull request's base (`.base-checkout`, judged by this tree's rules); the stock it already has
   # never fails a pull request. Not required checks. Only on a pull request: a push has no base. `limit`: about twice the gate's measured time on a runner.
   gate:
@@ -196,6 +196,7 @@ jobs:
           - { gate: jscpd, limit: 2 }
           - { gate: depcruise, limit: 2 }
           - { gate: stylelint, limit: 2 }
+          - { gate: sonarjs, limit: 4 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

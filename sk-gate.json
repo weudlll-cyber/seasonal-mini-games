@@ -7,5 +7,6 @@
     "stylelint": "stylelint.config.js"
   },
   "depcruise": ["apps", "packages", "games"],
+  "sonarjs": ["apps", "packages", "scripts", "tools"],
   "stylelint": ["apps/**/*.css", "packages/**/*.css", "games/**/*.css"]
 }
